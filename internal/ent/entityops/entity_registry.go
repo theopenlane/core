@@ -4019,6 +4019,7 @@ var (
 			{Fields: []string{"external_id"}},
 			{Fields: []string{"domains"}},
 			{Fields: []string{"name"}},
+			{Fields: []string{"aliases"}},
 		},
 		Catalog: &CatalogCapability{},
 		Create: func(ctx context.Context, client *generated.Client, input json.RawMessage) (string, error) {
@@ -8830,7 +8831,7 @@ func init() {
 	}
 	SchemaEntity.Fields = []FieldDescriptor{
 		{Name: "address", Label: "Address", Type: "models.Address", InputKey: "address", Clearable: true},
-		{Name: "aliases", Label: "Aliases", Type: "[]string", InputKey: "aliases", Clearable: true, SourceManaged: true},
+		{Name: "aliases", Label: "Aliases", Type: "[]string", InputKey: "aliases", Clearable: true, SourceManaged: true, CaseInsensitive: true},
 		{Name: "annual_spend", Label: "AnnualSpend", Type: "float64", InputKey: "annual_spend", Clearable: true},
 		{Name: "approved_for_use", Label: "ApprovedForUse", Type: "bool", InputKey: "approved_for_use", Clearable: true},
 		{Name: "auto_renews", Label: "AutoRenews", Type: "bool", InputKey: "auto_renews", Clearable: true},
@@ -8875,7 +8876,7 @@ func init() {
 		{Name: "managed_by", Label: "ManagedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "mfa_enforced", Label: "MfaEnforced", Type: "bool", InputKey: "mfa_enforced", Clearable: true},
 		{Name: "mfa_supported", Label: "MfaSupported", Type: "bool", InputKey: "mfa_supported", Clearable: true},
-		{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name", Clearable: true, CaseInsensitive: true},
+		{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name", Clearable: true, CaseInsensitive: true, MatchAlternatives: []string{"aliases"}},
 		{Name: "next_review_at", Label: "NextReviewAt", Type: "models.DateTime", InputKey: "next_review_at", Clearable: true},
 		{Name: "observed_at", Label: "ObservedAt", Type: "models.DateTime", InputKey: "observed_at", Clearable: true},
 		{Name: "owner_id", Label: "OwnerID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
