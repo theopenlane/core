@@ -72,6 +72,7 @@ var joinTables = map[string]bool{
 	"evidence_controls":                     true,
 	"evidence_subcontrols":                  true,
 	"evidence_control_objectives":           true,
+	"evidence_control_implementations":      true,
 	"evidence_files":                        true,
 	"file_events":                           true,
 	"file_secrets":                          true,

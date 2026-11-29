@@ -15,6 +15,7 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/controlimplementation"
+	"github.com/theopenlane/core/v2/internal/ent/generated/evidence"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/identityholder"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
@@ -491,6 +492,26 @@ func (_u *ControlImplementationUpdate) ClearSystemInternalID() *ControlImplement
 	return _u
 }
 
+// SetTitle sets the "title" field.
+func (_u *ControlImplementationUpdate) SetTitle(v string) *ControlImplementationUpdate {
+	_u.mutation.SetTitle(v)
+	return _u
+}
+
+// SetNillableTitle sets the "title" field if the given value is not nil.
+func (_u *ControlImplementationUpdate) SetNillableTitle(v *string) *ControlImplementationUpdate {
+	if v != nil {
+		_u.SetTitle(*v)
+	}
+	return _u
+}
+
+// ClearTitle clears the value of the "title" field.
+func (_u *ControlImplementationUpdate) ClearTitle() *ControlImplementationUpdate {
+	_u.mutation.ClearTitle()
+	return _u
+}
+
 // SetStatus sets the "status" field.
 func (_u *ControlImplementationUpdate) SetStatus(v enums.DocumentStatus) *ControlImplementationUpdate {
 	_u.mutation.SetStatus(v)
@@ -744,6 +765,21 @@ func (_u *ControlImplementationUpdate) AddTasks(v ...*Task) *ControlImplementati
 	return _u.AddTaskIDs(ids...)
 }
 
+// AddEvidenceIDs adds the "evidence" edge to the Evidence entity by IDs.
+func (_u *ControlImplementationUpdate) AddEvidenceIDs(ids ...string) *ControlImplementationUpdate {
+	_u.mutation.AddEvidenceIDs(ids...)
+	return _u
+}
+
+// AddEvidence adds the "evidence" edges to the Evidence entity.
+func (_u *ControlImplementationUpdate) AddEvidence(v ...*Evidence) *ControlImplementationUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEvidenceIDs(ids...)
+}
+
 // AddPlatformIDs adds the "platforms" edge to the Platform entity by IDs.
 func (_u *ControlImplementationUpdate) AddPlatformIDs(ids ...string) *ControlImplementationUpdate {
 	_u.mutation.AddPlatformIDs(ids...)
@@ -975,6 +1011,27 @@ func (_u *ControlImplementationUpdate) RemoveTasks(v ...*Task) *ControlImplement
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTaskIDs(ids...)
+}
+
+// ClearEvidence clears all "evidence" edges to the Evidence entity.
+func (_u *ControlImplementationUpdate) ClearEvidence() *ControlImplementationUpdate {
+	_u.mutation.ClearEvidence()
+	return _u
+}
+
+// RemoveEvidenceIDs removes the "evidence" edge to Evidence entities by IDs.
+func (_u *ControlImplementationUpdate) RemoveEvidenceIDs(ids ...string) *ControlImplementationUpdate {
+	_u.mutation.RemoveEvidenceIDs(ids...)
+	return _u
+}
+
+// RemoveEvidence removes "evidence" edges to Evidence entities.
+func (_u *ControlImplementationUpdate) RemoveEvidence(v ...*Evidence) *ControlImplementationUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEvidenceIDs(ids...)
 }
 
 // ClearPlatforms clears all "platforms" edges to the Platform entity.
@@ -1225,6 +1282,12 @@ func (_u *ControlImplementationUpdate) sqlSave(ctx context.Context) (_node int, 
 	}
 	if _u.mutation.SystemInternalIDCleared() {
 		_spec.ClearField(controlimplementation.FieldSystemInternalID, field.TypeString)
+	}
+	if value, ok := _u.mutation.Title(); ok {
+		_spec.SetField(controlimplementation.FieldTitle, field.TypeString, value)
+	}
+	if _u.mutation.TitleCleared() {
+		_spec.ClearField(controlimplementation.FieldTitle, field.TypeString)
 	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(controlimplementation.FieldStatus, field.TypeEnum, value)
@@ -1749,6 +1812,51 @@ func (_u *ControlImplementationUpdate) sqlSave(ctx context.Context) (_node int, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(task.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EvidenceCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   controlimplementation.EvidenceTable,
+			Columns: controlimplementation.EvidencePrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(evidence.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEvidenceIDs(); len(nodes) > 0 && !_u.mutation.EvidenceCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   controlimplementation.EvidenceTable,
+			Columns: controlimplementation.EvidencePrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(evidence.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EvidenceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   controlimplementation.EvidenceTable,
+			Columns: controlimplementation.EvidencePrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(evidence.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -2363,6 +2471,26 @@ func (_u *ControlImplementationUpdateOne) ClearSystemInternalID() *ControlImplem
 	return _u
 }
 
+// SetTitle sets the "title" field.
+func (_u *ControlImplementationUpdateOne) SetTitle(v string) *ControlImplementationUpdateOne {
+	_u.mutation.SetTitle(v)
+	return _u
+}
+
+// SetNillableTitle sets the "title" field if the given value is not nil.
+func (_u *ControlImplementationUpdateOne) SetNillableTitle(v *string) *ControlImplementationUpdateOne {
+	if v != nil {
+		_u.SetTitle(*v)
+	}
+	return _u
+}
+
+// ClearTitle clears the value of the "title" field.
+func (_u *ControlImplementationUpdateOne) ClearTitle() *ControlImplementationUpdateOne {
+	_u.mutation.ClearTitle()
+	return _u
+}
+
 // SetStatus sets the "status" field.
 func (_u *ControlImplementationUpdateOne) SetStatus(v enums.DocumentStatus) *ControlImplementationUpdateOne {
 	_u.mutation.SetStatus(v)
@@ -2616,6 +2744,21 @@ func (_u *ControlImplementationUpdateOne) AddTasks(v ...*Task) *ControlImplement
 	return _u.AddTaskIDs(ids...)
 }
 
+// AddEvidenceIDs adds the "evidence" edge to the Evidence entity by IDs.
+func (_u *ControlImplementationUpdateOne) AddEvidenceIDs(ids ...string) *ControlImplementationUpdateOne {
+	_u.mutation.AddEvidenceIDs(ids...)
+	return _u
+}
+
+// AddEvidence adds the "evidence" edges to the Evidence entity.
+func (_u *ControlImplementationUpdateOne) AddEvidence(v ...*Evidence) *ControlImplementationUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEvidenceIDs(ids...)
+}
+
 // AddPlatformIDs adds the "platforms" edge to the Platform entity by IDs.
 func (_u *ControlImplementationUpdateOne) AddPlatformIDs(ids ...string) *ControlImplementationUpdateOne {
 	_u.mutation.AddPlatformIDs(ids...)
@@ -2847,6 +2990,27 @@ func (_u *ControlImplementationUpdateOne) RemoveTasks(v ...*Task) *ControlImplem
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTaskIDs(ids...)
+}
+
+// ClearEvidence clears all "evidence" edges to the Evidence entity.
+func (_u *ControlImplementationUpdateOne) ClearEvidence() *ControlImplementationUpdateOne {
+	_u.mutation.ClearEvidence()
+	return _u
+}
+
+// RemoveEvidenceIDs removes the "evidence" edge to Evidence entities by IDs.
+func (_u *ControlImplementationUpdateOne) RemoveEvidenceIDs(ids ...string) *ControlImplementationUpdateOne {
+	_u.mutation.RemoveEvidenceIDs(ids...)
+	return _u
+}
+
+// RemoveEvidence removes "evidence" edges to Evidence entities.
+func (_u *ControlImplementationUpdateOne) RemoveEvidence(v ...*Evidence) *ControlImplementationUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEvidenceIDs(ids...)
 }
 
 // ClearPlatforms clears all "platforms" edges to the Platform entity.
@@ -3127,6 +3291,12 @@ func (_u *ControlImplementationUpdateOne) sqlSave(ctx context.Context) (_node *C
 	}
 	if _u.mutation.SystemInternalIDCleared() {
 		_spec.ClearField(controlimplementation.FieldSystemInternalID, field.TypeString)
+	}
+	if value, ok := _u.mutation.Title(); ok {
+		_spec.SetField(controlimplementation.FieldTitle, field.TypeString, value)
+	}
+	if _u.mutation.TitleCleared() {
+		_spec.ClearField(controlimplementation.FieldTitle, field.TypeString)
 	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(controlimplementation.FieldStatus, field.TypeEnum, value)
@@ -3651,6 +3821,51 @@ func (_u *ControlImplementationUpdateOne) sqlSave(ctx context.Context) (_node *C
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(task.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EvidenceCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   controlimplementation.EvidenceTable,
+			Columns: controlimplementation.EvidencePrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(evidence.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEvidenceIDs(); len(nodes) > 0 && !_u.mutation.EvidenceCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   controlimplementation.EvidenceTable,
+			Columns: controlimplementation.EvidencePrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(evidence.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EvidenceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   controlimplementation.EvidenceTable,
+			Columns: controlimplementation.EvidencePrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(evidence.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

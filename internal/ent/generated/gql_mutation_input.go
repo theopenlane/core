@@ -4687,6 +4687,7 @@ type CreateControlImplementationInput struct {
 	DelegateName                  *string               `json:"delegate_name,omitempty"`
 	InternalNotes                 *string               `json:"internal_notes,omitempty"`
 	SystemInternalID              *string               `json:"system_internal_id,omitempty"`
+	Title                         *string               `json:"title,omitempty"`
 	Status                        *enums.DocumentStatus `json:"status,omitempty"`
 	ImplementationDate            *time.Time            `json:"implementation_date,omitempty"`
 	Verified                      *bool                 `json:"verified,omitempty"`
@@ -4707,6 +4708,7 @@ type CreateControlImplementationInput struct {
 	ControlIDs                    []string              `json:"control_ids,omitempty"`
 	SubcontrolIDs                 []string              `json:"subcontrol_ids,omitempty"`
 	TaskIDs                       []string              `json:"task_ids,omitempty"`
+	EvidenceIDs                   []string              `json:"evidence_ids,omitempty"`
 	PlatformIDs                   []string              `json:"platform_ids,omitempty"`
 	SystemDetailIDs               []string              `json:"system_detail_ids,omitempty"`
 	CommentIDs                    []string              `json:"comment_ids,omitempty"`
@@ -4731,6 +4733,9 @@ func (i *CreateControlImplementationInput) Mutate(m *ControlImplementationMutati
 	}
 	if v := i.SystemInternalID; v != nil {
 		m.SetSystemInternalID(*v)
+	}
+	if v := i.Title; v != nil {
+		m.SetTitle(*v)
 	}
 	if v := i.Status; v != nil {
 		m.SetStatus(*v)
@@ -4792,6 +4797,9 @@ func (i *CreateControlImplementationInput) Mutate(m *ControlImplementationMutati
 	if v := i.TaskIDs; len(v) > 0 {
 		m.AddTaskIDs(v...)
 	}
+	if v := i.EvidenceIDs; len(v) > 0 {
+		m.AddEvidenceIDs(v...)
+	}
 	if v := i.PlatformIDs; len(v) > 0 {
 		m.AddPlatformIDs(v...)
 	}
@@ -4824,6 +4832,8 @@ type UpdateControlImplementationInput struct {
 	InternalNotes                    *string `json:"internal_notes,omitempty"`
 	ClearSystemInternalID            bool
 	SystemInternalID                 *string `json:"system_internal_id,omitempty"`
+	ClearTitle                       bool
+	Title                            *string `json:"title,omitempty"`
 	ClearStatus                      bool
 	Status                           *enums.DocumentStatus `json:"status,omitempty"`
 	ClearImplementationDate          bool
@@ -4870,6 +4880,9 @@ type UpdateControlImplementationInput struct {
 	ClearTasks                       bool
 	AddTaskIDs                       []string `json:"add_task_ids,omitempty"`
 	RemoveTaskIDs                    []string `json:"remove_task_ids,omitempty"`
+	ClearEvidence                    bool
+	AddEvidenceIDs                   []string `json:"add_evidence_ids,omitempty"`
+	RemoveEvidenceIDs                []string `json:"remove_evidence_ids,omitempty"`
 	ClearPlatforms                   bool
 	AddPlatformIDs                   []string `json:"add_platform_ids,omitempty"`
 	RemovePlatformIDs                []string `json:"remove_platform_ids,omitempty"`
@@ -4921,6 +4934,12 @@ func (i *UpdateControlImplementationInput) Mutate(m *ControlImplementationMutati
 	}
 	if v := i.SystemInternalID; v != nil {
 		m.SetSystemInternalID(*v)
+	}
+	if i.ClearTitle {
+		m.ClearTitle()
+	}
+	if v := i.Title; v != nil {
+		m.SetTitle(*v)
 	}
 	if i.ClearStatus {
 		m.ClearStatus()
@@ -5059,6 +5078,15 @@ func (i *UpdateControlImplementationInput) Mutate(m *ControlImplementationMutati
 	}
 	if v := i.RemoveTaskIDs; len(v) > 0 {
 		m.RemoveTaskIDs(v...)
+	}
+	if i.ClearEvidence {
+		m.ClearEvidence()
+	}
+	if v := i.AddEvidenceIDs; len(v) > 0 {
+		m.AddEvidenceIDs(v...)
+	}
+	if v := i.RemoveEvidenceIDs; len(v) > 0 {
+		m.RemoveEvidenceIDs(v...)
 	}
 	if i.ClearPlatforms {
 		m.ClearPlatforms()

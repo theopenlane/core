@@ -6508,6 +6508,20 @@ var (
 			}
 		},
 	}
+	// ControlImplementationOrderFieldTitle orders ControlImplementation by title.
+	ControlImplementationOrderFieldTitle = &ControlImplementationOrderField{
+		Value: func(_m *ControlImplementation) (ent.Value, error) {
+			return _m.Title, nil
+		},
+		column: controlimplementation.FieldTitle,
+		toTerm: controlimplementation.ByTitle,
+		toCursor: func(_m *ControlImplementation) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Title,
+			}
+		},
+	}
 	// ControlImplementationOrderFieldStatus orders ControlImplementation by status.
 	ControlImplementationOrderFieldStatus = &ControlImplementationOrderField{
 		Value: func(_m *ControlImplementation) (ent.Value, error) {
@@ -6580,6 +6594,8 @@ func (f ControlImplementationOrderField) String() string {
 		str = "internal_owner"
 	case ControlImplementationOrderFieldDelegateName.column:
 		str = "delegate_name"
+	case ControlImplementationOrderFieldTitle.column:
+		str = "title"
 	case ControlImplementationOrderFieldStatus.column:
 		str = "STATUS"
 	case ControlImplementationOrderFieldImplementationDate.column:
@@ -6614,6 +6630,8 @@ func (f *ControlImplementationOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ControlImplementationOrderFieldInternalOwner
 	case "delegate_name":
 		*f = *ControlImplementationOrderFieldDelegateName
+	case "title":
+		*f = *ControlImplementationOrderFieldTitle
 	case "STATUS":
 		*f = *ControlImplementationOrderFieldStatus
 	case "implementation_date":
@@ -44026,6 +44044,13 @@ func (_q *ControlImplementationQuery) clonePage() *ControlImplementationQuery {
 		c.withNamedTasks = make(map[string]*TaskQuery, len(_q.withNamedTasks))
 		for name, q := range _q.withNamedTasks {
 			c.withNamedTasks[name] = q.clonePage()
+		}
+	}
+	c.withEvidence = _q.withEvidence.clonePage()
+	if _q.withNamedEvidence != nil {
+		c.withNamedEvidence = make(map[string]*EvidenceQuery, len(_q.withNamedEvidence))
+		for name, q := range _q.withNamedEvidence {
+			c.withNamedEvidence[name] = q.clonePage()
 		}
 	}
 	c.withPlatforms = _q.withPlatforms.clonePage()

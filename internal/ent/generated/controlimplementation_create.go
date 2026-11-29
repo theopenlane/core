@@ -12,6 +12,7 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/controlimplementation"
+	"github.com/theopenlane/core/v2/internal/ent/generated/evidence"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/identityholder"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
@@ -401,6 +402,20 @@ func (_c *ControlImplementationCreate) SetNillableSystemInternalID(v *string) *C
 	return _c
 }
 
+// SetTitle sets the "title" field.
+func (_c *ControlImplementationCreate) SetTitle(v string) *ControlImplementationCreate {
+	_c.mutation.SetTitle(v)
+	return _c
+}
+
+// SetNillableTitle sets the "title" field if the given value is not nil.
+func (_c *ControlImplementationCreate) SetNillableTitle(v *string) *ControlImplementationCreate {
+	if v != nil {
+		_c.SetTitle(*v)
+	}
+	return _c
+}
+
 // SetStatus sets the "status" field.
 func (_c *ControlImplementationCreate) SetStatus(v enums.DocumentStatus) *ControlImplementationCreate {
 	_c.mutation.SetStatus(v)
@@ -629,6 +644,21 @@ func (_c *ControlImplementationCreate) AddTasks(v ...*Task) *ControlImplementati
 		ids[i] = v[i].ID
 	}
 	return _c.AddTaskIDs(ids...)
+}
+
+// AddEvidenceIDs adds the "evidence" edge to the Evidence entity by IDs.
+func (_c *ControlImplementationCreate) AddEvidenceIDs(ids ...string) *ControlImplementationCreate {
+	_c.mutation.AddEvidenceIDs(ids...)
+	return _c
+}
+
+// AddEvidence adds the "evidence" edges to the Evidence entity.
+func (_c *ControlImplementationCreate) AddEvidence(v ...*Evidence) *ControlImplementationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddEvidenceIDs(ids...)
 }
 
 // AddPlatformIDs adds the "platforms" edge to the Platform entity by IDs.
@@ -875,6 +905,10 @@ func (_c *ControlImplementationCreate) createSpec() (*ControlImplementation, *sq
 	if value, ok := _c.mutation.SystemInternalID(); ok {
 		_spec.SetField(controlimplementation.FieldSystemInternalID, field.TypeString, value)
 		_node.SystemInternalID = &value
+	}
+	if value, ok := _c.mutation.Title(); ok {
+		_spec.SetField(controlimplementation.FieldTitle, field.TypeString, value)
+		_node.Title = value
 	}
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(controlimplementation.FieldStatus, field.TypeEnum, value)
@@ -1124,6 +1158,22 @@ func (_c *ControlImplementationCreate) createSpec() (*ControlImplementation, *sq
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(task.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EvidenceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   controlimplementation.EvidenceTable,
+			Columns: controlimplementation.EvidencePrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(evidence.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

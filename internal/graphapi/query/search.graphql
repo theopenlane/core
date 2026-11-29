@@ -158,6 +158,7 @@ query GlobalSearch($query: String!) {
           id
           internalOwner
           tags
+          title
         }
       }
     }

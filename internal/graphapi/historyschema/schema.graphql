@@ -3341,6 +3341,10 @@ type ControlImplementationHistory implements Node {
 	"""
 	systemInternalID: String @hidden(if: true)
 	"""
+	the title of the implementation
+	"""
+	title: String
+	"""
 	status of the %s, e.g. draft, published, archived, etc.
 	"""
 	status: ControlImplementationHistoryDocumentStatus
@@ -3437,6 +3441,7 @@ enum ControlImplementationHistoryOrderField {
 	external_id
 	internal_owner
 	delegate_name
+	title
 	STATUS
 	implementation_date
 	verified

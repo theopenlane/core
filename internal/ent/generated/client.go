@@ -5767,6 +5767,22 @@ func (c *ControlImplementationClient) QueryTasks(_m *ControlImplementation) *Tas
 	return query
 }
 
+// QueryEvidence queries the evidence edge of a ControlImplementation.
+func (c *ControlImplementationClient) QueryEvidence(_m *ControlImplementation) *EvidenceQuery {
+	query := (&EvidenceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(controlimplementation.Table, controlimplementation.FieldID, id),
+			sqlgraph.To(evidence.Table, evidence.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, controlimplementation.EvidenceTable, controlimplementation.EvidencePrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryPlatforms queries the platforms edge of a ControlImplementation.
 func (c *ControlImplementationClient) QueryPlatforms(_m *ControlImplementation) *PlatformQuery {
 	query := (&PlatformClient{config: c.config}).Query()
@@ -10311,7 +10327,7 @@ func (c *EvidenceClient) QueryControlImplementations(_m *Evidence) *ControlImple
 		step := sqlgraph.NewStep(
 			sqlgraph.From(evidence.Table, evidence.FieldID, id),
 			sqlgraph.To(controlimplementation.Table, controlimplementation.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, evidence.ControlImplementationsTable, evidence.ControlImplementationsColumn),
+			sqlgraph.Edge(sqlgraph.M2M, false, evidence.ControlImplementationsTable, evidence.ControlImplementationsPrimaryKey...),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

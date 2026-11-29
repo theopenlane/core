@@ -208,6 +208,11 @@ func SystemInternalID(v string) predicate.ControlImplementationHistory {
 	return predicate.ControlImplementationHistory(sql.FieldEQ(FieldSystemInternalID, v))
 }
 
+// Title applies equality check predicate on the "title" field. It's identical to TitleEQ.
+func Title(v string) predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldEQ(FieldTitle, v))
+}
+
 // ImplementationDate applies equality check predicate on the "implementation_date" field. It's identical to ImplementationDateEQ.
 func ImplementationDate(v time.Time) predicate.ControlImplementationHistory {
 	return predicate.ControlImplementationHistory(sql.FieldEQ(FieldImplementationDate, v))
@@ -2191,6 +2196,81 @@ func SystemInternalIDEqualFold(v string) predicate.ControlImplementationHistory 
 // SystemInternalIDContainsFold applies the ContainsFold predicate on the "system_internal_id" field.
 func SystemInternalIDContainsFold(v string) predicate.ControlImplementationHistory {
 	return predicate.ControlImplementationHistory(sql.FieldContainsFold(FieldSystemInternalID, v))
+}
+
+// TitleEQ applies the EQ predicate on the "title" field.
+func TitleEQ(v string) predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldEQ(FieldTitle, v))
+}
+
+// TitleNEQ applies the NEQ predicate on the "title" field.
+func TitleNEQ(v string) predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldNEQ(FieldTitle, v))
+}
+
+// TitleIn applies the In predicate on the "title" field.
+func TitleIn(vs ...string) predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldIn(FieldTitle, vs...))
+}
+
+// TitleNotIn applies the NotIn predicate on the "title" field.
+func TitleNotIn(vs ...string) predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldNotIn(FieldTitle, vs...))
+}
+
+// TitleGT applies the GT predicate on the "title" field.
+func TitleGT(v string) predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldGT(FieldTitle, v))
+}
+
+// TitleGTE applies the GTE predicate on the "title" field.
+func TitleGTE(v string) predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldGTE(FieldTitle, v))
+}
+
+// TitleLT applies the LT predicate on the "title" field.
+func TitleLT(v string) predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldLT(FieldTitle, v))
+}
+
+// TitleLTE applies the LTE predicate on the "title" field.
+func TitleLTE(v string) predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldLTE(FieldTitle, v))
+}
+
+// TitleContains applies the Contains predicate on the "title" field.
+func TitleContains(v string) predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldContains(FieldTitle, v))
+}
+
+// TitleHasPrefix applies the HasPrefix predicate on the "title" field.
+func TitleHasPrefix(v string) predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldHasPrefix(FieldTitle, v))
+}
+
+// TitleHasSuffix applies the HasSuffix predicate on the "title" field.
+func TitleHasSuffix(v string) predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldHasSuffix(FieldTitle, v))
+}
+
+// TitleIsNil applies the IsNil predicate on the "title" field.
+func TitleIsNil() predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldIsNull(FieldTitle))
+}
+
+// TitleNotNil applies the NotNil predicate on the "title" field.
+func TitleNotNil() predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldNotNull(FieldTitle))
+}
+
+// TitleEqualFold applies the EqualFold predicate on the "title" field.
+func TitleEqualFold(v string) predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldEqualFold(FieldTitle, v))
+}
+
+// TitleContainsFold applies the ContainsFold predicate on the "title" field.
+func TitleContainsFold(v string) predicate.ControlImplementationHistory {
+	return predicate.ControlImplementationHistory(sql.FieldContainsFold(FieldTitle, v))
 }
 
 // StatusEQ applies the EQ predicate on the "status" field.

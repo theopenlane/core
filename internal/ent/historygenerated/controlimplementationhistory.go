@@ -82,6 +82,8 @@ type ControlImplementationHistory struct {
 	InternalNotes *string `json:"internal_notes,omitempty"`
 	// an internal identifier for the mapping, this field is only available to system admins
 	SystemInternalID *string `json:"system_internal_id,omitempty"`
+	// the title of the implementation
+	Title string `json:"title,omitempty"`
 	// status of the %s, e.g. draft, published, archived, etc.
 	Status enums.DocumentStatus `json:"status,omitempty"`
 	// date the control was implemented
@@ -108,7 +110,7 @@ func (*ControlImplementationHistory) scanValues(columns []string) ([]any, error)
 			values[i] = new(history.OpType)
 		case controlimplementationhistory.FieldSystemOwned, controlimplementationhistory.FieldVerified:
 			values[i] = new(sql.NullBool)
-		case controlimplementationhistory.FieldID, controlimplementationhistory.FieldRef, controlimplementationhistory.FieldCreatedBy, controlimplementationhistory.FieldUpdatedBy, controlimplementationhistory.FieldUpdatedByImpersonator, controlimplementationhistory.FieldDeletedBy, controlimplementationhistory.FieldSourceDefinitionID, controlimplementationhistory.FieldSourceDefinitionVersion, controlimplementationhistory.FieldSourceInstanceID, controlimplementationhistory.FieldManagedBy, controlimplementationhistory.FieldIntegrationRunID, controlimplementationhistory.FieldSourceKey, controlimplementationhistory.FieldExternalID, controlimplementationhistory.FieldOwnerID, controlimplementationhistory.FieldInternalOwner, controlimplementationhistory.FieldInternalOwnerUserID, controlimplementationhistory.FieldInternalOwnerGroupID, controlimplementationhistory.FieldInternalOwnerIdentityHolderID, controlimplementationhistory.FieldDelegateName, controlimplementationhistory.FieldDelegateUserID, controlimplementationhistory.FieldDelegateGroupID, controlimplementationhistory.FieldDelegateIdentityHolderID, controlimplementationhistory.FieldInternalNotes, controlimplementationhistory.FieldSystemInternalID, controlimplementationhistory.FieldStatus, controlimplementationhistory.FieldDetails:
+		case controlimplementationhistory.FieldID, controlimplementationhistory.FieldRef, controlimplementationhistory.FieldCreatedBy, controlimplementationhistory.FieldUpdatedBy, controlimplementationhistory.FieldUpdatedByImpersonator, controlimplementationhistory.FieldDeletedBy, controlimplementationhistory.FieldSourceDefinitionID, controlimplementationhistory.FieldSourceDefinitionVersion, controlimplementationhistory.FieldSourceInstanceID, controlimplementationhistory.FieldManagedBy, controlimplementationhistory.FieldIntegrationRunID, controlimplementationhistory.FieldSourceKey, controlimplementationhistory.FieldExternalID, controlimplementationhistory.FieldOwnerID, controlimplementationhistory.FieldInternalOwner, controlimplementationhistory.FieldInternalOwnerUserID, controlimplementationhistory.FieldInternalOwnerGroupID, controlimplementationhistory.FieldInternalOwnerIdentityHolderID, controlimplementationhistory.FieldDelegateName, controlimplementationhistory.FieldDelegateUserID, controlimplementationhistory.FieldDelegateGroupID, controlimplementationhistory.FieldDelegateIdentityHolderID, controlimplementationhistory.FieldInternalNotes, controlimplementationhistory.FieldSystemInternalID, controlimplementationhistory.FieldTitle, controlimplementationhistory.FieldStatus, controlimplementationhistory.FieldDetails:
 			values[i] = new(sql.NullString)
 		case controlimplementationhistory.FieldHistoryTime, controlimplementationhistory.FieldCreatedAt, controlimplementationhistory.FieldUpdatedAt, controlimplementationhistory.FieldDeletedAt, controlimplementationhistory.FieldImplementationDate, controlimplementationhistory.FieldVerificationDate:
 			values[i] = new(sql.NullTime)
@@ -318,6 +320,12 @@ func (_m *ControlImplementationHistory) assignValues(columns []string, values []
 				_m.SystemInternalID = new(string)
 				*_m.SystemInternalID = value.String
 			}
+		case controlimplementationhistory.FieldTitle:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field title", values[i])
+			} else if value.Valid {
+				_m.Title = value.String
+			}
 		case controlimplementationhistory.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
@@ -487,6 +495,9 @@ func (_m *ControlImplementationHistory) String() string {
 		builder.WriteString("system_internal_id=")
 		builder.WriteString(*v)
 	}
+	builder.WriteString(", ")
+	builder.WriteString("title=")
+	builder.WriteString(_m.Title)
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))

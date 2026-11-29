@@ -648,6 +648,8 @@ var ControlImplementationFields = struct {
 	SystemInternalID FieldDescriptor
 	// Tags is the tags field
 	Tags FieldDescriptor
+	// Title is the title field
+	Title FieldDescriptor
 	// VerificationDate is the verification_date field
 	VerificationDate FieldDescriptor
 	// Verified is the verified field
@@ -669,6 +671,7 @@ var ControlImplementationFields = struct {
 	Status:                        FieldDescriptor{Name: "status", Label: "Status", Type: "enums.DocumentStatus", InputKey: "status", Clearable: true},
 	SystemInternalID:              FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
 	Tags:                          FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	Title:                         FieldDescriptor{Name: "title", Label: "Title", Type: "string", MatchKey: true, InputKey: "title", Clearable: true},
 	VerificationDate:              FieldDescriptor{Name: "verification_date", Label: "VerificationDate", Type: "time.Time", InputKey: "verification_date", Clearable: true},
 	Verified:                      FieldDescriptor{Name: "verified", Label: "Verified", Type: "bool", InputKey: "verified", Clearable: true},
 }

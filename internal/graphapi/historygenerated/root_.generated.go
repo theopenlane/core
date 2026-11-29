@@ -561,6 +561,7 @@ type ComplexityRoot struct {
 		SystemInternalID              func(childComplexity int) int
 		SystemOwned                   func(childComplexity int) int
 		Tags                          func(childComplexity int) int
+		Title                         func(childComplexity int) int
 		UpdatedAt                     func(childComplexity int) int
 		UpdatedBy                     func(childComplexity int) int
 		UpdatedByImpersonator         func(childComplexity int) int
@@ -6025,6 +6026,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementationHistory.Tags(childComplexity), true
+	case "ControlImplementationHistory.title":
+		if e.ComplexityRoot.ControlImplementationHistory.Title == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.Title(childComplexity), true
 	case "ControlImplementationHistory.updatedAt":
 		if e.ComplexityRoot.ControlImplementationHistory.UpdatedAt == nil {
 			break
@@ -23488,6 +23495,10 @@ type ControlImplementationHistory implements Node {
   """
   systemInternalID: String @hidden(if: true)
   """
+  the title of the implementation
+  """
+  title: String
+  """
   status of the %s, e.g. draft, published, archived, etc.
   """
   status: ControlImplementationHistoryDocumentStatus
@@ -23584,6 +23595,7 @@ enum ControlImplementationHistoryOrderField {
   external_id
   internal_owner
   delegate_name
+  title
   STATUS
   implementation_date
   verified
@@ -44647,6 +44659,8 @@ func (ec *executionContext) childFields_ControlImplementationHistory(ctx context
 		return ec.fieldContext_ControlImplementationHistory_internalNotes(ctx, field)
 	case "systemInternalID":
 		return ec.fieldContext_ControlImplementationHistory_systemInternalID(ctx, field)
+	case "title":
+		return ec.fieldContext_ControlImplementationHistory_title(ctx, field)
 	case "status":
 		return ec.fieldContext_ControlImplementationHistory_status(ctx, field)
 	case "implementationDate":

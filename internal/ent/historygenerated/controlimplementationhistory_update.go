@@ -154,6 +154,9 @@ func (_u *ControlImplementationHistoryUpdate) sqlSave(ctx context.Context) (_nod
 	if _u.mutation.SystemInternalIDCleared() {
 		_spec.ClearField(controlimplementationhistory.FieldSystemInternalID, field.TypeString)
 	}
+	if _u.mutation.TitleCleared() {
+		_spec.ClearField(controlimplementationhistory.FieldTitle, field.TypeString)
+	}
 	if _u.mutation.StatusCleared() {
 		_spec.ClearField(controlimplementationhistory.FieldStatus, field.TypeEnum)
 	}
@@ -346,6 +349,9 @@ func (_u *ControlImplementationHistoryUpdateOne) sqlSave(ctx context.Context) (_
 	}
 	if _u.mutation.SystemInternalIDCleared() {
 		_spec.ClearField(controlimplementationhistory.FieldSystemInternalID, field.TypeString)
+	}
+	if _u.mutation.TitleCleared() {
+		_spec.ClearField(controlimplementationhistory.FieldTitle, field.TypeString)
 	}
 	if _u.mutation.StatusCleared() {
 		_spec.ClearField(controlimplementationhistory.FieldStatus, field.TypeEnum)

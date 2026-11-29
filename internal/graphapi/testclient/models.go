@@ -5336,6 +5336,8 @@ type ControlImplementation struct {
 	InternalNotes *string `json:"internalNotes,omitempty"`
 	// an internal identifier for the mapping, this field is only available to system admins
 	SystemInternalID *string `json:"systemInternalID,omitempty"`
+	// the title of the implementation
+	Title *string `json:"title,omitempty"`
 	// status of the %s, e.g. draft, published, archived, etc.
 	Status *enums.DocumentStatus `json:"status,omitempty"`
 	// date the control was implemented
@@ -5362,6 +5364,7 @@ type ControlImplementation struct {
 	Controls                    *ControlConnection        `json:"controls"`
 	Subcontrols                 *SubcontrolConnection     `json:"subcontrols"`
 	Tasks                       *TaskConnection           `json:"tasks"`
+	Evidence                    *EvidenceConnection       `json:"evidence"`
 	Platforms                   *PlatformConnection       `json:"platforms"`
 	SystemDetails               *SystemDetailConnection   `json:"systemDetails"`
 	Comments                    *NoteConnection           `json:"comments"`
@@ -5727,6 +5730,18 @@ type ControlImplementationWhereInput struct {
 	SystemInternalIDNotNil       *bool    `json:"systemInternalIDNotNil,omitempty"`
 	SystemInternalIDEqualFold    *string  `json:"systemInternalIDEqualFold,omitempty"`
 	SystemInternalIDContainsFold *string  `json:"systemInternalIDContainsFold,omitempty"`
+	// title field predicates
+	Title             *string  `json:"title,omitempty"`
+	TitleNeq          *string  `json:"titleNEQ,omitempty"`
+	TitleIn           []string `json:"titleIn,omitempty"`
+	TitleNotIn        []string `json:"titleNotIn,omitempty"`
+	TitleContains     *string  `json:"titleContains,omitempty"`
+	TitleHasPrefix    *string  `json:"titleHasPrefix,omitempty"`
+	TitleHasSuffix    *string  `json:"titleHasSuffix,omitempty"`
+	TitleIsNil        *bool    `json:"titleIsNil,omitempty"`
+	TitleNotNil       *bool    `json:"titleNotNil,omitempty"`
+	TitleEqualFold    *string  `json:"titleEqualFold,omitempty"`
+	TitleContainsFold *string  `json:"titleContainsFold,omitempty"`
 	// status field predicates
 	Status       *enums.DocumentStatus  `json:"status,omitempty"`
 	StatusNeq    *enums.DocumentStatus  `json:"statusNEQ,omitempty"`
@@ -5809,6 +5824,9 @@ type ControlImplementationWhereInput struct {
 	// tasks edge predicates
 	HasTasks     *bool             `json:"hasTasks,omitempty"`
 	HasTasksWith []*TaskWhereInput `json:"hasTasksWith,omitempty"`
+	// evidence edge predicates
+	HasEvidence     *bool                 `json:"hasEvidence,omitempty"`
+	HasEvidenceWith []*EvidenceWhereInput `json:"hasEvidenceWith,omitempty"`
 	// platforms edge predicates
 	HasPlatforms     *bool                 `json:"hasPlatforms,omitempty"`
 	HasPlatformsWith []*PlatformWhereInput `json:"hasPlatformsWith,omitempty"`
@@ -7598,6 +7616,8 @@ type CreateControlImplementationInput struct {
 	InternalNotes *string `json:"internalNotes,omitempty"`
 	// an internal identifier for the mapping, this field is only available to system admins
 	SystemInternalID *string `json:"systemInternalID,omitempty"`
+	// the title of the implementation
+	Title *string `json:"title,omitempty"`
 	// status of the %s, e.g. draft, published, archived, etc.
 	Status *enums.DocumentStatus `json:"status,omitempty"`
 	// date the control was implemented
@@ -7624,6 +7644,7 @@ type CreateControlImplementationInput struct {
 	ControlIDs                    []string `json:"controlIDs,omitempty"`
 	SubcontrolIDs                 []string `json:"subcontrolIDs,omitempty"`
 	TaskIDs                       []string `json:"taskIDs,omitempty"`
+	EvidenceIDs                   []string `json:"evidenceIDs,omitempty"`
 	PlatformIDs                   []string `json:"platformIDs,omitempty"`
 	SystemDetailIDs               []string `json:"systemDetailIDs,omitempty"`
 	CommentIDs                    []string `json:"commentIDs,omitempty"`
@@ -41181,6 +41202,9 @@ type UpdateControlImplementationInput struct {
 	// an internal identifier for the mapping, this field is only available to system admins
 	SystemInternalID      *string `json:"systemInternalID,omitempty"`
 	ClearSystemInternalID *bool   `json:"clearSystemInternalID,omitempty"`
+	// the title of the implementation
+	Title      *string `json:"title,omitempty"`
+	ClearTitle *bool   `json:"clearTitle,omitempty"`
 	// status of the %s, e.g. draft, published, archived, etc.
 	Status      *enums.DocumentStatus `json:"status,omitempty"`
 	ClearStatus *bool                 `json:"clearStatus,omitempty"`
@@ -41233,6 +41257,9 @@ type UpdateControlImplementationInput struct {
 	AddTaskIDs                       []string         `json:"addTaskIDs,omitempty"`
 	RemoveTaskIDs                    []string         `json:"removeTaskIDs,omitempty"`
 	ClearTasks                       *bool            `json:"clearTasks,omitempty"`
+	AddEvidenceIDs                   []string         `json:"addEvidenceIDs,omitempty"`
+	RemoveEvidenceIDs                []string         `json:"removeEvidenceIDs,omitempty"`
+	ClearEvidence                    *bool            `json:"clearEvidence,omitempty"`
 	AddPlatformIDs                   []string         `json:"addPlatformIDs,omitempty"`
 	RemovePlatformIDs                []string         `json:"removePlatformIDs,omitempty"`
 	ClearPlatforms                   *bool            `json:"clearPlatforms,omitempty"`
@@ -52680,6 +52707,7 @@ const (
 	ControlImplementationOrderFieldExternalID         ControlImplementationOrderField = "external_id"
 	ControlImplementationOrderFieldInternalOwner      ControlImplementationOrderField = "internal_owner"
 	ControlImplementationOrderFieldDelegateName       ControlImplementationOrderField = "delegate_name"
+	ControlImplementationOrderFieldTitle              ControlImplementationOrderField = "title"
 	ControlImplementationOrderFieldStatus             ControlImplementationOrderField = "STATUS"
 	ControlImplementationOrderFieldImplementationDate ControlImplementationOrderField = "implementation_date"
 	ControlImplementationOrderFieldVerified           ControlImplementationOrderField = "verified"
@@ -52692,6 +52720,7 @@ var AllControlImplementationOrderField = []ControlImplementationOrderField{
 	ControlImplementationOrderFieldExternalID,
 	ControlImplementationOrderFieldInternalOwner,
 	ControlImplementationOrderFieldDelegateName,
+	ControlImplementationOrderFieldTitle,
 	ControlImplementationOrderFieldStatus,
 	ControlImplementationOrderFieldImplementationDate,
 	ControlImplementationOrderFieldVerified,
@@ -52700,7 +52729,7 @@ var AllControlImplementationOrderField = []ControlImplementationOrderField{
 
 func (e ControlImplementationOrderField) IsValid() bool {
 	switch e {
-	case ControlImplementationOrderFieldCreatedAt, ControlImplementationOrderFieldUpdatedAt, ControlImplementationOrderFieldExternalID, ControlImplementationOrderFieldInternalOwner, ControlImplementationOrderFieldDelegateName, ControlImplementationOrderFieldStatus, ControlImplementationOrderFieldImplementationDate, ControlImplementationOrderFieldVerified, ControlImplementationOrderFieldVerificationDate:
+	case ControlImplementationOrderFieldCreatedAt, ControlImplementationOrderFieldUpdatedAt, ControlImplementationOrderFieldExternalID, ControlImplementationOrderFieldInternalOwner, ControlImplementationOrderFieldDelegateName, ControlImplementationOrderFieldTitle, ControlImplementationOrderFieldStatus, ControlImplementationOrderFieldImplementationDate, ControlImplementationOrderFieldVerified, ControlImplementationOrderFieldVerificationDate:
 		return true
 	}
 	return false

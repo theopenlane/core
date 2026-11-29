@@ -15,6 +15,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/controlimplementation"
+	"github.com/theopenlane/core/v2/internal/ent/generated/evidence"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/identityholder"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
@@ -51,6 +52,7 @@ type ControlImplementationQuery struct {
 	withControls                    *ControlQuery
 	withSubcontrols                 *SubcontrolQuery
 	withTasks                       *TaskQuery
+	withEvidence                    *EvidenceQuery
 	withPlatforms                   *PlatformQuery
 	withSystemDetails               *SystemDetailQuery
 	withComments                    *NoteQuery
@@ -64,6 +66,7 @@ type ControlImplementationQuery struct {
 	withNamedControls               map[string]*ControlQuery
 	withNamedSubcontrols            map[string]*SubcontrolQuery
 	withNamedTasks                  map[string]*TaskQuery
+	withNamedEvidence               map[string]*EvidenceQuery
 	withNamedPlatforms              map[string]*PlatformQuery
 	withNamedSystemDetails          map[string]*SystemDetailQuery
 	withNamedComments               map[string]*NoteQuery
@@ -411,6 +414,28 @@ func (_q *ControlImplementationQuery) QueryTasks() *TaskQuery {
 	return query
 }
 
+// QueryEvidence chains the current query on the "evidence" edge.
+func (_q *ControlImplementationQuery) QueryEvidence() *EvidenceQuery {
+	query := (&EvidenceClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(controlimplementation.Table, controlimplementation.FieldID, selector),
+			sqlgraph.To(evidence.Table, evidence.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, controlimplementation.EvidenceTable, controlimplementation.EvidencePrimaryKey...),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryPlatforms chains the current query on the "platforms" edge.
 func (_q *ControlImplementationQuery) QueryPlatforms() *PlatformQuery {
 	query := (&PlatformClient{config: _q.config}).Query()
@@ -683,6 +708,7 @@ func (_q *ControlImplementationQuery) Clone() *ControlImplementationQuery {
 		withControls:                    _q.withControls.Clone(),
 		withSubcontrols:                 _q.withSubcontrols.Clone(),
 		withTasks:                       _q.withTasks.Clone(),
+		withEvidence:                    _q.withEvidence.Clone(),
 		withPlatforms:                   _q.withPlatforms.Clone(),
 		withSystemDetails:               _q.withSystemDetails.Clone(),
 		withComments:                    _q.withComments.Clone(),
@@ -847,6 +873,17 @@ func (_q *ControlImplementationQuery) WithTasks(opts ...func(*TaskQuery)) *Contr
 	return _q
 }
 
+// WithEvidence tells the query-builder to eager-load the nodes that are connected to
+// the "evidence" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ControlImplementationQuery) WithEvidence(opts ...func(*EvidenceQuery)) *ControlImplementationQuery {
+	query := (&EvidenceClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withEvidence = query
+	return _q
+}
+
 // WithPlatforms tells the query-builder to eager-load the nodes that are connected to
 // the "platforms" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *ControlImplementationQuery) WithPlatforms(opts ...func(*PlatformQuery)) *ControlImplementationQuery {
@@ -965,7 +1002,7 @@ func (_q *ControlImplementationQuery) sqlAll(ctx context.Context, hooks ...query
 		nodes       = []*ControlImplementation{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [17]bool{
+		loadedTypes = [18]bool{
 			_q.withIntegrationRuns != nil,
 			_q.withOwner != nil,
 			_q.withBlockedGroups != nil,
@@ -980,6 +1017,7 @@ func (_q *ControlImplementationQuery) sqlAll(ctx context.Context, hooks ...query
 			_q.withControls != nil,
 			_q.withSubcontrols != nil,
 			_q.withTasks != nil,
+			_q.withEvidence != nil,
 			_q.withPlatforms != nil,
 			_q.withSystemDetails != nil,
 			_q.withComments != nil,
@@ -1102,6 +1140,13 @@ func (_q *ControlImplementationQuery) sqlAll(ctx context.Context, hooks ...query
 			return nil, err
 		}
 	}
+	if query := _q.withEvidence; query != nil {
+		if err := _q.loadEvidence(ctx, query, nodes,
+			func(n *ControlImplementation) { n.Edges.Evidence = []*Evidence{} },
+			func(n *ControlImplementation, e *Evidence) { n.Edges.Evidence = append(n.Edges.Evidence, e) }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withPlatforms; query != nil {
 		if err := _q.loadPlatforms(ctx, query, nodes,
 			func(n *ControlImplementation) { n.Edges.Platforms = []*Platform{} },
@@ -1171,6 +1216,13 @@ func (_q *ControlImplementationQuery) sqlAll(ctx context.Context, hooks ...query
 		if err := _q.loadTasks(ctx, query, nodes,
 			func(n *ControlImplementation) { n.appendNamedTasks(name) },
 			func(n *ControlImplementation, e *Task) { n.appendNamedTasks(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedEvidence {
+		if err := _q.loadEvidence(ctx, query, nodes,
+			func(n *ControlImplementation) { n.appendNamedEvidence(name) },
+			func(n *ControlImplementation, e *Evidence) { n.appendNamedEvidence(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -1803,6 +1855,67 @@ func (_q *ControlImplementationQuery) loadTasks(ctx context.Context, query *Task
 	}
 	return nil
 }
+func (_q *ControlImplementationQuery) loadEvidence(ctx context.Context, query *EvidenceQuery, nodes []*ControlImplementation, init func(*ControlImplementation), assign func(*ControlImplementation, *Evidence)) error {
+	edgeIDs := make([]driver.Value, len(nodes))
+	byID := make(map[string]*ControlImplementation)
+	nids := make(map[string]map[*ControlImplementation]struct{})
+	for i, node := range nodes {
+		edgeIDs[i] = node.ID
+		byID[node.ID] = node
+		if init != nil {
+			init(node)
+		}
+	}
+	query.Where(func(s *sql.Selector) {
+		joinT := sql.Table(controlimplementation.EvidenceTable)
+		s.Join(joinT).On(s.C(evidence.FieldID), joinT.C(controlimplementation.EvidencePrimaryKey[0]))
+		s.Where(sql.InValues(joinT.C(controlimplementation.EvidencePrimaryKey[1]), edgeIDs...))
+		columns := s.SelectedColumns()
+		s.Select(joinT.C(controlimplementation.EvidencePrimaryKey[1]))
+		s.AppendSelect(columns...)
+		s.SetDistinct(false)
+	})
+	if err := query.prepareQuery(ctx); err != nil {
+		return err
+	}
+	qr := QuerierFunc(func(ctx context.Context, q Query) (Value, error) {
+		return query.sqlAll(ctx, func(_ context.Context, spec *sqlgraph.QuerySpec) {
+			assign := spec.Assign
+			values := spec.ScanValues
+			spec.ScanValues = func(columns []string) ([]any, error) {
+				values, err := values(columns[1:])
+				if err != nil {
+					return nil, err
+				}
+				return append([]any{new(sql.NullString)}, values...), nil
+			}
+			spec.Assign = func(columns []string, values []any) error {
+				outValue := values[0].(*sql.NullString).String
+				inValue := values[1].(*sql.NullString).String
+				if nids[inValue] == nil {
+					nids[inValue] = map[*ControlImplementation]struct{}{byID[outValue]: {}}
+					return assign(columns[1:], values[1:])
+				}
+				nids[inValue][byID[outValue]] = struct{}{}
+				return nil
+			}
+		})
+	})
+	neighbors, err := withInterceptors[[]*Evidence](ctx, query, qr, query.inters)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected "evidence" node returned %v`, n.ID)
+		}
+		for kn := range nodes {
+			assign(kn, n)
+		}
+	}
+	return nil
+}
 func (_q *ControlImplementationQuery) loadPlatforms(ctx context.Context, query *PlatformQuery, nodes []*ControlImplementation, init func(*ControlImplementation), assign func(*ControlImplementation, *Platform)) error {
 	edgeIDs := make([]driver.Value, len(nodes))
 	byID := make(map[string]*ControlImplementation)
@@ -2167,6 +2280,20 @@ func (_q *ControlImplementationQuery) WithNamedTasks(name string, opts ...func(*
 		_q.withNamedTasks = make(map[string]*TaskQuery)
 	}
 	_q.withNamedTasks[name] = query
+	return _q
+}
+
+// WithNamedEvidence tells the query-builder to eager-load the nodes that are connected to the "evidence"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *ControlImplementationQuery) WithNamedEvidence(name string, opts ...func(*EvidenceQuery)) *ControlImplementationQuery {
+	query := (&EvidenceClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedEvidence == nil {
+		_q.withNamedEvidence = make(map[string]*EvidenceQuery)
+	}
+	_q.withNamedEvidence[name] = query
 	return _q
 }
 

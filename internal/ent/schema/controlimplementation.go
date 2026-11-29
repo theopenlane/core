@@ -49,6 +49,13 @@ func (ControlImplementation) PluralName() string {
 // Fields of the ControlImplementation
 func (ControlImplementation) Fields() []ent.Field {
 	return []ent.Field{
+		field.String("title").
+			Optional().
+			Annotations(
+				entx.FieldSearchable(),
+				entgql.OrderField("title"),
+			).
+			Comment("the title of the implementation"),
 		field.Enum("status").
 			GoType(enums.DocumentStatus("")).
 			Default(enums.DocumentDraft.String()).
@@ -139,6 +146,7 @@ func (c ControlImplementation) Edges() []ent.Edge {
 		}),
 
 		defaultEdgeToWithPagination(c, Task{}),
+		defaultEdgeFromWithPagination(c, Evidence{}),
 		defaultEdgeFromWithPagination(c, Platform{}),
 		defaultEdgeFromWithPagination(c, SystemDetail{}),
 		edgeToWithPagination(&edgeDefinition{

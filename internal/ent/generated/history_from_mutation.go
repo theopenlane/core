@@ -4986,6 +4986,10 @@ func (m *ControlImplementationMutation) CreateHistoryFromCreate(ctx context.Cont
 		create = create.SetNillableSystemInternalID(&systemInternalID)
 	}
 
+	if title, exists := m.Title(); exists {
+		create = create.SetTitle(title)
+	}
+
 	if status, exists := m.Status(); exists {
 		create = create.SetStatus(status)
 	}
@@ -5206,6 +5210,12 @@ func (m *ControlImplementationMutation) CreateHistoryFromUpdate(ctx context.Cont
 			create = create.SetNillableSystemInternalID(controlimplementation.SystemInternalID)
 		}
 
+		if title, exists := m.Title(); exists {
+			create = create.SetTitle(title)
+		} else {
+			create = create.SetTitle(controlimplementation.Title)
+		}
+
 		if status, exists := m.Status(); exists {
 			create = create.SetStatus(status)
 		} else {
@@ -5307,6 +5317,7 @@ func (m *ControlImplementationMutation) CreateHistoryFromDelete(ctx context.Cont
 			SetSystemOwned(controlimplementation.SystemOwned).
 			SetNillableInternalNotes(controlimplementation.InternalNotes).
 			SetNillableSystemInternalID(controlimplementation.SystemInternalID).
+			SetTitle(controlimplementation.Title).
 			SetStatus(controlimplementation.Status).
 			SetImplementationDate(controlimplementation.ImplementationDate).
 			SetVerified(controlimplementation.Verified).

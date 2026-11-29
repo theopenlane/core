@@ -18675,6 +18675,19 @@ type ControlImplementationWhereInput struct {
 	SystemInternalIDEqualFold    *string  `json:"systemInternalIDEqualFold,omitempty"`
 	SystemInternalIDContainsFold *string  `json:"systemInternalIDContainsFold,omitempty"`
 
+	// "title" field predicates.
+	Title             *string  `json:"title,omitempty"`
+	TitleNEQ          *string  `json:"titleNEQ,omitempty"`
+	TitleIn           []string `json:"titleIn,omitempty"`
+	TitleNotIn        []string `json:"titleNotIn,omitempty"`
+	TitleContains     *string  `json:"titleContains,omitempty"`
+	TitleHasPrefix    *string  `json:"titleHasPrefix,omitempty"`
+	TitleHasSuffix    *string  `json:"titleHasSuffix,omitempty"`
+	TitleIsNil        bool     `json:"titleIsNil,omitempty"`
+	TitleNotNil       bool     `json:"titleNotNil,omitempty"`
+	TitleEqualFold    *string  `json:"titleEqualFold,omitempty"`
+	TitleContainsFold *string  `json:"titleContainsFold,omitempty"`
+
 	// "status" field predicates.
 	Status       *enums.DocumentStatus  `json:"status,omitempty"`
 	StatusNEQ    *enums.DocumentStatus  `json:"statusNEQ,omitempty"`
@@ -18778,6 +18791,10 @@ type ControlImplementationWhereInput struct {
 	// "tasks" edge predicates.
 	HasTasks     *bool             `json:"hasTasks,omitempty"`
 	HasTasksWith []*TaskWhereInput `json:"hasTasksWith,omitempty"`
+
+	// "evidence" edge predicates.
+	HasEvidence     *bool                 `json:"hasEvidence,omitempty"`
+	HasEvidenceWith []*EvidenceWhereInput `json:"hasEvidenceWith,omitempty"`
 
 	// "platforms" edge predicates.
 	HasPlatforms     *bool                 `json:"hasPlatforms,omitempty"`
@@ -19628,6 +19645,39 @@ func (i *ControlImplementationWhereInput) P() (predicate.ControlImplementation, 
 	if i.SystemInternalIDContainsFold != nil {
 		predicates = append(predicates, controlimplementation.SystemInternalIDContainsFold(*i.SystemInternalIDContainsFold))
 	}
+	if i.Title != nil {
+		predicates = append(predicates, controlimplementation.TitleEQ(*i.Title))
+	}
+	if i.TitleNEQ != nil {
+		predicates = append(predicates, controlimplementation.TitleNEQ(*i.TitleNEQ))
+	}
+	if len(i.TitleIn) > 0 {
+		predicates = append(predicates, controlimplementation.TitleIn(i.TitleIn...))
+	}
+	if len(i.TitleNotIn) > 0 {
+		predicates = append(predicates, controlimplementation.TitleNotIn(i.TitleNotIn...))
+	}
+	if i.TitleContains != nil {
+		predicates = append(predicates, controlimplementation.TitleContains(*i.TitleContains))
+	}
+	if i.TitleHasPrefix != nil {
+		predicates = append(predicates, controlimplementation.TitleHasPrefix(*i.TitleHasPrefix))
+	}
+	if i.TitleHasSuffix != nil {
+		predicates = append(predicates, controlimplementation.TitleHasSuffix(*i.TitleHasSuffix))
+	}
+	if i.TitleIsNil {
+		predicates = append(predicates, controlimplementation.TitleIsNil())
+	}
+	if i.TitleNotNil {
+		predicates = append(predicates, controlimplementation.TitleNotNil())
+	}
+	if i.TitleEqualFold != nil {
+		predicates = append(predicates, controlimplementation.TitleEqualFold(*i.TitleEqualFold))
+	}
+	if i.TitleContainsFold != nil {
+		predicates = append(predicates, controlimplementation.TitleContainsFold(*i.TitleContainsFold))
+	}
 	if i.Status != nil {
 		predicates = append(predicates, controlimplementation.StatusEQ(*i.Status))
 	}
@@ -20006,6 +20056,25 @@ func (i *ControlImplementationWhereInput) P() (predicate.ControlImplementation, 
 			with = append(with, p)
 		}
 		predicates = append(predicates, controlimplementation.HasTasksWith(with...))
+	}
+	if i.HasEvidence != nil {
+		p := controlimplementation.HasEvidence()
+		if !*i.HasEvidence {
+			p = controlimplementation.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasEvidenceWith) > 0 {
+		with := make([]predicate.Evidence, 0, len(i.HasEvidenceWith))
+		with = append(with, evidence.DeletedAtIsNil())
+		for _, w := range i.HasEvidenceWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasEvidenceWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, controlimplementation.HasEvidenceWith(with...))
 	}
 	if i.HasPlatforms != nil {
 		p := controlimplementation.HasPlatforms()

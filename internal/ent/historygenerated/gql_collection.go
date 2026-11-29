@@ -2793,6 +2793,11 @@ func (_q *ControlImplementationHistoryQuery) collectField(ctx context.Context, o
 				selectedFields = append(selectedFields, controlimplementationhistory.FieldSystemInternalID)
 				fieldSeen[controlimplementationhistory.FieldSystemInternalID] = struct{}{}
 			}
+		case "title":
+			if _, ok := fieldSeen[controlimplementationhistory.FieldTitle]; !ok {
+				selectedFields = append(selectedFields, controlimplementationhistory.FieldTitle)
+				fieldSeen[controlimplementationhistory.FieldTitle] = struct{}{}
+			}
 		case "status":
 			if _, ok := fieldSeen[controlimplementationhistory.FieldStatus]; !ok {
 				selectedFields = append(selectedFields, controlimplementationhistory.FieldStatus)

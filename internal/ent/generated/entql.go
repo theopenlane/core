@@ -690,6 +690,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			controlimplementation.FieldSystemOwned:                   {Type: field.TypeBool, Column: controlimplementation.FieldSystemOwned},
 			controlimplementation.FieldInternalNotes:                 {Type: field.TypeString, Column: controlimplementation.FieldInternalNotes},
 			controlimplementation.FieldSystemInternalID:              {Type: field.TypeString, Column: controlimplementation.FieldSystemInternalID},
+			controlimplementation.FieldTitle:                         {Type: field.TypeString, Column: controlimplementation.FieldTitle},
 			controlimplementation.FieldStatus:                        {Type: field.TypeEnum, Column: controlimplementation.FieldStatus},
 			controlimplementation.FieldImplementationDate:            {Type: field.TypeTime, Column: controlimplementation.FieldImplementationDate},
 			controlimplementation.FieldVerified:                      {Type: field.TypeBool, Column: controlimplementation.FieldVerified},
@@ -6466,6 +6467,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Task",
 	)
 	graph.MustAddE(
+		"evidence",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   controlimplementation.EvidenceTable,
+			Columns: controlimplementation.EvidencePrimaryKey,
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"Evidence",
+	)
+	graph.MustAddE(
 		"platforms",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2M,
@@ -8352,10 +8365,10 @@ var schemaGraph = func() *sqlgraph.Schema {
 	graph.MustAddE(
 		"control_implementations",
 		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   evidence.ControlImplementationsTable,
-			Columns: []string{evidence.ControlImplementationsColumn},
+			Columns: evidence.ControlImplementationsPrimaryKey,
 			Bidi:    false,
 		},
 		"Evidence",
@@ -25703,6 +25716,11 @@ func (f *ControlImplementationFilter) WhereSystemInternalID(p entql.StringP) {
 	f.Where(p.Field(controlimplementation.FieldSystemInternalID))
 }
 
+// WhereTitle applies the entql string predicate on the title field.
+func (f *ControlImplementationFilter) WhereTitle(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldTitle))
+}
+
 // WhereStatus applies the entql string predicate on the status field.
 func (f *ControlImplementationFilter) WhereStatus(p entql.StringP) {
 	f.Where(p.Field(controlimplementation.FieldStatus))
@@ -25923,6 +25941,20 @@ func (f *ControlImplementationFilter) WhereHasTasks() {
 // WhereHasTasksWith applies a predicate to check if query has an edge tasks with a given conditions (other predicates).
 func (f *ControlImplementationFilter) WhereHasTasksWith(preds ...predicate.Task) {
 	f.Where(entql.HasEdgeWith("tasks", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasEvidence applies a predicate to check if query has an edge evidence.
+func (f *ControlImplementationFilter) WhereHasEvidence() {
+	f.Where(entql.HasEdge("evidence"))
+}
+
+// WhereHasEvidenceWith applies a predicate to check if query has an edge evidence with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasEvidenceWith(preds ...predicate.Evidence) {
+	f.Where(entql.HasEdgeWith("evidence", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}

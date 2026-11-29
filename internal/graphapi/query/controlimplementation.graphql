@@ -28,6 +28,7 @@ mutation CreateBulkCSVControlImplementation ($input: Upload!) {
 			systemInternalID
 			systemOwned
 			tags
+			title
 			updatedAt
 			updatedBy
 			updatedByImpersonator
@@ -84,6 +85,7 @@ mutation CreateBulkControlImplementation ($input: [CreateControlImplementationIn
 			systemInternalID
 			systemOwned
 			tags
+			title
 			updatedAt
 			updatedBy
 			updatedByImpersonator
@@ -140,6 +142,7 @@ mutation CreateControlImplementation ($input: CreateControlImplementationInput!)
 			systemInternalID
 			systemOwned
 			tags
+			title
 			updatedAt
 			updatedBy
 			updatedByImpersonator
@@ -244,6 +247,7 @@ query GetControlImplementationByID ($controlImplementationId: ID!) {
 		systemInternalID
 		systemOwned
 		tags
+		title
 		updatedAt
 		updatedBy
 		updatedByImpersonator
@@ -343,6 +347,7 @@ mutation UpdateControlImplementation ($updateControlImplementationId: ID!, $inpu
 			systemInternalID
 			systemOwned
 			tags
+			title
 			updatedAt
 			updatedBy
 			updatedByImpersonator

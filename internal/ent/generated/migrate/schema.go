@@ -1468,6 +1468,7 @@ var (
 		{Name: "system_owned", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
+		{Name: "title", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Nullable: true, Enums: []string{"PUBLISHED", "DRAFT", "NEEDS_APPROVAL", "APPROVED", "ARCHIVED", "PENDING"}, Default: "DRAFT"},
 		{Name: "implementation_date", Type: field.TypeTime, Nullable: true},
 		{Name: "verified", Type: field.TypeBool, Nullable: true},
@@ -1480,7 +1481,6 @@ var (
 		{Name: "delegate_user_id", Type: field.TypeString, Nullable: true},
 		{Name: "delegate_group_id", Type: field.TypeString, Nullable: true},
 		{Name: "delegate_identity_holder_id", Type: field.TypeString, Nullable: true},
-		{Name: "evidence_control_implementations", Type: field.TypeString, Nullable: true},
 		{Name: "internal_policy_control_implementations", Type: field.TypeString, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
 	}
@@ -1492,44 +1492,38 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "control_implementations_users_internal_owner_user",
-				Columns:    []*schema.Column{ControlImplementationsColumns[27]},
+				Columns:    []*schema.Column{ControlImplementationsColumns[28]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "control_implementations_groups_internal_owner_group",
-				Columns:    []*schema.Column{ControlImplementationsColumns[28]},
+				Columns:    []*schema.Column{ControlImplementationsColumns[29]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "control_implementations_identity_holders_internal_owner_identity_holder",
-				Columns:    []*schema.Column{ControlImplementationsColumns[29]},
+				Columns:    []*schema.Column{ControlImplementationsColumns[30]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "control_implementations_users_delegate_user",
-				Columns:    []*schema.Column{ControlImplementationsColumns[30]},
+				Columns:    []*schema.Column{ControlImplementationsColumns[31]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "control_implementations_groups_delegate_group",
-				Columns:    []*schema.Column{ControlImplementationsColumns[31]},
+				Columns:    []*schema.Column{ControlImplementationsColumns[32]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "control_implementations_identity_holders_delegate_identity_holder",
-				Columns:    []*schema.Column{ControlImplementationsColumns[32]},
-				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "control_implementations_evidences_control_implementations",
 				Columns:    []*schema.Column{ControlImplementationsColumns[33]},
-				RefColumns: []*schema.Column{EvidencesColumns[0]},
+				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
@@ -12972,6 +12966,31 @@ var (
 			},
 		},
 	}
+	// EvidenceControlImplementationsColumns holds the columns for the "evidence_control_implementations" table.
+	EvidenceControlImplementationsColumns = []*schema.Column{
+		{Name: "evidence_id", Type: field.TypeString},
+		{Name: "control_implementation_id", Type: field.TypeString},
+	}
+	// EvidenceControlImplementationsTable holds the schema information for the "evidence_control_implementations" table.
+	EvidenceControlImplementationsTable = &schema.Table{
+		Name:       "evidence_control_implementations",
+		Columns:    EvidenceControlImplementationsColumns,
+		PrimaryKey: []*schema.Column{EvidenceControlImplementationsColumns[0], EvidenceControlImplementationsColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "evidence_control_implementations_evidence_id",
+				Columns:    []*schema.Column{EvidenceControlImplementationsColumns[0]},
+				RefColumns: []*schema.Column{EvidencesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "evidence_control_implementations_control_implementation_id",
+				Columns:    []*schema.Column{EvidenceControlImplementationsColumns[1]},
+				RefColumns: []*schema.Column{ControlImplementationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// EvidenceFilesColumns holds the columns for the "evidence_files" table.
 	EvidenceFilesColumns = []*schema.Column{
 		{Name: "evidence_id", Type: field.TypeString},
@@ -17636,6 +17655,7 @@ var (
 		EvidenceControlsTable,
 		EvidenceSubcontrolsTable,
 		EvidenceControlObjectivesTable,
+		EvidenceControlImplementationsTable,
 		EvidenceFilesTable,
 		FileEventsTable,
 		FileSecretsTable,
@@ -17893,9 +17913,8 @@ func init() {
 	ControlImplementationsTable.ForeignKeys[3].RefTable = UsersTable
 	ControlImplementationsTable.ForeignKeys[4].RefTable = GroupsTable
 	ControlImplementationsTable.ForeignKeys[5].RefTable = IdentityHoldersTable
-	ControlImplementationsTable.ForeignKeys[6].RefTable = EvidencesTable
-	ControlImplementationsTable.ForeignKeys[7].RefTable = InternalPoliciesTable
-	ControlImplementationsTable.ForeignKeys[8].RefTable = OrganizationsTable
+	ControlImplementationsTable.ForeignKeys[6].RefTable = InternalPoliciesTable
+	ControlImplementationsTable.ForeignKeys[7].RefTable = OrganizationsTable
 	ControlObjectivesTable.ForeignKeys[0].RefTable = OrganizationsTable
 	CustomDomainsTable.ForeignKeys[0].RefTable = MappableDomainsTable
 	CustomDomainsTable.ForeignKeys[1].RefTable = DNSVerificationsTable
@@ -18608,6 +18627,8 @@ func init() {
 	EvidenceSubcontrolsTable.ForeignKeys[1].RefTable = SubcontrolsTable
 	EvidenceControlObjectivesTable.ForeignKeys[0].RefTable = EvidencesTable
 	EvidenceControlObjectivesTable.ForeignKeys[1].RefTable = ControlObjectivesTable
+	EvidenceControlImplementationsTable.ForeignKeys[0].RefTable = EvidencesTable
+	EvidenceControlImplementationsTable.ForeignKeys[1].RefTable = ControlImplementationsTable
 	EvidenceFilesTable.ForeignKeys[0].RefTable = EvidencesTable
 	EvidenceFilesTable.ForeignKeys[1].RefTable = FilesTable
 	FileEventsTable.ForeignKeys[0].RefTable = FilesTable

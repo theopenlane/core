@@ -43563,6 +43563,7 @@ type ControlImplementationMutation struct {
 	system_owned                          *bool
 	internal_notes                        *string
 	system_internal_id                    *string
+	title                                 *string
 	status                                *enums.DocumentStatus
 	implementation_date                   *time.Time
 	verified                              *bool
@@ -43606,6 +43607,9 @@ type ControlImplementationMutation struct {
 	tasks                                 map[string]struct{}
 	removedtasks                          map[string]struct{}
 	clearedtasks                          bool
+	evidence                              map[string]struct{}
+	removedevidence                       map[string]struct{}
+	clearedevidence                       bool
 	platforms                             map[string]struct{}
 	removedplatforms                      map[string]struct{}
 	clearedplatforms                      bool
@@ -45063,6 +45067,55 @@ func (m *ControlImplementationMutation) ResetSystemInternalID() {
 	delete(m.clearedFields, controlimplementation.FieldSystemInternalID)
 }
 
+// SetTitle sets the "title" field.
+func (m *ControlImplementationMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *ControlImplementationMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the ControlImplementation entity.
+// If the ControlImplementation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ClearTitle clears the value of the "title" field.
+func (m *ControlImplementationMutation) ClearTitle() {
+	m.title = nil
+	m.clearedFields[controlimplementation.FieldTitle] = struct{}{}
+}
+
+// TitleCleared returns if the "title" field was cleared in this mutation.
+func (m *ControlImplementationMutation) TitleCleared() bool {
+	_, ok := m.clearedFields[controlimplementation.FieldTitle]
+	return ok
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *ControlImplementationMutation) ResetTitle() {
+	m.title = nil
+	delete(m.clearedFields, controlimplementation.FieldTitle)
+}
+
 // SetStatus sets the "status" field.
 func (m *ControlImplementationMutation) SetStatus(es enums.DocumentStatus) {
 	m.status = &es
@@ -45940,6 +45993,60 @@ func (m *ControlImplementationMutation) ResetTasks() {
 	m.removedtasks = nil
 }
 
+// AddEvidenceIDs adds the "evidence" edge to the Evidence entity by ids.
+func (m *ControlImplementationMutation) AddEvidenceIDs(ids ...string) {
+	if m.evidence == nil {
+		m.evidence = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.evidence[ids[i]] = struct{}{}
+	}
+}
+
+// ClearEvidence clears the "evidence" edge to the Evidence entity.
+func (m *ControlImplementationMutation) ClearEvidence() {
+	m.clearedevidence = true
+}
+
+// EvidenceCleared reports if the "evidence" edge to the Evidence entity was cleared.
+func (m *ControlImplementationMutation) EvidenceCleared() bool {
+	return m.clearedevidence
+}
+
+// RemoveEvidenceIDs removes the "evidence" edge to the Evidence entity by IDs.
+func (m *ControlImplementationMutation) RemoveEvidenceIDs(ids ...string) {
+	if m.removedevidence == nil {
+		m.removedevidence = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.evidence, ids[i])
+		m.removedevidence[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedEvidence returns the removed IDs of the "evidence" edge to the Evidence entity.
+func (m *ControlImplementationMutation) RemovedEvidenceIDs() (ids []string) {
+	for id := range m.removedevidence {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// EvidenceIDs returns the "evidence" edge IDs in the mutation.
+func (m *ControlImplementationMutation) EvidenceIDs() (ids []string) {
+	for id := range m.evidence {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetEvidence resets all changes to the "evidence" edge.
+func (m *ControlImplementationMutation) ResetEvidence() {
+	m.evidence = nil
+	m.clearedevidence = false
+	m.removedevidence = nil
+}
+
 // AddPlatformIDs adds the "platforms" edge to the Platform entity by ids.
 func (m *ControlImplementationMutation) AddPlatformIDs(ids ...string) {
 	if m.platforms == nil {
@@ -46136,7 +46243,7 @@ func (m *ControlImplementationMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ControlImplementationMutation) Fields() []string {
-	fields := make([]string, 0, 33)
+	fields := make([]string, 0, 34)
 	if m.created_at != nil {
 		fields = append(fields, controlimplementation.FieldCreatedAt)
 	}
@@ -46218,6 +46325,9 @@ func (m *ControlImplementationMutation) Fields() []string {
 	if m.system_internal_id != nil {
 		fields = append(fields, controlimplementation.FieldSystemInternalID)
 	}
+	if m.title != nil {
+		fields = append(fields, controlimplementation.FieldTitle)
+	}
 	if m.status != nil {
 		fields = append(fields, controlimplementation.FieldStatus)
 	}
@@ -46298,6 +46408,8 @@ func (m *ControlImplementationMutation) Field(name string) (ent.Value, bool) {
 		return m.InternalNotes()
 	case controlimplementation.FieldSystemInternalID:
 		return m.SystemInternalID()
+	case controlimplementation.FieldTitle:
+		return m.Title()
 	case controlimplementation.FieldStatus:
 		return m.Status()
 	case controlimplementation.FieldImplementationDate:
@@ -46373,6 +46485,8 @@ func (m *ControlImplementationMutation) OldField(ctx context.Context, name strin
 		return m.OldInternalNotes(ctx)
 	case controlimplementation.FieldSystemInternalID:
 		return m.OldSystemInternalID(ctx)
+	case controlimplementation.FieldTitle:
+		return m.OldTitle(ctx)
 	case controlimplementation.FieldStatus:
 		return m.OldStatus(ctx)
 	case controlimplementation.FieldImplementationDate:
@@ -46583,6 +46697,13 @@ func (m *ControlImplementationMutation) SetField(name string, value ent.Value) e
 		}
 		m.SetSystemInternalID(v)
 		return nil
+	case controlimplementation.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
+		return nil
 	case controlimplementation.FieldStatus:
 		v, ok := value.(enums.DocumentStatus)
 		if !ok {
@@ -46736,6 +46857,9 @@ func (m *ControlImplementationMutation) ClearedFields() []string {
 	if m.FieldCleared(controlimplementation.FieldSystemInternalID) {
 		fields = append(fields, controlimplementation.FieldSystemInternalID)
 	}
+	if m.FieldCleared(controlimplementation.FieldTitle) {
+		fields = append(fields, controlimplementation.FieldTitle)
+	}
 	if m.FieldCleared(controlimplementation.FieldStatus) {
 		fields = append(fields, controlimplementation.FieldStatus)
 	}
@@ -46849,6 +46973,9 @@ func (m *ControlImplementationMutation) ClearField(name string) error {
 	case controlimplementation.FieldSystemInternalID:
 		m.ClearSystemInternalID()
 		return nil
+	case controlimplementation.FieldTitle:
+		m.ClearTitle()
+		return nil
 	case controlimplementation.FieldStatus:
 		m.ClearStatus()
 		return nil
@@ -46956,6 +47083,9 @@ func (m *ControlImplementationMutation) ResetField(name string) error {
 	case controlimplementation.FieldSystemInternalID:
 		m.ResetSystemInternalID()
 		return nil
+	case controlimplementation.FieldTitle:
+		m.ResetTitle()
+		return nil
 	case controlimplementation.FieldStatus:
 		m.ResetStatus()
 		return nil
@@ -46980,7 +47110,7 @@ func (m *ControlImplementationMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *ControlImplementationMutation) AddedEdges() []string {
-	edges := make([]string, 0, 17)
+	edges := make([]string, 0, 18)
 	if m.integration_runs != nil {
 		edges = append(edges, controlimplementation.EdgeIntegrationRuns)
 	}
@@ -47022,6 +47152,9 @@ func (m *ControlImplementationMutation) AddedEdges() []string {
 	}
 	if m.tasks != nil {
 		edges = append(edges, controlimplementation.EdgeTasks)
+	}
+	if m.evidence != nil {
+		edges = append(edges, controlimplementation.EdgeEvidence)
 	}
 	if m.platforms != nil {
 		edges = append(edges, controlimplementation.EdgePlatforms)
@@ -47109,6 +47242,12 @@ func (m *ControlImplementationMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case controlimplementation.EdgeEvidence:
+		ids := make([]ent.Value, 0, len(m.evidence))
+		for id := range m.evidence {
+			ids = append(ids, id)
+		}
+		return ids
 	case controlimplementation.EdgePlatforms:
 		ids := make([]ent.Value, 0, len(m.platforms))
 		for id := range m.platforms {
@@ -47133,7 +47272,7 @@ func (m *ControlImplementationMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *ControlImplementationMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 17)
+	edges := make([]string, 0, 18)
 	if m.removedintegration_runs != nil {
 		edges = append(edges, controlimplementation.EdgeIntegrationRuns)
 	}
@@ -47154,6 +47293,9 @@ func (m *ControlImplementationMutation) RemovedEdges() []string {
 	}
 	if m.removedtasks != nil {
 		edges = append(edges, controlimplementation.EdgeTasks)
+	}
+	if m.removedevidence != nil {
+		edges = append(edges, controlimplementation.EdgeEvidence)
 	}
 	if m.removedplatforms != nil {
 		edges = append(edges, controlimplementation.EdgePlatforms)
@@ -47213,6 +47355,12 @@ func (m *ControlImplementationMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case controlimplementation.EdgeEvidence:
+		ids := make([]ent.Value, 0, len(m.removedevidence))
+		for id := range m.removedevidence {
+			ids = append(ids, id)
+		}
+		return ids
 	case controlimplementation.EdgePlatforms:
 		ids := make([]ent.Value, 0, len(m.removedplatforms))
 		for id := range m.removedplatforms {
@@ -47237,7 +47385,7 @@ func (m *ControlImplementationMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *ControlImplementationMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 17)
+	edges := make([]string, 0, 18)
 	if m.clearedintegration_runs {
 		edges = append(edges, controlimplementation.EdgeIntegrationRuns)
 	}
@@ -47279,6 +47427,9 @@ func (m *ControlImplementationMutation) ClearedEdges() []string {
 	}
 	if m.clearedtasks {
 		edges = append(edges, controlimplementation.EdgeTasks)
+	}
+	if m.clearedevidence {
+		edges = append(edges, controlimplementation.EdgeEvidence)
 	}
 	if m.clearedplatforms {
 		edges = append(edges, controlimplementation.EdgePlatforms)
@@ -47324,6 +47475,8 @@ func (m *ControlImplementationMutation) EdgeCleared(name string) bool {
 		return m.clearedsubcontrols
 	case controlimplementation.EdgeTasks:
 		return m.clearedtasks
+	case controlimplementation.EdgeEvidence:
+		return m.clearedevidence
 	case controlimplementation.EdgePlatforms:
 		return m.clearedplatforms
 	case controlimplementation.EdgeSystemDetails:
@@ -47408,6 +47561,9 @@ func (m *ControlImplementationMutation) ResetEdge(name string) error {
 		return nil
 	case controlimplementation.EdgeTasks:
 		m.ResetTasks()
+		return nil
+	case controlimplementation.EdgeEvidence:
+		m.ResetEvidence()
 		return nil
 	case controlimplementation.EdgePlatforms:
 		m.ResetPlatforms()

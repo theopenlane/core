@@ -29926,6 +29926,7 @@ type ControlImplementationHistoryMutation struct {
 	system_owned                      *bool
 	internal_notes                    *string
 	system_internal_id                *string
+	title                             *string
 	status                            *enums.DocumentStatus
 	implementation_date               *time.Time
 	verified                          *bool
@@ -31503,6 +31504,55 @@ func (m *ControlImplementationHistoryMutation) ResetSystemInternalID() {
 	delete(m.clearedFields, controlimplementationhistory.FieldSystemInternalID)
 }
 
+// SetTitle sets the "title" field.
+func (m *ControlImplementationHistoryMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *ControlImplementationHistoryMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ClearTitle clears the value of the "title" field.
+func (m *ControlImplementationHistoryMutation) ClearTitle() {
+	m.title = nil
+	m.clearedFields[controlimplementationhistory.FieldTitle] = struct{}{}
+}
+
+// TitleCleared returns if the "title" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) TitleCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldTitle]
+	return ok
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *ControlImplementationHistoryMutation) ResetTitle() {
+	m.title = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldTitle)
+}
+
 // SetStatus sets the "status" field.
 func (m *ControlImplementationHistoryMutation) SetStatus(es enums.DocumentStatus) {
 	m.status = &es
@@ -31847,7 +31897,7 @@ func (m *ControlImplementationHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ControlImplementationHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 36)
+	fields := make([]string, 0, 37)
 	if m.history_time != nil {
 		fields = append(fields, controlimplementationhistory.FieldHistoryTime)
 	}
@@ -31938,6 +31988,9 @@ func (m *ControlImplementationHistoryMutation) Fields() []string {
 	if m.system_internal_id != nil {
 		fields = append(fields, controlimplementationhistory.FieldSystemInternalID)
 	}
+	if m.title != nil {
+		fields = append(fields, controlimplementationhistory.FieldTitle)
+	}
 	if m.status != nil {
 		fields = append(fields, controlimplementationhistory.FieldStatus)
 	}
@@ -32024,6 +32077,8 @@ func (m *ControlImplementationHistoryMutation) Field(name string) (ent.Value, bo
 		return m.InternalNotes()
 	case controlimplementationhistory.FieldSystemInternalID:
 		return m.SystemInternalID()
+	case controlimplementationhistory.FieldTitle:
+		return m.Title()
 	case controlimplementationhistory.FieldStatus:
 		return m.Status()
 	case controlimplementationhistory.FieldImplementationDate:
@@ -32105,6 +32160,8 @@ func (m *ControlImplementationHistoryMutation) OldField(ctx context.Context, nam
 		return m.OldInternalNotes(ctx)
 	case controlimplementationhistory.FieldSystemInternalID:
 		return m.OldSystemInternalID(ctx)
+	case controlimplementationhistory.FieldTitle:
+		return m.OldTitle(ctx)
 	case controlimplementationhistory.FieldStatus:
 		return m.OldStatus(ctx)
 	case controlimplementationhistory.FieldImplementationDate:
@@ -32336,6 +32393,13 @@ func (m *ControlImplementationHistoryMutation) SetField(name string, value ent.V
 		}
 		m.SetSystemInternalID(v)
 		return nil
+	case controlimplementationhistory.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
+		return nil
 	case controlimplementationhistory.FieldStatus:
 		v, ok := value.(enums.DocumentStatus)
 		if !ok {
@@ -32492,6 +32556,9 @@ func (m *ControlImplementationHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(controlimplementationhistory.FieldSystemInternalID) {
 		fields = append(fields, controlimplementationhistory.FieldSystemInternalID)
 	}
+	if m.FieldCleared(controlimplementationhistory.FieldTitle) {
+		fields = append(fields, controlimplementationhistory.FieldTitle)
+	}
 	if m.FieldCleared(controlimplementationhistory.FieldStatus) {
 		fields = append(fields, controlimplementationhistory.FieldStatus)
 	}
@@ -32608,6 +32675,9 @@ func (m *ControlImplementationHistoryMutation) ClearField(name string) error {
 	case controlimplementationhistory.FieldSystemInternalID:
 		m.ClearSystemInternalID()
 		return nil
+	case controlimplementationhistory.FieldTitle:
+		m.ClearTitle()
+		return nil
 	case controlimplementationhistory.FieldStatus:
 		m.ClearStatus()
 		return nil
@@ -32723,6 +32793,9 @@ func (m *ControlImplementationHistoryMutation) ResetField(name string) error {
 		return nil
 	case controlimplementationhistory.FieldSystemInternalID:
 		m.ResetSystemInternalID()
+		return nil
+	case controlimplementationhistory.FieldTitle:
+		m.ResetTitle()
 		return nil
 	case controlimplementationhistory.FieldStatus:
 		m.ResetStatus()

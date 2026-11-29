@@ -219,6 +219,7 @@ func searchControlImplementations(ctx context.Context, query string, after *entg
 					likeQuery := "%" + query + "%"
 					s.Where(sql.ExprP("(tags)::text LIKE $4", likeQuery)) // search by Tags
 				},
+				controlimplementation.TitleContainsFold(query), // search by Title
 			),
 		)
 

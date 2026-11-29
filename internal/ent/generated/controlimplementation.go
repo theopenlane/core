@@ -77,6 +77,8 @@ type ControlImplementation struct {
 	InternalNotes *string `json:"internal_notes,omitempty"`
 	// an internal identifier for the mapping, this field is only available to system admins
 	SystemInternalID *string `json:"system_internal_id,omitempty"`
+	// the title of the implementation
+	Title string `json:"title,omitempty"`
 	// status of the %s, e.g. draft, published, archived, etc.
 	Status enums.DocumentStatus `json:"status,omitempty"`
 	// date the control was implemented
@@ -92,7 +94,6 @@ type ControlImplementation struct {
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ControlImplementationQuery when eager-loading is set.
 	Edges                                   ControlImplementationEdges `json:"edges"`
-	evidence_control_implementations        *string
 	internal_policy_control_implementations *string
 	selectValues                            sql.SelectValues
 }
@@ -127,6 +128,8 @@ type ControlImplementationEdges struct {
 	Subcontrols []*Subcontrol `json:"subcontrols,omitempty"`
 	// Tasks holds the value of the tasks edge.
 	Tasks []*Task `json:"tasks,omitempty"`
+	// Evidence holds the value of the evidence edge.
+	Evidence []*Evidence `json:"evidence,omitempty"`
 	// Platforms holds the value of the platforms edge.
 	Platforms []*Platform `json:"platforms,omitempty"`
 	// SystemDetails holds the value of the system_details edge.
@@ -135,9 +138,9 @@ type ControlImplementationEdges struct {
 	Comments []*Note `json:"comments,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [17]bool
+	loadedTypes [18]bool
 	// totalCount holds the count of the edges above.
-	totalCount [17]map[string]int
+	totalCount [18]map[string]int
 
 	namedIntegrationRuns map[string][]*IntegrationRun
 	namedBlockedGroups   map[string][]*Group
@@ -146,6 +149,7 @@ type ControlImplementationEdges struct {
 	namedControls        map[string][]*Control
 	namedSubcontrols     map[string][]*Subcontrol
 	namedTasks           map[string][]*Task
+	namedEvidence        map[string][]*Evidence
 	namedPlatforms       map[string][]*Platform
 	namedSystemDetails   map[string][]*SystemDetail
 	namedComments        map[string][]*Note
@@ -291,10 +295,19 @@ func (e ControlImplementationEdges) TasksOrErr() ([]*Task, error) {
 	return nil, &NotLoadedError{edge: "tasks"}
 }
 
+// EvidenceOrErr returns the Evidence value or an error if the edge
+// was not loaded in eager-loading.
+func (e ControlImplementationEdges) EvidenceOrErr() ([]*Evidence, error) {
+	if e.loadedTypes[14] {
+		return e.Evidence, nil
+	}
+	return nil, &NotLoadedError{edge: "evidence"}
+}
+
 // PlatformsOrErr returns the Platforms value or an error if the edge
 // was not loaded in eager-loading.
 func (e ControlImplementationEdges) PlatformsOrErr() ([]*Platform, error) {
-	if e.loadedTypes[14] {
+	if e.loadedTypes[15] {
 		return e.Platforms, nil
 	}
 	return nil, &NotLoadedError{edge: "platforms"}
@@ -303,7 +316,7 @@ func (e ControlImplementationEdges) PlatformsOrErr() ([]*Platform, error) {
 // SystemDetailsOrErr returns the SystemDetails value or an error if the edge
 // was not loaded in eager-loading.
 func (e ControlImplementationEdges) SystemDetailsOrErr() ([]*SystemDetail, error) {
-	if e.loadedTypes[15] {
+	if e.loadedTypes[16] {
 		return e.SystemDetails, nil
 	}
 	return nil, &NotLoadedError{edge: "system_details"}
@@ -312,7 +325,7 @@ func (e ControlImplementationEdges) SystemDetailsOrErr() ([]*SystemDetail, error
 // CommentsOrErr returns the Comments value or an error if the edge
 // was not loaded in eager-loading.
 func (e ControlImplementationEdges) CommentsOrErr() ([]*Note, error) {
-	if e.loadedTypes[16] {
+	if e.loadedTypes[17] {
 		return e.Comments, nil
 	}
 	return nil, &NotLoadedError{edge: "comments"}
@@ -327,13 +340,11 @@ func (*ControlImplementation) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case controlimplementation.FieldSystemOwned, controlimplementation.FieldVerified:
 			values[i] = new(sql.NullBool)
-		case controlimplementation.FieldID, controlimplementation.FieldCreatedBy, controlimplementation.FieldUpdatedBy, controlimplementation.FieldUpdatedByImpersonator, controlimplementation.FieldDeletedBy, controlimplementation.FieldSourceDefinitionID, controlimplementation.FieldSourceDefinitionVersion, controlimplementation.FieldSourceInstanceID, controlimplementation.FieldManagedBy, controlimplementation.FieldIntegrationRunID, controlimplementation.FieldSourceKey, controlimplementation.FieldExternalID, controlimplementation.FieldOwnerID, controlimplementation.FieldInternalOwner, controlimplementation.FieldInternalOwnerUserID, controlimplementation.FieldInternalOwnerGroupID, controlimplementation.FieldInternalOwnerIdentityHolderID, controlimplementation.FieldDelegateName, controlimplementation.FieldDelegateUserID, controlimplementation.FieldDelegateGroupID, controlimplementation.FieldDelegateIdentityHolderID, controlimplementation.FieldInternalNotes, controlimplementation.FieldSystemInternalID, controlimplementation.FieldStatus, controlimplementation.FieldDetails:
+		case controlimplementation.FieldID, controlimplementation.FieldCreatedBy, controlimplementation.FieldUpdatedBy, controlimplementation.FieldUpdatedByImpersonator, controlimplementation.FieldDeletedBy, controlimplementation.FieldSourceDefinitionID, controlimplementation.FieldSourceDefinitionVersion, controlimplementation.FieldSourceInstanceID, controlimplementation.FieldManagedBy, controlimplementation.FieldIntegrationRunID, controlimplementation.FieldSourceKey, controlimplementation.FieldExternalID, controlimplementation.FieldOwnerID, controlimplementation.FieldInternalOwner, controlimplementation.FieldInternalOwnerUserID, controlimplementation.FieldInternalOwnerGroupID, controlimplementation.FieldInternalOwnerIdentityHolderID, controlimplementation.FieldDelegateName, controlimplementation.FieldDelegateUserID, controlimplementation.FieldDelegateGroupID, controlimplementation.FieldDelegateIdentityHolderID, controlimplementation.FieldInternalNotes, controlimplementation.FieldSystemInternalID, controlimplementation.FieldTitle, controlimplementation.FieldStatus, controlimplementation.FieldDetails:
 			values[i] = new(sql.NullString)
 		case controlimplementation.FieldCreatedAt, controlimplementation.FieldUpdatedAt, controlimplementation.FieldDeletedAt, controlimplementation.FieldImplementationDate, controlimplementation.FieldVerificationDate:
 			values[i] = new(sql.NullTime)
-		case controlimplementation.ForeignKeys[0]: // evidence_control_implementations
-			values[i] = new(sql.NullString)
-		case controlimplementation.ForeignKeys[1]: // internal_policy_control_implementations
+		case controlimplementation.ForeignKeys[0]: // internal_policy_control_implementations
 			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -523,6 +534,12 @@ func (_m *ControlImplementation) assignValues(columns []string, values []any) er
 				_m.SystemInternalID = new(string)
 				*_m.SystemInternalID = value.String
 			}
+		case controlimplementation.FieldTitle:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field title", values[i])
+			} else if value.Valid {
+				_m.Title = value.String
+			}
 		case controlimplementation.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
@@ -562,13 +579,6 @@ func (_m *ControlImplementation) assignValues(columns []string, values []any) er
 				}
 			}
 		case controlimplementation.ForeignKeys[0]:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field evidence_control_implementations", values[i])
-			} else if value.Valid {
-				_m.evidence_control_implementations = new(string)
-				*_m.evidence_control_implementations = value.String
-			}
-		case controlimplementation.ForeignKeys[1]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field internal_policy_control_implementations", values[i])
 			} else if value.Valid {
@@ -656,6 +666,11 @@ func (_m *ControlImplementation) QuerySubcontrols() *SubcontrolQuery {
 // QueryTasks queries the "tasks" edge of the ControlImplementation entity.
 func (_m *ControlImplementation) QueryTasks() *TaskQuery {
 	return NewControlImplementationClient(_m.config).QueryTasks(_m)
+}
+
+// QueryEvidence queries the "evidence" edge of the ControlImplementation entity.
+func (_m *ControlImplementation) QueryEvidence() *EvidenceQuery {
+	return NewControlImplementationClient(_m.config).QueryEvidence(_m)
 }
 
 // QueryPlatforms queries the "platforms" edge of the ControlImplementation entity.
@@ -782,6 +797,9 @@ func (_m *ControlImplementation) String() string {
 		builder.WriteString("system_internal_id=")
 		builder.WriteString(*v)
 	}
+	builder.WriteString(", ")
+	builder.WriteString("title=")
+	builder.WriteString(_m.Title)
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))
@@ -969,6 +987,30 @@ func (_m *ControlImplementation) appendNamedTasks(name string, edges ...*Task) {
 		_m.Edges.namedTasks[name] = []*Task{}
 	} else {
 		_m.Edges.namedTasks[name] = append(_m.Edges.namedTasks[name], edges...)
+	}
+}
+
+// NamedEvidence returns the Evidence named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *ControlImplementation) NamedEvidence(name string) ([]*Evidence, error) {
+	if _m.Edges.namedEvidence == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedEvidence[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *ControlImplementation) appendNamedEvidence(name string, edges ...*Evidence) {
+	if _m.Edges.namedEvidence == nil {
+		_m.Edges.namedEvidence = make(map[string][]*Evidence)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedEvidence[name] = []*Evidence{}
+	} else {
+		_m.Edges.namedEvidence[name] = append(_m.Edges.namedEvidence[name], edges...)
 	}
 }
 

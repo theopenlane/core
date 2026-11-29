@@ -5321,6 +5321,20 @@ var (
 			}
 		},
 	}
+	// ControlImplementationHistoryOrderFieldTitle orders ControlImplementationHistory by title.
+	ControlImplementationHistoryOrderFieldTitle = &ControlImplementationHistoryOrderField{
+		Value: func(_m *ControlImplementationHistory) (ent.Value, error) {
+			return _m.Title, nil
+		},
+		column: controlimplementationhistory.FieldTitle,
+		toTerm: controlimplementationhistory.ByTitle,
+		toCursor: func(_m *ControlImplementationHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Title,
+			}
+		},
+	}
 	// ControlImplementationHistoryOrderFieldStatus orders ControlImplementationHistory by status.
 	ControlImplementationHistoryOrderFieldStatus = &ControlImplementationHistoryOrderField{
 		Value: func(_m *ControlImplementationHistory) (ent.Value, error) {
@@ -5395,6 +5409,8 @@ func (f ControlImplementationHistoryOrderField) String() string {
 		str = "internal_owner"
 	case ControlImplementationHistoryOrderFieldDelegateName.column:
 		str = "delegate_name"
+	case ControlImplementationHistoryOrderFieldTitle.column:
+		str = "title"
 	case ControlImplementationHistoryOrderFieldStatus.column:
 		str = "STATUS"
 	case ControlImplementationHistoryOrderFieldImplementationDate.column:
@@ -5431,6 +5447,8 @@ func (f *ControlImplementationHistoryOrderField) UnmarshalGQL(v interface{}) err
 		*f = *ControlImplementationHistoryOrderFieldInternalOwner
 	case "delegate_name":
 		*f = *ControlImplementationHistoryOrderFieldDelegateName
+	case "title":
+		*f = *ControlImplementationHistoryOrderFieldTitle
 	case "STATUS":
 		*f = *ControlImplementationHistoryOrderFieldStatus
 	case "implementation_date":

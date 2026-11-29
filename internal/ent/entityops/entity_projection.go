@@ -484,6 +484,7 @@ type ControlImplementationProjection struct {
 	SystemInternalID              string               `json:"system_internal_id,omitempty"`
 	SystemOwned                   bool                 `json:"system_owned,omitempty"`
 	Tags                          []string             `json:"tags,omitempty"`
+	Title                         string               `json:"title,omitempty"`
 	UpdatedAt                     time.Time            `json:"updated_at,omitempty"`
 	UpdatedBy                     string               `json:"updated_by,omitempty"`
 	UpdatedByImpersonator         string               `json:"updated_by_impersonator,omitempty"`

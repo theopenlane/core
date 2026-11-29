@@ -1176,6 +1176,7 @@ type ComplexityRoot struct {
 		Details                       func(childComplexity int) int
 		DetailsJSON                   func(childComplexity int) int
 		Editors                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
+		Evidence                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EvidenceOrder, where *generated.EvidenceWhereInput) int
 		ExternalID                    func(childComplexity int) int
 		ID                            func(childComplexity int) int
 		ImplementationDate            func(childComplexity int) int
@@ -1204,6 +1205,7 @@ type ComplexityRoot struct {
 		SystemOwned                   func(childComplexity int) int
 		Tags                          func(childComplexity int) int
 		Tasks                         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TaskOrder, where *generated.TaskWhereInput) int
+		Title                         func(childComplexity int) int
 		UpdatedAt                     func(childComplexity int) int
 		UpdatedBy                     func(childComplexity int) int
 		UpdatedByImpersonator         func(childComplexity int) int
@@ -13861,6 +13863,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementation.Editors(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.GroupOrder), args["where"].(*generated.GroupWhereInput)), true
+	case "ControlImplementation.evidence":
+		if e.ComplexityRoot.ControlImplementation.Evidence == nil {
+			break
+		}
+
+		args, err := ec.field_ControlImplementation_evidence_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.ControlImplementation.Evidence(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.EvidenceOrder), args["where"].(*generated.EvidenceWhereInput)), true
 	case "ControlImplementation.externalID":
 		if e.ComplexityRoot.ControlImplementation.ExternalID == nil {
 			break
@@ -14054,6 +14067,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementation.Tasks(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.TaskOrder), args["where"].(*generated.TaskWhereInput)), true
+	case "ControlImplementation.title":
+		if e.ComplexityRoot.ControlImplementation.Title == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.Title(childComplexity), true
 	case "ControlImplementation.updatedAt":
 		if e.ComplexityRoot.ControlImplementation.UpdatedAt == nil {
 			break
@@ -69303,6 +69322,10 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
   """
   systemInternalID: String @hidden(if: true)
   """
+  the title of the implementation
+  """
+  title: String
+  """
   status of the %s, e.g. draft, published, archived, etc.
   """
   status: ControlImplementationDocumentStatus
@@ -69550,6 +69573,37 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     """
     where: TaskWhereInput
   ): TaskConnection!
+  evidence(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Evidences returned from the connection.
+    """
+    orderBy: [EvidenceOrder!]
+
+    """
+    Filtering options for Evidences returned from the connection.
+    """
+    where: EvidenceWhereInput
+  ): EvidenceConnection!
   platforms(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -69707,6 +69761,7 @@ enum ControlImplementationOrderField {
   external_id
   internal_owner
   delegate_name
+  title
   STATUS
   implementation_date
   verified
@@ -70051,6 +70106,20 @@ input ControlImplementationWhereInput {
   systemInternalIDEqualFold: String
   systemInternalIDContainsFold: String
   """
+  title field predicates
+  """
+  title: String
+  titleNEQ: String
+  titleIn: [String!]
+  titleNotIn: [String!]
+  titleContains: String
+  titleHasPrefix: String
+  titleHasSuffix: String
+  titleIsNil: Boolean
+  titleNotNil: Boolean
+  titleEqualFold: String
+  titleContainsFold: String
+  """
   status field predicates
   """
   status: ControlImplementationDocumentStatus
@@ -70170,6 +70239,11 @@ input ControlImplementationWhereInput {
   """
   hasTasks: Boolean
   hasTasksWith: [TaskWhereInput!]
+  """
+  evidence edge predicates
+  """
+  hasEvidence: Boolean
+  hasEvidenceWith: [EvidenceWhereInput!]
   """
   platforms edge predicates
   """
@@ -72878,6 +72952,10 @@ input CreateControlImplementationInput {
   """
   systemInternalID: String @readOnly
   """
+  the title of the implementation
+  """
+  title: String
+  """
   status of the %s, e.g. draft, published, archived, etc.
   """
   status: ControlImplementationDocumentStatus
@@ -72915,6 +72993,7 @@ input CreateControlImplementationInput {
   controlIDs: [ID!]
   subcontrolIDs: [ID!]
   taskIDs: [ID!]
+  evidenceIDs: [ID!]
   platformIDs: [ID!]
   systemDetailIDs: [ID!]
   commentIDs: [ID!]
@@ -137855,6 +137934,11 @@ input UpdateControlImplementationInput {
   systemInternalID: String @readOnly
   clearSystemInternalID: Boolean @readOnly
   """
+  the title of the implementation
+  """
+  title: String
+  clearTitle: Boolean
+  """
   status of the %s, e.g. draft, published, archived, etc.
   """
   status: ControlImplementationDocumentStatus
@@ -137918,6 +138002,9 @@ input UpdateControlImplementationInput {
   addTaskIDs: [ID!]
   removeTaskIDs: [ID!]
   clearTasks: Boolean
+  addEvidenceIDs: [ID!]
+  removeEvidenceIDs: [ID!]
+  clearEvidence: Boolean
   addPlatformIDs: [ID!]
   removePlatformIDs: [ID!]
   clearPlatforms: Boolean
@@ -168216,6 +168303,8 @@ func (ec *executionContext) childFields_ControlImplementation(ctx context.Contex
 		return ec.fieldContext_ControlImplementation_internalNotes(ctx, field)
 	case "systemInternalID":
 		return ec.fieldContext_ControlImplementation_systemInternalID(ctx, field)
+	case "title":
+		return ec.fieldContext_ControlImplementation_title(ctx, field)
 	case "status":
 		return ec.fieldContext_ControlImplementation_status(ctx, field)
 	case "implementationDate":
@@ -168256,6 +168345,8 @@ func (ec *executionContext) childFields_ControlImplementation(ctx context.Contex
 		return ec.fieldContext_ControlImplementation_subcontrols(ctx, field)
 	case "tasks":
 		return ec.fieldContext_ControlImplementation_tasks(ctx, field)
+	case "evidence":
+		return ec.fieldContext_ControlImplementation_evidence(ctx, field)
 	case "platforms":
 		return ec.fieldContext_ControlImplementation_platforms(ctx, field)
 	case "systemDetails":

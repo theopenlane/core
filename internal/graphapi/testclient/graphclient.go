@@ -27504,6 +27504,7 @@ type CreateBulkCSVControlImplementation_CreateBulkCSVControlImplementation_Contr
 	SystemInternalID              *string                                                                                                  "json:\"systemInternalID,omitempty\" graphql:\"systemInternalID\""
 	SystemOwned                   *bool                                                                                                    "json:\"systemOwned,omitempty\" graphql:\"systemOwned\""
 	Tags                          []string                                                                                                 "json:\"tags,omitempty\" graphql:\"tags\""
+	Title                         *string                                                                                                  "json:\"title,omitempty\" graphql:\"title\""
 	UpdatedAt                     *time.Time                                                                                               "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
 	UpdatedBy                     *string                                                                                                  "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
 	UpdatedByImpersonator         *string                                                                                                  "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
@@ -27685,6 +27686,12 @@ func (t *CreateBulkCSVControlImplementation_CreateBulkCSVControlImplementation_C
 	}
 	return t.Tags
 }
+func (t *CreateBulkCSVControlImplementation_CreateBulkCSVControlImplementation_ControlImplementations) GetTitle() *string {
+	if t == nil {
+		t = &CreateBulkCSVControlImplementation_CreateBulkCSVControlImplementation_ControlImplementations{}
+	}
+	return t.Title
+}
 func (t *CreateBulkCSVControlImplementation_CreateBulkCSVControlImplementation_ControlImplementations) GetUpdatedAt() *time.Time {
 	if t == nil {
 		t = &CreateBulkCSVControlImplementation_CreateBulkCSVControlImplementation_ControlImplementations{}
@@ -27851,6 +27858,7 @@ type CreateBulkControlImplementation_CreateBulkControlImplementation_ControlImpl
 	SystemInternalID              *string                                                                                            "json:\"systemInternalID,omitempty\" graphql:\"systemInternalID\""
 	SystemOwned                   *bool                                                                                              "json:\"systemOwned,omitempty\" graphql:\"systemOwned\""
 	Tags                          []string                                                                                           "json:\"tags,omitempty\" graphql:\"tags\""
+	Title                         *string                                                                                            "json:\"title,omitempty\" graphql:\"title\""
 	UpdatedAt                     *time.Time                                                                                         "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
 	UpdatedBy                     *string                                                                                            "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
 	UpdatedByImpersonator         *string                                                                                            "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
@@ -28032,6 +28040,12 @@ func (t *CreateBulkControlImplementation_CreateBulkControlImplementation_Control
 	}
 	return t.Tags
 }
+func (t *CreateBulkControlImplementation_CreateBulkControlImplementation_ControlImplementations) GetTitle() *string {
+	if t == nil {
+		t = &CreateBulkControlImplementation_CreateBulkControlImplementation_ControlImplementations{}
+	}
+	return t.Title
+}
 func (t *CreateBulkControlImplementation_CreateBulkControlImplementation_ControlImplementations) GetUpdatedAt() *time.Time {
 	if t == nil {
 		t = &CreateBulkControlImplementation_CreateBulkControlImplementation_ControlImplementations{}
@@ -28198,6 +28212,7 @@ type CreateControlImplementation_CreateControlImplementation_ControlImplementati
 	SystemInternalID              *string                                                                                   "json:\"systemInternalID,omitempty\" graphql:\"systemInternalID\""
 	SystemOwned                   *bool                                                                                     "json:\"systemOwned,omitempty\" graphql:\"systemOwned\""
 	Tags                          []string                                                                                  "json:\"tags,omitempty\" graphql:\"tags\""
+	Title                         *string                                                                                   "json:\"title,omitempty\" graphql:\"title\""
 	UpdatedAt                     *time.Time                                                                                "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
 	UpdatedBy                     *string                                                                                   "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
 	UpdatedByImpersonator         *string                                                                                   "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
@@ -28378,6 +28393,12 @@ func (t *CreateControlImplementation_CreateControlImplementation_ControlImplemen
 		t = &CreateControlImplementation_CreateControlImplementation_ControlImplementation{}
 	}
 	return t.Tags
+}
+func (t *CreateControlImplementation_CreateControlImplementation_ControlImplementation) GetTitle() *string {
+	if t == nil {
+		t = &CreateControlImplementation_CreateControlImplementation_ControlImplementation{}
+	}
+	return t.Title
 }
 func (t *CreateControlImplementation_CreateControlImplementation_ControlImplementation) GetUpdatedAt() *time.Time {
 	if t == nil {
@@ -28813,6 +28834,7 @@ type GetControlImplementationByID_ControlImplementation struct {
 	SystemInternalID              *string                                                        "json:\"systemInternalID,omitempty\" graphql:\"systemInternalID\""
 	SystemOwned                   *bool                                                          "json:\"systemOwned,omitempty\" graphql:\"systemOwned\""
 	Tags                          []string                                                       "json:\"tags,omitempty\" graphql:\"tags\""
+	Title                         *string                                                        "json:\"title,omitempty\" graphql:\"title\""
 	UpdatedAt                     *time.Time                                                     "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
 	UpdatedBy                     *string                                                        "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
 	UpdatedByImpersonator         *string                                                        "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
@@ -28993,6 +29015,12 @@ func (t *GetControlImplementationByID_ControlImplementation) GetTags() []string 
 		t = &GetControlImplementationByID_ControlImplementation{}
 	}
 	return t.Tags
+}
+func (t *GetControlImplementationByID_ControlImplementation) GetTitle() *string {
+	if t == nil {
+		t = &GetControlImplementationByID_ControlImplementation{}
+	}
+	return t.Title
 }
 func (t *GetControlImplementationByID_ControlImplementation) GetUpdatedAt() *time.Time {
 	if t == nil {
@@ -29406,6 +29434,7 @@ type UpdateControlImplementation_UpdateControlImplementation_ControlImplementati
 	SystemInternalID              *string                                                                                   "json:\"systemInternalID,omitempty\" graphql:\"systemInternalID\""
 	SystemOwned                   *bool                                                                                     "json:\"systemOwned,omitempty\" graphql:\"systemOwned\""
 	Tags                          []string                                                                                  "json:\"tags,omitempty\" graphql:\"tags\""
+	Title                         *string                                                                                   "json:\"title,omitempty\" graphql:\"title\""
 	UpdatedAt                     *time.Time                                                                                "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
 	UpdatedBy                     *string                                                                                   "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
 	UpdatedByImpersonator         *string                                                                                   "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
@@ -29586,6 +29615,12 @@ func (t *UpdateControlImplementation_UpdateControlImplementation_ControlImplemen
 		t = &UpdateControlImplementation_UpdateControlImplementation_ControlImplementation{}
 	}
 	return t.Tags
+}
+func (t *UpdateControlImplementation_UpdateControlImplementation_ControlImplementation) GetTitle() *string {
+	if t == nil {
+		t = &UpdateControlImplementation_UpdateControlImplementation_ControlImplementation{}
+	}
+	return t.Title
 }
 func (t *UpdateControlImplementation_UpdateControlImplementation_ControlImplementation) GetUpdatedAt() *time.Time {
 	if t == nil {
@@ -121788,6 +121823,7 @@ type GlobalSearch_Search_ControlImplementations_Edges_Node struct {
 	ID            string   "json:\"id\" graphql:\"id\""
 	InternalOwner *string  "json:\"internalOwner,omitempty\" graphql:\"internalOwner\""
 	Tags          []string "json:\"tags,omitempty\" graphql:\"tags\""
+	Title         *string  "json:\"title,omitempty\" graphql:\"title\""
 }
 
 func (t *GlobalSearch_Search_ControlImplementations_Edges_Node) GetDelegateName() *string {
@@ -121813,6 +121849,12 @@ func (t *GlobalSearch_Search_ControlImplementations_Edges_Node) GetTags() []stri
 		t = &GlobalSearch_Search_ControlImplementations_Edges_Node{}
 	}
 	return t.Tags
+}
+func (t *GlobalSearch_Search_ControlImplementations_Edges_Node) GetTitle() *string {
+	if t == nil {
+		t = &GlobalSearch_Search_ControlImplementations_Edges_Node{}
+	}
+	return t.Title
 }
 
 type GlobalSearch_Search_ControlImplementations_Edges struct {
@@ -194385,6 +194427,7 @@ const CreateBulkCSVControlImplementationDocument = `mutation CreateBulkCSVContro
 			systemInternalID
 			systemOwned
 			tags
+			title
 			updatedAt
 			updatedBy
 			updatedByImpersonator
@@ -194460,6 +194503,7 @@ const CreateBulkControlImplementationDocument = `mutation CreateBulkControlImple
 			systemInternalID
 			systemOwned
 			tags
+			title
 			updatedAt
 			updatedBy
 			updatedByImpersonator
@@ -194535,6 +194579,7 @@ const CreateControlImplementationDocument = `mutation CreateControlImplementatio
 			systemInternalID
 			systemOwned
 			tags
+			title
 			updatedAt
 			updatedBy
 			updatedByImpersonator
@@ -194694,6 +194739,7 @@ const GetControlImplementationByIDDocument = `query GetControlImplementationByID
 		systemInternalID
 		systemOwned
 		tags
+		title
 		updatedAt
 		updatedBy
 		updatedByImpersonator
@@ -194831,6 +194877,7 @@ const UpdateControlImplementationDocument = `mutation UpdateControlImplementatio
 			systemInternalID
 			systemOwned
 			tags
+			title
 			updatedAt
 			updatedBy
 			updatedByImpersonator
@@ -217736,6 +217783,7 @@ const GlobalSearchDocument = `query GlobalSearch ($query: String!) {
 					id
 					internalOwner
 					tags
+					title
 				}
 			}
 		}

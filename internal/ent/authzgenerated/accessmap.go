@@ -923,6 +923,11 @@ var EdgeAccessMap = map[string]map[string]EdgeAccess{"api_token": {"owner": {
 	SkipEditCheck:       false,
 	CheckViewAccess:     false,
 	HasSystemOwnedField: false,
+}, "evidence": {
+	ObjectType:          "evidence",
+	SkipEditCheck:       false,
+	CheckViewAccess:     false,
+	HasSystemOwnedField: false,
 }, "platforms": {
 	ObjectType:          "platform",
 	SkipEditCheck:       false,

@@ -428,6 +428,20 @@ func (_c *ControlImplementationHistoryCreate) SetNillableSystemInternalID(v *str
 	return _c
 }
 
+// SetTitle sets the "title" field.
+func (_c *ControlImplementationHistoryCreate) SetTitle(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetTitle(v)
+	return _c
+}
+
+// SetNillableTitle sets the "title" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableTitle(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetTitle(*v)
+	}
+	return _c
+}
+
 // SetStatus sets the "status" field.
 func (_c *ControlImplementationHistoryCreate) SetStatus(v enums.DocumentStatus) *ControlImplementationHistoryCreate {
 	_c.mutation.SetStatus(v)
@@ -770,6 +784,10 @@ func (_c *ControlImplementationHistoryCreate) createSpec() (*ControlImplementati
 	if value, ok := _c.mutation.SystemInternalID(); ok {
 		_spec.SetField(controlimplementationhistory.FieldSystemInternalID, field.TypeString, value)
 		_node.SystemInternalID = &value
+	}
+	if value, ok := _c.mutation.Title(); ok {
+		_spec.SetField(controlimplementationhistory.FieldTitle, field.TypeString, value)
+		_node.Title = value
 	}
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(controlimplementationhistory.FieldStatus, field.TypeEnum, value)
