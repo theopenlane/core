@@ -155,7 +155,7 @@ func (h *Handler) resolveOrgLogo(ctx context.Context, orgID string) models.Asses
 
 	f := interceptors.StorageFileFromEnt(avatarFile)
 
-	expiryDuration := 2 * time.Hour
+	expiryDuration := 2 * time.Hour //nolint:mnd
 
 	presignedURL, err := h.ObjectStore.GetPresignedURL(ctx, f, expiryDuration)
 	if err != nil {
