@@ -641,6 +641,18 @@
             "additionalProperties": {},
             "type": "object"
           },
+          "logo": {
+            "description": "AssessmentLogo returns the logo setting configuration for an org",
+            "properties": {
+              "logo_remote_url": {
+                "type": "string"
+              },
+              "logo_url": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
           "remove_branding": {
             "type": "boolean"
           },
