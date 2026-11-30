@@ -48,7 +48,7 @@ func ValidateVAT() func(n string) error {
 			return nil
 		}
 
-		if len(n) < 3 {
+		if len(n) < 3 { //nolint:mnd
 			return rout.InvalidField("vat_number")
 		}
 
