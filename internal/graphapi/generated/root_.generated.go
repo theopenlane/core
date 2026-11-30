@@ -2026,6 +2026,7 @@ type ComplexityRoot struct {
 	}
 
 	Entity struct {
+		Address                               func(childComplexity int) int
 		Adopted                               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EntityOrder, where *generated.EntityWhereInput) int
 		Aliases                               func(childComplexity int) int
 		AnnualSpend                           func(childComplexity int) int
@@ -2053,6 +2054,9 @@ type ComplexityRoot struct {
 		Domains                               func(childComplexity int) int
 		Editors                               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		EmployerIdentityHolders               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.IdentityHolderOrder, where *generated.IdentityHolderWhereInput) int
+		EntityCategory                        func(childComplexity int) int
+		EntityCategoryID                      func(childComplexity int) int
+		EntityCategoryName                    func(childComplexity int) int
 		EntityRelationshipState               func(childComplexity int) int
 		EntityRelationshipStateID             func(childComplexity int) int
 		EntityRelationshipStateName           func(childComplexity int) int
@@ -2145,6 +2149,7 @@ type ComplexityRoot struct {
 		UpdatedAt                             func(childComplexity int) int
 		UpdatedBy                             func(childComplexity int) int
 		UpdatedByImpersonator                 func(childComplexity int) int
+		VatNumber                             func(childComplexity int) int
 		VendorMetadata                        func(childComplexity int) int
 		VendorRiskScores                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VendorRiskScoreOrder, where *generated.VendorRiskScoreWhereInput) int
 		Vulnerabilities                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VulnerabilityOrder, where *generated.VulnerabilityWhereInput) int
@@ -17584,6 +17589,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.EmailTemplateUpdatePayload.EmailTemplate(childComplexity), true
 
+	case "Entity.address":
+		if e.ComplexityRoot.Entity.Address == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Entity.Address(childComplexity), true
 	case "Entity.adopted":
 		if e.ComplexityRoot.Entity.Adopted == nil {
 			break
@@ -17801,6 +17812,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Entity.EmployerIdentityHolders(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.IdentityHolderOrder), args["where"].(*generated.IdentityHolderWhereInput)), true
+	case "Entity.entityCategory":
+		if e.ComplexityRoot.Entity.EntityCategory == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Entity.EntityCategory(childComplexity), true
+	case "Entity.entityCategoryID":
+		if e.ComplexityRoot.Entity.EntityCategoryID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Entity.EntityCategoryID(childComplexity), true
+	case "Entity.entityCategoryName":
+		if e.ComplexityRoot.Entity.EntityCategoryName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Entity.EntityCategoryName(childComplexity), true
 	case "Entity.entityRelationshipState":
 		if e.ComplexityRoot.Entity.EntityRelationshipState == nil {
 			break
@@ -18438,6 +18467,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Entity.UpdatedByImpersonator(childComplexity), true
+	case "Entity.vatNumber":
+		if e.ComplexityRoot.Entity.VatNumber == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Entity.VatNumber(childComplexity), true
 	case "Entity.vendorMetadata":
 		if e.ComplexityRoot.Entity.VendorMetadata == nil {
 			break
@@ -73865,6 +73900,10 @@ input CreateEntityInput {
   """
   entitySourceTypeName: String
   """
+  the category of the entity
+  """
+  entityCategoryName: String
+  """
   the environment of the entity
   """
   environmentName: String
@@ -74004,6 +74043,14 @@ input CreateEntityInput {
   time when this entity was last observed by the source integration
   """
   observedAt: DateTime
+  """
+  VAT registration number for the entity
+  """
+  vatNumber: String
+  """
+  address of the entity
+  """
+  address: Address
   integrationRunIDs: [ID!]
   ownerID: ID
   blockedGroupIDs: [ID!]
@@ -74017,6 +74064,7 @@ input CreateEntityInput {
   entityRelationshipStateID: ID
   entitySecurityQuestionnaireStatusID: ID
   entitySourceTypeID: ID
+  entityCategoryID: ID
   environmentID: ID
   scopeID: ID
   contactIDs: [ID!]
@@ -84060,6 +84108,14 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
   """
   entitySourceTypeID: ID
   """
+  the category of the entity
+  """
+  entityCategoryName: String
+  """
+  the category of the entity
+  """
+  entityCategoryID: ID
+  """
   the environment of the entity
   """
   environmentName: String
@@ -84219,6 +84275,14 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
   time when this entity was last observed by the source integration
   """
   observedAt: DateTime
+  """
+  VAT registration number for the entity
+  """
+  vatNumber: String
+  """
+  address of the entity
+  """
+  address: Address
   integrationRuns(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -84357,6 +84421,7 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
   entityRelationshipState: CustomTypeEnum
   entitySecurityQuestionnaireStatus: CustomTypeEnum
   entitySourceType: CustomTypeEnum
+  entityCategory: CustomTypeEnum
   environment: CustomTypeEnum
   scope: CustomTypeEnum
   contacts(
@@ -85273,6 +85338,7 @@ enum EntityOrderField {
   next_review_at
   contract_renewal_at
   observed_at
+  vat_number
 }
 type EntityType implements Node @modules(names: ["any_module"]) {
   id: ID!
@@ -86024,6 +86090,34 @@ input EntityWhereInput {
   entitySourceTypeIDEqualFold: ID
   entitySourceTypeIDContainsFold: ID
   """
+  entity_category_name field predicates
+  """
+  entityCategoryName: String
+  entityCategoryNameNEQ: String
+  entityCategoryNameIn: [String!]
+  entityCategoryNameNotIn: [String!]
+  entityCategoryNameContains: String
+  entityCategoryNameHasPrefix: String
+  entityCategoryNameHasSuffix: String
+  entityCategoryNameIsNil: Boolean
+  entityCategoryNameNotNil: Boolean
+  entityCategoryNameEqualFold: String
+  entityCategoryNameContainsFold: String
+  """
+  entity_category_id field predicates
+  """
+  entityCategoryID: ID
+  entityCategoryIDNEQ: ID
+  entityCategoryIDIn: [ID!]
+  entityCategoryIDNotIn: [ID!]
+  entityCategoryIDContains: ID
+  entityCategoryIDHasPrefix: ID
+  entityCategoryIDHasSuffix: ID
+  entityCategoryIDIsNil: Boolean
+  entityCategoryIDNotNil: Boolean
+  entityCategoryIDEqualFold: ID
+  entityCategoryIDContainsFold: ID
+  """
   environment_name field predicates
   """
   environmentName: String
@@ -86409,6 +86503,20 @@ input EntityWhereInput {
   observedAtIsNil: Boolean
   observedAtNotNil: Boolean
   """
+  vat_number field predicates
+  """
+  vatNumber: String
+  vatNumberNEQ: String
+  vatNumberIn: [String!]
+  vatNumberNotIn: [String!]
+  vatNumberContains: String
+  vatNumberHasPrefix: String
+  vatNumberHasSuffix: String
+  vatNumberIsNil: Boolean
+  vatNumberNotNil: Boolean
+  vatNumberEqualFold: String
+  vatNumberContainsFold: String
+  """
   integration_runs edge predicates
   """
   hasIntegrationRuns: Boolean
@@ -86483,6 +86591,11 @@ input EntityWhereInput {
   """
   hasEntitySourceType: Boolean
   hasEntitySourceTypeWith: [CustomTypeEnumWhereInput!]
+  """
+  entity_category edge predicates
+  """
+  hasEntityCategory: Boolean
+  hasEntityCategoryWith: [CustomTypeEnumWhereInput!]
   """
   environment edge predicates
   """
@@ -139157,6 +139270,11 @@ input UpdateEntityInput {
   entitySourceTypeName: String
   clearEntitySourceTypeName: Boolean
   """
+  the category of the entity
+  """
+  entityCategoryName: String
+  clearEntityCategoryName: Boolean
+  """
   the environment of the entity
   """
   environmentName: String
@@ -139336,6 +139454,16 @@ input UpdateEntityInput {
   """
   observedAt: DateTime
   clearObservedAt: Boolean
+  """
+  VAT registration number for the entity
+  """
+  vatNumber: String
+  clearVatNumber: Boolean
+  """
+  address of the entity
+  """
+  address: Address
+  clearAddress: Boolean
   addIntegrationRunIDs: [ID!]
   removeIntegrationRunIDs: [ID!]
   clearIntegrationRuns: Boolean
@@ -139363,6 +139491,8 @@ input UpdateEntityInput {
   clearEntitySecurityQuestionnaireStatus: Boolean
   entitySourceTypeID: ID
   clearEntitySourceType: Boolean
+  entityCategoryID: ID
+  clearEntityCategory: Boolean
   environmentID: ID
   clearEnvironment: Boolean
   scopeID: ID
@@ -170055,6 +170185,10 @@ func (ec *executionContext) childFields_Entity(ctx context.Context, field graphq
 		return ec.fieldContext_Entity_entitySourceTypeName(ctx, field)
 	case "entitySourceTypeID":
 		return ec.fieldContext_Entity_entitySourceTypeID(ctx, field)
+	case "entityCategoryName":
+		return ec.fieldContext_Entity_entityCategoryName(ctx, field)
+	case "entityCategoryID":
+		return ec.fieldContext_Entity_entityCategoryID(ctx, field)
 	case "environmentName":
 		return ec.fieldContext_Entity_environmentName(ctx, field)
 	case "environmentID":
@@ -170135,6 +170269,10 @@ func (ec *executionContext) childFields_Entity(ctx context.Context, field graphq
 		return ec.fieldContext_Entity_logoFileID(ctx, field)
 	case "observedAt":
 		return ec.fieldContext_Entity_observedAt(ctx, field)
+	case "vatNumber":
+		return ec.fieldContext_Entity_vatNumber(ctx, field)
+	case "address":
+		return ec.fieldContext_Entity_address(ctx, field)
 	case "integrationRuns":
 		return ec.fieldContext_Entity_integrationRuns(ctx, field)
 	case "owner":
@@ -170165,6 +170303,8 @@ func (ec *executionContext) childFields_Entity(ctx context.Context, field graphq
 		return ec.fieldContext_Entity_entitySecurityQuestionnaireStatus(ctx, field)
 	case "entitySourceType":
 		return ec.fieldContext_Entity_entitySourceType(ctx, field)
+	case "entityCategory":
+		return ec.fieldContext_Entity_entityCategory(ctx, field)
 	case "environment":
 		return ec.fieldContext_Entity_environment(ctx, field)
 	case "scope":

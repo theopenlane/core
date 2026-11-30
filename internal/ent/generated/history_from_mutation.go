@@ -7285,6 +7285,14 @@ func (m *EntityMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetEntitySourceTypeID(entitySourceTypeID)
 	}
 
+	if entityCategoryName, exists := m.EntityCategoryName(); exists {
+		create = create.SetEntityCategoryName(entityCategoryName)
+	}
+
+	if entityCategoryID, exists := m.EntityCategoryID(); exists {
+		create = create.SetEntityCategoryID(entityCategoryID)
+	}
+
 	if environmentName, exists := m.EnvironmentName(); exists {
 		create = create.SetEnvironmentName(environmentName)
 	}
@@ -7443,6 +7451,14 @@ func (m *EntityMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if observedAt, exists := m.ObservedAt(); exists {
 		create = create.SetNillableObservedAt(&observedAt)
+	}
+
+	if vatNumber, exists := m.VatNumber(); exists {
+		create = create.SetVatNumber(vatNumber)
+	}
+
+	if address, exists := m.Address(); exists {
+		create = create.SetAddress(address)
 	}
 
 	_, err := create.Save(ctx)
@@ -7707,6 +7723,18 @@ func (m *EntityMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetEntitySourceTypeID(entity.EntitySourceTypeID)
 		}
 
+		if entityCategoryName, exists := m.EntityCategoryName(); exists {
+			create = create.SetEntityCategoryName(entityCategoryName)
+		} else {
+			create = create.SetEntityCategoryName(entity.EntityCategoryName)
+		}
+
+		if entityCategoryID, exists := m.EntityCategoryID(); exists {
+			create = create.SetEntityCategoryID(entityCategoryID)
+		} else {
+			create = create.SetEntityCategoryID(entity.EntityCategoryID)
+		}
+
 		if environmentName, exists := m.EnvironmentName(); exists {
 			create = create.SetEnvironmentName(environmentName)
 		} else {
@@ -7947,6 +7975,18 @@ func (m *EntityMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetNillableObservedAt(entity.ObservedAt)
 		}
 
+		if vatNumber, exists := m.VatNumber(); exists {
+			create = create.SetVatNumber(vatNumber)
+		} else {
+			create = create.SetVatNumber(entity.VatNumber)
+		}
+
+		if address, exists := m.Address(); exists {
+			create = create.SetAddress(address)
+		} else {
+			create = create.SetAddress(entity.Address)
+		}
+
 		if _, err := create.Save(ctx); err != nil {
 			return err
 		}
@@ -8023,6 +8063,8 @@ func (m *EntityMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetEntitySecurityQuestionnaireStatusID(entity.EntitySecurityQuestionnaireStatusID).
 			SetEntitySourceTypeName(entity.EntitySourceTypeName).
 			SetEntitySourceTypeID(entity.EntitySourceTypeID).
+			SetEntityCategoryName(entity.EntityCategoryName).
+			SetEntityCategoryID(entity.EntityCategoryID).
 			SetEnvironmentName(entity.EnvironmentName).
 			SetEnvironmentID(entity.EnvironmentID).
 			SetScopeName(entity.ScopeName).
@@ -8063,6 +8105,8 @@ func (m *EntityMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetNillableLogoRemoteURL(entity.LogoRemoteURL).
 			SetNillableLogoFileID(entity.LogoFileID).
 			SetNillableObservedAt(entity.ObservedAt).
+			SetVatNumber(entity.VatNumber).
+			SetAddress(entity.Address).
 			Save(ctx)
 		if err != nil {
 			return err

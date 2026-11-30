@@ -292,6 +292,7 @@ func searchEntities(ctx context.Context, query string, after *entgql.Cursor[stri
 					likeQuery := "%" + query + "%"
 					s.Where(sql.ExprP("(tags)::text LIKE $7", likeQuery)) // search by Tags
 				},
+				entity.VatNumberContainsFold(query), // search by VatNumber
 			),
 		)
 

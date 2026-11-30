@@ -8702,6 +8702,7 @@ func init() {
 		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 	}
 	SchemaEntity.Fields = []FieldDescriptor{
+		{Name: "address", Label: "Address", Type: "models.Address", InputKey: "address", Clearable: true},
 		{Name: "aliases", Label: "Aliases", Type: "[]string", InputKey: "aliases", Clearable: true, SourceManaged: true},
 		{Name: "annual_spend", Label: "AnnualSpend", Type: "float64", InputKey: "annual_spend", Clearable: true},
 		{Name: "approved_for_use", Label: "ApprovedForUse", Type: "bool", InputKey: "approved_for_use", Clearable: true},
@@ -8719,6 +8720,8 @@ func init() {
 		{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true, SourceManaged: true},
 		{Name: "display_name", Label: "DisplayName", Type: "string", MatchKey: true, InputKey: "display_name", Clearable: true, SourceManaged: true},
 		{Name: "domains", Label: "Domains", Type: "[]string", InputKey: "domains", Clearable: true, SourceManaged: true},
+		{Name: "entity_category_id", Label: "EntityCategoryID", Type: "string", MatchKey: true, InputKey: "entity_category_id", Clearable: true},
+		{Name: "entity_category_name", Label: "EntityCategoryName", Type: "string", MatchKey: true, InputKey: "entity_category_name", Clearable: true, CaseInsensitive: true},
 		{Name: "entity_relationship_state_id", Label: "EntityRelationshipStateID", Type: "string", MatchKey: true, InputKey: "entity_relationship_state_id", Clearable: true},
 		{Name: "entity_relationship_state_name", Label: "EntityRelationshipStateName", Type: "string", MatchKey: true, InputKey: "entity_relationship_state_name", Clearable: true, CaseInsensitive: true},
 		{Name: "entity_security_questionnaire_status_id", Label: "EntitySecurityQuestionnaireStatusID", Type: "string", MatchKey: true, InputKey: "entity_security_questionnaire_status_id", Clearable: true},
@@ -8779,6 +8782,7 @@ func init() {
 		{Name: "updated_at", Label: "UpdatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "vat_number", Label: "VatNumber", Type: "string", MatchKey: true, InputKey: "vat_number", Clearable: true},
 		{Name: "vendor_metadata", Label: "VendorMetadata", Type: "map[string]interface {}", InputKey: "vendor_metadata", Clearable: true, Volatile: true},
 	}
 	SchemaEntityType.Fields = []FieldDescriptor{
@@ -13542,6 +13546,15 @@ func init() {
 			TargetType:  "IdentityHolder",
 			CreateField: "employer_identity_holder_ids",
 			AddField:    "add_employer_identity_holder_ids",
+		},
+		{
+			Name:        "entity_category",
+			Label:       "EntityCategory",
+			Target:      SchemaCustomTypeEnum,
+			TargetType:  "CustomTypeEnum",
+			Unique:      true,
+			CreateField: "entity_category_id",
+			Field:       "entity_category_id",
 		},
 		{
 			Name:        "entity_relationship_state",
@@ -25211,6 +25224,13 @@ func init() {
 			if err := entity.StatusPageURLValidator(*input.StatusPageURL); err != nil {
 				logSanitizedIngestField(ctx, "entity", "status_page_url", err)
 				input.StatusPageURL = nil
+			}
+		}
+
+		if input.VatNumber != nil {
+			if err := entity.VatNumberValidator(*input.VatNumber); err != nil {
+				logSanitizedIngestField(ctx, "entity", "vat_number", err)
+				input.VatNumber = nil
 			}
 		}
 		prepared, err := json.Marshal(input)

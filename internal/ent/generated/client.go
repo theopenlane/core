@@ -9099,6 +9099,22 @@ func (c *EntityClient) QueryEntitySourceType(_m *Entity) *CustomTypeEnumQuery {
 	return query
 }
 
+// QueryEntityCategory queries the entity_category edge of a Entity.
+func (c *EntityClient) QueryEntityCategory(_m *Entity) *CustomTypeEnumQuery {
+	query := (&CustomTypeEnumClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entity.Table, entity.FieldID, id),
+			sqlgraph.To(customtypeenum.Table, customtypeenum.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, entity.EntityCategoryTable, entity.EntityCategoryColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryEnvironment queries the environment edge of a Entity.
 func (c *EntityClient) QueryEnvironment(_m *Entity) *CustomTypeEnumQuery {
 	query := (&CustomTypeEnumClient{config: c.config}).Query()

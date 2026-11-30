@@ -784,6 +784,7 @@ type EmailTemplateProjection struct {
 type EntityProjection struct {
 	// ID is the entity identifier, exposed to expressions as "id"
 	ID                                    string                 `json:"id,omitempty"`
+	Address                               models.Address         `json:"address,omitempty"`
 	Aliases                               []string               `json:"aliases,omitempty"`
 	AnnualSpend                           float64                `json:"annual_spend,omitempty"`
 	ApprovedForUse                        bool                   `json:"approved_for_use,omitempty"`
@@ -799,6 +800,8 @@ type EntityProjection struct {
 	Description                           string                 `json:"description,omitempty"`
 	DisplayName                           string                 `json:"display_name,omitempty"`
 	Domains                               []string               `json:"domains,omitempty"`
+	EntityCategoryID                      string                 `json:"entity_category_id,omitempty"`
+	EntityCategoryName                    string                 `json:"entity_category_name,omitempty"`
 	EntityRelationshipStateID             string                 `json:"entity_relationship_state_id,omitempty"`
 	EntityRelationshipStateName           string                 `json:"entity_relationship_state_name,omitempty"`
 	EntitySecurityQuestionnaireStatusID   string                 `json:"entity_security_questionnaire_status_id,omitempty"`
@@ -859,6 +862,7 @@ type EntityProjection struct {
 	UpdatedAt                             time.Time              `json:"updated_at,omitempty"`
 	UpdatedBy                             string                 `json:"updated_by,omitempty"`
 	UpdatedByImpersonator                 string                 `json:"updated_by_impersonator,omitempty"`
+	VatNumber                             string                 `json:"vat_number,omitempty"`
 	VendorMetadata                        map[string]interface{} `json:"vendor_metadata,omitempty"`
 }
 

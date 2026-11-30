@@ -2407,6 +2407,7 @@ func init() {
 	entityMixinHooks14 := entityMixin[14].Hooks()
 	entityMixinHooks15 := entityMixin[15].Hooks()
 	entityMixinHooks16 := entityMixin[16].Hooks()
+	entityMixinHooks17 := entityMixin[17].Hooks()
 	entityHooks := schema.Entity{}.Hooks()
 
 	entity.Hooks[1] = entityMixinHooks0[0]
@@ -2439,13 +2440,15 @@ func init() {
 
 	entity.Hooks[15] = entityMixinHooks16[0]
 
-	entity.Hooks[16] = entityHooks[0]
+	entity.Hooks[16] = entityMixinHooks17[0]
 
-	entity.Hooks[17] = entityHooks[1]
+	entity.Hooks[17] = entityHooks[0]
 
-	entity.Hooks[18] = entityHooks[2]
+	entity.Hooks[18] = entityHooks[1]
 
-	entity.Hooks[19] = entityHooks[3]
+	entity.Hooks[19] = entityHooks[2]
+
+	entity.Hooks[20] = entityHooks[3]
 	entityMixinInters3 := entityMixin[3].Interceptors()
 	entityMixinInters8 := entityMixin[8].Interceptors()
 	entityMixinInters9 := entityMixin[9].Interceptors()
@@ -2596,6 +2599,10 @@ func init() {
 			return nil
 		}
 	}()
+	// entityDescVatNumber is the schema descriptor for vat_number field.
+	entityDescVatNumber := entityFields[36].Descriptor()
+	// entity.VatNumberValidator is a validator for the "vat_number" field. It is called by the builders before save.
+	entity.VatNumberValidator = entityDescVatNumber.Validators[0].(func(string) error)
 	// entityDescID is the schema descriptor for id field.
 	entityDescID := entityMixinFields4[0].Descriptor()
 	// entity.DefaultID holds the default value on creation for the id field.

@@ -1,4 +1,4 @@
-h1:qbwwy+rddRjp/TqUFhrpPiXaohzgBgHy9b0uZyD7ikI=
+h1:dhoiqMNrHJcX9GjceCOVqwnIWQM/LHfnYN2pRg9XPYI=
 20260809191420_init.sql h1:ObM5szvl8p6UZgYQ950JUsGmmDrA6j3EN3HAeEXJc4w=
 20260809191425_init_history.sql h1:MqbWdqJijxlm1/ZFPqqkTgDz71pC6D4+fCSUCteBwKc=
 20260824131122_drop_scheduledjob_scheduledjobrun_jobresult_jobrunnerregistrationtoken_jobrunnertoken_jobrunner_jobtemplate.sql h1:CVj3t5qSt3lvOvUKqL8Hwxa3Vq/3SJ44BrGrLz85Jk4=
@@ -58,3 +58,5 @@ h1:qbwwy+rddRjp/TqUFhrpPiXaohzgBgHy9b0uZyD7ikI=
 20261119005314_sharelinks_history.sql h1:i9IHDz80wf8+b0dpD3FdgfeZS2/pHRSJZF2HICpVOH4=
 20261129133318_review_controlimplementation.sql h1:rQW1u4m/D09NBotN+ycGuOhOpiLcWwKhcKH378n6AGc=
 20261129133334_review_controlimplementation_history.sql h1:lLkNrWqryInoYmU1h769k1s2D/cRV/xcN/rG5TvauZA=
+20261130222548_vat_entity.sql h1:MZUHIUCRM87oxcH+vX6BmtmO2RNEwSRfdFZKdL2+9AQ=
+20261130222605_vat_entity_history.sql h1:kpUzL+Roio4RjAoEXuyIQRoaKz15FDP2HzG67UAcxRE=

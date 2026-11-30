@@ -8171,6 +8171,8 @@ type CreateEntityInput struct {
 	EntitySecurityQuestionnaireStatusName *string `json:"entitySecurityQuestionnaireStatusName,omitempty"`
 	// the source_type of the entity
 	EntitySourceTypeName *string `json:"entitySourceTypeName,omitempty"`
+	// the category of the entity
+	EntityCategoryName *string `json:"entityCategoryName,omitempty"`
 	// the environment of the entity
 	EnvironmentName *string `json:"environmentName,omitempty"`
 	// the scope of the entity
@@ -8240,7 +8242,11 @@ type CreateEntityInput struct {
 	// URL of the logo for the entity
 	LogoRemoteURL *string `json:"logoRemoteURL,omitempty"`
 	// time when this entity was last observed by the source integration
-	ObservedAt                          *models.DateTime `json:"observedAt,omitempty"`
+	ObservedAt *models.DateTime `json:"observedAt,omitempty"`
+	// VAT registration number for the entity
+	VatNumber *string `json:"vatNumber,omitempty"`
+	// address of the entity
+	Address                             *models.Address  `json:"address,omitempty"`
 	IntegrationRunIDs                   []string         `json:"integrationRunIDs,omitempty"`
 	OwnerID                             *string          `json:"ownerID,omitempty"`
 	BlockedGroupIDs                     []string         `json:"blockedGroupIDs,omitempty"`
@@ -8254,6 +8260,7 @@ type CreateEntityInput struct {
 	EntityRelationshipStateID           *string          `json:"entityRelationshipStateID,omitempty"`
 	EntitySecurityQuestionnaireStatusID *string          `json:"entitySecurityQuestionnaireStatusID,omitempty"`
 	EntitySourceTypeID                  *string          `json:"entitySourceTypeID,omitempty"`
+	EntityCategoryID                    *string          `json:"entityCategoryID,omitempty"`
 	EnvironmentID                       *string          `json:"environmentID,omitempty"`
 	ScopeID                             *string          `json:"scopeID,omitempty"`
 	ContactIDs                          []string         `json:"contactIDs,omitempty"`
@@ -14704,6 +14711,10 @@ type Entity struct {
 	EntitySourceTypeName *string `json:"entitySourceTypeName,omitempty"`
 	// the source_type of the entity
 	EntitySourceTypeID *string `json:"entitySourceTypeID,omitempty"`
+	// the category of the entity
+	EntityCategoryName *string `json:"entityCategoryName,omitempty"`
+	// the category of the entity
+	EntityCategoryID *string `json:"entityCategoryID,omitempty"`
 	// the environment of the entity
 	EnvironmentName *string `json:"environmentName,omitempty"`
 	// the environment of the entity
@@ -14783,7 +14794,11 @@ type Entity struct {
 	// The logo file id for the entity
 	LogoFileID *string `json:"logoFileID,omitempty"`
 	// time when this entity was last observed by the source integration
-	ObservedAt                  *models.DateTime          `json:"observedAt,omitempty"`
+	ObservedAt *models.DateTime `json:"observedAt,omitempty"`
+	// VAT registration number for the entity
+	VatNumber *string `json:"vatNumber,omitempty"`
+	// address of the entity
+	Address                     *models.Address           `json:"address,omitempty"`
 	IntegrationRuns             *IntegrationRunConnection `json:"integrationRuns"`
 	Owner                       *Organization             `json:"owner,omitempty"`
 	BlockedGroups               *GroupConnection          `json:"blockedGroups"`
@@ -14800,6 +14815,7 @@ type Entity struct {
 	EntityRelationshipState           *CustomTypeEnum               `json:"entityRelationshipState,omitempty"`
 	EntitySecurityQuestionnaireStatus *CustomTypeEnum               `json:"entitySecurityQuestionnaireStatus,omitempty"`
 	EntitySourceType                  *CustomTypeEnum               `json:"entitySourceType,omitempty"`
+	EntityCategory                    *CustomTypeEnum               `json:"entityCategory,omitempty"`
 	Environment                       *CustomTypeEnum               `json:"environment,omitempty"`
 	Scope                             *CustomTypeEnum               `json:"scope,omitempty"`
 	Contacts                          *ContactConnection            `json:"contacts"`
@@ -15525,6 +15541,30 @@ type EntityWhereInput struct {
 	EntitySourceTypeIDNotNil       *bool    `json:"entitySourceTypeIDNotNil,omitempty"`
 	EntitySourceTypeIDEqualFold    *string  `json:"entitySourceTypeIDEqualFold,omitempty"`
 	EntitySourceTypeIDContainsFold *string  `json:"entitySourceTypeIDContainsFold,omitempty"`
+	// entity_category_name field predicates
+	EntityCategoryName             *string  `json:"entityCategoryName,omitempty"`
+	EntityCategoryNameNeq          *string  `json:"entityCategoryNameNEQ,omitempty"`
+	EntityCategoryNameIn           []string `json:"entityCategoryNameIn,omitempty"`
+	EntityCategoryNameNotIn        []string `json:"entityCategoryNameNotIn,omitempty"`
+	EntityCategoryNameContains     *string  `json:"entityCategoryNameContains,omitempty"`
+	EntityCategoryNameHasPrefix    *string  `json:"entityCategoryNameHasPrefix,omitempty"`
+	EntityCategoryNameHasSuffix    *string  `json:"entityCategoryNameHasSuffix,omitempty"`
+	EntityCategoryNameIsNil        *bool    `json:"entityCategoryNameIsNil,omitempty"`
+	EntityCategoryNameNotNil       *bool    `json:"entityCategoryNameNotNil,omitempty"`
+	EntityCategoryNameEqualFold    *string  `json:"entityCategoryNameEqualFold,omitempty"`
+	EntityCategoryNameContainsFold *string  `json:"entityCategoryNameContainsFold,omitempty"`
+	// entity_category_id field predicates
+	EntityCategoryID             *string  `json:"entityCategoryID,omitempty"`
+	EntityCategoryIdneq          *string  `json:"entityCategoryIDNEQ,omitempty"`
+	EntityCategoryIDIn           []string `json:"entityCategoryIDIn,omitempty"`
+	EntityCategoryIDNotIn        []string `json:"entityCategoryIDNotIn,omitempty"`
+	EntityCategoryIDContains     *string  `json:"entityCategoryIDContains,omitempty"`
+	EntityCategoryIDHasPrefix    *string  `json:"entityCategoryIDHasPrefix,omitempty"`
+	EntityCategoryIDHasSuffix    *string  `json:"entityCategoryIDHasSuffix,omitempty"`
+	EntityCategoryIDIsNil        *bool    `json:"entityCategoryIDIsNil,omitempty"`
+	EntityCategoryIDNotNil       *bool    `json:"entityCategoryIDNotNil,omitempty"`
+	EntityCategoryIDEqualFold    *string  `json:"entityCategoryIDEqualFold,omitempty"`
+	EntityCategoryIDContainsFold *string  `json:"entityCategoryIDContainsFold,omitempty"`
 	// environment_name field predicates
 	EnvironmentName             *string  `json:"environmentName,omitempty"`
 	EnvironmentNameNeq          *string  `json:"environmentNameNEQ,omitempty"`
@@ -15842,6 +15882,18 @@ type EntityWhereInput struct {
 	ObservedAtLte    *models.DateTime `json:"observedAtLTE,omitempty"`
 	ObservedAtIsNil  *bool            `json:"observedAtIsNil,omitempty"`
 	ObservedAtNotNil *bool            `json:"observedAtNotNil,omitempty"`
+	// vat_number field predicates
+	VatNumber             *string  `json:"vatNumber,omitempty"`
+	VatNumberNeq          *string  `json:"vatNumberNEQ,omitempty"`
+	VatNumberIn           []string `json:"vatNumberIn,omitempty"`
+	VatNumberNotIn        []string `json:"vatNumberNotIn,omitempty"`
+	VatNumberContains     *string  `json:"vatNumberContains,omitempty"`
+	VatNumberHasPrefix    *string  `json:"vatNumberHasPrefix,omitempty"`
+	VatNumberHasSuffix    *string  `json:"vatNumberHasSuffix,omitempty"`
+	VatNumberIsNil        *bool    `json:"vatNumberIsNil,omitempty"`
+	VatNumberNotNil       *bool    `json:"vatNumberNotNil,omitempty"`
+	VatNumberEqualFold    *string  `json:"vatNumberEqualFold,omitempty"`
+	VatNumberContainsFold *string  `json:"vatNumberContainsFold,omitempty"`
 	// integration_runs edge predicates
 	HasIntegrationRuns     *bool                       `json:"hasIntegrationRuns,omitempty"`
 	HasIntegrationRunsWith []*IntegrationRunWhereInput `json:"hasIntegrationRunsWith,omitempty"`
@@ -15887,6 +15939,9 @@ type EntityWhereInput struct {
 	// entity_source_type edge predicates
 	HasEntitySourceType     *bool                       `json:"hasEntitySourceType,omitempty"`
 	HasEntitySourceTypeWith []*CustomTypeEnumWhereInput `json:"hasEntitySourceTypeWith,omitempty"`
+	// entity_category edge predicates
+	HasEntityCategory     *bool                       `json:"hasEntityCategory,omitempty"`
+	HasEntityCategoryWith []*CustomTypeEnumWhereInput `json:"hasEntityCategoryWith,omitempty"`
 	// environment edge predicates
 	HasEnvironment     *bool                       `json:"hasEnvironment,omitempty"`
 	HasEnvironmentWith []*CustomTypeEnumWhereInput `json:"hasEnvironmentWith,omitempty"`
@@ -42102,6 +42157,9 @@ type UpdateEntityInput struct {
 	// the source_type of the entity
 	EntitySourceTypeName      *string `json:"entitySourceTypeName,omitempty"`
 	ClearEntitySourceTypeName *bool   `json:"clearEntitySourceTypeName,omitempty"`
+	// the category of the entity
+	EntityCategoryName      *string `json:"entityCategoryName,omitempty"`
+	ClearEntityCategoryName *bool   `json:"clearEntityCategoryName,omitempty"`
 	// the environment of the entity
 	EnvironmentName      *string `json:"environmentName,omitempty"`
 	ClearEnvironmentName *bool   `json:"clearEnvironmentName,omitempty"`
@@ -42210,8 +42268,14 @@ type UpdateEntityInput struct {
 	LogoRemoteURL      *string `json:"logoRemoteURL,omitempty"`
 	ClearLogoRemoteURL *bool   `json:"clearLogoRemoteURL,omitempty"`
 	// time when this entity was last observed by the source integration
-	ObservedAt                             *models.DateTime `json:"observedAt,omitempty"`
-	ClearObservedAt                        *bool            `json:"clearObservedAt,omitempty"`
+	ObservedAt      *models.DateTime `json:"observedAt,omitempty"`
+	ClearObservedAt *bool            `json:"clearObservedAt,omitempty"`
+	// VAT registration number for the entity
+	VatNumber      *string `json:"vatNumber,omitempty"`
+	ClearVatNumber *bool   `json:"clearVatNumber,omitempty"`
+	// address of the entity
+	Address                                *models.Address  `json:"address,omitempty"`
+	ClearAddress                           *bool            `json:"clearAddress,omitempty"`
 	AddIntegrationRunIDs                   []string         `json:"addIntegrationRunIDs,omitempty"`
 	RemoveIntegrationRunIDs                []string         `json:"removeIntegrationRunIDs,omitempty"`
 	ClearIntegrationRuns                   *bool            `json:"clearIntegrationRuns,omitempty"`
@@ -42239,6 +42303,8 @@ type UpdateEntityInput struct {
 	ClearEntitySecurityQuestionnaireStatus *bool            `json:"clearEntitySecurityQuestionnaireStatus,omitempty"`
 	EntitySourceTypeID                     *string          `json:"entitySourceTypeID,omitempty"`
 	ClearEntitySourceType                  *bool            `json:"clearEntitySourceType,omitempty"`
+	EntityCategoryID                       *string          `json:"entityCategoryID,omitempty"`
+	ClearEntityCategory                    *bool            `json:"clearEntityCategory,omitempty"`
 	EnvironmentID                          *string          `json:"environmentID,omitempty"`
 	ClearEnvironment                       *bool            `json:"clearEnvironment,omitempty"`
 	ScopeID                                *string          `json:"scopeID,omitempty"`
@@ -53573,6 +53639,7 @@ const (
 	EntityOrderFieldNextReviewAt          EntityOrderField = "next_review_at"
 	EntityOrderFieldContractRenewalAt     EntityOrderField = "contract_renewal_at"
 	EntityOrderFieldObservedAt            EntityOrderField = "observed_at"
+	EntityOrderFieldVatNumber             EntityOrderField = "vat_number"
 )
 
 var AllEntityOrderField = []EntityOrderField{
@@ -53608,11 +53675,12 @@ var AllEntityOrderField = []EntityOrderField{
 	EntityOrderFieldNextReviewAt,
 	EntityOrderFieldContractRenewalAt,
 	EntityOrderFieldObservedAt,
+	EntityOrderFieldVatNumber,
 }
 
 func (e EntityOrderField) IsValid() bool {
 	switch e {
-	case EntityOrderFieldCreatedAt, EntityOrderFieldUpdatedAt, EntityOrderFieldExternalID, EntityOrderFieldInternalOwner, EntityOrderFieldReviewedBy, EntityOrderFieldLastReviewedAt, EntityOrderFieldName, EntityOrderFieldDisplayName, EntityOrderFieldStatus, EntityOrderFieldApprovedForUse, EntityOrderFieldHasSoc2, EntityOrderFieldSoc2PeriodEnd, EntityOrderFieldContractStartDate, EntityOrderFieldContractEndDate, EntityOrderFieldAutoRenews, EntityOrderFieldTerminationNoticeDays, EntityOrderFieldAnnualSpend, EntityOrderFieldSpendCurrency, EntityOrderFieldBillingModel, EntityOrderFieldRenewalRisk, EntityOrderFieldSsoEnforced, EntityOrderFieldMfaSupported, EntityOrderFieldMfaEnforced, EntityOrderFieldStatusPageURL, EntityOrderFieldRiskRating, EntityOrderFieldRiskScore, EntityOrderFieldRiskScoreCoverage, EntityOrderFieldTier, EntityOrderFieldReviewFrequency, EntityOrderFieldNextReviewAt, EntityOrderFieldContractRenewalAt, EntityOrderFieldObservedAt:
+	case EntityOrderFieldCreatedAt, EntityOrderFieldUpdatedAt, EntityOrderFieldExternalID, EntityOrderFieldInternalOwner, EntityOrderFieldReviewedBy, EntityOrderFieldLastReviewedAt, EntityOrderFieldName, EntityOrderFieldDisplayName, EntityOrderFieldStatus, EntityOrderFieldApprovedForUse, EntityOrderFieldHasSoc2, EntityOrderFieldSoc2PeriodEnd, EntityOrderFieldContractStartDate, EntityOrderFieldContractEndDate, EntityOrderFieldAutoRenews, EntityOrderFieldTerminationNoticeDays, EntityOrderFieldAnnualSpend, EntityOrderFieldSpendCurrency, EntityOrderFieldBillingModel, EntityOrderFieldRenewalRisk, EntityOrderFieldSsoEnforced, EntityOrderFieldMfaSupported, EntityOrderFieldMfaEnforced, EntityOrderFieldStatusPageURL, EntityOrderFieldRiskRating, EntityOrderFieldRiskScore, EntityOrderFieldRiskScoreCoverage, EntityOrderFieldTier, EntityOrderFieldReviewFrequency, EntityOrderFieldNextReviewAt, EntityOrderFieldContractRenewalAt, EntityOrderFieldObservedAt, EntityOrderFieldVatNumber:
 		return true
 	}
 	return false

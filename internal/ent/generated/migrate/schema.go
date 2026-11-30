@@ -2676,6 +2676,7 @@ var (
 		{Name: "entity_relationship_state_name", Type: field.TypeString, Nullable: true},
 		{Name: "entity_security_questionnaire_status_name", Type: field.TypeString, Nullable: true},
 		{Name: "entity_source_type_name", Type: field.TypeString, Nullable: true},
+		{Name: "entity_category_name", Type: field.TypeString, Nullable: true},
 		{Name: "environment_name", Type: field.TypeString, Nullable: true},
 		{Name: "scope_name", Type: field.TypeString, Nullable: true},
 		{Name: "name", Type: field.TypeString, Nullable: true, SchemaType: map[string]string{"postgres": "citext"}},
@@ -2712,6 +2713,8 @@ var (
 		{Name: "vendor_metadata", Type: field.TypeJSON, Nullable: true},
 		{Name: "logo_remote_url", Type: field.TypeString, Nullable: true, Size: 2048},
 		{Name: "observed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "vat_number", Type: field.TypeString, Nullable: true},
+		{Name: "address", Type: field.TypeJSON, Nullable: true},
 		{Name: "internal_owner_user_id", Type: field.TypeString, Nullable: true},
 		{Name: "internal_owner_group_id", Type: field.TypeString, Nullable: true},
 		{Name: "internal_owner_identity_holder_id", Type: field.TypeString, Nullable: true},
@@ -2722,6 +2725,7 @@ var (
 		{Name: "entity_relationship_state_id", Type: field.TypeString, Nullable: true},
 		{Name: "entity_security_questionnaire_status_id", Type: field.TypeString, Nullable: true},
 		{Name: "entity_source_type_id", Type: field.TypeString, Nullable: true},
+		{Name: "entity_category_id", Type: field.TypeString, Nullable: true},
 		{Name: "environment_id", Type: field.TypeString, Nullable: true},
 		{Name: "scope_id", Type: field.TypeString, Nullable: true},
 		{Name: "entity_type_id", Type: field.TypeString, Nullable: true},
@@ -2738,103 +2742,109 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "entities_users_internal_owner_user",
-				Columns:    []*schema.Column{EntitiesColumns[64]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "entities_groups_internal_owner_group",
-				Columns:    []*schema.Column{EntitiesColumns[65]},
-				RefColumns: []*schema.Column{GroupsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "entities_identity_holders_internal_owner_identity_holder",
-				Columns:    []*schema.Column{EntitiesColumns[66]},
-				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "entities_users_reviewed_by_user",
 				Columns:    []*schema.Column{EntitiesColumns[67]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "entities_groups_reviewed_by_group",
+				Symbol:     "entities_groups_internal_owner_group",
 				Columns:    []*schema.Column{EntitiesColumns[68]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "entities_identity_holders_reviewed_by_identity_holder",
+				Symbol:     "entities_identity_holders_internal_owner_identity_holder",
 				Columns:    []*schema.Column{EntitiesColumns[69]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "entities_entities_adopted",
+				Symbol:     "entities_users_reviewed_by_user",
 				Columns:    []*schema.Column{EntitiesColumns[70]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "entities_groups_reviewed_by_group",
+				Columns:    []*schema.Column{EntitiesColumns[71]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "entities_identity_holders_reviewed_by_identity_holder",
+				Columns:    []*schema.Column{EntitiesColumns[72]},
+				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "entities_entities_adopted",
+				Columns:    []*schema.Column{EntitiesColumns[73]},
 				RefColumns: []*schema.Column{EntitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_custom_type_enums_entity_relationship_state",
-				Columns:    []*schema.Column{EntitiesColumns[71]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "entities_custom_type_enums_entity_security_questionnaire_status",
-				Columns:    []*schema.Column{EntitiesColumns[72]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "entities_custom_type_enums_entity_source_type",
-				Columns:    []*schema.Column{EntitiesColumns[73]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "entities_custom_type_enums_environment",
 				Columns:    []*schema.Column{EntitiesColumns[74]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "entities_custom_type_enums_scope",
+				Symbol:     "entities_custom_type_enums_entity_security_questionnaire_status",
 				Columns:    []*schema.Column{EntitiesColumns[75]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "entities_entity_types_entity_type",
+				Symbol:     "entities_custom_type_enums_entity_source_type",
 				Columns:    []*schema.Column{EntitiesColumns[76]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "entities_custom_type_enums_entity_category",
+				Columns:    []*schema.Column{EntitiesColumns[77]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "entities_custom_type_enums_environment",
+				Columns:    []*schema.Column{EntitiesColumns[78]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "entities_custom_type_enums_scope",
+				Columns:    []*schema.Column{EntitiesColumns[79]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "entities_entity_types_entity_type",
+				Columns:    []*schema.Column{EntitiesColumns[80]},
 				RefColumns: []*schema.Column{EntityTypesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_files_logo_file",
-				Columns:    []*schema.Column{EntitiesColumns[77]},
+				Columns:    []*schema.Column{EntitiesColumns[81]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_entity_types_entities",
-				Columns:    []*schema.Column{EntitiesColumns[78]},
+				Columns:    []*schema.Column{EntitiesColumns[82]},
 				RefColumns: []*schema.Column{EntityTypesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_organizations_entities",
-				Columns:    []*schema.Column{EntitiesColumns[79]},
+				Columns:    []*schema.Column{EntitiesColumns[83]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_risks_entities",
-				Columns:    []*schema.Column{EntitiesColumns[80]},
+				Columns:    []*schema.Column{EntitiesColumns[84]},
 				RefColumns: []*schema.Column{RisksColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -2843,12 +2853,12 @@ var (
 			{
 				Name:    "entity_entity_type_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{EntitiesColumns[76]},
+				Columns: []*schema.Column{EntitiesColumns[80]},
 			},
 			{
 				Name:    "entity_logo_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{EntitiesColumns[77]},
+				Columns: []*schema.Column{EntitiesColumns[81]},
 			},
 			{
 				Name:    "entity_source_instance_id",
@@ -2868,12 +2878,12 @@ var (
 			{
 				Name:    "entity_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{EntitiesColumns[79]},
+				Columns: []*schema.Column{EntitiesColumns[83]},
 			},
 			{
 				Name:    "entity_catalog_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{EntitiesColumns[70], EntitiesColumns[79]},
+				Columns: []*schema.Column{EntitiesColumns[73], EntitiesColumns[83]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -2881,7 +2891,7 @@ var (
 			{
 				Name:    "entity_name_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{EntitiesColumns[30], EntitiesColumns[79]},
+				Columns: []*schema.Column{EntitiesColumns[31], EntitiesColumns[83]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -2889,12 +2899,12 @@ var (
 			{
 				Name:    "entity_reviewed_by_user_id",
 				Unique:  false,
-				Columns: []*schema.Column{EntitiesColumns[67]},
+				Columns: []*schema.Column{EntitiesColumns[70]},
 			},
 			{
 				Name:    "entity_external_id_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{EntitiesColumns[15], EntitiesColumns[79]},
+				Columns: []*schema.Column{EntitiesColumns[15], EntitiesColumns[83]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL AND external_id IS NOT NULL",
 				},
@@ -17971,11 +17981,12 @@ func init() {
 	EntitiesTable.ForeignKeys[9].RefTable = CustomTypeEnumsTable
 	EntitiesTable.ForeignKeys[10].RefTable = CustomTypeEnumsTable
 	EntitiesTable.ForeignKeys[11].RefTable = CustomTypeEnumsTable
-	EntitiesTable.ForeignKeys[12].RefTable = EntityTypesTable
-	EntitiesTable.ForeignKeys[13].RefTable = FilesTable
-	EntitiesTable.ForeignKeys[14].RefTable = EntityTypesTable
-	EntitiesTable.ForeignKeys[15].RefTable = OrganizationsTable
-	EntitiesTable.ForeignKeys[16].RefTable = RisksTable
+	EntitiesTable.ForeignKeys[12].RefTable = CustomTypeEnumsTable
+	EntitiesTable.ForeignKeys[13].RefTable = EntityTypesTable
+	EntitiesTable.ForeignKeys[14].RefTable = FilesTable
+	EntitiesTable.ForeignKeys[15].RefTable = EntityTypesTable
+	EntitiesTable.ForeignKeys[16].RefTable = OrganizationsTable
+	EntitiesTable.ForeignKeys[17].RefTable = RisksTable
 	EntityTypesTable.ForeignKeys[0].RefTable = OrganizationsTable
 	EventsTable.ForeignKeys[0].RefTable = DirectoryMembershipsTable
 	EventsTable.ForeignKeys[1].RefTable = ExportsTable

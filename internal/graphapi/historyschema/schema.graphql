@@ -5076,6 +5076,14 @@ type EntityHistory implements Node {
 	"""
 	entitySourceTypeID: String
 	"""
+	the category of the entity
+	"""
+	entityCategoryName: String
+	"""
+	the category of the entity
+	"""
+	entityCategoryID: String
+	"""
 	the environment of the entity
 	"""
 	environmentName: String
@@ -5235,6 +5243,14 @@ type EntityHistory implements Node {
 	time when this entity was last observed by the source integration
 	"""
 	observedAt: DateTime
+	"""
+	VAT registration number for the entity
+	"""
+	vatNumber: String
+	"""
+	address of the entity
+	"""
+	address: Address
 }
 """
 A connection to a list of items.
@@ -5350,6 +5366,7 @@ enum EntityHistoryOrderField {
 	next_review_at
 	contract_renewal_at
 	observed_at
+	vat_number
 }
 """
 EntityHistoryVendorTier is enum for the field tier

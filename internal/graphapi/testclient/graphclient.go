@@ -47040,6 +47040,7 @@ func (t *GetEntityByID_Entity_Contacts) GetEdges() []*GetEntityByID_Entity_Conta
 }
 
 type GetEntityByID_Entity struct {
+	Address                               *models.Address                  "json:\"address,omitempty\" graphql:\"address\""
 	Aliases                               []string                         "json:\"aliases,omitempty\" graphql:\"aliases\""
 	AnnualSpend                           *float64                         "json:\"annualSpend,omitempty\" graphql:\"annualSpend\""
 	ApprovedForUse                        *bool                            "json:\"approvedForUse,omitempty\" graphql:\"approvedForUse\""
@@ -47056,6 +47057,8 @@ type GetEntityByID_Entity struct {
 	Description                           *string                          "json:\"description,omitempty\" graphql:\"description\""
 	DisplayName                           *string                          "json:\"displayName,omitempty\" graphql:\"displayName\""
 	Domains                               []string                         "json:\"domains,omitempty\" graphql:\"domains\""
+	EntityCategoryID                      *string                          "json:\"entityCategoryID,omitempty\" graphql:\"entityCategoryID\""
+	EntityCategoryName                    *string                          "json:\"entityCategoryName,omitempty\" graphql:\"entityCategoryName\""
 	EntityRelationshipStateID             *string                          "json:\"entityRelationshipStateID,omitempty\" graphql:\"entityRelationshipStateID\""
 	EntityRelationshipStateName           *string                          "json:\"entityRelationshipStateName,omitempty\" graphql:\"entityRelationshipStateName\""
 	EntitySecurityQuestionnaireStatusID   *string                          "json:\"entitySecurityQuestionnaireStatusID,omitempty\" graphql:\"entitySecurityQuestionnaireStatusID\""
@@ -47121,9 +47124,16 @@ type GetEntityByID_Entity struct {
 	UpdatedAt                             *time.Time                       "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
 	UpdatedBy                             *string                          "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
 	UpdatedByImpersonator                 *string                          "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
+	VatNumber                             *string                          "json:\"vatNumber,omitempty\" graphql:\"vatNumber\""
 	VendorMetadata                        map[string]any                   "json:\"vendorMetadata,omitempty\" graphql:\"vendorMetadata\""
 }
 
+func (t *GetEntityByID_Entity) GetAddress() *models.Address {
+	if t == nil {
+		t = &GetEntityByID_Entity{}
+	}
+	return t.Address
+}
 func (t *GetEntityByID_Entity) GetAliases() []string {
 	if t == nil {
 		t = &GetEntityByID_Entity{}
@@ -47219,6 +47229,18 @@ func (t *GetEntityByID_Entity) GetDomains() []string {
 		t = &GetEntityByID_Entity{}
 	}
 	return t.Domains
+}
+func (t *GetEntityByID_Entity) GetEntityCategoryID() *string {
+	if t == nil {
+		t = &GetEntityByID_Entity{}
+	}
+	return t.EntityCategoryID
+}
+func (t *GetEntityByID_Entity) GetEntityCategoryName() *string {
+	if t == nil {
+		t = &GetEntityByID_Entity{}
+	}
+	return t.EntityCategoryName
 }
 func (t *GetEntityByID_Entity) GetEntityRelationshipStateID() *string {
 	if t == nil {
@@ -47609,6 +47631,12 @@ func (t *GetEntityByID_Entity) GetUpdatedByImpersonator() *string {
 		t = &GetEntityByID_Entity{}
 	}
 	return t.UpdatedByImpersonator
+}
+func (t *GetEntityByID_Entity) GetVatNumber() *string {
+	if t == nil {
+		t = &GetEntityByID_Entity{}
+	}
+	return t.VatNumber
 }
 func (t *GetEntityByID_Entity) GetVendorMetadata() map[string]any {
 	if t == nil {
@@ -122233,6 +122261,7 @@ type GlobalSearch_Search_Entities_Edges_Node struct {
 	InternalOwner *string  "json:\"internalOwner,omitempty\" graphql:\"internalOwner\""
 	Name          *string  "json:\"name,omitempty\" graphql:\"name\""
 	Tags          []string "json:\"tags,omitempty\" graphql:\"tags\""
+	VatNumber     *string  "json:\"vatNumber,omitempty\" graphql:\"vatNumber\""
 }
 
 func (t *GlobalSearch_Search_Entities_Edges_Node) GetAliases() []string {
@@ -122276,6 +122305,12 @@ func (t *GlobalSearch_Search_Entities_Edges_Node) GetTags() []string {
 		t = &GlobalSearch_Search_Entities_Edges_Node{}
 	}
 	return t.Tags
+}
+func (t *GlobalSearch_Search_Entities_Edges_Node) GetVatNumber() *string {
+	if t == nil {
+		t = &GlobalSearch_Search_Entities_Edges_Node{}
+	}
+	return t.VatNumber
 }
 
 type GlobalSearch_Search_Entities_Edges struct {
@@ -199527,6 +199562,7 @@ func (c *Client) GetEntities(ctx context.Context, where *EntityWhereInput, inter
 
 const GetEntityByIDDocument = `query GetEntityByID ($entityId: ID!) {
 	entity(id: $entityId) {
+		address
 		aliases
 		annualSpend
 		approvedForUse
@@ -199542,6 +199578,8 @@ const GetEntityByIDDocument = `query GetEntityByID ($entityId: ID!) {
 		description
 		displayName
 		domains
+		entityCategoryID
+		entityCategoryName
 		entityRelationshipStateID
 		entityRelationshipStateName
 		entitySecurityQuestionnaireStatusID
@@ -199603,6 +199641,7 @@ const GetEntityByIDDocument = `query GetEntityByID ($entityId: ID!) {
 		updatedAt
 		updatedBy
 		updatedByImpersonator
+		vatNumber
 		vendorMetadata
 		logoFile {
 			id
@@ -217855,6 +217894,7 @@ const GlobalSearchDocument = `query GlobalSearch ($query: String!) {
 					internalOwner
 					name
 					tags
+					vatNumber
 				}
 			}
 		}

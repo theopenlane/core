@@ -33079,6 +33079,32 @@ type EntityWhereInput struct {
 	EntitySourceTypeIDEqualFold    *string  `json:"entitySourceTypeIDEqualFold,omitempty"`
 	EntitySourceTypeIDContainsFold *string  `json:"entitySourceTypeIDContainsFold,omitempty"`
 
+	// "entity_category_name" field predicates.
+	EntityCategoryName             *string  `json:"entityCategoryName,omitempty"`
+	EntityCategoryNameNEQ          *string  `json:"entityCategoryNameNEQ,omitempty"`
+	EntityCategoryNameIn           []string `json:"entityCategoryNameIn,omitempty"`
+	EntityCategoryNameNotIn        []string `json:"entityCategoryNameNotIn,omitempty"`
+	EntityCategoryNameContains     *string  `json:"entityCategoryNameContains,omitempty"`
+	EntityCategoryNameHasPrefix    *string  `json:"entityCategoryNameHasPrefix,omitempty"`
+	EntityCategoryNameHasSuffix    *string  `json:"entityCategoryNameHasSuffix,omitempty"`
+	EntityCategoryNameIsNil        bool     `json:"entityCategoryNameIsNil,omitempty"`
+	EntityCategoryNameNotNil       bool     `json:"entityCategoryNameNotNil,omitempty"`
+	EntityCategoryNameEqualFold    *string  `json:"entityCategoryNameEqualFold,omitempty"`
+	EntityCategoryNameContainsFold *string  `json:"entityCategoryNameContainsFold,omitempty"`
+
+	// "entity_category_id" field predicates.
+	EntityCategoryID             *string  `json:"entityCategoryID,omitempty"`
+	EntityCategoryIDNEQ          *string  `json:"entityCategoryIDNEQ,omitempty"`
+	EntityCategoryIDIn           []string `json:"entityCategoryIDIn,omitempty"`
+	EntityCategoryIDNotIn        []string `json:"entityCategoryIDNotIn,omitempty"`
+	EntityCategoryIDContains     *string  `json:"entityCategoryIDContains,omitempty"`
+	EntityCategoryIDHasPrefix    *string  `json:"entityCategoryIDHasPrefix,omitempty"`
+	EntityCategoryIDHasSuffix    *string  `json:"entityCategoryIDHasSuffix,omitempty"`
+	EntityCategoryIDIsNil        bool     `json:"entityCategoryIDIsNil,omitempty"`
+	EntityCategoryIDNotNil       bool     `json:"entityCategoryIDNotNil,omitempty"`
+	EntityCategoryIDEqualFold    *string  `json:"entityCategoryIDEqualFold,omitempty"`
+	EntityCategoryIDContainsFold *string  `json:"entityCategoryIDContainsFold,omitempty"`
+
 	// "environment_name" field predicates.
 	EnvironmentName             *string  `json:"environmentName,omitempty"`
 	EnvironmentNameNEQ          *string  `json:"environmentNameNEQ,omitempty"`
@@ -33430,6 +33456,19 @@ type EntityWhereInput struct {
 	ObservedAtIsNil  bool             `json:"observedAtIsNil,omitempty"`
 	ObservedAtNotNil bool             `json:"observedAtNotNil,omitempty"`
 
+	// "vat_number" field predicates.
+	VatNumber             *string  `json:"vatNumber,omitempty"`
+	VatNumberNEQ          *string  `json:"vatNumberNEQ,omitempty"`
+	VatNumberIn           []string `json:"vatNumberIn,omitempty"`
+	VatNumberNotIn        []string `json:"vatNumberNotIn,omitempty"`
+	VatNumberContains     *string  `json:"vatNumberContains,omitempty"`
+	VatNumberHasPrefix    *string  `json:"vatNumberHasPrefix,omitempty"`
+	VatNumberHasSuffix    *string  `json:"vatNumberHasSuffix,omitempty"`
+	VatNumberIsNil        bool     `json:"vatNumberIsNil,omitempty"`
+	VatNumberNotNil       bool     `json:"vatNumberNotNil,omitempty"`
+	VatNumberEqualFold    *string  `json:"vatNumberEqualFold,omitempty"`
+	VatNumberContainsFold *string  `json:"vatNumberContainsFold,omitempty"`
+
 	// "tags" JSON-string-array predicates.
 	TagsHas *string `json:"tagsHas,omitempty"`
 
@@ -33507,6 +33546,10 @@ type EntityWhereInput struct {
 	// "entity_source_type" edge predicates.
 	HasEntitySourceType     *bool                       `json:"hasEntitySourceType,omitempty"`
 	HasEntitySourceTypeWith []*CustomTypeEnumWhereInput `json:"hasEntitySourceTypeWith,omitempty"`
+
+	// "entity_category" edge predicates.
+	HasEntityCategory     *bool                       `json:"hasEntityCategory,omitempty"`
+	HasEntityCategoryWith []*CustomTypeEnumWhereInput `json:"hasEntityCategoryWith,omitempty"`
 
 	// "environment" edge predicates.
 	HasEnvironment     *bool                       `json:"hasEnvironment,omitempty"`
@@ -34762,6 +34805,72 @@ func (i *EntityWhereInput) P() (predicate.Entity, error) {
 	if i.EntitySourceTypeIDContainsFold != nil {
 		predicates = append(predicates, entity.EntitySourceTypeIDContainsFold(*i.EntitySourceTypeIDContainsFold))
 	}
+	if i.EntityCategoryName != nil {
+		predicates = append(predicates, entity.EntityCategoryNameEQ(*i.EntityCategoryName))
+	}
+	if i.EntityCategoryNameNEQ != nil {
+		predicates = append(predicates, entity.EntityCategoryNameNEQ(*i.EntityCategoryNameNEQ))
+	}
+	if len(i.EntityCategoryNameIn) > 0 {
+		predicates = append(predicates, entity.EntityCategoryNameIn(i.EntityCategoryNameIn...))
+	}
+	if len(i.EntityCategoryNameNotIn) > 0 {
+		predicates = append(predicates, entity.EntityCategoryNameNotIn(i.EntityCategoryNameNotIn...))
+	}
+	if i.EntityCategoryNameContains != nil {
+		predicates = append(predicates, entity.EntityCategoryNameContains(*i.EntityCategoryNameContains))
+	}
+	if i.EntityCategoryNameHasPrefix != nil {
+		predicates = append(predicates, entity.EntityCategoryNameHasPrefix(*i.EntityCategoryNameHasPrefix))
+	}
+	if i.EntityCategoryNameHasSuffix != nil {
+		predicates = append(predicates, entity.EntityCategoryNameHasSuffix(*i.EntityCategoryNameHasSuffix))
+	}
+	if i.EntityCategoryNameIsNil {
+		predicates = append(predicates, entity.EntityCategoryNameIsNil())
+	}
+	if i.EntityCategoryNameNotNil {
+		predicates = append(predicates, entity.EntityCategoryNameNotNil())
+	}
+	if i.EntityCategoryNameEqualFold != nil {
+		predicates = append(predicates, entity.EntityCategoryNameEqualFold(*i.EntityCategoryNameEqualFold))
+	}
+	if i.EntityCategoryNameContainsFold != nil {
+		predicates = append(predicates, entity.EntityCategoryNameContainsFold(*i.EntityCategoryNameContainsFold))
+	}
+	if i.EntityCategoryID != nil {
+		predicates = append(predicates, entity.EntityCategoryIDEQ(*i.EntityCategoryID))
+	}
+	if i.EntityCategoryIDNEQ != nil {
+		predicates = append(predicates, entity.EntityCategoryIDNEQ(*i.EntityCategoryIDNEQ))
+	}
+	if len(i.EntityCategoryIDIn) > 0 {
+		predicates = append(predicates, entity.EntityCategoryIDIn(i.EntityCategoryIDIn...))
+	}
+	if len(i.EntityCategoryIDNotIn) > 0 {
+		predicates = append(predicates, entity.EntityCategoryIDNotIn(i.EntityCategoryIDNotIn...))
+	}
+	if i.EntityCategoryIDContains != nil {
+		predicates = append(predicates, entity.EntityCategoryIDContains(*i.EntityCategoryIDContains))
+	}
+	if i.EntityCategoryIDHasPrefix != nil {
+		predicates = append(predicates, entity.EntityCategoryIDHasPrefix(*i.EntityCategoryIDHasPrefix))
+	}
+	if i.EntityCategoryIDHasSuffix != nil {
+		predicates = append(predicates, entity.EntityCategoryIDHasSuffix(*i.EntityCategoryIDHasSuffix))
+	}
+	if i.EntityCategoryIDIsNil {
+		predicates = append(predicates, entity.EntityCategoryIDIsNil())
+	}
+	if i.EntityCategoryIDNotNil {
+		predicates = append(predicates, entity.EntityCategoryIDNotNil())
+	}
+	if i.EntityCategoryIDEqualFold != nil {
+		predicates = append(predicates, entity.EntityCategoryIDEqualFold(*i.EntityCategoryIDEqualFold))
+	}
+	if i.EntityCategoryIDContainsFold != nil {
+		predicates = append(predicates, entity.EntityCategoryIDContainsFold(*i.EntityCategoryIDContainsFold))
+	}
 	if i.EnvironmentName != nil {
 		predicates = append(predicates, entity.EnvironmentNameEQ(*i.EnvironmentName))
 	}
@@ -35611,6 +35720,39 @@ func (i *EntityWhereInput) P() (predicate.Entity, error) {
 	if i.ObservedAtNotNil {
 		predicates = append(predicates, entity.ObservedAtNotNil())
 	}
+	if i.VatNumber != nil {
+		predicates = append(predicates, entity.VatNumberEQ(*i.VatNumber))
+	}
+	if i.VatNumberNEQ != nil {
+		predicates = append(predicates, entity.VatNumberNEQ(*i.VatNumberNEQ))
+	}
+	if len(i.VatNumberIn) > 0 {
+		predicates = append(predicates, entity.VatNumberIn(i.VatNumberIn...))
+	}
+	if len(i.VatNumberNotIn) > 0 {
+		predicates = append(predicates, entity.VatNumberNotIn(i.VatNumberNotIn...))
+	}
+	if i.VatNumberContains != nil {
+		predicates = append(predicates, entity.VatNumberContains(*i.VatNumberContains))
+	}
+	if i.VatNumberHasPrefix != nil {
+		predicates = append(predicates, entity.VatNumberHasPrefix(*i.VatNumberHasPrefix))
+	}
+	if i.VatNumberHasSuffix != nil {
+		predicates = append(predicates, entity.VatNumberHasSuffix(*i.VatNumberHasSuffix))
+	}
+	if i.VatNumberIsNil {
+		predicates = append(predicates, entity.VatNumberIsNil())
+	}
+	if i.VatNumberNotNil {
+		predicates = append(predicates, entity.VatNumberNotNil())
+	}
+	if i.VatNumberEqualFold != nil {
+		predicates = append(predicates, entity.VatNumberEqualFold(*i.VatNumberEqualFold))
+	}
+	if i.VatNumberContainsFold != nil {
+		predicates = append(predicates, entity.VatNumberContainsFold(*i.VatNumberContainsFold))
+	}
 
 	if i.TagsHas != nil {
 		v := *i.TagsHas
@@ -35938,6 +36080,25 @@ func (i *EntityWhereInput) P() (predicate.Entity, error) {
 			with = append(with, p)
 		}
 		predicates = append(predicates, entity.HasEntitySourceTypeWith(with...))
+	}
+	if i.HasEntityCategory != nil {
+		p := entity.HasEntityCategory()
+		if !*i.HasEntityCategory {
+			p = entity.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasEntityCategoryWith) > 0 {
+		with := make([]predicate.CustomTypeEnum, 0, len(i.HasEntityCategoryWith))
+		with = append(with, customtypeenum.DeletedAtIsNil())
+		for _, w := range i.HasEntityCategoryWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasEntityCategoryWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, entity.HasEntityCategoryWith(with...))
 	}
 	if i.HasEnvironment != nil {
 		p := entity.HasEnvironment()

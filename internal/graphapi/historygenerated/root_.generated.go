@@ -766,6 +766,7 @@ type ComplexityRoot struct {
 	}
 
 	EntityHistory struct {
+		Address                               func(childComplexity int) int
 		Aliases                               func(childComplexity int) int
 		AnnualSpend                           func(childComplexity int) int
 		ApprovedForUse                        func(childComplexity int) int
@@ -781,6 +782,8 @@ type ComplexityRoot struct {
 		Description                           func(childComplexity int) int
 		DisplayName                           func(childComplexity int) int
 		Domains                               func(childComplexity int) int
+		EntityCategoryID                      func(childComplexity int) int
+		EntityCategoryName                    func(childComplexity int) int
 		EntityRelationshipStateID             func(childComplexity int) int
 		EntityRelationshipStateName           func(childComplexity int) int
 		EntitySecurityQuestionnaireStatusID   func(childComplexity int) int
@@ -845,6 +848,7 @@ type ComplexityRoot struct {
 		UpdatedAt                             func(childComplexity int) int
 		UpdatedBy                             func(childComplexity int) int
 		UpdatedByImpersonator                 func(childComplexity int) int
+		VatNumber                             func(childComplexity int) int
 		VendorMetadata                        func(childComplexity int) int
 	}
 
@@ -6950,6 +6954,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.EmailTemplateHistoryEdge.Node(childComplexity), true
 
+	case "EntityHistory.address":
+		if e.ComplexityRoot.EntityHistory.Address == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EntityHistory.Address(childComplexity), true
 	case "EntityHistory.aliases":
 		if e.ComplexityRoot.EntityHistory.Aliases == nil {
 			break
@@ -7040,6 +7050,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EntityHistory.Domains(childComplexity), true
+	case "EntityHistory.entityCategoryID":
+		if e.ComplexityRoot.EntityHistory.EntityCategoryID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EntityHistory.EntityCategoryID(childComplexity), true
+	case "EntityHistory.entityCategoryName":
+		if e.ComplexityRoot.EntityHistory.EntityCategoryName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EntityHistory.EntityCategoryName(childComplexity), true
 	case "EntityHistory.entityRelationshipStateID":
 		if e.ComplexityRoot.EntityHistory.EntityRelationshipStateID == nil {
 			break
@@ -7424,6 +7446,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EntityHistory.UpdatedByImpersonator(childComplexity), true
+	case "EntityHistory.vatNumber":
+		if e.ComplexityRoot.EntityHistory.VatNumber == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EntityHistory.VatNumber(childComplexity), true
 	case "EntityHistory.vendorMetadata":
 		if e.ComplexityRoot.EntityHistory.VendorMetadata == nil {
 			break
@@ -25222,6 +25250,14 @@ type EntityHistory implements Node {
   """
   entitySourceTypeID: String
   """
+  the category of the entity
+  """
+  entityCategoryName: String
+  """
+  the category of the entity
+  """
+  entityCategoryID: String
+  """
   the environment of the entity
   """
   environmentName: String
@@ -25381,6 +25417,14 @@ type EntityHistory implements Node {
   time when this entity was last observed by the source integration
   """
   observedAt: DateTime
+  """
+  VAT registration number for the entity
+  """
+  vatNumber: String
+  """
+  address of the entity
+  """
+  address: Address
 }
 """
 A connection to a list of items.
@@ -25496,6 +25540,7 @@ enum EntityHistoryOrderField {
   next_review_at
   contract_renewal_at
   observed_at
+  vat_number
 }
 """
 EntityHistoryVendorTier is enum for the field tier
@@ -45151,6 +45196,10 @@ func (ec *executionContext) childFields_EntityHistory(ctx context.Context, field
 		return ec.fieldContext_EntityHistory_entitySourceTypeName(ctx, field)
 	case "entitySourceTypeID":
 		return ec.fieldContext_EntityHistory_entitySourceTypeID(ctx, field)
+	case "entityCategoryName":
+		return ec.fieldContext_EntityHistory_entityCategoryName(ctx, field)
+	case "entityCategoryID":
+		return ec.fieldContext_EntityHistory_entityCategoryID(ctx, field)
 	case "environmentName":
 		return ec.fieldContext_EntityHistory_environmentName(ctx, field)
 	case "environmentID":
@@ -45231,6 +45280,10 @@ func (ec *executionContext) childFields_EntityHistory(ctx context.Context, field
 		return ec.fieldContext_EntityHistory_logoFileID(ctx, field)
 	case "observedAt":
 		return ec.fieldContext_EntityHistory_observedAt(ctx, field)
+	case "vatNumber":
+		return ec.fieldContext_EntityHistory_vatNumber(ctx, field)
+	case "address":
+		return ec.fieldContext_EntityHistory_address(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type EntityHistory", field.Name)
 }

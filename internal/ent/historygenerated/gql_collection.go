@@ -4077,6 +4077,16 @@ func (_q *EntityHistoryQuery) collectField(ctx context.Context, oneNode bool, op
 				selectedFields = append(selectedFields, entityhistory.FieldEntitySourceTypeID)
 				fieldSeen[entityhistory.FieldEntitySourceTypeID] = struct{}{}
 			}
+		case "entityCategoryName":
+			if _, ok := fieldSeen[entityhistory.FieldEntityCategoryName]; !ok {
+				selectedFields = append(selectedFields, entityhistory.FieldEntityCategoryName)
+				fieldSeen[entityhistory.FieldEntityCategoryName] = struct{}{}
+			}
+		case "entityCategoryID":
+			if _, ok := fieldSeen[entityhistory.FieldEntityCategoryID]; !ok {
+				selectedFields = append(selectedFields, entityhistory.FieldEntityCategoryID)
+				fieldSeen[entityhistory.FieldEntityCategoryID] = struct{}{}
+			}
 		case "environmentName":
 			if _, ok := fieldSeen[entityhistory.FieldEnvironmentName]; !ok {
 				selectedFields = append(selectedFields, entityhistory.FieldEnvironmentName)
@@ -4276,6 +4286,16 @@ func (_q *EntityHistoryQuery) collectField(ctx context.Context, oneNode bool, op
 			if _, ok := fieldSeen[entityhistory.FieldObservedAt]; !ok {
 				selectedFields = append(selectedFields, entityhistory.FieldObservedAt)
 				fieldSeen[entityhistory.FieldObservedAt] = struct{}{}
+			}
+		case "vatNumber":
+			if _, ok := fieldSeen[entityhistory.FieldVatNumber]; !ok {
+				selectedFields = append(selectedFields, entityhistory.FieldVatNumber)
+				fieldSeen[entityhistory.FieldVatNumber] = struct{}{}
+			}
+		case "address":
+			if _, ok := fieldSeen[entityhistory.FieldAddress]; !ok {
+				selectedFields = append(selectedFields, entityhistory.FieldAddress)
+				fieldSeen[entityhistory.FieldAddress] = struct{}{}
 			}
 		case "id":
 		case "__typename":
