@@ -43204,6 +43204,8 @@ type EntityHistoryMutation struct {
 	entity_security_questionnaire_status_id   *string
 	entity_source_type_name                   *string
 	entity_source_type_id                     *string
+	entity_category_name                      *string
+	entity_category_id                        *string
 	environment_name                          *string
 	environment_id                            *string
 	scope_name                                *string
@@ -43253,6 +43255,8 @@ type EntityHistoryMutation struct {
 	logo_remote_url                           *string
 	logo_file_id                              *string
 	observed_at                               *models.DateTime
+	vat_number                                *string
+	address                                   *models.Address
 	clearedFields                             map[string]struct{}
 	done                                      bool
 	oldValue                                  func(context.Context) (*EntityHistory, error)
@@ -45360,6 +45364,104 @@ func (m *EntityHistoryMutation) EntitySourceTypeIDCleared() bool {
 func (m *EntityHistoryMutation) ResetEntitySourceTypeID() {
 	m.entity_source_type_id = nil
 	delete(m.clearedFields, entityhistory.FieldEntitySourceTypeID)
+}
+
+// SetEntityCategoryName sets the "entity_category_name" field.
+func (m *EntityHistoryMutation) SetEntityCategoryName(s string) {
+	m.entity_category_name = &s
+}
+
+// EntityCategoryName returns the value of the "entity_category_name" field in the mutation.
+func (m *EntityHistoryMutation) EntityCategoryName() (r string, exists bool) {
+	v := m.entity_category_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntityCategoryName returns the old "entity_category_name" field's value of the EntityHistory entity.
+// If the EntityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityHistoryMutation) OldEntityCategoryName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntityCategoryName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntityCategoryName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntityCategoryName: %w", err)
+	}
+	return oldValue.EntityCategoryName, nil
+}
+
+// ClearEntityCategoryName clears the value of the "entity_category_name" field.
+func (m *EntityHistoryMutation) ClearEntityCategoryName() {
+	m.entity_category_name = nil
+	m.clearedFields[entityhistory.FieldEntityCategoryName] = struct{}{}
+}
+
+// EntityCategoryNameCleared returns if the "entity_category_name" field was cleared in this mutation.
+func (m *EntityHistoryMutation) EntityCategoryNameCleared() bool {
+	_, ok := m.clearedFields[entityhistory.FieldEntityCategoryName]
+	return ok
+}
+
+// ResetEntityCategoryName resets all changes to the "entity_category_name" field.
+func (m *EntityHistoryMutation) ResetEntityCategoryName() {
+	m.entity_category_name = nil
+	delete(m.clearedFields, entityhistory.FieldEntityCategoryName)
+}
+
+// SetEntityCategoryID sets the "entity_category_id" field.
+func (m *EntityHistoryMutation) SetEntityCategoryID(s string) {
+	m.entity_category_id = &s
+}
+
+// EntityCategoryID returns the value of the "entity_category_id" field in the mutation.
+func (m *EntityHistoryMutation) EntityCategoryID() (r string, exists bool) {
+	v := m.entity_category_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntityCategoryID returns the old "entity_category_id" field's value of the EntityHistory entity.
+// If the EntityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityHistoryMutation) OldEntityCategoryID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntityCategoryID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntityCategoryID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntityCategoryID: %w", err)
+	}
+	return oldValue.EntityCategoryID, nil
+}
+
+// ClearEntityCategoryID clears the value of the "entity_category_id" field.
+func (m *EntityHistoryMutation) ClearEntityCategoryID() {
+	m.entity_category_id = nil
+	m.clearedFields[entityhistory.FieldEntityCategoryID] = struct{}{}
+}
+
+// EntityCategoryIDCleared returns if the "entity_category_id" field was cleared in this mutation.
+func (m *EntityHistoryMutation) EntityCategoryIDCleared() bool {
+	_, ok := m.clearedFields[entityhistory.FieldEntityCategoryID]
+	return ok
+}
+
+// ResetEntityCategoryID resets all changes to the "entity_category_id" field.
+func (m *EntityHistoryMutation) ResetEntityCategoryID() {
+	m.entity_category_id = nil
+	delete(m.clearedFields, entityhistory.FieldEntityCategoryID)
 }
 
 // SetEnvironmentName sets the "environment_name" field.
@@ -47486,6 +47588,104 @@ func (m *EntityHistoryMutation) ResetObservedAt() {
 	delete(m.clearedFields, entityhistory.FieldObservedAt)
 }
 
+// SetVatNumber sets the "vat_number" field.
+func (m *EntityHistoryMutation) SetVatNumber(s string) {
+	m.vat_number = &s
+}
+
+// VatNumber returns the value of the "vat_number" field in the mutation.
+func (m *EntityHistoryMutation) VatNumber() (r string, exists bool) {
+	v := m.vat_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVatNumber returns the old "vat_number" field's value of the EntityHistory entity.
+// If the EntityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityHistoryMutation) OldVatNumber(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVatNumber is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVatNumber requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVatNumber: %w", err)
+	}
+	return oldValue.VatNumber, nil
+}
+
+// ClearVatNumber clears the value of the "vat_number" field.
+func (m *EntityHistoryMutation) ClearVatNumber() {
+	m.vat_number = nil
+	m.clearedFields[entityhistory.FieldVatNumber] = struct{}{}
+}
+
+// VatNumberCleared returns if the "vat_number" field was cleared in this mutation.
+func (m *EntityHistoryMutation) VatNumberCleared() bool {
+	_, ok := m.clearedFields[entityhistory.FieldVatNumber]
+	return ok
+}
+
+// ResetVatNumber resets all changes to the "vat_number" field.
+func (m *EntityHistoryMutation) ResetVatNumber() {
+	m.vat_number = nil
+	delete(m.clearedFields, entityhistory.FieldVatNumber)
+}
+
+// SetAddress sets the "address" field.
+func (m *EntityHistoryMutation) SetAddress(value models.Address) {
+	m.address = &value
+}
+
+// Address returns the value of the "address" field in the mutation.
+func (m *EntityHistoryMutation) Address() (r models.Address, exists bool) {
+	v := m.address
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAddress returns the old "address" field's value of the EntityHistory entity.
+// If the EntityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityHistoryMutation) OldAddress(ctx context.Context) (v models.Address, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAddress is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAddress requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAddress: %w", err)
+	}
+	return oldValue.Address, nil
+}
+
+// ClearAddress clears the value of the "address" field.
+func (m *EntityHistoryMutation) ClearAddress() {
+	m.address = nil
+	m.clearedFields[entityhistory.FieldAddress] = struct{}{}
+}
+
+// AddressCleared returns if the "address" field was cleared in this mutation.
+func (m *EntityHistoryMutation) AddressCleared() bool {
+	_, ok := m.clearedFields[entityhistory.FieldAddress]
+	return ok
+}
+
+// ResetAddress resets all changes to the "address" field.
+func (m *EntityHistoryMutation) ResetAddress() {
+	m.address = nil
+	delete(m.clearedFields, entityhistory.FieldAddress)
+}
+
 // Where appends a list predicates to the EntityHistoryMutation builder.
 func (m *EntityHistoryMutation) Where(ps ...predicate.EntityHistory) {
 	m.predicates = append(m.predicates, ps...)
@@ -47520,7 +47720,7 @@ func (m *EntityHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EntityHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 81)
+	fields := make([]string, 0, 85)
 	if m.history_time != nil {
 		fields = append(fields, entityhistory.FieldHistoryTime)
 	}
@@ -47644,6 +47844,12 @@ func (m *EntityHistoryMutation) Fields() []string {
 	if m.entity_source_type_id != nil {
 		fields = append(fields, entityhistory.FieldEntitySourceTypeID)
 	}
+	if m.entity_category_name != nil {
+		fields = append(fields, entityhistory.FieldEntityCategoryName)
+	}
+	if m.entity_category_id != nil {
+		fields = append(fields, entityhistory.FieldEntityCategoryID)
+	}
 	if m.environment_name != nil {
 		fields = append(fields, entityhistory.FieldEnvironmentName)
 	}
@@ -47764,6 +47970,12 @@ func (m *EntityHistoryMutation) Fields() []string {
 	if m.observed_at != nil {
 		fields = append(fields, entityhistory.FieldObservedAt)
 	}
+	if m.vat_number != nil {
+		fields = append(fields, entityhistory.FieldVatNumber)
+	}
+	if m.address != nil {
+		fields = append(fields, entityhistory.FieldAddress)
+	}
 	return fields
 }
 
@@ -47854,6 +48066,10 @@ func (m *EntityHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.EntitySourceTypeName()
 	case entityhistory.FieldEntitySourceTypeID:
 		return m.EntitySourceTypeID()
+	case entityhistory.FieldEntityCategoryName:
+		return m.EntityCategoryName()
+	case entityhistory.FieldEntityCategoryID:
+		return m.EntityCategoryID()
 	case entityhistory.FieldEnvironmentName:
 		return m.EnvironmentName()
 	case entityhistory.FieldEnvironmentID:
@@ -47934,6 +48150,10 @@ func (m *EntityHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.LogoFileID()
 	case entityhistory.FieldObservedAt:
 		return m.ObservedAt()
+	case entityhistory.FieldVatNumber:
+		return m.VatNumber()
+	case entityhistory.FieldAddress:
+		return m.Address()
 	}
 	return nil, false
 }
@@ -48025,6 +48245,10 @@ func (m *EntityHistoryMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldEntitySourceTypeName(ctx)
 	case entityhistory.FieldEntitySourceTypeID:
 		return m.OldEntitySourceTypeID(ctx)
+	case entityhistory.FieldEntityCategoryName:
+		return m.OldEntityCategoryName(ctx)
+	case entityhistory.FieldEntityCategoryID:
+		return m.OldEntityCategoryID(ctx)
 	case entityhistory.FieldEnvironmentName:
 		return m.OldEnvironmentName(ctx)
 	case entityhistory.FieldEnvironmentID:
@@ -48105,6 +48329,10 @@ func (m *EntityHistoryMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldLogoFileID(ctx)
 	case entityhistory.FieldObservedAt:
 		return m.OldObservedAt(ctx)
+	case entityhistory.FieldVatNumber:
+		return m.OldVatNumber(ctx)
+	case entityhistory.FieldAddress:
+		return m.OldAddress(ctx)
 	}
 	return nil, fmt.Errorf("unknown EntityHistory field %s", name)
 }
@@ -48401,6 +48629,20 @@ func (m *EntityHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetEntitySourceTypeID(v)
 		return nil
+	case entityhistory.FieldEntityCategoryName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntityCategoryName(v)
+		return nil
+	case entityhistory.FieldEntityCategoryID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntityCategoryID(v)
+		return nil
 	case entityhistory.FieldEnvironmentName:
 		v, ok := value.(string)
 		if !ok {
@@ -48681,6 +48923,20 @@ func (m *EntityHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetObservedAt(v)
 		return nil
+	case entityhistory.FieldVatNumber:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVatNumber(v)
+		return nil
+	case entityhistory.FieldAddress:
+		v, ok := value.(models.Address)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAddress(v)
+		return nil
 	}
 	return fmt.Errorf("unknown EntityHistory field %s", name)
 }
@@ -48879,6 +49135,12 @@ func (m *EntityHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(entityhistory.FieldEntitySourceTypeID) {
 		fields = append(fields, entityhistory.FieldEntitySourceTypeID)
 	}
+	if m.FieldCleared(entityhistory.FieldEntityCategoryName) {
+		fields = append(fields, entityhistory.FieldEntityCategoryName)
+	}
+	if m.FieldCleared(entityhistory.FieldEntityCategoryID) {
+		fields = append(fields, entityhistory.FieldEntityCategoryID)
+	}
 	if m.FieldCleared(entityhistory.FieldEnvironmentName) {
 		fields = append(fields, entityhistory.FieldEnvironmentName)
 	}
@@ -48998,6 +49260,12 @@ func (m *EntityHistoryMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(entityhistory.FieldObservedAt) {
 		fields = append(fields, entityhistory.FieldObservedAt)
+	}
+	if m.FieldCleared(entityhistory.FieldVatNumber) {
+		fields = append(fields, entityhistory.FieldVatNumber)
+	}
+	if m.FieldCleared(entityhistory.FieldAddress) {
+		fields = append(fields, entityhistory.FieldAddress)
 	}
 	return fields
 }
@@ -49130,6 +49398,12 @@ func (m *EntityHistoryMutation) ClearField(name string) error {
 	case entityhistory.FieldEntitySourceTypeID:
 		m.ClearEntitySourceTypeID()
 		return nil
+	case entityhistory.FieldEntityCategoryName:
+		m.ClearEntityCategoryName()
+		return nil
+	case entityhistory.FieldEntityCategoryID:
+		m.ClearEntityCategoryID()
+		return nil
 	case entityhistory.FieldEnvironmentName:
 		m.ClearEnvironmentName()
 		return nil
@@ -49249,6 +49523,12 @@ func (m *EntityHistoryMutation) ClearField(name string) error {
 		return nil
 	case entityhistory.FieldObservedAt:
 		m.ClearObservedAt()
+		return nil
+	case entityhistory.FieldVatNumber:
+		m.ClearVatNumber()
+		return nil
+	case entityhistory.FieldAddress:
+		m.ClearAddress()
 		return nil
 	}
 	return fmt.Errorf("unknown EntityHistory nullable field %s", name)
@@ -49381,6 +49661,12 @@ func (m *EntityHistoryMutation) ResetField(name string) error {
 	case entityhistory.FieldEntitySourceTypeID:
 		m.ResetEntitySourceTypeID()
 		return nil
+	case entityhistory.FieldEntityCategoryName:
+		m.ResetEntityCategoryName()
+		return nil
+	case entityhistory.FieldEntityCategoryID:
+		m.ResetEntityCategoryID()
+		return nil
 	case entityhistory.FieldEnvironmentName:
 		m.ResetEnvironmentName()
 		return nil
@@ -49500,6 +49786,12 @@ func (m *EntityHistoryMutation) ResetField(name string) error {
 		return nil
 	case entityhistory.FieldObservedAt:
 		m.ResetObservedAt()
+		return nil
+	case entityhistory.FieldVatNumber:
+		m.ResetVatNumber()
+		return nil
+	case entityhistory.FieldAddress:
+		m.ResetAddress()
 		return nil
 	}
 	return fmt.Errorf("unknown EntityHistory field %s", name)

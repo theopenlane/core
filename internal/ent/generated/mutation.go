@@ -76233,6 +76233,7 @@ type EntityMutation struct {
 	entity_relationship_state_name              *string
 	entity_security_questionnaire_status_name   *string
 	entity_source_type_name                     *string
+	entity_category_name                        *string
 	environment_name                            *string
 	scope_name                                  *string
 	name                                        *string
@@ -76278,6 +76279,8 @@ type EntityMutation struct {
 	vendor_metadata                             *map[string]interface{}
 	logo_remote_url                             *string
 	observed_at                                 *models.DateTime
+	vat_number                                  *string
+	address                                     *models.Address
 	clearedFields                               map[string]struct{}
 	integration_runs                            map[string]struct{}
 	removedintegration_runs                     map[string]struct{}
@@ -76313,6 +76316,8 @@ type EntityMutation struct {
 	clearedentity_security_questionnaire_status bool
 	entity_source_type                          *string
 	clearedentity_source_type                   bool
+	entity_category                             *string
+	clearedentity_category                      bool
 	environment                                 *string
 	clearedenvironment                          bool
 	scope                                       *string
@@ -78384,6 +78389,104 @@ func (m *EntityMutation) EntitySourceTypeIDCleared() bool {
 func (m *EntityMutation) ResetEntitySourceTypeID() {
 	m.entity_source_type = nil
 	delete(m.clearedFields, entity.FieldEntitySourceTypeID)
+}
+
+// SetEntityCategoryName sets the "entity_category_name" field.
+func (m *EntityMutation) SetEntityCategoryName(s string) {
+	m.entity_category_name = &s
+}
+
+// EntityCategoryName returns the value of the "entity_category_name" field in the mutation.
+func (m *EntityMutation) EntityCategoryName() (r string, exists bool) {
+	v := m.entity_category_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntityCategoryName returns the old "entity_category_name" field's value of the Entity entity.
+// If the Entity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityMutation) OldEntityCategoryName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntityCategoryName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntityCategoryName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntityCategoryName: %w", err)
+	}
+	return oldValue.EntityCategoryName, nil
+}
+
+// ClearEntityCategoryName clears the value of the "entity_category_name" field.
+func (m *EntityMutation) ClearEntityCategoryName() {
+	m.entity_category_name = nil
+	m.clearedFields[entity.FieldEntityCategoryName] = struct{}{}
+}
+
+// EntityCategoryNameCleared returns if the "entity_category_name" field was cleared in this mutation.
+func (m *EntityMutation) EntityCategoryNameCleared() bool {
+	_, ok := m.clearedFields[entity.FieldEntityCategoryName]
+	return ok
+}
+
+// ResetEntityCategoryName resets all changes to the "entity_category_name" field.
+func (m *EntityMutation) ResetEntityCategoryName() {
+	m.entity_category_name = nil
+	delete(m.clearedFields, entity.FieldEntityCategoryName)
+}
+
+// SetEntityCategoryID sets the "entity_category_id" field.
+func (m *EntityMutation) SetEntityCategoryID(s string) {
+	m.entity_category = &s
+}
+
+// EntityCategoryID returns the value of the "entity_category_id" field in the mutation.
+func (m *EntityMutation) EntityCategoryID() (r string, exists bool) {
+	v := m.entity_category
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntityCategoryID returns the old "entity_category_id" field's value of the Entity entity.
+// If the Entity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityMutation) OldEntityCategoryID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntityCategoryID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntityCategoryID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntityCategoryID: %w", err)
+	}
+	return oldValue.EntityCategoryID, nil
+}
+
+// ClearEntityCategoryID clears the value of the "entity_category_id" field.
+func (m *EntityMutation) ClearEntityCategoryID() {
+	m.entity_category = nil
+	m.clearedFields[entity.FieldEntityCategoryID] = struct{}{}
+}
+
+// EntityCategoryIDCleared returns if the "entity_category_id" field was cleared in this mutation.
+func (m *EntityMutation) EntityCategoryIDCleared() bool {
+	_, ok := m.clearedFields[entity.FieldEntityCategoryID]
+	return ok
+}
+
+// ResetEntityCategoryID resets all changes to the "entity_category_id" field.
+func (m *EntityMutation) ResetEntityCategoryID() {
+	m.entity_category = nil
+	delete(m.clearedFields, entity.FieldEntityCategoryID)
 }
 
 // SetEnvironmentName sets the "environment_name" field.
@@ -80510,6 +80613,104 @@ func (m *EntityMutation) ResetObservedAt() {
 	delete(m.clearedFields, entity.FieldObservedAt)
 }
 
+// SetVatNumber sets the "vat_number" field.
+func (m *EntityMutation) SetVatNumber(s string) {
+	m.vat_number = &s
+}
+
+// VatNumber returns the value of the "vat_number" field in the mutation.
+func (m *EntityMutation) VatNumber() (r string, exists bool) {
+	v := m.vat_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVatNumber returns the old "vat_number" field's value of the Entity entity.
+// If the Entity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityMutation) OldVatNumber(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVatNumber is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVatNumber requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVatNumber: %w", err)
+	}
+	return oldValue.VatNumber, nil
+}
+
+// ClearVatNumber clears the value of the "vat_number" field.
+func (m *EntityMutation) ClearVatNumber() {
+	m.vat_number = nil
+	m.clearedFields[entity.FieldVatNumber] = struct{}{}
+}
+
+// VatNumberCleared returns if the "vat_number" field was cleared in this mutation.
+func (m *EntityMutation) VatNumberCleared() bool {
+	_, ok := m.clearedFields[entity.FieldVatNumber]
+	return ok
+}
+
+// ResetVatNumber resets all changes to the "vat_number" field.
+func (m *EntityMutation) ResetVatNumber() {
+	m.vat_number = nil
+	delete(m.clearedFields, entity.FieldVatNumber)
+}
+
+// SetAddress sets the "address" field.
+func (m *EntityMutation) SetAddress(value models.Address) {
+	m.address = &value
+}
+
+// Address returns the value of the "address" field in the mutation.
+func (m *EntityMutation) Address() (r models.Address, exists bool) {
+	v := m.address
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAddress returns the old "address" field's value of the Entity entity.
+// If the Entity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityMutation) OldAddress(ctx context.Context) (v models.Address, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAddress is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAddress requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAddress: %w", err)
+	}
+	return oldValue.Address, nil
+}
+
+// ClearAddress clears the value of the "address" field.
+func (m *EntityMutation) ClearAddress() {
+	m.address = nil
+	m.clearedFields[entity.FieldAddress] = struct{}{}
+}
+
+// AddressCleared returns if the "address" field was cleared in this mutation.
+func (m *EntityMutation) AddressCleared() bool {
+	_, ok := m.clearedFields[entity.FieldAddress]
+	return ok
+}
+
+// ResetAddress resets all changes to the "address" field.
+func (m *EntityMutation) ResetAddress() {
+	m.address = nil
+	delete(m.clearedFields, entity.FieldAddress)
+}
+
 // AddIntegrationRunIDs adds the "integration_runs" edge to the IntegrationRun entity by ids.
 func (m *EntityMutation) AddIntegrationRunIDs(ids ...string) {
 	if m.integration_runs == nil {
@@ -81021,6 +81222,33 @@ func (m *EntityMutation) EntitySourceTypeIDs() (ids []string) {
 func (m *EntityMutation) ResetEntitySourceType() {
 	m.entity_source_type = nil
 	m.clearedentity_source_type = false
+}
+
+// ClearEntityCategory clears the "entity_category" edge to the CustomTypeEnum entity.
+func (m *EntityMutation) ClearEntityCategory() {
+	m.clearedentity_category = true
+	m.clearedFields[entity.FieldEntityCategoryID] = struct{}{}
+}
+
+// EntityCategoryCleared reports if the "entity_category" edge to the CustomTypeEnum entity was cleared.
+func (m *EntityMutation) EntityCategoryCleared() bool {
+	return m.EntityCategoryIDCleared() || m.clearedentity_category
+}
+
+// EntityCategoryIDs returns the "entity_category" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// EntityCategoryID instead. It exists only for internal usage by the builders.
+func (m *EntityMutation) EntityCategoryIDs() (ids []string) {
+	if id := m.entity_category; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetEntityCategory resets all changes to the "entity_category" edge.
+func (m *EntityMutation) ResetEntityCategory() {
+	m.entity_category = nil
+	m.clearedentity_category = false
 }
 
 // ClearEnvironment clears the "environment" edge to the CustomTypeEnum entity.
@@ -82569,7 +82797,7 @@ func (m *EntityMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EntityMutation) Fields() []string {
-	fields := make([]string, 0, 78)
+	fields := make([]string, 0, 82)
 	if m.created_at != nil {
 		fields = append(fields, entity.FieldCreatedAt)
 	}
@@ -82683,6 +82911,12 @@ func (m *EntityMutation) Fields() []string {
 	}
 	if m.entity_source_type != nil {
 		fields = append(fields, entity.FieldEntitySourceTypeID)
+	}
+	if m.entity_category_name != nil {
+		fields = append(fields, entity.FieldEntityCategoryName)
+	}
+	if m.entity_category != nil {
+		fields = append(fields, entity.FieldEntityCategoryID)
 	}
 	if m.environment_name != nil {
 		fields = append(fields, entity.FieldEnvironmentName)
@@ -82804,6 +83038,12 @@ func (m *EntityMutation) Fields() []string {
 	if m.observed_at != nil {
 		fields = append(fields, entity.FieldObservedAt)
 	}
+	if m.vat_number != nil {
+		fields = append(fields, entity.FieldVatNumber)
+	}
+	if m.address != nil {
+		fields = append(fields, entity.FieldAddress)
+	}
 	return fields
 }
 
@@ -82888,6 +83128,10 @@ func (m *EntityMutation) Field(name string) (ent.Value, bool) {
 		return m.EntitySourceTypeName()
 	case entity.FieldEntitySourceTypeID:
 		return m.EntitySourceTypeID()
+	case entity.FieldEntityCategoryName:
+		return m.EntityCategoryName()
+	case entity.FieldEntityCategoryID:
+		return m.EntityCategoryID()
 	case entity.FieldEnvironmentName:
 		return m.EnvironmentName()
 	case entity.FieldEnvironmentID:
@@ -82968,6 +83212,10 @@ func (m *EntityMutation) Field(name string) (ent.Value, bool) {
 		return m.LogoFileID()
 	case entity.FieldObservedAt:
 		return m.ObservedAt()
+	case entity.FieldVatNumber:
+		return m.VatNumber()
+	case entity.FieldAddress:
+		return m.Address()
 	}
 	return nil, false
 }
@@ -83053,6 +83301,10 @@ func (m *EntityMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldEntitySourceTypeName(ctx)
 	case entity.FieldEntitySourceTypeID:
 		return m.OldEntitySourceTypeID(ctx)
+	case entity.FieldEntityCategoryName:
+		return m.OldEntityCategoryName(ctx)
+	case entity.FieldEntityCategoryID:
+		return m.OldEntityCategoryID(ctx)
 	case entity.FieldEnvironmentName:
 		return m.OldEnvironmentName(ctx)
 	case entity.FieldEnvironmentID:
@@ -83133,6 +83385,10 @@ func (m *EntityMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldLogoFileID(ctx)
 	case entity.FieldObservedAt:
 		return m.OldObservedAt(ctx)
+	case entity.FieldVatNumber:
+		return m.OldVatNumber(ctx)
+	case entity.FieldAddress:
+		return m.OldAddress(ctx)
 	}
 	return nil, fmt.Errorf("unknown Entity field %s", name)
 }
@@ -83407,6 +83663,20 @@ func (m *EntityMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEntitySourceTypeID(v)
+		return nil
+	case entity.FieldEntityCategoryName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntityCategoryName(v)
+		return nil
+	case entity.FieldEntityCategoryID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntityCategoryID(v)
 		return nil
 	case entity.FieldEnvironmentName:
 		v, ok := value.(string)
@@ -83688,6 +83958,20 @@ func (m *EntityMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetObservedAt(v)
 		return nil
+	case entity.FieldVatNumber:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVatNumber(v)
+		return nil
+	case entity.FieldAddress:
+		v, ok := value.(models.Address)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAddress(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Entity field %s", name)
 }
@@ -83883,6 +84167,12 @@ func (m *EntityMutation) ClearedFields() []string {
 	if m.FieldCleared(entity.FieldEntitySourceTypeID) {
 		fields = append(fields, entity.FieldEntitySourceTypeID)
 	}
+	if m.FieldCleared(entity.FieldEntityCategoryName) {
+		fields = append(fields, entity.FieldEntityCategoryName)
+	}
+	if m.FieldCleared(entity.FieldEntityCategoryID) {
+		fields = append(fields, entity.FieldEntityCategoryID)
+	}
 	if m.FieldCleared(entity.FieldEnvironmentName) {
 		fields = append(fields, entity.FieldEnvironmentName)
 	}
@@ -84002,6 +84292,12 @@ func (m *EntityMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(entity.FieldObservedAt) {
 		fields = append(fields, entity.FieldObservedAt)
+	}
+	if m.FieldCleared(entity.FieldVatNumber) {
+		fields = append(fields, entity.FieldVatNumber)
+	}
+	if m.FieldCleared(entity.FieldAddress) {
+		fields = append(fields, entity.FieldAddress)
 	}
 	return fields
 }
@@ -84131,6 +84427,12 @@ func (m *EntityMutation) ClearField(name string) error {
 	case entity.FieldEntitySourceTypeID:
 		m.ClearEntitySourceTypeID()
 		return nil
+	case entity.FieldEntityCategoryName:
+		m.ClearEntityCategoryName()
+		return nil
+	case entity.FieldEntityCategoryID:
+		m.ClearEntityCategoryID()
+		return nil
 	case entity.FieldEnvironmentName:
 		m.ClearEnvironmentName()
 		return nil
@@ -84250,6 +84552,12 @@ func (m *EntityMutation) ClearField(name string) error {
 		return nil
 	case entity.FieldObservedAt:
 		m.ClearObservedAt()
+		return nil
+	case entity.FieldVatNumber:
+		m.ClearVatNumber()
+		return nil
+	case entity.FieldAddress:
+		m.ClearAddress()
 		return nil
 	}
 	return fmt.Errorf("unknown Entity nullable field %s", name)
@@ -84373,6 +84681,12 @@ func (m *EntityMutation) ResetField(name string) error {
 	case entity.FieldEntitySourceTypeID:
 		m.ResetEntitySourceTypeID()
 		return nil
+	case entity.FieldEntityCategoryName:
+		m.ResetEntityCategoryName()
+		return nil
+	case entity.FieldEntityCategoryID:
+		m.ResetEntityCategoryID()
+		return nil
 	case entity.FieldEnvironmentName:
 		m.ResetEnvironmentName()
 		return nil
@@ -84493,13 +84807,19 @@ func (m *EntityMutation) ResetField(name string) error {
 	case entity.FieldObservedAt:
 		m.ResetObservedAt()
 		return nil
+	case entity.FieldVatNumber:
+		m.ResetVatNumber()
+		return nil
+	case entity.FieldAddress:
+		m.ResetAddress()
+		return nil
 	}
 	return fmt.Errorf("unknown Entity field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *EntityMutation) AddedEdges() []string {
-	edges := make([]string, 0, 45)
+	edges := make([]string, 0, 46)
 	if m.integration_runs != nil {
 		edges = append(edges, entity.EdgeIntegrationRuns)
 	}
@@ -84544,6 +84864,9 @@ func (m *EntityMutation) AddedEdges() []string {
 	}
 	if m.entity_source_type != nil {
 		edges = append(edges, entity.EdgeEntitySourceType)
+	}
+	if m.entity_category != nil {
+		edges = append(edges, entity.EdgeEntityCategory)
 	}
 	if m.environment != nil {
 		edges = append(edges, entity.EdgeEnvironment)
@@ -84708,6 +85031,10 @@ func (m *EntityMutation) AddedIDs(name string) []ent.Value {
 		}
 	case entity.EdgeEntitySourceType:
 		if id := m.entity_source_type; id != nil {
+			return []ent.Value{*id}
+		}
+	case entity.EdgeEntityCategory:
+		if id := m.entity_category; id != nil {
 			return []ent.Value{*id}
 		}
 	case entity.EdgeEnvironment:
@@ -84888,7 +85215,7 @@ func (m *EntityMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *EntityMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 45)
+	edges := make([]string, 0, 46)
 	if m.removedintegration_runs != nil {
 		edges = append(edges, entity.EdgeIntegrationRuns)
 	}
@@ -85172,7 +85499,7 @@ func (m *EntityMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *EntityMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 45)
+	edges := make([]string, 0, 46)
 	if m.clearedintegration_runs {
 		edges = append(edges, entity.EdgeIntegrationRuns)
 	}
@@ -85217,6 +85544,9 @@ func (m *EntityMutation) ClearedEdges() []string {
 	}
 	if m.clearedentity_source_type {
 		edges = append(edges, entity.EdgeEntitySourceType)
+	}
+	if m.clearedentity_category {
+		edges = append(edges, entity.EdgeEntityCategory)
 	}
 	if m.clearedenvironment {
 		edges = append(edges, entity.EdgeEnvironment)
@@ -85345,6 +85675,8 @@ func (m *EntityMutation) EdgeCleared(name string) bool {
 		return m.clearedentity_security_questionnaire_status
 	case entity.EdgeEntitySourceType:
 		return m.clearedentity_source_type
+	case entity.EdgeEntityCategory:
+		return m.clearedentity_category
 	case entity.EdgeEnvironment:
 		return m.clearedenvironment
 	case entity.EdgeScope:
@@ -85446,6 +85778,9 @@ func (m *EntityMutation) ClearEdge(name string) error {
 	case entity.EdgeEntitySourceType:
 		m.ClearEntitySourceType()
 		return nil
+	case entity.EdgeEntityCategory:
+		m.ClearEntityCategory()
+		return nil
 	case entity.EdgeEnvironment:
 		m.ClearEnvironment()
 		return nil
@@ -85510,6 +85845,9 @@ func (m *EntityMutation) ResetEdge(name string) error {
 		return nil
 	case entity.EdgeEntitySourceType:
 		m.ResetEntitySourceType()
+		return nil
+	case entity.EdgeEntityCategory:
+		m.ResetEntityCategory()
 		return nil
 	case entity.EdgeEnvironment:
 		m.ResetEnvironment()

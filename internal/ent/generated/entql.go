@@ -1167,6 +1167,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			entity.FieldEntitySecurityQuestionnaireStatusID:   {Type: field.TypeString, Column: entity.FieldEntitySecurityQuestionnaireStatusID},
 			entity.FieldEntitySourceTypeName:                  {Type: field.TypeString, Column: entity.FieldEntitySourceTypeName},
 			entity.FieldEntitySourceTypeID:                    {Type: field.TypeString, Column: entity.FieldEntitySourceTypeID},
+			entity.FieldEntityCategoryName:                    {Type: field.TypeString, Column: entity.FieldEntityCategoryName},
+			entity.FieldEntityCategoryID:                      {Type: field.TypeString, Column: entity.FieldEntityCategoryID},
 			entity.FieldEnvironmentName:                       {Type: field.TypeString, Column: entity.FieldEnvironmentName},
 			entity.FieldEnvironmentID:                         {Type: field.TypeString, Column: entity.FieldEnvironmentID},
 			entity.FieldScopeName:                             {Type: field.TypeString, Column: entity.FieldScopeName},
@@ -1207,6 +1209,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			entity.FieldLogoRemoteURL:                         {Type: field.TypeString, Column: entity.FieldLogoRemoteURL},
 			entity.FieldLogoFileID:                            {Type: field.TypeString, Column: entity.FieldLogoFileID},
 			entity.FieldObservedAt:                            {Type: field.TypeTime, Column: entity.FieldObservedAt},
+			entity.FieldVatNumber:                             {Type: field.TypeString, Column: entity.FieldVatNumber},
+			entity.FieldAddress:                               {Type: field.TypeJSON, Column: entity.FieldAddress},
 		},
 	}
 	graph.Nodes[24] = &sqlgraph.Node{
@@ -7745,6 +7749,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 			Inverse: false,
 			Table:   entity.EntitySourceTypeTable,
 			Columns: []string{entity.EntitySourceTypeColumn},
+			Bidi:    false,
+		},
+		"Entity",
+		"CustomTypeEnum",
+	)
+	graph.MustAddE(
+		"entity_category",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entity.EntityCategoryTable,
+			Columns: []string{entity.EntityCategoryColumn},
 			Bidi:    false,
 		},
 		"Entity",
@@ -29285,6 +29301,16 @@ func (f *EntityFilter) WhereEntitySourceTypeID(p entql.StringP) {
 	f.Where(p.Field(entity.FieldEntitySourceTypeID))
 }
 
+// WhereEntityCategoryName applies the entql string predicate on the entity_category_name field.
+func (f *EntityFilter) WhereEntityCategoryName(p entql.StringP) {
+	f.Where(p.Field(entity.FieldEntityCategoryName))
+}
+
+// WhereEntityCategoryID applies the entql string predicate on the entity_category_id field.
+func (f *EntityFilter) WhereEntityCategoryID(p entql.StringP) {
+	f.Where(p.Field(entity.FieldEntityCategoryID))
+}
+
 // WhereEnvironmentName applies the entql string predicate on the environment_name field.
 func (f *EntityFilter) WhereEnvironmentName(p entql.StringP) {
 	f.Where(p.Field(entity.FieldEnvironmentName))
@@ -29483,6 +29509,16 @@ func (f *EntityFilter) WhereLogoFileID(p entql.StringP) {
 // WhereObservedAt applies the entql time.Time predicate on the observed_at field.
 func (f *EntityFilter) WhereObservedAt(p entql.TimeP) {
 	f.Where(p.Field(entity.FieldObservedAt))
+}
+
+// WhereVatNumber applies the entql string predicate on the vat_number field.
+func (f *EntityFilter) WhereVatNumber(p entql.StringP) {
+	f.Where(p.Field(entity.FieldVatNumber))
+}
+
+// WhereAddress applies the entql json.RawMessage predicate on the address field.
+func (f *EntityFilter) WhereAddress(p entql.BytesP) {
+	f.Where(p.Field(entity.FieldAddress))
 }
 
 // WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
@@ -29689,6 +29725,20 @@ func (f *EntityFilter) WhereHasEntitySourceType() {
 // WhereHasEntitySourceTypeWith applies a predicate to check if query has an edge entity_source_type with a given conditions (other predicates).
 func (f *EntityFilter) WhereHasEntitySourceTypeWith(preds ...predicate.CustomTypeEnum) {
 	f.Where(entql.HasEdgeWith("entity_source_type", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasEntityCategory applies a predicate to check if query has an edge entity_category.
+func (f *EntityFilter) WhereHasEntityCategory() {
+	f.Where(entql.HasEdge("entity_category"))
+}
+
+// WhereHasEntityCategoryWith applies a predicate to check if query has an edge entity_category with a given conditions (other predicates).
+func (f *EntityFilter) WhereHasEntityCategoryWith(preds ...predicate.CustomTypeEnum) {
+	f.Where(entql.HasEdgeWith("entity_category", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}

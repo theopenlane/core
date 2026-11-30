@@ -15860,6 +15860,10 @@ input CreateEntityInput {
 	"""
 	entitySourceTypeName: String
 	"""
+	the category of the entity
+	"""
+	entityCategoryName: String
+	"""
 	the environment of the entity
 	"""
 	environmentName: String
@@ -15999,6 +16003,14 @@ input CreateEntityInput {
 	time when this entity was last observed by the source integration
 	"""
 	observedAt: DateTime
+	"""
+	VAT registration number for the entity
+	"""
+	vatNumber: String
+	"""
+	address of the entity
+	"""
+	address: Address
 	integrationRunIDs: [ID!]
 	ownerID: ID
 	blockedGroupIDs: [ID!]
@@ -16012,6 +16024,7 @@ input CreateEntityInput {
 	entityRelationshipStateID: ID
 	entitySecurityQuestionnaireStatusID: ID
 	entitySourceTypeID: ID
+	entityCategoryID: ID
 	environmentID: ID
 	scopeID: ID
 	contactIDs: [ID!]
@@ -26742,6 +26755,14 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
 	"""
 	entitySourceTypeID: ID
 	"""
+	the category of the entity
+	"""
+	entityCategoryName: String
+	"""
+	the category of the entity
+	"""
+	entityCategoryID: ID
+	"""
 	the environment of the entity
 	"""
 	environmentName: String
@@ -26901,6 +26922,14 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
 	time when this entity was last observed by the source integration
 	"""
 	observedAt: DateTime
+	"""
+	VAT registration number for the entity
+	"""
+	vatNumber: String
+	"""
+	address of the entity
+	"""
+	address: Address
 	integrationRuns(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -27039,6 +27068,7 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
 	entityRelationshipState: CustomTypeEnum
 	entitySecurityQuestionnaireStatus: CustomTypeEnum
 	entitySourceType: CustomTypeEnum
+	entityCategory: CustomTypeEnum
 	environment: CustomTypeEnum
 	scope: CustomTypeEnum
 	contacts(
@@ -28020,6 +28050,7 @@ enum EntityOrderField {
 	next_review_at
 	contract_renewal_at
 	observed_at
+	vat_number
 }
 type EntityType implements Node @modules(names: ["any_module"]) {
 	id: ID!
@@ -28854,6 +28885,34 @@ input EntityWhereInput {
 	entitySourceTypeIDEqualFold: ID
 	entitySourceTypeIDContainsFold: ID
 	"""
+	entity_category_name field predicates
+	"""
+	entityCategoryName: String
+	entityCategoryNameNEQ: String
+	entityCategoryNameIn: [String!]
+	entityCategoryNameNotIn: [String!]
+	entityCategoryNameContains: String
+	entityCategoryNameHasPrefix: String
+	entityCategoryNameHasSuffix: String
+	entityCategoryNameIsNil: Boolean
+	entityCategoryNameNotNil: Boolean
+	entityCategoryNameEqualFold: String
+	entityCategoryNameContainsFold: String
+	"""
+	entity_category_id field predicates
+	"""
+	entityCategoryID: ID
+	entityCategoryIDNEQ: ID
+	entityCategoryIDIn: [ID!]
+	entityCategoryIDNotIn: [ID!]
+	entityCategoryIDContains: ID
+	entityCategoryIDHasPrefix: ID
+	entityCategoryIDHasSuffix: ID
+	entityCategoryIDIsNil: Boolean
+	entityCategoryIDNotNil: Boolean
+	entityCategoryIDEqualFold: ID
+	entityCategoryIDContainsFold: ID
+	"""
 	environment_name field predicates
 	"""
 	environmentName: String
@@ -29239,6 +29298,20 @@ input EntityWhereInput {
 	observedAtIsNil: Boolean
 	observedAtNotNil: Boolean
 	"""
+	vat_number field predicates
+	"""
+	vatNumber: String
+	vatNumberNEQ: String
+	vatNumberIn: [String!]
+	vatNumberNotIn: [String!]
+	vatNumberContains: String
+	vatNumberHasPrefix: String
+	vatNumberHasSuffix: String
+	vatNumberIsNil: Boolean
+	vatNumberNotNil: Boolean
+	vatNumberEqualFold: String
+	vatNumberContainsFold: String
+	"""
 	integration_runs edge predicates
 	"""
 	hasIntegrationRuns: Boolean
@@ -29313,6 +29386,11 @@ input EntityWhereInput {
 	"""
 	hasEntitySourceType: Boolean
 	hasEntitySourceTypeWith: [CustomTypeEnumWhereInput!]
+	"""
+	entity_category edge predicates
+	"""
+	hasEntityCategory: Boolean
+	hasEntityCategoryWith: [CustomTypeEnumWhereInput!]
 	"""
 	environment edge predicates
 	"""
@@ -94721,6 +94799,11 @@ input UpdateEntityInput {
 	entitySourceTypeName: String
 	clearEntitySourceTypeName: Boolean
 	"""
+	the category of the entity
+	"""
+	entityCategoryName: String
+	clearEntityCategoryName: Boolean
+	"""
 	the environment of the entity
 	"""
 	environmentName: String
@@ -94900,6 +94983,16 @@ input UpdateEntityInput {
 	"""
 	observedAt: DateTime
 	clearObservedAt: Boolean
+	"""
+	VAT registration number for the entity
+	"""
+	vatNumber: String
+	clearVatNumber: Boolean
+	"""
+	address of the entity
+	"""
+	address: Address
+	clearAddress: Boolean
 	addIntegrationRunIDs: [ID!]
 	removeIntegrationRunIDs: [ID!]
 	clearIntegrationRuns: Boolean
@@ -94927,6 +95020,8 @@ input UpdateEntityInput {
 	clearEntitySecurityQuestionnaireStatus: Boolean
 	entitySourceTypeID: ID
 	clearEntitySourceType: Boolean
+	entityCategoryID: ID
+	clearEntityCategory: Boolean
 	environmentID: ID
 	clearEnvironment: Boolean
 	scopeID: ID

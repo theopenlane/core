@@ -230,6 +230,7 @@ query GlobalSearch($query: String!) {
           internalOwner
           name
           tags
+          vatNumber
         }
       }
     }

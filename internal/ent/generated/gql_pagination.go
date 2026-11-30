@@ -11697,6 +11697,20 @@ var (
 			}
 		},
 	}
+	// EntityOrderFieldVatNumber orders Entity by vat_number.
+	EntityOrderFieldVatNumber = &EntityOrderField{
+		Value: func(_m *Entity) (ent.Value, error) {
+			return _m.VatNumber, nil
+		},
+		column: entity.FieldVatNumber,
+		toTerm: entity.ByVatNumber,
+		toCursor: func(_m *Entity) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.VatNumber,
+			}
+		},
+	}
 )
 
 // String implement fmt.Stringer interface.
@@ -11767,6 +11781,8 @@ func (f EntityOrderField) String() string {
 		str = "contract_renewal_at"
 	case EntityOrderFieldObservedAt.column:
 		str = "observed_at"
+	case EntityOrderFieldVatNumber.column:
+		str = "vat_number"
 	}
 	return str
 }
@@ -11847,6 +11863,8 @@ func (f *EntityOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *EntityOrderFieldContractRenewalAt
 	case "observed_at":
 		*f = *EntityOrderFieldObservedAt
+	case "vat_number":
+		*f = *EntityOrderFieldVatNumber
 	default:
 		return fmt.Errorf("%s is not a valid EntityOrderField", str)
 	}
@@ -44603,6 +44621,7 @@ func (_q *EntityQuery) clonePage() *EntityQuery {
 	c.withEntityRelationshipState = _q.withEntityRelationshipState.clonePage()
 	c.withEntitySecurityQuestionnaireStatus = _q.withEntitySecurityQuestionnaireStatus.clonePage()
 	c.withEntitySourceType = _q.withEntitySourceType.clonePage()
+	c.withEntityCategory = _q.withEntityCategory.clonePage()
 	c.withEnvironment = _q.withEnvironment.clonePage()
 	c.withScope = _q.withScope.clonePage()
 	c.withContacts = _q.withContacts.clonePage()

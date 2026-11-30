@@ -7827,6 +7827,7 @@ type CreateEntityInput struct {
 	EntityRelationshipStateName           *string                `json:"entity_relationship_state_name,omitempty"`
 	EntitySecurityQuestionnaireStatusName *string                `json:"entity_security_questionnaire_status_name,omitempty"`
 	EntitySourceTypeName                  *string                `json:"entity_source_type_name,omitempty"`
+	EntityCategoryName                    *string                `json:"entity_category_name,omitempty"`
 	EnvironmentName                       *string                `json:"environment_name,omitempty"`
 	ScopeName                             *string                `json:"scope_name,omitempty"`
 	Name                                  *string                `json:"name,omitempty"`
@@ -7862,6 +7863,8 @@ type CreateEntityInput struct {
 	VendorMetadata                        map[string]interface{} `json:"vendor_metadata,omitempty"`
 	LogoRemoteURL                         *string                `json:"logo_remote_url,omitempty"`
 	ObservedAt                            *models.DateTime       `json:"observed_at,omitempty"`
+	VatNumber                             *string                `json:"vat_number,omitempty"`
+	Address                               *models.Address        `json:"address,omitempty"`
 	IntegrationRunIDs                     []string               `json:"integration_run_ids,omitempty"`
 	OwnerID                               *string                `json:"owner_id,omitempty"`
 	BlockedGroupIDs                       []string               `json:"blocked_group_ids,omitempty"`
@@ -7875,6 +7878,7 @@ type CreateEntityInput struct {
 	EntityRelationshipStateID             *string                `json:"entity_relationship_state_id,omitempty"`
 	EntitySecurityQuestionnaireStatusID   *string                `json:"entity_security_questionnaire_status_id,omitempty"`
 	EntitySourceTypeID                    *string                `json:"entity_source_type_id,omitempty"`
+	EntityCategoryID                      *string                `json:"entity_category_id,omitempty"`
 	EnvironmentID                         *string                `json:"environment_id,omitempty"`
 	ScopeID                               *string                `json:"scope_id,omitempty"`
 	ContactIDs                            []string               `json:"contact_ids,omitempty"`
@@ -7944,6 +7948,9 @@ func (i *CreateEntityInput) Mutate(m *EntityMutation) {
 	}
 	if v := i.EntitySourceTypeName; v != nil {
 		m.SetEntitySourceTypeName(*v)
+	}
+	if v := i.EntityCategoryName; v != nil {
+		m.SetEntityCategoryName(*v)
 	}
 	if v := i.EnvironmentName; v != nil {
 		m.SetEnvironmentName(*v)
@@ -8050,6 +8057,12 @@ func (i *CreateEntityInput) Mutate(m *EntityMutation) {
 	if v := i.ObservedAt; v != nil {
 		m.SetObservedAt(*v)
 	}
+	if v := i.VatNumber; v != nil {
+		m.SetVatNumber(*v)
+	}
+	if v := i.Address; v != nil {
+		m.SetAddress(*v)
+	}
 	if v := i.IntegrationRunIDs; len(v) > 0 {
 		m.AddIntegrationRunIDs(v...)
 	}
@@ -8088,6 +8101,9 @@ func (i *CreateEntityInput) Mutate(m *EntityMutation) {
 	}
 	if v := i.EntitySourceTypeID; v != nil {
 		m.SetEntitySourceTypeID(*v)
+	}
+	if v := i.EntityCategoryID; v != nil {
+		m.SetEntityCategoryID(*v)
 	}
 	if v := i.EnvironmentID; v != nil {
 		m.SetEnvironmentID(*v)
@@ -8214,6 +8230,8 @@ type UpdateEntityInput struct {
 	EntitySecurityQuestionnaireStatusName      *string `json:"entity_security_questionnaire_status_name,omitempty"`
 	ClearEntitySourceTypeName                  bool
 	EntitySourceTypeName                       *string `json:"entity_source_type_name,omitempty"`
+	ClearEntityCategoryName                    bool
+	EntityCategoryName                         *string `json:"entity_category_name,omitempty"`
 	ClearEnvironmentName                       bool
 	EnvironmentName                            *string `json:"environment_name,omitempty"`
 	ClearScopeName                             bool
@@ -8289,6 +8307,10 @@ type UpdateEntityInput struct {
 	LogoRemoteURL                              *string `json:"logo_remote_url,omitempty"`
 	ClearObservedAt                            bool
 	ObservedAt                                 *models.DateTime `json:"observed_at,omitempty"`
+	ClearVatNumber                             bool
+	VatNumber                                  *string `json:"vat_number,omitempty"`
+	ClearAddress                               bool
+	Address                                    *models.Address `json:"address,omitempty"`
 	ClearIntegrationRuns                       bool
 	AddIntegrationRunIDs                       []string `json:"add_integration_run_ids,omitempty"`
 	RemoveIntegrationRunIDs                    []string `json:"remove_integration_run_ids,omitempty"`
@@ -8316,6 +8338,8 @@ type UpdateEntityInput struct {
 	EntitySecurityQuestionnaireStatusID        *string `json:"entity_security_questionnaire_status_id,omitempty"`
 	ClearEntitySourceType                      bool
 	EntitySourceTypeID                         *string `json:"entity_source_type_id,omitempty"`
+	ClearEntityCategory                        bool
+	EntityCategoryID                           *string `json:"entity_category_id,omitempty"`
 	ClearEnvironment                           bool
 	EnvironmentID                              *string `json:"environment_id,omitempty"`
 	ClearScope                                 bool
@@ -8480,6 +8504,12 @@ func (i *UpdateEntityInput) Mutate(m *EntityMutation) {
 	}
 	if v := i.EntitySourceTypeName; v != nil {
 		m.SetEntitySourceTypeName(*v)
+	}
+	if i.ClearEntityCategoryName {
+		m.ClearEntityCategoryName()
+	}
+	if v := i.EntityCategoryName; v != nil {
+		m.SetEntityCategoryName(*v)
 	}
 	if i.ClearEnvironmentName {
 		m.ClearEnvironmentName()
@@ -8706,6 +8736,18 @@ func (i *UpdateEntityInput) Mutate(m *EntityMutation) {
 	if v := i.ObservedAt; v != nil {
 		m.SetObservedAt(*v)
 	}
+	if i.ClearVatNumber {
+		m.ClearVatNumber()
+	}
+	if v := i.VatNumber; v != nil {
+		m.SetVatNumber(*v)
+	}
+	if i.ClearAddress {
+		m.ClearAddress()
+	}
+	if v := i.Address; v != nil {
+		m.SetAddress(*v)
+	}
 	if i.ClearIntegrationRuns {
 		m.ClearIntegrationRuns()
 	}
@@ -8786,6 +8828,12 @@ func (i *UpdateEntityInput) Mutate(m *EntityMutation) {
 	}
 	if v := i.EntitySourceTypeID; v != nil {
 		m.SetEntitySourceTypeID(*v)
+	}
+	if i.ClearEntityCategory {
+		m.ClearEntityCategory()
+	}
+	if v := i.EntityCategoryID; v != nil {
+		m.SetEntityCategoryID(*v)
 	}
 	if i.ClearEnvironment {
 		m.ClearEnvironment()

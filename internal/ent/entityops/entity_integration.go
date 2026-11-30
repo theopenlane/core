@@ -1014,6 +1014,8 @@ var EmailTemplateFields = struct {
 
 // EntityFields indexes the provider-mappable fields of Entity
 var EntityFields = struct {
+	// Address is the address field
+	Address FieldDescriptor
 	// Aliases is the aliases field
 	Aliases FieldDescriptor
 	// AnnualSpend is the annual_spend field
@@ -1036,6 +1038,10 @@ var EntityFields = struct {
 	DisplayName FieldDescriptor
 	// Domains is the domains field
 	Domains FieldDescriptor
+	// EntityCategoryID is the entity_category_id field
+	EntityCategoryID FieldDescriptor
+	// EntityCategoryName is the entity_category_name field
+	EntityCategoryName FieldDescriptor
 	// EntityRelationshipStateID is the entity_relationship_state_id field
 	EntityRelationshipStateID FieldDescriptor
 	// EntityRelationshipStateName is the entity_relationship_state_name field
@@ -1126,9 +1132,12 @@ var EntityFields = struct {
 	TerminationNoticeDays FieldDescriptor
 	// Tier is the tier field
 	Tier FieldDescriptor
+	// VatNumber is the vat_number field
+	VatNumber FieldDescriptor
 	// VendorMetadata is the vendor_metadata field
 	VendorMetadata FieldDescriptor
 }{
+	Address:                               FieldDescriptor{Name: "address", Label: "Address", Type: "models.Address", InputKey: "address", Clearable: true},
 	Aliases:                               FieldDescriptor{Name: "aliases", Label: "Aliases", Type: "[]string", InputKey: "aliases", Clearable: true, SourceManaged: true},
 	AnnualSpend:                           FieldDescriptor{Name: "annual_spend", Label: "AnnualSpend", Type: "float64", InputKey: "annual_spend", Clearable: true},
 	ApprovedForUse:                        FieldDescriptor{Name: "approved_for_use", Label: "ApprovedForUse", Type: "bool", InputKey: "approved_for_use", Clearable: true},
@@ -1140,6 +1149,8 @@ var EntityFields = struct {
 	Description:                           FieldDescriptor{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true, SourceManaged: true},
 	DisplayName:                           FieldDescriptor{Name: "display_name", Label: "DisplayName", Type: "string", MatchKey: true, InputKey: "display_name", Clearable: true, SourceManaged: true},
 	Domains:                               FieldDescriptor{Name: "domains", Label: "Domains", Type: "[]string", InputKey: "domains", Clearable: true, SourceManaged: true},
+	EntityCategoryID:                      FieldDescriptor{Name: "entity_category_id", Label: "EntityCategoryID", Type: "string", MatchKey: true, InputKey: "entity_category_id", Clearable: true},
+	EntityCategoryName:                    FieldDescriptor{Name: "entity_category_name", Label: "EntityCategoryName", Type: "string", MatchKey: true, InputKey: "entity_category_name", Clearable: true, CaseInsensitive: true},
 	EntityRelationshipStateID:             FieldDescriptor{Name: "entity_relationship_state_id", Label: "EntityRelationshipStateID", Type: "string", MatchKey: true, InputKey: "entity_relationship_state_id", Clearable: true},
 	EntityRelationshipStateName:           FieldDescriptor{Name: "entity_relationship_state_name", Label: "EntityRelationshipStateName", Type: "string", MatchKey: true, InputKey: "entity_relationship_state_name", Clearable: true, CaseInsensitive: true},
 	EntitySecurityQuestionnaireStatusID:   FieldDescriptor{Name: "entity_security_questionnaire_status_id", Label: "EntitySecurityQuestionnaireStatusID", Type: "string", MatchKey: true, InputKey: "entity_security_questionnaire_status_id", Clearable: true},
@@ -1185,6 +1196,7 @@ var EntityFields = struct {
 	Tags:                                  FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
 	TerminationNoticeDays:                 FieldDescriptor{Name: "termination_notice_days", Label: "TerminationNoticeDays", Type: "int", InputKey: "termination_notice_days", Clearable: true},
 	Tier:                                  FieldDescriptor{Name: "tier", Label: "Tier", Type: "enums.VendorTier", InputKey: "tier", Clearable: true},
+	VatNumber:                             FieldDescriptor{Name: "vat_number", Label: "VatNumber", Type: "string", MatchKey: true, InputKey: "vat_number", Clearable: true},
 	VendorMetadata:                        FieldDescriptor{Name: "vendor_metadata", Label: "VendorMetadata", Type: "map[string]interface {}", InputKey: "vendor_metadata", Clearable: true, Volatile: true},
 }
 

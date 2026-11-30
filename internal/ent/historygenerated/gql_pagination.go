@@ -8322,6 +8322,20 @@ var (
 			}
 		},
 	}
+	// EntityHistoryOrderFieldVatNumber orders EntityHistory by vat_number.
+	EntityHistoryOrderFieldVatNumber = &EntityHistoryOrderField{
+		Value: func(_m *EntityHistory) (ent.Value, error) {
+			return _m.VatNumber, nil
+		},
+		column: entityhistory.FieldVatNumber,
+		toTerm: entityhistory.ByVatNumber,
+		toCursor: func(_m *EntityHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.VatNumber,
+			}
+		},
+	}
 )
 
 // String implement fmt.Stringer interface.
@@ -8394,6 +8408,8 @@ func (f EntityHistoryOrderField) String() string {
 		str = "contract_renewal_at"
 	case EntityHistoryOrderFieldObservedAt.column:
 		str = "observed_at"
+	case EntityHistoryOrderFieldVatNumber.column:
+		str = "vat_number"
 	}
 	return str
 }
@@ -8476,6 +8492,8 @@ func (f *EntityHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *EntityHistoryOrderFieldContractRenewalAt
 	case "observed_at":
 		*f = *EntityHistoryOrderFieldObservedAt
+	case "vat_number":
+		*f = *EntityHistoryOrderFieldVatNumber
 	default:
 		return fmt.Errorf("%s is not a valid EntityHistoryOrderField", str)
 	}
