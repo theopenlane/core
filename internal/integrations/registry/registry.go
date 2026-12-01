@@ -320,6 +320,25 @@ func (r *Registry) Operation(id string, name string) (types.OperationRegistratio
 	}, ErrOperationNotFound)
 }
 
+// IngestOperationFor returns the definition's single operation whose ingest contracts cover every given contract's schema
+func (r *Registry) IngestOperationFor(id string, contracts []types.IngestContract) (string, bool) {
+	if len(contracts) == 0 {
+		return "", false
+	}
+
+	matches := lo.Filter(lo.Values(r.definitions[id].operations), func(op types.OperationRegistration, _ int) bool {
+		return lo.EveryBy(contracts, func(c types.IngestContract) bool {
+			return lo.ContainsBy(op.Ingest, func(ingest types.IngestContract) bool { return ingest.Schema == c.Schema })
+		})
+	})
+
+	if len(matches) != 1 {
+		return "", false
+	}
+
+	return matches[0].Name, true
+}
+
 // Webhook returns one webhook registration for a definition
 func (r *Registry) Webhook(id string, name string) (types.WebhookRegistration, error) {
 	return lookupInEntry(r, id, name, func(e definitionEntry) map[string]types.WebhookRegistration {
