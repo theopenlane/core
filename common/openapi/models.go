@@ -2273,6 +2273,14 @@ var ExampleCreateTrustCenterAnonymousJWTResponse = CreateTrustCenterAnonymousJWT
 	RefreshToken: "refresh_token_here",
 }
 
+// AssessmentLogo returns the logo setting configuration for an org
+type AssessmentLogo struct {
+	// LogoRemoteURL is the remote URL of the organization's logo
+	LogoRemoteURL string `json:"logo_remote_url,omitempty"`
+	// LogoURL is the presigned URL of the organization's uploaded logo file
+	LogoURL string `json:"logo_url,omitempty"`
+}
+
 // GetQuestionnaireResponse is the response containing the questionnaire template's JSON configuration
 type GetQuestionnaireResponse struct {
 	// Jsonconfig is the jsonconfig value
@@ -2283,6 +2291,8 @@ type GetQuestionnaireResponse struct {
 	SavedData map[string]any `json:"saved_data,omitempty"`
 	// RemoveBranding is used to configure if the Openlane branding on the rendered questionnaire page
 	RemoveBranding bool `json:"remove_branding,omitempty"`
+	// Logo contains organization logo URLs for the questionnaire
+	Logo AssessmentLogo `json:"logo,omitzero"`
 }
 
 // ExampleResponse returns an example GetQuestionnaireResponse for OpenAPI documentation

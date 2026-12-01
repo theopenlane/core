@@ -755,26 +755,40 @@ func coerceTime(value any) (time.Time, error) {
 	}
 }
 
-// lookupPredicate builds one column's lookup predicate: equality, array membership, or their case-folded forms for CaseInsensitive fields
+// lookupPredicate builds one field's lookup predicate, matching its own column or any of its MatchAlternatives columns
 func lookupPredicate(schema *Schema, field string, values []string) func(*sql.Selector) {
+	return func(s *sql.Selector) {
+		s.Where(sql.Or(lo.Map(lookupColumns(schema, field), func(column string, _ int) *sql.Predicate {
+			return columnLookupPredicate(s, schema, column, values)
+		})...))
+	}
+}
+
+// lookupColumns returns the columns a lookup on field matches: the field itself, then its MatchAlternatives columns
+func lookupColumns(schema *Schema, field string) []string {
 	descriptor, _ := schema.FieldByName(field)
+
+	return append([]string{field}, descriptor.MatchAlternatives...)
+}
+
+// columnLookupPredicate matches one column: equality, array membership, or their case-folded forms for CaseInsensitive columns
+func columnLookupPredicate(s *sql.Selector, schema *Schema, column string, values []string) *sql.Predicate {
+	descriptor, _ := schema.FieldByName(column)
 	array := descriptor.Type == "[]string"
 
-	return func(s *sql.Selector) {
-		switch {
-		case descriptor.CaseInsensitive && array:
-			jsonArrayMatch(field, lo.Map(values, func(value string, _ int) string { return strings.ToLower(value) }))(s)
-		case descriptor.CaseInsensitive:
-			s.Where(sql.Or(lo.Map(values, func(value string, _ int) *sql.Predicate {
-				return sql.EqualFold(s.C(field), value)
-			})...))
-		case array:
-			s.Where(sql.Or(lo.Map(values, func(value string, _ int) *sql.Predicate {
-				return sqljson.ValueContains(s.C(field), value)
-			})...))
-		default:
-			s.Where(sql.In(s.C(field), lo.ToAnySlice(values)...))
-		}
+	switch {
+	case descriptor.CaseInsensitive && array:
+		return jsonArrayMatch(s, column, lo.Map(values, func(value string, _ int) string { return strings.ToLower(value) }))
+	case descriptor.CaseInsensitive:
+		return sql.Or(lo.Map(values, func(value string, _ int) *sql.Predicate {
+			return sql.EqualFold(s.C(column), value)
+		})...)
+	case array:
+		return sql.Or(lo.Map(values, func(value string, _ int) *sql.Predicate {
+			return sqljson.ValueContains(s.C(column), value)
+		})...)
+	default:
+		return sql.In(s.C(column), lo.ToAnySlice(values)...)
 	}
 }
 
@@ -980,8 +994,13 @@ func filterByAlternativeFields(s *Schema, rows []json.RawMessage, fields []strin
 	})
 }
 
-// lookupFieldMatches reports whether a row's field holds value: string arrays by membership, CaseInsensitive fields folding case
+// lookupFieldMatches reports whether a row's field, or any of its MatchAlternatives columns, holds value
 func lookupFieldMatches(s *Schema, row json.RawMessage, field, value string) bool {
+	return lo.SomeBy(lookupColumns(s, field), func(column string) bool { return columnFieldMatches(s, row, column, value) })
+}
+
+// columnFieldMatches reports whether a row's column holds value: string arrays by membership, CaseInsensitive columns folding case
+func columnFieldMatches(s *Schema, row json.RawMessage, field, value string) bool {
 	descriptor, _ := s.FieldByName(field)
 
 	equal := func(a, b string) bool { return a == b }
@@ -1036,39 +1055,79 @@ func lookupKeysFor(s *Schema, payload json.RawMessage) []lookupKey {
 				return lookupKey{}, false
 			}
 
-			tuples = lo.FlatMap(tuples, func(tuple LookupValues, _ int) []LookupValues {
-				return lo.Map(values, func(value string, _ int) LookupValues { return lo.Assign(tuple, LookupValues{name: value}) })
-			})
+			tuples = expandLookupTuples(tuples, name, values)
 		}
 
 		return lookupKey{alternative: i, values: tuples}, true
 	})
 }
 
+// expandLookupTuples crosses every tuple with each value of one lookup field
+func expandLookupTuples(tuples []LookupValues, name string, values []string) []LookupValues {
+	return lo.FlatMap(tuples, func(tuple LookupValues, _ int) []LookupValues {
+		return lo.Map(values, func(value string, _ int) LookupValues { return lo.Assign(tuple, LookupValues{name: value}) })
+	})
+}
+
 // lookupFieldValues returns the non-empty values a payload carries for a field, every element of a string array
 func lookupFieldValues(payload json.RawMessage, field FieldDescriptor) []string {
-	if field.Type == "[]string" {
-		decoded, _ := jsonx.DecodeObjectKey[[]string](payload, lookupInputKey(field))
+	return jsonStringValues(payload, lookupInputKey(field), field.Type == "[]string")
+}
+
+// jsonStringValues returns the non-empty values a JSON object holds under key, every element of a string array
+func jsonStringValues(doc json.RawMessage, key string, array bool) []string {
+	if array {
+		decoded, _ := jsonx.DecodeObjectKey[[]string](doc, key)
 
 		return NormalizeStrings(decoded)
 	}
 
-	if value := lookupValue(payload, lookupInputKey(field)); value != "" {
+	if value := lookupValue(doc, key); value != "" {
 		return []string{value}
 	}
 
 	return nil
 }
 
+// rowMatchValues returns every value a row holds for a lookup field across its column and MatchAlternatives columns, keyed as the field
+func rowMatchValues(s *Schema, row json.RawMessage, field string) []string {
+	descriptor, _ := s.FieldByName(field)
+
+	values := lo.FlatMap(lookupColumns(s, field), func(column string, _ int) []string {
+		columnDescriptor, _ := s.FieldByName(column)
+
+		return jsonStringValues(row, column, columnDescriptor.Type == "[]string")
+	})
+
+	return lo.Uniq(lo.Map(values, func(value string, _ int) string { return lookupCacheValue(descriptor, value) }))
+}
+
+// lookupCacheValue renders one value as a cache key part, lowering CaseInsensitive fields
+func lookupCacheValue(descriptor FieldDescriptor, value string) string {
+	if descriptor.CaseInsensitive {
+		return strings.ToLower(value)
+	}
+
+	return value
+}
+
+// LookupRowKeys renders every lookup cache key a row satisfies for an alternative, one per combination of the values its fields and MatchAlternatives columns hold
+func LookupRowKeys(s *Schema, alternative LookupAlternative, row json.RawMessage) []string {
+	tuples := []LookupValues{LookupValues{}}
+
+	for _, name := range alternative.Fields {
+		tuples = expandLookupTuples(tuples, name, rowMatchValues(s, row, name))
+	}
+
+	return lo.Map(tuples, func(tuple LookupValues, _ int) string { return EncodeLookupKey(s, alternative, tuple) })
+}
+
 // EncodeLookupKey renders a lookup alternative's key values into the lookup cache key, lowering CaseInsensitive fields
 func EncodeLookupKey(schema *Schema, alternative LookupAlternative, keys LookupValues) string {
 	parts := lo.Map(alternative.Fields, func(field string, _ int) string {
 		descriptor, _ := schema.FieldByName(field)
-		if descriptor.CaseInsensitive {
-			return strings.ToLower(keys[field])
-		}
 
-		return keys[field]
+		return lookupCacheValue(descriptor, keys[field])
 	})
 
 	return strings.Join(parts, "\x1f")
@@ -2114,12 +2173,10 @@ func catalogPayload(row json.RawMessage, fields []string) (json.RawMessage, erro
 }
 
 // jsonArrayMatch matches a JSON string-array column when any lowered element equals one of values, which arrive lowered; a column holding anything but an array matches nothing
-func jsonArrayMatch(column string, values []string) func(*sql.Selector) {
-	return func(s *sql.Selector) {
-		s.Where(sql.P(func(b *sql.Builder) {
-			b.WriteString("EXISTS (SELECT 1 FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(").Ident(s.C(column)).WriteString(") = 'array' THEN ").Ident(s.C(column)).WriteString(" ELSE '[]'::jsonb END) AS v WHERE LOWER(v) IN (").Args(lo.ToAnySlice(values)...).WriteString("))")
-		}))
-	}
+func jsonArrayMatch(s *sql.Selector, column string, values []string) *sql.Predicate {
+	return sql.P(func(b *sql.Builder) {
+		b.WriteString("EXISTS (SELECT 1 FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(").Ident(s.C(column)).WriteString(") = 'array' THEN ").Ident(s.C(column)).WriteString(" ELSE '[]'::jsonb END) AS v WHERE LOWER(v) IN (").Args(lo.ToAnySlice(values)...).WriteString("))")
+	})
 }
 
 // --- Per-schema registrations ---
@@ -8438,6 +8495,10 @@ func init() {
 	SchemaControlImplementation.Fields = []FieldDescriptor{
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "delegate_group_id", Label: "DelegateGroupID", Type: "string", MatchKey: true, InputKey: "delegate_group_id", Clearable: true},
+		{Name: "delegate_identity_holder_id", Label: "DelegateIdentityHolderID", Type: "string", MatchKey: true, InputKey: "delegate_identity_holder_id", Clearable: true},
+		{Name: "delegate_name", Label: "DelegateName", Type: "string", MatchKey: true, InputKey: "delegate_name", Clearable: true},
+		{Name: "delegate_user_id", Label: "DelegateUserID", Type: "string", MatchKey: true, InputKey: "delegate_user_id", Clearable: true},
 		{Name: "deleted_at", Label: "DeletedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "deleted_by", Label: "DeletedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "details", Label: "Details", Type: "string", MatchKey: true, InputKey: "details", Clearable: true},
@@ -8446,6 +8507,10 @@ func init() {
 		{Name: "implementation_date", Label: "ImplementationDate", Type: "time.Time", InputKey: "implementation_date", Clearable: true},
 		{Name: "integration_run_id", Label: "IntegrationRunID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true, Volatile: true},
 		{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+		{Name: "internal_owner", Label: "InternalOwner", Type: "string", MatchKey: true, InputKey: "internal_owner", Clearable: true},
+		{Name: "internal_owner_group_id", Label: "InternalOwnerGroupID", Type: "string", MatchKey: true, InputKey: "internal_owner_group_id", Clearable: true},
+		{Name: "internal_owner_identity_holder_id", Label: "InternalOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "internal_owner_identity_holder_id", Clearable: true},
+		{Name: "internal_owner_user_id", Label: "InternalOwnerUserID", Type: "string", MatchKey: true, InputKey: "internal_owner_user_id", Clearable: true},
 		{Name: "managed_by", Label: "ManagedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "owner_id", Label: "OwnerID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "source_definition_id", Label: "SourceDefinitionID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
@@ -8456,6 +8521,7 @@ func init() {
 		{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
 		{Name: "system_owned", Label: "SystemOwned", Type: "bool", Clearable: true},
 		{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+		{Name: "title", Label: "Title", Type: "string", MatchKey: true, InputKey: "title", Clearable: true},
 		{Name: "updated_at", Label: "UpdatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
@@ -8761,6 +8827,7 @@ func init() {
 		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 	}
 	SchemaEntity.Fields = []FieldDescriptor{
+		{Name: "address", Label: "Address", Type: "models.Address", InputKey: "address", Clearable: true},
 		{Name: "aliases", Label: "Aliases", Type: "[]string", InputKey: "aliases", Clearable: true, SourceManaged: true},
 		{Name: "annual_spend", Label: "AnnualSpend", Type: "float64", InputKey: "annual_spend", Clearable: true},
 		{Name: "approved_for_use", Label: "ApprovedForUse", Type: "bool", InputKey: "approved_for_use", Clearable: true},
@@ -8778,6 +8845,8 @@ func init() {
 		{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true, SourceManaged: true},
 		{Name: "display_name", Label: "DisplayName", Type: "string", MatchKey: true, InputKey: "display_name", Clearable: true, SourceManaged: true},
 		{Name: "domains", Label: "Domains", Type: "[]string", InputKey: "domains", Clearable: true, SourceManaged: true},
+		{Name: "entity_category_id", Label: "EntityCategoryID", Type: "string", MatchKey: true, InputKey: "entity_category_id", Clearable: true},
+		{Name: "entity_category_name", Label: "EntityCategoryName", Type: "string", MatchKey: true, InputKey: "entity_category_name", Clearable: true, CaseInsensitive: true},
 		{Name: "entity_relationship_state_id", Label: "EntityRelationshipStateID", Type: "string", MatchKey: true, InputKey: "entity_relationship_state_id", Clearable: true},
 		{Name: "entity_relationship_state_name", Label: "EntityRelationshipStateName", Type: "string", MatchKey: true, InputKey: "entity_relationship_state_name", Clearable: true, CaseInsensitive: true},
 		{Name: "entity_security_questionnaire_status_id", Label: "EntitySecurityQuestionnaireStatusID", Type: "string", MatchKey: true, InputKey: "entity_security_questionnaire_status_id", Clearable: true},
@@ -8838,6 +8907,7 @@ func init() {
 		{Name: "updated_at", Label: "UpdatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "vat_number", Label: "VatNumber", Type: "string", MatchKey: true, InputKey: "vat_number", Clearable: true},
 		{Name: "vendor_metadata", Label: "VendorMetadata", Type: "map[string]interface {}", InputKey: "vendor_metadata", Clearable: true, Volatile: true},
 	}
 	SchemaEntityType.Fields = []FieldDescriptor{
@@ -10010,6 +10080,10 @@ func init() {
 		{Name: "classification", Label: "Classification", Type: "string", MatchKey: true, InputKey: "classification", Clearable: true},
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "delegate_group_id", Label: "DelegateGroupID", Type: "string", MatchKey: true, InputKey: "delegate_group_id", Clearable: true},
+		{Name: "delegate_identity_holder_id", Label: "DelegateIdentityHolderID", Type: "string", MatchKey: true, InputKey: "delegate_identity_holder_id", Clearable: true},
+		{Name: "delegate_name", Label: "DelegateName", Type: "string", MatchKey: true, InputKey: "delegate_name", Clearable: true},
+		{Name: "delegate_user_id", Label: "DelegateUserID", Type: "string", MatchKey: true, InputKey: "delegate_user_id", Clearable: true},
 		{Name: "deleted_at", Label: "DeletedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "deleted_by", Label: "DeletedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "details", Label: "Details", Type: "string", MatchKey: true, InputKey: "details", Clearable: true},
@@ -10020,13 +10094,27 @@ func init() {
 		{Name: "external_uri", Label: "ExternalURI", Type: "string", MatchKey: true, InputKey: "external_uri", Clearable: true},
 		{Name: "integration_run_id", Label: "IntegrationRunID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true, Volatile: true},
 		{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+		{Name: "internal_owner", Label: "InternalOwner", Type: "string", MatchKey: true, InputKey: "internal_owner", Clearable: true},
+		{Name: "internal_owner_group_id", Label: "InternalOwnerGroupID", Type: "string", MatchKey: true, InputKey: "internal_owner_group_id", Clearable: true},
+		{Name: "internal_owner_identity_holder_id", Label: "InternalOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "internal_owner_identity_holder_id", Clearable: true},
+		{Name: "internal_owner_user_id", Label: "InternalOwnerUserID", Type: "string", MatchKey: true, InputKey: "internal_owner_user_id", Clearable: true},
 		{Name: "managed_by", Label: "ManagedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "metadata", Label: "Metadata", Type: "map[string]interface {}", InputKey: "metadata", Clearable: true},
 		{Name: "owner_id", Label: "OwnerID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "raw_payload", Label: "RawPayload", Type: "map[string]interface {}", InputKey: "raw_payload", Clearable: true},
 		{Name: "reported_at", Label: "ReportedAt", Type: "models.DateTime", InputKey: "reported_at", Clearable: true},
 		{Name: "reporter", Label: "Reporter", Type: "string", MatchKey: true, InputKey: "reporter", Clearable: true},
+		{Name: "review_classification_id", Label: "ReviewClassificationID", Type: "string", MatchKey: true, InputKey: "review_classification_id", Clearable: true},
+		{Name: "review_classification_name", Label: "ReviewClassificationName", Type: "string", MatchKey: true, InputKey: "review_classification_name", Clearable: true, CaseInsensitive: true},
+		{Name: "review_kind_id", Label: "ReviewKindID", Type: "string", MatchKey: true, InputKey: "review_kind_id", Clearable: true},
+		{Name: "review_kind_name", Label: "ReviewKindName", Type: "string", MatchKey: true, InputKey: "review_kind_name", Clearable: true, CaseInsensitive: true},
+		{Name: "review_state_id", Label: "ReviewStateID", Type: "string", MatchKey: true, InputKey: "review_state_id", Clearable: true},
+		{Name: "review_state_name", Label: "ReviewStateName", Type: "string", MatchKey: true, InputKey: "review_state_name", Clearable: true, CaseInsensitive: true},
 		{Name: "reviewed_at", Label: "ReviewedAt", Type: "models.DateTime", InputKey: "reviewed_at", Clearable: true},
+		{Name: "reviewed_by", Label: "ReviewedBy", Type: "string", MatchKey: true, InputKey: "reviewed_by", Clearable: true},
+		{Name: "reviewed_by_group_id", Label: "ReviewedByGroupID", Type: "string", MatchKey: true, InputKey: "reviewed_by_group_id", Clearable: true},
+		{Name: "reviewed_by_identity_holder_id", Label: "ReviewedByIdentityHolderID", Type: "string", MatchKey: true, InputKey: "reviewed_by_identity_holder_id", Clearable: true},
+		{Name: "reviewed_by_user_id", Label: "ReviewedByUserID", Type: "string", MatchKey: true, InputKey: "reviewed_by_user_id", Clearable: true},
 		{Name: "reviewer_id", Label: "ReviewerID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
 		{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
@@ -13331,6 +13419,21 @@ func init() {
 			},
 		},
 		{
+			Name:        "comments",
+			Label:       "Comments",
+			Target:      SchemaNote,
+			TargetType:  "Note",
+			CreateField: "comment_ids",
+			AddField:    "add_comment_ids",
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.ControlImplementation.Query().
+					Where(predicate.ControlImplementation(sql.FieldEQ("id", sourceID))).
+					QueryComments().
+					Where(predicate.Note(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
 			Name:        "controls",
 			Label:       "Controls",
 			Target:      SchemaControl,
@@ -13347,6 +13450,33 @@ func init() {
 			},
 		},
 		{
+			Name:        "delegate_group",
+			Label:       "DelegateGroup",
+			Target:      SchemaGroup,
+			TargetType:  "Group",
+			Unique:      true,
+			CreateField: "delegate_group_id",
+			Field:       "delegate_group_id",
+		},
+		{
+			Name:        "delegate_identity_holder",
+			Label:       "DelegateIdentityHolder",
+			Target:      SchemaIdentityHolder,
+			TargetType:  "IdentityHolder",
+			Unique:      true,
+			CreateField: "delegate_identity_holder_id",
+			Field:       "delegate_identity_holder_id",
+		},
+		{
+			Name:        "delegate_user",
+			Label:       "DelegateUser",
+			Target:      SchemaUser,
+			TargetType:  "User",
+			Unique:      true,
+			CreateField: "delegate_user_id",
+			Field:       "delegate_user_id",
+		},
+		{
 			Name:        "editors",
 			Label:       "Editors",
 			Target:      SchemaGroup,
@@ -13359,6 +13489,22 @@ func init() {
 					Where(predicate.ControlImplementation(sql.FieldEQ("id", sourceID))).
 					QueryEditors().
 					Where(predicate.Group(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
+			Name:        "evidence",
+			Label:       "Evidence",
+			Target:      SchemaEvidence,
+			TargetType:  "Evidence",
+			CreateField: "evidence_ids",
+			AddField:    "add_evidence_ids",
+			ManyToMany:  true,
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.ControlImplementation.Query().
+					Where(predicate.ControlImplementation(sql.FieldEQ("id", sourceID))).
+					QueryEvidence().
+					Where(predicate.Evidence(sql.FieldIn("id", targetIDs...))).
 					IDs(ctx)
 			},
 		},
@@ -13378,6 +13524,33 @@ func init() {
 			},
 		},
 		{
+			Name:        "internal_owner_group",
+			Label:       "InternalOwnerGroup",
+			Target:      SchemaGroup,
+			TargetType:  "Group",
+			Unique:      true,
+			CreateField: "internal_owner_group_id",
+			Field:       "internal_owner_group_id",
+		},
+		{
+			Name:        "internal_owner_identity_holder",
+			Label:       "InternalOwnerIdentityHolder",
+			Target:      SchemaIdentityHolder,
+			TargetType:  "IdentityHolder",
+			Unique:      true,
+			CreateField: "internal_owner_identity_holder_id",
+			Field:       "internal_owner_identity_holder_id",
+		},
+		{
+			Name:        "internal_owner_user",
+			Label:       "InternalOwnerUser",
+			Target:      SchemaUser,
+			TargetType:  "User",
+			Unique:      true,
+			CreateField: "internal_owner_user_id",
+			Field:       "internal_owner_user_id",
+		},
+		{
 			Name:        "owner",
 			Label:       "Owner",
 			Target:      SchemaOrganization,
@@ -13385,6 +13558,22 @@ func init() {
 			Unique:      true,
 			CreateField: "owner_id",
 			Field:       "owner_id",
+		},
+		{
+			Name:        "platforms",
+			Label:       "Platforms",
+			Target:      SchemaPlatform,
+			TargetType:  "Platform",
+			CreateField: "platform_ids",
+			AddField:    "add_platform_ids",
+			ManyToMany:  true,
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.ControlImplementation.Query().
+					Where(predicate.ControlImplementation(sql.FieldEQ("id", sourceID))).
+					QueryPlatforms().
+					Where(predicate.Platform(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
 		},
 		{
 			Name:        "subcontrols",
@@ -13399,6 +13588,22 @@ func init() {
 					Where(predicate.ControlImplementation(sql.FieldEQ("id", sourceID))).
 					QuerySubcontrols().
 					Where(predicate.Subcontrol(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
+			Name:        "system_details",
+			Label:       "SystemDetails",
+			Target:      SchemaSystemDetail,
+			TargetType:  "SystemDetail",
+			CreateField: "system_detail_ids",
+			AddField:    "add_system_detail_ids",
+			ManyToMany:  true,
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.ControlImplementation.Query().
+					Where(predicate.ControlImplementation(sql.FieldEQ("id", sourceID))).
+					QuerySystemDetails().
+					Where(predicate.SystemDetail(sql.FieldIn("id", targetIDs...))).
 					IDs(ctx)
 			},
 		},
@@ -14776,6 +14981,15 @@ func init() {
 			},
 		},
 		{
+			Name:        "entity_category",
+			Label:       "EntityCategory",
+			Target:      SchemaCustomTypeEnum,
+			TargetType:  "CustomTypeEnum",
+			Unique:      true,
+			CreateField: "entity_category_id",
+			Field:       "entity_category_id",
+		},
+		{
 			Name:        "entity_relationship_state",
 			Label:       "EntityRelationshipState",
 			Target:      SchemaCustomTypeEnum,
@@ -15447,6 +15661,7 @@ func init() {
 			TargetType:  "ControlImplementation",
 			CreateField: "control_implementation_ids",
 			AddField:    "add_control_implementation_ids",
+			ManyToMany:  true,
 			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
 				return client.Evidence.Query().
 					Where(predicate.Evidence(sql.FieldEQ("id", sourceID))).
@@ -19526,6 +19741,15 @@ func init() {
 			Field:       "control_comments",
 		},
 		{
+			Name:        "control_implementation",
+			Label:       "ControlImplementation",
+			Target:      SchemaControlImplementation,
+			TargetType:  "ControlImplementation",
+			Unique:      true,
+			CreateField: "control_implementation_id",
+			Field:       "control_implementation_comments",
+		},
+		{
 			Name:        "discussion",
 			Label:       "Discussion",
 			Target:      SchemaDiscussion,
@@ -22771,6 +22995,22 @@ func init() {
 			Field:       "business_owner_user_id",
 		},
 		{
+			Name:        "control_implementations",
+			Label:       "ControlImplementations",
+			Target:      SchemaControlImplementation,
+			TargetType:  "ControlImplementation",
+			CreateField: "control_implementation_ids",
+			AddField:    "add_control_implementation_ids",
+			ManyToMany:  true,
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.Platform.Query().
+					Where(predicate.Platform(sql.FieldEQ("id", sourceID))).
+					QueryControlImplementations().
+					Where(predicate.ControlImplementation(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
 			Name:        "controls",
 			Label:       "Controls",
 			Target:      SchemaControl,
@@ -23092,6 +23332,22 @@ func init() {
 			Unique:      true,
 			CreateField: "platform_owner_id",
 			Field:       "platform_owner_id",
+		},
+		{
+			Name:        "reviews",
+			Label:       "Reviews",
+			Target:      SchemaReview,
+			TargetType:  "Review",
+			CreateField: "review_ids",
+			AddField:    "add_review_ids",
+			ManyToMany:  true,
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.Platform.Query().
+					Where(predicate.Platform(sql.FieldEQ("id", sourceID))).
+					QueryReviews().
+					Where(predicate.Review(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
 		},
 		{
 			Name:        "risks",
@@ -24604,6 +24860,33 @@ func init() {
 			},
 		},
 		{
+			Name:        "delegate_group",
+			Label:       "DelegateGroup",
+			Target:      SchemaGroup,
+			TargetType:  "Group",
+			Unique:      true,
+			CreateField: "delegate_group_id",
+			Field:       "delegate_group_id",
+		},
+		{
+			Name:        "delegate_identity_holder",
+			Label:       "DelegateIdentityHolder",
+			Target:      SchemaIdentityHolder,
+			TargetType:  "IdentityHolder",
+			Unique:      true,
+			CreateField: "delegate_identity_holder_id",
+			Field:       "delegate_identity_holder_id",
+		},
+		{
+			Name:        "delegate_user",
+			Label:       "DelegateUser",
+			Target:      SchemaUser,
+			TargetType:  "User",
+			Unique:      true,
+			CreateField: "delegate_user_id",
+			Field:       "delegate_user_id",
+		},
+		{
 			Name:        "editors",
 			Label:       "Editors",
 			Target:      SchemaGroup,
@@ -24707,6 +24990,33 @@ func init() {
 			},
 		},
 		{
+			Name:        "internal_owner_group",
+			Label:       "InternalOwnerGroup",
+			Target:      SchemaGroup,
+			TargetType:  "Group",
+			Unique:      true,
+			CreateField: "internal_owner_group_id",
+			Field:       "internal_owner_group_id",
+		},
+		{
+			Name:        "internal_owner_identity_holder",
+			Label:       "InternalOwnerIdentityHolder",
+			Target:      SchemaIdentityHolder,
+			TargetType:  "IdentityHolder",
+			Unique:      true,
+			CreateField: "internal_owner_identity_holder_id",
+			Field:       "internal_owner_identity_holder_id",
+		},
+		{
+			Name:        "internal_owner_user",
+			Label:       "InternalOwnerUser",
+			Target:      SchemaUser,
+			TargetType:  "User",
+			Unique:      true,
+			CreateField: "internal_owner_user_id",
+			Field:       "internal_owner_user_id",
+		},
+		{
 			Name:        "internal_policies",
 			Label:       "InternalPolicies",
 			Target:      SchemaInternalPolicy,
@@ -24730,6 +25040,22 @@ func init() {
 			Unique:      true,
 			CreateField: "owner_id",
 			Field:       "owner_id",
+		},
+		{
+			Name:        "platforms",
+			Label:       "Platforms",
+			Target:      SchemaPlatform,
+			TargetType:  "Platform",
+			CreateField: "platform_ids",
+			AddField:    "add_platform_ids",
+			ManyToMany:  true,
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.Review.Query().
+					Where(predicate.Review(sql.FieldEQ("id", sourceID))).
+					QueryPlatforms().
+					Where(predicate.Platform(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
 		},
 		{
 			Name:        "programs",
@@ -24762,6 +25088,60 @@ func init() {
 					Where(predicate.Remediation(sql.FieldIn("id", targetIDs...))).
 					IDs(ctx)
 			},
+		},
+		{
+			Name:        "review_classification",
+			Label:       "ReviewClassification",
+			Target:      SchemaCustomTypeEnum,
+			TargetType:  "CustomTypeEnum",
+			Unique:      true,
+			CreateField: "review_classification_id",
+			Field:       "review_classification_id",
+		},
+		{
+			Name:        "review_kind",
+			Label:       "ReviewKind",
+			Target:      SchemaCustomTypeEnum,
+			TargetType:  "CustomTypeEnum",
+			Unique:      true,
+			CreateField: "review_kind_id",
+			Field:       "review_kind_id",
+		},
+		{
+			Name:        "review_state",
+			Label:       "ReviewState",
+			Target:      SchemaCustomTypeEnum,
+			TargetType:  "CustomTypeEnum",
+			Unique:      true,
+			CreateField: "review_state_id",
+			Field:       "review_state_id",
+		},
+		{
+			Name:        "reviewed_by_group",
+			Label:       "ReviewedByGroup",
+			Target:      SchemaGroup,
+			TargetType:  "Group",
+			Unique:      true,
+			CreateField: "reviewed_by_group_id",
+			Field:       "reviewed_by_group_id",
+		},
+		{
+			Name:        "reviewed_by_identity_holder",
+			Label:       "ReviewedByIdentityHolder",
+			Target:      SchemaIdentityHolder,
+			TargetType:  "IdentityHolder",
+			Unique:      true,
+			CreateField: "reviewed_by_identity_holder_id",
+			Field:       "reviewed_by_identity_holder_id",
+		},
+		{
+			Name:        "reviewed_by_user",
+			Label:       "ReviewedByUser",
+			Target:      SchemaUser,
+			TargetType:  "User",
+			Unique:      true,
+			CreateField: "reviewed_by_user_id",
+			Field:       "reviewed_by_user_id",
 		},
 		{
 			Name:        "reviewer",
@@ -24810,6 +25190,22 @@ func init() {
 					Where(predicate.Review(sql.FieldEQ("id", sourceID))).
 					QuerySubcontrols().
 					Where(predicate.Subcontrol(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
+			Name:        "system_details",
+			Label:       "SystemDetails",
+			Target:      SchemaSystemDetail,
+			TargetType:  "SystemDetail",
+			CreateField: "system_detail_ids",
+			AddField:    "add_system_detail_ids",
+			ManyToMany:  true,
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.Review.Query().
+					Where(predicate.Review(sql.FieldEQ("id", sourceID))).
+					QuerySystemDetails().
+					Where(predicate.SystemDetail(sql.FieldIn("id", targetIDs...))).
 					IDs(ctx)
 			},
 		},
@@ -26433,6 +26829,22 @@ func init() {
 			},
 		},
 		{
+			Name:        "control_implementations",
+			Label:       "ControlImplementations",
+			Target:      SchemaControlImplementation,
+			TargetType:  "ControlImplementation",
+			CreateField: "control_implementation_ids",
+			AddField:    "add_control_implementation_ids",
+			ManyToMany:  true,
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.SystemDetail.Query().
+					Where(predicate.SystemDetail(sql.FieldEQ("id", sourceID))).
+					QueryControlImplementations().
+					Where(predicate.ControlImplementation(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
 			Name:        "entities",
 			Label:       "Entities",
 			Target:      SchemaEntity,
@@ -26501,6 +26913,22 @@ func init() {
 					Where(predicate.SystemDetail(sql.FieldEQ("id", sourceID))).
 					QueryPrograms().
 					Where(predicate.Program(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
+			Name:        "reviews",
+			Label:       "Reviews",
+			Target:      SchemaReview,
+			TargetType:  "Review",
+			CreateField: "review_ids",
+			AddField:    "add_review_ids",
+			ManyToMany:  true,
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.SystemDetail.Query().
+					Where(predicate.SystemDetail(sql.FieldEQ("id", sourceID))).
+					QueryReviews().
+					Where(predicate.Review(sql.FieldIn("id", targetIDs...))).
 					IDs(ctx)
 			},
 		},
@@ -31794,6 +32222,13 @@ func init() {
 			if err := entity.StatusPageURLValidator(*input.StatusPageURL); err != nil {
 				logSanitizedIngestField(ctx, "entity", "status_page_url", err)
 				input.StatusPageURL = nil
+			}
+		}
+
+		if input.VatNumber != nil {
+			if err := entity.VatNumberValidator(*input.VatNumber); err != nil {
+				logSanitizedIngestField(ctx, "entity", "vat_number", err)
+				input.VatNumber = nil
 			}
 		}
 		prepared, err := json.Marshal(input)

@@ -12,6 +12,7 @@ import (
 	"github.com/theopenlane/entx/accessmap"
 	"github.com/theopenlane/entx/history"
 	"github.com/theopenlane/iam/entfga"
+	"github.com/theopenlane/iam/fgax"
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
@@ -138,7 +139,7 @@ func (OrgMembership) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entfga.MembershipChecks("organization"),
 		history.Annotations{
-			WithRelation:  fgax.CanViewOrg,
+			WithRelation: fgax.CanViewOrg,
 		},
 		entx.FGACrudParent(Organization{}.Name()),
 	}
