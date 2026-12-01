@@ -3832,6 +3832,7 @@ type ComplexityRoot struct {
 		CreateTemplate                           func(childComplexity int, input generated.CreateTemplateInput, templateFiles []*graphql.Upload, templateFilesMetadata []*model.FileMetadataInput) int
 		CreateTrustCenter                        func(childComplexity int, input generated.CreateTrustCenterInput) int
 		CreateTrustCenterCompliance              func(childComplexity int, input generated.CreateTrustCenterComplianceInput) int
+		CreateTrustCenterControlFromControl      func(childComplexity int, controlID string, trustCenterVisibility *enums.TrustCenterControlVisibility) int
 		CreateTrustCenterDoc                     func(childComplexity int, input generated.CreateTrustCenterDocInput, trustCenterDocFile graphql.Upload, trustCenterDocFileMetadata *model.FileMetadataInput) int
 		CreateTrustCenterDomain                  func(childComplexity int, input model.CreateTrustCenterDomainInput) int
 		CreateTrustCenterEntity                  func(childComplexity int, input generated.CreateTrustCenterEntityInput, logoFile *graphql.Upload, logoFileMetadata *model.FileMetadataInput) int
@@ -28099,6 +28100,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.CreateTrustCenterCompliance(childComplexity, args["input"].(generated.CreateTrustCenterComplianceInput)), true
+	case "Mutation.createTrustCenterControlFromControl":
+		if e.ComplexityRoot.Mutation.CreateTrustCenterControlFromControl == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createTrustCenterControlFromControl_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CreateTrustCenterControlFromControl(childComplexity, args["controlID"].(string), args["trustCenterVisibility"].(*enums.TrustCenterControlVisibility)), true
 	case "Mutation.createTrustCenterDoc":
 		if e.ComplexityRoot.Mutation.CreateTrustCenterDoc == nil {
 			break
@@ -57159,6 +57171,19 @@ extend type Mutation{
       """
       input: Upload!
   ): ControlBulkCreatePayload!
+  """
+  Create a trust center control from the public representation of an existing control and map the two together
+  """
+  createTrustCenterControlFromControl(
+      """
+      id of the control to create the trust center control from
+      """
+      controlID: ID!
+      """
+      visibility of the trust center control, defaults to NOT_VISIBLE
+      """
+      trustCenterVisibility: ControlTrustCenterControlVisibility
+  ): ControlCreatePayload!
 }
 
 """
