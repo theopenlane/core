@@ -94,6 +94,10 @@ const (
 	FieldEntitySourceTypeName = "entity_source_type_name"
 	// FieldEntitySourceTypeID holds the string denoting the entity_source_type_id field in the database.
 	FieldEntitySourceTypeID = "entity_source_type_id"
+	// FieldEntityCategoryName holds the string denoting the entity_category_name field in the database.
+	FieldEntityCategoryName = "entity_category_name"
+	// FieldEntityCategoryID holds the string denoting the entity_category_id field in the database.
+	FieldEntityCategoryID = "entity_category_id"
 	// FieldEnvironmentName holds the string denoting the environment_name field in the database.
 	FieldEnvironmentName = "environment_name"
 	// FieldEnvironmentID holds the string denoting the environment_id field in the database.
@@ -174,6 +178,10 @@ const (
 	FieldLogoFileID = "logo_file_id"
 	// FieldObservedAt holds the string denoting the observed_at field in the database.
 	FieldObservedAt = "observed_at"
+	// FieldVatNumber holds the string denoting the vat_number field in the database.
+	FieldVatNumber = "vat_number"
+	// FieldAddress holds the string denoting the address field in the database.
+	FieldAddress = "address"
 	// EdgeIntegrationRuns holds the string denoting the integration_runs edge name in mutations.
 	EdgeIntegrationRuns = "integration_runs"
 	// EdgeOwner holds the string denoting the owner edge name in mutations.
@@ -204,6 +212,8 @@ const (
 	EdgeEntitySecurityQuestionnaireStatus = "entity_security_questionnaire_status"
 	// EdgeEntitySourceType holds the string denoting the entity_source_type edge name in mutations.
 	EdgeEntitySourceType = "entity_source_type"
+	// EdgeEntityCategory holds the string denoting the entity_category edge name in mutations.
+	EdgeEntityCategory = "entity_category"
 	// EdgeEnvironment holds the string denoting the environment edge name in mutations.
 	EdgeEnvironment = "environment"
 	// EdgeScope holds the string denoting the scope edge name in mutations.
@@ -359,6 +369,13 @@ const (
 	EntitySourceTypeInverseTable = "custom_type_enums"
 	// EntitySourceTypeColumn is the table column denoting the entity_source_type relation/edge.
 	EntitySourceTypeColumn = "entity_source_type_id"
+	// EntityCategoryTable is the table that holds the entity_category relation/edge.
+	EntityCategoryTable = "entities"
+	// EntityCategoryInverseTable is the table name for the CustomTypeEnum entity.
+	// It exists in this package in order to avoid circular dependency with the "customtypeenum" package.
+	EntityCategoryInverseTable = "custom_type_enums"
+	// EntityCategoryColumn is the table column denoting the entity_category relation/edge.
+	EntityCategoryColumn = "entity_category_id"
 	// EnvironmentTable is the table that holds the environment relation/edge.
 	EnvironmentTable = "entities"
 	// EnvironmentInverseTable is the table name for the CustomTypeEnum entity.
@@ -572,6 +589,8 @@ var Columns = []string{
 	FieldEntitySecurityQuestionnaireStatusID,
 	FieldEntitySourceTypeName,
 	FieldEntitySourceTypeID,
+	FieldEntityCategoryName,
+	FieldEntityCategoryID,
 	FieldEnvironmentName,
 	FieldEnvironmentID,
 	FieldScopeName,
@@ -612,6 +631,8 @@ var Columns = []string{
 	FieldLogoRemoteURL,
 	FieldLogoFileID,
 	FieldObservedAt,
+	FieldVatNumber,
+	FieldAddress,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "entities"
@@ -714,7 +735,7 @@ func ValidColumn(column string) bool {
 //
 //	import _ "github.com/theopenlane/core/v2/internal/ent/generated/runtime"
 var (
-	Hooks        [20]ent.Hook
+	Hooks        [21]ent.Hook
 	Interceptors [5]ent.Interceptor
 	Policy       ent.Policy
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -763,6 +784,8 @@ var (
 	LinksValidator func([]string) error
 	// LogoRemoteURLValidator is a validator for the "logo_remote_url" field. It is called by the builders before save.
 	LogoRemoteURLValidator func(string) error
+	// VatNumberValidator is a validator for the "vat_number" field. It is called by the builders before save.
+	VatNumberValidator func(string) error
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() string
 )
@@ -991,6 +1014,16 @@ func ByEntitySourceTypeID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEntitySourceTypeID, opts...).ToFunc()
 }
 
+// ByEntityCategoryName orders the results by the entity_category_name field.
+func ByEntityCategoryName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEntityCategoryName, opts...).ToFunc()
+}
+
+// ByEntityCategoryID orders the results by the entity_category_id field.
+func ByEntityCategoryID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEntityCategoryID, opts...).ToFunc()
+}
+
 // ByEnvironmentName orders the results by the environment_name field.
 func ByEnvironmentName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEnvironmentName, opts...).ToFunc()
@@ -1161,6 +1194,11 @@ func ByObservedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldObservedAt, opts...).ToFunc()
 }
 
+// ByVatNumber orders the results by the vat_number field.
+func ByVatNumber(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldVatNumber, opts...).ToFunc()
+}
+
 // ByIntegrationRunsCount orders the results by integration_runs count.
 func ByIntegrationRunsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1291,6 +1329,13 @@ func ByEntitySecurityQuestionnaireStatusField(field string, opts ...sql.OrderTer
 func ByEntitySourceTypeField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newEntitySourceTypeStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByEntityCategoryField orders the results by entity_category field.
+func ByEntityCategoryField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEntityCategoryStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -1788,6 +1833,13 @@ func newEntitySourceTypeStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(EntitySourceTypeInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, false, EntitySourceTypeTable, EntitySourceTypeColumn),
+	)
+}
+func newEntityCategoryStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EntityCategoryInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, EntityCategoryTable, EntityCategoryColumn),
 	)
 }
 func newEnvironmentStep() *sqlgraph.Step {
