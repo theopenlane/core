@@ -138,7 +138,7 @@ func (OrgMembership) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entfga.MembershipChecks("organization"),
 		history.Annotations{
-			WithRelation: "can_view_org",
+			WithRelation:  fgax.CanViewOrg,
 		},
 		entx.FGACrudParent(Organization{}.Name()),
 	}
