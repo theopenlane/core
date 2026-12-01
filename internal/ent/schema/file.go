@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 	"github.com/gertd/go-pluralize"
+	"github.com/theopenlane/entx"
 	"github.com/theopenlane/entx/accessmap"
 	"github.com/theopenlane/iam/entfga"
 
@@ -136,6 +137,13 @@ func (f File) Edges() []ent.Edge {
 		}),
 		defaultEdgeToWithPagination(f, Hush{}),
 		defaultEdgeToWithPagination(f, TrustCenterEntity{}),
+		edgeFromWithPagination(&edgeDefinition{
+			fromSchema: f,
+			edgeSchema: ShareLink{},
+			annotations: []schema.Annotation{
+				entgql.Skip(entgql.SkipAll),
+			},
+		}),
 		nonUniqueEdgeFrom(&edgeDefinition{
 			fromSchema: f,
 			ref:        "file",
@@ -237,6 +245,7 @@ func (File) Modules() []models.OrgModule {
 func (f File) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entfga.SelfAccessChecks(),
+		entx.SkipQueryCheckForModule(),
 	}
 }
 

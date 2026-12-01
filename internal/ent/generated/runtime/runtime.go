@@ -78,6 +78,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
 	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelink"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelinkaccessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sladefinition"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
@@ -1275,7 +1277,7 @@ func init() {
 	// control.DefaultID holds the default value on creation for the id field.
 	control.DefaultID = controlDescID.Default.(func() string)
 	controlimplementationMixin := schema.ControlImplementation{}.Mixin()
-	controlimplementation.Policy = privacy.NewPolicies(controlimplementationMixin[10], schema.ControlImplementation{})
+	controlimplementation.Policy = privacy.NewPolicies(controlimplementationMixin[11], schema.ControlImplementation{})
 	controlimplementation.Hooks[0] = func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 			if err := controlimplementation.Policy.EvalMutation(ctx, m); err != nil {
@@ -1290,7 +1292,7 @@ func init() {
 	controlimplementationMixinHooks5 := controlimplementationMixin[5].Hooks()
 	controlimplementationMixinHooks8 := controlimplementationMixin[8].Hooks()
 	controlimplementationMixinHooks9 := controlimplementationMixin[9].Hooks()
-	controlimplementationMixinHooks10 := controlimplementationMixin[10].Hooks()
+	controlimplementationMixinHooks11 := controlimplementationMixin[11].Hooks()
 	controlimplementationHooks := schema.ControlImplementation{}.Hooks()
 
 	controlimplementation.Hooks[1] = controlimplementationMixinHooks0[0]
@@ -1311,7 +1313,7 @@ func init() {
 
 	controlimplementation.Hooks[9] = controlimplementationMixinHooks9[2]
 
-	controlimplementation.Hooks[10] = controlimplementationMixinHooks10[0]
+	controlimplementation.Hooks[10] = controlimplementationMixinHooks11[0]
 
 	controlimplementation.Hooks[11] = controlimplementationHooks[0]
 
@@ -1330,8 +1332,8 @@ func init() {
 	_ = controlimplementationMixinFields5
 	controlimplementationMixinFields8 := controlimplementationMixin[8].Fields()
 	_ = controlimplementationMixinFields8
-	controlimplementationMixinFields10 := controlimplementationMixin[10].Fields()
-	_ = controlimplementationMixinFields10
+	controlimplementationMixinFields11 := controlimplementationMixin[11].Fields()
+	_ = controlimplementationMixinFields11
 	controlimplementationFields := schema.ControlImplementation{}.Fields()
 	_ = controlimplementationFields
 	// controlimplementationDescCreatedAt is the schema descriptor for created_at field.
@@ -1353,7 +1355,7 @@ func init() {
 	// controlimplementation.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
 	controlimplementation.OwnerIDValidator = controlimplementationDescOwnerID.Validators[0].(func(string) error)
 	// controlimplementationDescSystemOwned is the schema descriptor for system_owned field.
-	controlimplementationDescSystemOwned := controlimplementationMixinFields10[0].Descriptor()
+	controlimplementationDescSystemOwned := controlimplementationMixinFields11[0].Descriptor()
 	// controlimplementation.DefaultSystemOwned holds the default value on creation for the system_owned field.
 	controlimplementation.DefaultSystemOwned = controlimplementationDescSystemOwned.Default.(bool)
 	// controlimplementationDescID is the schema descriptor for id field.
@@ -2405,6 +2407,7 @@ func init() {
 	entityMixinHooks14 := entityMixin[14].Hooks()
 	entityMixinHooks15 := entityMixin[15].Hooks()
 	entityMixinHooks16 := entityMixin[16].Hooks()
+	entityMixinHooks17 := entityMixin[17].Hooks()
 	entityHooks := schema.Entity{}.Hooks()
 
 	entity.Hooks[1] = entityMixinHooks0[0]
@@ -2437,13 +2440,15 @@ func init() {
 
 	entity.Hooks[15] = entityMixinHooks16[0]
 
-	entity.Hooks[16] = entityHooks[0]
+	entity.Hooks[16] = entityMixinHooks17[0]
 
-	entity.Hooks[17] = entityHooks[1]
+	entity.Hooks[17] = entityHooks[0]
 
-	entity.Hooks[18] = entityHooks[2]
+	entity.Hooks[18] = entityHooks[1]
 
-	entity.Hooks[19] = entityHooks[3]
+	entity.Hooks[19] = entityHooks[2]
+
+	entity.Hooks[20] = entityHooks[3]
 	entityMixinInters3 := entityMixin[3].Interceptors()
 	entityMixinInters8 := entityMixin[8].Interceptors()
 	entityMixinInters9 := entityMixin[9].Interceptors()
@@ -2594,6 +2599,10 @@ func init() {
 			return nil
 		}
 	}()
+	// entityDescVatNumber is the schema descriptor for vat_number field.
+	entityDescVatNumber := entityFields[36].Descriptor()
+	// entity.VatNumberValidator is a validator for the "vat_number" field. It is called by the builders before save.
+	entity.VatNumberValidator = entityDescVatNumber.Validators[0].(func(string) error)
 	// entityDescID is the schema descriptor for id field.
 	entityDescID := entityMixinFields4[0].Descriptor()
 	// entity.DefaultID holds the default value on creation for the id field.
@@ -5280,11 +5289,15 @@ func init() {
 
 	organization.Hooks[82] = organizationMixinHooks7[77]
 
-	organization.Hooks[83] = organizationHooks[0]
+	organization.Hooks[83] = organizationMixinHooks7[78]
 
-	organization.Hooks[84] = organizationHooks[1]
+	organization.Hooks[84] = organizationMixinHooks7[79]
 
-	organization.Hooks[85] = organizationHooks[2]
+	organization.Hooks[85] = organizationHooks[0]
+
+	organization.Hooks[86] = organizationHooks[1]
+
+	organization.Hooks[87] = organizationHooks[2]
 	organizationMixinInters3 := organizationMixin[3].Interceptors()
 	organizationInters := schema.Organization{}.Interceptors()
 	organization.Interceptors[0] = organizationMixinInters3[0]
@@ -5523,40 +5536,44 @@ func init() {
 	organizationsettingDescAllowMatchingDomainsAutojoin := organizationsettingFields[10].Descriptor()
 	// organizationsetting.DefaultAllowMatchingDomainsAutojoin holds the default value on creation for the allow_matching_domains_autojoin field.
 	organizationsetting.DefaultAllowMatchingDomainsAutojoin = organizationsettingDescAllowMatchingDomainsAutojoin.Default.(bool)
+	// organizationsettingDescExternalSharingEnabled is the schema descriptor for external_sharing_enabled field.
+	organizationsettingDescExternalSharingEnabled := organizationsettingFields[11].Descriptor()
+	// organizationsetting.DefaultExternalSharingEnabled holds the default value on creation for the external_sharing_enabled field.
+	organizationsetting.DefaultExternalSharingEnabled = organizationsettingDescExternalSharingEnabled.Default.(bool)
 	// organizationsettingDescIdentityProviderAuthTested is the schema descriptor for identity_provider_auth_tested field.
-	organizationsettingDescIdentityProviderAuthTested := organizationsettingFields[15].Descriptor()
+	organizationsettingDescIdentityProviderAuthTested := organizationsettingFields[16].Descriptor()
 	// organizationsetting.DefaultIdentityProviderAuthTested holds the default value on creation for the identity_provider_auth_tested field.
 	organizationsetting.DefaultIdentityProviderAuthTested = organizationsettingDescIdentityProviderAuthTested.Default.(bool)
 	// organizationsettingDescSamlSigninURL is the schema descriptor for saml_signin_url field.
-	organizationsettingDescSamlSigninURL := organizationsettingFields[18].Descriptor()
+	organizationsettingDescSamlSigninURL := organizationsettingFields[19].Descriptor()
 	// organizationsetting.SamlSigninURLValidator is a validator for the "saml_signin_url" field. It is called by the builders before save.
 	organizationsetting.SamlSigninURLValidator = organizationsettingDescSamlSigninURL.Validators[0].(func(string) error)
 	// organizationsettingDescIdentityProviderLoginEnforced is the schema descriptor for identity_provider_login_enforced field.
-	organizationsettingDescIdentityProviderLoginEnforced := organizationsettingFields[21].Descriptor()
+	organizationsettingDescIdentityProviderLoginEnforced := organizationsettingFields[22].Descriptor()
 	// organizationsetting.DefaultIdentityProviderLoginEnforced holds the default value on creation for the identity_provider_login_enforced field.
 	organizationsetting.DefaultIdentityProviderLoginEnforced = organizationsettingDescIdentityProviderLoginEnforced.Default.(bool)
 	// organizationsettingDescIdentityProviderJitProvisioning is the schema descriptor for identity_provider_jit_provisioning field.
-	organizationsettingDescIdentityProviderJitProvisioning := organizationsettingFields[22].Descriptor()
+	organizationsettingDescIdentityProviderJitProvisioning := organizationsettingFields[23].Descriptor()
 	// organizationsetting.DefaultIdentityProviderJitProvisioning holds the default value on creation for the identity_provider_jit_provisioning field.
 	organizationsetting.DefaultIdentityProviderJitProvisioning = organizationsettingDescIdentityProviderJitProvisioning.Default.(bool)
 	// organizationsettingDescJitAllowedEmailDomains is the schema descriptor for jit_allowed_email_domains field.
-	organizationsettingDescJitAllowedEmailDomains := organizationsettingFields[23].Descriptor()
+	organizationsettingDescJitAllowedEmailDomains := organizationsettingFields[24].Descriptor()
 	// organizationsetting.JitAllowedEmailDomainsValidator is a validator for the "jit_allowed_email_domains" field. It is called by the builders before save.
 	organizationsetting.JitAllowedEmailDomainsValidator = organizationsettingDescJitAllowedEmailDomains.Validators[0].(func([]string) error)
 	// organizationsettingDescMultifactorAuthEnforced is the schema descriptor for multifactor_auth_enforced field.
-	organizationsettingDescMultifactorAuthEnforced := organizationsettingFields[24].Descriptor()
+	organizationsettingDescMultifactorAuthEnforced := organizationsettingFields[25].Descriptor()
 	// organizationsetting.DefaultMultifactorAuthEnforced holds the default value on creation for the multifactor_auth_enforced field.
 	organizationsetting.DefaultMultifactorAuthEnforced = organizationsettingDescMultifactorAuthEnforced.Default.(bool)
 	// organizationsettingDescSSOExemptDomains is the schema descriptor for sso_exempt_domains field.
-	organizationsettingDescSSOExemptDomains := organizationsettingFields[25].Descriptor()
+	organizationsettingDescSSOExemptDomains := organizationsettingFields[26].Descriptor()
 	// organizationsetting.SSOExemptDomainsValidator is a validator for the "sso_exempt_domains" field. It is called by the builders before save.
 	organizationsetting.SSOExemptDomainsValidator = organizationsettingDescSSOExemptDomains.Validators[0].(func([]string) error)
 	// organizationsettingDescAllowSupportAccess is the schema descriptor for allow_support_access field.
-	organizationsettingDescAllowSupportAccess := organizationsettingFields[26].Descriptor()
+	organizationsettingDescAllowSupportAccess := organizationsettingFields[27].Descriptor()
 	// organizationsetting.DefaultAllowSupportAccess holds the default value on creation for the allow_support_access field.
 	organizationsetting.DefaultAllowSupportAccess = organizationsettingDescAllowSupportAccess.Default.(bool)
 	// organizationsettingDescPaymentMethodAdded is the schema descriptor for payment_method_added field.
-	organizationsettingDescPaymentMethodAdded := organizationsettingFields[27].Descriptor()
+	organizationsettingDescPaymentMethodAdded := organizationsettingFields[28].Descriptor()
 	// organizationsetting.DefaultPaymentMethodAdded holds the default value on creation for the payment_method_added field.
 	organizationsetting.DefaultPaymentMethodAdded = organizationsettingDescPaymentMethodAdded.Default.(bool)
 	// organizationsettingDescID is the schema descriptor for id field.
@@ -6404,7 +6421,7 @@ func init() {
 	// reportmembership.DefaultID holds the default value on creation for the id field.
 	reportmembership.DefaultID = reportmembershipDescID.Default.(func() string)
 	reviewMixin := schema.Review{}.Mixin()
-	review.Policy = privacy.NewPolicies(reviewMixin[10], schema.Review{})
+	review.Policy = privacy.NewPolicies(reviewMixin[11], schema.Review{})
 	review.Hooks[0] = func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 			if err := review.Policy.EvalMutation(ctx, m); err != nil {
@@ -6419,9 +6436,12 @@ func init() {
 	reviewMixinHooks5 := reviewMixin[5].Hooks()
 	reviewMixinHooks8 := reviewMixin[8].Hooks()
 	reviewMixinHooks9 := reviewMixin[9].Hooks()
-	reviewMixinHooks10 := reviewMixin[10].Hooks()
 	reviewMixinHooks11 := reviewMixin[11].Hooks()
 	reviewMixinHooks12 := reviewMixin[12].Hooks()
+	reviewMixinHooks13 := reviewMixin[13].Hooks()
+	reviewMixinHooks14 := reviewMixin[14].Hooks()
+	reviewMixinHooks15 := reviewMixin[15].Hooks()
+	reviewMixinHooks16 := reviewMixin[16].Hooks()
 	reviewHooks := schema.Review{}.Hooks()
 
 	review.Hooks[1] = reviewMixinHooks0[0]
@@ -6440,15 +6460,21 @@ func init() {
 
 	review.Hooks[8] = reviewMixinHooks9[1]
 
-	review.Hooks[9] = reviewMixinHooks10[0]
+	review.Hooks[9] = reviewMixinHooks11[0]
 
-	review.Hooks[10] = reviewMixinHooks11[0]
+	review.Hooks[10] = reviewMixinHooks12[0]
 
-	review.Hooks[11] = reviewMixinHooks12[0]
+	review.Hooks[11] = reviewMixinHooks13[0]
 
-	review.Hooks[12] = reviewHooks[0]
+	review.Hooks[12] = reviewMixinHooks14[0]
 
-	review.Hooks[13] = reviewHooks[1]
+	review.Hooks[13] = reviewMixinHooks15[0]
+
+	review.Hooks[14] = reviewMixinHooks16[0]
+
+	review.Hooks[15] = reviewHooks[0]
+
+	review.Hooks[16] = reviewHooks[1]
 	reviewMixinInters3 := reviewMixin[3].Interceptors()
 	reviewMixinInters8 := reviewMixin[8].Interceptors()
 	reviewMixinInters9 := reviewMixin[9].Interceptors()
@@ -6465,8 +6491,8 @@ func init() {
 	_ = reviewMixinFields5
 	reviewMixinFields8 := reviewMixin[8].Fields()
 	_ = reviewMixinFields8
-	reviewMixinFields10 := reviewMixin[10].Fields()
-	_ = reviewMixinFields10
+	reviewMixinFields11 := reviewMixin[11].Fields()
+	_ = reviewMixinFields11
 	reviewFields := schema.Review{}.Fields()
 	_ = reviewFields
 	// reviewDescCreatedAt is the schema descriptor for created_at field.
@@ -6488,7 +6514,7 @@ func init() {
 	// review.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
 	review.OwnerIDValidator = reviewDescOwnerID.Validators[0].(func(string) error)
 	// reviewDescSystemOwned is the schema descriptor for system_owned field.
-	reviewDescSystemOwned := reviewMixinFields10[0].Descriptor()
+	reviewDescSystemOwned := reviewMixinFields11[0].Descriptor()
 	// review.DefaultSystemOwned holds the default value on creation for the system_owned field.
 	review.DefaultSystemOwned = reviewDescSystemOwned.Default.(bool)
 	// reviewDescTitle is the schema descriptor for title field.
@@ -6800,6 +6826,153 @@ func init() {
 	scanDescID := scanMixinFields4[0].Descriptor()
 	// scan.DefaultID holds the default value on creation for the id field.
 	scan.DefaultID = scanDescID.Default.(func() string)
+	sharelinkMixin := schema.ShareLink{}.Mixin()
+	sharelink.Policy = privacy.NewPolicies(schema.ShareLink{})
+	sharelink.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := sharelink.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	sharelinkMixinHooks0 := sharelinkMixin[0].Hooks()
+	sharelinkMixinHooks1 := sharelinkMixin[1].Hooks()
+	sharelinkMixinHooks3 := sharelinkMixin[3].Hooks()
+	sharelinkMixinHooks6 := sharelinkMixin[6].Hooks()
+	sharelinkHooks := schema.ShareLink{}.Hooks()
+
+	sharelink.Hooks[1] = sharelinkMixinHooks0[0]
+
+	sharelink.Hooks[2] = sharelinkMixinHooks1[0]
+
+	sharelink.Hooks[3] = sharelinkMixinHooks3[0]
+
+	sharelink.Hooks[4] = sharelinkMixinHooks6[0]
+
+	sharelink.Hooks[5] = sharelinkHooks[0]
+
+	sharelink.Hooks[6] = sharelinkHooks[1]
+	sharelinkMixinInters3 := sharelinkMixin[3].Interceptors()
+	sharelinkMixinInters6 := sharelinkMixin[6].Interceptors()
+	sharelinkInters := schema.ShareLink{}.Interceptors()
+	sharelink.Interceptors[0] = sharelinkMixinInters3[0]
+	sharelink.Interceptors[1] = sharelinkMixinInters6[0]
+	sharelink.Interceptors[2] = sharelinkMixinInters6[1]
+	sharelink.Interceptors[3] = sharelinkInters[0]
+	sharelinkMixinFields0 := sharelinkMixin[0].Fields()
+	_ = sharelinkMixinFields0
+	sharelinkMixinFields4 := sharelinkMixin[4].Fields()
+	_ = sharelinkMixinFields4
+	sharelinkMixinFields6 := sharelinkMixin[6].Fields()
+	_ = sharelinkMixinFields6
+	sharelinkFields := schema.ShareLink{}.Fields()
+	_ = sharelinkFields
+	// sharelinkDescCreatedAt is the schema descriptor for created_at field.
+	sharelinkDescCreatedAt := sharelinkMixinFields0[0].Descriptor()
+	// sharelink.DefaultCreatedAt holds the default value on creation for the created_at field.
+	sharelink.DefaultCreatedAt = sharelinkDescCreatedAt.Default.(func() time.Time)
+	// sharelinkDescUpdatedAt is the schema descriptor for updated_at field.
+	sharelinkDescUpdatedAt := sharelinkMixinFields0[1].Descriptor()
+	// sharelink.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	sharelink.DefaultUpdatedAt = sharelinkDescUpdatedAt.Default.(func() time.Time)
+	// sharelink.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	sharelink.UpdateDefaultUpdatedAt = sharelinkDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// sharelinkDescOwnerID is the schema descriptor for owner_id field.
+	sharelinkDescOwnerID := sharelinkMixinFields6[0].Descriptor()
+	// sharelink.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
+	sharelink.OwnerIDValidator = sharelinkDescOwnerID.Validators[0].(func(string) error)
+	// sharelinkDescExpiresAt is the schema descriptor for expires_at field.
+	sharelinkDescExpiresAt := sharelinkFields[1].Descriptor()
+	// sharelink.DefaultExpiresAt holds the default value on creation for the expires_at field.
+	sharelink.DefaultExpiresAt = sharelinkDescExpiresAt.Default.(func() time.Time)
+	// sharelinkDescMaxUses is the schema descriptor for max_uses field.
+	sharelinkDescMaxUses := sharelinkFields[2].Descriptor()
+	// sharelink.DefaultMaxUses holds the default value on creation for the max_uses field.
+	sharelink.DefaultMaxUses = sharelinkDescMaxUses.Default.(int)
+	// sharelink.MaxUsesValidator is a validator for the "max_uses" field. It is called by the builders before save.
+	sharelink.MaxUsesValidator = sharelinkDescMaxUses.Validators[0].(func(int) error)
+	// sharelinkDescUseCount is the schema descriptor for use_count field.
+	sharelinkDescUseCount := sharelinkFields[3].Descriptor()
+	// sharelink.DefaultUseCount holds the default value on creation for the use_count field.
+	sharelink.DefaultUseCount = sharelinkDescUseCount.Default.(int)
+	// sharelinkDescLandingPage is the schema descriptor for landing_page field.
+	sharelinkDescLandingPage := sharelinkFields[5].Descriptor()
+	// sharelink.DefaultLandingPage holds the default value on creation for the landing_page field.
+	sharelink.DefaultLandingPage = sharelinkDescLandingPage.Default.(bool)
+	// sharelinkDescRequireSession is the schema descriptor for require_session field.
+	sharelinkDescRequireSession := sharelinkFields[6].Descriptor()
+	// sharelink.DefaultRequireSession holds the default value on creation for the require_session field.
+	sharelink.DefaultRequireSession = sharelinkDescRequireSession.Default.(bool)
+	// sharelinkDescCodeAttempts is the schema descriptor for code_attempts field.
+	sharelinkDescCodeAttempts := sharelinkFields[9].Descriptor()
+	// sharelink.DefaultCodeAttempts holds the default value on creation for the code_attempts field.
+	sharelink.DefaultCodeAttempts = sharelinkDescCodeAttempts.Default.(int)
+	// sharelinkDescID is the schema descriptor for id field.
+	sharelinkDescID := sharelinkMixinFields4[0].Descriptor()
+	// sharelink.DefaultID holds the default value on creation for the id field.
+	sharelink.DefaultID = sharelinkDescID.Default.(func() string)
+	sharelinkaccesseventMixin := schema.ShareLinkAccessEvent{}.Mixin()
+	sharelinkaccessevent.Policy = privacy.NewPolicies(schema.ShareLinkAccessEvent{})
+	sharelinkaccessevent.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := sharelinkaccessevent.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	sharelinkaccesseventMixinHooks0 := sharelinkaccesseventMixin[0].Hooks()
+	sharelinkaccesseventMixinHooks1 := sharelinkaccesseventMixin[1].Hooks()
+	sharelinkaccesseventMixinHooks3 := sharelinkaccesseventMixin[3].Hooks()
+	sharelinkaccesseventMixinHooks6 := sharelinkaccesseventMixin[6].Hooks()
+
+	sharelinkaccessevent.Hooks[1] = sharelinkaccesseventMixinHooks0[0]
+
+	sharelinkaccessevent.Hooks[2] = sharelinkaccesseventMixinHooks1[0]
+
+	sharelinkaccessevent.Hooks[3] = sharelinkaccesseventMixinHooks3[0]
+
+	sharelinkaccessevent.Hooks[4] = sharelinkaccesseventMixinHooks6[0]
+	sharelinkaccesseventMixinInters3 := sharelinkaccesseventMixin[3].Interceptors()
+	sharelinkaccesseventMixinInters6 := sharelinkaccesseventMixin[6].Interceptors()
+	sharelinkaccessevent.Interceptors[0] = sharelinkaccesseventMixinInters3[0]
+	sharelinkaccessevent.Interceptors[1] = sharelinkaccesseventMixinInters6[0]
+	sharelinkaccessevent.Interceptors[2] = sharelinkaccesseventMixinInters6[1]
+	sharelinkaccesseventMixinFields0 := sharelinkaccesseventMixin[0].Fields()
+	_ = sharelinkaccesseventMixinFields0
+	sharelinkaccesseventMixinFields4 := sharelinkaccesseventMixin[4].Fields()
+	_ = sharelinkaccesseventMixinFields4
+	sharelinkaccesseventMixinFields6 := sharelinkaccesseventMixin[6].Fields()
+	_ = sharelinkaccesseventMixinFields6
+	sharelinkaccesseventFields := schema.ShareLinkAccessEvent{}.Fields()
+	_ = sharelinkaccesseventFields
+	// sharelinkaccesseventDescCreatedAt is the schema descriptor for created_at field.
+	sharelinkaccesseventDescCreatedAt := sharelinkaccesseventMixinFields0[0].Descriptor()
+	// sharelinkaccessevent.DefaultCreatedAt holds the default value on creation for the created_at field.
+	sharelinkaccessevent.DefaultCreatedAt = sharelinkaccesseventDescCreatedAt.Default.(func() time.Time)
+	// sharelinkaccesseventDescUpdatedAt is the schema descriptor for updated_at field.
+	sharelinkaccesseventDescUpdatedAt := sharelinkaccesseventMixinFields0[1].Descriptor()
+	// sharelinkaccessevent.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	sharelinkaccessevent.DefaultUpdatedAt = sharelinkaccesseventDescUpdatedAt.Default.(func() time.Time)
+	// sharelinkaccessevent.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	sharelinkaccessevent.UpdateDefaultUpdatedAt = sharelinkaccesseventDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// sharelinkaccesseventDescOwnerID is the schema descriptor for owner_id field.
+	sharelinkaccesseventDescOwnerID := sharelinkaccesseventMixinFields6[0].Descriptor()
+	// sharelinkaccessevent.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
+	sharelinkaccessevent.OwnerIDValidator = sharelinkaccesseventDescOwnerID.Validators[0].(func(string) error)
+	// sharelinkaccesseventDescShareLinkID is the schema descriptor for share_link_id field.
+	sharelinkaccesseventDescShareLinkID := sharelinkaccesseventFields[0].Descriptor()
+	// sharelinkaccessevent.ShareLinkIDValidator is a validator for the "share_link_id" field. It is called by the builders before save.
+	sharelinkaccessevent.ShareLinkIDValidator = sharelinkaccesseventDescShareLinkID.Validators[0].(func(string) error)
+	// sharelinkaccesseventDescFileID is the schema descriptor for file_id field.
+	sharelinkaccesseventDescFileID := sharelinkaccesseventFields[1].Descriptor()
+	// sharelinkaccessevent.FileIDValidator is a validator for the "file_id" field. It is called by the builders before save.
+	sharelinkaccessevent.FileIDValidator = sharelinkaccesseventDescFileID.Validators[0].(func(string) error)
+	// sharelinkaccesseventDescID is the schema descriptor for id field.
+	sharelinkaccesseventDescID := sharelinkaccesseventMixinFields4[0].Descriptor()
+	// sharelinkaccessevent.DefaultID holds the default value on creation for the id field.
+	sharelinkaccessevent.DefaultID = sharelinkaccesseventDescID.Default.(func() string)
 	standardMixin := schema.Standard{}.Mixin()
 	standard.Policy = privacy.NewPolicies(standardMixin[9], schema.Standard{})
 	standard.Hooks[0] = func(next ent.Mutator) ent.Mutator {

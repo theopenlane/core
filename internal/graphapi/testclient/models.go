@@ -5314,12 +5314,30 @@ type ControlImplementation struct {
 	ExternalID *string `json:"externalID,omitempty"`
 	// the ID of the organization owner of the object
 	OwnerID *string `json:"ownerID,omitempty"`
+	// the internal owner for the control implementation when no user, group, or identity holder is linked
+	InternalOwner *string `json:"internalOwner,omitempty"`
+	// the internal owner user id for the control implementation
+	InternalOwnerUserID *string `json:"internalOwnerUserID,omitempty"`
+	// the internal owner group id for the control implementation
+	InternalOwnerGroupID *string `json:"internalOwnerGroupID,omitempty"`
+	// the internal owner identity holder id for the control implementation
+	InternalOwnerIdentityHolderID *string `json:"internalOwnerIdentityHolderID,omitempty"`
+	// the delegate for the control implementation when no user, group, or identity holder is linked
+	DelegateName *string `json:"delegateName,omitempty"`
+	// the delegate user id for the control implementation
+	DelegateUserID *string `json:"delegateUserID,omitempty"`
+	// the delegate group id for the control implementation
+	DelegateGroupID *string `json:"delegateGroupID,omitempty"`
+	// the delegate identity holder id for the control implementation
+	DelegateIdentityHolderID *string `json:"delegateIdentityHolderID,omitempty"`
 	// indicates if the record is owned by the the openlane system and not by an organization
 	SystemOwned *bool `json:"systemOwned,omitempty"`
 	// internal notes about the object creation, this field is only available to system admins
 	InternalNotes *string `json:"internalNotes,omitempty"`
 	// an internal identifier for the mapping, this field is only available to system admins
 	SystemInternalID *string `json:"systemInternalID,omitempty"`
+	// the title of the implementation
+	Title *string `json:"title,omitempty"`
 	// status of the %s, e.g. draft, published, archived, etc.
 	Status *enums.DocumentStatus `json:"status,omitempty"`
 	// date the control was implemented
@@ -5331,15 +5349,25 @@ type ControlImplementation struct {
 	// details of the control implementation
 	Details *string `json:"details,omitempty"`
 	// structured details of the control implementation in JSON format
-	DetailsJSON     []any                     `json:"detailsJSON,omitempty"`
-	IntegrationRuns *IntegrationRunConnection `json:"integrationRuns"`
-	Owner           *Organization             `json:"owner,omitempty"`
-	BlockedGroups   *GroupConnection          `json:"blockedGroups"`
-	Editors         *GroupConnection          `json:"editors"`
-	Viewers         *GroupConnection          `json:"viewers"`
-	Controls        *ControlConnection        `json:"controls"`
-	Subcontrols     *SubcontrolConnection     `json:"subcontrols"`
-	Tasks           *TaskConnection           `json:"tasks"`
+	DetailsJSON                 []any                     `json:"detailsJSON,omitempty"`
+	IntegrationRuns             *IntegrationRunConnection `json:"integrationRuns"`
+	Owner                       *Organization             `json:"owner,omitempty"`
+	BlockedGroups               *GroupConnection          `json:"blockedGroups"`
+	Editors                     *GroupConnection          `json:"editors"`
+	Viewers                     *GroupConnection          `json:"viewers"`
+	InternalOwnerUser           *User                     `json:"internalOwnerUser,omitempty"`
+	InternalOwnerGroup          *Group                    `json:"internalOwnerGroup,omitempty"`
+	InternalOwnerIdentityHolder *IdentityHolder           `json:"internalOwnerIdentityHolder,omitempty"`
+	DelegateUser                *User                     `json:"delegateUser,omitempty"`
+	DelegateGroup               *Group                    `json:"delegateGroup,omitempty"`
+	DelegateIdentityHolder      *IdentityHolder           `json:"delegateIdentityHolder,omitempty"`
+	Controls                    *ControlConnection        `json:"controls"`
+	Subcontrols                 *SubcontrolConnection     `json:"subcontrols"`
+	Tasks                       *TaskConnection           `json:"tasks"`
+	Evidence                    *EvidenceConnection       `json:"evidence"`
+	Platforms                   *PlatformConnection       `json:"platforms"`
+	SystemDetails               *SystemDetailConnection   `json:"systemDetails"`
+	Comments                    *NoteConnection           `json:"comments"`
 }
 
 func (ControlImplementation) IsNode() {}
@@ -5577,6 +5605,102 @@ type ControlImplementationWhereInput struct {
 	OwnerIDNotNil       *bool    `json:"ownerIDNotNil,omitempty"`
 	OwnerIDEqualFold    *string  `json:"ownerIDEqualFold,omitempty"`
 	OwnerIDContainsFold *string  `json:"ownerIDContainsFold,omitempty"`
+	// internal_owner field predicates
+	InternalOwner             *string  `json:"internalOwner,omitempty"`
+	InternalOwnerNeq          *string  `json:"internalOwnerNEQ,omitempty"`
+	InternalOwnerIn           []string `json:"internalOwnerIn,omitempty"`
+	InternalOwnerNotIn        []string `json:"internalOwnerNotIn,omitempty"`
+	InternalOwnerContains     *string  `json:"internalOwnerContains,omitempty"`
+	InternalOwnerHasPrefix    *string  `json:"internalOwnerHasPrefix,omitempty"`
+	InternalOwnerHasSuffix    *string  `json:"internalOwnerHasSuffix,omitempty"`
+	InternalOwnerIsNil        *bool    `json:"internalOwnerIsNil,omitempty"`
+	InternalOwnerNotNil       *bool    `json:"internalOwnerNotNil,omitempty"`
+	InternalOwnerEqualFold    *string  `json:"internalOwnerEqualFold,omitempty"`
+	InternalOwnerContainsFold *string  `json:"internalOwnerContainsFold,omitempty"`
+	// internal_owner_user_id field predicates
+	InternalOwnerUserID             *string  `json:"internalOwnerUserID,omitempty"`
+	InternalOwnerUserIdneq          *string  `json:"internalOwnerUserIDNEQ,omitempty"`
+	InternalOwnerUserIDIn           []string `json:"internalOwnerUserIDIn,omitempty"`
+	InternalOwnerUserIDNotIn        []string `json:"internalOwnerUserIDNotIn,omitempty"`
+	InternalOwnerUserIDContains     *string  `json:"internalOwnerUserIDContains,omitempty"`
+	InternalOwnerUserIDHasPrefix    *string  `json:"internalOwnerUserIDHasPrefix,omitempty"`
+	InternalOwnerUserIDHasSuffix    *string  `json:"internalOwnerUserIDHasSuffix,omitempty"`
+	InternalOwnerUserIDIsNil        *bool    `json:"internalOwnerUserIDIsNil,omitempty"`
+	InternalOwnerUserIDNotNil       *bool    `json:"internalOwnerUserIDNotNil,omitempty"`
+	InternalOwnerUserIDEqualFold    *string  `json:"internalOwnerUserIDEqualFold,omitempty"`
+	InternalOwnerUserIDContainsFold *string  `json:"internalOwnerUserIDContainsFold,omitempty"`
+	// internal_owner_group_id field predicates
+	InternalOwnerGroupID             *string  `json:"internalOwnerGroupID,omitempty"`
+	InternalOwnerGroupIdneq          *string  `json:"internalOwnerGroupIDNEQ,omitempty"`
+	InternalOwnerGroupIDIn           []string `json:"internalOwnerGroupIDIn,omitempty"`
+	InternalOwnerGroupIDNotIn        []string `json:"internalOwnerGroupIDNotIn,omitempty"`
+	InternalOwnerGroupIDContains     *string  `json:"internalOwnerGroupIDContains,omitempty"`
+	InternalOwnerGroupIDHasPrefix    *string  `json:"internalOwnerGroupIDHasPrefix,omitempty"`
+	InternalOwnerGroupIDHasSuffix    *string  `json:"internalOwnerGroupIDHasSuffix,omitempty"`
+	InternalOwnerGroupIDIsNil        *bool    `json:"internalOwnerGroupIDIsNil,omitempty"`
+	InternalOwnerGroupIDNotNil       *bool    `json:"internalOwnerGroupIDNotNil,omitempty"`
+	InternalOwnerGroupIDEqualFold    *string  `json:"internalOwnerGroupIDEqualFold,omitempty"`
+	InternalOwnerGroupIDContainsFold *string  `json:"internalOwnerGroupIDContainsFold,omitempty"`
+	// internal_owner_identity_holder_id field predicates
+	InternalOwnerIdentityHolderID             *string  `json:"internalOwnerIdentityHolderID,omitempty"`
+	InternalOwnerIdentityHolderIdneq          *string  `json:"internalOwnerIdentityHolderIDNEQ,omitempty"`
+	InternalOwnerIdentityHolderIDIn           []string `json:"internalOwnerIdentityHolderIDIn,omitempty"`
+	InternalOwnerIdentityHolderIDNotIn        []string `json:"internalOwnerIdentityHolderIDNotIn,omitempty"`
+	InternalOwnerIdentityHolderIDContains     *string  `json:"internalOwnerIdentityHolderIDContains,omitempty"`
+	InternalOwnerIdentityHolderIDHasPrefix    *string  `json:"internalOwnerIdentityHolderIDHasPrefix,omitempty"`
+	InternalOwnerIdentityHolderIDHasSuffix    *string  `json:"internalOwnerIdentityHolderIDHasSuffix,omitempty"`
+	InternalOwnerIdentityHolderIDIsNil        *bool    `json:"internalOwnerIdentityHolderIDIsNil,omitempty"`
+	InternalOwnerIdentityHolderIDNotNil       *bool    `json:"internalOwnerIdentityHolderIDNotNil,omitempty"`
+	InternalOwnerIdentityHolderIDEqualFold    *string  `json:"internalOwnerIdentityHolderIDEqualFold,omitempty"`
+	InternalOwnerIdentityHolderIDContainsFold *string  `json:"internalOwnerIdentityHolderIDContainsFold,omitempty"`
+	// delegate_name field predicates
+	DelegateName             *string  `json:"delegateName,omitempty"`
+	DelegateNameNeq          *string  `json:"delegateNameNEQ,omitempty"`
+	DelegateNameIn           []string `json:"delegateNameIn,omitempty"`
+	DelegateNameNotIn        []string `json:"delegateNameNotIn,omitempty"`
+	DelegateNameContains     *string  `json:"delegateNameContains,omitempty"`
+	DelegateNameHasPrefix    *string  `json:"delegateNameHasPrefix,omitempty"`
+	DelegateNameHasSuffix    *string  `json:"delegateNameHasSuffix,omitempty"`
+	DelegateNameIsNil        *bool    `json:"delegateNameIsNil,omitempty"`
+	DelegateNameNotNil       *bool    `json:"delegateNameNotNil,omitempty"`
+	DelegateNameEqualFold    *string  `json:"delegateNameEqualFold,omitempty"`
+	DelegateNameContainsFold *string  `json:"delegateNameContainsFold,omitempty"`
+	// delegate_user_id field predicates
+	DelegateUserID             *string  `json:"delegateUserID,omitempty"`
+	DelegateUserIdneq          *string  `json:"delegateUserIDNEQ,omitempty"`
+	DelegateUserIDIn           []string `json:"delegateUserIDIn,omitempty"`
+	DelegateUserIDNotIn        []string `json:"delegateUserIDNotIn,omitempty"`
+	DelegateUserIDContains     *string  `json:"delegateUserIDContains,omitempty"`
+	DelegateUserIDHasPrefix    *string  `json:"delegateUserIDHasPrefix,omitempty"`
+	DelegateUserIDHasSuffix    *string  `json:"delegateUserIDHasSuffix,omitempty"`
+	DelegateUserIDIsNil        *bool    `json:"delegateUserIDIsNil,omitempty"`
+	DelegateUserIDNotNil       *bool    `json:"delegateUserIDNotNil,omitempty"`
+	DelegateUserIDEqualFold    *string  `json:"delegateUserIDEqualFold,omitempty"`
+	DelegateUserIDContainsFold *string  `json:"delegateUserIDContainsFold,omitempty"`
+	// delegate_group_id field predicates
+	DelegateGroupID             *string  `json:"delegateGroupID,omitempty"`
+	DelegateGroupIdneq          *string  `json:"delegateGroupIDNEQ,omitempty"`
+	DelegateGroupIDIn           []string `json:"delegateGroupIDIn,omitempty"`
+	DelegateGroupIDNotIn        []string `json:"delegateGroupIDNotIn,omitempty"`
+	DelegateGroupIDContains     *string  `json:"delegateGroupIDContains,omitempty"`
+	DelegateGroupIDHasPrefix    *string  `json:"delegateGroupIDHasPrefix,omitempty"`
+	DelegateGroupIDHasSuffix    *string  `json:"delegateGroupIDHasSuffix,omitempty"`
+	DelegateGroupIDIsNil        *bool    `json:"delegateGroupIDIsNil,omitempty"`
+	DelegateGroupIDNotNil       *bool    `json:"delegateGroupIDNotNil,omitempty"`
+	DelegateGroupIDEqualFold    *string  `json:"delegateGroupIDEqualFold,omitempty"`
+	DelegateGroupIDContainsFold *string  `json:"delegateGroupIDContainsFold,omitempty"`
+	// delegate_identity_holder_id field predicates
+	DelegateIdentityHolderID             *string  `json:"delegateIdentityHolderID,omitempty"`
+	DelegateIdentityHolderIdneq          *string  `json:"delegateIdentityHolderIDNEQ,omitempty"`
+	DelegateIdentityHolderIDIn           []string `json:"delegateIdentityHolderIDIn,omitempty"`
+	DelegateIdentityHolderIDNotIn        []string `json:"delegateIdentityHolderIDNotIn,omitempty"`
+	DelegateIdentityHolderIDContains     *string  `json:"delegateIdentityHolderIDContains,omitempty"`
+	DelegateIdentityHolderIDHasPrefix    *string  `json:"delegateIdentityHolderIDHasPrefix,omitempty"`
+	DelegateIdentityHolderIDHasSuffix    *string  `json:"delegateIdentityHolderIDHasSuffix,omitempty"`
+	DelegateIdentityHolderIDIsNil        *bool    `json:"delegateIdentityHolderIDIsNil,omitempty"`
+	DelegateIdentityHolderIDNotNil       *bool    `json:"delegateIdentityHolderIDNotNil,omitempty"`
+	DelegateIdentityHolderIDEqualFold    *string  `json:"delegateIdentityHolderIDEqualFold,omitempty"`
+	DelegateIdentityHolderIDContainsFold *string  `json:"delegateIdentityHolderIDContainsFold,omitempty"`
 	// system_owned field predicates
 	SystemOwned       *bool `json:"systemOwned,omitempty"`
 	SystemOwnedNeq    *bool `json:"systemOwnedNEQ,omitempty"`
@@ -5606,6 +5730,18 @@ type ControlImplementationWhereInput struct {
 	SystemInternalIDNotNil       *bool    `json:"systemInternalIDNotNil,omitempty"`
 	SystemInternalIDEqualFold    *string  `json:"systemInternalIDEqualFold,omitempty"`
 	SystemInternalIDContainsFold *string  `json:"systemInternalIDContainsFold,omitempty"`
+	// title field predicates
+	Title             *string  `json:"title,omitempty"`
+	TitleNeq          *string  `json:"titleNEQ,omitempty"`
+	TitleIn           []string `json:"titleIn,omitempty"`
+	TitleNotIn        []string `json:"titleNotIn,omitempty"`
+	TitleContains     *string  `json:"titleContains,omitempty"`
+	TitleHasPrefix    *string  `json:"titleHasPrefix,omitempty"`
+	TitleHasSuffix    *string  `json:"titleHasSuffix,omitempty"`
+	TitleIsNil        *bool    `json:"titleIsNil,omitempty"`
+	TitleNotNil       *bool    `json:"titleNotNil,omitempty"`
+	TitleEqualFold    *string  `json:"titleEqualFold,omitempty"`
+	TitleContainsFold *string  `json:"titleContainsFold,omitempty"`
 	// status field predicates
 	Status       *enums.DocumentStatus  `json:"status,omitempty"`
 	StatusNeq    *enums.DocumentStatus  `json:"statusNEQ,omitempty"`
@@ -5661,6 +5797,24 @@ type ControlImplementationWhereInput struct {
 	// viewers edge predicates
 	HasViewers     *bool              `json:"hasViewers,omitempty"`
 	HasViewersWith []*GroupWhereInput `json:"hasViewersWith,omitempty"`
+	// internal_owner_user edge predicates
+	HasInternalOwnerUser     *bool             `json:"hasInternalOwnerUser,omitempty"`
+	HasInternalOwnerUserWith []*UserWhereInput `json:"hasInternalOwnerUserWith,omitempty"`
+	// internal_owner_group edge predicates
+	HasInternalOwnerGroup     *bool              `json:"hasInternalOwnerGroup,omitempty"`
+	HasInternalOwnerGroupWith []*GroupWhereInput `json:"hasInternalOwnerGroupWith,omitempty"`
+	// internal_owner_identity_holder edge predicates
+	HasInternalOwnerIdentityHolder     *bool                       `json:"hasInternalOwnerIdentityHolder,omitempty"`
+	HasInternalOwnerIdentityHolderWith []*IdentityHolderWhereInput `json:"hasInternalOwnerIdentityHolderWith,omitempty"`
+	// delegate_user edge predicates
+	HasDelegateUser     *bool             `json:"hasDelegateUser,omitempty"`
+	HasDelegateUserWith []*UserWhereInput `json:"hasDelegateUserWith,omitempty"`
+	// delegate_group edge predicates
+	HasDelegateGroup     *bool              `json:"hasDelegateGroup,omitempty"`
+	HasDelegateGroupWith []*GroupWhereInput `json:"hasDelegateGroupWith,omitempty"`
+	// delegate_identity_holder edge predicates
+	HasDelegateIdentityHolder     *bool                       `json:"hasDelegateIdentityHolder,omitempty"`
+	HasDelegateIdentityHolderWith []*IdentityHolderWhereInput `json:"hasDelegateIdentityHolderWith,omitempty"`
 	// controls edge predicates
 	HasControls     *bool                `json:"hasControls,omitempty"`
 	HasControlsWith []*ControlWhereInput `json:"hasControlsWith,omitempty"`
@@ -5670,6 +5824,18 @@ type ControlImplementationWhereInput struct {
 	// tasks edge predicates
 	HasTasks     *bool             `json:"hasTasks,omitempty"`
 	HasTasksWith []*TaskWhereInput `json:"hasTasksWith,omitempty"`
+	// evidence edge predicates
+	HasEvidence     *bool                 `json:"hasEvidence,omitempty"`
+	HasEvidenceWith []*EvidenceWhereInput `json:"hasEvidenceWith,omitempty"`
+	// platforms edge predicates
+	HasPlatforms     *bool                 `json:"hasPlatforms,omitempty"`
+	HasPlatformsWith []*PlatformWhereInput `json:"hasPlatformsWith,omitempty"`
+	// system_details edge predicates
+	HasSystemDetails     *bool                     `json:"hasSystemDetails,omitempty"`
+	HasSystemDetailsWith []*SystemDetailWhereInput `json:"hasSystemDetailsWith,omitempty"`
+	// comments edge predicates
+	HasComments     *bool             `json:"hasComments,omitempty"`
+	HasCommentsWith []*NoteWhereInput `json:"hasCommentsWith,omitempty"`
 	// Filter for tagsHas to contain a specific value
 	TagsHas *string `json:"tagsHas,omitempty"`
 }
@@ -7442,10 +7608,16 @@ type CreateControlImplementationInput struct {
 	Tags []string `json:"tags,omitempty"`
 	// identifier of the record in an external system
 	ExternalID *string `json:"externalID,omitempty"`
+	// the internal owner for the control implementation when no user, group, or identity holder is linked
+	InternalOwner *string `json:"internalOwner,omitempty"`
+	// the delegate for the control implementation when no user, group, or identity holder is linked
+	DelegateName *string `json:"delegateName,omitempty"`
 	// internal notes about the object creation, this field is only available to system admins
 	InternalNotes *string `json:"internalNotes,omitempty"`
 	// an internal identifier for the mapping, this field is only available to system admins
 	SystemInternalID *string `json:"systemInternalID,omitempty"`
+	// the title of the implementation
+	Title *string `json:"title,omitempty"`
 	// status of the %s, e.g. draft, published, archived, etc.
 	Status *enums.DocumentStatus `json:"status,omitempty"`
 	// date the control was implemented
@@ -7457,15 +7629,25 @@ type CreateControlImplementationInput struct {
 	// details of the control implementation
 	Details *string `json:"details,omitempty"`
 	// structured details of the control implementation in JSON format
-	DetailsJSON       []any    `json:"detailsJSON,omitempty"`
-	IntegrationRunIDs []string `json:"integrationRunIDs,omitempty"`
-	OwnerID           *string  `json:"ownerID,omitempty"`
-	BlockedGroupIDs   []string `json:"blockedGroupIDs,omitempty"`
-	EditorIDs         []string `json:"editorIDs,omitempty"`
-	ViewerIDs         []string `json:"viewerIDs,omitempty"`
-	ControlIDs        []string `json:"controlIDs,omitempty"`
-	SubcontrolIDs     []string `json:"subcontrolIDs,omitempty"`
-	TaskIDs           []string `json:"taskIDs,omitempty"`
+	DetailsJSON                   []any    `json:"detailsJSON,omitempty"`
+	IntegrationRunIDs             []string `json:"integrationRunIDs,omitempty"`
+	OwnerID                       *string  `json:"ownerID,omitempty"`
+	BlockedGroupIDs               []string `json:"blockedGroupIDs,omitempty"`
+	EditorIDs                     []string `json:"editorIDs,omitempty"`
+	ViewerIDs                     []string `json:"viewerIDs,omitempty"`
+	InternalOwnerUserID           *string  `json:"internalOwnerUserID,omitempty"`
+	InternalOwnerGroupID          *string  `json:"internalOwnerGroupID,omitempty"`
+	InternalOwnerIdentityHolderID *string  `json:"internalOwnerIdentityHolderID,omitempty"`
+	DelegateUserID                *string  `json:"delegateUserID,omitempty"`
+	DelegateGroupID               *string  `json:"delegateGroupID,omitempty"`
+	DelegateIdentityHolderID      *string  `json:"delegateIdentityHolderID,omitempty"`
+	ControlIDs                    []string `json:"controlIDs,omitempty"`
+	SubcontrolIDs                 []string `json:"subcontrolIDs,omitempty"`
+	TaskIDs                       []string `json:"taskIDs,omitempty"`
+	EvidenceIDs                   []string `json:"evidenceIDs,omitempty"`
+	PlatformIDs                   []string `json:"platformIDs,omitempty"`
+	SystemDetailIDs               []string `json:"systemDetailIDs,omitempty"`
+	CommentIDs                    []string `json:"commentIDs,omitempty"`
 }
 
 // CreateControlInput is used for create Control object.
@@ -7989,6 +8171,8 @@ type CreateEntityInput struct {
 	EntitySecurityQuestionnaireStatusName *string `json:"entitySecurityQuestionnaireStatusName,omitempty"`
 	// the source_type of the entity
 	EntitySourceTypeName *string `json:"entitySourceTypeName,omitempty"`
+	// the category of the entity
+	EntityCategoryName *string `json:"entityCategoryName,omitempty"`
 	// the environment of the entity
 	EnvironmentName *string `json:"environmentName,omitempty"`
 	// the scope of the entity
@@ -8058,7 +8242,11 @@ type CreateEntityInput struct {
 	// URL of the logo for the entity
 	LogoRemoteURL *string `json:"logoRemoteURL,omitempty"`
 	// time when this entity was last observed by the source integration
-	ObservedAt                          *models.DateTime `json:"observedAt,omitempty"`
+	ObservedAt *models.DateTime `json:"observedAt,omitempty"`
+	// VAT registration number for the entity
+	VatNumber *string `json:"vatNumber,omitempty"`
+	// address of the entity
+	Address                             *models.Address  `json:"address,omitempty"`
 	IntegrationRunIDs                   []string         `json:"integrationRunIDs,omitempty"`
 	OwnerID                             *string          `json:"ownerID,omitempty"`
 	BlockedGroupIDs                     []string         `json:"blockedGroupIDs,omitempty"`
@@ -8072,6 +8260,7 @@ type CreateEntityInput struct {
 	EntityRelationshipStateID           *string          `json:"entityRelationshipStateID,omitempty"`
 	EntitySecurityQuestionnaireStatusID *string          `json:"entitySecurityQuestionnaireStatusID,omitempty"`
 	EntitySourceTypeID                  *string          `json:"entitySourceTypeID,omitempty"`
+	EntityCategoryID                    *string          `json:"entityCategoryID,omitempty"`
 	EnvironmentID                       *string          `json:"environmentID,omitempty"`
 	ScopeID                             *string          `json:"scopeID,omitempty"`
 	ContactIDs                          []string         `json:"contactIDs,omitempty"`
@@ -8873,22 +9062,23 @@ type CreateNoteInput struct {
 	// whether the note has been edited
 	IsEdited *bool `json:"isEdited,omitempty"`
 	// when set on a trust center post, sends the published update to the trust center's subscribers
-	NotifySubscribers *bool    `json:"notifySubscribers,omitempty"`
-	OwnerID           *string  `json:"ownerID,omitempty"`
-	TaskID            *string  `json:"taskID,omitempty"`
-	ControlID         *string  `json:"controlID,omitempty"`
-	SubcontrolID      *string  `json:"subcontrolID,omitempty"`
-	ProcedureID       *string  `json:"procedureID,omitempty"`
-	RiskID            *string  `json:"riskID,omitempty"`
-	InternalPolicyID  *string  `json:"internalPolicyID,omitempty"`
-	ReviewID          *string  `json:"reviewID,omitempty"`
-	VulnerabilityID   *string  `json:"vulnerabilityID,omitempty"`
-	FindingID         *string  `json:"findingID,omitempty"`
-	EvidenceID        *string  `json:"evidenceID,omitempty"`
-	TrustCenterID     *string  `json:"trustCenterID,omitempty"`
-	DiscussionID      *string  `json:"discussionID,omitempty"`
-	TrustCenterFaqIDs []string `json:"trustCenterFaqIDs,omitempty"`
-	FileIDs           []string `json:"fileIDs,omitempty"`
+	NotifySubscribers       *bool    `json:"notifySubscribers,omitempty"`
+	OwnerID                 *string  `json:"ownerID,omitempty"`
+	TaskID                  *string  `json:"taskID,omitempty"`
+	ControlID               *string  `json:"controlID,omitempty"`
+	SubcontrolID            *string  `json:"subcontrolID,omitempty"`
+	ProcedureID             *string  `json:"procedureID,omitempty"`
+	RiskID                  *string  `json:"riskID,omitempty"`
+	InternalPolicyID        *string  `json:"internalPolicyID,omitempty"`
+	ReviewID                *string  `json:"reviewID,omitempty"`
+	VulnerabilityID         *string  `json:"vulnerabilityID,omitempty"`
+	FindingID               *string  `json:"findingID,omitempty"`
+	ControlImplementationID *string  `json:"controlImplementationID,omitempty"`
+	EvidenceID              *string  `json:"evidenceID,omitempty"`
+	TrustCenterID           *string  `json:"trustCenterID,omitempty"`
+	DiscussionID            *string  `json:"discussionID,omitempty"`
+	TrustCenterFaqIDs       []string `json:"trustCenterFaqIDs,omitempty"`
+	FileIDs                 []string `json:"fileIDs,omitempty"`
 }
 
 // CreateNotificationInput is used for create Notification object.
@@ -9135,6 +9325,7 @@ type CreateOrganizationInput struct {
 	ReviewCreatorIDs                     []string                        `json:"reviewCreatorIDs,omitempty"`
 	RiskCreatorIDs                       []string                        `json:"riskCreatorIDs,omitempty"`
 	ScanCreatorIDs                       []string                        `json:"scanCreatorIDs,omitempty"`
+	ShareLinkCreatorIDs                  []string                        `json:"shareLinkCreatorIDs,omitempty"`
 	SLADefinitionCreatorIDs              []string                        `json:"slaDefinitionCreatorIDs,omitempty"`
 	StandardCreatorIDs                   []string                        `json:"standardCreatorIDs,omitempty"`
 	SubcontrolCreatorIDs                 []string                        `json:"subcontrolCreatorIDs,omitempty"`
@@ -9163,6 +9354,7 @@ type CreateOrganizationInput struct {
 	PolicyManagerIDs                     []string                        `json:"policyManagerIDs,omitempty"`
 	RegistryManagerIDs                   []string                        `json:"registryManagerIDs,omitempty"`
 	RiskManagerIDs                       []string                        `json:"riskManagerIDs,omitempty"`
+	ShareLinkManagerIDs                  []string                        `json:"shareLinkManagerIDs,omitempty"`
 	TrustCenterManagerIDs                []string                        `json:"trustCenterManagerIDs,omitempty"`
 	WorkflowManagerIDs                   []string                        `json:"workflowManagerIDs,omitempty"`
 	ParentID                             *string                         `json:"parentID,omitempty"`
@@ -9203,6 +9395,8 @@ type CreateOrganizationSettingInput struct {
 	AllowedEmailDomains []string `json:"allowedEmailDomains,omitempty"`
 	// allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization
 	AllowMatchingDomainsAutojoin *bool `json:"allowMatchingDomainsAutojoin,omitempty"`
+	// allow members to create share links that grant people outside the organization downloads of files
+	ExternalSharingEnabled *bool `json:"externalSharingEnabled,omitempty"`
 	// SSO provider type for the organization
 	IdentityProvider *enums.SSOProvider `json:"identityProvider,omitempty"`
 	// client ID for SSO integration
@@ -9359,6 +9553,8 @@ type CreatePlatformInput struct {
 	TrustBoundaryDiagramIDs        []string       `json:"trustBoundaryDiagramIDs,omitempty"`
 	RiskIDs                        []string       `json:"riskIDs,omitempty"`
 	ControlIDs                     []string       `json:"controlIDs,omitempty"`
+	ControlImplementationIDs       []string       `json:"controlImplementationIDs,omitempty"`
+	ReviewIDs                      []string       `json:"reviewIDs,omitempty"`
 	AssessmentIDs                  []string       `json:"assessmentIDs,omitempty"`
 	ScanIDs                        []string       `json:"scanIDs,omitempty"`
 	TaskIDs                        []string       `json:"taskIDs,omitempty"`
@@ -9663,10 +9859,22 @@ type CreateReviewInput struct {
 	Tags []string `json:"tags,omitempty"`
 	// identifier of the record in an external system
 	ExternalID *string `json:"externalID,omitempty"`
+	// the internal owner for the review when no user, group, or identity holder is linked
+	InternalOwner *string `json:"internalOwner,omitempty"`
+	// who reviewed the review when no user, group, or identity holder is linked
+	ReviewedBy *string `json:"reviewedBy,omitempty"`
+	// the delegate for the review when no user, group, or identity holder is linked
+	DelegateName *string `json:"delegateName,omitempty"`
 	// internal notes about the object creation, this field is only available to system admins
 	InternalNotes *string `json:"internalNotes,omitempty"`
 	// an internal identifier for the mapping, this field is only available to system admins
 	SystemInternalID *string `json:"systemInternalID,omitempty"`
+	// the kind of the review
+	ReviewKindName *string `json:"reviewKindName,omitempty"`
+	// the classification of the review
+	ReviewClassificationName *string `json:"reviewClassificationName,omitempty"`
+	// the state of the review
+	ReviewStateName *string `json:"reviewStateName,omitempty"`
 	// the environment of the review
 	EnvironmentName *string `json:"environmentName,omitempty"`
 	// the scope of the review
@@ -9704,29 +9912,43 @@ type CreateReviewInput struct {
 	// raw metadata payload for the review from the source system
 	Metadata map[string]any `json:"metadata,omitempty"`
 	// raw payload received from the integration for auditing and troubleshooting
-	RawPayload        map[string]any `json:"rawPayload,omitempty"`
-	IntegrationRunIDs []string       `json:"integrationRunIDs,omitempty"`
-	OwnerID           *string        `json:"ownerID,omitempty"`
-	BlockedGroupIDs   []string       `json:"blockedGroupIDs,omitempty"`
-	EditorIDs         []string       `json:"editorIDs,omitempty"`
-	EnvironmentID     *string        `json:"environmentID,omitempty"`
-	ScopeID           *string        `json:"scopeID,omitempty"`
-	IntegrationIDs    []string       `json:"integrationIDs,omitempty"`
-	FindingIDs        []string       `json:"findingIDs,omitempty"`
-	VulnerabilityIDs  []string       `json:"vulnerabilityIDs,omitempty"`
-	ActionPlanIDs     []string       `json:"actionPlanIDs,omitempty"`
-	RemediationIDs    []string       `json:"remediationIDs,omitempty"`
-	ControlIDs        []string       `json:"controlIDs,omitempty"`
-	SubcontrolIDs     []string       `json:"subcontrolIDs,omitempty"`
-	RiskIDs           []string       `json:"riskIDs,omitempty"`
-	ProgramIDs        []string       `json:"programIDs,omitempty"`
-	AssetIDs          []string       `json:"assetIDs,omitempty"`
-	EntityIDs         []string       `json:"entityIDs,omitempty"`
-	TaskIDs           []string       `json:"taskIDs,omitempty"`
-	ReviewerID        *string        `json:"reviewerID,omitempty"`
-	CommentIDs        []string       `json:"commentIDs,omitempty"`
-	FileIDs           []string       `json:"fileIDs,omitempty"`
-	InternalPolicyIDs []string       `json:"internalPolicyIDs,omitempty"`
+	RawPayload                    map[string]any `json:"rawPayload,omitempty"`
+	IntegrationRunIDs             []string       `json:"integrationRunIDs,omitempty"`
+	OwnerID                       *string        `json:"ownerID,omitempty"`
+	BlockedGroupIDs               []string       `json:"blockedGroupIDs,omitempty"`
+	EditorIDs                     []string       `json:"editorIDs,omitempty"`
+	InternalOwnerUserID           *string        `json:"internalOwnerUserID,omitempty"`
+	InternalOwnerGroupID          *string        `json:"internalOwnerGroupID,omitempty"`
+	InternalOwnerIdentityHolderID *string        `json:"internalOwnerIdentityHolderID,omitempty"`
+	ReviewedByUserID              *string        `json:"reviewedByUserID,omitempty"`
+	ReviewedByGroupID             *string        `json:"reviewedByGroupID,omitempty"`
+	ReviewedByIdentityHolderID    *string        `json:"reviewedByIdentityHolderID,omitempty"`
+	DelegateUserID                *string        `json:"delegateUserID,omitempty"`
+	DelegateGroupID               *string        `json:"delegateGroupID,omitempty"`
+	DelegateIdentityHolderID      *string        `json:"delegateIdentityHolderID,omitempty"`
+	ReviewKindID                  *string        `json:"reviewKindID,omitempty"`
+	ReviewClassificationID        *string        `json:"reviewClassificationID,omitempty"`
+	ReviewStateID                 *string        `json:"reviewStateID,omitempty"`
+	EnvironmentID                 *string        `json:"environmentID,omitempty"`
+	ScopeID                       *string        `json:"scopeID,omitempty"`
+	IntegrationIDs                []string       `json:"integrationIDs,omitempty"`
+	FindingIDs                    []string       `json:"findingIDs,omitempty"`
+	VulnerabilityIDs              []string       `json:"vulnerabilityIDs,omitempty"`
+	ActionPlanIDs                 []string       `json:"actionPlanIDs,omitempty"`
+	RemediationIDs                []string       `json:"remediationIDs,omitempty"`
+	ControlIDs                    []string       `json:"controlIDs,omitempty"`
+	SubcontrolIDs                 []string       `json:"subcontrolIDs,omitempty"`
+	RiskIDs                       []string       `json:"riskIDs,omitempty"`
+	ProgramIDs                    []string       `json:"programIDs,omitempty"`
+	AssetIDs                      []string       `json:"assetIDs,omitempty"`
+	EntityIDs                     []string       `json:"entityIDs,omitempty"`
+	TaskIDs                       []string       `json:"taskIDs,omitempty"`
+	ReviewerID                    *string        `json:"reviewerID,omitempty"`
+	CommentIDs                    []string       `json:"commentIDs,omitempty"`
+	FileIDs                       []string       `json:"fileIDs,omitempty"`
+	PlatformIDs                   []string       `json:"platformIDs,omitempty"`
+	SystemDetailIDs               []string       `json:"systemDetailIDs,omitempty"`
+	InternalPolicyIDs             []string       `json:"internalPolicyIDs,omitempty"`
 }
 
 // CreateRiskInput is used for create Risk object.
@@ -9907,6 +10129,25 @@ type CreateScanInput struct {
 	GeneratedByPlatformID      *string           `json:"generatedByPlatformID,omitempty"`
 	PerformedByUserID          *string           `json:"performedByUserID,omitempty"`
 	PerformedByGroupID         *string           `json:"performedByGroupID,omitempty"`
+}
+
+// CreateShareLinkInput is used for create ShareLink object.
+// Input was generated by ent.
+type CreateShareLinkInput struct {
+	// a display name for the share link
+	Name *string `json:"name,omitempty"`
+	// when the share link stops serving downloads; defaults to seven days out and may be at most thirty days out
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+	// the number of downloads the share link allows, zero for unlimited
+	MaxUses *int64 `json:"maxUses,omitempty"`
+	// the email addresses the share link is bound to; when set a recipient must verify one of them before downloading
+	RecipientEmails []string `json:"recipientEmails,omitempty"`
+	// whether the share URL opens a page listing the files instead of serving the file directly; always set for links with recipients or more than one file
+	LandingPage *bool `json:"landingPage,omitempty"`
+	// whether a download must present the credential of the caller that created the share link, who must still be able to read the file
+	RequireSession *bool    `json:"requireSession,omitempty"`
+	OwnerID        *string  `json:"ownerID,omitempty"`
+	FileIDs        []string `json:"fileIDs"`
 }
 
 // CreateStandardInput is used for create Standard object.
@@ -10121,13 +10362,15 @@ type CreateSystemDetailInput struct {
 	// structured revision history for OSCAL metadata
 	RevisionHistory []any `json:"revisionHistory,omitempty"`
 	// optional escape hatch for additional OSCAL metadata fields
-	OscalMetadataJSON map[string]any `json:"oscalMetadataJSON,omitempty"`
-	IntegrationRunIDs []string       `json:"integrationRunIDs,omitempty"`
-	OwnerID           *string        `json:"ownerID,omitempty"`
-	ProgramIDs        []string       `json:"programIDs,omitempty"`
-	PlatformIDs       []string       `json:"platformIDs,omitempty"`
-	EntityIDs         []string       `json:"entityIDs,omitempty"`
-	AssetIDs          []string       `json:"assetIDs,omitempty"`
+	OscalMetadataJSON        map[string]any `json:"oscalMetadataJSON,omitempty"`
+	IntegrationRunIDs        []string       `json:"integrationRunIDs,omitempty"`
+	OwnerID                  *string        `json:"ownerID,omitempty"`
+	ProgramIDs               []string       `json:"programIDs,omitempty"`
+	PlatformIDs              []string       `json:"platformIDs,omitempty"`
+	EntityIDs                []string       `json:"entityIDs,omitempty"`
+	AssetIDs                 []string       `json:"assetIDs,omitempty"`
+	ControlImplementationIDs []string       `json:"controlImplementationIDs,omitempty"`
+	ReviewIDs                []string       `json:"reviewIDs,omitempty"`
 }
 
 // CreateTFASettingInput is used for create TFASetting object.
@@ -14468,6 +14711,10 @@ type Entity struct {
 	EntitySourceTypeName *string `json:"entitySourceTypeName,omitempty"`
 	// the source_type of the entity
 	EntitySourceTypeID *string `json:"entitySourceTypeID,omitempty"`
+	// the category of the entity
+	EntityCategoryName *string `json:"entityCategoryName,omitempty"`
+	// the category of the entity
+	EntityCategoryID *string `json:"entityCategoryID,omitempty"`
 	// the environment of the entity
 	EnvironmentName *string `json:"environmentName,omitempty"`
 	// the environment of the entity
@@ -14547,7 +14794,11 @@ type Entity struct {
 	// The logo file id for the entity
 	LogoFileID *string `json:"logoFileID,omitempty"`
 	// time when this entity was last observed by the source integration
-	ObservedAt                  *models.DateTime          `json:"observedAt,omitempty"`
+	ObservedAt *models.DateTime `json:"observedAt,omitempty"`
+	// VAT registration number for the entity
+	VatNumber *string `json:"vatNumber,omitempty"`
+	// address of the entity
+	Address                     *models.Address           `json:"address,omitempty"`
 	IntegrationRuns             *IntegrationRunConnection `json:"integrationRuns"`
 	Owner                       *Organization             `json:"owner,omitempty"`
 	BlockedGroups               *GroupConnection          `json:"blockedGroups"`
@@ -14564,6 +14815,7 @@ type Entity struct {
 	EntityRelationshipState           *CustomTypeEnum               `json:"entityRelationshipState,omitempty"`
 	EntitySecurityQuestionnaireStatus *CustomTypeEnum               `json:"entitySecurityQuestionnaireStatus,omitempty"`
 	EntitySourceType                  *CustomTypeEnum               `json:"entitySourceType,omitempty"`
+	EntityCategory                    *CustomTypeEnum               `json:"entityCategory,omitempty"`
 	Environment                       *CustomTypeEnum               `json:"environment,omitempty"`
 	Scope                             *CustomTypeEnum               `json:"scope,omitempty"`
 	Contacts                          *ContactConnection            `json:"contacts"`
@@ -15289,6 +15541,30 @@ type EntityWhereInput struct {
 	EntitySourceTypeIDNotNil       *bool    `json:"entitySourceTypeIDNotNil,omitempty"`
 	EntitySourceTypeIDEqualFold    *string  `json:"entitySourceTypeIDEqualFold,omitempty"`
 	EntitySourceTypeIDContainsFold *string  `json:"entitySourceTypeIDContainsFold,omitempty"`
+	// entity_category_name field predicates
+	EntityCategoryName             *string  `json:"entityCategoryName,omitempty"`
+	EntityCategoryNameNeq          *string  `json:"entityCategoryNameNEQ,omitempty"`
+	EntityCategoryNameIn           []string `json:"entityCategoryNameIn,omitempty"`
+	EntityCategoryNameNotIn        []string `json:"entityCategoryNameNotIn,omitempty"`
+	EntityCategoryNameContains     *string  `json:"entityCategoryNameContains,omitempty"`
+	EntityCategoryNameHasPrefix    *string  `json:"entityCategoryNameHasPrefix,omitempty"`
+	EntityCategoryNameHasSuffix    *string  `json:"entityCategoryNameHasSuffix,omitempty"`
+	EntityCategoryNameIsNil        *bool    `json:"entityCategoryNameIsNil,omitempty"`
+	EntityCategoryNameNotNil       *bool    `json:"entityCategoryNameNotNil,omitempty"`
+	EntityCategoryNameEqualFold    *string  `json:"entityCategoryNameEqualFold,omitempty"`
+	EntityCategoryNameContainsFold *string  `json:"entityCategoryNameContainsFold,omitempty"`
+	// entity_category_id field predicates
+	EntityCategoryID             *string  `json:"entityCategoryID,omitempty"`
+	EntityCategoryIdneq          *string  `json:"entityCategoryIDNEQ,omitempty"`
+	EntityCategoryIDIn           []string `json:"entityCategoryIDIn,omitempty"`
+	EntityCategoryIDNotIn        []string `json:"entityCategoryIDNotIn,omitempty"`
+	EntityCategoryIDContains     *string  `json:"entityCategoryIDContains,omitempty"`
+	EntityCategoryIDHasPrefix    *string  `json:"entityCategoryIDHasPrefix,omitempty"`
+	EntityCategoryIDHasSuffix    *string  `json:"entityCategoryIDHasSuffix,omitempty"`
+	EntityCategoryIDIsNil        *bool    `json:"entityCategoryIDIsNil,omitempty"`
+	EntityCategoryIDNotNil       *bool    `json:"entityCategoryIDNotNil,omitempty"`
+	EntityCategoryIDEqualFold    *string  `json:"entityCategoryIDEqualFold,omitempty"`
+	EntityCategoryIDContainsFold *string  `json:"entityCategoryIDContainsFold,omitempty"`
 	// environment_name field predicates
 	EnvironmentName             *string  `json:"environmentName,omitempty"`
 	EnvironmentNameNeq          *string  `json:"environmentNameNEQ,omitempty"`
@@ -15606,6 +15882,18 @@ type EntityWhereInput struct {
 	ObservedAtLte    *models.DateTime `json:"observedAtLTE,omitempty"`
 	ObservedAtIsNil  *bool            `json:"observedAtIsNil,omitempty"`
 	ObservedAtNotNil *bool            `json:"observedAtNotNil,omitempty"`
+	// vat_number field predicates
+	VatNumber             *string  `json:"vatNumber,omitempty"`
+	VatNumberNeq          *string  `json:"vatNumberNEQ,omitempty"`
+	VatNumberIn           []string `json:"vatNumberIn,omitempty"`
+	VatNumberNotIn        []string `json:"vatNumberNotIn,omitempty"`
+	VatNumberContains     *string  `json:"vatNumberContains,omitempty"`
+	VatNumberHasPrefix    *string  `json:"vatNumberHasPrefix,omitempty"`
+	VatNumberHasSuffix    *string  `json:"vatNumberHasSuffix,omitempty"`
+	VatNumberIsNil        *bool    `json:"vatNumberIsNil,omitempty"`
+	VatNumberNotNil       *bool    `json:"vatNumberNotNil,omitempty"`
+	VatNumberEqualFold    *string  `json:"vatNumberEqualFold,omitempty"`
+	VatNumberContainsFold *string  `json:"vatNumberContainsFold,omitempty"`
 	// integration_runs edge predicates
 	HasIntegrationRuns     *bool                       `json:"hasIntegrationRuns,omitempty"`
 	HasIntegrationRunsWith []*IntegrationRunWhereInput `json:"hasIntegrationRunsWith,omitempty"`
@@ -15651,6 +15939,9 @@ type EntityWhereInput struct {
 	// entity_source_type edge predicates
 	HasEntitySourceType     *bool                       `json:"hasEntitySourceType,omitempty"`
 	HasEntitySourceTypeWith []*CustomTypeEnumWhereInput `json:"hasEntitySourceTypeWith,omitempty"`
+	// entity_category edge predicates
+	HasEntityCategory     *bool                       `json:"hasEntityCategory,omitempty"`
+	HasEntityCategoryWith []*CustomTypeEnumWhereInput `json:"hasEntityCategoryWith,omitempty"`
 	// environment edge predicates
 	HasEnvironment     *bool                       `json:"hasEnvironment,omitempty"`
 	HasEnvironmentWith []*CustomTypeEnumWhereInput `json:"hasEnvironmentWith,omitempty"`
@@ -23566,22 +23857,23 @@ type Note struct {
 	// when set on a trust center post, sends the published update to the trust center's subscribers
 	NotifySubscribers *bool `json:"notifySubscribers,omitempty"`
 	// when subscribers were notified about this post
-	NotifiedAt      *time.Time                `json:"notifiedAt,omitempty"`
-	Owner           *Organization             `json:"owner,omitempty"`
-	Task            *Task                     `json:"task,omitempty"`
-	Control         *Control                  `json:"control,omitempty"`
-	Subcontrol      *Subcontrol               `json:"subcontrol,omitempty"`
-	Procedure       *Procedure                `json:"procedure,omitempty"`
-	Risk            *Risk                     `json:"risk,omitempty"`
-	InternalPolicy  *InternalPolicy           `json:"internalPolicy,omitempty"`
-	Review          *Review                   `json:"review,omitempty"`
-	Vulnerability   *Vulnerability            `json:"vulnerability,omitempty"`
-	Finding         *Finding                  `json:"finding,omitempty"`
-	Evidence        *Evidence                 `json:"evidence,omitempty"`
-	TrustCenter     *TrustCenter              `json:"trustCenter,omitempty"`
-	Discussion      *Discussion               `json:"discussion,omitempty"`
-	TrustCenterFaqs *TrustCenterFAQConnection `json:"trustCenterFaqs"`
-	Files           *FileConnection           `json:"files"`
+	NotifiedAt            *time.Time                `json:"notifiedAt,omitempty"`
+	Owner                 *Organization             `json:"owner,omitempty"`
+	Task                  *Task                     `json:"task,omitempty"`
+	Control               *Control                  `json:"control,omitempty"`
+	Subcontrol            *Subcontrol               `json:"subcontrol,omitempty"`
+	Procedure             *Procedure                `json:"procedure,omitempty"`
+	Risk                  *Risk                     `json:"risk,omitempty"`
+	InternalPolicy        *InternalPolicy           `json:"internalPolicy,omitempty"`
+	Review                *Review                   `json:"review,omitempty"`
+	Vulnerability         *Vulnerability            `json:"vulnerability,omitempty"`
+	Finding               *Finding                  `json:"finding,omitempty"`
+	ControlImplementation *ControlImplementation    `json:"controlImplementation,omitempty"`
+	Evidence              *Evidence                 `json:"evidence,omitempty"`
+	TrustCenter           *TrustCenter              `json:"trustCenter,omitempty"`
+	Discussion            *Discussion               `json:"discussion,omitempty"`
+	TrustCenterFaqs       *TrustCenterFAQConnection `json:"trustCenterFaqs"`
+	Files                 *FileConnection           `json:"files"`
 }
 
 func (Note) IsNode() {}
@@ -23809,6 +24101,9 @@ type NoteWhereInput struct {
 	// finding edge predicates
 	HasFinding     *bool                `json:"hasFinding,omitempty"`
 	HasFindingWith []*FindingWhereInput `json:"hasFindingWith,omitempty"`
+	// control_implementation edge predicates
+	HasControlImplementation     *bool                              `json:"hasControlImplementation,omitempty"`
+	HasControlImplementationWith []*ControlImplementationWhereInput `json:"hasControlImplementationWith,omitempty"`
 	// evidence edge predicates
 	HasEvidence     *bool                 `json:"hasEvidence,omitempty"`
 	HasEvidenceWith []*EvidenceWhereInput `json:"hasEvidenceWith,omitempty"`
@@ -25328,6 +25623,7 @@ type Organization struct {
 	ReviewCreators                     *GroupConnection               `json:"reviewCreators"`
 	RiskCreators                       *GroupConnection               `json:"riskCreators"`
 	ScanCreators                       *GroupConnection               `json:"scanCreators"`
+	ShareLinkCreators                  *GroupConnection               `json:"shareLinkCreators"`
 	SLADefinitionCreators              *GroupConnection               `json:"slaDefinitionCreators"`
 	StandardCreators                   *GroupConnection               `json:"standardCreators"`
 	SubcontrolCreators                 *GroupConnection               `json:"subcontrolCreators"`
@@ -25356,6 +25652,7 @@ type Organization struct {
 	PolicyManager                      *GroupConnection               `json:"policyManager"`
 	RegistryManager                    *GroupConnection               `json:"registryManager"`
 	RiskManager                        *GroupConnection               `json:"riskManager"`
+	ShareLinkManager                   *GroupConnection               `json:"shareLinkManager"`
 	TrustCenterManager                 *GroupConnection               `json:"trustCenterManager"`
 	WorkflowManager                    *GroupConnection               `json:"workflowManager"`
 	Parent                             *Organization                  `json:"parent,omitempty"`
@@ -25700,6 +25997,8 @@ type OrganizationSetting struct {
 	AllowedEmailDomains []string `json:"allowedEmailDomains,omitempty"`
 	// allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization
 	AllowMatchingDomainsAutojoin *bool `json:"allowMatchingDomainsAutojoin,omitempty"`
+	// allow members to create share links that grant people outside the organization downloads of files
+	ExternalSharingEnabled *bool `json:"externalSharingEnabled,omitempty"`
 	// SSO provider type for the organization
 	IdentityProvider *enums.SSOProvider `json:"identityProvider,omitempty"`
 	// client ID for SSO integration
@@ -25924,6 +26223,11 @@ type OrganizationSettingWhereInput struct {
 	AllowMatchingDomainsAutojoinNeq    *bool `json:"allowMatchingDomainsAutojoinNEQ,omitempty"`
 	AllowMatchingDomainsAutojoinIsNil  *bool `json:"allowMatchingDomainsAutojoinIsNil,omitempty"`
 	AllowMatchingDomainsAutojoinNotNil *bool `json:"allowMatchingDomainsAutojoinNotNil,omitempty"`
+	// external_sharing_enabled field predicates
+	ExternalSharingEnabled       *bool `json:"externalSharingEnabled,omitempty"`
+	ExternalSharingEnabledNeq    *bool `json:"externalSharingEnabledNEQ,omitempty"`
+	ExternalSharingEnabledIsNil  *bool `json:"externalSharingEnabledIsNil,omitempty"`
+	ExternalSharingEnabledNotNil *bool `json:"externalSharingEnabledNotNil,omitempty"`
 	// identity_provider field predicates
 	IdentityProvider       *enums.SSOProvider  `json:"identityProvider,omitempty"`
 	IdentityProviderNeq    *enums.SSOProvider  `json:"identityProviderNEQ,omitempty"`
@@ -26357,6 +26661,9 @@ type OrganizationWhereInput struct {
 	// scan_creators edge predicates
 	HasScanCreators     *bool              `json:"hasScanCreators,omitempty"`
 	HasScanCreatorsWith []*GroupWhereInput `json:"hasScanCreatorsWith,omitempty"`
+	// share_link_creators edge predicates
+	HasShareLinkCreators     *bool              `json:"hasShareLinkCreators,omitempty"`
+	HasShareLinkCreatorsWith []*GroupWhereInput `json:"hasShareLinkCreatorsWith,omitempty"`
 	// sla_definition_creators edge predicates
 	HasSLADefinitionCreators     *bool              `json:"hasSLADefinitionCreators,omitempty"`
 	HasSLADefinitionCreatorsWith []*GroupWhereInput `json:"hasSLADefinitionCreatorsWith,omitempty"`
@@ -26441,6 +26748,9 @@ type OrganizationWhereInput struct {
 	// risk_manager edge predicates
 	HasRiskManager     *bool              `json:"hasRiskManager,omitempty"`
 	HasRiskManagerWith []*GroupWhereInput `json:"hasRiskManagerWith,omitempty"`
+	// share_link_manager edge predicates
+	HasShareLinkManager     *bool              `json:"hasShareLinkManager,omitempty"`
+	HasShareLinkManagerWith []*GroupWhereInput `json:"hasShareLinkManagerWith,omitempty"`
 	// trust_center_manager edge predicates
 	HasTrustCenterManager     *bool              `json:"hasTrustCenterManager,omitempty"`
 	HasTrustCenterManagerWith []*GroupWhereInput `json:"hasTrustCenterManagerWith,omitempty"`
@@ -26860,58 +27170,60 @@ type Platform struct {
 	// external identifier for the platform from an upstream inventory
 	ExternalReferenceID *string `json:"externalReferenceID,omitempty"`
 	// additional metadata about the platform
-	Metadata                     map[string]any                 `json:"metadata,omitempty"`
-	IntegrationRuns              *IntegrationRunConnection      `json:"integrationRuns"`
-	Owner                        *Organization                  `json:"owner,omitempty"`
-	BlockedGroups                *GroupConnection               `json:"blockedGroups"`
-	Editors                      *GroupConnection               `json:"editors"`
-	Viewers                      *GroupConnection               `json:"viewers"`
-	InternalOwnerUser            *User                          `json:"internalOwnerUser,omitempty"`
-	InternalOwnerGroup           *Group                         `json:"internalOwnerGroup,omitempty"`
-	InternalOwnerIdentityHolder  *IdentityHolder                `json:"internalOwnerIdentityHolder,omitempty"`
-	BusinessOwnerUser            *User                          `json:"businessOwnerUser,omitempty"`
-	BusinessOwnerGroup           *Group                         `json:"businessOwnerGroup,omitempty"`
-	BusinessOwnerIdentityHolder  *IdentityHolder                `json:"businessOwnerIdentityHolder,omitempty"`
-	TechnicalOwnerUser           *User                          `json:"technicalOwnerUser,omitempty"`
-	TechnicalOwnerGroup          *Group                         `json:"technicalOwnerGroup,omitempty"`
-	TechnicalOwnerIdentityHolder *IdentityHolder                `json:"technicalOwnerIdentityHolder,omitempty"`
-	SecurityOwnerUser            *User                          `json:"securityOwnerUser,omitempty"`
-	SecurityOwnerGroup           *Group                         `json:"securityOwnerGroup,omitempty"`
-	SecurityOwnerIdentityHolder  *IdentityHolder                `json:"securityOwnerIdentityHolder,omitempty"`
-	PlatformKind                 *CustomTypeEnum                `json:"platformKind,omitempty"`
-	PlatformDataClassification   *CustomTypeEnum                `json:"platformDataClassification,omitempty"`
-	Environment                  *CustomTypeEnum                `json:"environment,omitempty"`
-	Scope                        *CustomTypeEnum                `json:"scope,omitempty"`
-	AccessModel                  *CustomTypeEnum                `json:"accessModel,omitempty"`
-	EncryptionStatus             *CustomTypeEnum                `json:"encryptionStatus,omitempty"`
-	SecurityTier                 *CustomTypeEnum                `json:"securityTier,omitempty"`
-	Criticality                  *CustomTypeEnum                `json:"criticality,omitempty"`
-	Assets                       *AssetConnection               `json:"assets"`
-	Entities                     *EntityConnection              `json:"entities"`
-	Evidence                     *EvidenceConnection            `json:"evidence"`
-	Files                        *FileConnection                `json:"files"`
-	ArchitectureDiagrams         *FileConnection                `json:"architectureDiagrams"`
-	DataFlowDiagrams             *FileConnection                `json:"dataFlowDiagrams"`
-	TrustBoundaryDiagrams        *FileConnection                `json:"trustBoundaryDiagrams"`
-	Risks                        *RiskConnection                `json:"risks"`
-	Controls                     *ControlConnection             `json:"controls"`
-	Assessments                  *AssessmentConnection          `json:"assessments"`
-	Scans                        *ScanConnection                `json:"scans"`
-	Tasks                        *TaskConnection                `json:"tasks"`
-	IdentityHolders              *IdentityHolderConnection      `json:"identityHolders"`
-	Integrations                 *IntegrationConnection         `json:"integrations"`
-	DirectoryAccounts            *DirectoryAccountConnection    `json:"directoryAccounts"`
-	DirectoryGroups              *DirectoryGroupConnection      `json:"directoryGroups"`
-	DirectoryMemberships         *DirectoryMembershipConnection `json:"directoryMemberships"`
-	WorkflowObjectRefs           *WorkflowObjectRefConnection   `json:"workflowObjectRefs"`
-	SourceAssets                 *AssetConnection               `json:"sourceAssets"`
-	SourceEntities               *EntityConnection              `json:"sourceEntities"`
-	OutOfScopeAssets             *AssetConnection               `json:"outOfScopeAssets"`
-	OutOfScopeVendors            *EntityConnection              `json:"outOfScopeVendors"`
-	ApplicableFrameworks         *StandardConnection            `json:"applicableFrameworks"`
-	GeneratedScans               *ScanConnection                `json:"generatedScans"`
-	PlatformOwner                *User                          `json:"platformOwner,omitempty"`
-	SystemDetails                *SystemDetailConnection        `json:"systemDetails"`
+	Metadata                     map[string]any                   `json:"metadata,omitempty"`
+	IntegrationRuns              *IntegrationRunConnection        `json:"integrationRuns"`
+	Owner                        *Organization                    `json:"owner,omitempty"`
+	BlockedGroups                *GroupConnection                 `json:"blockedGroups"`
+	Editors                      *GroupConnection                 `json:"editors"`
+	Viewers                      *GroupConnection                 `json:"viewers"`
+	InternalOwnerUser            *User                            `json:"internalOwnerUser,omitempty"`
+	InternalOwnerGroup           *Group                           `json:"internalOwnerGroup,omitempty"`
+	InternalOwnerIdentityHolder  *IdentityHolder                  `json:"internalOwnerIdentityHolder,omitempty"`
+	BusinessOwnerUser            *User                            `json:"businessOwnerUser,omitempty"`
+	BusinessOwnerGroup           *Group                           `json:"businessOwnerGroup,omitempty"`
+	BusinessOwnerIdentityHolder  *IdentityHolder                  `json:"businessOwnerIdentityHolder,omitempty"`
+	TechnicalOwnerUser           *User                            `json:"technicalOwnerUser,omitempty"`
+	TechnicalOwnerGroup          *Group                           `json:"technicalOwnerGroup,omitempty"`
+	TechnicalOwnerIdentityHolder *IdentityHolder                  `json:"technicalOwnerIdentityHolder,omitempty"`
+	SecurityOwnerUser            *User                            `json:"securityOwnerUser,omitempty"`
+	SecurityOwnerGroup           *Group                           `json:"securityOwnerGroup,omitempty"`
+	SecurityOwnerIdentityHolder  *IdentityHolder                  `json:"securityOwnerIdentityHolder,omitempty"`
+	PlatformKind                 *CustomTypeEnum                  `json:"platformKind,omitempty"`
+	PlatformDataClassification   *CustomTypeEnum                  `json:"platformDataClassification,omitempty"`
+	Environment                  *CustomTypeEnum                  `json:"environment,omitempty"`
+	Scope                        *CustomTypeEnum                  `json:"scope,omitempty"`
+	AccessModel                  *CustomTypeEnum                  `json:"accessModel,omitempty"`
+	EncryptionStatus             *CustomTypeEnum                  `json:"encryptionStatus,omitempty"`
+	SecurityTier                 *CustomTypeEnum                  `json:"securityTier,omitempty"`
+	Criticality                  *CustomTypeEnum                  `json:"criticality,omitempty"`
+	Assets                       *AssetConnection                 `json:"assets"`
+	Entities                     *EntityConnection                `json:"entities"`
+	Evidence                     *EvidenceConnection              `json:"evidence"`
+	Files                        *FileConnection                  `json:"files"`
+	ArchitectureDiagrams         *FileConnection                  `json:"architectureDiagrams"`
+	DataFlowDiagrams             *FileConnection                  `json:"dataFlowDiagrams"`
+	TrustBoundaryDiagrams        *FileConnection                  `json:"trustBoundaryDiagrams"`
+	Risks                        *RiskConnection                  `json:"risks"`
+	Controls                     *ControlConnection               `json:"controls"`
+	ControlImplementations       *ControlImplementationConnection `json:"controlImplementations"`
+	Reviews                      *ReviewConnection                `json:"reviews"`
+	Assessments                  *AssessmentConnection            `json:"assessments"`
+	Scans                        *ScanConnection                  `json:"scans"`
+	Tasks                        *TaskConnection                  `json:"tasks"`
+	IdentityHolders              *IdentityHolderConnection        `json:"identityHolders"`
+	Integrations                 *IntegrationConnection           `json:"integrations"`
+	DirectoryAccounts            *DirectoryAccountConnection      `json:"directoryAccounts"`
+	DirectoryGroups              *DirectoryGroupConnection        `json:"directoryGroups"`
+	DirectoryMemberships         *DirectoryMembershipConnection   `json:"directoryMemberships"`
+	WorkflowObjectRefs           *WorkflowObjectRefConnection     `json:"workflowObjectRefs"`
+	SourceAssets                 *AssetConnection                 `json:"sourceAssets"`
+	SourceEntities               *EntityConnection                `json:"sourceEntities"`
+	OutOfScopeAssets             *AssetConnection                 `json:"outOfScopeAssets"`
+	OutOfScopeVendors            *EntityConnection                `json:"outOfScopeVendors"`
+	ApplicableFrameworks         *StandardConnection              `json:"applicableFrameworks"`
+	GeneratedScans               *ScanConnection                  `json:"generatedScans"`
+	PlatformOwner                *User                            `json:"platformOwner,omitempty"`
+	SystemDetails                *SystemDetailConnection          `json:"systemDetails"`
 	// Indicates if this platform has pending changes awaiting workflow approval
 	HasPendingWorkflow bool `json:"hasPendingWorkflow"`
 	// Indicates if this platform has any workflow history (completed or failed instances)
@@ -27788,6 +28100,12 @@ type PlatformWhereInput struct {
 	// controls edge predicates
 	HasControls     *bool                `json:"hasControls,omitempty"`
 	HasControlsWith []*ControlWhereInput `json:"hasControlsWith,omitempty"`
+	// control_implementations edge predicates
+	HasControlImplementations     *bool                              `json:"hasControlImplementations,omitempty"`
+	HasControlImplementationsWith []*ControlImplementationWhereInput `json:"hasControlImplementationsWith,omitempty"`
+	// reviews edge predicates
+	HasReviews     *bool               `json:"hasReviews,omitempty"`
+	HasReviewsWith []*ReviewWhereInput `json:"hasReviewsWith,omitempty"`
 	// assessments edge predicates
 	HasAssessments     *bool                   `json:"hasAssessments,omitempty"`
 	HasAssessmentsWith []*AssessmentWhereInput `json:"hasAssessmentsWith,omitempty"`
@@ -30512,12 +30830,48 @@ type Review struct {
 	ExternalID *string `json:"externalID,omitempty"`
 	// the ID of the organization owner of the object
 	OwnerID *string `json:"ownerID,omitempty"`
+	// the internal owner for the review when no user, group, or identity holder is linked
+	InternalOwner *string `json:"internalOwner,omitempty"`
+	// the internal owner user id for the review
+	InternalOwnerUserID *string `json:"internalOwnerUserID,omitempty"`
+	// the internal owner group id for the review
+	InternalOwnerGroupID *string `json:"internalOwnerGroupID,omitempty"`
+	// the internal owner identity holder id for the review
+	InternalOwnerIdentityHolderID *string `json:"internalOwnerIdentityHolderID,omitempty"`
+	// who reviewed the review when no user, group, or identity holder is linked
+	ReviewedBy *string `json:"reviewedBy,omitempty"`
+	// the user id that reviewed the review
+	ReviewedByUserID *string `json:"reviewedByUserID,omitempty"`
+	// the group id that reviewed the review
+	ReviewedByGroupID *string `json:"reviewedByGroupID,omitempty"`
+	// the identity holder id that reviewed the review
+	ReviewedByIdentityHolderID *string `json:"reviewedByIdentityHolderID,omitempty"`
+	// the delegate for the review when no user, group, or identity holder is linked
+	DelegateName *string `json:"delegateName,omitempty"`
+	// the delegate user id for the review
+	DelegateUserID *string `json:"delegateUserID,omitempty"`
+	// the delegate group id for the review
+	DelegateGroupID *string `json:"delegateGroupID,omitempty"`
+	// the delegate identity holder id for the review
+	DelegateIdentityHolderID *string `json:"delegateIdentityHolderID,omitempty"`
 	// indicates if the record is owned by the the openlane system and not by an organization
 	SystemOwned *bool `json:"systemOwned,omitempty"`
 	// internal notes about the object creation, this field is only available to system admins
 	InternalNotes *string `json:"internalNotes,omitempty"`
 	// an internal identifier for the mapping, this field is only available to system admins
 	SystemInternalID *string `json:"systemInternalID,omitempty"`
+	// the kind of the review
+	ReviewKindName *string `json:"reviewKindName,omitempty"`
+	// the kind of the review
+	ReviewKindID *string `json:"reviewKindID,omitempty"`
+	// the classification of the review
+	ReviewClassificationName *string `json:"reviewClassificationName,omitempty"`
+	// the classification of the review
+	ReviewClassificationID *string `json:"reviewClassificationID,omitempty"`
+	// the state of the review
+	ReviewStateName *string `json:"reviewStateName,omitempty"`
+	// the state of the review
+	ReviewStateID *string `json:"reviewStateID,omitempty"`
 	// the environment of the review
 	EnvironmentName *string `json:"environmentName,omitempty"`
 	// the environment of the review
@@ -30561,29 +30915,43 @@ type Review struct {
 	// raw metadata payload for the review from the source system
 	Metadata map[string]any `json:"metadata,omitempty"`
 	// raw payload received from the integration for auditing and troubleshooting
-	RawPayload      map[string]any            `json:"rawPayload,omitempty"`
-	IntegrationRuns *IntegrationRunConnection `json:"integrationRuns"`
-	Owner           *Organization             `json:"owner,omitempty"`
-	BlockedGroups   *GroupConnection          `json:"blockedGroups"`
-	Editors         *GroupConnection          `json:"editors"`
-	Environment     *CustomTypeEnum           `json:"environment,omitempty"`
-	Scope           *CustomTypeEnum           `json:"scope,omitempty"`
-	Integrations    *IntegrationConnection    `json:"integrations"`
-	Findings        *FindingConnection        `json:"findings"`
-	Vulnerabilities *VulnerabilityConnection  `json:"vulnerabilities"`
-	ActionPlans     *ActionPlanConnection     `json:"actionPlans"`
-	Remediations    *RemediationConnection    `json:"remediations"`
-	Controls        *ControlConnection        `json:"controls"`
-	Subcontrols     *SubcontrolConnection     `json:"subcontrols"`
-	Risks           *RiskConnection           `json:"risks"`
-	Programs        *ProgramConnection        `json:"programs"`
-	Assets          *AssetConnection          `json:"assets"`
-	Entities        *EntityConnection         `json:"entities"`
-	Tasks           *TaskConnection           `json:"tasks"`
+	RawPayload                  map[string]any            `json:"rawPayload,omitempty"`
+	IntegrationRuns             *IntegrationRunConnection `json:"integrationRuns"`
+	Owner                       *Organization             `json:"owner,omitempty"`
+	BlockedGroups               *GroupConnection          `json:"blockedGroups"`
+	Editors                     *GroupConnection          `json:"editors"`
+	InternalOwnerUser           *User                     `json:"internalOwnerUser,omitempty"`
+	InternalOwnerGroup          *Group                    `json:"internalOwnerGroup,omitempty"`
+	InternalOwnerIdentityHolder *IdentityHolder           `json:"internalOwnerIdentityHolder,omitempty"`
+	ReviewedByUser              *User                     `json:"reviewedByUser,omitempty"`
+	ReviewedByGroup             *Group                    `json:"reviewedByGroup,omitempty"`
+	ReviewedByIdentityHolder    *IdentityHolder           `json:"reviewedByIdentityHolder,omitempty"`
+	DelegateUser                *User                     `json:"delegateUser,omitempty"`
+	DelegateGroup               *Group                    `json:"delegateGroup,omitempty"`
+	DelegateIdentityHolder      *IdentityHolder           `json:"delegateIdentityHolder,omitempty"`
+	ReviewKind                  *CustomTypeEnum           `json:"reviewKind,omitempty"`
+	ReviewClassification        *CustomTypeEnum           `json:"reviewClassification,omitempty"`
+	ReviewState                 *CustomTypeEnum           `json:"reviewState,omitempty"`
+	Environment                 *CustomTypeEnum           `json:"environment,omitempty"`
+	Scope                       *CustomTypeEnum           `json:"scope,omitempty"`
+	Integrations                *IntegrationConnection    `json:"integrations"`
+	Findings                    *FindingConnection        `json:"findings"`
+	Vulnerabilities             *VulnerabilityConnection  `json:"vulnerabilities"`
+	ActionPlans                 *ActionPlanConnection     `json:"actionPlans"`
+	Remediations                *RemediationConnection    `json:"remediations"`
+	Controls                    *ControlConnection        `json:"controls"`
+	Subcontrols                 *SubcontrolConnection     `json:"subcontrols"`
+	Risks                       *RiskConnection           `json:"risks"`
+	Programs                    *ProgramConnection        `json:"programs"`
+	Assets                      *AssetConnection          `json:"assets"`
+	Entities                    *EntityConnection         `json:"entities"`
+	Tasks                       *TaskConnection           `json:"tasks"`
 	// primary reviewer responsible for the record
 	Reviewer         *User                     `json:"reviewer,omitempty"`
 	Comments         *NoteConnection           `json:"comments"`
 	Files            *FileConnection           `json:"files"`
+	Platforms        *PlatformConnection       `json:"platforms"`
+	SystemDetails    *SystemDetailConnection   `json:"systemDetails"`
 	InternalPolicies *InternalPolicyConnection `json:"internalPolicies"`
 }
 
@@ -30822,6 +31190,150 @@ type ReviewWhereInput struct {
 	OwnerIDNotNil       *bool    `json:"ownerIDNotNil,omitempty"`
 	OwnerIDEqualFold    *string  `json:"ownerIDEqualFold,omitempty"`
 	OwnerIDContainsFold *string  `json:"ownerIDContainsFold,omitempty"`
+	// internal_owner field predicates
+	InternalOwner             *string  `json:"internalOwner,omitempty"`
+	InternalOwnerNeq          *string  `json:"internalOwnerNEQ,omitempty"`
+	InternalOwnerIn           []string `json:"internalOwnerIn,omitempty"`
+	InternalOwnerNotIn        []string `json:"internalOwnerNotIn,omitempty"`
+	InternalOwnerContains     *string  `json:"internalOwnerContains,omitempty"`
+	InternalOwnerHasPrefix    *string  `json:"internalOwnerHasPrefix,omitempty"`
+	InternalOwnerHasSuffix    *string  `json:"internalOwnerHasSuffix,omitempty"`
+	InternalOwnerIsNil        *bool    `json:"internalOwnerIsNil,omitempty"`
+	InternalOwnerNotNil       *bool    `json:"internalOwnerNotNil,omitempty"`
+	InternalOwnerEqualFold    *string  `json:"internalOwnerEqualFold,omitempty"`
+	InternalOwnerContainsFold *string  `json:"internalOwnerContainsFold,omitempty"`
+	// internal_owner_user_id field predicates
+	InternalOwnerUserID             *string  `json:"internalOwnerUserID,omitempty"`
+	InternalOwnerUserIdneq          *string  `json:"internalOwnerUserIDNEQ,omitempty"`
+	InternalOwnerUserIDIn           []string `json:"internalOwnerUserIDIn,omitempty"`
+	InternalOwnerUserIDNotIn        []string `json:"internalOwnerUserIDNotIn,omitempty"`
+	InternalOwnerUserIDContains     *string  `json:"internalOwnerUserIDContains,omitempty"`
+	InternalOwnerUserIDHasPrefix    *string  `json:"internalOwnerUserIDHasPrefix,omitempty"`
+	InternalOwnerUserIDHasSuffix    *string  `json:"internalOwnerUserIDHasSuffix,omitempty"`
+	InternalOwnerUserIDIsNil        *bool    `json:"internalOwnerUserIDIsNil,omitempty"`
+	InternalOwnerUserIDNotNil       *bool    `json:"internalOwnerUserIDNotNil,omitempty"`
+	InternalOwnerUserIDEqualFold    *string  `json:"internalOwnerUserIDEqualFold,omitempty"`
+	InternalOwnerUserIDContainsFold *string  `json:"internalOwnerUserIDContainsFold,omitempty"`
+	// internal_owner_group_id field predicates
+	InternalOwnerGroupID             *string  `json:"internalOwnerGroupID,omitempty"`
+	InternalOwnerGroupIdneq          *string  `json:"internalOwnerGroupIDNEQ,omitempty"`
+	InternalOwnerGroupIDIn           []string `json:"internalOwnerGroupIDIn,omitempty"`
+	InternalOwnerGroupIDNotIn        []string `json:"internalOwnerGroupIDNotIn,omitempty"`
+	InternalOwnerGroupIDContains     *string  `json:"internalOwnerGroupIDContains,omitempty"`
+	InternalOwnerGroupIDHasPrefix    *string  `json:"internalOwnerGroupIDHasPrefix,omitempty"`
+	InternalOwnerGroupIDHasSuffix    *string  `json:"internalOwnerGroupIDHasSuffix,omitempty"`
+	InternalOwnerGroupIDIsNil        *bool    `json:"internalOwnerGroupIDIsNil,omitempty"`
+	InternalOwnerGroupIDNotNil       *bool    `json:"internalOwnerGroupIDNotNil,omitempty"`
+	InternalOwnerGroupIDEqualFold    *string  `json:"internalOwnerGroupIDEqualFold,omitempty"`
+	InternalOwnerGroupIDContainsFold *string  `json:"internalOwnerGroupIDContainsFold,omitempty"`
+	// internal_owner_identity_holder_id field predicates
+	InternalOwnerIdentityHolderID             *string  `json:"internalOwnerIdentityHolderID,omitempty"`
+	InternalOwnerIdentityHolderIdneq          *string  `json:"internalOwnerIdentityHolderIDNEQ,omitempty"`
+	InternalOwnerIdentityHolderIDIn           []string `json:"internalOwnerIdentityHolderIDIn,omitempty"`
+	InternalOwnerIdentityHolderIDNotIn        []string `json:"internalOwnerIdentityHolderIDNotIn,omitempty"`
+	InternalOwnerIdentityHolderIDContains     *string  `json:"internalOwnerIdentityHolderIDContains,omitempty"`
+	InternalOwnerIdentityHolderIDHasPrefix    *string  `json:"internalOwnerIdentityHolderIDHasPrefix,omitempty"`
+	InternalOwnerIdentityHolderIDHasSuffix    *string  `json:"internalOwnerIdentityHolderIDHasSuffix,omitempty"`
+	InternalOwnerIdentityHolderIDIsNil        *bool    `json:"internalOwnerIdentityHolderIDIsNil,omitempty"`
+	InternalOwnerIdentityHolderIDNotNil       *bool    `json:"internalOwnerIdentityHolderIDNotNil,omitempty"`
+	InternalOwnerIdentityHolderIDEqualFold    *string  `json:"internalOwnerIdentityHolderIDEqualFold,omitempty"`
+	InternalOwnerIdentityHolderIDContainsFold *string  `json:"internalOwnerIdentityHolderIDContainsFold,omitempty"`
+	// reviewed_by field predicates
+	ReviewedBy             *string  `json:"reviewedBy,omitempty"`
+	ReviewedByNeq          *string  `json:"reviewedByNEQ,omitempty"`
+	ReviewedByIn           []string `json:"reviewedByIn,omitempty"`
+	ReviewedByNotIn        []string `json:"reviewedByNotIn,omitempty"`
+	ReviewedByContains     *string  `json:"reviewedByContains,omitempty"`
+	ReviewedByHasPrefix    *string  `json:"reviewedByHasPrefix,omitempty"`
+	ReviewedByHasSuffix    *string  `json:"reviewedByHasSuffix,omitempty"`
+	ReviewedByIsNil        *bool    `json:"reviewedByIsNil,omitempty"`
+	ReviewedByNotNil       *bool    `json:"reviewedByNotNil,omitempty"`
+	ReviewedByEqualFold    *string  `json:"reviewedByEqualFold,omitempty"`
+	ReviewedByContainsFold *string  `json:"reviewedByContainsFold,omitempty"`
+	// reviewed_by_user_id field predicates
+	ReviewedByUserID             *string  `json:"reviewedByUserID,omitempty"`
+	ReviewedByUserIdneq          *string  `json:"reviewedByUserIDNEQ,omitempty"`
+	ReviewedByUserIDIn           []string `json:"reviewedByUserIDIn,omitempty"`
+	ReviewedByUserIDNotIn        []string `json:"reviewedByUserIDNotIn,omitempty"`
+	ReviewedByUserIDContains     *string  `json:"reviewedByUserIDContains,omitempty"`
+	ReviewedByUserIDHasPrefix    *string  `json:"reviewedByUserIDHasPrefix,omitempty"`
+	ReviewedByUserIDHasSuffix    *string  `json:"reviewedByUserIDHasSuffix,omitempty"`
+	ReviewedByUserIDIsNil        *bool    `json:"reviewedByUserIDIsNil,omitempty"`
+	ReviewedByUserIDNotNil       *bool    `json:"reviewedByUserIDNotNil,omitempty"`
+	ReviewedByUserIDEqualFold    *string  `json:"reviewedByUserIDEqualFold,omitempty"`
+	ReviewedByUserIDContainsFold *string  `json:"reviewedByUserIDContainsFold,omitempty"`
+	// reviewed_by_group_id field predicates
+	ReviewedByGroupID             *string  `json:"reviewedByGroupID,omitempty"`
+	ReviewedByGroupIdneq          *string  `json:"reviewedByGroupIDNEQ,omitempty"`
+	ReviewedByGroupIDIn           []string `json:"reviewedByGroupIDIn,omitempty"`
+	ReviewedByGroupIDNotIn        []string `json:"reviewedByGroupIDNotIn,omitempty"`
+	ReviewedByGroupIDContains     *string  `json:"reviewedByGroupIDContains,omitempty"`
+	ReviewedByGroupIDHasPrefix    *string  `json:"reviewedByGroupIDHasPrefix,omitempty"`
+	ReviewedByGroupIDHasSuffix    *string  `json:"reviewedByGroupIDHasSuffix,omitempty"`
+	ReviewedByGroupIDIsNil        *bool    `json:"reviewedByGroupIDIsNil,omitempty"`
+	ReviewedByGroupIDNotNil       *bool    `json:"reviewedByGroupIDNotNil,omitempty"`
+	ReviewedByGroupIDEqualFold    *string  `json:"reviewedByGroupIDEqualFold,omitempty"`
+	ReviewedByGroupIDContainsFold *string  `json:"reviewedByGroupIDContainsFold,omitempty"`
+	// reviewed_by_identity_holder_id field predicates
+	ReviewedByIdentityHolderID             *string  `json:"reviewedByIdentityHolderID,omitempty"`
+	ReviewedByIdentityHolderIdneq          *string  `json:"reviewedByIdentityHolderIDNEQ,omitempty"`
+	ReviewedByIdentityHolderIDIn           []string `json:"reviewedByIdentityHolderIDIn,omitempty"`
+	ReviewedByIdentityHolderIDNotIn        []string `json:"reviewedByIdentityHolderIDNotIn,omitempty"`
+	ReviewedByIdentityHolderIDContains     *string  `json:"reviewedByIdentityHolderIDContains,omitempty"`
+	ReviewedByIdentityHolderIDHasPrefix    *string  `json:"reviewedByIdentityHolderIDHasPrefix,omitempty"`
+	ReviewedByIdentityHolderIDHasSuffix    *string  `json:"reviewedByIdentityHolderIDHasSuffix,omitempty"`
+	ReviewedByIdentityHolderIDIsNil        *bool    `json:"reviewedByIdentityHolderIDIsNil,omitempty"`
+	ReviewedByIdentityHolderIDNotNil       *bool    `json:"reviewedByIdentityHolderIDNotNil,omitempty"`
+	ReviewedByIdentityHolderIDEqualFold    *string  `json:"reviewedByIdentityHolderIDEqualFold,omitempty"`
+	ReviewedByIdentityHolderIDContainsFold *string  `json:"reviewedByIdentityHolderIDContainsFold,omitempty"`
+	// delegate_name field predicates
+	DelegateName             *string  `json:"delegateName,omitempty"`
+	DelegateNameNeq          *string  `json:"delegateNameNEQ,omitempty"`
+	DelegateNameIn           []string `json:"delegateNameIn,omitempty"`
+	DelegateNameNotIn        []string `json:"delegateNameNotIn,omitempty"`
+	DelegateNameContains     *string  `json:"delegateNameContains,omitempty"`
+	DelegateNameHasPrefix    *string  `json:"delegateNameHasPrefix,omitempty"`
+	DelegateNameHasSuffix    *string  `json:"delegateNameHasSuffix,omitempty"`
+	DelegateNameIsNil        *bool    `json:"delegateNameIsNil,omitempty"`
+	DelegateNameNotNil       *bool    `json:"delegateNameNotNil,omitempty"`
+	DelegateNameEqualFold    *string  `json:"delegateNameEqualFold,omitempty"`
+	DelegateNameContainsFold *string  `json:"delegateNameContainsFold,omitempty"`
+	// delegate_user_id field predicates
+	DelegateUserID             *string  `json:"delegateUserID,omitempty"`
+	DelegateUserIdneq          *string  `json:"delegateUserIDNEQ,omitempty"`
+	DelegateUserIDIn           []string `json:"delegateUserIDIn,omitempty"`
+	DelegateUserIDNotIn        []string `json:"delegateUserIDNotIn,omitempty"`
+	DelegateUserIDContains     *string  `json:"delegateUserIDContains,omitempty"`
+	DelegateUserIDHasPrefix    *string  `json:"delegateUserIDHasPrefix,omitempty"`
+	DelegateUserIDHasSuffix    *string  `json:"delegateUserIDHasSuffix,omitempty"`
+	DelegateUserIDIsNil        *bool    `json:"delegateUserIDIsNil,omitempty"`
+	DelegateUserIDNotNil       *bool    `json:"delegateUserIDNotNil,omitempty"`
+	DelegateUserIDEqualFold    *string  `json:"delegateUserIDEqualFold,omitempty"`
+	DelegateUserIDContainsFold *string  `json:"delegateUserIDContainsFold,omitempty"`
+	// delegate_group_id field predicates
+	DelegateGroupID             *string  `json:"delegateGroupID,omitempty"`
+	DelegateGroupIdneq          *string  `json:"delegateGroupIDNEQ,omitempty"`
+	DelegateGroupIDIn           []string `json:"delegateGroupIDIn,omitempty"`
+	DelegateGroupIDNotIn        []string `json:"delegateGroupIDNotIn,omitempty"`
+	DelegateGroupIDContains     *string  `json:"delegateGroupIDContains,omitempty"`
+	DelegateGroupIDHasPrefix    *string  `json:"delegateGroupIDHasPrefix,omitempty"`
+	DelegateGroupIDHasSuffix    *string  `json:"delegateGroupIDHasSuffix,omitempty"`
+	DelegateGroupIDIsNil        *bool    `json:"delegateGroupIDIsNil,omitempty"`
+	DelegateGroupIDNotNil       *bool    `json:"delegateGroupIDNotNil,omitempty"`
+	DelegateGroupIDEqualFold    *string  `json:"delegateGroupIDEqualFold,omitempty"`
+	DelegateGroupIDContainsFold *string  `json:"delegateGroupIDContainsFold,omitempty"`
+	// delegate_identity_holder_id field predicates
+	DelegateIdentityHolderID             *string  `json:"delegateIdentityHolderID,omitempty"`
+	DelegateIdentityHolderIdneq          *string  `json:"delegateIdentityHolderIDNEQ,omitempty"`
+	DelegateIdentityHolderIDIn           []string `json:"delegateIdentityHolderIDIn,omitempty"`
+	DelegateIdentityHolderIDNotIn        []string `json:"delegateIdentityHolderIDNotIn,omitempty"`
+	DelegateIdentityHolderIDContains     *string  `json:"delegateIdentityHolderIDContains,omitempty"`
+	DelegateIdentityHolderIDHasPrefix    *string  `json:"delegateIdentityHolderIDHasPrefix,omitempty"`
+	DelegateIdentityHolderIDHasSuffix    *string  `json:"delegateIdentityHolderIDHasSuffix,omitempty"`
+	DelegateIdentityHolderIDIsNil        *bool    `json:"delegateIdentityHolderIDIsNil,omitempty"`
+	DelegateIdentityHolderIDNotNil       *bool    `json:"delegateIdentityHolderIDNotNil,omitempty"`
+	DelegateIdentityHolderIDEqualFold    *string  `json:"delegateIdentityHolderIDEqualFold,omitempty"`
+	DelegateIdentityHolderIDContainsFold *string  `json:"delegateIdentityHolderIDContainsFold,omitempty"`
 	// system_owned field predicates
 	SystemOwned       *bool `json:"systemOwned,omitempty"`
 	SystemOwnedNeq    *bool `json:"systemOwnedNEQ,omitempty"`
@@ -30851,6 +31363,78 @@ type ReviewWhereInput struct {
 	SystemInternalIDNotNil       *bool    `json:"systemInternalIDNotNil,omitempty"`
 	SystemInternalIDEqualFold    *string  `json:"systemInternalIDEqualFold,omitempty"`
 	SystemInternalIDContainsFold *string  `json:"systemInternalIDContainsFold,omitempty"`
+	// review_kind_name field predicates
+	ReviewKindName             *string  `json:"reviewKindName,omitempty"`
+	ReviewKindNameNeq          *string  `json:"reviewKindNameNEQ,omitempty"`
+	ReviewKindNameIn           []string `json:"reviewKindNameIn,omitempty"`
+	ReviewKindNameNotIn        []string `json:"reviewKindNameNotIn,omitempty"`
+	ReviewKindNameContains     *string  `json:"reviewKindNameContains,omitempty"`
+	ReviewKindNameHasPrefix    *string  `json:"reviewKindNameHasPrefix,omitempty"`
+	ReviewKindNameHasSuffix    *string  `json:"reviewKindNameHasSuffix,omitempty"`
+	ReviewKindNameIsNil        *bool    `json:"reviewKindNameIsNil,omitempty"`
+	ReviewKindNameNotNil       *bool    `json:"reviewKindNameNotNil,omitempty"`
+	ReviewKindNameEqualFold    *string  `json:"reviewKindNameEqualFold,omitempty"`
+	ReviewKindNameContainsFold *string  `json:"reviewKindNameContainsFold,omitempty"`
+	// review_kind_id field predicates
+	ReviewKindID             *string  `json:"reviewKindID,omitempty"`
+	ReviewKindIdneq          *string  `json:"reviewKindIDNEQ,omitempty"`
+	ReviewKindIDIn           []string `json:"reviewKindIDIn,omitempty"`
+	ReviewKindIDNotIn        []string `json:"reviewKindIDNotIn,omitempty"`
+	ReviewKindIDContains     *string  `json:"reviewKindIDContains,omitempty"`
+	ReviewKindIDHasPrefix    *string  `json:"reviewKindIDHasPrefix,omitempty"`
+	ReviewKindIDHasSuffix    *string  `json:"reviewKindIDHasSuffix,omitempty"`
+	ReviewKindIDIsNil        *bool    `json:"reviewKindIDIsNil,omitempty"`
+	ReviewKindIDNotNil       *bool    `json:"reviewKindIDNotNil,omitempty"`
+	ReviewKindIDEqualFold    *string  `json:"reviewKindIDEqualFold,omitempty"`
+	ReviewKindIDContainsFold *string  `json:"reviewKindIDContainsFold,omitempty"`
+	// review_classification_name field predicates
+	ReviewClassificationName             *string  `json:"reviewClassificationName,omitempty"`
+	ReviewClassificationNameNeq          *string  `json:"reviewClassificationNameNEQ,omitempty"`
+	ReviewClassificationNameIn           []string `json:"reviewClassificationNameIn,omitempty"`
+	ReviewClassificationNameNotIn        []string `json:"reviewClassificationNameNotIn,omitempty"`
+	ReviewClassificationNameContains     *string  `json:"reviewClassificationNameContains,omitempty"`
+	ReviewClassificationNameHasPrefix    *string  `json:"reviewClassificationNameHasPrefix,omitempty"`
+	ReviewClassificationNameHasSuffix    *string  `json:"reviewClassificationNameHasSuffix,omitempty"`
+	ReviewClassificationNameIsNil        *bool    `json:"reviewClassificationNameIsNil,omitempty"`
+	ReviewClassificationNameNotNil       *bool    `json:"reviewClassificationNameNotNil,omitempty"`
+	ReviewClassificationNameEqualFold    *string  `json:"reviewClassificationNameEqualFold,omitempty"`
+	ReviewClassificationNameContainsFold *string  `json:"reviewClassificationNameContainsFold,omitempty"`
+	// review_classification_id field predicates
+	ReviewClassificationID             *string  `json:"reviewClassificationID,omitempty"`
+	ReviewClassificationIdneq          *string  `json:"reviewClassificationIDNEQ,omitempty"`
+	ReviewClassificationIDIn           []string `json:"reviewClassificationIDIn,omitempty"`
+	ReviewClassificationIDNotIn        []string `json:"reviewClassificationIDNotIn,omitempty"`
+	ReviewClassificationIDContains     *string  `json:"reviewClassificationIDContains,omitempty"`
+	ReviewClassificationIDHasPrefix    *string  `json:"reviewClassificationIDHasPrefix,omitempty"`
+	ReviewClassificationIDHasSuffix    *string  `json:"reviewClassificationIDHasSuffix,omitempty"`
+	ReviewClassificationIDIsNil        *bool    `json:"reviewClassificationIDIsNil,omitempty"`
+	ReviewClassificationIDNotNil       *bool    `json:"reviewClassificationIDNotNil,omitempty"`
+	ReviewClassificationIDEqualFold    *string  `json:"reviewClassificationIDEqualFold,omitempty"`
+	ReviewClassificationIDContainsFold *string  `json:"reviewClassificationIDContainsFold,omitempty"`
+	// review_state_name field predicates
+	ReviewStateName             *string  `json:"reviewStateName,omitempty"`
+	ReviewStateNameNeq          *string  `json:"reviewStateNameNEQ,omitempty"`
+	ReviewStateNameIn           []string `json:"reviewStateNameIn,omitempty"`
+	ReviewStateNameNotIn        []string `json:"reviewStateNameNotIn,omitempty"`
+	ReviewStateNameContains     *string  `json:"reviewStateNameContains,omitempty"`
+	ReviewStateNameHasPrefix    *string  `json:"reviewStateNameHasPrefix,omitempty"`
+	ReviewStateNameHasSuffix    *string  `json:"reviewStateNameHasSuffix,omitempty"`
+	ReviewStateNameIsNil        *bool    `json:"reviewStateNameIsNil,omitempty"`
+	ReviewStateNameNotNil       *bool    `json:"reviewStateNameNotNil,omitempty"`
+	ReviewStateNameEqualFold    *string  `json:"reviewStateNameEqualFold,omitempty"`
+	ReviewStateNameContainsFold *string  `json:"reviewStateNameContainsFold,omitempty"`
+	// review_state_id field predicates
+	ReviewStateID             *string  `json:"reviewStateID,omitempty"`
+	ReviewStateIdneq          *string  `json:"reviewStateIDNEQ,omitempty"`
+	ReviewStateIDIn           []string `json:"reviewStateIDIn,omitempty"`
+	ReviewStateIDNotIn        []string `json:"reviewStateIDNotIn,omitempty"`
+	ReviewStateIDContains     *string  `json:"reviewStateIDContains,omitempty"`
+	ReviewStateIDHasPrefix    *string  `json:"reviewStateIDHasPrefix,omitempty"`
+	ReviewStateIDHasSuffix    *string  `json:"reviewStateIDHasSuffix,omitempty"`
+	ReviewStateIDIsNil        *bool    `json:"reviewStateIDIsNil,omitempty"`
+	ReviewStateIDNotNil       *bool    `json:"reviewStateIDNotNil,omitempty"`
+	ReviewStateIDEqualFold    *string  `json:"reviewStateIDEqualFold,omitempty"`
+	ReviewStateIDContainsFold *string  `json:"reviewStateIDContainsFold,omitempty"`
 	// environment_name field predicates
 	EnvironmentName             *string  `json:"environmentName,omitempty"`
 	EnvironmentNameNeq          *string  `json:"environmentNameNEQ,omitempty"`
@@ -31077,6 +31661,42 @@ type ReviewWhereInput struct {
 	// editors edge predicates
 	HasEditors     *bool              `json:"hasEditors,omitempty"`
 	HasEditorsWith []*GroupWhereInput `json:"hasEditorsWith,omitempty"`
+	// internal_owner_user edge predicates
+	HasInternalOwnerUser     *bool             `json:"hasInternalOwnerUser,omitempty"`
+	HasInternalOwnerUserWith []*UserWhereInput `json:"hasInternalOwnerUserWith,omitempty"`
+	// internal_owner_group edge predicates
+	HasInternalOwnerGroup     *bool              `json:"hasInternalOwnerGroup,omitempty"`
+	HasInternalOwnerGroupWith []*GroupWhereInput `json:"hasInternalOwnerGroupWith,omitempty"`
+	// internal_owner_identity_holder edge predicates
+	HasInternalOwnerIdentityHolder     *bool                       `json:"hasInternalOwnerIdentityHolder,omitempty"`
+	HasInternalOwnerIdentityHolderWith []*IdentityHolderWhereInput `json:"hasInternalOwnerIdentityHolderWith,omitempty"`
+	// reviewed_by_user edge predicates
+	HasReviewedByUser     *bool             `json:"hasReviewedByUser,omitempty"`
+	HasReviewedByUserWith []*UserWhereInput `json:"hasReviewedByUserWith,omitempty"`
+	// reviewed_by_group edge predicates
+	HasReviewedByGroup     *bool              `json:"hasReviewedByGroup,omitempty"`
+	HasReviewedByGroupWith []*GroupWhereInput `json:"hasReviewedByGroupWith,omitempty"`
+	// reviewed_by_identity_holder edge predicates
+	HasReviewedByIdentityHolder     *bool                       `json:"hasReviewedByIdentityHolder,omitempty"`
+	HasReviewedByIdentityHolderWith []*IdentityHolderWhereInput `json:"hasReviewedByIdentityHolderWith,omitempty"`
+	// delegate_user edge predicates
+	HasDelegateUser     *bool             `json:"hasDelegateUser,omitempty"`
+	HasDelegateUserWith []*UserWhereInput `json:"hasDelegateUserWith,omitempty"`
+	// delegate_group edge predicates
+	HasDelegateGroup     *bool              `json:"hasDelegateGroup,omitempty"`
+	HasDelegateGroupWith []*GroupWhereInput `json:"hasDelegateGroupWith,omitempty"`
+	// delegate_identity_holder edge predicates
+	HasDelegateIdentityHolder     *bool                       `json:"hasDelegateIdentityHolder,omitempty"`
+	HasDelegateIdentityHolderWith []*IdentityHolderWhereInput `json:"hasDelegateIdentityHolderWith,omitempty"`
+	// review_kind edge predicates
+	HasReviewKind     *bool                       `json:"hasReviewKind,omitempty"`
+	HasReviewKindWith []*CustomTypeEnumWhereInput `json:"hasReviewKindWith,omitempty"`
+	// review_classification edge predicates
+	HasReviewClassification     *bool                       `json:"hasReviewClassification,omitempty"`
+	HasReviewClassificationWith []*CustomTypeEnumWhereInput `json:"hasReviewClassificationWith,omitempty"`
+	// review_state edge predicates
+	HasReviewState     *bool                       `json:"hasReviewState,omitempty"`
+	HasReviewStateWith []*CustomTypeEnumWhereInput `json:"hasReviewStateWith,omitempty"`
 	// environment edge predicates
 	HasEnvironment     *bool                       `json:"hasEnvironment,omitempty"`
 	HasEnvironmentWith []*CustomTypeEnumWhereInput `json:"hasEnvironmentWith,omitempty"`
@@ -31128,6 +31748,12 @@ type ReviewWhereInput struct {
 	// files edge predicates
 	HasFiles     *bool             `json:"hasFiles,omitempty"`
 	HasFilesWith []*FileWhereInput `json:"hasFilesWith,omitempty"`
+	// platforms edge predicates
+	HasPlatforms     *bool                 `json:"hasPlatforms,omitempty"`
+	HasPlatformsWith []*PlatformWhereInput `json:"hasPlatformsWith,omitempty"`
+	// system_details edge predicates
+	HasSystemDetails     *bool                     `json:"hasSystemDetails,omitempty"`
+	HasSystemDetailsWith []*SystemDetailWhereInput `json:"hasSystemDetailsWith,omitempty"`
 	// internal_policies edge predicates
 	HasInternalPolicies     *bool                       `json:"hasInternalPolicies,omitempty"`
 	HasInternalPoliciesWith []*InternalPolicyWhereInput `json:"hasInternalPoliciesWith,omitempty"`
@@ -32951,48 +33577,49 @@ type SearchResults struct {
 	// Information to aid in pagination.
 	Page *PageInfo `json:"page"`
 	// Identifies the total count of items in the connection.
-	TotalCount            int64                           `json:"totalCount"`
-	ActionPlans           *ActionPlanConnection           `json:"actionPlans,omitempty"`
-	Assessments           *AssessmentConnection           `json:"assessments,omitempty"`
-	AssessmentResponses   *AssessmentResponseConnection   `json:"assessmentResponses,omitempty"`
-	Assets                *AssetConnection                `json:"assets,omitempty"`
-	Campaigns             *CampaignConnection             `json:"campaigns,omitempty"`
-	CampaignTargets       *CampaignTargetConnection       `json:"campaignTargets,omitempty"`
-	Contacts              *ContactConnection              `json:"contacts,omitempty"`
-	Controls              *ControlConnection              `json:"controls,omitempty"`
-	ControlObjectives     *ControlObjectiveConnection     `json:"controlObjectives,omitempty"`
-	CustomTypeEnums       *CustomTypeEnumConnection       `json:"customTypeEnums,omitempty"`
-	EmailTemplates        *EmailTemplateConnection        `json:"emailTemplates,omitempty"`
-	Entities              *EntityConnection               `json:"entities,omitempty"`
-	Evidences             *EvidenceConnection             `json:"evidences,omitempty"`
-	Findings              *FindingConnection              `json:"findings,omitempty"`
-	Groups                *GroupConnection                `json:"groups,omitempty"`
-	IdentityHolders       *IdentityHolderConnection       `json:"identityHolders,omitempty"`
-	Integrations          *IntegrationConnection          `json:"integrations,omitempty"`
-	InternalPolicies      *InternalPolicyConnection       `json:"internalPolicies,omitempty"`
-	Invites               *InviteConnection               `json:"invites,omitempty"`
-	Narratives            *NarrativeConnection            `json:"narratives,omitempty"`
-	NotificationTemplates *NotificationTemplateConnection `json:"notificationTemplates,omitempty"`
-	Organizations         *OrganizationConnection         `json:"organizations,omitempty"`
-	Platforms             *PlatformConnection             `json:"platforms,omitempty"`
-	Procedures            *ProcedureConnection            `json:"procedures,omitempty"`
-	Programs              *ProgramConnection              `json:"programs,omitempty"`
-	Remediations          *RemediationConnection          `json:"remediations,omitempty"`
-	Reports               *ReportConnection               `json:"reports,omitempty"`
-	Reviews               *ReviewConnection               `json:"reviews,omitempty"`
-	Risks                 *RiskConnection                 `json:"risks,omitempty"`
-	Scans                 *ScanConnection                 `json:"scans,omitempty"`
-	Standards             *StandardConnection             `json:"standards,omitempty"`
-	Subcontrols           *SubcontrolConnection           `json:"subcontrols,omitempty"`
-	Subprocessors         *SubprocessorConnection         `json:"subprocessors,omitempty"`
-	Subscribers           *SubscriberConnection           `json:"subscribers,omitempty"`
-	SystemDetails         *SystemDetailConnection         `json:"systemDetails,omitempty"`
-	TagDefinitions        *TagDefinitionConnection        `json:"tagDefinitions,omitempty"`
-	Tasks                 *TaskConnection                 `json:"tasks,omitempty"`
-	Templates             *TemplateConnection             `json:"templates,omitempty"`
-	TrustCenterEntities   *TrustCenterEntityConnection    `json:"trustCenterEntities,omitempty"`
-	Vulnerabilities       *VulnerabilityConnection        `json:"vulnerabilities,omitempty"`
-	SearchContext         []*SearchContext                `json:"searchContext,omitempty"`
+	TotalCount             int64                            `json:"totalCount"`
+	ActionPlans            *ActionPlanConnection            `json:"actionPlans,omitempty"`
+	Assessments            *AssessmentConnection            `json:"assessments,omitempty"`
+	AssessmentResponses    *AssessmentResponseConnection    `json:"assessmentResponses,omitempty"`
+	Assets                 *AssetConnection                 `json:"assets,omitempty"`
+	Campaigns              *CampaignConnection              `json:"campaigns,omitempty"`
+	CampaignTargets        *CampaignTargetConnection        `json:"campaignTargets,omitempty"`
+	Contacts               *ContactConnection               `json:"contacts,omitempty"`
+	Controls               *ControlConnection               `json:"controls,omitempty"`
+	ControlImplementations *ControlImplementationConnection `json:"controlImplementations,omitempty"`
+	ControlObjectives      *ControlObjectiveConnection      `json:"controlObjectives,omitempty"`
+	CustomTypeEnums        *CustomTypeEnumConnection        `json:"customTypeEnums,omitempty"`
+	EmailTemplates         *EmailTemplateConnection         `json:"emailTemplates,omitempty"`
+	Entities               *EntityConnection                `json:"entities,omitempty"`
+	Evidences              *EvidenceConnection              `json:"evidences,omitempty"`
+	Findings               *FindingConnection               `json:"findings,omitempty"`
+	Groups                 *GroupConnection                 `json:"groups,omitempty"`
+	IdentityHolders        *IdentityHolderConnection        `json:"identityHolders,omitempty"`
+	Integrations           *IntegrationConnection           `json:"integrations,omitempty"`
+	InternalPolicies       *InternalPolicyConnection        `json:"internalPolicies,omitempty"`
+	Invites                *InviteConnection                `json:"invites,omitempty"`
+	Narratives             *NarrativeConnection             `json:"narratives,omitempty"`
+	NotificationTemplates  *NotificationTemplateConnection  `json:"notificationTemplates,omitempty"`
+	Organizations          *OrganizationConnection          `json:"organizations,omitempty"`
+	Platforms              *PlatformConnection              `json:"platforms,omitempty"`
+	Procedures             *ProcedureConnection             `json:"procedures,omitempty"`
+	Programs               *ProgramConnection               `json:"programs,omitempty"`
+	Remediations           *RemediationConnection           `json:"remediations,omitempty"`
+	Reports                *ReportConnection                `json:"reports,omitempty"`
+	Reviews                *ReviewConnection                `json:"reviews,omitempty"`
+	Risks                  *RiskConnection                  `json:"risks,omitempty"`
+	Scans                  *ScanConnection                  `json:"scans,omitempty"`
+	Standards              *StandardConnection              `json:"standards,omitempty"`
+	Subcontrols            *SubcontrolConnection            `json:"subcontrols,omitempty"`
+	Subprocessors          *SubprocessorConnection          `json:"subprocessors,omitempty"`
+	Subscribers            *SubscriberConnection            `json:"subscribers,omitempty"`
+	SystemDetails          *SystemDetailConnection          `json:"systemDetails,omitempty"`
+	TagDefinitions         *TagDefinitionConnection         `json:"tagDefinitions,omitempty"`
+	Tasks                  *TaskConnection                  `json:"tasks,omitempty"`
+	Templates              *TemplateConnection              `json:"templates,omitempty"`
+	TrustCenterEntities    *TrustCenterEntityConnection     `json:"trustCenterEntities,omitempty"`
+	Vulnerabilities        *VulnerabilityConnection         `json:"vulnerabilities,omitempty"`
+	SearchContext          []*SearchContext                 `json:"searchContext,omitempty"`
 }
 
 // SearchSnippet represents a piece of matched content with surrounding context
@@ -33024,6 +33651,409 @@ type SendCampaignTestEmailInput struct {
 	CampaignID string `json:"campaignID"`
 	// List of recipient emails to send the test to
 	Emails []string `json:"emails"`
+}
+
+type ShareLink struct {
+	ID        string     `json:"id"`
+	CreatedAt *time.Time `json:"createdAt,omitempty"`
+	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+	CreatedBy *string    `json:"createdBy,omitempty"`
+	UpdatedBy *string    `json:"updatedBy,omitempty"`
+	// the real user acting through an impersonation session when the record was last mutated, if any
+	UpdatedByImpersonator *string `json:"updatedByImpersonator,omitempty"`
+	// the organization id that owns the object
+	OwnerID *string `json:"ownerID,omitempty"`
+	// a display name for the share link
+	Name *string `json:"name,omitempty"`
+	// when the share link stops serving downloads; defaults to seven days out and may be at most thirty days out
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+	// the number of downloads the share link allows, zero for unlimited
+	MaxUses *int64 `json:"maxUses,omitempty"`
+	// the number of downloads served through the share link
+	UseCount int64 `json:"useCount"`
+	// the email addresses the share link is bound to; when set a recipient must verify one of them before downloading
+	RecipientEmails []string `json:"recipientEmails,omitempty"`
+	// whether the share URL opens a page listing the files instead of serving the file directly; always set for links with recipients or more than one file
+	LandingPage *bool `json:"landingPage,omitempty"`
+	// whether a download must present the credential of the caller that created the share link, who must still be able to read the file
+	RequireSession *bool `json:"requireSession,omitempty"`
+	// when the share link was revoked
+	RevokedAt             *time.Time                      `json:"revokedAt,omitempty"`
+	Owner                 *Organization                   `json:"owner,omitempty"`
+	Files                 *FileConnection                 `json:"files"`
+	ShareLinkAccessEvents *ShareLinkAccessEventConnection `json:"shareLinkAccessEvents"`
+	// the share landing URL carrying the share token
+	URL *string `json:"url,omitempty"`
+}
+
+func (ShareLink) IsNode() {}
+
+type ShareLinkAccessEvent struct {
+	ID        string     `json:"id"`
+	CreatedAt *time.Time `json:"createdAt,omitempty"`
+	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+	CreatedBy *string    `json:"createdBy,omitempty"`
+	UpdatedBy *string    `json:"updatedBy,omitempty"`
+	// the real user acting through an impersonation session when the record was last mutated, if any
+	UpdatedByImpersonator *string `json:"updatedByImpersonator,omitempty"`
+	// the organization id that owns the object
+	OwnerID *string `json:"ownerID,omitempty"`
+	// the share link the download was served through
+	ShareLinkID string `json:"shareLinkID"`
+	// the file that was downloaded
+	FileID string `json:"fileID"`
+	// the client address the download was served to
+	IPAddress *string `json:"ipAddress,omitempty"`
+	// the client user agent the download was served to
+	UserAgent *string       `json:"userAgent,omitempty"`
+	Owner     *Organization `json:"owner,omitempty"`
+	// the share link the download was served through
+	ShareLink *ShareLink `json:"shareLink"`
+}
+
+func (ShareLinkAccessEvent) IsNode() {}
+
+// A connection to a list of items.
+type ShareLinkAccessEventConnection struct {
+	// A list of edges.
+	Edges []*ShareLinkAccessEventEdge `json:"edges,omitempty"`
+	// Information to aid in pagination.
+	PageInfo *PageInfo `json:"pageInfo"`
+	// Identifies the total count of items in the connection.
+	TotalCount int64 `json:"totalCount"`
+}
+
+// An edge in a connection.
+type ShareLinkAccessEventEdge struct {
+	// The item at the end of the edge.
+	Node *ShareLinkAccessEvent `json:"node,omitempty"`
+	// A cursor for use in pagination.
+	Cursor string `json:"cursor"`
+}
+
+// Ordering options for ShareLinkAccessEvent connections
+type ShareLinkAccessEventOrder struct {
+	// The ordering direction.
+	Direction OrderDirection `json:"direction"`
+	// The field by which to order ShareLinkAccessEvents.
+	Field ShareLinkAccessEventOrderField `json:"field"`
+}
+
+// ShareLinkAccessEventWhereInput is used for filtering ShareLinkAccessEvent objects.
+// Input was generated by ent.
+type ShareLinkAccessEventWhereInput struct {
+	Not *ShareLinkAccessEventWhereInput   `json:"not,omitempty"`
+	And []*ShareLinkAccessEventWhereInput `json:"and,omitempty"`
+	Or  []*ShareLinkAccessEventWhereInput `json:"or,omitempty"`
+	// id field predicates
+	ID             *string  `json:"id,omitempty"`
+	IDNeq          *string  `json:"idNEQ,omitempty"`
+	IDIn           []string `json:"idIn,omitempty"`
+	IDNotIn        []string `json:"idNotIn,omitempty"`
+	IDEqualFold    *string  `json:"idEqualFold,omitempty"`
+	IDContainsFold *string  `json:"idContainsFold,omitempty"`
+	// created_at field predicates
+	CreatedAt       *time.Time `json:"createdAt,omitempty"`
+	CreatedAtGt     *time.Time `json:"createdAtGT,omitempty"`
+	CreatedAtGte    *time.Time `json:"createdAtGTE,omitempty"`
+	CreatedAtLt     *time.Time `json:"createdAtLT,omitempty"`
+	CreatedAtLte    *time.Time `json:"createdAtLTE,omitempty"`
+	CreatedAtIsNil  *bool      `json:"createdAtIsNil,omitempty"`
+	CreatedAtNotNil *bool      `json:"createdAtNotNil,omitempty"`
+	// updated_at field predicates
+	UpdatedAt       *time.Time `json:"updatedAt,omitempty"`
+	UpdatedAtGt     *time.Time `json:"updatedAtGT,omitempty"`
+	UpdatedAtGte    *time.Time `json:"updatedAtGTE,omitempty"`
+	UpdatedAtLt     *time.Time `json:"updatedAtLT,omitempty"`
+	UpdatedAtLte    *time.Time `json:"updatedAtLTE,omitempty"`
+	UpdatedAtIsNil  *bool      `json:"updatedAtIsNil,omitempty"`
+	UpdatedAtNotNil *bool      `json:"updatedAtNotNil,omitempty"`
+	// created_by field predicates
+	CreatedBy             *string  `json:"createdBy,omitempty"`
+	CreatedByNeq          *string  `json:"createdByNEQ,omitempty"`
+	CreatedByIn           []string `json:"createdByIn,omitempty"`
+	CreatedByNotIn        []string `json:"createdByNotIn,omitempty"`
+	CreatedByContains     *string  `json:"createdByContains,omitempty"`
+	CreatedByHasPrefix    *string  `json:"createdByHasPrefix,omitempty"`
+	CreatedByHasSuffix    *string  `json:"createdByHasSuffix,omitempty"`
+	CreatedByIsNil        *bool    `json:"createdByIsNil,omitempty"`
+	CreatedByNotNil       *bool    `json:"createdByNotNil,omitempty"`
+	CreatedByEqualFold    *string  `json:"createdByEqualFold,omitempty"`
+	CreatedByContainsFold *string  `json:"createdByContainsFold,omitempty"`
+	// updated_by field predicates
+	UpdatedBy             *string  `json:"updatedBy,omitempty"`
+	UpdatedByNeq          *string  `json:"updatedByNEQ,omitempty"`
+	UpdatedByIn           []string `json:"updatedByIn,omitempty"`
+	UpdatedByNotIn        []string `json:"updatedByNotIn,omitempty"`
+	UpdatedByContains     *string  `json:"updatedByContains,omitempty"`
+	UpdatedByHasPrefix    *string  `json:"updatedByHasPrefix,omitempty"`
+	UpdatedByHasSuffix    *string  `json:"updatedByHasSuffix,omitempty"`
+	UpdatedByIsNil        *bool    `json:"updatedByIsNil,omitempty"`
+	UpdatedByNotNil       *bool    `json:"updatedByNotNil,omitempty"`
+	UpdatedByEqualFold    *string  `json:"updatedByEqualFold,omitempty"`
+	UpdatedByContainsFold *string  `json:"updatedByContainsFold,omitempty"`
+	// updated_by_impersonator field predicates
+	UpdatedByImpersonator             *string  `json:"updatedByImpersonator,omitempty"`
+	UpdatedByImpersonatorNeq          *string  `json:"updatedByImpersonatorNEQ,omitempty"`
+	UpdatedByImpersonatorIn           []string `json:"updatedByImpersonatorIn,omitempty"`
+	UpdatedByImpersonatorNotIn        []string `json:"updatedByImpersonatorNotIn,omitempty"`
+	UpdatedByImpersonatorContains     *string  `json:"updatedByImpersonatorContains,omitempty"`
+	UpdatedByImpersonatorHasPrefix    *string  `json:"updatedByImpersonatorHasPrefix,omitempty"`
+	UpdatedByImpersonatorHasSuffix    *string  `json:"updatedByImpersonatorHasSuffix,omitempty"`
+	UpdatedByImpersonatorIsNil        *bool    `json:"updatedByImpersonatorIsNil,omitempty"`
+	UpdatedByImpersonatorNotNil       *bool    `json:"updatedByImpersonatorNotNil,omitempty"`
+	UpdatedByImpersonatorEqualFold    *string  `json:"updatedByImpersonatorEqualFold,omitempty"`
+	UpdatedByImpersonatorContainsFold *string  `json:"updatedByImpersonatorContainsFold,omitempty"`
+	// owner_id field predicates
+	OwnerID             *string  `json:"ownerID,omitempty"`
+	OwnerIdneq          *string  `json:"ownerIDNEQ,omitempty"`
+	OwnerIDIn           []string `json:"ownerIDIn,omitempty"`
+	OwnerIDNotIn        []string `json:"ownerIDNotIn,omitempty"`
+	OwnerIDContains     *string  `json:"ownerIDContains,omitempty"`
+	OwnerIDHasPrefix    *string  `json:"ownerIDHasPrefix,omitempty"`
+	OwnerIDHasSuffix    *string  `json:"ownerIDHasSuffix,omitempty"`
+	OwnerIDIsNil        *bool    `json:"ownerIDIsNil,omitempty"`
+	OwnerIDNotNil       *bool    `json:"ownerIDNotNil,omitempty"`
+	OwnerIDEqualFold    *string  `json:"ownerIDEqualFold,omitempty"`
+	OwnerIDContainsFold *string  `json:"ownerIDContainsFold,omitempty"`
+	// share_link_id field predicates
+	ShareLinkID             *string  `json:"shareLinkID,omitempty"`
+	ShareLinkIdneq          *string  `json:"shareLinkIDNEQ,omitempty"`
+	ShareLinkIDIn           []string `json:"shareLinkIDIn,omitempty"`
+	ShareLinkIDNotIn        []string `json:"shareLinkIDNotIn,omitempty"`
+	ShareLinkIDContains     *string  `json:"shareLinkIDContains,omitempty"`
+	ShareLinkIDHasPrefix    *string  `json:"shareLinkIDHasPrefix,omitempty"`
+	ShareLinkIDHasSuffix    *string  `json:"shareLinkIDHasSuffix,omitempty"`
+	ShareLinkIDEqualFold    *string  `json:"shareLinkIDEqualFold,omitempty"`
+	ShareLinkIDContainsFold *string  `json:"shareLinkIDContainsFold,omitempty"`
+	// file_id field predicates
+	FileID             *string  `json:"fileID,omitempty"`
+	FileIdneq          *string  `json:"fileIDNEQ,omitempty"`
+	FileIDIn           []string `json:"fileIDIn,omitempty"`
+	FileIDNotIn        []string `json:"fileIDNotIn,omitempty"`
+	FileIDContains     *string  `json:"fileIDContains,omitempty"`
+	FileIDHasPrefix    *string  `json:"fileIDHasPrefix,omitempty"`
+	FileIDHasSuffix    *string  `json:"fileIDHasSuffix,omitempty"`
+	FileIDEqualFold    *string  `json:"fileIDEqualFold,omitempty"`
+	FileIDContainsFold *string  `json:"fileIDContainsFold,omitempty"`
+	// ip_address field predicates
+	IPAddress             *string  `json:"ipAddress,omitempty"`
+	IPAddressNeq          *string  `json:"ipAddressNEQ,omitempty"`
+	IPAddressIn           []string `json:"ipAddressIn,omitempty"`
+	IPAddressNotIn        []string `json:"ipAddressNotIn,omitempty"`
+	IPAddressContains     *string  `json:"ipAddressContains,omitempty"`
+	IPAddressHasPrefix    *string  `json:"ipAddressHasPrefix,omitempty"`
+	IPAddressHasSuffix    *string  `json:"ipAddressHasSuffix,omitempty"`
+	IPAddressIsNil        *bool    `json:"ipAddressIsNil,omitempty"`
+	IPAddressNotNil       *bool    `json:"ipAddressNotNil,omitempty"`
+	IPAddressEqualFold    *string  `json:"ipAddressEqualFold,omitempty"`
+	IPAddressContainsFold *string  `json:"ipAddressContainsFold,omitempty"`
+	// user_agent field predicates
+	UserAgent             *string  `json:"userAgent,omitempty"`
+	UserAgentNeq          *string  `json:"userAgentNEQ,omitempty"`
+	UserAgentIn           []string `json:"userAgentIn,omitempty"`
+	UserAgentNotIn        []string `json:"userAgentNotIn,omitempty"`
+	UserAgentContains     *string  `json:"userAgentContains,omitempty"`
+	UserAgentHasPrefix    *string  `json:"userAgentHasPrefix,omitempty"`
+	UserAgentHasSuffix    *string  `json:"userAgentHasSuffix,omitempty"`
+	UserAgentIsNil        *bool    `json:"userAgentIsNil,omitempty"`
+	UserAgentNotNil       *bool    `json:"userAgentNotNil,omitempty"`
+	UserAgentEqualFold    *string  `json:"userAgentEqualFold,omitempty"`
+	UserAgentContainsFold *string  `json:"userAgentContainsFold,omitempty"`
+	// owner edge predicates
+	HasOwner     *bool                     `json:"hasOwner,omitempty"`
+	HasOwnerWith []*OrganizationWhereInput `json:"hasOwnerWith,omitempty"`
+	// share_link edge predicates
+	HasShareLink     *bool                  `json:"hasShareLink,omitempty"`
+	HasShareLinkWith []*ShareLinkWhereInput `json:"hasShareLinkWith,omitempty"`
+}
+
+// A connection to a list of items.
+type ShareLinkConnection struct {
+	// A list of edges.
+	Edges []*ShareLinkEdge `json:"edges,omitempty"`
+	// Information to aid in pagination.
+	PageInfo *PageInfo `json:"pageInfo"`
+	// Identifies the total count of items in the connection.
+	TotalCount int64 `json:"totalCount"`
+}
+
+// Return response for createShareLink mutation
+type ShareLinkCreatePayload struct {
+	// Created shareLink
+	ShareLink *ShareLink `json:"shareLink"`
+}
+
+// Return response for deleteShareLink mutation
+type ShareLinkDeletePayload struct {
+	// Deleted shareLink ID
+	DeletedID string `json:"deletedID"`
+}
+
+// An edge in a connection.
+type ShareLinkEdge struct {
+	// The item at the end of the edge.
+	Node *ShareLink `json:"node,omitempty"`
+	// A cursor for use in pagination.
+	Cursor string `json:"cursor"`
+}
+
+// Ordering options for ShareLink connections
+type ShareLinkOrder struct {
+	// The ordering direction.
+	Direction OrderDirection `json:"direction"`
+	// The field by which to order ShareLinks.
+	Field ShareLinkOrderField `json:"field"`
+}
+
+// Return response for updateShareLink mutation
+type ShareLinkUpdatePayload struct {
+	// Updated shareLink
+	ShareLink *ShareLink `json:"shareLink"`
+}
+
+// ShareLinkWhereInput is used for filtering ShareLink objects.
+// Input was generated by ent.
+type ShareLinkWhereInput struct {
+	Not *ShareLinkWhereInput   `json:"not,omitempty"`
+	And []*ShareLinkWhereInput `json:"and,omitempty"`
+	Or  []*ShareLinkWhereInput `json:"or,omitempty"`
+	// id field predicates
+	ID             *string  `json:"id,omitempty"`
+	IDNeq          *string  `json:"idNEQ,omitempty"`
+	IDIn           []string `json:"idIn,omitempty"`
+	IDNotIn        []string `json:"idNotIn,omitempty"`
+	IDEqualFold    *string  `json:"idEqualFold,omitempty"`
+	IDContainsFold *string  `json:"idContainsFold,omitempty"`
+	// created_at field predicates
+	CreatedAt       *time.Time `json:"createdAt,omitempty"`
+	CreatedAtGt     *time.Time `json:"createdAtGT,omitempty"`
+	CreatedAtGte    *time.Time `json:"createdAtGTE,omitempty"`
+	CreatedAtLt     *time.Time `json:"createdAtLT,omitempty"`
+	CreatedAtLte    *time.Time `json:"createdAtLTE,omitempty"`
+	CreatedAtIsNil  *bool      `json:"createdAtIsNil,omitempty"`
+	CreatedAtNotNil *bool      `json:"createdAtNotNil,omitempty"`
+	// updated_at field predicates
+	UpdatedAt       *time.Time `json:"updatedAt,omitempty"`
+	UpdatedAtGt     *time.Time `json:"updatedAtGT,omitempty"`
+	UpdatedAtGte    *time.Time `json:"updatedAtGTE,omitempty"`
+	UpdatedAtLt     *time.Time `json:"updatedAtLT,omitempty"`
+	UpdatedAtLte    *time.Time `json:"updatedAtLTE,omitempty"`
+	UpdatedAtIsNil  *bool      `json:"updatedAtIsNil,omitempty"`
+	UpdatedAtNotNil *bool      `json:"updatedAtNotNil,omitempty"`
+	// created_by field predicates
+	CreatedBy             *string  `json:"createdBy,omitempty"`
+	CreatedByNeq          *string  `json:"createdByNEQ,omitempty"`
+	CreatedByIn           []string `json:"createdByIn,omitempty"`
+	CreatedByNotIn        []string `json:"createdByNotIn,omitempty"`
+	CreatedByContains     *string  `json:"createdByContains,omitempty"`
+	CreatedByHasPrefix    *string  `json:"createdByHasPrefix,omitempty"`
+	CreatedByHasSuffix    *string  `json:"createdByHasSuffix,omitempty"`
+	CreatedByIsNil        *bool    `json:"createdByIsNil,omitempty"`
+	CreatedByNotNil       *bool    `json:"createdByNotNil,omitempty"`
+	CreatedByEqualFold    *string  `json:"createdByEqualFold,omitempty"`
+	CreatedByContainsFold *string  `json:"createdByContainsFold,omitempty"`
+	// updated_by field predicates
+	UpdatedBy             *string  `json:"updatedBy,omitempty"`
+	UpdatedByNeq          *string  `json:"updatedByNEQ,omitempty"`
+	UpdatedByIn           []string `json:"updatedByIn,omitempty"`
+	UpdatedByNotIn        []string `json:"updatedByNotIn,omitempty"`
+	UpdatedByContains     *string  `json:"updatedByContains,omitempty"`
+	UpdatedByHasPrefix    *string  `json:"updatedByHasPrefix,omitempty"`
+	UpdatedByHasSuffix    *string  `json:"updatedByHasSuffix,omitempty"`
+	UpdatedByIsNil        *bool    `json:"updatedByIsNil,omitempty"`
+	UpdatedByNotNil       *bool    `json:"updatedByNotNil,omitempty"`
+	UpdatedByEqualFold    *string  `json:"updatedByEqualFold,omitempty"`
+	UpdatedByContainsFold *string  `json:"updatedByContainsFold,omitempty"`
+	// updated_by_impersonator field predicates
+	UpdatedByImpersonator             *string  `json:"updatedByImpersonator,omitempty"`
+	UpdatedByImpersonatorNeq          *string  `json:"updatedByImpersonatorNEQ,omitempty"`
+	UpdatedByImpersonatorIn           []string `json:"updatedByImpersonatorIn,omitempty"`
+	UpdatedByImpersonatorNotIn        []string `json:"updatedByImpersonatorNotIn,omitempty"`
+	UpdatedByImpersonatorContains     *string  `json:"updatedByImpersonatorContains,omitempty"`
+	UpdatedByImpersonatorHasPrefix    *string  `json:"updatedByImpersonatorHasPrefix,omitempty"`
+	UpdatedByImpersonatorHasSuffix    *string  `json:"updatedByImpersonatorHasSuffix,omitempty"`
+	UpdatedByImpersonatorIsNil        *bool    `json:"updatedByImpersonatorIsNil,omitempty"`
+	UpdatedByImpersonatorNotNil       *bool    `json:"updatedByImpersonatorNotNil,omitempty"`
+	UpdatedByImpersonatorEqualFold    *string  `json:"updatedByImpersonatorEqualFold,omitempty"`
+	UpdatedByImpersonatorContainsFold *string  `json:"updatedByImpersonatorContainsFold,omitempty"`
+	// owner_id field predicates
+	OwnerID             *string  `json:"ownerID,omitempty"`
+	OwnerIdneq          *string  `json:"ownerIDNEQ,omitempty"`
+	OwnerIDIn           []string `json:"ownerIDIn,omitempty"`
+	OwnerIDNotIn        []string `json:"ownerIDNotIn,omitempty"`
+	OwnerIDContains     *string  `json:"ownerIDContains,omitempty"`
+	OwnerIDHasPrefix    *string  `json:"ownerIDHasPrefix,omitempty"`
+	OwnerIDHasSuffix    *string  `json:"ownerIDHasSuffix,omitempty"`
+	OwnerIDIsNil        *bool    `json:"ownerIDIsNil,omitempty"`
+	OwnerIDNotNil       *bool    `json:"ownerIDNotNil,omitempty"`
+	OwnerIDEqualFold    *string  `json:"ownerIDEqualFold,omitempty"`
+	OwnerIDContainsFold *string  `json:"ownerIDContainsFold,omitempty"`
+	// name field predicates
+	Name             *string  `json:"name,omitempty"`
+	NameNeq          *string  `json:"nameNEQ,omitempty"`
+	NameIn           []string `json:"nameIn,omitempty"`
+	NameNotIn        []string `json:"nameNotIn,omitempty"`
+	NameContains     *string  `json:"nameContains,omitempty"`
+	NameHasPrefix    *string  `json:"nameHasPrefix,omitempty"`
+	NameHasSuffix    *string  `json:"nameHasSuffix,omitempty"`
+	NameIsNil        *bool    `json:"nameIsNil,omitempty"`
+	NameNotNil       *bool    `json:"nameNotNil,omitempty"`
+	NameEqualFold    *string  `json:"nameEqualFold,omitempty"`
+	NameContainsFold *string  `json:"nameContainsFold,omitempty"`
+	// expires_at field predicates
+	ExpiresAt       *time.Time `json:"expiresAt,omitempty"`
+	ExpiresAtGt     *time.Time `json:"expiresAtGT,omitempty"`
+	ExpiresAtGte    *time.Time `json:"expiresAtGTE,omitempty"`
+	ExpiresAtLt     *time.Time `json:"expiresAtLT,omitempty"`
+	ExpiresAtLte    *time.Time `json:"expiresAtLTE,omitempty"`
+	ExpiresAtIsNil  *bool      `json:"expiresAtIsNil,omitempty"`
+	ExpiresAtNotNil *bool      `json:"expiresAtNotNil,omitempty"`
+	// max_uses field predicates
+	MaxUses       *int64 `json:"maxUses,omitempty"`
+	MaxUsesNeq    *int64 `json:"maxUsesNEQ,omitempty"`
+	MaxUsesGt     *int64 `json:"maxUsesGT,omitempty"`
+	MaxUsesGte    *int64 `json:"maxUsesGTE,omitempty"`
+	MaxUsesLt     *int64 `json:"maxUsesLT,omitempty"`
+	MaxUsesLte    *int64 `json:"maxUsesLTE,omitempty"`
+	MaxUsesIsNil  *bool  `json:"maxUsesIsNil,omitempty"`
+	MaxUsesNotNil *bool  `json:"maxUsesNotNil,omitempty"`
+	// use_count field predicates
+	UseCount    *int64 `json:"useCount,omitempty"`
+	UseCountNeq *int64 `json:"useCountNEQ,omitempty"`
+	UseCountGt  *int64 `json:"useCountGT,omitempty"`
+	UseCountGte *int64 `json:"useCountGTE,omitempty"`
+	UseCountLt  *int64 `json:"useCountLT,omitempty"`
+	UseCountLte *int64 `json:"useCountLTE,omitempty"`
+	// landing_page field predicates
+	LandingPage       *bool `json:"landingPage,omitempty"`
+	LandingPageNeq    *bool `json:"landingPageNEQ,omitempty"`
+	LandingPageIsNil  *bool `json:"landingPageIsNil,omitempty"`
+	LandingPageNotNil *bool `json:"landingPageNotNil,omitempty"`
+	// require_session field predicates
+	RequireSession       *bool `json:"requireSession,omitempty"`
+	RequireSessionNeq    *bool `json:"requireSessionNEQ,omitempty"`
+	RequireSessionIsNil  *bool `json:"requireSessionIsNil,omitempty"`
+	RequireSessionNotNil *bool `json:"requireSessionNotNil,omitempty"`
+	// revoked_at field predicates
+	RevokedAt       *time.Time `json:"revokedAt,omitempty"`
+	RevokedAtGt     *time.Time `json:"revokedAtGT,omitempty"`
+	RevokedAtGte    *time.Time `json:"revokedAtGTE,omitempty"`
+	RevokedAtLt     *time.Time `json:"revokedAtLT,omitempty"`
+	RevokedAtLte    *time.Time `json:"revokedAtLTE,omitempty"`
+	RevokedAtIsNil  *bool      `json:"revokedAtIsNil,omitempty"`
+	RevokedAtNotNil *bool      `json:"revokedAtNotNil,omitempty"`
+	// owner edge predicates
+	HasOwner     *bool                     `json:"hasOwner,omitempty"`
+	HasOwnerWith []*OrganizationWhereInput `json:"hasOwnerWith,omitempty"`
+	// files edge predicates
+	HasFiles     *bool             `json:"hasFiles,omitempty"`
+	HasFilesWith []*FileWhereInput `json:"hasFilesWith,omitempty"`
+	// share_link_access_events edge predicates
+	HasShareLinkAccessEvents     *bool                             `json:"hasShareLinkAccessEvents,omitempty"`
+	HasShareLinkAccessEventsWith []*ShareLinkAccessEventWhereInput `json:"hasShareLinkAccessEventsWith,omitempty"`
+	// Filter for recipientEmailsHas to contain a specific value
+	RecipientEmailsHas *string `json:"recipientEmailsHas,omitempty"`
 }
 
 type Standard struct {
@@ -34815,13 +35845,15 @@ type SystemDetail struct {
 	// structured revision history for OSCAL metadata
 	RevisionHistory []any `json:"revisionHistory,omitempty"`
 	// optional escape hatch for additional OSCAL metadata fields
-	OscalMetadataJSON map[string]any            `json:"oscalMetadataJSON,omitempty"`
-	IntegrationRuns   *IntegrationRunConnection `json:"integrationRuns"`
-	Owner             *Organization             `json:"owner,omitempty"`
-	Programs          *ProgramConnection        `json:"programs"`
-	Platforms         *PlatformConnection       `json:"platforms"`
-	Entities          *EntityConnection         `json:"entities"`
-	Assets            *AssetConnection          `json:"assets"`
+	OscalMetadataJSON      map[string]any                   `json:"oscalMetadataJSON,omitempty"`
+	IntegrationRuns        *IntegrationRunConnection        `json:"integrationRuns"`
+	Owner                  *Organization                    `json:"owner,omitempty"`
+	Programs               *ProgramConnection               `json:"programs"`
+	Platforms              *PlatformConnection              `json:"platforms"`
+	Entities               *EntityConnection                `json:"entities"`
+	Assets                 *AssetConnection                 `json:"assets"`
+	ControlImplementations *ControlImplementationConnection `json:"controlImplementations"`
+	Reviews                *ReviewConnection                `json:"reviews"`
 }
 
 func (SystemDetail) IsNode() {}
@@ -35148,6 +36180,12 @@ type SystemDetailWhereInput struct {
 	// assets edge predicates
 	HasAssets     *bool              `json:"hasAssets,omitempty"`
 	HasAssetsWith []*AssetWhereInput `json:"hasAssetsWith,omitempty"`
+	// control_implementations edge predicates
+	HasControlImplementations     *bool                              `json:"hasControlImplementations,omitempty"`
+	HasControlImplementationsWith []*ControlImplementationWhereInput `json:"hasControlImplementationsWith,omitempty"`
+	// reviews edge predicates
+	HasReviews     *bool               `json:"hasReviews,omitempty"`
+	HasReviewsWith []*ReviewWhereInput `json:"hasReviewsWith,omitempty"`
 	// Filter for tagsHas to contain a specific value
 	TagsHas *string `json:"tagsHas,omitempty"`
 }
@@ -40207,12 +41245,21 @@ type UpdateControlImplementationInput struct {
 	// identifier of the record in an external system
 	ExternalID      *string `json:"externalID,omitempty"`
 	ClearExternalID *bool   `json:"clearExternalID,omitempty"`
+	// the internal owner for the control implementation when no user, group, or identity holder is linked
+	InternalOwner      *string `json:"internalOwner,omitempty"`
+	ClearInternalOwner *bool   `json:"clearInternalOwner,omitempty"`
+	// the delegate for the control implementation when no user, group, or identity holder is linked
+	DelegateName      *string `json:"delegateName,omitempty"`
+	ClearDelegateName *bool   `json:"clearDelegateName,omitempty"`
 	// internal notes about the object creation, this field is only available to system admins
 	InternalNotes      *string `json:"internalNotes,omitempty"`
 	ClearInternalNotes *bool   `json:"clearInternalNotes,omitempty"`
 	// an internal identifier for the mapping, this field is only available to system admins
 	SystemInternalID      *string `json:"systemInternalID,omitempty"`
 	ClearSystemInternalID *bool   `json:"clearSystemInternalID,omitempty"`
+	// the title of the implementation
+	Title      *string `json:"title,omitempty"`
+	ClearTitle *bool   `json:"clearTitle,omitempty"`
 	// status of the %s, e.g. draft, published, archived, etc.
 	Status      *enums.DocumentStatus `json:"status,omitempty"`
 	ClearStatus *bool                 `json:"clearStatus,omitempty"`
@@ -40229,30 +41276,56 @@ type UpdateControlImplementationInput struct {
 	Details      *string `json:"details,omitempty"`
 	ClearDetails *bool   `json:"clearDetails,omitempty"`
 	// structured details of the control implementation in JSON format
-	DetailsJSON             []any    `json:"detailsJSON,omitempty"`
-	AppendDetailsJSON       []any    `json:"appendDetailsJSON,omitempty"`
-	ClearDetailsJSON        *bool    `json:"clearDetailsJSON,omitempty"`
-	AddIntegrationRunIDs    []string `json:"addIntegrationRunIDs,omitempty"`
-	RemoveIntegrationRunIDs []string `json:"removeIntegrationRunIDs,omitempty"`
-	ClearIntegrationRuns    *bool    `json:"clearIntegrationRuns,omitempty"`
-	AddBlockedGroupIDs      []string `json:"addBlockedGroupIDs,omitempty"`
-	RemoveBlockedGroupIDs   []string `json:"removeBlockedGroupIDs,omitempty"`
-	ClearBlockedGroups      *bool    `json:"clearBlockedGroups,omitempty"`
-	AddEditorIDs            []string `json:"addEditorIDs,omitempty"`
-	RemoveEditorIDs         []string `json:"removeEditorIDs,omitempty"`
-	ClearEditors            *bool    `json:"clearEditors,omitempty"`
-	AddViewerIDs            []string `json:"addViewerIDs,omitempty"`
-	RemoveViewerIDs         []string `json:"removeViewerIDs,omitempty"`
-	ClearViewers            *bool    `json:"clearViewers,omitempty"`
-	AddControlIDs           []string `json:"addControlIDs,omitempty"`
-	RemoveControlIDs        []string `json:"removeControlIDs,omitempty"`
-	ClearControls           *bool    `json:"clearControls,omitempty"`
-	AddSubcontrolIDs        []string `json:"addSubcontrolIDs,omitempty"`
-	RemoveSubcontrolIDs     []string `json:"removeSubcontrolIDs,omitempty"`
-	ClearSubcontrols        *bool    `json:"clearSubcontrols,omitempty"`
-	AddTaskIDs              []string `json:"addTaskIDs,omitempty"`
-	RemoveTaskIDs           []string `json:"removeTaskIDs,omitempty"`
-	ClearTasks              *bool    `json:"clearTasks,omitempty"`
+	DetailsJSON                      []any            `json:"detailsJSON,omitempty"`
+	AppendDetailsJSON                []any            `json:"appendDetailsJSON,omitempty"`
+	ClearDetailsJSON                 *bool            `json:"clearDetailsJSON,omitempty"`
+	AddIntegrationRunIDs             []string         `json:"addIntegrationRunIDs,omitempty"`
+	RemoveIntegrationRunIDs          []string         `json:"removeIntegrationRunIDs,omitempty"`
+	ClearIntegrationRuns             *bool            `json:"clearIntegrationRuns,omitempty"`
+	AddBlockedGroupIDs               []string         `json:"addBlockedGroupIDs,omitempty"`
+	RemoveBlockedGroupIDs            []string         `json:"removeBlockedGroupIDs,omitempty"`
+	ClearBlockedGroups               *bool            `json:"clearBlockedGroups,omitempty"`
+	AddEditorIDs                     []string         `json:"addEditorIDs,omitempty"`
+	RemoveEditorIDs                  []string         `json:"removeEditorIDs,omitempty"`
+	ClearEditors                     *bool            `json:"clearEditors,omitempty"`
+	AddViewerIDs                     []string         `json:"addViewerIDs,omitempty"`
+	RemoveViewerIDs                  []string         `json:"removeViewerIDs,omitempty"`
+	ClearViewers                     *bool            `json:"clearViewers,omitempty"`
+	InternalOwnerUserID              *string          `json:"internalOwnerUserID,omitempty"`
+	ClearInternalOwnerUser           *bool            `json:"clearInternalOwnerUser,omitempty"`
+	InternalOwnerGroupID             *string          `json:"internalOwnerGroupID,omitempty"`
+	ClearInternalOwnerGroup          *bool            `json:"clearInternalOwnerGroup,omitempty"`
+	InternalOwnerIdentityHolderID    *string          `json:"internalOwnerIdentityHolderID,omitempty"`
+	ClearInternalOwnerIdentityHolder *bool            `json:"clearInternalOwnerIdentityHolder,omitempty"`
+	DelegateUserID                   *string          `json:"delegateUserID,omitempty"`
+	ClearDelegateUser                *bool            `json:"clearDelegateUser,omitempty"`
+	DelegateGroupID                  *string          `json:"delegateGroupID,omitempty"`
+	ClearDelegateGroup               *bool            `json:"clearDelegateGroup,omitempty"`
+	DelegateIdentityHolderID         *string          `json:"delegateIdentityHolderID,omitempty"`
+	ClearDelegateIdentityHolder      *bool            `json:"clearDelegateIdentityHolder,omitempty"`
+	AddControlIDs                    []string         `json:"addControlIDs,omitempty"`
+	RemoveControlIDs                 []string         `json:"removeControlIDs,omitempty"`
+	ClearControls                    *bool            `json:"clearControls,omitempty"`
+	AddSubcontrolIDs                 []string         `json:"addSubcontrolIDs,omitempty"`
+	RemoveSubcontrolIDs              []string         `json:"removeSubcontrolIDs,omitempty"`
+	ClearSubcontrols                 *bool            `json:"clearSubcontrols,omitempty"`
+	AddTaskIDs                       []string         `json:"addTaskIDs,omitempty"`
+	RemoveTaskIDs                    []string         `json:"removeTaskIDs,omitempty"`
+	ClearTasks                       *bool            `json:"clearTasks,omitempty"`
+	AddEvidenceIDs                   []string         `json:"addEvidenceIDs,omitempty"`
+	RemoveEvidenceIDs                []string         `json:"removeEvidenceIDs,omitempty"`
+	ClearEvidence                    *bool            `json:"clearEvidence,omitempty"`
+	AddPlatformIDs                   []string         `json:"addPlatformIDs,omitempty"`
+	RemovePlatformIDs                []string         `json:"removePlatformIDs,omitempty"`
+	ClearPlatforms                   *bool            `json:"clearPlatforms,omitempty"`
+	AddSystemDetailIDs               []string         `json:"addSystemDetailIDs,omitempty"`
+	RemoveSystemDetailIDs            []string         `json:"removeSystemDetailIDs,omitempty"`
+	ClearSystemDetails               *bool            `json:"clearSystemDetails,omitempty"`
+	AddCommentIDs                    []string         `json:"addCommentIDs,omitempty"`
+	RemoveCommentIDs                 []string         `json:"removeCommentIDs,omitempty"`
+	ClearComments                    *bool            `json:"clearComments,omitempty"`
+	AddComment                       *CreateNoteInput `json:"addComment,omitempty"`
+	DeleteComment                    *string          `json:"deleteComment,omitempty"`
 }
 
 // UpdateControlInput is used for update Control object.
@@ -41084,6 +42157,9 @@ type UpdateEntityInput struct {
 	// the source_type of the entity
 	EntitySourceTypeName      *string `json:"entitySourceTypeName,omitempty"`
 	ClearEntitySourceTypeName *bool   `json:"clearEntitySourceTypeName,omitempty"`
+	// the category of the entity
+	EntityCategoryName      *string `json:"entityCategoryName,omitempty"`
+	ClearEntityCategoryName *bool   `json:"clearEntityCategoryName,omitempty"`
 	// the environment of the entity
 	EnvironmentName      *string `json:"environmentName,omitempty"`
 	ClearEnvironmentName *bool   `json:"clearEnvironmentName,omitempty"`
@@ -41192,8 +42268,14 @@ type UpdateEntityInput struct {
 	LogoRemoteURL      *string `json:"logoRemoteURL,omitempty"`
 	ClearLogoRemoteURL *bool   `json:"clearLogoRemoteURL,omitempty"`
 	// time when this entity was last observed by the source integration
-	ObservedAt                             *models.DateTime `json:"observedAt,omitempty"`
-	ClearObservedAt                        *bool            `json:"clearObservedAt,omitempty"`
+	ObservedAt      *models.DateTime `json:"observedAt,omitempty"`
+	ClearObservedAt *bool            `json:"clearObservedAt,omitempty"`
+	// VAT registration number for the entity
+	VatNumber      *string `json:"vatNumber,omitempty"`
+	ClearVatNumber *bool   `json:"clearVatNumber,omitempty"`
+	// address of the entity
+	Address                                *models.Address  `json:"address,omitempty"`
+	ClearAddress                           *bool            `json:"clearAddress,omitempty"`
 	AddIntegrationRunIDs                   []string         `json:"addIntegrationRunIDs,omitempty"`
 	RemoveIntegrationRunIDs                []string         `json:"removeIntegrationRunIDs,omitempty"`
 	ClearIntegrationRuns                   *bool            `json:"clearIntegrationRuns,omitempty"`
@@ -41221,6 +42303,8 @@ type UpdateEntityInput struct {
 	ClearEntitySecurityQuestionnaireStatus *bool            `json:"clearEntitySecurityQuestionnaireStatus,omitempty"`
 	EntitySourceTypeID                     *string          `json:"entitySourceTypeID,omitempty"`
 	ClearEntitySourceType                  *bool            `json:"clearEntitySourceType,omitempty"`
+	EntityCategoryID                       *string          `json:"entityCategoryID,omitempty"`
+	ClearEntityCategory                    *bool            `json:"clearEntityCategory,omitempty"`
 	EnvironmentID                          *string          `json:"environmentID,omitempty"`
 	ClearEnvironment                       *bool            `json:"clearEnvironment,omitempty"`
 	ScopeID                                *string          `json:"scopeID,omitempty"`
@@ -42651,37 +43735,39 @@ type UpdateNoteInput struct {
 	NoteRef      *string `json:"noteRef,omitempty"`
 	ClearNoteRef *bool   `json:"clearNoteRef,omitempty"`
 	// whether the note has been edited
-	IsEdited                *bool    `json:"isEdited,omitempty"`
-	TaskID                  *string  `json:"taskID,omitempty"`
-	ClearTask               *bool    `json:"clearTask,omitempty"`
-	ControlID               *string  `json:"controlID,omitempty"`
-	ClearControl            *bool    `json:"clearControl,omitempty"`
-	SubcontrolID            *string  `json:"subcontrolID,omitempty"`
-	ClearSubcontrol         *bool    `json:"clearSubcontrol,omitempty"`
-	ProcedureID             *string  `json:"procedureID,omitempty"`
-	ClearProcedure          *bool    `json:"clearProcedure,omitempty"`
-	RiskID                  *string  `json:"riskID,omitempty"`
-	ClearRisk               *bool    `json:"clearRisk,omitempty"`
-	InternalPolicyID        *string  `json:"internalPolicyID,omitempty"`
-	ClearInternalPolicy     *bool    `json:"clearInternalPolicy,omitempty"`
-	ReviewID                *string  `json:"reviewID,omitempty"`
-	ClearReview             *bool    `json:"clearReview,omitempty"`
-	VulnerabilityID         *string  `json:"vulnerabilityID,omitempty"`
-	ClearVulnerability      *bool    `json:"clearVulnerability,omitempty"`
-	FindingID               *string  `json:"findingID,omitempty"`
-	ClearFinding            *bool    `json:"clearFinding,omitempty"`
-	EvidenceID              *string  `json:"evidenceID,omitempty"`
-	ClearEvidence           *bool    `json:"clearEvidence,omitempty"`
-	TrustCenterID           *string  `json:"trustCenterID,omitempty"`
-	ClearTrustCenter        *bool    `json:"clearTrustCenter,omitempty"`
-	DiscussionID            *string  `json:"discussionID,omitempty"`
-	ClearDiscussion         *bool    `json:"clearDiscussion,omitempty"`
-	AddTrustCenterFaqIDs    []string `json:"addTrustCenterFaqIDs,omitempty"`
-	RemoveTrustCenterFaqIDs []string `json:"removeTrustCenterFaqIDs,omitempty"`
-	ClearTrustCenterFaqs    *bool    `json:"clearTrustCenterFaqs,omitempty"`
-	AddFileIDs              []string `json:"addFileIDs,omitempty"`
-	RemoveFileIDs           []string `json:"removeFileIDs,omitempty"`
-	ClearFiles              *bool    `json:"clearFiles,omitempty"`
+	IsEdited                   *bool    `json:"isEdited,omitempty"`
+	TaskID                     *string  `json:"taskID,omitempty"`
+	ClearTask                  *bool    `json:"clearTask,omitempty"`
+	ControlID                  *string  `json:"controlID,omitempty"`
+	ClearControl               *bool    `json:"clearControl,omitempty"`
+	SubcontrolID               *string  `json:"subcontrolID,omitempty"`
+	ClearSubcontrol            *bool    `json:"clearSubcontrol,omitempty"`
+	ProcedureID                *string  `json:"procedureID,omitempty"`
+	ClearProcedure             *bool    `json:"clearProcedure,omitempty"`
+	RiskID                     *string  `json:"riskID,omitempty"`
+	ClearRisk                  *bool    `json:"clearRisk,omitempty"`
+	InternalPolicyID           *string  `json:"internalPolicyID,omitempty"`
+	ClearInternalPolicy        *bool    `json:"clearInternalPolicy,omitempty"`
+	ReviewID                   *string  `json:"reviewID,omitempty"`
+	ClearReview                *bool    `json:"clearReview,omitempty"`
+	VulnerabilityID            *string  `json:"vulnerabilityID,omitempty"`
+	ClearVulnerability         *bool    `json:"clearVulnerability,omitempty"`
+	FindingID                  *string  `json:"findingID,omitempty"`
+	ClearFinding               *bool    `json:"clearFinding,omitempty"`
+	ControlImplementationID    *string  `json:"controlImplementationID,omitempty"`
+	ClearControlImplementation *bool    `json:"clearControlImplementation,omitempty"`
+	EvidenceID                 *string  `json:"evidenceID,omitempty"`
+	ClearEvidence              *bool    `json:"clearEvidence,omitempty"`
+	TrustCenterID              *string  `json:"trustCenterID,omitempty"`
+	ClearTrustCenter           *bool    `json:"clearTrustCenter,omitempty"`
+	DiscussionID               *string  `json:"discussionID,omitempty"`
+	ClearDiscussion            *bool    `json:"clearDiscussion,omitempty"`
+	AddTrustCenterFaqIDs       []string `json:"addTrustCenterFaqIDs,omitempty"`
+	RemoveTrustCenterFaqIDs    []string `json:"removeTrustCenterFaqIDs,omitempty"`
+	ClearTrustCenterFaqs       *bool    `json:"clearTrustCenterFaqs,omitempty"`
+	AddFileIDs                 []string `json:"addFileIDs,omitempty"`
+	RemoveFileIDs              []string `json:"removeFileIDs,omitempty"`
+	ClearFiles                 *bool    `json:"clearFiles,omitempty"`
 }
 
 // UpdateNotificationInput is used for update Notification object.
@@ -43043,6 +44129,9 @@ type UpdateOrganizationInput struct {
 	AddScanCreatorIDs                          []string                        `json:"addScanCreatorIDs,omitempty"`
 	RemoveScanCreatorIDs                       []string                        `json:"removeScanCreatorIDs,omitempty"`
 	ClearScanCreators                          *bool                           `json:"clearScanCreators,omitempty"`
+	AddShareLinkCreatorIDs                     []string                        `json:"addShareLinkCreatorIDs,omitempty"`
+	RemoveShareLinkCreatorIDs                  []string                        `json:"removeShareLinkCreatorIDs,omitempty"`
+	ClearShareLinkCreators                     *bool                           `json:"clearShareLinkCreators,omitempty"`
 	AddSLADefinitionCreatorIDs                 []string                        `json:"addSLADefinitionCreatorIDs,omitempty"`
 	RemoveSLADefinitionCreatorIDs              []string                        `json:"removeSLADefinitionCreatorIDs,omitempty"`
 	ClearSLADefinitionCreators                 *bool                           `json:"clearSLADefinitionCreators,omitempty"`
@@ -43127,6 +44216,9 @@ type UpdateOrganizationInput struct {
 	AddRiskManagerIDs                          []string                        `json:"addRiskManagerIDs,omitempty"`
 	RemoveRiskManagerIDs                       []string                        `json:"removeRiskManagerIDs,omitempty"`
 	ClearRiskManager                           *bool                           `json:"clearRiskManager,omitempty"`
+	AddShareLinkManagerIDs                     []string                        `json:"addShareLinkManagerIDs,omitempty"`
+	RemoveShareLinkManagerIDs                  []string                        `json:"removeShareLinkManagerIDs,omitempty"`
+	ClearShareLinkManager                      *bool                           `json:"clearShareLinkManager,omitempty"`
 	AddTrustCenterManagerIDs                   []string                        `json:"addTrustCenterManagerIDs,omitempty"`
 	RemoveTrustCenterManagerIDs                []string                        `json:"removeTrustCenterManagerIDs,omitempty"`
 	ClearTrustCenterManager                    *bool                           `json:"clearTrustCenterManager,omitempty"`
@@ -43200,6 +44292,9 @@ type UpdateOrganizationSettingInput struct {
 	// allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization
 	AllowMatchingDomainsAutojoin      *bool `json:"allowMatchingDomainsAutojoin,omitempty"`
 	ClearAllowMatchingDomainsAutojoin *bool `json:"clearAllowMatchingDomainsAutojoin,omitempty"`
+	// allow members to create share links that grant people outside the organization downloads of files
+	ExternalSharingEnabled      *bool `json:"externalSharingEnabled,omitempty"`
+	ClearExternalSharingEnabled *bool `json:"clearExternalSharingEnabled,omitempty"`
 	// SSO provider type for the organization
 	IdentityProvider      *enums.SSOProvider `json:"identityProvider,omitempty"`
 	ClearIdentityProvider *bool              `json:"clearIdentityProvider,omitempty"`
@@ -43465,6 +44560,12 @@ type UpdatePlatformInput struct {
 	AddControlIDs                     []string       `json:"addControlIDs,omitempty"`
 	RemoveControlIDs                  []string       `json:"removeControlIDs,omitempty"`
 	ClearControls                     *bool          `json:"clearControls,omitempty"`
+	AddControlImplementationIDs       []string       `json:"addControlImplementationIDs,omitempty"`
+	RemoveControlImplementationIDs    []string       `json:"removeControlImplementationIDs,omitempty"`
+	ClearControlImplementations       *bool          `json:"clearControlImplementations,omitempty"`
+	AddReviewIDs                      []string       `json:"addReviewIDs,omitempty"`
+	RemoveReviewIDs                   []string       `json:"removeReviewIDs,omitempty"`
+	ClearReviews                      *bool          `json:"clearReviews,omitempty"`
 	AddAssessmentIDs                  []string       `json:"addAssessmentIDs,omitempty"`
 	RemoveAssessmentIDs               []string       `json:"removeAssessmentIDs,omitempty"`
 	ClearAssessments                  *bool          `json:"clearAssessments,omitempty"`
@@ -43999,12 +45100,30 @@ type UpdateReviewInput struct {
 	// identifier of the record in an external system
 	ExternalID      *string `json:"externalID,omitempty"`
 	ClearExternalID *bool   `json:"clearExternalID,omitempty"`
+	// the internal owner for the review when no user, group, or identity holder is linked
+	InternalOwner      *string `json:"internalOwner,omitempty"`
+	ClearInternalOwner *bool   `json:"clearInternalOwner,omitempty"`
+	// who reviewed the review when no user, group, or identity holder is linked
+	ReviewedBy      *string `json:"reviewedBy,omitempty"`
+	ClearReviewedBy *bool   `json:"clearReviewedBy,omitempty"`
+	// the delegate for the review when no user, group, or identity holder is linked
+	DelegateName      *string `json:"delegateName,omitempty"`
+	ClearDelegateName *bool   `json:"clearDelegateName,omitempty"`
 	// internal notes about the object creation, this field is only available to system admins
 	InternalNotes      *string `json:"internalNotes,omitempty"`
 	ClearInternalNotes *bool   `json:"clearInternalNotes,omitempty"`
 	// an internal identifier for the mapping, this field is only available to system admins
 	SystemInternalID      *string `json:"systemInternalID,omitempty"`
 	ClearSystemInternalID *bool   `json:"clearSystemInternalID,omitempty"`
+	// the kind of the review
+	ReviewKindName      *string `json:"reviewKindName,omitempty"`
+	ClearReviewKindName *bool   `json:"clearReviewKindName,omitempty"`
+	// the classification of the review
+	ReviewClassificationName      *string `json:"reviewClassificationName,omitempty"`
+	ClearReviewClassificationName *bool   `json:"clearReviewClassificationName,omitempty"`
+	// the state of the review
+	ReviewStateName      *string `json:"reviewStateName,omitempty"`
+	ClearReviewStateName *bool   `json:"clearReviewStateName,omitempty"`
 	// the environment of the review
 	EnvironmentName      *string `json:"environmentName,omitempty"`
 	ClearEnvironmentName *bool   `json:"clearEnvironmentName,omitempty"`
@@ -44059,70 +45178,100 @@ type UpdateReviewInput struct {
 	Metadata      map[string]any `json:"metadata,omitempty"`
 	ClearMetadata *bool          `json:"clearMetadata,omitempty"`
 	// raw payload received from the integration for auditing and troubleshooting
-	RawPayload              map[string]any   `json:"rawPayload,omitempty"`
-	ClearRawPayload         *bool            `json:"clearRawPayload,omitempty"`
-	AddIntegrationRunIDs    []string         `json:"addIntegrationRunIDs,omitempty"`
-	RemoveIntegrationRunIDs []string         `json:"removeIntegrationRunIDs,omitempty"`
-	ClearIntegrationRuns    *bool            `json:"clearIntegrationRuns,omitempty"`
-	AddBlockedGroupIDs      []string         `json:"addBlockedGroupIDs,omitempty"`
-	RemoveBlockedGroupIDs   []string         `json:"removeBlockedGroupIDs,omitempty"`
-	ClearBlockedGroups      *bool            `json:"clearBlockedGroups,omitempty"`
-	AddEditorIDs            []string         `json:"addEditorIDs,omitempty"`
-	RemoveEditorIDs         []string         `json:"removeEditorIDs,omitempty"`
-	ClearEditors            *bool            `json:"clearEditors,omitempty"`
-	EnvironmentID           *string          `json:"environmentID,omitempty"`
-	ClearEnvironment        *bool            `json:"clearEnvironment,omitempty"`
-	ScopeID                 *string          `json:"scopeID,omitempty"`
-	ClearScope              *bool            `json:"clearScope,omitempty"`
-	AddIntegrationIDs       []string         `json:"addIntegrationIDs,omitempty"`
-	RemoveIntegrationIDs    []string         `json:"removeIntegrationIDs,omitempty"`
-	ClearIntegrations       *bool            `json:"clearIntegrations,omitempty"`
-	AddFindingIDs           []string         `json:"addFindingIDs,omitempty"`
-	RemoveFindingIDs        []string         `json:"removeFindingIDs,omitempty"`
-	ClearFindings           *bool            `json:"clearFindings,omitempty"`
-	AddVulnerabilityIDs     []string         `json:"addVulnerabilityIDs,omitempty"`
-	RemoveVulnerabilityIDs  []string         `json:"removeVulnerabilityIDs,omitempty"`
-	ClearVulnerabilities    *bool            `json:"clearVulnerabilities,omitempty"`
-	AddActionPlanIDs        []string         `json:"addActionPlanIDs,omitempty"`
-	RemoveActionPlanIDs     []string         `json:"removeActionPlanIDs,omitempty"`
-	ClearActionPlans        *bool            `json:"clearActionPlans,omitempty"`
-	AddRemediationIDs       []string         `json:"addRemediationIDs,omitempty"`
-	RemoveRemediationIDs    []string         `json:"removeRemediationIDs,omitempty"`
-	ClearRemediations       *bool            `json:"clearRemediations,omitempty"`
-	AddControlIDs           []string         `json:"addControlIDs,omitempty"`
-	RemoveControlIDs        []string         `json:"removeControlIDs,omitempty"`
-	ClearControls           *bool            `json:"clearControls,omitempty"`
-	AddSubcontrolIDs        []string         `json:"addSubcontrolIDs,omitempty"`
-	RemoveSubcontrolIDs     []string         `json:"removeSubcontrolIDs,omitempty"`
-	ClearSubcontrols        *bool            `json:"clearSubcontrols,omitempty"`
-	AddRiskIDs              []string         `json:"addRiskIDs,omitempty"`
-	RemoveRiskIDs           []string         `json:"removeRiskIDs,omitempty"`
-	ClearRisks              *bool            `json:"clearRisks,omitempty"`
-	AddProgramIDs           []string         `json:"addProgramIDs,omitempty"`
-	RemoveProgramIDs        []string         `json:"removeProgramIDs,omitempty"`
-	ClearPrograms           *bool            `json:"clearPrograms,omitempty"`
-	AddAssetIDs             []string         `json:"addAssetIDs,omitempty"`
-	RemoveAssetIDs          []string         `json:"removeAssetIDs,omitempty"`
-	ClearAssets             *bool            `json:"clearAssets,omitempty"`
-	AddEntityIDs            []string         `json:"addEntityIDs,omitempty"`
-	RemoveEntityIDs         []string         `json:"removeEntityIDs,omitempty"`
-	ClearEntities           *bool            `json:"clearEntities,omitempty"`
-	AddTaskIDs              []string         `json:"addTaskIDs,omitempty"`
-	RemoveTaskIDs           []string         `json:"removeTaskIDs,omitempty"`
-	ClearTasks              *bool            `json:"clearTasks,omitempty"`
-	ReviewerID              *string          `json:"reviewerID,omitempty"`
-	ClearReviewer           *bool            `json:"clearReviewer,omitempty"`
-	AddCommentIDs           []string         `json:"addCommentIDs,omitempty"`
-	RemoveCommentIDs        []string         `json:"removeCommentIDs,omitempty"`
-	ClearComments           *bool            `json:"clearComments,omitempty"`
-	AddFileIDs              []string         `json:"addFileIDs,omitempty"`
-	RemoveFileIDs           []string         `json:"removeFileIDs,omitempty"`
-	ClearFiles              *bool            `json:"clearFiles,omitempty"`
-	AddInternalPolicyIDs    []string         `json:"addInternalPolicyIDs,omitempty"`
-	RemoveInternalPolicyIDs []string         `json:"removeInternalPolicyIDs,omitempty"`
-	ClearInternalPolicies   *bool            `json:"clearInternalPolicies,omitempty"`
-	AddComment              *CreateNoteInput `json:"addComment,omitempty"`
-	DeleteComment           *string          `json:"deleteComment,omitempty"`
+	RawPayload                       map[string]any   `json:"rawPayload,omitempty"`
+	ClearRawPayload                  *bool            `json:"clearRawPayload,omitempty"`
+	AddIntegrationRunIDs             []string         `json:"addIntegrationRunIDs,omitempty"`
+	RemoveIntegrationRunIDs          []string         `json:"removeIntegrationRunIDs,omitempty"`
+	ClearIntegrationRuns             *bool            `json:"clearIntegrationRuns,omitempty"`
+	AddBlockedGroupIDs               []string         `json:"addBlockedGroupIDs,omitempty"`
+	RemoveBlockedGroupIDs            []string         `json:"removeBlockedGroupIDs,omitempty"`
+	ClearBlockedGroups               *bool            `json:"clearBlockedGroups,omitempty"`
+	AddEditorIDs                     []string         `json:"addEditorIDs,omitempty"`
+	RemoveEditorIDs                  []string         `json:"removeEditorIDs,omitempty"`
+	ClearEditors                     *bool            `json:"clearEditors,omitempty"`
+	InternalOwnerUserID              *string          `json:"internalOwnerUserID,omitempty"`
+	ClearInternalOwnerUser           *bool            `json:"clearInternalOwnerUser,omitempty"`
+	InternalOwnerGroupID             *string          `json:"internalOwnerGroupID,omitempty"`
+	ClearInternalOwnerGroup          *bool            `json:"clearInternalOwnerGroup,omitempty"`
+	InternalOwnerIdentityHolderID    *string          `json:"internalOwnerIdentityHolderID,omitempty"`
+	ClearInternalOwnerIdentityHolder *bool            `json:"clearInternalOwnerIdentityHolder,omitempty"`
+	ReviewedByUserID                 *string          `json:"reviewedByUserID,omitempty"`
+	ClearReviewedByUser              *bool            `json:"clearReviewedByUser,omitempty"`
+	ReviewedByGroupID                *string          `json:"reviewedByGroupID,omitempty"`
+	ClearReviewedByGroup             *bool            `json:"clearReviewedByGroup,omitempty"`
+	ReviewedByIdentityHolderID       *string          `json:"reviewedByIdentityHolderID,omitempty"`
+	ClearReviewedByIdentityHolder    *bool            `json:"clearReviewedByIdentityHolder,omitempty"`
+	DelegateUserID                   *string          `json:"delegateUserID,omitempty"`
+	ClearDelegateUser                *bool            `json:"clearDelegateUser,omitempty"`
+	DelegateGroupID                  *string          `json:"delegateGroupID,omitempty"`
+	ClearDelegateGroup               *bool            `json:"clearDelegateGroup,omitempty"`
+	DelegateIdentityHolderID         *string          `json:"delegateIdentityHolderID,omitempty"`
+	ClearDelegateIdentityHolder      *bool            `json:"clearDelegateIdentityHolder,omitempty"`
+	ReviewKindID                     *string          `json:"reviewKindID,omitempty"`
+	ClearReviewKind                  *bool            `json:"clearReviewKind,omitempty"`
+	ReviewClassificationID           *string          `json:"reviewClassificationID,omitempty"`
+	ClearReviewClassification        *bool            `json:"clearReviewClassification,omitempty"`
+	ReviewStateID                    *string          `json:"reviewStateID,omitempty"`
+	ClearReviewState                 *bool            `json:"clearReviewState,omitempty"`
+	EnvironmentID                    *string          `json:"environmentID,omitempty"`
+	ClearEnvironment                 *bool            `json:"clearEnvironment,omitempty"`
+	ScopeID                          *string          `json:"scopeID,omitempty"`
+	ClearScope                       *bool            `json:"clearScope,omitempty"`
+	AddIntegrationIDs                []string         `json:"addIntegrationIDs,omitempty"`
+	RemoveIntegrationIDs             []string         `json:"removeIntegrationIDs,omitempty"`
+	ClearIntegrations                *bool            `json:"clearIntegrations,omitempty"`
+	AddFindingIDs                    []string         `json:"addFindingIDs,omitempty"`
+	RemoveFindingIDs                 []string         `json:"removeFindingIDs,omitempty"`
+	ClearFindings                    *bool            `json:"clearFindings,omitempty"`
+	AddVulnerabilityIDs              []string         `json:"addVulnerabilityIDs,omitempty"`
+	RemoveVulnerabilityIDs           []string         `json:"removeVulnerabilityIDs,omitempty"`
+	ClearVulnerabilities             *bool            `json:"clearVulnerabilities,omitempty"`
+	AddActionPlanIDs                 []string         `json:"addActionPlanIDs,omitempty"`
+	RemoveActionPlanIDs              []string         `json:"removeActionPlanIDs,omitempty"`
+	ClearActionPlans                 *bool            `json:"clearActionPlans,omitempty"`
+	AddRemediationIDs                []string         `json:"addRemediationIDs,omitempty"`
+	RemoveRemediationIDs             []string         `json:"removeRemediationIDs,omitempty"`
+	ClearRemediations                *bool            `json:"clearRemediations,omitempty"`
+	AddControlIDs                    []string         `json:"addControlIDs,omitempty"`
+	RemoveControlIDs                 []string         `json:"removeControlIDs,omitempty"`
+	ClearControls                    *bool            `json:"clearControls,omitempty"`
+	AddSubcontrolIDs                 []string         `json:"addSubcontrolIDs,omitempty"`
+	RemoveSubcontrolIDs              []string         `json:"removeSubcontrolIDs,omitempty"`
+	ClearSubcontrols                 *bool            `json:"clearSubcontrols,omitempty"`
+	AddRiskIDs                       []string         `json:"addRiskIDs,omitempty"`
+	RemoveRiskIDs                    []string         `json:"removeRiskIDs,omitempty"`
+	ClearRisks                       *bool            `json:"clearRisks,omitempty"`
+	AddProgramIDs                    []string         `json:"addProgramIDs,omitempty"`
+	RemoveProgramIDs                 []string         `json:"removeProgramIDs,omitempty"`
+	ClearPrograms                    *bool            `json:"clearPrograms,omitempty"`
+	AddAssetIDs                      []string         `json:"addAssetIDs,omitempty"`
+	RemoveAssetIDs                   []string         `json:"removeAssetIDs,omitempty"`
+	ClearAssets                      *bool            `json:"clearAssets,omitempty"`
+	AddEntityIDs                     []string         `json:"addEntityIDs,omitempty"`
+	RemoveEntityIDs                  []string         `json:"removeEntityIDs,omitempty"`
+	ClearEntities                    *bool            `json:"clearEntities,omitempty"`
+	AddTaskIDs                       []string         `json:"addTaskIDs,omitempty"`
+	RemoveTaskIDs                    []string         `json:"removeTaskIDs,omitempty"`
+	ClearTasks                       *bool            `json:"clearTasks,omitempty"`
+	ReviewerID                       *string          `json:"reviewerID,omitempty"`
+	ClearReviewer                    *bool            `json:"clearReviewer,omitempty"`
+	AddCommentIDs                    []string         `json:"addCommentIDs,omitempty"`
+	RemoveCommentIDs                 []string         `json:"removeCommentIDs,omitempty"`
+	ClearComments                    *bool            `json:"clearComments,omitempty"`
+	AddFileIDs                       []string         `json:"addFileIDs,omitempty"`
+	RemoveFileIDs                    []string         `json:"removeFileIDs,omitempty"`
+	ClearFiles                       *bool            `json:"clearFiles,omitempty"`
+	AddPlatformIDs                   []string         `json:"addPlatformIDs,omitempty"`
+	RemovePlatformIDs                []string         `json:"removePlatformIDs,omitempty"`
+	ClearPlatforms                   *bool            `json:"clearPlatforms,omitempty"`
+	AddSystemDetailIDs               []string         `json:"addSystemDetailIDs,omitempty"`
+	RemoveSystemDetailIDs            []string         `json:"removeSystemDetailIDs,omitempty"`
+	ClearSystemDetails               *bool            `json:"clearSystemDetails,omitempty"`
+	AddInternalPolicyIDs             []string         `json:"addInternalPolicyIDs,omitempty"`
+	RemoveInternalPolicyIDs          []string         `json:"removeInternalPolicyIDs,omitempty"`
+	ClearInternalPolicies            *bool            `json:"clearInternalPolicies,omitempty"`
+	AddComment                       *CreateNoteInput `json:"addComment,omitempty"`
+	DeleteComment                    *string          `json:"deleteComment,omitempty"`
 }
 
 // UpdateRiskInput is used for update Risk object.
@@ -44462,6 +45611,22 @@ type UpdateScanInput struct {
 	ClearPerformedByUser          *bool             `json:"clearPerformedByUser,omitempty"`
 	PerformedByGroupID            *string           `json:"performedByGroupID,omitempty"`
 	ClearPerformedByGroup         *bool             `json:"clearPerformedByGroup,omitempty"`
+}
+
+// UpdateShareLinkInput is used for update ShareLink object.
+// Input was generated by ent.
+type UpdateShareLinkInput struct {
+	// a display name for the share link
+	Name      *string `json:"name,omitempty"`
+	ClearName *bool   `json:"clearName,omitempty"`
+	// the number of downloads the share link allows, zero for unlimited
+	MaxUses      *int64 `json:"maxUses,omitempty"`
+	ClearMaxUses *bool  `json:"clearMaxUses,omitempty"`
+	// when the share link was revoked
+	RevokedAt      *time.Time `json:"revokedAt,omitempty"`
+	ClearRevokedAt *bool      `json:"clearRevokedAt,omitempty"`
+	OwnerID        *string    `json:"ownerID,omitempty"`
+	ClearOwner     *bool      `json:"clearOwner,omitempty"`
 }
 
 // UpdateStandardInput is used for update Standard object.
@@ -44826,23 +45991,29 @@ type UpdateSystemDetailInput struct {
 	AppendRevisionHistory []any `json:"appendRevisionHistory,omitempty"`
 	ClearRevisionHistory  *bool `json:"clearRevisionHistory,omitempty"`
 	// optional escape hatch for additional OSCAL metadata fields
-	OscalMetadataJSON       map[string]any `json:"oscalMetadataJSON,omitempty"`
-	ClearOscalMetadataJSON  *bool          `json:"clearOscalMetadataJSON,omitempty"`
-	AddIntegrationRunIDs    []string       `json:"addIntegrationRunIDs,omitempty"`
-	RemoveIntegrationRunIDs []string       `json:"removeIntegrationRunIDs,omitempty"`
-	ClearIntegrationRuns    *bool          `json:"clearIntegrationRuns,omitempty"`
-	AddProgramIDs           []string       `json:"addProgramIDs,omitempty"`
-	RemoveProgramIDs        []string       `json:"removeProgramIDs,omitempty"`
-	ClearPrograms           *bool          `json:"clearPrograms,omitempty"`
-	AddPlatformIDs          []string       `json:"addPlatformIDs,omitempty"`
-	RemovePlatformIDs       []string       `json:"removePlatformIDs,omitempty"`
-	ClearPlatforms          *bool          `json:"clearPlatforms,omitempty"`
-	AddEntityIDs            []string       `json:"addEntityIDs,omitempty"`
-	RemoveEntityIDs         []string       `json:"removeEntityIDs,omitempty"`
-	ClearEntities           *bool          `json:"clearEntities,omitempty"`
-	AddAssetIDs             []string       `json:"addAssetIDs,omitempty"`
-	RemoveAssetIDs          []string       `json:"removeAssetIDs,omitempty"`
-	ClearAssets             *bool          `json:"clearAssets,omitempty"`
+	OscalMetadataJSON              map[string]any `json:"oscalMetadataJSON,omitempty"`
+	ClearOscalMetadataJSON         *bool          `json:"clearOscalMetadataJSON,omitempty"`
+	AddIntegrationRunIDs           []string       `json:"addIntegrationRunIDs,omitempty"`
+	RemoveIntegrationRunIDs        []string       `json:"removeIntegrationRunIDs,omitempty"`
+	ClearIntegrationRuns           *bool          `json:"clearIntegrationRuns,omitempty"`
+	AddProgramIDs                  []string       `json:"addProgramIDs,omitempty"`
+	RemoveProgramIDs               []string       `json:"removeProgramIDs,omitempty"`
+	ClearPrograms                  *bool          `json:"clearPrograms,omitempty"`
+	AddPlatformIDs                 []string       `json:"addPlatformIDs,omitempty"`
+	RemovePlatformIDs              []string       `json:"removePlatformIDs,omitempty"`
+	ClearPlatforms                 *bool          `json:"clearPlatforms,omitempty"`
+	AddEntityIDs                   []string       `json:"addEntityIDs,omitempty"`
+	RemoveEntityIDs                []string       `json:"removeEntityIDs,omitempty"`
+	ClearEntities                  *bool          `json:"clearEntities,omitempty"`
+	AddAssetIDs                    []string       `json:"addAssetIDs,omitempty"`
+	RemoveAssetIDs                 []string       `json:"removeAssetIDs,omitempty"`
+	ClearAssets                    *bool          `json:"clearAssets,omitempty"`
+	AddControlImplementationIDs    []string       `json:"addControlImplementationIDs,omitempty"`
+	RemoveControlImplementationIDs []string       `json:"removeControlImplementationIDs,omitempty"`
+	ClearControlImplementations    *bool          `json:"clearControlImplementations,omitempty"`
+	AddReviewIDs                   []string       `json:"addReviewIDs,omitempty"`
+	RemoveReviewIDs                []string       `json:"removeReviewIDs,omitempty"`
+	ClearReviews                   *bool          `json:"clearReviews,omitempty"`
 }
 
 // UpdateTFASettingInput is used for update TFASetting object.
@@ -51600,6 +52771,9 @@ const (
 	ControlImplementationOrderFieldCreatedAt          ControlImplementationOrderField = "created_at"
 	ControlImplementationOrderFieldUpdatedAt          ControlImplementationOrderField = "updated_at"
 	ControlImplementationOrderFieldExternalID         ControlImplementationOrderField = "external_id"
+	ControlImplementationOrderFieldInternalOwner      ControlImplementationOrderField = "internal_owner"
+	ControlImplementationOrderFieldDelegateName       ControlImplementationOrderField = "delegate_name"
+	ControlImplementationOrderFieldTitle              ControlImplementationOrderField = "title"
 	ControlImplementationOrderFieldStatus             ControlImplementationOrderField = "STATUS"
 	ControlImplementationOrderFieldImplementationDate ControlImplementationOrderField = "implementation_date"
 	ControlImplementationOrderFieldVerified           ControlImplementationOrderField = "verified"
@@ -51610,6 +52784,9 @@ var AllControlImplementationOrderField = []ControlImplementationOrderField{
 	ControlImplementationOrderFieldCreatedAt,
 	ControlImplementationOrderFieldUpdatedAt,
 	ControlImplementationOrderFieldExternalID,
+	ControlImplementationOrderFieldInternalOwner,
+	ControlImplementationOrderFieldDelegateName,
+	ControlImplementationOrderFieldTitle,
 	ControlImplementationOrderFieldStatus,
 	ControlImplementationOrderFieldImplementationDate,
 	ControlImplementationOrderFieldVerified,
@@ -51618,7 +52795,7 @@ var AllControlImplementationOrderField = []ControlImplementationOrderField{
 
 func (e ControlImplementationOrderField) IsValid() bool {
 	switch e {
-	case ControlImplementationOrderFieldCreatedAt, ControlImplementationOrderFieldUpdatedAt, ControlImplementationOrderFieldExternalID, ControlImplementationOrderFieldStatus, ControlImplementationOrderFieldImplementationDate, ControlImplementationOrderFieldVerified, ControlImplementationOrderFieldVerificationDate:
+	case ControlImplementationOrderFieldCreatedAt, ControlImplementationOrderFieldUpdatedAt, ControlImplementationOrderFieldExternalID, ControlImplementationOrderFieldInternalOwner, ControlImplementationOrderFieldDelegateName, ControlImplementationOrderFieldTitle, ControlImplementationOrderFieldStatus, ControlImplementationOrderFieldImplementationDate, ControlImplementationOrderFieldVerified, ControlImplementationOrderFieldVerificationDate:
 		return true
 	}
 	return false
@@ -52462,6 +53639,7 @@ const (
 	EntityOrderFieldNextReviewAt          EntityOrderField = "next_review_at"
 	EntityOrderFieldContractRenewalAt     EntityOrderField = "contract_renewal_at"
 	EntityOrderFieldObservedAt            EntityOrderField = "observed_at"
+	EntityOrderFieldVatNumber             EntityOrderField = "vat_number"
 )
 
 var AllEntityOrderField = []EntityOrderField{
@@ -52497,11 +53675,12 @@ var AllEntityOrderField = []EntityOrderField{
 	EntityOrderFieldNextReviewAt,
 	EntityOrderFieldContractRenewalAt,
 	EntityOrderFieldObservedAt,
+	EntityOrderFieldVatNumber,
 }
 
 func (e EntityOrderField) IsValid() bool {
 	switch e {
-	case EntityOrderFieldCreatedAt, EntityOrderFieldUpdatedAt, EntityOrderFieldExternalID, EntityOrderFieldInternalOwner, EntityOrderFieldReviewedBy, EntityOrderFieldLastReviewedAt, EntityOrderFieldName, EntityOrderFieldDisplayName, EntityOrderFieldStatus, EntityOrderFieldApprovedForUse, EntityOrderFieldHasSoc2, EntityOrderFieldSoc2PeriodEnd, EntityOrderFieldContractStartDate, EntityOrderFieldContractEndDate, EntityOrderFieldAutoRenews, EntityOrderFieldTerminationNoticeDays, EntityOrderFieldAnnualSpend, EntityOrderFieldSpendCurrency, EntityOrderFieldBillingModel, EntityOrderFieldRenewalRisk, EntityOrderFieldSsoEnforced, EntityOrderFieldMfaSupported, EntityOrderFieldMfaEnforced, EntityOrderFieldStatusPageURL, EntityOrderFieldRiskRating, EntityOrderFieldRiskScore, EntityOrderFieldRiskScoreCoverage, EntityOrderFieldTier, EntityOrderFieldReviewFrequency, EntityOrderFieldNextReviewAt, EntityOrderFieldContractRenewalAt, EntityOrderFieldObservedAt:
+	case EntityOrderFieldCreatedAt, EntityOrderFieldUpdatedAt, EntityOrderFieldExternalID, EntityOrderFieldInternalOwner, EntityOrderFieldReviewedBy, EntityOrderFieldLastReviewedAt, EntityOrderFieldName, EntityOrderFieldDisplayName, EntityOrderFieldStatus, EntityOrderFieldApprovedForUse, EntityOrderFieldHasSoc2, EntityOrderFieldSoc2PeriodEnd, EntityOrderFieldContractStartDate, EntityOrderFieldContractEndDate, EntityOrderFieldAutoRenews, EntityOrderFieldTerminationNoticeDays, EntityOrderFieldAnnualSpend, EntityOrderFieldSpendCurrency, EntityOrderFieldBillingModel, EntityOrderFieldRenewalRisk, EntityOrderFieldSsoEnforced, EntityOrderFieldMfaSupported, EntityOrderFieldMfaEnforced, EntityOrderFieldStatusPageURL, EntityOrderFieldRiskRating, EntityOrderFieldRiskScore, EntityOrderFieldRiskScoreCoverage, EntityOrderFieldTier, EntityOrderFieldReviewFrequency, EntityOrderFieldNextReviewAt, EntityOrderFieldContractRenewalAt, EntityOrderFieldObservedAt, EntityOrderFieldVatNumber:
 		return true
 	}
 	return false
@@ -54973,6 +56152,8 @@ const (
 	ReviewOrderFieldCreatedAt       ReviewOrderField = "created_at"
 	ReviewOrderFieldUpdatedAt       ReviewOrderField = "updated_at"
 	ReviewOrderFieldExternalID      ReviewOrderField = "external_id"
+	ReviewOrderFieldInternalOwner   ReviewOrderField = "internal_owner"
+	ReviewOrderFieldDelegateName    ReviewOrderField = "delegate_name"
 	ReviewOrderFieldExternalOwnerID ReviewOrderField = "external_owner_id"
 	ReviewOrderFieldTitle           ReviewOrderField = "title"
 	ReviewOrderFieldState           ReviewOrderField = "state"
@@ -54982,6 +56163,8 @@ var AllReviewOrderField = []ReviewOrderField{
 	ReviewOrderFieldCreatedAt,
 	ReviewOrderFieldUpdatedAt,
 	ReviewOrderFieldExternalID,
+	ReviewOrderFieldInternalOwner,
+	ReviewOrderFieldDelegateName,
 	ReviewOrderFieldExternalOwnerID,
 	ReviewOrderFieldTitle,
 	ReviewOrderFieldState,
@@ -54989,7 +56172,7 @@ var AllReviewOrderField = []ReviewOrderField{
 
 func (e ReviewOrderField) IsValid() bool {
 	switch e {
-	case ReviewOrderFieldCreatedAt, ReviewOrderFieldUpdatedAt, ReviewOrderFieldExternalID, ReviewOrderFieldExternalOwnerID, ReviewOrderFieldTitle, ReviewOrderFieldState:
+	case ReviewOrderFieldCreatedAt, ReviewOrderFieldUpdatedAt, ReviewOrderFieldExternalID, ReviewOrderFieldInternalOwner, ReviewOrderFieldDelegateName, ReviewOrderFieldExternalOwnerID, ReviewOrderFieldTitle, ReviewOrderFieldState:
 		return true
 	}
 	return false
@@ -55243,6 +56426,122 @@ func (e *ScanOrderField) UnmarshalJSON(b []byte) error {
 }
 
 func (e ScanOrderField) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// Properties by which ShareLinkAccessEvent connections can be ordered.
+type ShareLinkAccessEventOrderField string
+
+const (
+	ShareLinkAccessEventOrderFieldCreatedAt ShareLinkAccessEventOrderField = "created_at"
+	ShareLinkAccessEventOrderFieldUpdatedAt ShareLinkAccessEventOrderField = "updated_at"
+)
+
+var AllShareLinkAccessEventOrderField = []ShareLinkAccessEventOrderField{
+	ShareLinkAccessEventOrderFieldCreatedAt,
+	ShareLinkAccessEventOrderFieldUpdatedAt,
+}
+
+func (e ShareLinkAccessEventOrderField) IsValid() bool {
+	switch e {
+	case ShareLinkAccessEventOrderFieldCreatedAt, ShareLinkAccessEventOrderFieldUpdatedAt:
+		return true
+	}
+	return false
+}
+
+func (e ShareLinkAccessEventOrderField) String() string {
+	return string(e)
+}
+
+func (e *ShareLinkAccessEventOrderField) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ShareLinkAccessEventOrderField(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ShareLinkAccessEventOrderField", str)
+	}
+	return nil
+}
+
+func (e ShareLinkAccessEventOrderField) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *ShareLinkAccessEventOrderField) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e ShareLinkAccessEventOrderField) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// Properties by which ShareLink connections can be ordered.
+type ShareLinkOrderField string
+
+const (
+	ShareLinkOrderFieldCreatedAt ShareLinkOrderField = "created_at"
+	ShareLinkOrderFieldUpdatedAt ShareLinkOrderField = "updated_at"
+	ShareLinkOrderFieldName      ShareLinkOrderField = "name"
+	ShareLinkOrderFieldExpiresAt ShareLinkOrderField = "expires_at"
+)
+
+var AllShareLinkOrderField = []ShareLinkOrderField{
+	ShareLinkOrderFieldCreatedAt,
+	ShareLinkOrderFieldUpdatedAt,
+	ShareLinkOrderFieldName,
+	ShareLinkOrderFieldExpiresAt,
+}
+
+func (e ShareLinkOrderField) IsValid() bool {
+	switch e {
+	case ShareLinkOrderFieldCreatedAt, ShareLinkOrderFieldUpdatedAt, ShareLinkOrderFieldName, ShareLinkOrderFieldExpiresAt:
+		return true
+	}
+	return false
+}
+
+func (e ShareLinkOrderField) String() string {
+	return string(e)
+}
+
+func (e *ShareLinkOrderField) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ShareLinkOrderField(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ShareLinkOrderField", str)
+	}
+	return nil
+}
+
+func (e ShareLinkOrderField) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *ShareLinkOrderField) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e ShareLinkOrderField) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

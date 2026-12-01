@@ -16,6 +16,7 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/interceptors"
@@ -314,6 +315,17 @@ func (Entity) Fields() []ent.Field {
 			Annotations(
 				entgql.OrderField("observed_at"),
 			),
+		field.String("vat_number").
+			Comment("VAT registration number for the entity").
+			Validate(validator.ValidateVAT()).
+			Optional().
+			Annotations(
+				entx.FieldSearchable(),
+				entgql.OrderField("vat_number"),
+			),
+		field.JSON("address", models.Address{}).
+			Comment("address of the entity").
+			Optional(),
 	}
 }
 
@@ -334,6 +346,7 @@ func (e Entity) Mixin() []ent.Mixin {
 			newCustomEnumMixin(e, withEnumFieldName("relationship_state")),
 			newCustomEnumMixin(e, withEnumFieldName("security_questionnaire_status")),
 			newCustomEnumMixin(e, withEnumFieldName("source_type")),
+			newCustomEnumMixin(e, withEnumFieldName("category")),
 			newCustomEnumMixin(e, withEnumFieldName("environment"), withGlobalEnum()),
 			newCustomEnumMixin(e, withEnumFieldName("scope"), withGlobalEnum()),
 		},

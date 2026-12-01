@@ -2538,7 +2538,7 @@ func HasControlImplementations() predicate.Evidence {
 	return predicate.Evidence(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, ControlImplementationsTable, ControlImplementationsColumn),
+			sqlgraph.Edge(sqlgraph.M2M, false, ControlImplementationsTable, ControlImplementationsPrimaryKey...),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})

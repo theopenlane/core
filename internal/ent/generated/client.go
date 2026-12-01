@@ -90,6 +90,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
 	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelink"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelinkaccessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sladefinition"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
@@ -289,6 +291,10 @@ type Client struct {
 	SLADefinition *SLADefinitionClient
 	// Scan is the client for interacting with the Scan builders.
 	Scan *ScanClient
+	// ShareLink is the client for interacting with the ShareLink builders.
+	ShareLink *ShareLinkClient
+	// ShareLinkAccessEvent is the client for interacting with the ShareLinkAccessEvent builders.
+	ShareLinkAccessEvent *ShareLinkAccessEventClient
 	// Standard is the client for interacting with the Standard builders.
 	Standard *StandardClient
 	// Subcontrol is the client for interacting with the Subcontrol builders.
@@ -443,6 +449,8 @@ func (c *Client) init() {
 	c.Risk = NewRiskClient(c.config)
 	c.SLADefinition = NewSLADefinitionClient(c.config)
 	c.Scan = NewScanClient(c.config)
+	c.ShareLink = NewShareLinkClient(c.config)
+	c.ShareLinkAccessEvent = NewShareLinkAccessEventClient(c.config)
 	c.Standard = NewStandardClient(c.config)
 	c.Subcontrol = NewSubcontrolClient(c.config)
 	c.Subprocessor = NewSubprocessorClient(c.config)
@@ -744,6 +752,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Risk:                        NewRiskClient(cfg),
 		SLADefinition:               NewSLADefinitionClient(cfg),
 		Scan:                        NewScanClient(cfg),
+		ShareLink:                   NewShareLinkClient(cfg),
+		ShareLinkAccessEvent:        NewShareLinkAccessEventClient(cfg),
 		Standard:                    NewStandardClient(cfg),
 		Subcontrol:                  NewSubcontrolClient(cfg),
 		Subprocessor:                NewSubprocessorClient(cfg),
@@ -866,6 +876,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Risk:                        NewRiskClient(cfg),
 		SLADefinition:               NewSLADefinitionClient(cfg),
 		Scan:                        NewScanClient(cfg),
+		ShareLink:                   NewShareLinkClient(cfg),
+		ShareLinkAccessEvent:        NewShareLinkAccessEventClient(cfg),
 		Standard:                    NewStandardClient(cfg),
 		Subcontrol:                  NewSubcontrolClient(cfg),
 		Subprocessor:                NewSubprocessorClient(cfg),
@@ -941,15 +953,15 @@ func (c *Client) Use(hooks ...Hook) {
 		c.OrgSubscription, c.Organization, c.OrganizationBrandingSetting,
 		c.OrganizationSetting, c.PasswordResetToken, c.PersonalAccessToken, c.Platform,
 		c.Procedure, c.Program, c.ProgramMembership, c.Remediation, c.Report,
-		c.ReportMembership, c.Review, c.Risk, c.SLADefinition, c.Scan, c.Standard,
-		c.Subcontrol, c.Subprocessor, c.Subscriber, c.SystemDetail, c.TFASetting,
-		c.TagDefinition, c.Task, c.Template, c.TrustCenter, c.TrustCenterCompliance,
-		c.TrustCenterDoc, c.TrustCenterEntity, c.TrustCenterFAQ,
-		c.TrustCenterNDARequest, c.TrustCenterSetting, c.TrustCenterSubprocessor,
-		c.TrustCenterWatermarkConfig, c.User, c.UserSetting, c.VendorRiskScore,
-		c.VendorScoringConfig, c.Vulnerability, c.Webauthn, c.WorkflowAssignment,
-		c.WorkflowAssignmentTarget, c.WorkflowDefinition, c.WorkflowEvent,
-		c.WorkflowInstance, c.WorkflowObjectRef, c.WorkflowProposal,
+		c.ReportMembership, c.Review, c.Risk, c.SLADefinition, c.Scan, c.ShareLink,
+		c.ShareLinkAccessEvent, c.Standard, c.Subcontrol, c.Subprocessor, c.Subscriber,
+		c.SystemDetail, c.TFASetting, c.TagDefinition, c.Task, c.Template,
+		c.TrustCenter, c.TrustCenterCompliance, c.TrustCenterDoc, c.TrustCenterEntity,
+		c.TrustCenterFAQ, c.TrustCenterNDARequest, c.TrustCenterSetting,
+		c.TrustCenterSubprocessor, c.TrustCenterWatermarkConfig, c.User, c.UserSetting,
+		c.VendorRiskScore, c.VendorScoringConfig, c.Vulnerability, c.Webauthn,
+		c.WorkflowAssignment, c.WorkflowAssignmentTarget, c.WorkflowDefinition,
+		c.WorkflowEvent, c.WorkflowInstance, c.WorkflowObjectRef, c.WorkflowProposal,
 	} {
 		n.Use(hooks...)
 	}
@@ -974,15 +986,15 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.OrgSubscription, c.Organization, c.OrganizationBrandingSetting,
 		c.OrganizationSetting, c.PasswordResetToken, c.PersonalAccessToken, c.Platform,
 		c.Procedure, c.Program, c.ProgramMembership, c.Remediation, c.Report,
-		c.ReportMembership, c.Review, c.Risk, c.SLADefinition, c.Scan, c.Standard,
-		c.Subcontrol, c.Subprocessor, c.Subscriber, c.SystemDetail, c.TFASetting,
-		c.TagDefinition, c.Task, c.Template, c.TrustCenter, c.TrustCenterCompliance,
-		c.TrustCenterDoc, c.TrustCenterEntity, c.TrustCenterFAQ,
-		c.TrustCenterNDARequest, c.TrustCenterSetting, c.TrustCenterSubprocessor,
-		c.TrustCenterWatermarkConfig, c.User, c.UserSetting, c.VendorRiskScore,
-		c.VendorScoringConfig, c.Vulnerability, c.Webauthn, c.WorkflowAssignment,
-		c.WorkflowAssignmentTarget, c.WorkflowDefinition, c.WorkflowEvent,
-		c.WorkflowInstance, c.WorkflowObjectRef, c.WorkflowProposal,
+		c.ReportMembership, c.Review, c.Risk, c.SLADefinition, c.Scan, c.ShareLink,
+		c.ShareLinkAccessEvent, c.Standard, c.Subcontrol, c.Subprocessor, c.Subscriber,
+		c.SystemDetail, c.TFASetting, c.TagDefinition, c.Task, c.Template,
+		c.TrustCenter, c.TrustCenterCompliance, c.TrustCenterDoc, c.TrustCenterEntity,
+		c.TrustCenterFAQ, c.TrustCenterNDARequest, c.TrustCenterSetting,
+		c.TrustCenterSubprocessor, c.TrustCenterWatermarkConfig, c.User, c.UserSetting,
+		c.VendorRiskScore, c.VendorScoringConfig, c.Vulnerability, c.Webauthn,
+		c.WorkflowAssignment, c.WorkflowAssignmentTarget, c.WorkflowDefinition,
+		c.WorkflowEvent, c.WorkflowInstance, c.WorkflowObjectRef, c.WorkflowProposal,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1211,6 +1223,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SLADefinition.mutate(ctx, m)
 	case *ScanMutation:
 		return c.Scan.mutate(ctx, m)
+	case *ShareLinkMutation:
+		return c.ShareLink.mutate(ctx, m)
+	case *ShareLinkAccessEventMutation:
+		return c.ShareLinkAccessEvent.mutate(ctx, m)
 	case *StandardMutation:
 		return c.Standard.mutate(ctx, m)
 	case *SubcontrolMutation:
@@ -5607,6 +5623,102 @@ func (c *ControlImplementationClient) QueryViewers(_m *ControlImplementation) *G
 	return query
 }
 
+// QueryInternalOwnerUser queries the internal_owner_user edge of a ControlImplementation.
+func (c *ControlImplementationClient) QueryInternalOwnerUser(_m *ControlImplementation) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(controlimplementation.Table, controlimplementation.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, controlimplementation.InternalOwnerUserTable, controlimplementation.InternalOwnerUserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryInternalOwnerGroup queries the internal_owner_group edge of a ControlImplementation.
+func (c *ControlImplementationClient) QueryInternalOwnerGroup(_m *ControlImplementation) *GroupQuery {
+	query := (&GroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(controlimplementation.Table, controlimplementation.FieldID, id),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, controlimplementation.InternalOwnerGroupTable, controlimplementation.InternalOwnerGroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryInternalOwnerIdentityHolder queries the internal_owner_identity_holder edge of a ControlImplementation.
+func (c *ControlImplementationClient) QueryInternalOwnerIdentityHolder(_m *ControlImplementation) *IdentityHolderQuery {
+	query := (&IdentityHolderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(controlimplementation.Table, controlimplementation.FieldID, id),
+			sqlgraph.To(identityholder.Table, identityholder.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, controlimplementation.InternalOwnerIdentityHolderTable, controlimplementation.InternalOwnerIdentityHolderColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDelegateUser queries the delegate_user edge of a ControlImplementation.
+func (c *ControlImplementationClient) QueryDelegateUser(_m *ControlImplementation) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(controlimplementation.Table, controlimplementation.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, controlimplementation.DelegateUserTable, controlimplementation.DelegateUserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDelegateGroup queries the delegate_group edge of a ControlImplementation.
+func (c *ControlImplementationClient) QueryDelegateGroup(_m *ControlImplementation) *GroupQuery {
+	query := (&GroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(controlimplementation.Table, controlimplementation.FieldID, id),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, controlimplementation.DelegateGroupTable, controlimplementation.DelegateGroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDelegateIdentityHolder queries the delegate_identity_holder edge of a ControlImplementation.
+func (c *ControlImplementationClient) QueryDelegateIdentityHolder(_m *ControlImplementation) *IdentityHolderQuery {
+	query := (&IdentityHolderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(controlimplementation.Table, controlimplementation.FieldID, id),
+			sqlgraph.To(identityholder.Table, identityholder.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, controlimplementation.DelegateIdentityHolderTable, controlimplementation.DelegateIdentityHolderColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryControls queries the controls edge of a ControlImplementation.
 func (c *ControlImplementationClient) QueryControls(_m *ControlImplementation) *ControlQuery {
 	query := (&ControlClient{config: c.config}).Query()
@@ -5648,6 +5760,70 @@ func (c *ControlImplementationClient) QueryTasks(_m *ControlImplementation) *Tas
 			sqlgraph.From(controlimplementation.Table, controlimplementation.FieldID, id),
 			sqlgraph.To(task.Table, task.FieldID),
 			sqlgraph.Edge(sqlgraph.M2M, false, controlimplementation.TasksTable, controlimplementation.TasksPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryEvidence queries the evidence edge of a ControlImplementation.
+func (c *ControlImplementationClient) QueryEvidence(_m *ControlImplementation) *EvidenceQuery {
+	query := (&EvidenceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(controlimplementation.Table, controlimplementation.FieldID, id),
+			sqlgraph.To(evidence.Table, evidence.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, controlimplementation.EvidenceTable, controlimplementation.EvidencePrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryPlatforms queries the platforms edge of a ControlImplementation.
+func (c *ControlImplementationClient) QueryPlatforms(_m *ControlImplementation) *PlatformQuery {
+	query := (&PlatformClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(controlimplementation.Table, controlimplementation.FieldID, id),
+			sqlgraph.To(platform.Table, platform.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, controlimplementation.PlatformsTable, controlimplementation.PlatformsPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QuerySystemDetails queries the system_details edge of a ControlImplementation.
+func (c *ControlImplementationClient) QuerySystemDetails(_m *ControlImplementation) *SystemDetailQuery {
+	query := (&SystemDetailClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(controlimplementation.Table, controlimplementation.FieldID, id),
+			sqlgraph.To(systemdetail.Table, systemdetail.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, controlimplementation.SystemDetailsTable, controlimplementation.SystemDetailsPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryComments queries the comments edge of a ControlImplementation.
+func (c *ControlImplementationClient) QueryComments(_m *ControlImplementation) *NoteQuery {
+	query := (&NoteClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(controlimplementation.Table, controlimplementation.FieldID, id),
+			sqlgraph.To(note.Table, note.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, controlimplementation.CommentsTable, controlimplementation.CommentsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -8923,6 +9099,22 @@ func (c *EntityClient) QueryEntitySourceType(_m *Entity) *CustomTypeEnumQuery {
 	return query
 }
 
+// QueryEntityCategory queries the entity_category edge of a Entity.
+func (c *EntityClient) QueryEntityCategory(_m *Entity) *CustomTypeEnumQuery {
+	query := (&CustomTypeEnumClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entity.Table, entity.FieldID, id),
+			sqlgraph.To(customtypeenum.Table, customtypeenum.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, entity.EntityCategoryTable, entity.EntityCategoryColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryEnvironment queries the environment edge of a Entity.
 func (c *EntityClient) QueryEnvironment(_m *Entity) *CustomTypeEnumQuery {
 	query := (&CustomTypeEnumClient{config: c.config}).Query()
@@ -10151,7 +10343,7 @@ func (c *EvidenceClient) QueryControlImplementations(_m *Evidence) *ControlImple
 		step := sqlgraph.NewStep(
 			sqlgraph.From(evidence.Table, evidence.FieldID, id),
 			sqlgraph.To(controlimplementation.Table, controlimplementation.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, evidence.ControlImplementationsTable, evidence.ControlImplementationsColumn),
+			sqlgraph.Edge(sqlgraph.M2M, false, evidence.ControlImplementationsTable, evidence.ControlImplementationsPrimaryKey...),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -10918,6 +11110,22 @@ func (c *FileClient) QueryTrustCenterEntities(_m *File) *TrustCenterEntityQuery 
 			sqlgraph.From(file.Table, file.FieldID, id),
 			sqlgraph.To(trustcenterentity.Table, trustcenterentity.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, file.TrustCenterEntitiesTable, file.TrustCenterEntitiesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryShareLinks queries the share_links edge of a File.
+func (c *FileClient) QueryShareLinks(_m *File) *ShareLinkQuery {
+	query := (&ShareLinkClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(file.Table, file.FieldID, id),
+			sqlgraph.To(sharelink.Table, sharelink.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, file.ShareLinksTable, file.ShareLinksPrimaryKey...),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -17339,6 +17547,22 @@ func (c *NoteClient) QueryFinding(_m *Note) *FindingQuery {
 	return query
 }
 
+// QueryControlImplementation queries the control_implementation edge of a Note.
+func (c *NoteClient) QueryControlImplementation(_m *Note) *ControlImplementationQuery {
+	query := (&ControlImplementationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(note.Table, note.FieldID, id),
+			sqlgraph.To(controlimplementation.Table, controlimplementation.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, note.ControlImplementationTable, note.ControlImplementationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryEvidence queries the evidence edge of a Note.
 func (c *NoteClient) QueryEvidence(_m *Note) *EvidenceQuery {
 	query := (&EvidenceClient{config: c.config}).Query()
@@ -20033,6 +20257,22 @@ func (c *OrganizationClient) QueryScanCreators(_m *Organization) *GroupQuery {
 	return query
 }
 
+// QueryShareLinkCreators queries the share_link_creators edge of a Organization.
+func (c *OrganizationClient) QueryShareLinkCreators(_m *Organization) *GroupQuery {
+	query := (&GroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.ShareLinkCreatorsTable, organization.ShareLinkCreatorsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QuerySLADefinitionCreators queries the sla_definition_creators edge of a Organization.
 func (c *OrganizationClient) QuerySLADefinitionCreators(_m *Organization) *GroupQuery {
 	query := (&GroupClient{config: c.config}).Query()
@@ -20474,6 +20714,22 @@ func (c *OrganizationClient) QueryRiskManager(_m *Organization) *GroupQuery {
 			sqlgraph.From(organization.Table, organization.FieldID, id),
 			sqlgraph.To(group.Table, group.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, organization.RiskManagerTable, organization.RiskManagerColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryShareLinkManager queries the share_link_manager edge of a Organization.
+func (c *OrganizationClient) QueryShareLinkManager(_m *Organization) *GroupQuery {
+	query := (&GroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.ShareLinkManagerTable, organization.ShareLinkManagerColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -21873,6 +22129,38 @@ func (c *OrganizationClient) QueryCheckResults(_m *Organization) *CheckResultQue
 	return query
 }
 
+// QueryShareLinks queries the share_links edge of a Organization.
+func (c *OrganizationClient) QueryShareLinks(_m *Organization) *ShareLinkQuery {
+	query := (&ShareLinkClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(sharelink.Table, sharelink.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.ShareLinksTable, organization.ShareLinksColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryShareLinkAccessEvents queries the share_link_access_events edge of a Organization.
+func (c *OrganizationClient) QueryShareLinkAccessEvents(_m *Organization) *ShareLinkAccessEventQuery {
+	query := (&ShareLinkAccessEventClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(sharelinkaccessevent.Table, sharelinkaccessevent.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.ShareLinkAccessEventsTable, organization.ShareLinkAccessEventsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryMembers queries the members edge of a Organization.
 func (c *OrganizationClient) QueryMembers(_m *Organization) *OrgMembershipQuery {
 	query := (&OrgMembershipClient{config: c.config}).Query()
@@ -23213,6 +23501,38 @@ func (c *PlatformClient) QueryControls(_m *Platform) *ControlQuery {
 			sqlgraph.From(platform.Table, platform.FieldID, id),
 			sqlgraph.To(control.Table, control.FieldID),
 			sqlgraph.Edge(sqlgraph.M2M, false, platform.ControlsTable, platform.ControlsPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryControlImplementations queries the control_implementations edge of a Platform.
+func (c *PlatformClient) QueryControlImplementations(_m *Platform) *ControlImplementationQuery {
+	query := (&ControlImplementationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(platform.Table, platform.FieldID, id),
+			sqlgraph.To(controlimplementation.Table, controlimplementation.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, false, platform.ControlImplementationsTable, platform.ControlImplementationsPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryReviews queries the reviews edge of a Platform.
+func (c *PlatformClient) QueryReviews(_m *Platform) *ReviewQuery {
+	query := (&ReviewClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(platform.Table, platform.FieldID, id),
+			sqlgraph.To(review.Table, review.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, false, platform.ReviewsTable, platform.ReviewsPrimaryKey...),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -25813,6 +26133,198 @@ func (c *ReviewClient) QueryEditors(_m *Review) *GroupQuery {
 	return query
 }
 
+// QueryInternalOwnerUser queries the internal_owner_user edge of a Review.
+func (c *ReviewClient) QueryInternalOwnerUser(_m *Review) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(review.Table, review.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, review.InternalOwnerUserTable, review.InternalOwnerUserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryInternalOwnerGroup queries the internal_owner_group edge of a Review.
+func (c *ReviewClient) QueryInternalOwnerGroup(_m *Review) *GroupQuery {
+	query := (&GroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(review.Table, review.FieldID, id),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, review.InternalOwnerGroupTable, review.InternalOwnerGroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryInternalOwnerIdentityHolder queries the internal_owner_identity_holder edge of a Review.
+func (c *ReviewClient) QueryInternalOwnerIdentityHolder(_m *Review) *IdentityHolderQuery {
+	query := (&IdentityHolderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(review.Table, review.FieldID, id),
+			sqlgraph.To(identityholder.Table, identityholder.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, review.InternalOwnerIdentityHolderTable, review.InternalOwnerIdentityHolderColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryReviewedByUser queries the reviewed_by_user edge of a Review.
+func (c *ReviewClient) QueryReviewedByUser(_m *Review) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(review.Table, review.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, review.ReviewedByUserTable, review.ReviewedByUserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryReviewedByGroup queries the reviewed_by_group edge of a Review.
+func (c *ReviewClient) QueryReviewedByGroup(_m *Review) *GroupQuery {
+	query := (&GroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(review.Table, review.FieldID, id),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, review.ReviewedByGroupTable, review.ReviewedByGroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryReviewedByIdentityHolder queries the reviewed_by_identity_holder edge of a Review.
+func (c *ReviewClient) QueryReviewedByIdentityHolder(_m *Review) *IdentityHolderQuery {
+	query := (&IdentityHolderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(review.Table, review.FieldID, id),
+			sqlgraph.To(identityholder.Table, identityholder.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, review.ReviewedByIdentityHolderTable, review.ReviewedByIdentityHolderColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDelegateUser queries the delegate_user edge of a Review.
+func (c *ReviewClient) QueryDelegateUser(_m *Review) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(review.Table, review.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, review.DelegateUserTable, review.DelegateUserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDelegateGroup queries the delegate_group edge of a Review.
+func (c *ReviewClient) QueryDelegateGroup(_m *Review) *GroupQuery {
+	query := (&GroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(review.Table, review.FieldID, id),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, review.DelegateGroupTable, review.DelegateGroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDelegateIdentityHolder queries the delegate_identity_holder edge of a Review.
+func (c *ReviewClient) QueryDelegateIdentityHolder(_m *Review) *IdentityHolderQuery {
+	query := (&IdentityHolderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(review.Table, review.FieldID, id),
+			sqlgraph.To(identityholder.Table, identityholder.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, review.DelegateIdentityHolderTable, review.DelegateIdentityHolderColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryReviewKind queries the review_kind edge of a Review.
+func (c *ReviewClient) QueryReviewKind(_m *Review) *CustomTypeEnumQuery {
+	query := (&CustomTypeEnumClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(review.Table, review.FieldID, id),
+			sqlgraph.To(customtypeenum.Table, customtypeenum.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, review.ReviewKindTable, review.ReviewKindColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryReviewClassification queries the review_classification edge of a Review.
+func (c *ReviewClient) QueryReviewClassification(_m *Review) *CustomTypeEnumQuery {
+	query := (&CustomTypeEnumClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(review.Table, review.FieldID, id),
+			sqlgraph.To(customtypeenum.Table, customtypeenum.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, review.ReviewClassificationTable, review.ReviewClassificationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryReviewState queries the review_state edge of a Review.
+func (c *ReviewClient) QueryReviewState(_m *Review) *CustomTypeEnumQuery {
+	query := (&CustomTypeEnumClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(review.Table, review.FieldID, id),
+			sqlgraph.To(customtypeenum.Table, customtypeenum.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, review.ReviewStateTable, review.ReviewStateColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryEnvironment queries the environment edge of a Review.
 func (c *ReviewClient) QueryEnvironment(_m *Review) *CustomTypeEnumQuery {
 	query := (&CustomTypeEnumClient{config: c.config}).Query()
@@ -26078,6 +26590,38 @@ func (c *ReviewClient) QueryFiles(_m *Review) *FileQuery {
 			sqlgraph.From(review.Table, review.FieldID, id),
 			sqlgraph.To(file.Table, file.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, review.FilesTable, review.FilesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryPlatforms queries the platforms edge of a Review.
+func (c *ReviewClient) QueryPlatforms(_m *Review) *PlatformQuery {
+	query := (&PlatformClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(review.Table, review.FieldID, id),
+			sqlgraph.To(platform.Table, platform.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, review.PlatformsTable, review.PlatformsPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QuerySystemDetails queries the system_details edge of a Review.
+func (c *ReviewClient) QuerySystemDetails(_m *Review) *SystemDetailQuery {
+	query := (&SystemDetailClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(review.Table, review.FieldID, id),
+			sqlgraph.To(systemdetail.Table, systemdetail.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, review.SystemDetailsTable, review.SystemDetailsPrimaryKey...),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -27589,6 +28133,356 @@ func (c *ScanClient) mutate(ctx context.Context, m *ScanMutation) (Value, error)
 	}
 }
 
+// ShareLinkClient is a client for the ShareLink schema.
+type ShareLinkClient struct {
+	config
+}
+
+// NewShareLinkClient returns a client for the ShareLink from the given config.
+func NewShareLinkClient(c config) *ShareLinkClient {
+	return &ShareLinkClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `sharelink.Hooks(f(g(h())))`.
+func (c *ShareLinkClient) Use(hooks ...Hook) {
+	c.hooks.ShareLink = append(c.hooks.ShareLink, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `sharelink.Intercept(f(g(h())))`.
+func (c *ShareLinkClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ShareLink = append(c.inters.ShareLink, interceptors...)
+}
+
+// Create returns a builder for creating a ShareLink entity.
+func (c *ShareLinkClient) Create() *ShareLinkCreate {
+	mutation := newShareLinkMutation(c.config, OpCreate)
+	return &ShareLinkCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ShareLink entities.
+func (c *ShareLinkClient) CreateBulk(builders ...*ShareLinkCreate) *ShareLinkCreateBulk {
+	return &ShareLinkCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ShareLinkClient) MapCreateBulk(slice any, setFunc func(*ShareLinkCreate, int)) *ShareLinkCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ShareLinkCreateBulk{err: fmt.Errorf("calling to ShareLinkClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ShareLinkCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ShareLinkCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ShareLink.
+func (c *ShareLinkClient) Update() *ShareLinkUpdate {
+	mutation := newShareLinkMutation(c.config, OpUpdate)
+	return &ShareLinkUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ShareLinkClient) UpdateOne(_m *ShareLink) *ShareLinkUpdateOne {
+	mutation := newShareLinkMutation(c.config, OpUpdateOne, withShareLink(_m))
+	return &ShareLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ShareLinkClient) UpdateOneID(id string) *ShareLinkUpdateOne {
+	mutation := newShareLinkMutation(c.config, OpUpdateOne, withShareLinkID(id))
+	return &ShareLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ShareLink.
+func (c *ShareLinkClient) Delete() *ShareLinkDelete {
+	mutation := newShareLinkMutation(c.config, OpDelete)
+	return &ShareLinkDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ShareLinkClient) DeleteOne(_m *ShareLink) *ShareLinkDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ShareLinkClient) DeleteOneID(id string) *ShareLinkDeleteOne {
+	builder := c.Delete().Where(sharelink.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ShareLinkDeleteOne{builder}
+}
+
+// Query returns a query builder for ShareLink.
+func (c *ShareLinkClient) Query() *ShareLinkQuery {
+	return &ShareLinkQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeShareLink},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ShareLink entity by its id.
+func (c *ShareLinkClient) Get(ctx context.Context, id string) (*ShareLink, error) {
+	return c.Query().Where(sharelink.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ShareLinkClient) GetX(ctx context.Context, id string) *ShareLink {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOwner queries the owner edge of a ShareLink.
+func (c *ShareLinkClient) QueryOwner(_m *ShareLink) *OrganizationQuery {
+	query := (&OrganizationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(sharelink.Table, sharelink.FieldID, id),
+			sqlgraph.To(organization.Table, organization.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, sharelink.OwnerTable, sharelink.OwnerColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryFiles queries the files edge of a ShareLink.
+func (c *ShareLinkClient) QueryFiles(_m *ShareLink) *FileQuery {
+	query := (&FileClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(sharelink.Table, sharelink.FieldID, id),
+			sqlgraph.To(file.Table, file.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, false, sharelink.FilesTable, sharelink.FilesPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryShareLinkAccessEvents queries the share_link_access_events edge of a ShareLink.
+func (c *ShareLinkClient) QueryShareLinkAccessEvents(_m *ShareLink) *ShareLinkAccessEventQuery {
+	query := (&ShareLinkAccessEventClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(sharelink.Table, sharelink.FieldID, id),
+			sqlgraph.To(sharelinkaccessevent.Table, sharelinkaccessevent.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, sharelink.ShareLinkAccessEventsTable, sharelink.ShareLinkAccessEventsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ShareLinkClient) Hooks() []Hook {
+	hooks := c.hooks.ShareLink
+	return append(hooks[:len(hooks):len(hooks)], sharelink.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *ShareLinkClient) Interceptors() []Interceptor {
+	inters := c.inters.ShareLink
+	return append(inters[:len(inters):len(inters)], sharelink.Interceptors[:]...)
+}
+
+func (c *ShareLinkClient) mutate(ctx context.Context, m *ShareLinkMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ShareLinkCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ShareLinkUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ShareLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ShareLinkDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("generated: unknown ShareLink mutation op: %q", m.Op())
+	}
+}
+
+// ShareLinkAccessEventClient is a client for the ShareLinkAccessEvent schema.
+type ShareLinkAccessEventClient struct {
+	config
+}
+
+// NewShareLinkAccessEventClient returns a client for the ShareLinkAccessEvent from the given config.
+func NewShareLinkAccessEventClient(c config) *ShareLinkAccessEventClient {
+	return &ShareLinkAccessEventClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `sharelinkaccessevent.Hooks(f(g(h())))`.
+func (c *ShareLinkAccessEventClient) Use(hooks ...Hook) {
+	c.hooks.ShareLinkAccessEvent = append(c.hooks.ShareLinkAccessEvent, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `sharelinkaccessevent.Intercept(f(g(h())))`.
+func (c *ShareLinkAccessEventClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ShareLinkAccessEvent = append(c.inters.ShareLinkAccessEvent, interceptors...)
+}
+
+// Create returns a builder for creating a ShareLinkAccessEvent entity.
+func (c *ShareLinkAccessEventClient) Create() *ShareLinkAccessEventCreate {
+	mutation := newShareLinkAccessEventMutation(c.config, OpCreate)
+	return &ShareLinkAccessEventCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ShareLinkAccessEvent entities.
+func (c *ShareLinkAccessEventClient) CreateBulk(builders ...*ShareLinkAccessEventCreate) *ShareLinkAccessEventCreateBulk {
+	return &ShareLinkAccessEventCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ShareLinkAccessEventClient) MapCreateBulk(slice any, setFunc func(*ShareLinkAccessEventCreate, int)) *ShareLinkAccessEventCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ShareLinkAccessEventCreateBulk{err: fmt.Errorf("calling to ShareLinkAccessEventClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ShareLinkAccessEventCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ShareLinkAccessEventCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ShareLinkAccessEvent.
+func (c *ShareLinkAccessEventClient) Update() *ShareLinkAccessEventUpdate {
+	mutation := newShareLinkAccessEventMutation(c.config, OpUpdate)
+	return &ShareLinkAccessEventUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ShareLinkAccessEventClient) UpdateOne(_m *ShareLinkAccessEvent) *ShareLinkAccessEventUpdateOne {
+	mutation := newShareLinkAccessEventMutation(c.config, OpUpdateOne, withShareLinkAccessEvent(_m))
+	return &ShareLinkAccessEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ShareLinkAccessEventClient) UpdateOneID(id string) *ShareLinkAccessEventUpdateOne {
+	mutation := newShareLinkAccessEventMutation(c.config, OpUpdateOne, withShareLinkAccessEventID(id))
+	return &ShareLinkAccessEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ShareLinkAccessEvent.
+func (c *ShareLinkAccessEventClient) Delete() *ShareLinkAccessEventDelete {
+	mutation := newShareLinkAccessEventMutation(c.config, OpDelete)
+	return &ShareLinkAccessEventDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ShareLinkAccessEventClient) DeleteOne(_m *ShareLinkAccessEvent) *ShareLinkAccessEventDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ShareLinkAccessEventClient) DeleteOneID(id string) *ShareLinkAccessEventDeleteOne {
+	builder := c.Delete().Where(sharelinkaccessevent.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ShareLinkAccessEventDeleteOne{builder}
+}
+
+// Query returns a query builder for ShareLinkAccessEvent.
+func (c *ShareLinkAccessEventClient) Query() *ShareLinkAccessEventQuery {
+	return &ShareLinkAccessEventQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeShareLinkAccessEvent},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ShareLinkAccessEvent entity by its id.
+func (c *ShareLinkAccessEventClient) Get(ctx context.Context, id string) (*ShareLinkAccessEvent, error) {
+	return c.Query().Where(sharelinkaccessevent.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ShareLinkAccessEventClient) GetX(ctx context.Context, id string) *ShareLinkAccessEvent {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOwner queries the owner edge of a ShareLinkAccessEvent.
+func (c *ShareLinkAccessEventClient) QueryOwner(_m *ShareLinkAccessEvent) *OrganizationQuery {
+	query := (&OrganizationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(sharelinkaccessevent.Table, sharelinkaccessevent.FieldID, id),
+			sqlgraph.To(organization.Table, organization.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, sharelinkaccessevent.OwnerTable, sharelinkaccessevent.OwnerColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryShareLink queries the share_link edge of a ShareLinkAccessEvent.
+func (c *ShareLinkAccessEventClient) QueryShareLink(_m *ShareLinkAccessEvent) *ShareLinkQuery {
+	query := (&ShareLinkClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(sharelinkaccessevent.Table, sharelinkaccessevent.FieldID, id),
+			sqlgraph.To(sharelink.Table, sharelink.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, sharelinkaccessevent.ShareLinkTable, sharelinkaccessevent.ShareLinkColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ShareLinkAccessEventClient) Hooks() []Hook {
+	hooks := c.hooks.ShareLinkAccessEvent
+	return append(hooks[:len(hooks):len(hooks)], sharelinkaccessevent.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *ShareLinkAccessEventClient) Interceptors() []Interceptor {
+	inters := c.inters.ShareLinkAccessEvent
+	return append(inters[:len(inters):len(inters)], sharelinkaccessevent.Interceptors[:]...)
+}
+
+func (c *ShareLinkAccessEventClient) mutate(ctx context.Context, m *ShareLinkAccessEventMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ShareLinkAccessEventCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ShareLinkAccessEventUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ShareLinkAccessEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ShareLinkAccessEventDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("generated: unknown ShareLinkAccessEvent mutation op: %q", m.Op())
+	}
+}
+
 // StandardClient is a client for the Standard schema.
 type StandardClient struct {
 	config
@@ -29062,6 +29956,38 @@ func (c *SystemDetailClient) QueryAssets(_m *SystemDetail) *AssetQuery {
 			sqlgraph.From(systemdetail.Table, systemdetail.FieldID, id),
 			sqlgraph.To(asset.Table, asset.FieldID),
 			sqlgraph.Edge(sqlgraph.M2M, false, systemdetail.AssetsTable, systemdetail.AssetsPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryControlImplementations queries the control_implementations edge of a SystemDetail.
+func (c *SystemDetailClient) QueryControlImplementations(_m *SystemDetail) *ControlImplementationQuery {
+	query := (&ControlImplementationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(systemdetail.Table, systemdetail.FieldID, id),
+			sqlgraph.To(controlimplementation.Table, controlimplementation.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, false, systemdetail.ControlImplementationsTable, systemdetail.ControlImplementationsPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryReviews queries the reviews edge of a SystemDetail.
+func (c *SystemDetailClient) QueryReviews(_m *SystemDetail) *ReviewQuery {
+	query := (&ReviewClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(systemdetail.Table, systemdetail.FieldID, id),
+			sqlgraph.To(review.Table, review.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, false, systemdetail.ReviewsTable, systemdetail.ReviewsPrimaryKey...),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -36591,11 +37517,12 @@ type (
 		OrganizationBrandingSetting, OrganizationSetting, PasswordResetToken,
 		PersonalAccessToken, Platform, Procedure, Program, ProgramMembership,
 		Remediation, Report, ReportMembership, Review, Risk, SLADefinition, Scan,
-		Standard, Subcontrol, Subprocessor, Subscriber, SystemDetail, TFASetting,
-		TagDefinition, Task, Template, TrustCenter, TrustCenterCompliance,
-		TrustCenterDoc, TrustCenterEntity, TrustCenterFAQ, TrustCenterNDARequest,
-		TrustCenterSetting, TrustCenterSubprocessor, TrustCenterWatermarkConfig, User,
-		UserSetting, VendorRiskScore, VendorScoringConfig, Vulnerability, Webauthn,
+		ShareLink, ShareLinkAccessEvent, Standard, Subcontrol, Subprocessor,
+		Subscriber, SystemDetail, TFASetting, TagDefinition, Task, Template,
+		TrustCenter, TrustCenterCompliance, TrustCenterDoc, TrustCenterEntity,
+		TrustCenterFAQ, TrustCenterNDARequest, TrustCenterSetting,
+		TrustCenterSubprocessor, TrustCenterWatermarkConfig, User, UserSetting,
+		VendorRiskScore, VendorScoringConfig, Vulnerability, Webauthn,
 		WorkflowAssignment, WorkflowAssignmentTarget, WorkflowDefinition,
 		WorkflowEvent, WorkflowInstance, WorkflowObjectRef, WorkflowProposal []ent.Hook
 	}
@@ -36614,11 +37541,12 @@ type (
 		OrganizationBrandingSetting, OrganizationSetting, PasswordResetToken,
 		PersonalAccessToken, Platform, Procedure, Program, ProgramMembership,
 		Remediation, Report, ReportMembership, Review, Risk, SLADefinition, Scan,
-		Standard, Subcontrol, Subprocessor, Subscriber, SystemDetail, TFASetting,
-		TagDefinition, Task, Template, TrustCenter, TrustCenterCompliance,
-		TrustCenterDoc, TrustCenterEntity, TrustCenterFAQ, TrustCenterNDARequest,
-		TrustCenterSetting, TrustCenterSubprocessor, TrustCenterWatermarkConfig, User,
-		UserSetting, VendorRiskScore, VendorScoringConfig, Vulnerability, Webauthn,
+		ShareLink, ShareLinkAccessEvent, Standard, Subcontrol, Subprocessor,
+		Subscriber, SystemDetail, TFASetting, TagDefinition, Task, Template,
+		TrustCenter, TrustCenterCompliance, TrustCenterDoc, TrustCenterEntity,
+		TrustCenterFAQ, TrustCenterNDARequest, TrustCenterSetting,
+		TrustCenterSubprocessor, TrustCenterWatermarkConfig, User, UserSetting,
+		VendorRiskScore, VendorScoringConfig, Vulnerability, Webauthn,
 		WorkflowAssignment, WorkflowAssignmentTarget, WorkflowDefinition,
 		WorkflowEvent, WorkflowInstance, WorkflowObjectRef,
 		WorkflowProposal []ent.Interceptor

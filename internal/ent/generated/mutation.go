@@ -86,6 +86,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
 	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelink"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelinkaccessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sladefinition"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
@@ -201,6 +203,8 @@ const (
 	TypeRisk                        = "Risk"
 	TypeSLADefinition               = "SLADefinition"
 	TypeScan                        = "Scan"
+	TypeShareLink                   = "ShareLink"
+	TypeShareLinkAccessEvent        = "ShareLinkAccessEvent"
 	TypeStandard                    = "Standard"
 	TypeSubcontrol                  = "Subcontrol"
 	TypeSubprocessor                = "Subprocessor"
@@ -43535,62 +43539,89 @@ func (m *ControlMutation) ResetEdge(name string) error {
 // ControlImplementationMutation represents an operation that mutates the ControlImplementation nodes in the graph.
 type ControlImplementationMutation struct {
 	config
-	op                        Op
-	typ                       string
-	id                        *string
-	created_at                *time.Time
-	updated_at                *time.Time
-	created_by                *string
-	updated_by                *string
-	updated_by_impersonator   *string
-	deleted_at                *time.Time
-	deleted_by                *string
-	tags                      *[]string
-	appendtags                []string
-	source_definition_id      *string
-	source_definition_version *string
-	source_instance_id        *string
-	managed_by                *string
-	integration_run_id        *string
-	source_key                *string
-	external_id               *string
-	system_owned              *bool
-	internal_notes            *string
-	system_internal_id        *string
-	status                    *enums.DocumentStatus
-	implementation_date       *time.Time
-	verified                  *bool
-	verification_date         *time.Time
-	details                   *string
-	details_json              *[]interface{}
-	appenddetails_json        []interface{}
-	clearedFields             map[string]struct{}
-	integration_runs          map[string]struct{}
-	removedintegration_runs   map[string]struct{}
-	clearedintegration_runs   bool
-	owner                     *string
-	clearedowner              bool
-	blocked_groups            map[string]struct{}
-	removedblocked_groups     map[string]struct{}
-	clearedblocked_groups     bool
-	editors                   map[string]struct{}
-	removededitors            map[string]struct{}
-	clearededitors            bool
-	viewers                   map[string]struct{}
-	removedviewers            map[string]struct{}
-	clearedviewers            bool
-	controls                  map[string]struct{}
-	removedcontrols           map[string]struct{}
-	clearedcontrols           bool
-	subcontrols               map[string]struct{}
-	removedsubcontrols        map[string]struct{}
-	clearedsubcontrols        bool
-	tasks                     map[string]struct{}
-	removedtasks              map[string]struct{}
-	clearedtasks              bool
-	done                      bool
-	oldValue                  func(context.Context) (*ControlImplementation, error)
-	predicates                []predicate.ControlImplementation
+	op                                    Op
+	typ                                   string
+	id                                    *string
+	created_at                            *time.Time
+	updated_at                            *time.Time
+	created_by                            *string
+	updated_by                            *string
+	updated_by_impersonator               *string
+	deleted_at                            *time.Time
+	deleted_by                            *string
+	tags                                  *[]string
+	appendtags                            []string
+	source_definition_id                  *string
+	source_definition_version             *string
+	source_instance_id                    *string
+	managed_by                            *string
+	integration_run_id                    *string
+	source_key                            *string
+	external_id                           *string
+	internal_owner                        *string
+	delegate_name                         *string
+	system_owned                          *bool
+	internal_notes                        *string
+	system_internal_id                    *string
+	title                                 *string
+	status                                *enums.DocumentStatus
+	implementation_date                   *time.Time
+	verified                              *bool
+	verification_date                     *time.Time
+	details                               *string
+	details_json                          *[]interface{}
+	appenddetails_json                    []interface{}
+	clearedFields                         map[string]struct{}
+	integration_runs                      map[string]struct{}
+	removedintegration_runs               map[string]struct{}
+	clearedintegration_runs               bool
+	owner                                 *string
+	clearedowner                          bool
+	blocked_groups                        map[string]struct{}
+	removedblocked_groups                 map[string]struct{}
+	clearedblocked_groups                 bool
+	editors                               map[string]struct{}
+	removededitors                        map[string]struct{}
+	clearededitors                        bool
+	viewers                               map[string]struct{}
+	removedviewers                        map[string]struct{}
+	clearedviewers                        bool
+	internal_owner_user                   *string
+	clearedinternal_owner_user            bool
+	internal_owner_group                  *string
+	clearedinternal_owner_group           bool
+	internal_owner_identity_holder        *string
+	clearedinternal_owner_identity_holder bool
+	delegate_user                         *string
+	cleareddelegate_user                  bool
+	delegate_group                        *string
+	cleareddelegate_group                 bool
+	delegate_identity_holder              *string
+	cleareddelegate_identity_holder       bool
+	controls                              map[string]struct{}
+	removedcontrols                       map[string]struct{}
+	clearedcontrols                       bool
+	subcontrols                           map[string]struct{}
+	removedsubcontrols                    map[string]struct{}
+	clearedsubcontrols                    bool
+	tasks                                 map[string]struct{}
+	removedtasks                          map[string]struct{}
+	clearedtasks                          bool
+	evidence                              map[string]struct{}
+	removedevidence                       map[string]struct{}
+	clearedevidence                       bool
+	platforms                             map[string]struct{}
+	removedplatforms                      map[string]struct{}
+	clearedplatforms                      bool
+	system_details                        map[string]struct{}
+	removedsystem_details                 map[string]struct{}
+	clearedsystem_details                 bool
+	comments                              map[string]struct{}
+	removedcomments                       map[string]struct{}
+	clearedcomments                       bool
+	done                                  bool
+	oldValue                              func(context.Context) (*ControlImplementation, error)
+	predicates                            []predicate.ControlImplementation
 }
 
 var _ ent.Mutation = (*ControlImplementationMutation)(nil)
@@ -44497,6 +44528,398 @@ func (m *ControlImplementationMutation) ResetOwnerID() {
 	delete(m.clearedFields, controlimplementation.FieldOwnerID)
 }
 
+// SetInternalOwner sets the "internal_owner" field.
+func (m *ControlImplementationMutation) SetInternalOwner(s string) {
+	m.internal_owner = &s
+}
+
+// InternalOwner returns the value of the "internal_owner" field in the mutation.
+func (m *ControlImplementationMutation) InternalOwner() (r string, exists bool) {
+	v := m.internal_owner
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwner returns the old "internal_owner" field's value of the ControlImplementation entity.
+// If the ControlImplementation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationMutation) OldInternalOwner(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwner is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwner requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwner: %w", err)
+	}
+	return oldValue.InternalOwner, nil
+}
+
+// ClearInternalOwner clears the value of the "internal_owner" field.
+func (m *ControlImplementationMutation) ClearInternalOwner() {
+	m.internal_owner = nil
+	m.clearedFields[controlimplementation.FieldInternalOwner] = struct{}{}
+}
+
+// InternalOwnerCleared returns if the "internal_owner" field was cleared in this mutation.
+func (m *ControlImplementationMutation) InternalOwnerCleared() bool {
+	_, ok := m.clearedFields[controlimplementation.FieldInternalOwner]
+	return ok
+}
+
+// ResetInternalOwner resets all changes to the "internal_owner" field.
+func (m *ControlImplementationMutation) ResetInternalOwner() {
+	m.internal_owner = nil
+	delete(m.clearedFields, controlimplementation.FieldInternalOwner)
+}
+
+// SetInternalOwnerUserID sets the "internal_owner_user_id" field.
+func (m *ControlImplementationMutation) SetInternalOwnerUserID(s string) {
+	m.internal_owner_user = &s
+}
+
+// InternalOwnerUserID returns the value of the "internal_owner_user_id" field in the mutation.
+func (m *ControlImplementationMutation) InternalOwnerUserID() (r string, exists bool) {
+	v := m.internal_owner_user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwnerUserID returns the old "internal_owner_user_id" field's value of the ControlImplementation entity.
+// If the ControlImplementation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationMutation) OldInternalOwnerUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwnerUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwnerUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwnerUserID: %w", err)
+	}
+	return oldValue.InternalOwnerUserID, nil
+}
+
+// ClearInternalOwnerUserID clears the value of the "internal_owner_user_id" field.
+func (m *ControlImplementationMutation) ClearInternalOwnerUserID() {
+	m.internal_owner_user = nil
+	m.clearedFields[controlimplementation.FieldInternalOwnerUserID] = struct{}{}
+}
+
+// InternalOwnerUserIDCleared returns if the "internal_owner_user_id" field was cleared in this mutation.
+func (m *ControlImplementationMutation) InternalOwnerUserIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementation.FieldInternalOwnerUserID]
+	return ok
+}
+
+// ResetInternalOwnerUserID resets all changes to the "internal_owner_user_id" field.
+func (m *ControlImplementationMutation) ResetInternalOwnerUserID() {
+	m.internal_owner_user = nil
+	delete(m.clearedFields, controlimplementation.FieldInternalOwnerUserID)
+}
+
+// SetInternalOwnerGroupID sets the "internal_owner_group_id" field.
+func (m *ControlImplementationMutation) SetInternalOwnerGroupID(s string) {
+	m.internal_owner_group = &s
+}
+
+// InternalOwnerGroupID returns the value of the "internal_owner_group_id" field in the mutation.
+func (m *ControlImplementationMutation) InternalOwnerGroupID() (r string, exists bool) {
+	v := m.internal_owner_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwnerGroupID returns the old "internal_owner_group_id" field's value of the ControlImplementation entity.
+// If the ControlImplementation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationMutation) OldInternalOwnerGroupID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwnerGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwnerGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwnerGroupID: %w", err)
+	}
+	return oldValue.InternalOwnerGroupID, nil
+}
+
+// ClearInternalOwnerGroupID clears the value of the "internal_owner_group_id" field.
+func (m *ControlImplementationMutation) ClearInternalOwnerGroupID() {
+	m.internal_owner_group = nil
+	m.clearedFields[controlimplementation.FieldInternalOwnerGroupID] = struct{}{}
+}
+
+// InternalOwnerGroupIDCleared returns if the "internal_owner_group_id" field was cleared in this mutation.
+func (m *ControlImplementationMutation) InternalOwnerGroupIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementation.FieldInternalOwnerGroupID]
+	return ok
+}
+
+// ResetInternalOwnerGroupID resets all changes to the "internal_owner_group_id" field.
+func (m *ControlImplementationMutation) ResetInternalOwnerGroupID() {
+	m.internal_owner_group = nil
+	delete(m.clearedFields, controlimplementation.FieldInternalOwnerGroupID)
+}
+
+// SetInternalOwnerIdentityHolderID sets the "internal_owner_identity_holder_id" field.
+func (m *ControlImplementationMutation) SetInternalOwnerIdentityHolderID(s string) {
+	m.internal_owner_identity_holder = &s
+}
+
+// InternalOwnerIdentityHolderID returns the value of the "internal_owner_identity_holder_id" field in the mutation.
+func (m *ControlImplementationMutation) InternalOwnerIdentityHolderID() (r string, exists bool) {
+	v := m.internal_owner_identity_holder
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwnerIdentityHolderID returns the old "internal_owner_identity_holder_id" field's value of the ControlImplementation entity.
+// If the ControlImplementation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationMutation) OldInternalOwnerIdentityHolderID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwnerIdentityHolderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwnerIdentityHolderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwnerIdentityHolderID: %w", err)
+	}
+	return oldValue.InternalOwnerIdentityHolderID, nil
+}
+
+// ClearInternalOwnerIdentityHolderID clears the value of the "internal_owner_identity_holder_id" field.
+func (m *ControlImplementationMutation) ClearInternalOwnerIdentityHolderID() {
+	m.internal_owner_identity_holder = nil
+	m.clearedFields[controlimplementation.FieldInternalOwnerIdentityHolderID] = struct{}{}
+}
+
+// InternalOwnerIdentityHolderIDCleared returns if the "internal_owner_identity_holder_id" field was cleared in this mutation.
+func (m *ControlImplementationMutation) InternalOwnerIdentityHolderIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementation.FieldInternalOwnerIdentityHolderID]
+	return ok
+}
+
+// ResetInternalOwnerIdentityHolderID resets all changes to the "internal_owner_identity_holder_id" field.
+func (m *ControlImplementationMutation) ResetInternalOwnerIdentityHolderID() {
+	m.internal_owner_identity_holder = nil
+	delete(m.clearedFields, controlimplementation.FieldInternalOwnerIdentityHolderID)
+}
+
+// SetDelegateName sets the "delegate_name" field.
+func (m *ControlImplementationMutation) SetDelegateName(s string) {
+	m.delegate_name = &s
+}
+
+// DelegateName returns the value of the "delegate_name" field in the mutation.
+func (m *ControlImplementationMutation) DelegateName() (r string, exists bool) {
+	v := m.delegate_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateName returns the old "delegate_name" field's value of the ControlImplementation entity.
+// If the ControlImplementation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationMutation) OldDelegateName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateName: %w", err)
+	}
+	return oldValue.DelegateName, nil
+}
+
+// ClearDelegateName clears the value of the "delegate_name" field.
+func (m *ControlImplementationMutation) ClearDelegateName() {
+	m.delegate_name = nil
+	m.clearedFields[controlimplementation.FieldDelegateName] = struct{}{}
+}
+
+// DelegateNameCleared returns if the "delegate_name" field was cleared in this mutation.
+func (m *ControlImplementationMutation) DelegateNameCleared() bool {
+	_, ok := m.clearedFields[controlimplementation.FieldDelegateName]
+	return ok
+}
+
+// ResetDelegateName resets all changes to the "delegate_name" field.
+func (m *ControlImplementationMutation) ResetDelegateName() {
+	m.delegate_name = nil
+	delete(m.clearedFields, controlimplementation.FieldDelegateName)
+}
+
+// SetDelegateUserID sets the "delegate_user_id" field.
+func (m *ControlImplementationMutation) SetDelegateUserID(s string) {
+	m.delegate_user = &s
+}
+
+// DelegateUserID returns the value of the "delegate_user_id" field in the mutation.
+func (m *ControlImplementationMutation) DelegateUserID() (r string, exists bool) {
+	v := m.delegate_user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateUserID returns the old "delegate_user_id" field's value of the ControlImplementation entity.
+// If the ControlImplementation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationMutation) OldDelegateUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateUserID: %w", err)
+	}
+	return oldValue.DelegateUserID, nil
+}
+
+// ClearDelegateUserID clears the value of the "delegate_user_id" field.
+func (m *ControlImplementationMutation) ClearDelegateUserID() {
+	m.delegate_user = nil
+	m.clearedFields[controlimplementation.FieldDelegateUserID] = struct{}{}
+}
+
+// DelegateUserIDCleared returns if the "delegate_user_id" field was cleared in this mutation.
+func (m *ControlImplementationMutation) DelegateUserIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementation.FieldDelegateUserID]
+	return ok
+}
+
+// ResetDelegateUserID resets all changes to the "delegate_user_id" field.
+func (m *ControlImplementationMutation) ResetDelegateUserID() {
+	m.delegate_user = nil
+	delete(m.clearedFields, controlimplementation.FieldDelegateUserID)
+}
+
+// SetDelegateGroupID sets the "delegate_group_id" field.
+func (m *ControlImplementationMutation) SetDelegateGroupID(s string) {
+	m.delegate_group = &s
+}
+
+// DelegateGroupID returns the value of the "delegate_group_id" field in the mutation.
+func (m *ControlImplementationMutation) DelegateGroupID() (r string, exists bool) {
+	v := m.delegate_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateGroupID returns the old "delegate_group_id" field's value of the ControlImplementation entity.
+// If the ControlImplementation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationMutation) OldDelegateGroupID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateGroupID: %w", err)
+	}
+	return oldValue.DelegateGroupID, nil
+}
+
+// ClearDelegateGroupID clears the value of the "delegate_group_id" field.
+func (m *ControlImplementationMutation) ClearDelegateGroupID() {
+	m.delegate_group = nil
+	m.clearedFields[controlimplementation.FieldDelegateGroupID] = struct{}{}
+}
+
+// DelegateGroupIDCleared returns if the "delegate_group_id" field was cleared in this mutation.
+func (m *ControlImplementationMutation) DelegateGroupIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementation.FieldDelegateGroupID]
+	return ok
+}
+
+// ResetDelegateGroupID resets all changes to the "delegate_group_id" field.
+func (m *ControlImplementationMutation) ResetDelegateGroupID() {
+	m.delegate_group = nil
+	delete(m.clearedFields, controlimplementation.FieldDelegateGroupID)
+}
+
+// SetDelegateIdentityHolderID sets the "delegate_identity_holder_id" field.
+func (m *ControlImplementationMutation) SetDelegateIdentityHolderID(s string) {
+	m.delegate_identity_holder = &s
+}
+
+// DelegateIdentityHolderID returns the value of the "delegate_identity_holder_id" field in the mutation.
+func (m *ControlImplementationMutation) DelegateIdentityHolderID() (r string, exists bool) {
+	v := m.delegate_identity_holder
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateIdentityHolderID returns the old "delegate_identity_holder_id" field's value of the ControlImplementation entity.
+// If the ControlImplementation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationMutation) OldDelegateIdentityHolderID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateIdentityHolderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateIdentityHolderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateIdentityHolderID: %w", err)
+	}
+	return oldValue.DelegateIdentityHolderID, nil
+}
+
+// ClearDelegateIdentityHolderID clears the value of the "delegate_identity_holder_id" field.
+func (m *ControlImplementationMutation) ClearDelegateIdentityHolderID() {
+	m.delegate_identity_holder = nil
+	m.clearedFields[controlimplementation.FieldDelegateIdentityHolderID] = struct{}{}
+}
+
+// DelegateIdentityHolderIDCleared returns if the "delegate_identity_holder_id" field was cleared in this mutation.
+func (m *ControlImplementationMutation) DelegateIdentityHolderIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementation.FieldDelegateIdentityHolderID]
+	return ok
+}
+
+// ResetDelegateIdentityHolderID resets all changes to the "delegate_identity_holder_id" field.
+func (m *ControlImplementationMutation) ResetDelegateIdentityHolderID() {
+	m.delegate_identity_holder = nil
+	delete(m.clearedFields, controlimplementation.FieldDelegateIdentityHolderID)
+}
+
 // SetSystemOwned sets the "system_owned" field.
 func (m *ControlImplementationMutation) SetSystemOwned(b bool) {
 	m.system_owned = &b
@@ -44642,6 +45065,55 @@ func (m *ControlImplementationMutation) SystemInternalIDCleared() bool {
 func (m *ControlImplementationMutation) ResetSystemInternalID() {
 	m.system_internal_id = nil
 	delete(m.clearedFields, controlimplementation.FieldSystemInternalID)
+}
+
+// SetTitle sets the "title" field.
+func (m *ControlImplementationMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *ControlImplementationMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the ControlImplementation entity.
+// If the ControlImplementation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ClearTitle clears the value of the "title" field.
+func (m *ControlImplementationMutation) ClearTitle() {
+	m.title = nil
+	m.clearedFields[controlimplementation.FieldTitle] = struct{}{}
+}
+
+// TitleCleared returns if the "title" field was cleared in this mutation.
+func (m *ControlImplementationMutation) TitleCleared() bool {
+	_, ok := m.clearedFields[controlimplementation.FieldTitle]
+	return ok
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *ControlImplementationMutation) ResetTitle() {
+	m.title = nil
+	delete(m.clearedFields, controlimplementation.FieldTitle)
 }
 
 // SetStatus sets the "status" field.
@@ -45197,6 +45669,168 @@ func (m *ControlImplementationMutation) ResetViewers() {
 	m.removedviewers = nil
 }
 
+// ClearInternalOwnerUser clears the "internal_owner_user" edge to the User entity.
+func (m *ControlImplementationMutation) ClearInternalOwnerUser() {
+	m.clearedinternal_owner_user = true
+	m.clearedFields[controlimplementation.FieldInternalOwnerUserID] = struct{}{}
+}
+
+// InternalOwnerUserCleared reports if the "internal_owner_user" edge to the User entity was cleared.
+func (m *ControlImplementationMutation) InternalOwnerUserCleared() bool {
+	return m.InternalOwnerUserIDCleared() || m.clearedinternal_owner_user
+}
+
+// InternalOwnerUserIDs returns the "internal_owner_user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// InternalOwnerUserID instead. It exists only for internal usage by the builders.
+func (m *ControlImplementationMutation) InternalOwnerUserIDs() (ids []string) {
+	if id := m.internal_owner_user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetInternalOwnerUser resets all changes to the "internal_owner_user" edge.
+func (m *ControlImplementationMutation) ResetInternalOwnerUser() {
+	m.internal_owner_user = nil
+	m.clearedinternal_owner_user = false
+}
+
+// ClearInternalOwnerGroup clears the "internal_owner_group" edge to the Group entity.
+func (m *ControlImplementationMutation) ClearInternalOwnerGroup() {
+	m.clearedinternal_owner_group = true
+	m.clearedFields[controlimplementation.FieldInternalOwnerGroupID] = struct{}{}
+}
+
+// InternalOwnerGroupCleared reports if the "internal_owner_group" edge to the Group entity was cleared.
+func (m *ControlImplementationMutation) InternalOwnerGroupCleared() bool {
+	return m.InternalOwnerGroupIDCleared() || m.clearedinternal_owner_group
+}
+
+// InternalOwnerGroupIDs returns the "internal_owner_group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// InternalOwnerGroupID instead. It exists only for internal usage by the builders.
+func (m *ControlImplementationMutation) InternalOwnerGroupIDs() (ids []string) {
+	if id := m.internal_owner_group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetInternalOwnerGroup resets all changes to the "internal_owner_group" edge.
+func (m *ControlImplementationMutation) ResetInternalOwnerGroup() {
+	m.internal_owner_group = nil
+	m.clearedinternal_owner_group = false
+}
+
+// ClearInternalOwnerIdentityHolder clears the "internal_owner_identity_holder" edge to the IdentityHolder entity.
+func (m *ControlImplementationMutation) ClearInternalOwnerIdentityHolder() {
+	m.clearedinternal_owner_identity_holder = true
+	m.clearedFields[controlimplementation.FieldInternalOwnerIdentityHolderID] = struct{}{}
+}
+
+// InternalOwnerIdentityHolderCleared reports if the "internal_owner_identity_holder" edge to the IdentityHolder entity was cleared.
+func (m *ControlImplementationMutation) InternalOwnerIdentityHolderCleared() bool {
+	return m.InternalOwnerIdentityHolderIDCleared() || m.clearedinternal_owner_identity_holder
+}
+
+// InternalOwnerIdentityHolderIDs returns the "internal_owner_identity_holder" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// InternalOwnerIdentityHolderID instead. It exists only for internal usage by the builders.
+func (m *ControlImplementationMutation) InternalOwnerIdentityHolderIDs() (ids []string) {
+	if id := m.internal_owner_identity_holder; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetInternalOwnerIdentityHolder resets all changes to the "internal_owner_identity_holder" edge.
+func (m *ControlImplementationMutation) ResetInternalOwnerIdentityHolder() {
+	m.internal_owner_identity_holder = nil
+	m.clearedinternal_owner_identity_holder = false
+}
+
+// ClearDelegateUser clears the "delegate_user" edge to the User entity.
+func (m *ControlImplementationMutation) ClearDelegateUser() {
+	m.cleareddelegate_user = true
+	m.clearedFields[controlimplementation.FieldDelegateUserID] = struct{}{}
+}
+
+// DelegateUserCleared reports if the "delegate_user" edge to the User entity was cleared.
+func (m *ControlImplementationMutation) DelegateUserCleared() bool {
+	return m.DelegateUserIDCleared() || m.cleareddelegate_user
+}
+
+// DelegateUserIDs returns the "delegate_user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// DelegateUserID instead. It exists only for internal usage by the builders.
+func (m *ControlImplementationMutation) DelegateUserIDs() (ids []string) {
+	if id := m.delegate_user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetDelegateUser resets all changes to the "delegate_user" edge.
+func (m *ControlImplementationMutation) ResetDelegateUser() {
+	m.delegate_user = nil
+	m.cleareddelegate_user = false
+}
+
+// ClearDelegateGroup clears the "delegate_group" edge to the Group entity.
+func (m *ControlImplementationMutation) ClearDelegateGroup() {
+	m.cleareddelegate_group = true
+	m.clearedFields[controlimplementation.FieldDelegateGroupID] = struct{}{}
+}
+
+// DelegateGroupCleared reports if the "delegate_group" edge to the Group entity was cleared.
+func (m *ControlImplementationMutation) DelegateGroupCleared() bool {
+	return m.DelegateGroupIDCleared() || m.cleareddelegate_group
+}
+
+// DelegateGroupIDs returns the "delegate_group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// DelegateGroupID instead. It exists only for internal usage by the builders.
+func (m *ControlImplementationMutation) DelegateGroupIDs() (ids []string) {
+	if id := m.delegate_group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetDelegateGroup resets all changes to the "delegate_group" edge.
+func (m *ControlImplementationMutation) ResetDelegateGroup() {
+	m.delegate_group = nil
+	m.cleareddelegate_group = false
+}
+
+// ClearDelegateIdentityHolder clears the "delegate_identity_holder" edge to the IdentityHolder entity.
+func (m *ControlImplementationMutation) ClearDelegateIdentityHolder() {
+	m.cleareddelegate_identity_holder = true
+	m.clearedFields[controlimplementation.FieldDelegateIdentityHolderID] = struct{}{}
+}
+
+// DelegateIdentityHolderCleared reports if the "delegate_identity_holder" edge to the IdentityHolder entity was cleared.
+func (m *ControlImplementationMutation) DelegateIdentityHolderCleared() bool {
+	return m.DelegateIdentityHolderIDCleared() || m.cleareddelegate_identity_holder
+}
+
+// DelegateIdentityHolderIDs returns the "delegate_identity_holder" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// DelegateIdentityHolderID instead. It exists only for internal usage by the builders.
+func (m *ControlImplementationMutation) DelegateIdentityHolderIDs() (ids []string) {
+	if id := m.delegate_identity_holder; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetDelegateIdentityHolder resets all changes to the "delegate_identity_holder" edge.
+func (m *ControlImplementationMutation) ResetDelegateIdentityHolder() {
+	m.delegate_identity_holder = nil
+	m.cleareddelegate_identity_holder = false
+}
+
 // AddControlIDs adds the "controls" edge to the Control entity by ids.
 func (m *ControlImplementationMutation) AddControlIDs(ids ...string) {
 	if m.controls == nil {
@@ -45359,6 +45993,222 @@ func (m *ControlImplementationMutation) ResetTasks() {
 	m.removedtasks = nil
 }
 
+// AddEvidenceIDs adds the "evidence" edge to the Evidence entity by ids.
+func (m *ControlImplementationMutation) AddEvidenceIDs(ids ...string) {
+	if m.evidence == nil {
+		m.evidence = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.evidence[ids[i]] = struct{}{}
+	}
+}
+
+// ClearEvidence clears the "evidence" edge to the Evidence entity.
+func (m *ControlImplementationMutation) ClearEvidence() {
+	m.clearedevidence = true
+}
+
+// EvidenceCleared reports if the "evidence" edge to the Evidence entity was cleared.
+func (m *ControlImplementationMutation) EvidenceCleared() bool {
+	return m.clearedevidence
+}
+
+// RemoveEvidenceIDs removes the "evidence" edge to the Evidence entity by IDs.
+func (m *ControlImplementationMutation) RemoveEvidenceIDs(ids ...string) {
+	if m.removedevidence == nil {
+		m.removedevidence = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.evidence, ids[i])
+		m.removedevidence[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedEvidence returns the removed IDs of the "evidence" edge to the Evidence entity.
+func (m *ControlImplementationMutation) RemovedEvidenceIDs() (ids []string) {
+	for id := range m.removedevidence {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// EvidenceIDs returns the "evidence" edge IDs in the mutation.
+func (m *ControlImplementationMutation) EvidenceIDs() (ids []string) {
+	for id := range m.evidence {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetEvidence resets all changes to the "evidence" edge.
+func (m *ControlImplementationMutation) ResetEvidence() {
+	m.evidence = nil
+	m.clearedevidence = false
+	m.removedevidence = nil
+}
+
+// AddPlatformIDs adds the "platforms" edge to the Platform entity by ids.
+func (m *ControlImplementationMutation) AddPlatformIDs(ids ...string) {
+	if m.platforms == nil {
+		m.platforms = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.platforms[ids[i]] = struct{}{}
+	}
+}
+
+// ClearPlatforms clears the "platforms" edge to the Platform entity.
+func (m *ControlImplementationMutation) ClearPlatforms() {
+	m.clearedplatforms = true
+}
+
+// PlatformsCleared reports if the "platforms" edge to the Platform entity was cleared.
+func (m *ControlImplementationMutation) PlatformsCleared() bool {
+	return m.clearedplatforms
+}
+
+// RemovePlatformIDs removes the "platforms" edge to the Platform entity by IDs.
+func (m *ControlImplementationMutation) RemovePlatformIDs(ids ...string) {
+	if m.removedplatforms == nil {
+		m.removedplatforms = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.platforms, ids[i])
+		m.removedplatforms[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedPlatforms returns the removed IDs of the "platforms" edge to the Platform entity.
+func (m *ControlImplementationMutation) RemovedPlatformsIDs() (ids []string) {
+	for id := range m.removedplatforms {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// PlatformsIDs returns the "platforms" edge IDs in the mutation.
+func (m *ControlImplementationMutation) PlatformsIDs() (ids []string) {
+	for id := range m.platforms {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetPlatforms resets all changes to the "platforms" edge.
+func (m *ControlImplementationMutation) ResetPlatforms() {
+	m.platforms = nil
+	m.clearedplatforms = false
+	m.removedplatforms = nil
+}
+
+// AddSystemDetailIDs adds the "system_details" edge to the SystemDetail entity by ids.
+func (m *ControlImplementationMutation) AddSystemDetailIDs(ids ...string) {
+	if m.system_details == nil {
+		m.system_details = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.system_details[ids[i]] = struct{}{}
+	}
+}
+
+// ClearSystemDetails clears the "system_details" edge to the SystemDetail entity.
+func (m *ControlImplementationMutation) ClearSystemDetails() {
+	m.clearedsystem_details = true
+}
+
+// SystemDetailsCleared reports if the "system_details" edge to the SystemDetail entity was cleared.
+func (m *ControlImplementationMutation) SystemDetailsCleared() bool {
+	return m.clearedsystem_details
+}
+
+// RemoveSystemDetailIDs removes the "system_details" edge to the SystemDetail entity by IDs.
+func (m *ControlImplementationMutation) RemoveSystemDetailIDs(ids ...string) {
+	if m.removedsystem_details == nil {
+		m.removedsystem_details = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.system_details, ids[i])
+		m.removedsystem_details[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedSystemDetails returns the removed IDs of the "system_details" edge to the SystemDetail entity.
+func (m *ControlImplementationMutation) RemovedSystemDetailsIDs() (ids []string) {
+	for id := range m.removedsystem_details {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// SystemDetailsIDs returns the "system_details" edge IDs in the mutation.
+func (m *ControlImplementationMutation) SystemDetailsIDs() (ids []string) {
+	for id := range m.system_details {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetSystemDetails resets all changes to the "system_details" edge.
+func (m *ControlImplementationMutation) ResetSystemDetails() {
+	m.system_details = nil
+	m.clearedsystem_details = false
+	m.removedsystem_details = nil
+}
+
+// AddCommentIDs adds the "comments" edge to the Note entity by ids.
+func (m *ControlImplementationMutation) AddCommentIDs(ids ...string) {
+	if m.comments == nil {
+		m.comments = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.comments[ids[i]] = struct{}{}
+	}
+}
+
+// ClearComments clears the "comments" edge to the Note entity.
+func (m *ControlImplementationMutation) ClearComments() {
+	m.clearedcomments = true
+}
+
+// CommentsCleared reports if the "comments" edge to the Note entity was cleared.
+func (m *ControlImplementationMutation) CommentsCleared() bool {
+	return m.clearedcomments
+}
+
+// RemoveCommentIDs removes the "comments" edge to the Note entity by IDs.
+func (m *ControlImplementationMutation) RemoveCommentIDs(ids ...string) {
+	if m.removedcomments == nil {
+		m.removedcomments = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.comments, ids[i])
+		m.removedcomments[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedComments returns the removed IDs of the "comments" edge to the Note entity.
+func (m *ControlImplementationMutation) RemovedCommentsIDs() (ids []string) {
+	for id := range m.removedcomments {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// CommentsIDs returns the "comments" edge IDs in the mutation.
+func (m *ControlImplementationMutation) CommentsIDs() (ids []string) {
+	for id := range m.comments {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetComments resets all changes to the "comments" edge.
+func (m *ControlImplementationMutation) ResetComments() {
+	m.comments = nil
+	m.clearedcomments = false
+	m.removedcomments = nil
+}
+
 // Where appends a list predicates to the ControlImplementationMutation builder.
 func (m *ControlImplementationMutation) Where(ps ...predicate.ControlImplementation) {
 	m.predicates = append(m.predicates, ps...)
@@ -45393,7 +46243,7 @@ func (m *ControlImplementationMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ControlImplementationMutation) Fields() []string {
-	fields := make([]string, 0, 25)
+	fields := make([]string, 0, 34)
 	if m.created_at != nil {
 		fields = append(fields, controlimplementation.FieldCreatedAt)
 	}
@@ -45442,6 +46292,30 @@ func (m *ControlImplementationMutation) Fields() []string {
 	if m.owner != nil {
 		fields = append(fields, controlimplementation.FieldOwnerID)
 	}
+	if m.internal_owner != nil {
+		fields = append(fields, controlimplementation.FieldInternalOwner)
+	}
+	if m.internal_owner_user != nil {
+		fields = append(fields, controlimplementation.FieldInternalOwnerUserID)
+	}
+	if m.internal_owner_group != nil {
+		fields = append(fields, controlimplementation.FieldInternalOwnerGroupID)
+	}
+	if m.internal_owner_identity_holder != nil {
+		fields = append(fields, controlimplementation.FieldInternalOwnerIdentityHolderID)
+	}
+	if m.delegate_name != nil {
+		fields = append(fields, controlimplementation.FieldDelegateName)
+	}
+	if m.delegate_user != nil {
+		fields = append(fields, controlimplementation.FieldDelegateUserID)
+	}
+	if m.delegate_group != nil {
+		fields = append(fields, controlimplementation.FieldDelegateGroupID)
+	}
+	if m.delegate_identity_holder != nil {
+		fields = append(fields, controlimplementation.FieldDelegateIdentityHolderID)
+	}
 	if m.system_owned != nil {
 		fields = append(fields, controlimplementation.FieldSystemOwned)
 	}
@@ -45450,6 +46324,9 @@ func (m *ControlImplementationMutation) Fields() []string {
 	}
 	if m.system_internal_id != nil {
 		fields = append(fields, controlimplementation.FieldSystemInternalID)
+	}
+	if m.title != nil {
+		fields = append(fields, controlimplementation.FieldTitle)
 	}
 	if m.status != nil {
 		fields = append(fields, controlimplementation.FieldStatus)
@@ -45509,12 +46386,30 @@ func (m *ControlImplementationMutation) Field(name string) (ent.Value, bool) {
 		return m.ExternalID()
 	case controlimplementation.FieldOwnerID:
 		return m.OwnerID()
+	case controlimplementation.FieldInternalOwner:
+		return m.InternalOwner()
+	case controlimplementation.FieldInternalOwnerUserID:
+		return m.InternalOwnerUserID()
+	case controlimplementation.FieldInternalOwnerGroupID:
+		return m.InternalOwnerGroupID()
+	case controlimplementation.FieldInternalOwnerIdentityHolderID:
+		return m.InternalOwnerIdentityHolderID()
+	case controlimplementation.FieldDelegateName:
+		return m.DelegateName()
+	case controlimplementation.FieldDelegateUserID:
+		return m.DelegateUserID()
+	case controlimplementation.FieldDelegateGroupID:
+		return m.DelegateGroupID()
+	case controlimplementation.FieldDelegateIdentityHolderID:
+		return m.DelegateIdentityHolderID()
 	case controlimplementation.FieldSystemOwned:
 		return m.SystemOwned()
 	case controlimplementation.FieldInternalNotes:
 		return m.InternalNotes()
 	case controlimplementation.FieldSystemInternalID:
 		return m.SystemInternalID()
+	case controlimplementation.FieldTitle:
+		return m.Title()
 	case controlimplementation.FieldStatus:
 		return m.Status()
 	case controlimplementation.FieldImplementationDate:
@@ -45568,12 +46463,30 @@ func (m *ControlImplementationMutation) OldField(ctx context.Context, name strin
 		return m.OldExternalID(ctx)
 	case controlimplementation.FieldOwnerID:
 		return m.OldOwnerID(ctx)
+	case controlimplementation.FieldInternalOwner:
+		return m.OldInternalOwner(ctx)
+	case controlimplementation.FieldInternalOwnerUserID:
+		return m.OldInternalOwnerUserID(ctx)
+	case controlimplementation.FieldInternalOwnerGroupID:
+		return m.OldInternalOwnerGroupID(ctx)
+	case controlimplementation.FieldInternalOwnerIdentityHolderID:
+		return m.OldInternalOwnerIdentityHolderID(ctx)
+	case controlimplementation.FieldDelegateName:
+		return m.OldDelegateName(ctx)
+	case controlimplementation.FieldDelegateUserID:
+		return m.OldDelegateUserID(ctx)
+	case controlimplementation.FieldDelegateGroupID:
+		return m.OldDelegateGroupID(ctx)
+	case controlimplementation.FieldDelegateIdentityHolderID:
+		return m.OldDelegateIdentityHolderID(ctx)
 	case controlimplementation.FieldSystemOwned:
 		return m.OldSystemOwned(ctx)
 	case controlimplementation.FieldInternalNotes:
 		return m.OldInternalNotes(ctx)
 	case controlimplementation.FieldSystemInternalID:
 		return m.OldSystemInternalID(ctx)
+	case controlimplementation.FieldTitle:
+		return m.OldTitle(ctx)
 	case controlimplementation.FieldStatus:
 		return m.OldStatus(ctx)
 	case controlimplementation.FieldImplementationDate:
@@ -45707,6 +46620,62 @@ func (m *ControlImplementationMutation) SetField(name string, value ent.Value) e
 		}
 		m.SetOwnerID(v)
 		return nil
+	case controlimplementation.FieldInternalOwner:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwner(v)
+		return nil
+	case controlimplementation.FieldInternalOwnerUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwnerUserID(v)
+		return nil
+	case controlimplementation.FieldInternalOwnerGroupID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwnerGroupID(v)
+		return nil
+	case controlimplementation.FieldInternalOwnerIdentityHolderID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwnerIdentityHolderID(v)
+		return nil
+	case controlimplementation.FieldDelegateName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateName(v)
+		return nil
+	case controlimplementation.FieldDelegateUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateUserID(v)
+		return nil
+	case controlimplementation.FieldDelegateGroupID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateGroupID(v)
+		return nil
+	case controlimplementation.FieldDelegateIdentityHolderID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateIdentityHolderID(v)
+		return nil
 	case controlimplementation.FieldSystemOwned:
 		v, ok := value.(bool)
 		if !ok {
@@ -45727,6 +46696,13 @@ func (m *ControlImplementationMutation) SetField(name string, value ent.Value) e
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSystemInternalID(v)
+		return nil
+	case controlimplementation.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
 		return nil
 	case controlimplementation.FieldStatus:
 		v, ok := value.(enums.DocumentStatus)
@@ -45848,6 +46824,30 @@ func (m *ControlImplementationMutation) ClearedFields() []string {
 	if m.FieldCleared(controlimplementation.FieldOwnerID) {
 		fields = append(fields, controlimplementation.FieldOwnerID)
 	}
+	if m.FieldCleared(controlimplementation.FieldInternalOwner) {
+		fields = append(fields, controlimplementation.FieldInternalOwner)
+	}
+	if m.FieldCleared(controlimplementation.FieldInternalOwnerUserID) {
+		fields = append(fields, controlimplementation.FieldInternalOwnerUserID)
+	}
+	if m.FieldCleared(controlimplementation.FieldInternalOwnerGroupID) {
+		fields = append(fields, controlimplementation.FieldInternalOwnerGroupID)
+	}
+	if m.FieldCleared(controlimplementation.FieldInternalOwnerIdentityHolderID) {
+		fields = append(fields, controlimplementation.FieldInternalOwnerIdentityHolderID)
+	}
+	if m.FieldCleared(controlimplementation.FieldDelegateName) {
+		fields = append(fields, controlimplementation.FieldDelegateName)
+	}
+	if m.FieldCleared(controlimplementation.FieldDelegateUserID) {
+		fields = append(fields, controlimplementation.FieldDelegateUserID)
+	}
+	if m.FieldCleared(controlimplementation.FieldDelegateGroupID) {
+		fields = append(fields, controlimplementation.FieldDelegateGroupID)
+	}
+	if m.FieldCleared(controlimplementation.FieldDelegateIdentityHolderID) {
+		fields = append(fields, controlimplementation.FieldDelegateIdentityHolderID)
+	}
 	if m.FieldCleared(controlimplementation.FieldSystemOwned) {
 		fields = append(fields, controlimplementation.FieldSystemOwned)
 	}
@@ -45856,6 +46856,9 @@ func (m *ControlImplementationMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(controlimplementation.FieldSystemInternalID) {
 		fields = append(fields, controlimplementation.FieldSystemInternalID)
+	}
+	if m.FieldCleared(controlimplementation.FieldTitle) {
+		fields = append(fields, controlimplementation.FieldTitle)
 	}
 	if m.FieldCleared(controlimplementation.FieldStatus) {
 		fields = append(fields, controlimplementation.FieldStatus)
@@ -45937,6 +46940,30 @@ func (m *ControlImplementationMutation) ClearField(name string) error {
 	case controlimplementation.FieldOwnerID:
 		m.ClearOwnerID()
 		return nil
+	case controlimplementation.FieldInternalOwner:
+		m.ClearInternalOwner()
+		return nil
+	case controlimplementation.FieldInternalOwnerUserID:
+		m.ClearInternalOwnerUserID()
+		return nil
+	case controlimplementation.FieldInternalOwnerGroupID:
+		m.ClearInternalOwnerGroupID()
+		return nil
+	case controlimplementation.FieldInternalOwnerIdentityHolderID:
+		m.ClearInternalOwnerIdentityHolderID()
+		return nil
+	case controlimplementation.FieldDelegateName:
+		m.ClearDelegateName()
+		return nil
+	case controlimplementation.FieldDelegateUserID:
+		m.ClearDelegateUserID()
+		return nil
+	case controlimplementation.FieldDelegateGroupID:
+		m.ClearDelegateGroupID()
+		return nil
+	case controlimplementation.FieldDelegateIdentityHolderID:
+		m.ClearDelegateIdentityHolderID()
+		return nil
 	case controlimplementation.FieldSystemOwned:
 		m.ClearSystemOwned()
 		return nil
@@ -45945,6 +46972,9 @@ func (m *ControlImplementationMutation) ClearField(name string) error {
 		return nil
 	case controlimplementation.FieldSystemInternalID:
 		m.ClearSystemInternalID()
+		return nil
+	case controlimplementation.FieldTitle:
+		m.ClearTitle()
 		return nil
 	case controlimplementation.FieldStatus:
 		m.ClearStatus()
@@ -46020,6 +47050,30 @@ func (m *ControlImplementationMutation) ResetField(name string) error {
 	case controlimplementation.FieldOwnerID:
 		m.ResetOwnerID()
 		return nil
+	case controlimplementation.FieldInternalOwner:
+		m.ResetInternalOwner()
+		return nil
+	case controlimplementation.FieldInternalOwnerUserID:
+		m.ResetInternalOwnerUserID()
+		return nil
+	case controlimplementation.FieldInternalOwnerGroupID:
+		m.ResetInternalOwnerGroupID()
+		return nil
+	case controlimplementation.FieldInternalOwnerIdentityHolderID:
+		m.ResetInternalOwnerIdentityHolderID()
+		return nil
+	case controlimplementation.FieldDelegateName:
+		m.ResetDelegateName()
+		return nil
+	case controlimplementation.FieldDelegateUserID:
+		m.ResetDelegateUserID()
+		return nil
+	case controlimplementation.FieldDelegateGroupID:
+		m.ResetDelegateGroupID()
+		return nil
+	case controlimplementation.FieldDelegateIdentityHolderID:
+		m.ResetDelegateIdentityHolderID()
+		return nil
 	case controlimplementation.FieldSystemOwned:
 		m.ResetSystemOwned()
 		return nil
@@ -46028,6 +47082,9 @@ func (m *ControlImplementationMutation) ResetField(name string) error {
 		return nil
 	case controlimplementation.FieldSystemInternalID:
 		m.ResetSystemInternalID()
+		return nil
+	case controlimplementation.FieldTitle:
+		m.ResetTitle()
 		return nil
 	case controlimplementation.FieldStatus:
 		m.ResetStatus()
@@ -46053,7 +47110,7 @@ func (m *ControlImplementationMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *ControlImplementationMutation) AddedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 18)
 	if m.integration_runs != nil {
 		edges = append(edges, controlimplementation.EdgeIntegrationRuns)
 	}
@@ -46069,6 +47126,24 @@ func (m *ControlImplementationMutation) AddedEdges() []string {
 	if m.viewers != nil {
 		edges = append(edges, controlimplementation.EdgeViewers)
 	}
+	if m.internal_owner_user != nil {
+		edges = append(edges, controlimplementation.EdgeInternalOwnerUser)
+	}
+	if m.internal_owner_group != nil {
+		edges = append(edges, controlimplementation.EdgeInternalOwnerGroup)
+	}
+	if m.internal_owner_identity_holder != nil {
+		edges = append(edges, controlimplementation.EdgeInternalOwnerIdentityHolder)
+	}
+	if m.delegate_user != nil {
+		edges = append(edges, controlimplementation.EdgeDelegateUser)
+	}
+	if m.delegate_group != nil {
+		edges = append(edges, controlimplementation.EdgeDelegateGroup)
+	}
+	if m.delegate_identity_holder != nil {
+		edges = append(edges, controlimplementation.EdgeDelegateIdentityHolder)
+	}
 	if m.controls != nil {
 		edges = append(edges, controlimplementation.EdgeControls)
 	}
@@ -46077,6 +47152,18 @@ func (m *ControlImplementationMutation) AddedEdges() []string {
 	}
 	if m.tasks != nil {
 		edges = append(edges, controlimplementation.EdgeTasks)
+	}
+	if m.evidence != nil {
+		edges = append(edges, controlimplementation.EdgeEvidence)
+	}
+	if m.platforms != nil {
+		edges = append(edges, controlimplementation.EdgePlatforms)
+	}
+	if m.system_details != nil {
+		edges = append(edges, controlimplementation.EdgeSystemDetails)
+	}
+	if m.comments != nil {
+		edges = append(edges, controlimplementation.EdgeComments)
 	}
 	return edges
 }
@@ -46113,6 +47200,30 @@ func (m *ControlImplementationMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case controlimplementation.EdgeInternalOwnerUser:
+		if id := m.internal_owner_user; id != nil {
+			return []ent.Value{*id}
+		}
+	case controlimplementation.EdgeInternalOwnerGroup:
+		if id := m.internal_owner_group; id != nil {
+			return []ent.Value{*id}
+		}
+	case controlimplementation.EdgeInternalOwnerIdentityHolder:
+		if id := m.internal_owner_identity_holder; id != nil {
+			return []ent.Value{*id}
+		}
+	case controlimplementation.EdgeDelegateUser:
+		if id := m.delegate_user; id != nil {
+			return []ent.Value{*id}
+		}
+	case controlimplementation.EdgeDelegateGroup:
+		if id := m.delegate_group; id != nil {
+			return []ent.Value{*id}
+		}
+	case controlimplementation.EdgeDelegateIdentityHolder:
+		if id := m.delegate_identity_holder; id != nil {
+			return []ent.Value{*id}
+		}
 	case controlimplementation.EdgeControls:
 		ids := make([]ent.Value, 0, len(m.controls))
 		for id := range m.controls {
@@ -46131,13 +47242,37 @@ func (m *ControlImplementationMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case controlimplementation.EdgeEvidence:
+		ids := make([]ent.Value, 0, len(m.evidence))
+		for id := range m.evidence {
+			ids = append(ids, id)
+		}
+		return ids
+	case controlimplementation.EdgePlatforms:
+		ids := make([]ent.Value, 0, len(m.platforms))
+		for id := range m.platforms {
+			ids = append(ids, id)
+		}
+		return ids
+	case controlimplementation.EdgeSystemDetails:
+		ids := make([]ent.Value, 0, len(m.system_details))
+		for id := range m.system_details {
+			ids = append(ids, id)
+		}
+		return ids
+	case controlimplementation.EdgeComments:
+		ids := make([]ent.Value, 0, len(m.comments))
+		for id := range m.comments {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *ControlImplementationMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 18)
 	if m.removedintegration_runs != nil {
 		edges = append(edges, controlimplementation.EdgeIntegrationRuns)
 	}
@@ -46158,6 +47293,18 @@ func (m *ControlImplementationMutation) RemovedEdges() []string {
 	}
 	if m.removedtasks != nil {
 		edges = append(edges, controlimplementation.EdgeTasks)
+	}
+	if m.removedevidence != nil {
+		edges = append(edges, controlimplementation.EdgeEvidence)
+	}
+	if m.removedplatforms != nil {
+		edges = append(edges, controlimplementation.EdgePlatforms)
+	}
+	if m.removedsystem_details != nil {
+		edges = append(edges, controlimplementation.EdgeSystemDetails)
+	}
+	if m.removedcomments != nil {
+		edges = append(edges, controlimplementation.EdgeComments)
 	}
 	return edges
 }
@@ -46208,13 +47355,37 @@ func (m *ControlImplementationMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case controlimplementation.EdgeEvidence:
+		ids := make([]ent.Value, 0, len(m.removedevidence))
+		for id := range m.removedevidence {
+			ids = append(ids, id)
+		}
+		return ids
+	case controlimplementation.EdgePlatforms:
+		ids := make([]ent.Value, 0, len(m.removedplatforms))
+		for id := range m.removedplatforms {
+			ids = append(ids, id)
+		}
+		return ids
+	case controlimplementation.EdgeSystemDetails:
+		ids := make([]ent.Value, 0, len(m.removedsystem_details))
+		for id := range m.removedsystem_details {
+			ids = append(ids, id)
+		}
+		return ids
+	case controlimplementation.EdgeComments:
+		ids := make([]ent.Value, 0, len(m.removedcomments))
+		for id := range m.removedcomments {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *ControlImplementationMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 18)
 	if m.clearedintegration_runs {
 		edges = append(edges, controlimplementation.EdgeIntegrationRuns)
 	}
@@ -46230,6 +47401,24 @@ func (m *ControlImplementationMutation) ClearedEdges() []string {
 	if m.clearedviewers {
 		edges = append(edges, controlimplementation.EdgeViewers)
 	}
+	if m.clearedinternal_owner_user {
+		edges = append(edges, controlimplementation.EdgeInternalOwnerUser)
+	}
+	if m.clearedinternal_owner_group {
+		edges = append(edges, controlimplementation.EdgeInternalOwnerGroup)
+	}
+	if m.clearedinternal_owner_identity_holder {
+		edges = append(edges, controlimplementation.EdgeInternalOwnerIdentityHolder)
+	}
+	if m.cleareddelegate_user {
+		edges = append(edges, controlimplementation.EdgeDelegateUser)
+	}
+	if m.cleareddelegate_group {
+		edges = append(edges, controlimplementation.EdgeDelegateGroup)
+	}
+	if m.cleareddelegate_identity_holder {
+		edges = append(edges, controlimplementation.EdgeDelegateIdentityHolder)
+	}
 	if m.clearedcontrols {
 		edges = append(edges, controlimplementation.EdgeControls)
 	}
@@ -46238,6 +47427,18 @@ func (m *ControlImplementationMutation) ClearedEdges() []string {
 	}
 	if m.clearedtasks {
 		edges = append(edges, controlimplementation.EdgeTasks)
+	}
+	if m.clearedevidence {
+		edges = append(edges, controlimplementation.EdgeEvidence)
+	}
+	if m.clearedplatforms {
+		edges = append(edges, controlimplementation.EdgePlatforms)
+	}
+	if m.clearedsystem_details {
+		edges = append(edges, controlimplementation.EdgeSystemDetails)
+	}
+	if m.clearedcomments {
+		edges = append(edges, controlimplementation.EdgeComments)
 	}
 	return edges
 }
@@ -46256,12 +47457,32 @@ func (m *ControlImplementationMutation) EdgeCleared(name string) bool {
 		return m.clearededitors
 	case controlimplementation.EdgeViewers:
 		return m.clearedviewers
+	case controlimplementation.EdgeInternalOwnerUser:
+		return m.clearedinternal_owner_user
+	case controlimplementation.EdgeInternalOwnerGroup:
+		return m.clearedinternal_owner_group
+	case controlimplementation.EdgeInternalOwnerIdentityHolder:
+		return m.clearedinternal_owner_identity_holder
+	case controlimplementation.EdgeDelegateUser:
+		return m.cleareddelegate_user
+	case controlimplementation.EdgeDelegateGroup:
+		return m.cleareddelegate_group
+	case controlimplementation.EdgeDelegateIdentityHolder:
+		return m.cleareddelegate_identity_holder
 	case controlimplementation.EdgeControls:
 		return m.clearedcontrols
 	case controlimplementation.EdgeSubcontrols:
 		return m.clearedsubcontrols
 	case controlimplementation.EdgeTasks:
 		return m.clearedtasks
+	case controlimplementation.EdgeEvidence:
+		return m.clearedevidence
+	case controlimplementation.EdgePlatforms:
+		return m.clearedplatforms
+	case controlimplementation.EdgeSystemDetails:
+		return m.clearedsystem_details
+	case controlimplementation.EdgeComments:
+		return m.clearedcomments
 	}
 	return false
 }
@@ -46272,6 +47493,24 @@ func (m *ControlImplementationMutation) ClearEdge(name string) error {
 	switch name {
 	case controlimplementation.EdgeOwner:
 		m.ClearOwner()
+		return nil
+	case controlimplementation.EdgeInternalOwnerUser:
+		m.ClearInternalOwnerUser()
+		return nil
+	case controlimplementation.EdgeInternalOwnerGroup:
+		m.ClearInternalOwnerGroup()
+		return nil
+	case controlimplementation.EdgeInternalOwnerIdentityHolder:
+		m.ClearInternalOwnerIdentityHolder()
+		return nil
+	case controlimplementation.EdgeDelegateUser:
+		m.ClearDelegateUser()
+		return nil
+	case controlimplementation.EdgeDelegateGroup:
+		m.ClearDelegateGroup()
+		return nil
+	case controlimplementation.EdgeDelegateIdentityHolder:
+		m.ClearDelegateIdentityHolder()
 		return nil
 	}
 	return fmt.Errorf("unknown ControlImplementation unique edge %s", name)
@@ -46296,6 +47535,24 @@ func (m *ControlImplementationMutation) ResetEdge(name string) error {
 	case controlimplementation.EdgeViewers:
 		m.ResetViewers()
 		return nil
+	case controlimplementation.EdgeInternalOwnerUser:
+		m.ResetInternalOwnerUser()
+		return nil
+	case controlimplementation.EdgeInternalOwnerGroup:
+		m.ResetInternalOwnerGroup()
+		return nil
+	case controlimplementation.EdgeInternalOwnerIdentityHolder:
+		m.ResetInternalOwnerIdentityHolder()
+		return nil
+	case controlimplementation.EdgeDelegateUser:
+		m.ResetDelegateUser()
+		return nil
+	case controlimplementation.EdgeDelegateGroup:
+		m.ResetDelegateGroup()
+		return nil
+	case controlimplementation.EdgeDelegateIdentityHolder:
+		m.ResetDelegateIdentityHolder()
+		return nil
 	case controlimplementation.EdgeControls:
 		m.ResetControls()
 		return nil
@@ -46304,6 +47561,18 @@ func (m *ControlImplementationMutation) ResetEdge(name string) error {
 		return nil
 	case controlimplementation.EdgeTasks:
 		m.ResetTasks()
+		return nil
+	case controlimplementation.EdgeEvidence:
+		m.ResetEvidence()
+		return nil
+	case controlimplementation.EdgePlatforms:
+		m.ResetPlatforms()
+		return nil
+	case controlimplementation.EdgeSystemDetails:
+		m.ResetSystemDetails()
+		return nil
+	case controlimplementation.EdgeComments:
+		m.ResetComments()
 		return nil
 	}
 	return fmt.Errorf("unknown ControlImplementation edge %s", name)
@@ -74964,6 +76233,7 @@ type EntityMutation struct {
 	entity_relationship_state_name              *string
 	entity_security_questionnaire_status_name   *string
 	entity_source_type_name                     *string
+	entity_category_name                        *string
 	environment_name                            *string
 	scope_name                                  *string
 	name                                        *string
@@ -75009,6 +76279,8 @@ type EntityMutation struct {
 	vendor_metadata                             *map[string]interface{}
 	logo_remote_url                             *string
 	observed_at                                 *models.DateTime
+	vat_number                                  *string
+	address                                     *models.Address
 	clearedFields                               map[string]struct{}
 	integration_runs                            map[string]struct{}
 	removedintegration_runs                     map[string]struct{}
@@ -75044,6 +76316,8 @@ type EntityMutation struct {
 	clearedentity_security_questionnaire_status bool
 	entity_source_type                          *string
 	clearedentity_source_type                   bool
+	entity_category                             *string
+	clearedentity_category                      bool
 	environment                                 *string
 	clearedenvironment                          bool
 	scope                                       *string
@@ -77115,6 +78389,104 @@ func (m *EntityMutation) EntitySourceTypeIDCleared() bool {
 func (m *EntityMutation) ResetEntitySourceTypeID() {
 	m.entity_source_type = nil
 	delete(m.clearedFields, entity.FieldEntitySourceTypeID)
+}
+
+// SetEntityCategoryName sets the "entity_category_name" field.
+func (m *EntityMutation) SetEntityCategoryName(s string) {
+	m.entity_category_name = &s
+}
+
+// EntityCategoryName returns the value of the "entity_category_name" field in the mutation.
+func (m *EntityMutation) EntityCategoryName() (r string, exists bool) {
+	v := m.entity_category_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntityCategoryName returns the old "entity_category_name" field's value of the Entity entity.
+// If the Entity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityMutation) OldEntityCategoryName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntityCategoryName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntityCategoryName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntityCategoryName: %w", err)
+	}
+	return oldValue.EntityCategoryName, nil
+}
+
+// ClearEntityCategoryName clears the value of the "entity_category_name" field.
+func (m *EntityMutation) ClearEntityCategoryName() {
+	m.entity_category_name = nil
+	m.clearedFields[entity.FieldEntityCategoryName] = struct{}{}
+}
+
+// EntityCategoryNameCleared returns if the "entity_category_name" field was cleared in this mutation.
+func (m *EntityMutation) EntityCategoryNameCleared() bool {
+	_, ok := m.clearedFields[entity.FieldEntityCategoryName]
+	return ok
+}
+
+// ResetEntityCategoryName resets all changes to the "entity_category_name" field.
+func (m *EntityMutation) ResetEntityCategoryName() {
+	m.entity_category_name = nil
+	delete(m.clearedFields, entity.FieldEntityCategoryName)
+}
+
+// SetEntityCategoryID sets the "entity_category_id" field.
+func (m *EntityMutation) SetEntityCategoryID(s string) {
+	m.entity_category = &s
+}
+
+// EntityCategoryID returns the value of the "entity_category_id" field in the mutation.
+func (m *EntityMutation) EntityCategoryID() (r string, exists bool) {
+	v := m.entity_category
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntityCategoryID returns the old "entity_category_id" field's value of the Entity entity.
+// If the Entity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityMutation) OldEntityCategoryID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntityCategoryID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntityCategoryID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntityCategoryID: %w", err)
+	}
+	return oldValue.EntityCategoryID, nil
+}
+
+// ClearEntityCategoryID clears the value of the "entity_category_id" field.
+func (m *EntityMutation) ClearEntityCategoryID() {
+	m.entity_category = nil
+	m.clearedFields[entity.FieldEntityCategoryID] = struct{}{}
+}
+
+// EntityCategoryIDCleared returns if the "entity_category_id" field was cleared in this mutation.
+func (m *EntityMutation) EntityCategoryIDCleared() bool {
+	_, ok := m.clearedFields[entity.FieldEntityCategoryID]
+	return ok
+}
+
+// ResetEntityCategoryID resets all changes to the "entity_category_id" field.
+func (m *EntityMutation) ResetEntityCategoryID() {
+	m.entity_category = nil
+	delete(m.clearedFields, entity.FieldEntityCategoryID)
 }
 
 // SetEnvironmentName sets the "environment_name" field.
@@ -79241,6 +80613,104 @@ func (m *EntityMutation) ResetObservedAt() {
 	delete(m.clearedFields, entity.FieldObservedAt)
 }
 
+// SetVatNumber sets the "vat_number" field.
+func (m *EntityMutation) SetVatNumber(s string) {
+	m.vat_number = &s
+}
+
+// VatNumber returns the value of the "vat_number" field in the mutation.
+func (m *EntityMutation) VatNumber() (r string, exists bool) {
+	v := m.vat_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVatNumber returns the old "vat_number" field's value of the Entity entity.
+// If the Entity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityMutation) OldVatNumber(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVatNumber is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVatNumber requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVatNumber: %w", err)
+	}
+	return oldValue.VatNumber, nil
+}
+
+// ClearVatNumber clears the value of the "vat_number" field.
+func (m *EntityMutation) ClearVatNumber() {
+	m.vat_number = nil
+	m.clearedFields[entity.FieldVatNumber] = struct{}{}
+}
+
+// VatNumberCleared returns if the "vat_number" field was cleared in this mutation.
+func (m *EntityMutation) VatNumberCleared() bool {
+	_, ok := m.clearedFields[entity.FieldVatNumber]
+	return ok
+}
+
+// ResetVatNumber resets all changes to the "vat_number" field.
+func (m *EntityMutation) ResetVatNumber() {
+	m.vat_number = nil
+	delete(m.clearedFields, entity.FieldVatNumber)
+}
+
+// SetAddress sets the "address" field.
+func (m *EntityMutation) SetAddress(value models.Address) {
+	m.address = &value
+}
+
+// Address returns the value of the "address" field in the mutation.
+func (m *EntityMutation) Address() (r models.Address, exists bool) {
+	v := m.address
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAddress returns the old "address" field's value of the Entity entity.
+// If the Entity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityMutation) OldAddress(ctx context.Context) (v models.Address, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAddress is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAddress requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAddress: %w", err)
+	}
+	return oldValue.Address, nil
+}
+
+// ClearAddress clears the value of the "address" field.
+func (m *EntityMutation) ClearAddress() {
+	m.address = nil
+	m.clearedFields[entity.FieldAddress] = struct{}{}
+}
+
+// AddressCleared returns if the "address" field was cleared in this mutation.
+func (m *EntityMutation) AddressCleared() bool {
+	_, ok := m.clearedFields[entity.FieldAddress]
+	return ok
+}
+
+// ResetAddress resets all changes to the "address" field.
+func (m *EntityMutation) ResetAddress() {
+	m.address = nil
+	delete(m.clearedFields, entity.FieldAddress)
+}
+
 // AddIntegrationRunIDs adds the "integration_runs" edge to the IntegrationRun entity by ids.
 func (m *EntityMutation) AddIntegrationRunIDs(ids ...string) {
 	if m.integration_runs == nil {
@@ -79752,6 +81222,33 @@ func (m *EntityMutation) EntitySourceTypeIDs() (ids []string) {
 func (m *EntityMutation) ResetEntitySourceType() {
 	m.entity_source_type = nil
 	m.clearedentity_source_type = false
+}
+
+// ClearEntityCategory clears the "entity_category" edge to the CustomTypeEnum entity.
+func (m *EntityMutation) ClearEntityCategory() {
+	m.clearedentity_category = true
+	m.clearedFields[entity.FieldEntityCategoryID] = struct{}{}
+}
+
+// EntityCategoryCleared reports if the "entity_category" edge to the CustomTypeEnum entity was cleared.
+func (m *EntityMutation) EntityCategoryCleared() bool {
+	return m.EntityCategoryIDCleared() || m.clearedentity_category
+}
+
+// EntityCategoryIDs returns the "entity_category" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// EntityCategoryID instead. It exists only for internal usage by the builders.
+func (m *EntityMutation) EntityCategoryIDs() (ids []string) {
+	if id := m.entity_category; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetEntityCategory resets all changes to the "entity_category" edge.
+func (m *EntityMutation) ResetEntityCategory() {
+	m.entity_category = nil
+	m.clearedentity_category = false
 }
 
 // ClearEnvironment clears the "environment" edge to the CustomTypeEnum entity.
@@ -81300,7 +82797,7 @@ func (m *EntityMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EntityMutation) Fields() []string {
-	fields := make([]string, 0, 78)
+	fields := make([]string, 0, 82)
 	if m.created_at != nil {
 		fields = append(fields, entity.FieldCreatedAt)
 	}
@@ -81414,6 +82911,12 @@ func (m *EntityMutation) Fields() []string {
 	}
 	if m.entity_source_type != nil {
 		fields = append(fields, entity.FieldEntitySourceTypeID)
+	}
+	if m.entity_category_name != nil {
+		fields = append(fields, entity.FieldEntityCategoryName)
+	}
+	if m.entity_category != nil {
+		fields = append(fields, entity.FieldEntityCategoryID)
 	}
 	if m.environment_name != nil {
 		fields = append(fields, entity.FieldEnvironmentName)
@@ -81535,6 +83038,12 @@ func (m *EntityMutation) Fields() []string {
 	if m.observed_at != nil {
 		fields = append(fields, entity.FieldObservedAt)
 	}
+	if m.vat_number != nil {
+		fields = append(fields, entity.FieldVatNumber)
+	}
+	if m.address != nil {
+		fields = append(fields, entity.FieldAddress)
+	}
 	return fields
 }
 
@@ -81619,6 +83128,10 @@ func (m *EntityMutation) Field(name string) (ent.Value, bool) {
 		return m.EntitySourceTypeName()
 	case entity.FieldEntitySourceTypeID:
 		return m.EntitySourceTypeID()
+	case entity.FieldEntityCategoryName:
+		return m.EntityCategoryName()
+	case entity.FieldEntityCategoryID:
+		return m.EntityCategoryID()
 	case entity.FieldEnvironmentName:
 		return m.EnvironmentName()
 	case entity.FieldEnvironmentID:
@@ -81699,6 +83212,10 @@ func (m *EntityMutation) Field(name string) (ent.Value, bool) {
 		return m.LogoFileID()
 	case entity.FieldObservedAt:
 		return m.ObservedAt()
+	case entity.FieldVatNumber:
+		return m.VatNumber()
+	case entity.FieldAddress:
+		return m.Address()
 	}
 	return nil, false
 }
@@ -81784,6 +83301,10 @@ func (m *EntityMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldEntitySourceTypeName(ctx)
 	case entity.FieldEntitySourceTypeID:
 		return m.OldEntitySourceTypeID(ctx)
+	case entity.FieldEntityCategoryName:
+		return m.OldEntityCategoryName(ctx)
+	case entity.FieldEntityCategoryID:
+		return m.OldEntityCategoryID(ctx)
 	case entity.FieldEnvironmentName:
 		return m.OldEnvironmentName(ctx)
 	case entity.FieldEnvironmentID:
@@ -81864,6 +83385,10 @@ func (m *EntityMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldLogoFileID(ctx)
 	case entity.FieldObservedAt:
 		return m.OldObservedAt(ctx)
+	case entity.FieldVatNumber:
+		return m.OldVatNumber(ctx)
+	case entity.FieldAddress:
+		return m.OldAddress(ctx)
 	}
 	return nil, fmt.Errorf("unknown Entity field %s", name)
 }
@@ -82138,6 +83663,20 @@ func (m *EntityMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEntitySourceTypeID(v)
+		return nil
+	case entity.FieldEntityCategoryName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntityCategoryName(v)
+		return nil
+	case entity.FieldEntityCategoryID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntityCategoryID(v)
 		return nil
 	case entity.FieldEnvironmentName:
 		v, ok := value.(string)
@@ -82419,6 +83958,20 @@ func (m *EntityMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetObservedAt(v)
 		return nil
+	case entity.FieldVatNumber:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVatNumber(v)
+		return nil
+	case entity.FieldAddress:
+		v, ok := value.(models.Address)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAddress(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Entity field %s", name)
 }
@@ -82614,6 +84167,12 @@ func (m *EntityMutation) ClearedFields() []string {
 	if m.FieldCleared(entity.FieldEntitySourceTypeID) {
 		fields = append(fields, entity.FieldEntitySourceTypeID)
 	}
+	if m.FieldCleared(entity.FieldEntityCategoryName) {
+		fields = append(fields, entity.FieldEntityCategoryName)
+	}
+	if m.FieldCleared(entity.FieldEntityCategoryID) {
+		fields = append(fields, entity.FieldEntityCategoryID)
+	}
 	if m.FieldCleared(entity.FieldEnvironmentName) {
 		fields = append(fields, entity.FieldEnvironmentName)
 	}
@@ -82733,6 +84292,12 @@ func (m *EntityMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(entity.FieldObservedAt) {
 		fields = append(fields, entity.FieldObservedAt)
+	}
+	if m.FieldCleared(entity.FieldVatNumber) {
+		fields = append(fields, entity.FieldVatNumber)
+	}
+	if m.FieldCleared(entity.FieldAddress) {
+		fields = append(fields, entity.FieldAddress)
 	}
 	return fields
 }
@@ -82862,6 +84427,12 @@ func (m *EntityMutation) ClearField(name string) error {
 	case entity.FieldEntitySourceTypeID:
 		m.ClearEntitySourceTypeID()
 		return nil
+	case entity.FieldEntityCategoryName:
+		m.ClearEntityCategoryName()
+		return nil
+	case entity.FieldEntityCategoryID:
+		m.ClearEntityCategoryID()
+		return nil
 	case entity.FieldEnvironmentName:
 		m.ClearEnvironmentName()
 		return nil
@@ -82981,6 +84552,12 @@ func (m *EntityMutation) ClearField(name string) error {
 		return nil
 	case entity.FieldObservedAt:
 		m.ClearObservedAt()
+		return nil
+	case entity.FieldVatNumber:
+		m.ClearVatNumber()
+		return nil
+	case entity.FieldAddress:
+		m.ClearAddress()
 		return nil
 	}
 	return fmt.Errorf("unknown Entity nullable field %s", name)
@@ -83104,6 +84681,12 @@ func (m *EntityMutation) ResetField(name string) error {
 	case entity.FieldEntitySourceTypeID:
 		m.ResetEntitySourceTypeID()
 		return nil
+	case entity.FieldEntityCategoryName:
+		m.ResetEntityCategoryName()
+		return nil
+	case entity.FieldEntityCategoryID:
+		m.ResetEntityCategoryID()
+		return nil
 	case entity.FieldEnvironmentName:
 		m.ResetEnvironmentName()
 		return nil
@@ -83224,13 +84807,19 @@ func (m *EntityMutation) ResetField(name string) error {
 	case entity.FieldObservedAt:
 		m.ResetObservedAt()
 		return nil
+	case entity.FieldVatNumber:
+		m.ResetVatNumber()
+		return nil
+	case entity.FieldAddress:
+		m.ResetAddress()
+		return nil
 	}
 	return fmt.Errorf("unknown Entity field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *EntityMutation) AddedEdges() []string {
-	edges := make([]string, 0, 45)
+	edges := make([]string, 0, 46)
 	if m.integration_runs != nil {
 		edges = append(edges, entity.EdgeIntegrationRuns)
 	}
@@ -83275,6 +84864,9 @@ func (m *EntityMutation) AddedEdges() []string {
 	}
 	if m.entity_source_type != nil {
 		edges = append(edges, entity.EdgeEntitySourceType)
+	}
+	if m.entity_category != nil {
+		edges = append(edges, entity.EdgeEntityCategory)
 	}
 	if m.environment != nil {
 		edges = append(edges, entity.EdgeEnvironment)
@@ -83439,6 +85031,10 @@ func (m *EntityMutation) AddedIDs(name string) []ent.Value {
 		}
 	case entity.EdgeEntitySourceType:
 		if id := m.entity_source_type; id != nil {
+			return []ent.Value{*id}
+		}
+	case entity.EdgeEntityCategory:
+		if id := m.entity_category; id != nil {
 			return []ent.Value{*id}
 		}
 	case entity.EdgeEnvironment:
@@ -83619,7 +85215,7 @@ func (m *EntityMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *EntityMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 45)
+	edges := make([]string, 0, 46)
 	if m.removedintegration_runs != nil {
 		edges = append(edges, entity.EdgeIntegrationRuns)
 	}
@@ -83903,7 +85499,7 @@ func (m *EntityMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *EntityMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 45)
+	edges := make([]string, 0, 46)
 	if m.clearedintegration_runs {
 		edges = append(edges, entity.EdgeIntegrationRuns)
 	}
@@ -83948,6 +85544,9 @@ func (m *EntityMutation) ClearedEdges() []string {
 	}
 	if m.clearedentity_source_type {
 		edges = append(edges, entity.EdgeEntitySourceType)
+	}
+	if m.clearedentity_category {
+		edges = append(edges, entity.EdgeEntityCategory)
 	}
 	if m.clearedenvironment {
 		edges = append(edges, entity.EdgeEnvironment)
@@ -84076,6 +85675,8 @@ func (m *EntityMutation) EdgeCleared(name string) bool {
 		return m.clearedentity_security_questionnaire_status
 	case entity.EdgeEntitySourceType:
 		return m.clearedentity_source_type
+	case entity.EdgeEntityCategory:
+		return m.clearedentity_category
 	case entity.EdgeEnvironment:
 		return m.clearedenvironment
 	case entity.EdgeScope:
@@ -84177,6 +85778,9 @@ func (m *EntityMutation) ClearEdge(name string) error {
 	case entity.EdgeEntitySourceType:
 		m.ClearEntitySourceType()
 		return nil
+	case entity.EdgeEntityCategory:
+		m.ClearEntityCategory()
+		return nil
 	case entity.EdgeEnvironment:
 		m.ClearEnvironment()
 		return nil
@@ -84241,6 +85845,9 @@ func (m *EntityMutation) ResetEdge(name string) error {
 		return nil
 	case entity.EdgeEntitySourceType:
 		m.ResetEntitySourceType()
+		return nil
+	case entity.EdgeEntityCategory:
+		m.ResetEntityCategory()
 		return nil
 	case entity.EdgeEnvironment:
 		m.ResetEnvironment()
@@ -93460,6 +95067,9 @@ type FileMutation struct {
 	trust_center_entities                  map[string]struct{}
 	removedtrust_center_entities           map[string]struct{}
 	clearedtrust_center_entities           bool
+	share_links                            map[string]struct{}
+	removedshare_links                     map[string]struct{}
+	clearedshare_links                     bool
 	trust_center_doc                       map[string]struct{}
 	removedtrust_center_doc                map[string]struct{}
 	clearedtrust_center_doc                bool
@@ -96321,6 +97931,60 @@ func (m *FileMutation) ResetTrustCenterEntities() {
 	m.removedtrust_center_entities = nil
 }
 
+// AddShareLinkIDs adds the "share_links" edge to the ShareLink entity by ids.
+func (m *FileMutation) AddShareLinkIDs(ids ...string) {
+	if m.share_links == nil {
+		m.share_links = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.share_links[ids[i]] = struct{}{}
+	}
+}
+
+// ClearShareLinks clears the "share_links" edge to the ShareLink entity.
+func (m *FileMutation) ClearShareLinks() {
+	m.clearedshare_links = true
+}
+
+// ShareLinksCleared reports if the "share_links" edge to the ShareLink entity was cleared.
+func (m *FileMutation) ShareLinksCleared() bool {
+	return m.clearedshare_links
+}
+
+// RemoveShareLinkIDs removes the "share_links" edge to the ShareLink entity by IDs.
+func (m *FileMutation) RemoveShareLinkIDs(ids ...string) {
+	if m.removedshare_links == nil {
+		m.removedshare_links = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.share_links, ids[i])
+		m.removedshare_links[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedShareLinks returns the removed IDs of the "share_links" edge to the ShareLink entity.
+func (m *FileMutation) RemovedShareLinksIDs() (ids []string) {
+	for id := range m.removedshare_links {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ShareLinksIDs returns the "share_links" edge IDs in the mutation.
+func (m *FileMutation) ShareLinksIDs() (ids []string) {
+	for id := range m.share_links {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetShareLinks resets all changes to the "share_links" edge.
+func (m *FileMutation) ResetShareLinks() {
+	m.share_links = nil
+	m.clearedshare_links = false
+	m.removedshare_links = nil
+}
+
 // AddTrustCenterDocIDs adds the "trust_center_doc" edge to the TrustCenterDoc entity by ids.
 func (m *FileMutation) AddTrustCenterDocIDs(ids ...string) {
 	if m.trust_center_doc == nil {
@@ -97709,7 +99373,7 @@ func (m *FileMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *FileMutation) AddedEdges() []string {
-	edges := make([]string, 0, 27)
+	edges := make([]string, 0, 28)
 	if m.environment != nil {
 		edges = append(edges, file.EdgeEnvironment)
 	}
@@ -97766,6 +99430,9 @@ func (m *FileMutation) AddedEdges() []string {
 	}
 	if m.trust_center_entities != nil {
 		edges = append(edges, file.EdgeTrustCenterEntities)
+	}
+	if m.share_links != nil {
+		edges = append(edges, file.EdgeShareLinks)
 	}
 	if m.trust_center_doc != nil {
 		edges = append(edges, file.EdgeTrustCenterDoc)
@@ -97906,6 +99573,12 @@ func (m *FileMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case file.EdgeShareLinks:
+		ids := make([]ent.Value, 0, len(m.share_links))
+		for id := range m.share_links {
+			ids = append(ids, id)
+		}
+		return ids
 	case file.EdgeTrustCenterDoc:
 		ids := make([]ent.Value, 0, len(m.trust_center_doc))
 		for id := range m.trust_center_doc {
@@ -97960,7 +99633,7 @@ func (m *FileMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *FileMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 27)
+	edges := make([]string, 0, 28)
 	if m.removedorganization != nil {
 		edges = append(edges, file.EdgeOrganization)
 	}
@@ -98008,6 +99681,9 @@ func (m *FileMutation) RemovedEdges() []string {
 	}
 	if m.removedtrust_center_entities != nil {
 		edges = append(edges, file.EdgeTrustCenterEntities)
+	}
+	if m.removedshare_links != nil {
+		edges = append(edges, file.EdgeShareLinks)
 	}
 	if m.removedtrust_center_doc != nil {
 		edges = append(edges, file.EdgeTrustCenterDoc)
@@ -98136,6 +99812,12 @@ func (m *FileMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case file.EdgeShareLinks:
+		ids := make([]ent.Value, 0, len(m.removedshare_links))
+		for id := range m.removedshare_links {
+			ids = append(ids, id)
+		}
+		return ids
 	case file.EdgeTrustCenterDoc:
 		ids := make([]ent.Value, 0, len(m.removedtrust_center_doc))
 		for id := range m.removedtrust_center_doc {
@@ -98190,7 +99872,7 @@ func (m *FileMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *FileMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 27)
+	edges := make([]string, 0, 28)
 	if m.clearedenvironment {
 		edges = append(edges, file.EdgeEnvironment)
 	}
@@ -98247,6 +99929,9 @@ func (m *FileMutation) ClearedEdges() []string {
 	}
 	if m.clearedtrust_center_entities {
 		edges = append(edges, file.EdgeTrustCenterEntities)
+	}
+	if m.clearedshare_links {
+		edges = append(edges, file.EdgeShareLinks)
 	}
 	if m.clearedtrust_center_doc {
 		edges = append(edges, file.EdgeTrustCenterDoc)
@@ -98317,6 +100002,8 @@ func (m *FileMutation) EdgeCleared(name string) bool {
 		return m.clearedsecrets
 	case file.EdgeTrustCenterEntities:
 		return m.clearedtrust_center_entities
+	case file.EdgeShareLinks:
+		return m.clearedshare_links
 	case file.EdgeTrustCenterDoc:
 		return m.clearedtrust_center_doc
 	case file.EdgeOriginalTrustCenterDoc:
@@ -98414,6 +100101,9 @@ func (m *FileMutation) ResetEdge(name string) error {
 		return nil
 	case file.EdgeTrustCenterEntities:
 		m.ResetTrustCenterEntities()
+		return nil
+	case file.EdgeShareLinks:
+		m.ResetShareLinks()
 		return nil
 	case file.EdgeTrustCenterDoc:
 		m.ResetTrustCenterDoc()
@@ -152694,61 +154384,63 @@ func (m *NarrativeMutation) ResetEdge(name string) error {
 // NoteMutation represents an operation that mutates the Note nodes in the graph.
 type NoteMutation struct {
 	config
-	op                       Op
-	typ                      string
-	id                       *string
-	created_at               *time.Time
-	updated_at               *time.Time
-	created_by               *string
-	updated_by               *string
-	updated_by_impersonator  *string
-	deleted_at               *time.Time
-	deleted_by               *string
-	display_id               *string
-	title                    *string
-	text                     *string
-	text_json                *[]interface{}
-	appendtext_json          []interface{}
-	note_ref                 *string
-	is_edited                *bool
-	notify_subscribers       *bool
-	notified_at              *time.Time
-	clearedFields            map[string]struct{}
-	owner                    *string
-	clearedowner             bool
-	task                     *string
-	clearedtask              bool
-	control                  *string
-	clearedcontrol           bool
-	subcontrol               *string
-	clearedsubcontrol        bool
-	procedure                *string
-	clearedprocedure         bool
-	risk                     *string
-	clearedrisk              bool
-	internal_policy          *string
-	clearedinternal_policy   bool
-	review                   *string
-	clearedreview            bool
-	vulnerability            *string
-	clearedvulnerability     bool
-	finding                  *string
-	clearedfinding           bool
-	evidence                 *string
-	clearedevidence          bool
-	trust_center             *string
-	clearedtrust_center      bool
-	discussion               *string
-	cleareddiscussion        bool
-	trust_center_faqs        map[string]struct{}
-	removedtrust_center_faqs map[string]struct{}
-	clearedtrust_center_faqs bool
-	files                    map[string]struct{}
-	removedfiles             map[string]struct{}
-	clearedfiles             bool
-	done                     bool
-	oldValue                 func(context.Context) (*Note, error)
-	predicates               []predicate.Note
+	op                            Op
+	typ                           string
+	id                            *string
+	created_at                    *time.Time
+	updated_at                    *time.Time
+	created_by                    *string
+	updated_by                    *string
+	updated_by_impersonator       *string
+	deleted_at                    *time.Time
+	deleted_by                    *string
+	display_id                    *string
+	title                         *string
+	text                          *string
+	text_json                     *[]interface{}
+	appendtext_json               []interface{}
+	note_ref                      *string
+	is_edited                     *bool
+	notify_subscribers            *bool
+	notified_at                   *time.Time
+	clearedFields                 map[string]struct{}
+	owner                         *string
+	clearedowner                  bool
+	task                          *string
+	clearedtask                   bool
+	control                       *string
+	clearedcontrol                bool
+	subcontrol                    *string
+	clearedsubcontrol             bool
+	procedure                     *string
+	clearedprocedure              bool
+	risk                          *string
+	clearedrisk                   bool
+	internal_policy               *string
+	clearedinternal_policy        bool
+	review                        *string
+	clearedreview                 bool
+	vulnerability                 *string
+	clearedvulnerability          bool
+	finding                       *string
+	clearedfinding                bool
+	control_implementation        *string
+	clearedcontrol_implementation bool
+	evidence                      *string
+	clearedevidence               bool
+	trust_center                  *string
+	clearedtrust_center           bool
+	discussion                    *string
+	cleareddiscussion             bool
+	trust_center_faqs             map[string]struct{}
+	removedtrust_center_faqs      map[string]struct{}
+	clearedtrust_center_faqs      bool
+	files                         map[string]struct{}
+	removedfiles                  map[string]struct{}
+	clearedfiles                  bool
+	done                          bool
+	oldValue                      func(context.Context) (*Note, error)
+	predicates                    []predicate.Note
 }
 
 var _ ent.Mutation = (*NoteMutation)(nil)
@@ -154092,6 +155784,45 @@ func (m *NoteMutation) ResetFinding() {
 	m.clearedfinding = false
 }
 
+// SetControlImplementationID sets the "control_implementation" edge to the ControlImplementation entity by id.
+func (m *NoteMutation) SetControlImplementationID(id string) {
+	m.control_implementation = &id
+}
+
+// ClearControlImplementation clears the "control_implementation" edge to the ControlImplementation entity.
+func (m *NoteMutation) ClearControlImplementation() {
+	m.clearedcontrol_implementation = true
+}
+
+// ControlImplementationCleared reports if the "control_implementation" edge to the ControlImplementation entity was cleared.
+func (m *NoteMutation) ControlImplementationCleared() bool {
+	return m.clearedcontrol_implementation
+}
+
+// ControlImplementationID returns the "control_implementation" edge ID in the mutation.
+func (m *NoteMutation) ControlImplementationID() (id string, exists bool) {
+	if m.control_implementation != nil {
+		return *m.control_implementation, true
+	}
+	return
+}
+
+// ControlImplementationIDs returns the "control_implementation" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ControlImplementationID instead. It exists only for internal usage by the builders.
+func (m *NoteMutation) ControlImplementationIDs() (ids []string) {
+	if id := m.control_implementation; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetControlImplementation resets all changes to the "control_implementation" edge.
+func (m *NoteMutation) ResetControlImplementation() {
+	m.control_implementation = nil
+	m.clearedcontrol_implementation = false
+}
+
 // SetEvidenceID sets the "evidence" edge to the Evidence entity by id.
 func (m *NoteMutation) SetEvidenceID(id string) {
 	m.evidence = &id
@@ -154808,7 +156539,7 @@ func (m *NoteMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *NoteMutation) AddedEdges() []string {
-	edges := make([]string, 0, 15)
+	edges := make([]string, 0, 16)
 	if m.owner != nil {
 		edges = append(edges, note.EdgeOwner)
 	}
@@ -154838,6 +156569,9 @@ func (m *NoteMutation) AddedEdges() []string {
 	}
 	if m.finding != nil {
 		edges = append(edges, note.EdgeFinding)
+	}
+	if m.control_implementation != nil {
+		edges = append(edges, note.EdgeControlImplementation)
 	}
 	if m.evidence != nil {
 		edges = append(edges, note.EdgeEvidence)
@@ -154901,6 +156635,10 @@ func (m *NoteMutation) AddedIDs(name string) []ent.Value {
 		if id := m.finding; id != nil {
 			return []ent.Value{*id}
 		}
+	case note.EdgeControlImplementation:
+		if id := m.control_implementation; id != nil {
+			return []ent.Value{*id}
+		}
 	case note.EdgeEvidence:
 		if id := m.evidence; id != nil {
 			return []ent.Value{*id}
@@ -154931,7 +156669,7 @@ func (m *NoteMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *NoteMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 15)
+	edges := make([]string, 0, 16)
 	if m.removedtrust_center_faqs != nil {
 		edges = append(edges, note.EdgeTrustCenterFaqs)
 	}
@@ -154963,7 +156701,7 @@ func (m *NoteMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *NoteMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 15)
+	edges := make([]string, 0, 16)
 	if m.clearedowner {
 		edges = append(edges, note.EdgeOwner)
 	}
@@ -154993,6 +156731,9 @@ func (m *NoteMutation) ClearedEdges() []string {
 	}
 	if m.clearedfinding {
 		edges = append(edges, note.EdgeFinding)
+	}
+	if m.clearedcontrol_implementation {
+		edges = append(edges, note.EdgeControlImplementation)
 	}
 	if m.clearedevidence {
 		edges = append(edges, note.EdgeEvidence)
@@ -155036,6 +156777,8 @@ func (m *NoteMutation) EdgeCleared(name string) bool {
 		return m.clearedvulnerability
 	case note.EdgeFinding:
 		return m.clearedfinding
+	case note.EdgeControlImplementation:
+		return m.clearedcontrol_implementation
 	case note.EdgeEvidence:
 		return m.clearedevidence
 	case note.EdgeTrustCenter:
@@ -155084,6 +156827,9 @@ func (m *NoteMutation) ClearEdge(name string) error {
 	case note.EdgeFinding:
 		m.ClearFinding()
 		return nil
+	case note.EdgeControlImplementation:
+		m.ClearControlImplementation()
+		return nil
 	case note.EdgeEvidence:
 		m.ClearEvidence()
 		return nil
@@ -155130,6 +156876,9 @@ func (m *NoteMutation) ResetEdge(name string) error {
 		return nil
 	case note.EdgeFinding:
 		m.ResetFinding()
+		return nil
+	case note.EdgeControlImplementation:
+		m.ResetControlImplementation()
 		return nil
 	case note.EdgeEvidence:
 		m.ResetEvidence()
@@ -171952,6 +173701,9 @@ type OrganizationMutation struct {
 	scan_creators                                 map[string]struct{}
 	removedscan_creators                          map[string]struct{}
 	clearedscan_creators                          bool
+	share_link_creators                           map[string]struct{}
+	removedshare_link_creators                    map[string]struct{}
+	clearedshare_link_creators                    bool
 	sla_definition_creators                       map[string]struct{}
 	removedsla_definition_creators                map[string]struct{}
 	clearedsla_definition_creators                bool
@@ -172036,6 +173788,9 @@ type OrganizationMutation struct {
 	risk_manager                                  map[string]struct{}
 	removedrisk_manager                           map[string]struct{}
 	clearedrisk_manager                           bool
+	share_link_manager                            map[string]struct{}
+	removedshare_link_manager                     map[string]struct{}
+	clearedshare_link_manager                     bool
 	trust_center_manager                          map[string]struct{}
 	removedtrust_center_manager                   map[string]struct{}
 	clearedtrust_center_manager                   bool
@@ -172293,6 +174048,12 @@ type OrganizationMutation struct {
 	check_results                                 map[string]struct{}
 	removedcheck_results                          map[string]struct{}
 	clearedcheck_results                          bool
+	share_links                                   map[string]struct{}
+	removedshare_links                            map[string]struct{}
+	clearedshare_links                            bool
+	share_link_access_events                      map[string]struct{}
+	removedshare_link_access_events               map[string]struct{}
+	clearedshare_link_access_events               bool
 	members                                       map[string]struct{}
 	removedmembers                                map[string]struct{}
 	clearedmembers                                bool
@@ -175869,6 +177630,60 @@ func (m *OrganizationMutation) ResetScanCreators() {
 	m.removedscan_creators = nil
 }
 
+// AddShareLinkCreatorIDs adds the "share_link_creators" edge to the Group entity by ids.
+func (m *OrganizationMutation) AddShareLinkCreatorIDs(ids ...string) {
+	if m.share_link_creators == nil {
+		m.share_link_creators = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.share_link_creators[ids[i]] = struct{}{}
+	}
+}
+
+// ClearShareLinkCreators clears the "share_link_creators" edge to the Group entity.
+func (m *OrganizationMutation) ClearShareLinkCreators() {
+	m.clearedshare_link_creators = true
+}
+
+// ShareLinkCreatorsCleared reports if the "share_link_creators" edge to the Group entity was cleared.
+func (m *OrganizationMutation) ShareLinkCreatorsCleared() bool {
+	return m.clearedshare_link_creators
+}
+
+// RemoveShareLinkCreatorIDs removes the "share_link_creators" edge to the Group entity by IDs.
+func (m *OrganizationMutation) RemoveShareLinkCreatorIDs(ids ...string) {
+	if m.removedshare_link_creators == nil {
+		m.removedshare_link_creators = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.share_link_creators, ids[i])
+		m.removedshare_link_creators[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedShareLinkCreators returns the removed IDs of the "share_link_creators" edge to the Group entity.
+func (m *OrganizationMutation) RemovedShareLinkCreatorsIDs() (ids []string) {
+	for id := range m.removedshare_link_creators {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ShareLinkCreatorsIDs returns the "share_link_creators" edge IDs in the mutation.
+func (m *OrganizationMutation) ShareLinkCreatorsIDs() (ids []string) {
+	for id := range m.share_link_creators {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetShareLinkCreators resets all changes to the "share_link_creators" edge.
+func (m *OrganizationMutation) ResetShareLinkCreators() {
+	m.share_link_creators = nil
+	m.clearedshare_link_creators = false
+	m.removedshare_link_creators = nil
+}
+
 // AddSLADefinitionCreatorIDs adds the "sla_definition_creators" edge to the Group entity by ids.
 func (m *OrganizationMutation) AddSLADefinitionCreatorIDs(ids ...string) {
 	if m.sla_definition_creators == nil {
@@ -177379,6 +179194,60 @@ func (m *OrganizationMutation) ResetRiskManager() {
 	m.risk_manager = nil
 	m.clearedrisk_manager = false
 	m.removedrisk_manager = nil
+}
+
+// AddShareLinkManagerIDs adds the "share_link_manager" edge to the Group entity by ids.
+func (m *OrganizationMutation) AddShareLinkManagerIDs(ids ...string) {
+	if m.share_link_manager == nil {
+		m.share_link_manager = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.share_link_manager[ids[i]] = struct{}{}
+	}
+}
+
+// ClearShareLinkManager clears the "share_link_manager" edge to the Group entity.
+func (m *OrganizationMutation) ClearShareLinkManager() {
+	m.clearedshare_link_manager = true
+}
+
+// ShareLinkManagerCleared reports if the "share_link_manager" edge to the Group entity was cleared.
+func (m *OrganizationMutation) ShareLinkManagerCleared() bool {
+	return m.clearedshare_link_manager
+}
+
+// RemoveShareLinkManagerIDs removes the "share_link_manager" edge to the Group entity by IDs.
+func (m *OrganizationMutation) RemoveShareLinkManagerIDs(ids ...string) {
+	if m.removedshare_link_manager == nil {
+		m.removedshare_link_manager = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.share_link_manager, ids[i])
+		m.removedshare_link_manager[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedShareLinkManager returns the removed IDs of the "share_link_manager" edge to the Group entity.
+func (m *OrganizationMutation) RemovedShareLinkManagerIDs() (ids []string) {
+	for id := range m.removedshare_link_manager {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ShareLinkManagerIDs returns the "share_link_manager" edge IDs in the mutation.
+func (m *OrganizationMutation) ShareLinkManagerIDs() (ids []string) {
+	for id := range m.share_link_manager {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetShareLinkManager resets all changes to the "share_link_manager" edge.
+func (m *OrganizationMutation) ResetShareLinkManager() {
+	m.share_link_manager = nil
+	m.clearedshare_link_manager = false
+	m.removedshare_link_manager = nil
 }
 
 // AddTrustCenterManagerIDs adds the "trust_center_manager" edge to the Group entity by ids.
@@ -182021,6 +183890,114 @@ func (m *OrganizationMutation) ResetCheckResults() {
 	m.removedcheck_results = nil
 }
 
+// AddShareLinkIDs adds the "share_links" edge to the ShareLink entity by ids.
+func (m *OrganizationMutation) AddShareLinkIDs(ids ...string) {
+	if m.share_links == nil {
+		m.share_links = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.share_links[ids[i]] = struct{}{}
+	}
+}
+
+// ClearShareLinks clears the "share_links" edge to the ShareLink entity.
+func (m *OrganizationMutation) ClearShareLinks() {
+	m.clearedshare_links = true
+}
+
+// ShareLinksCleared reports if the "share_links" edge to the ShareLink entity was cleared.
+func (m *OrganizationMutation) ShareLinksCleared() bool {
+	return m.clearedshare_links
+}
+
+// RemoveShareLinkIDs removes the "share_links" edge to the ShareLink entity by IDs.
+func (m *OrganizationMutation) RemoveShareLinkIDs(ids ...string) {
+	if m.removedshare_links == nil {
+		m.removedshare_links = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.share_links, ids[i])
+		m.removedshare_links[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedShareLinks returns the removed IDs of the "share_links" edge to the ShareLink entity.
+func (m *OrganizationMutation) RemovedShareLinksIDs() (ids []string) {
+	for id := range m.removedshare_links {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ShareLinksIDs returns the "share_links" edge IDs in the mutation.
+func (m *OrganizationMutation) ShareLinksIDs() (ids []string) {
+	for id := range m.share_links {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetShareLinks resets all changes to the "share_links" edge.
+func (m *OrganizationMutation) ResetShareLinks() {
+	m.share_links = nil
+	m.clearedshare_links = false
+	m.removedshare_links = nil
+}
+
+// AddShareLinkAccessEventIDs adds the "share_link_access_events" edge to the ShareLinkAccessEvent entity by ids.
+func (m *OrganizationMutation) AddShareLinkAccessEventIDs(ids ...string) {
+	if m.share_link_access_events == nil {
+		m.share_link_access_events = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.share_link_access_events[ids[i]] = struct{}{}
+	}
+}
+
+// ClearShareLinkAccessEvents clears the "share_link_access_events" edge to the ShareLinkAccessEvent entity.
+func (m *OrganizationMutation) ClearShareLinkAccessEvents() {
+	m.clearedshare_link_access_events = true
+}
+
+// ShareLinkAccessEventsCleared reports if the "share_link_access_events" edge to the ShareLinkAccessEvent entity was cleared.
+func (m *OrganizationMutation) ShareLinkAccessEventsCleared() bool {
+	return m.clearedshare_link_access_events
+}
+
+// RemoveShareLinkAccessEventIDs removes the "share_link_access_events" edge to the ShareLinkAccessEvent entity by IDs.
+func (m *OrganizationMutation) RemoveShareLinkAccessEventIDs(ids ...string) {
+	if m.removedshare_link_access_events == nil {
+		m.removedshare_link_access_events = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.share_link_access_events, ids[i])
+		m.removedshare_link_access_events[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedShareLinkAccessEvents returns the removed IDs of the "share_link_access_events" edge to the ShareLinkAccessEvent entity.
+func (m *OrganizationMutation) RemovedShareLinkAccessEventsIDs() (ids []string) {
+	for id := range m.removedshare_link_access_events {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ShareLinkAccessEventsIDs returns the "share_link_access_events" edge IDs in the mutation.
+func (m *OrganizationMutation) ShareLinkAccessEventsIDs() (ids []string) {
+	for id := range m.share_link_access_events {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetShareLinkAccessEvents resets all changes to the "share_link_access_events" edge.
+func (m *OrganizationMutation) ResetShareLinkAccessEvents() {
+	m.share_link_access_events = nil
+	m.clearedshare_link_access_events = false
+	m.removedshare_link_access_events = nil
+}
+
 // AddMemberIDs adds the "members" edge to the OrgMembership entity by ids.
 func (m *OrganizationMutation) AddMemberIDs(ids ...string) {
 	if m.members == nil {
@@ -182596,7 +184573,7 @@ func (m *OrganizationMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *OrganizationMutation) AddedEdges() []string {
-	edges := make([]string, 0, 164)
+	edges := make([]string, 0, 168)
 	if m.action_plan_creators != nil {
 		edges = append(edges, organization.EdgeActionPlanCreators)
 	}
@@ -182741,6 +184718,9 @@ func (m *OrganizationMutation) AddedEdges() []string {
 	if m.scan_creators != nil {
 		edges = append(edges, organization.EdgeScanCreators)
 	}
+	if m.share_link_creators != nil {
+		edges = append(edges, organization.EdgeShareLinkCreators)
+	}
 	if m.sla_definition_creators != nil {
 		edges = append(edges, organization.EdgeSLADefinitionCreators)
 	}
@@ -182824,6 +184804,9 @@ func (m *OrganizationMutation) AddedEdges() []string {
 	}
 	if m.risk_manager != nil {
 		edges = append(edges, organization.EdgeRiskManager)
+	}
+	if m.share_link_manager != nil {
+		edges = append(edges, organization.EdgeShareLinkManager)
 	}
 	if m.trust_center_manager != nil {
 		edges = append(edges, organization.EdgeTrustCenterManager)
@@ -183085,6 +185068,12 @@ func (m *OrganizationMutation) AddedEdges() []string {
 	}
 	if m.check_results != nil {
 		edges = append(edges, organization.EdgeCheckResults)
+	}
+	if m.share_links != nil {
+		edges = append(edges, organization.EdgeShareLinks)
+	}
+	if m.share_link_access_events != nil {
+		edges = append(edges, organization.EdgeShareLinkAccessEvents)
 	}
 	if m.members != nil {
 		edges = append(edges, organization.EdgeMembers)
@@ -183384,6 +185373,12 @@ func (m *OrganizationMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case organization.EdgeShareLinkCreators:
+		ids := make([]ent.Value, 0, len(m.share_link_creators))
+		for id := range m.share_link_creators {
+			ids = append(ids, id)
+		}
+		return ids
 	case organization.EdgeSLADefinitionCreators:
 		ids := make([]ent.Value, 0, len(m.sla_definition_creators))
 		for id := range m.sla_definition_creators {
@@ -183549,6 +185544,12 @@ func (m *OrganizationMutation) AddedIDs(name string) []ent.Value {
 	case organization.EdgeRiskManager:
 		ids := make([]ent.Value, 0, len(m.risk_manager))
 		for id := range m.risk_manager {
+			ids = append(ids, id)
+		}
+		return ids
+	case organization.EdgeShareLinkManager:
+		ids := make([]ent.Value, 0, len(m.share_link_manager))
+		for id := range m.share_link_manager {
 			ids = append(ids, id)
 		}
 		return ids
@@ -184066,6 +186067,18 @@ func (m *OrganizationMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case organization.EdgeShareLinks:
+		ids := make([]ent.Value, 0, len(m.share_links))
+		for id := range m.share_links {
+			ids = append(ids, id)
+		}
+		return ids
+	case organization.EdgeShareLinkAccessEvents:
+		ids := make([]ent.Value, 0, len(m.share_link_access_events))
+		for id := range m.share_link_access_events {
+			ids = append(ids, id)
+		}
+		return ids
 	case organization.EdgeMembers:
 		ids := make([]ent.Value, 0, len(m.members))
 		for id := range m.members {
@@ -184078,7 +186091,7 @@ func (m *OrganizationMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *OrganizationMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 164)
+	edges := make([]string, 0, 168)
 	if m.removedaction_plan_creators != nil {
 		edges = append(edges, organization.EdgeActionPlanCreators)
 	}
@@ -184223,6 +186236,9 @@ func (m *OrganizationMutation) RemovedEdges() []string {
 	if m.removedscan_creators != nil {
 		edges = append(edges, organization.EdgeScanCreators)
 	}
+	if m.removedshare_link_creators != nil {
+		edges = append(edges, organization.EdgeShareLinkCreators)
+	}
 	if m.removedsla_definition_creators != nil {
 		edges = append(edges, organization.EdgeSLADefinitionCreators)
 	}
@@ -184306,6 +186322,9 @@ func (m *OrganizationMutation) RemovedEdges() []string {
 	}
 	if m.removedrisk_manager != nil {
 		edges = append(edges, organization.EdgeRiskManager)
+	}
+	if m.removedshare_link_manager != nil {
+		edges = append(edges, organization.EdgeShareLinkManager)
 	}
 	if m.removedtrust_center_manager != nil {
 		edges = append(edges, organization.EdgeTrustCenterManager)
@@ -184555,6 +186574,12 @@ func (m *OrganizationMutation) RemovedEdges() []string {
 	}
 	if m.removedcheck_results != nil {
 		edges = append(edges, organization.EdgeCheckResults)
+	}
+	if m.removedshare_links != nil {
+		edges = append(edges, organization.EdgeShareLinks)
+	}
+	if m.removedshare_link_access_events != nil {
+		edges = append(edges, organization.EdgeShareLinkAccessEvents)
 	}
 	if m.removedmembers != nil {
 		edges = append(edges, organization.EdgeMembers)
@@ -184854,6 +186879,12 @@ func (m *OrganizationMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case organization.EdgeShareLinkCreators:
+		ids := make([]ent.Value, 0, len(m.removedshare_link_creators))
+		for id := range m.removedshare_link_creators {
+			ids = append(ids, id)
+		}
+		return ids
 	case organization.EdgeSLADefinitionCreators:
 		ids := make([]ent.Value, 0, len(m.removedsla_definition_creators))
 		for id := range m.removedsla_definition_creators {
@@ -185019,6 +187050,12 @@ func (m *OrganizationMutation) RemovedIDs(name string) []ent.Value {
 	case organization.EdgeRiskManager:
 		ids := make([]ent.Value, 0, len(m.removedrisk_manager))
 		for id := range m.removedrisk_manager {
+			ids = append(ids, id)
+		}
+		return ids
+	case organization.EdgeShareLinkManager:
+		ids := make([]ent.Value, 0, len(m.removedshare_link_manager))
+		for id := range m.removedshare_link_manager {
 			ids = append(ids, id)
 		}
 		return ids
@@ -185520,6 +187557,18 @@ func (m *OrganizationMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case organization.EdgeShareLinks:
+		ids := make([]ent.Value, 0, len(m.removedshare_links))
+		for id := range m.removedshare_links {
+			ids = append(ids, id)
+		}
+		return ids
+	case organization.EdgeShareLinkAccessEvents:
+		ids := make([]ent.Value, 0, len(m.removedshare_link_access_events))
+		for id := range m.removedshare_link_access_events {
+			ids = append(ids, id)
+		}
+		return ids
 	case organization.EdgeMembers:
 		ids := make([]ent.Value, 0, len(m.removedmembers))
 		for id := range m.removedmembers {
@@ -185532,7 +187581,7 @@ func (m *OrganizationMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *OrganizationMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 164)
+	edges := make([]string, 0, 168)
 	if m.clearedaction_plan_creators {
 		edges = append(edges, organization.EdgeActionPlanCreators)
 	}
@@ -185677,6 +187726,9 @@ func (m *OrganizationMutation) ClearedEdges() []string {
 	if m.clearedscan_creators {
 		edges = append(edges, organization.EdgeScanCreators)
 	}
+	if m.clearedshare_link_creators {
+		edges = append(edges, organization.EdgeShareLinkCreators)
+	}
 	if m.clearedsla_definition_creators {
 		edges = append(edges, organization.EdgeSLADefinitionCreators)
 	}
@@ -185760,6 +187812,9 @@ func (m *OrganizationMutation) ClearedEdges() []string {
 	}
 	if m.clearedrisk_manager {
 		edges = append(edges, organization.EdgeRiskManager)
+	}
+	if m.clearedshare_link_manager {
+		edges = append(edges, organization.EdgeShareLinkManager)
 	}
 	if m.clearedtrust_center_manager {
 		edges = append(edges, organization.EdgeTrustCenterManager)
@@ -186022,6 +188077,12 @@ func (m *OrganizationMutation) ClearedEdges() []string {
 	if m.clearedcheck_results {
 		edges = append(edges, organization.EdgeCheckResults)
 	}
+	if m.clearedshare_links {
+		edges = append(edges, organization.EdgeShareLinks)
+	}
+	if m.clearedshare_link_access_events {
+		edges = append(edges, organization.EdgeShareLinkAccessEvents)
+	}
 	if m.clearedmembers {
 		edges = append(edges, organization.EdgeMembers)
 	}
@@ -186128,6 +188189,8 @@ func (m *OrganizationMutation) EdgeCleared(name string) bool {
 		return m.clearedrisk_creators
 	case organization.EdgeScanCreators:
 		return m.clearedscan_creators
+	case organization.EdgeShareLinkCreators:
+		return m.clearedshare_link_creators
 	case organization.EdgeSLADefinitionCreators:
 		return m.clearedsla_definition_creators
 	case organization.EdgeStandardCreators:
@@ -186184,6 +188247,8 @@ func (m *OrganizationMutation) EdgeCleared(name string) bool {
 		return m.clearedregistry_manager
 	case organization.EdgeRiskManager:
 		return m.clearedrisk_manager
+	case organization.EdgeShareLinkManager:
+		return m.clearedshare_link_manager
 	case organization.EdgeTrustCenterManager:
 		return m.clearedtrust_center_manager
 	case organization.EdgeWorkflowManager:
@@ -186358,6 +188423,10 @@ func (m *OrganizationMutation) EdgeCleared(name string) bool {
 		return m.clearedvendor_risk_scores
 	case organization.EdgeCheckResults:
 		return m.clearedcheck_results
+	case organization.EdgeShareLinks:
+		return m.clearedshare_links
+	case organization.EdgeShareLinkAccessEvents:
+		return m.clearedshare_link_access_events
 	case organization.EdgeMembers:
 		return m.clearedmembers
 	}
@@ -186532,6 +188601,9 @@ func (m *OrganizationMutation) ResetEdge(name string) error {
 	case organization.EdgeScanCreators:
 		m.ResetScanCreators()
 		return nil
+	case organization.EdgeShareLinkCreators:
+		m.ResetShareLinkCreators()
+		return nil
 	case organization.EdgeSLADefinitionCreators:
 		m.ResetSLADefinitionCreators()
 		return nil
@@ -186615,6 +188687,9 @@ func (m *OrganizationMutation) ResetEdge(name string) error {
 		return nil
 	case organization.EdgeRiskManager:
 		m.ResetRiskManager()
+		return nil
+	case organization.EdgeShareLinkManager:
+		m.ResetShareLinkManager()
 		return nil
 	case organization.EdgeTrustCenterManager:
 		m.ResetTrustCenterManager()
@@ -186876,6 +188951,12 @@ func (m *OrganizationMutation) ResetEdge(name string) error {
 		return nil
 	case organization.EdgeCheckResults:
 		m.ResetCheckResults()
+		return nil
+	case organization.EdgeShareLinks:
+		m.ResetShareLinks()
+		return nil
+	case organization.EdgeShareLinkAccessEvents:
+		m.ResetShareLinkAccessEvents()
 		return nil
 	case organization.EdgeMembers:
 		m.ResetMembers()
@@ -188358,6 +190439,7 @@ type OrganizationSettingMutation struct {
 	allowed_email_domains               *[]string
 	appendallowed_email_domains         []string
 	allow_matching_domains_autojoin     *bool
+	external_sharing_enabled            *bool
 	identity_provider                   *enums.SSOProvider
 	identity_provider_client_id         *string
 	identity_provider_client_secret     *string
@@ -189459,6 +191541,55 @@ func (m *OrganizationSettingMutation) ResetAllowMatchingDomainsAutojoin() {
 	delete(m.clearedFields, organizationsetting.FieldAllowMatchingDomainsAutojoin)
 }
 
+// SetExternalSharingEnabled sets the "external_sharing_enabled" field.
+func (m *OrganizationSettingMutation) SetExternalSharingEnabled(b bool) {
+	m.external_sharing_enabled = &b
+}
+
+// ExternalSharingEnabled returns the value of the "external_sharing_enabled" field in the mutation.
+func (m *OrganizationSettingMutation) ExternalSharingEnabled() (r bool, exists bool) {
+	v := m.external_sharing_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalSharingEnabled returns the old "external_sharing_enabled" field's value of the OrganizationSetting entity.
+// If the OrganizationSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationSettingMutation) OldExternalSharingEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalSharingEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalSharingEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalSharingEnabled: %w", err)
+	}
+	return oldValue.ExternalSharingEnabled, nil
+}
+
+// ClearExternalSharingEnabled clears the value of the "external_sharing_enabled" field.
+func (m *OrganizationSettingMutation) ClearExternalSharingEnabled() {
+	m.external_sharing_enabled = nil
+	m.clearedFields[organizationsetting.FieldExternalSharingEnabled] = struct{}{}
+}
+
+// ExternalSharingEnabledCleared returns if the "external_sharing_enabled" field was cleared in this mutation.
+func (m *OrganizationSettingMutation) ExternalSharingEnabledCleared() bool {
+	_, ok := m.clearedFields[organizationsetting.FieldExternalSharingEnabled]
+	return ok
+}
+
+// ResetExternalSharingEnabled resets all changes to the "external_sharing_enabled" field.
+func (m *OrganizationSettingMutation) ResetExternalSharingEnabled() {
+	m.external_sharing_enabled = nil
+	delete(m.clearedFields, organizationsetting.FieldExternalSharingEnabled)
+}
+
 // SetIdentityProvider sets the "identity_provider" field.
 func (m *OrganizationSettingMutation) SetIdentityProvider(ep enums.SSOProvider) {
 	m.identity_provider = &ep
@@ -190436,7 +192567,7 @@ func (m *OrganizationSettingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OrganizationSettingMutation) Fields() []string {
-	fields := make([]string, 0, 37)
+	fields := make([]string, 0, 38)
 	if m.created_at != nil {
 		fields = append(fields, organizationsetting.FieldCreatedAt)
 	}
@@ -190493,6 +192624,9 @@ func (m *OrganizationSettingMutation) Fields() []string {
 	}
 	if m.allow_matching_domains_autojoin != nil {
 		fields = append(fields, organizationsetting.FieldAllowMatchingDomainsAutojoin)
+	}
+	if m.external_sharing_enabled != nil {
+		fields = append(fields, organizationsetting.FieldExternalSharingEnabled)
 	}
 	if m.identity_provider != nil {
 		fields = append(fields, organizationsetting.FieldIdentityProvider)
@@ -190594,6 +192728,8 @@ func (m *OrganizationSettingMutation) Field(name string) (ent.Value, bool) {
 		return m.AllowedEmailDomains()
 	case organizationsetting.FieldAllowMatchingDomainsAutojoin:
 		return m.AllowMatchingDomainsAutojoin()
+	case organizationsetting.FieldExternalSharingEnabled:
+		return m.ExternalSharingEnabled()
 	case organizationsetting.FieldIdentityProvider:
 		return m.IdentityProvider()
 	case organizationsetting.FieldIdentityProviderClientID:
@@ -190677,6 +192813,8 @@ func (m *OrganizationSettingMutation) OldField(ctx context.Context, name string)
 		return m.OldAllowedEmailDomains(ctx)
 	case organizationsetting.FieldAllowMatchingDomainsAutojoin:
 		return m.OldAllowMatchingDomainsAutojoin(ctx)
+	case organizationsetting.FieldExternalSharingEnabled:
+		return m.OldExternalSharingEnabled(ctx)
 	case organizationsetting.FieldIdentityProvider:
 		return m.OldIdentityProvider(ctx)
 	case organizationsetting.FieldIdentityProviderClientID:
@@ -190854,6 +192992,13 @@ func (m *OrganizationSettingMutation) SetField(name string, value ent.Value) err
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAllowMatchingDomainsAutojoin(v)
+		return nil
+	case organizationsetting.FieldExternalSharingEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalSharingEnabled(v)
 		return nil
 	case organizationsetting.FieldIdentityProvider:
 		v, ok := value.(enums.SSOProvider)
@@ -191065,6 +193210,9 @@ func (m *OrganizationSettingMutation) ClearedFields() []string {
 	if m.FieldCleared(organizationsetting.FieldAllowMatchingDomainsAutojoin) {
 		fields = append(fields, organizationsetting.FieldAllowMatchingDomainsAutojoin)
 	}
+	if m.FieldCleared(organizationsetting.FieldExternalSharingEnabled) {
+		fields = append(fields, organizationsetting.FieldExternalSharingEnabled)
+	}
 	if m.FieldCleared(organizationsetting.FieldIdentityProvider) {
 		fields = append(fields, organizationsetting.FieldIdentityProvider)
 	}
@@ -191175,6 +193323,9 @@ func (m *OrganizationSettingMutation) ClearField(name string) error {
 	case organizationsetting.FieldAllowMatchingDomainsAutojoin:
 		m.ClearAllowMatchingDomainsAutojoin()
 		return nil
+	case organizationsetting.FieldExternalSharingEnabled:
+		m.ClearExternalSharingEnabled()
+		return nil
 	case organizationsetting.FieldIdentityProvider:
 		m.ClearIdentityProvider()
 		return nil
@@ -191281,6 +193432,9 @@ func (m *OrganizationSettingMutation) ResetField(name string) error {
 		return nil
 	case organizationsetting.FieldAllowMatchingDomainsAutojoin:
 		m.ResetAllowMatchingDomainsAutojoin()
+		return nil
+	case organizationsetting.FieldExternalSharingEnabled:
+		m.ResetExternalSharingEnabled()
 		return nil
 	case organizationsetting.FieldIdentityProvider:
 		m.ResetIdentityProvider()
@@ -194562,6 +196716,12 @@ type PlatformMutation struct {
 	controls                               map[string]struct{}
 	removedcontrols                        map[string]struct{}
 	clearedcontrols                        bool
+	control_implementations                map[string]struct{}
+	removedcontrol_implementations         map[string]struct{}
+	clearedcontrol_implementations         bool
+	reviews                                map[string]struct{}
+	removedreviews                         map[string]struct{}
+	clearedreviews                         bool
 	assessments                            map[string]struct{}
 	removedassessments                     map[string]struct{}
 	clearedassessments                     bool
@@ -199356,6 +201516,114 @@ func (m *PlatformMutation) ResetControls() {
 	m.removedcontrols = nil
 }
 
+// AddControlImplementationIDs adds the "control_implementations" edge to the ControlImplementation entity by ids.
+func (m *PlatformMutation) AddControlImplementationIDs(ids ...string) {
+	if m.control_implementations == nil {
+		m.control_implementations = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.control_implementations[ids[i]] = struct{}{}
+	}
+}
+
+// ClearControlImplementations clears the "control_implementations" edge to the ControlImplementation entity.
+func (m *PlatformMutation) ClearControlImplementations() {
+	m.clearedcontrol_implementations = true
+}
+
+// ControlImplementationsCleared reports if the "control_implementations" edge to the ControlImplementation entity was cleared.
+func (m *PlatformMutation) ControlImplementationsCleared() bool {
+	return m.clearedcontrol_implementations
+}
+
+// RemoveControlImplementationIDs removes the "control_implementations" edge to the ControlImplementation entity by IDs.
+func (m *PlatformMutation) RemoveControlImplementationIDs(ids ...string) {
+	if m.removedcontrol_implementations == nil {
+		m.removedcontrol_implementations = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.control_implementations, ids[i])
+		m.removedcontrol_implementations[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedControlImplementations returns the removed IDs of the "control_implementations" edge to the ControlImplementation entity.
+func (m *PlatformMutation) RemovedControlImplementationsIDs() (ids []string) {
+	for id := range m.removedcontrol_implementations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ControlImplementationsIDs returns the "control_implementations" edge IDs in the mutation.
+func (m *PlatformMutation) ControlImplementationsIDs() (ids []string) {
+	for id := range m.control_implementations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetControlImplementations resets all changes to the "control_implementations" edge.
+func (m *PlatformMutation) ResetControlImplementations() {
+	m.control_implementations = nil
+	m.clearedcontrol_implementations = false
+	m.removedcontrol_implementations = nil
+}
+
+// AddReviewIDs adds the "reviews" edge to the Review entity by ids.
+func (m *PlatformMutation) AddReviewIDs(ids ...string) {
+	if m.reviews == nil {
+		m.reviews = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.reviews[ids[i]] = struct{}{}
+	}
+}
+
+// ClearReviews clears the "reviews" edge to the Review entity.
+func (m *PlatformMutation) ClearReviews() {
+	m.clearedreviews = true
+}
+
+// ReviewsCleared reports if the "reviews" edge to the Review entity was cleared.
+func (m *PlatformMutation) ReviewsCleared() bool {
+	return m.clearedreviews
+}
+
+// RemoveReviewIDs removes the "reviews" edge to the Review entity by IDs.
+func (m *PlatformMutation) RemoveReviewIDs(ids ...string) {
+	if m.removedreviews == nil {
+		m.removedreviews = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.reviews, ids[i])
+		m.removedreviews[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedReviews returns the removed IDs of the "reviews" edge to the Review entity.
+func (m *PlatformMutation) RemovedReviewsIDs() (ids []string) {
+	for id := range m.removedreviews {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ReviewsIDs returns the "reviews" edge IDs in the mutation.
+func (m *PlatformMutation) ReviewsIDs() (ids []string) {
+	for id := range m.reviews {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetReviews resets all changes to the "reviews" edge.
+func (m *PlatformMutation) ResetReviews() {
+	m.reviews = nil
+	m.clearedreviews = false
+	m.removedreviews = nil
+}
+
 // AddAssessmentIDs adds the "assessments" edge to the Assessment entity by ids.
 func (m *PlatformMutation) AddAssessmentIDs(ids ...string) {
 	if m.assessments == nil {
@@ -201944,7 +204212,7 @@ func (m *PlatformMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PlatformMutation) AddedEdges() []string {
-	edges := make([]string, 0, 51)
+	edges := make([]string, 0, 53)
 	if m.integration_runs != nil {
 		edges = append(edges, platform.EdgeIntegrationRuns)
 	}
@@ -202046,6 +204314,12 @@ func (m *PlatformMutation) AddedEdges() []string {
 	}
 	if m.controls != nil {
 		edges = append(edges, platform.EdgeControls)
+	}
+	if m.control_implementations != nil {
+		edges = append(edges, platform.EdgeControlImplementations)
+	}
+	if m.reviews != nil {
+		edges = append(edges, platform.EdgeReviews)
 	}
 	if m.assessments != nil {
 		edges = append(edges, platform.EdgeAssessments)
@@ -202267,6 +204541,18 @@ func (m *PlatformMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case platform.EdgeControlImplementations:
+		ids := make([]ent.Value, 0, len(m.control_implementations))
+		for id := range m.control_implementations {
+			ids = append(ids, id)
+		}
+		return ids
+	case platform.EdgeReviews:
+		ids := make([]ent.Value, 0, len(m.reviews))
+		for id := range m.reviews {
+			ids = append(ids, id)
+		}
+		return ids
 	case platform.EdgeAssessments:
 		ids := make([]ent.Value, 0, len(m.assessments))
 		for id := range m.assessments {
@@ -202373,7 +204659,7 @@ func (m *PlatformMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PlatformMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 51)
+	edges := make([]string, 0, 53)
 	if m.removedintegration_runs != nil {
 		edges = append(edges, platform.EdgeIntegrationRuns)
 	}
@@ -202412,6 +204698,12 @@ func (m *PlatformMutation) RemovedEdges() []string {
 	}
 	if m.removedcontrols != nil {
 		edges = append(edges, platform.EdgeControls)
+	}
+	if m.removedcontrol_implementations != nil {
+		edges = append(edges, platform.EdgeControlImplementations)
+	}
+	if m.removedreviews != nil {
+		edges = append(edges, platform.EdgeReviews)
 	}
 	if m.removedassessments != nil {
 		edges = append(edges, platform.EdgeAssessments)
@@ -202546,6 +204838,18 @@ func (m *PlatformMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case platform.EdgeControlImplementations:
+		ids := make([]ent.Value, 0, len(m.removedcontrol_implementations))
+		for id := range m.removedcontrol_implementations {
+			ids = append(ids, id)
+		}
+		return ids
+	case platform.EdgeReviews:
+		ids := make([]ent.Value, 0, len(m.removedreviews))
+		for id := range m.removedreviews {
+			ids = append(ids, id)
+		}
+		return ids
 	case platform.EdgeAssessments:
 		ids := make([]ent.Value, 0, len(m.removedassessments))
 		for id := range m.removedassessments {
@@ -202648,7 +204952,7 @@ func (m *PlatformMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PlatformMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 51)
+	edges := make([]string, 0, 53)
 	if m.clearedintegration_runs {
 		edges = append(edges, platform.EdgeIntegrationRuns)
 	}
@@ -202750,6 +205054,12 @@ func (m *PlatformMutation) ClearedEdges() []string {
 	}
 	if m.clearedcontrols {
 		edges = append(edges, platform.EdgeControls)
+	}
+	if m.clearedcontrol_implementations {
+		edges = append(edges, platform.EdgeControlImplementations)
+	}
+	if m.clearedreviews {
+		edges = append(edges, platform.EdgeReviews)
 	}
 	if m.clearedassessments {
 		edges = append(edges, platform.EdgeAssessments)
@@ -202877,6 +205187,10 @@ func (m *PlatformMutation) EdgeCleared(name string) bool {
 		return m.clearedrisks
 	case platform.EdgeControls:
 		return m.clearedcontrols
+	case platform.EdgeControlImplementations:
+		return m.clearedcontrol_implementations
+	case platform.EdgeReviews:
+		return m.clearedreviews
 	case platform.EdgeAssessments:
 		return m.clearedassessments
 	case platform.EdgeScans:
@@ -203094,6 +205408,12 @@ func (m *PlatformMutation) ResetEdge(name string) error {
 		return nil
 	case platform.EdgeControls:
 		m.ResetControls()
+		return nil
+	case platform.EdgeControlImplementations:
+		m.ResetControlImplementations()
+		return nil
+	case platform.EdgeReviews:
+		m.ResetReviews()
 		return nil
 	case platform.EdgeAssessments:
 		m.ResetAssessments()
@@ -222784,113 +225104,149 @@ func (m *ReportMembershipMutation) ResetEdge(name string) error {
 // ReviewMutation represents an operation that mutates the Review nodes in the graph.
 type ReviewMutation struct {
 	config
-	op                        Op
-	typ                       string
-	id                        *string
-	created_at                *time.Time
-	updated_at                *time.Time
-	created_by                *string
-	updated_by                *string
-	updated_by_impersonator   *string
-	deleted_at                *time.Time
-	deleted_by                *string
-	tags                      *[]string
-	appendtags                []string
-	source_definition_id      *string
-	source_definition_version *string
-	source_instance_id        *string
-	managed_by                *string
-	integration_run_id        *string
-	source_key                *string
-	external_id               *string
-	system_owned              *bool
-	internal_notes            *string
-	system_internal_id        *string
-	environment_name          *string
-	scope_name                *string
-	external_owner_id         *string
-	title                     *string
-	state                     *string
-	status                    *enums.ReviewStatus
-	category                  *string
-	classification            *string
-	summary                   *string
-	details                   *string
-	reporter                  *string
-	approved                  *bool
-	reviewed_at               *models.DateTime
-	reported_at               *models.DateTime
-	approved_at               *models.DateTime
-	source                    *string
-	external_uri              *string
-	metadata                  *map[string]interface{}
-	raw_payload               *map[string]interface{}
-	clearedFields             map[string]struct{}
-	integration_runs          map[string]struct{}
-	removedintegration_runs   map[string]struct{}
-	clearedintegration_runs   bool
-	owner                     *string
-	clearedowner              bool
-	blocked_groups            map[string]struct{}
-	removedblocked_groups     map[string]struct{}
-	clearedblocked_groups     bool
-	editors                   map[string]struct{}
-	removededitors            map[string]struct{}
-	clearededitors            bool
-	environment               *string
-	clearedenvironment        bool
-	scope                     *string
-	clearedscope              bool
-	integrations              map[string]struct{}
-	removedintegrations       map[string]struct{}
-	clearedintegrations       bool
-	findings                  map[string]struct{}
-	removedfindings           map[string]struct{}
-	clearedfindings           bool
-	vulnerabilities           map[string]struct{}
-	removedvulnerabilities    map[string]struct{}
-	clearedvulnerabilities    bool
-	action_plans              map[string]struct{}
-	removedaction_plans       map[string]struct{}
-	clearedaction_plans       bool
-	remediations              map[string]struct{}
-	removedremediations       map[string]struct{}
-	clearedremediations       bool
-	controls                  map[string]struct{}
-	removedcontrols           map[string]struct{}
-	clearedcontrols           bool
-	subcontrols               map[string]struct{}
-	removedsubcontrols        map[string]struct{}
-	clearedsubcontrols        bool
-	risks                     map[string]struct{}
-	removedrisks              map[string]struct{}
-	clearedrisks              bool
-	programs                  map[string]struct{}
-	removedprograms           map[string]struct{}
-	clearedprograms           bool
-	assets                    map[string]struct{}
-	removedassets             map[string]struct{}
-	clearedassets             bool
-	entities                  map[string]struct{}
-	removedentities           map[string]struct{}
-	clearedentities           bool
-	tasks                     map[string]struct{}
-	removedtasks              map[string]struct{}
-	clearedtasks              bool
-	reviewer                  *string
-	clearedreviewer           bool
-	comments                  map[string]struct{}
-	removedcomments           map[string]struct{}
-	clearedcomments           bool
-	files                     map[string]struct{}
-	removedfiles              map[string]struct{}
-	clearedfiles              bool
-	internal_policies         map[string]struct{}
-	removedinternal_policies  map[string]struct{}
-	clearedinternal_policies  bool
-	done                      bool
-	oldValue                  func(context.Context) (*Review, error)
-	predicates                []predicate.Review
+	op                                    Op
+	typ                                   string
+	id                                    *string
+	created_at                            *time.Time
+	updated_at                            *time.Time
+	created_by                            *string
+	updated_by                            *string
+	updated_by_impersonator               *string
+	deleted_at                            *time.Time
+	deleted_by                            *string
+	tags                                  *[]string
+	appendtags                            []string
+	source_definition_id                  *string
+	source_definition_version             *string
+	source_instance_id                    *string
+	managed_by                            *string
+	integration_run_id                    *string
+	source_key                            *string
+	external_id                           *string
+	internal_owner                        *string
+	reviewed_by                           *string
+	delegate_name                         *string
+	system_owned                          *bool
+	internal_notes                        *string
+	system_internal_id                    *string
+	review_kind_name                      *string
+	review_classification_name            *string
+	review_state_name                     *string
+	environment_name                      *string
+	scope_name                            *string
+	external_owner_id                     *string
+	title                                 *string
+	state                                 *string
+	status                                *enums.ReviewStatus
+	category                              *string
+	classification                        *string
+	summary                               *string
+	details                               *string
+	reporter                              *string
+	approved                              *bool
+	reviewed_at                           *models.DateTime
+	reported_at                           *models.DateTime
+	approved_at                           *models.DateTime
+	source                                *string
+	external_uri                          *string
+	metadata                              *map[string]interface{}
+	raw_payload                           *map[string]interface{}
+	clearedFields                         map[string]struct{}
+	integration_runs                      map[string]struct{}
+	removedintegration_runs               map[string]struct{}
+	clearedintegration_runs               bool
+	owner                                 *string
+	clearedowner                          bool
+	blocked_groups                        map[string]struct{}
+	removedblocked_groups                 map[string]struct{}
+	clearedblocked_groups                 bool
+	editors                               map[string]struct{}
+	removededitors                        map[string]struct{}
+	clearededitors                        bool
+	internal_owner_user                   *string
+	clearedinternal_owner_user            bool
+	internal_owner_group                  *string
+	clearedinternal_owner_group           bool
+	internal_owner_identity_holder        *string
+	clearedinternal_owner_identity_holder bool
+	reviewed_by_user                      *string
+	clearedreviewed_by_user               bool
+	reviewed_by_group                     *string
+	clearedreviewed_by_group              bool
+	reviewed_by_identity_holder           *string
+	clearedreviewed_by_identity_holder    bool
+	delegate_user                         *string
+	cleareddelegate_user                  bool
+	delegate_group                        *string
+	cleareddelegate_group                 bool
+	delegate_identity_holder              *string
+	cleareddelegate_identity_holder       bool
+	review_kind                           *string
+	clearedreview_kind                    bool
+	review_classification                 *string
+	clearedreview_classification          bool
+	review_state                          *string
+	clearedreview_state                   bool
+	environment                           *string
+	clearedenvironment                    bool
+	scope                                 *string
+	clearedscope                          bool
+	integrations                          map[string]struct{}
+	removedintegrations                   map[string]struct{}
+	clearedintegrations                   bool
+	findings                              map[string]struct{}
+	removedfindings                       map[string]struct{}
+	clearedfindings                       bool
+	vulnerabilities                       map[string]struct{}
+	removedvulnerabilities                map[string]struct{}
+	clearedvulnerabilities                bool
+	action_plans                          map[string]struct{}
+	removedaction_plans                   map[string]struct{}
+	clearedaction_plans                   bool
+	remediations                          map[string]struct{}
+	removedremediations                   map[string]struct{}
+	clearedremediations                   bool
+	controls                              map[string]struct{}
+	removedcontrols                       map[string]struct{}
+	clearedcontrols                       bool
+	subcontrols                           map[string]struct{}
+	removedsubcontrols                    map[string]struct{}
+	clearedsubcontrols                    bool
+	risks                                 map[string]struct{}
+	removedrisks                          map[string]struct{}
+	clearedrisks                          bool
+	programs                              map[string]struct{}
+	removedprograms                       map[string]struct{}
+	clearedprograms                       bool
+	assets                                map[string]struct{}
+	removedassets                         map[string]struct{}
+	clearedassets                         bool
+	entities                              map[string]struct{}
+	removedentities                       map[string]struct{}
+	clearedentities                       bool
+	tasks                                 map[string]struct{}
+	removedtasks                          map[string]struct{}
+	clearedtasks                          bool
+	reviewer                              *string
+	clearedreviewer                       bool
+	comments                              map[string]struct{}
+	removedcomments                       map[string]struct{}
+	clearedcomments                       bool
+	files                                 map[string]struct{}
+	removedfiles                          map[string]struct{}
+	clearedfiles                          bool
+	platforms                             map[string]struct{}
+	removedplatforms                      map[string]struct{}
+	clearedplatforms                      bool
+	system_details                        map[string]struct{}
+	removedsystem_details                 map[string]struct{}
+	clearedsystem_details                 bool
+	internal_policies                     map[string]struct{}
+	removedinternal_policies              map[string]struct{}
+	clearedinternal_policies              bool
+	done                                  bool
+	oldValue                              func(context.Context) (*Review, error)
+	predicates                            []predicate.Review
 }
 
 var _ ent.Mutation = (*ReviewMutation)(nil)
@@ -223797,6 +226153,594 @@ func (m *ReviewMutation) ResetOwnerID() {
 	delete(m.clearedFields, review.FieldOwnerID)
 }
 
+// SetInternalOwner sets the "internal_owner" field.
+func (m *ReviewMutation) SetInternalOwner(s string) {
+	m.internal_owner = &s
+}
+
+// InternalOwner returns the value of the "internal_owner" field in the mutation.
+func (m *ReviewMutation) InternalOwner() (r string, exists bool) {
+	v := m.internal_owner
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwner returns the old "internal_owner" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldInternalOwner(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwner is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwner requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwner: %w", err)
+	}
+	return oldValue.InternalOwner, nil
+}
+
+// ClearInternalOwner clears the value of the "internal_owner" field.
+func (m *ReviewMutation) ClearInternalOwner() {
+	m.internal_owner = nil
+	m.clearedFields[review.FieldInternalOwner] = struct{}{}
+}
+
+// InternalOwnerCleared returns if the "internal_owner" field was cleared in this mutation.
+func (m *ReviewMutation) InternalOwnerCleared() bool {
+	_, ok := m.clearedFields[review.FieldInternalOwner]
+	return ok
+}
+
+// ResetInternalOwner resets all changes to the "internal_owner" field.
+func (m *ReviewMutation) ResetInternalOwner() {
+	m.internal_owner = nil
+	delete(m.clearedFields, review.FieldInternalOwner)
+}
+
+// SetInternalOwnerUserID sets the "internal_owner_user_id" field.
+func (m *ReviewMutation) SetInternalOwnerUserID(s string) {
+	m.internal_owner_user = &s
+}
+
+// InternalOwnerUserID returns the value of the "internal_owner_user_id" field in the mutation.
+func (m *ReviewMutation) InternalOwnerUserID() (r string, exists bool) {
+	v := m.internal_owner_user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwnerUserID returns the old "internal_owner_user_id" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldInternalOwnerUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwnerUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwnerUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwnerUserID: %w", err)
+	}
+	return oldValue.InternalOwnerUserID, nil
+}
+
+// ClearInternalOwnerUserID clears the value of the "internal_owner_user_id" field.
+func (m *ReviewMutation) ClearInternalOwnerUserID() {
+	m.internal_owner_user = nil
+	m.clearedFields[review.FieldInternalOwnerUserID] = struct{}{}
+}
+
+// InternalOwnerUserIDCleared returns if the "internal_owner_user_id" field was cleared in this mutation.
+func (m *ReviewMutation) InternalOwnerUserIDCleared() bool {
+	_, ok := m.clearedFields[review.FieldInternalOwnerUserID]
+	return ok
+}
+
+// ResetInternalOwnerUserID resets all changes to the "internal_owner_user_id" field.
+func (m *ReviewMutation) ResetInternalOwnerUserID() {
+	m.internal_owner_user = nil
+	delete(m.clearedFields, review.FieldInternalOwnerUserID)
+}
+
+// SetInternalOwnerGroupID sets the "internal_owner_group_id" field.
+func (m *ReviewMutation) SetInternalOwnerGroupID(s string) {
+	m.internal_owner_group = &s
+}
+
+// InternalOwnerGroupID returns the value of the "internal_owner_group_id" field in the mutation.
+func (m *ReviewMutation) InternalOwnerGroupID() (r string, exists bool) {
+	v := m.internal_owner_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwnerGroupID returns the old "internal_owner_group_id" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldInternalOwnerGroupID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwnerGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwnerGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwnerGroupID: %w", err)
+	}
+	return oldValue.InternalOwnerGroupID, nil
+}
+
+// ClearInternalOwnerGroupID clears the value of the "internal_owner_group_id" field.
+func (m *ReviewMutation) ClearInternalOwnerGroupID() {
+	m.internal_owner_group = nil
+	m.clearedFields[review.FieldInternalOwnerGroupID] = struct{}{}
+}
+
+// InternalOwnerGroupIDCleared returns if the "internal_owner_group_id" field was cleared in this mutation.
+func (m *ReviewMutation) InternalOwnerGroupIDCleared() bool {
+	_, ok := m.clearedFields[review.FieldInternalOwnerGroupID]
+	return ok
+}
+
+// ResetInternalOwnerGroupID resets all changes to the "internal_owner_group_id" field.
+func (m *ReviewMutation) ResetInternalOwnerGroupID() {
+	m.internal_owner_group = nil
+	delete(m.clearedFields, review.FieldInternalOwnerGroupID)
+}
+
+// SetInternalOwnerIdentityHolderID sets the "internal_owner_identity_holder_id" field.
+func (m *ReviewMutation) SetInternalOwnerIdentityHolderID(s string) {
+	m.internal_owner_identity_holder = &s
+}
+
+// InternalOwnerIdentityHolderID returns the value of the "internal_owner_identity_holder_id" field in the mutation.
+func (m *ReviewMutation) InternalOwnerIdentityHolderID() (r string, exists bool) {
+	v := m.internal_owner_identity_holder
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwnerIdentityHolderID returns the old "internal_owner_identity_holder_id" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldInternalOwnerIdentityHolderID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwnerIdentityHolderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwnerIdentityHolderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwnerIdentityHolderID: %w", err)
+	}
+	return oldValue.InternalOwnerIdentityHolderID, nil
+}
+
+// ClearInternalOwnerIdentityHolderID clears the value of the "internal_owner_identity_holder_id" field.
+func (m *ReviewMutation) ClearInternalOwnerIdentityHolderID() {
+	m.internal_owner_identity_holder = nil
+	m.clearedFields[review.FieldInternalOwnerIdentityHolderID] = struct{}{}
+}
+
+// InternalOwnerIdentityHolderIDCleared returns if the "internal_owner_identity_holder_id" field was cleared in this mutation.
+func (m *ReviewMutation) InternalOwnerIdentityHolderIDCleared() bool {
+	_, ok := m.clearedFields[review.FieldInternalOwnerIdentityHolderID]
+	return ok
+}
+
+// ResetInternalOwnerIdentityHolderID resets all changes to the "internal_owner_identity_holder_id" field.
+func (m *ReviewMutation) ResetInternalOwnerIdentityHolderID() {
+	m.internal_owner_identity_holder = nil
+	delete(m.clearedFields, review.FieldInternalOwnerIdentityHolderID)
+}
+
+// SetReviewedBy sets the "reviewed_by" field.
+func (m *ReviewMutation) SetReviewedBy(s string) {
+	m.reviewed_by = &s
+}
+
+// ReviewedBy returns the value of the "reviewed_by" field in the mutation.
+func (m *ReviewMutation) ReviewedBy() (r string, exists bool) {
+	v := m.reviewed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewedBy returns the old "reviewed_by" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldReviewedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewedBy: %w", err)
+	}
+	return oldValue.ReviewedBy, nil
+}
+
+// ClearReviewedBy clears the value of the "reviewed_by" field.
+func (m *ReviewMutation) ClearReviewedBy() {
+	m.reviewed_by = nil
+	m.clearedFields[review.FieldReviewedBy] = struct{}{}
+}
+
+// ReviewedByCleared returns if the "reviewed_by" field was cleared in this mutation.
+func (m *ReviewMutation) ReviewedByCleared() bool {
+	_, ok := m.clearedFields[review.FieldReviewedBy]
+	return ok
+}
+
+// ResetReviewedBy resets all changes to the "reviewed_by" field.
+func (m *ReviewMutation) ResetReviewedBy() {
+	m.reviewed_by = nil
+	delete(m.clearedFields, review.FieldReviewedBy)
+}
+
+// SetReviewedByUserID sets the "reviewed_by_user_id" field.
+func (m *ReviewMutation) SetReviewedByUserID(s string) {
+	m.reviewed_by_user = &s
+}
+
+// ReviewedByUserID returns the value of the "reviewed_by_user_id" field in the mutation.
+func (m *ReviewMutation) ReviewedByUserID() (r string, exists bool) {
+	v := m.reviewed_by_user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewedByUserID returns the old "reviewed_by_user_id" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldReviewedByUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewedByUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewedByUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewedByUserID: %w", err)
+	}
+	return oldValue.ReviewedByUserID, nil
+}
+
+// ClearReviewedByUserID clears the value of the "reviewed_by_user_id" field.
+func (m *ReviewMutation) ClearReviewedByUserID() {
+	m.reviewed_by_user = nil
+	m.clearedFields[review.FieldReviewedByUserID] = struct{}{}
+}
+
+// ReviewedByUserIDCleared returns if the "reviewed_by_user_id" field was cleared in this mutation.
+func (m *ReviewMutation) ReviewedByUserIDCleared() bool {
+	_, ok := m.clearedFields[review.FieldReviewedByUserID]
+	return ok
+}
+
+// ResetReviewedByUserID resets all changes to the "reviewed_by_user_id" field.
+func (m *ReviewMutation) ResetReviewedByUserID() {
+	m.reviewed_by_user = nil
+	delete(m.clearedFields, review.FieldReviewedByUserID)
+}
+
+// SetReviewedByGroupID sets the "reviewed_by_group_id" field.
+func (m *ReviewMutation) SetReviewedByGroupID(s string) {
+	m.reviewed_by_group = &s
+}
+
+// ReviewedByGroupID returns the value of the "reviewed_by_group_id" field in the mutation.
+func (m *ReviewMutation) ReviewedByGroupID() (r string, exists bool) {
+	v := m.reviewed_by_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewedByGroupID returns the old "reviewed_by_group_id" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldReviewedByGroupID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewedByGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewedByGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewedByGroupID: %w", err)
+	}
+	return oldValue.ReviewedByGroupID, nil
+}
+
+// ClearReviewedByGroupID clears the value of the "reviewed_by_group_id" field.
+func (m *ReviewMutation) ClearReviewedByGroupID() {
+	m.reviewed_by_group = nil
+	m.clearedFields[review.FieldReviewedByGroupID] = struct{}{}
+}
+
+// ReviewedByGroupIDCleared returns if the "reviewed_by_group_id" field was cleared in this mutation.
+func (m *ReviewMutation) ReviewedByGroupIDCleared() bool {
+	_, ok := m.clearedFields[review.FieldReviewedByGroupID]
+	return ok
+}
+
+// ResetReviewedByGroupID resets all changes to the "reviewed_by_group_id" field.
+func (m *ReviewMutation) ResetReviewedByGroupID() {
+	m.reviewed_by_group = nil
+	delete(m.clearedFields, review.FieldReviewedByGroupID)
+}
+
+// SetReviewedByIdentityHolderID sets the "reviewed_by_identity_holder_id" field.
+func (m *ReviewMutation) SetReviewedByIdentityHolderID(s string) {
+	m.reviewed_by_identity_holder = &s
+}
+
+// ReviewedByIdentityHolderID returns the value of the "reviewed_by_identity_holder_id" field in the mutation.
+func (m *ReviewMutation) ReviewedByIdentityHolderID() (r string, exists bool) {
+	v := m.reviewed_by_identity_holder
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewedByIdentityHolderID returns the old "reviewed_by_identity_holder_id" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldReviewedByIdentityHolderID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewedByIdentityHolderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewedByIdentityHolderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewedByIdentityHolderID: %w", err)
+	}
+	return oldValue.ReviewedByIdentityHolderID, nil
+}
+
+// ClearReviewedByIdentityHolderID clears the value of the "reviewed_by_identity_holder_id" field.
+func (m *ReviewMutation) ClearReviewedByIdentityHolderID() {
+	m.reviewed_by_identity_holder = nil
+	m.clearedFields[review.FieldReviewedByIdentityHolderID] = struct{}{}
+}
+
+// ReviewedByIdentityHolderIDCleared returns if the "reviewed_by_identity_holder_id" field was cleared in this mutation.
+func (m *ReviewMutation) ReviewedByIdentityHolderIDCleared() bool {
+	_, ok := m.clearedFields[review.FieldReviewedByIdentityHolderID]
+	return ok
+}
+
+// ResetReviewedByIdentityHolderID resets all changes to the "reviewed_by_identity_holder_id" field.
+func (m *ReviewMutation) ResetReviewedByIdentityHolderID() {
+	m.reviewed_by_identity_holder = nil
+	delete(m.clearedFields, review.FieldReviewedByIdentityHolderID)
+}
+
+// SetDelegateName sets the "delegate_name" field.
+func (m *ReviewMutation) SetDelegateName(s string) {
+	m.delegate_name = &s
+}
+
+// DelegateName returns the value of the "delegate_name" field in the mutation.
+func (m *ReviewMutation) DelegateName() (r string, exists bool) {
+	v := m.delegate_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateName returns the old "delegate_name" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldDelegateName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateName: %w", err)
+	}
+	return oldValue.DelegateName, nil
+}
+
+// ClearDelegateName clears the value of the "delegate_name" field.
+func (m *ReviewMutation) ClearDelegateName() {
+	m.delegate_name = nil
+	m.clearedFields[review.FieldDelegateName] = struct{}{}
+}
+
+// DelegateNameCleared returns if the "delegate_name" field was cleared in this mutation.
+func (m *ReviewMutation) DelegateNameCleared() bool {
+	_, ok := m.clearedFields[review.FieldDelegateName]
+	return ok
+}
+
+// ResetDelegateName resets all changes to the "delegate_name" field.
+func (m *ReviewMutation) ResetDelegateName() {
+	m.delegate_name = nil
+	delete(m.clearedFields, review.FieldDelegateName)
+}
+
+// SetDelegateUserID sets the "delegate_user_id" field.
+func (m *ReviewMutation) SetDelegateUserID(s string) {
+	m.delegate_user = &s
+}
+
+// DelegateUserID returns the value of the "delegate_user_id" field in the mutation.
+func (m *ReviewMutation) DelegateUserID() (r string, exists bool) {
+	v := m.delegate_user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateUserID returns the old "delegate_user_id" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldDelegateUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateUserID: %w", err)
+	}
+	return oldValue.DelegateUserID, nil
+}
+
+// ClearDelegateUserID clears the value of the "delegate_user_id" field.
+func (m *ReviewMutation) ClearDelegateUserID() {
+	m.delegate_user = nil
+	m.clearedFields[review.FieldDelegateUserID] = struct{}{}
+}
+
+// DelegateUserIDCleared returns if the "delegate_user_id" field was cleared in this mutation.
+func (m *ReviewMutation) DelegateUserIDCleared() bool {
+	_, ok := m.clearedFields[review.FieldDelegateUserID]
+	return ok
+}
+
+// ResetDelegateUserID resets all changes to the "delegate_user_id" field.
+func (m *ReviewMutation) ResetDelegateUserID() {
+	m.delegate_user = nil
+	delete(m.clearedFields, review.FieldDelegateUserID)
+}
+
+// SetDelegateGroupID sets the "delegate_group_id" field.
+func (m *ReviewMutation) SetDelegateGroupID(s string) {
+	m.delegate_group = &s
+}
+
+// DelegateGroupID returns the value of the "delegate_group_id" field in the mutation.
+func (m *ReviewMutation) DelegateGroupID() (r string, exists bool) {
+	v := m.delegate_group
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateGroupID returns the old "delegate_group_id" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldDelegateGroupID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateGroupID: %w", err)
+	}
+	return oldValue.DelegateGroupID, nil
+}
+
+// ClearDelegateGroupID clears the value of the "delegate_group_id" field.
+func (m *ReviewMutation) ClearDelegateGroupID() {
+	m.delegate_group = nil
+	m.clearedFields[review.FieldDelegateGroupID] = struct{}{}
+}
+
+// DelegateGroupIDCleared returns if the "delegate_group_id" field was cleared in this mutation.
+func (m *ReviewMutation) DelegateGroupIDCleared() bool {
+	_, ok := m.clearedFields[review.FieldDelegateGroupID]
+	return ok
+}
+
+// ResetDelegateGroupID resets all changes to the "delegate_group_id" field.
+func (m *ReviewMutation) ResetDelegateGroupID() {
+	m.delegate_group = nil
+	delete(m.clearedFields, review.FieldDelegateGroupID)
+}
+
+// SetDelegateIdentityHolderID sets the "delegate_identity_holder_id" field.
+func (m *ReviewMutation) SetDelegateIdentityHolderID(s string) {
+	m.delegate_identity_holder = &s
+}
+
+// DelegateIdentityHolderID returns the value of the "delegate_identity_holder_id" field in the mutation.
+func (m *ReviewMutation) DelegateIdentityHolderID() (r string, exists bool) {
+	v := m.delegate_identity_holder
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateIdentityHolderID returns the old "delegate_identity_holder_id" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldDelegateIdentityHolderID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateIdentityHolderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateIdentityHolderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateIdentityHolderID: %w", err)
+	}
+	return oldValue.DelegateIdentityHolderID, nil
+}
+
+// ClearDelegateIdentityHolderID clears the value of the "delegate_identity_holder_id" field.
+func (m *ReviewMutation) ClearDelegateIdentityHolderID() {
+	m.delegate_identity_holder = nil
+	m.clearedFields[review.FieldDelegateIdentityHolderID] = struct{}{}
+}
+
+// DelegateIdentityHolderIDCleared returns if the "delegate_identity_holder_id" field was cleared in this mutation.
+func (m *ReviewMutation) DelegateIdentityHolderIDCleared() bool {
+	_, ok := m.clearedFields[review.FieldDelegateIdentityHolderID]
+	return ok
+}
+
+// ResetDelegateIdentityHolderID resets all changes to the "delegate_identity_holder_id" field.
+func (m *ReviewMutation) ResetDelegateIdentityHolderID() {
+	m.delegate_identity_holder = nil
+	delete(m.clearedFields, review.FieldDelegateIdentityHolderID)
+}
+
 // SetSystemOwned sets the "system_owned" field.
 func (m *ReviewMutation) SetSystemOwned(b bool) {
 	m.system_owned = &b
@@ -223942,6 +226886,300 @@ func (m *ReviewMutation) SystemInternalIDCleared() bool {
 func (m *ReviewMutation) ResetSystemInternalID() {
 	m.system_internal_id = nil
 	delete(m.clearedFields, review.FieldSystemInternalID)
+}
+
+// SetReviewKindName sets the "review_kind_name" field.
+func (m *ReviewMutation) SetReviewKindName(s string) {
+	m.review_kind_name = &s
+}
+
+// ReviewKindName returns the value of the "review_kind_name" field in the mutation.
+func (m *ReviewMutation) ReviewKindName() (r string, exists bool) {
+	v := m.review_kind_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewKindName returns the old "review_kind_name" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldReviewKindName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewKindName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewKindName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewKindName: %w", err)
+	}
+	return oldValue.ReviewKindName, nil
+}
+
+// ClearReviewKindName clears the value of the "review_kind_name" field.
+func (m *ReviewMutation) ClearReviewKindName() {
+	m.review_kind_name = nil
+	m.clearedFields[review.FieldReviewKindName] = struct{}{}
+}
+
+// ReviewKindNameCleared returns if the "review_kind_name" field was cleared in this mutation.
+func (m *ReviewMutation) ReviewKindNameCleared() bool {
+	_, ok := m.clearedFields[review.FieldReviewKindName]
+	return ok
+}
+
+// ResetReviewKindName resets all changes to the "review_kind_name" field.
+func (m *ReviewMutation) ResetReviewKindName() {
+	m.review_kind_name = nil
+	delete(m.clearedFields, review.FieldReviewKindName)
+}
+
+// SetReviewKindID sets the "review_kind_id" field.
+func (m *ReviewMutation) SetReviewKindID(s string) {
+	m.review_kind = &s
+}
+
+// ReviewKindID returns the value of the "review_kind_id" field in the mutation.
+func (m *ReviewMutation) ReviewKindID() (r string, exists bool) {
+	v := m.review_kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewKindID returns the old "review_kind_id" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldReviewKindID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewKindID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewKindID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewKindID: %w", err)
+	}
+	return oldValue.ReviewKindID, nil
+}
+
+// ClearReviewKindID clears the value of the "review_kind_id" field.
+func (m *ReviewMutation) ClearReviewKindID() {
+	m.review_kind = nil
+	m.clearedFields[review.FieldReviewKindID] = struct{}{}
+}
+
+// ReviewKindIDCleared returns if the "review_kind_id" field was cleared in this mutation.
+func (m *ReviewMutation) ReviewKindIDCleared() bool {
+	_, ok := m.clearedFields[review.FieldReviewKindID]
+	return ok
+}
+
+// ResetReviewKindID resets all changes to the "review_kind_id" field.
+func (m *ReviewMutation) ResetReviewKindID() {
+	m.review_kind = nil
+	delete(m.clearedFields, review.FieldReviewKindID)
+}
+
+// SetReviewClassificationName sets the "review_classification_name" field.
+func (m *ReviewMutation) SetReviewClassificationName(s string) {
+	m.review_classification_name = &s
+}
+
+// ReviewClassificationName returns the value of the "review_classification_name" field in the mutation.
+func (m *ReviewMutation) ReviewClassificationName() (r string, exists bool) {
+	v := m.review_classification_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewClassificationName returns the old "review_classification_name" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldReviewClassificationName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewClassificationName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewClassificationName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewClassificationName: %w", err)
+	}
+	return oldValue.ReviewClassificationName, nil
+}
+
+// ClearReviewClassificationName clears the value of the "review_classification_name" field.
+func (m *ReviewMutation) ClearReviewClassificationName() {
+	m.review_classification_name = nil
+	m.clearedFields[review.FieldReviewClassificationName] = struct{}{}
+}
+
+// ReviewClassificationNameCleared returns if the "review_classification_name" field was cleared in this mutation.
+func (m *ReviewMutation) ReviewClassificationNameCleared() bool {
+	_, ok := m.clearedFields[review.FieldReviewClassificationName]
+	return ok
+}
+
+// ResetReviewClassificationName resets all changes to the "review_classification_name" field.
+func (m *ReviewMutation) ResetReviewClassificationName() {
+	m.review_classification_name = nil
+	delete(m.clearedFields, review.FieldReviewClassificationName)
+}
+
+// SetReviewClassificationID sets the "review_classification_id" field.
+func (m *ReviewMutation) SetReviewClassificationID(s string) {
+	m.review_classification = &s
+}
+
+// ReviewClassificationID returns the value of the "review_classification_id" field in the mutation.
+func (m *ReviewMutation) ReviewClassificationID() (r string, exists bool) {
+	v := m.review_classification
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewClassificationID returns the old "review_classification_id" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldReviewClassificationID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewClassificationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewClassificationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewClassificationID: %w", err)
+	}
+	return oldValue.ReviewClassificationID, nil
+}
+
+// ClearReviewClassificationID clears the value of the "review_classification_id" field.
+func (m *ReviewMutation) ClearReviewClassificationID() {
+	m.review_classification = nil
+	m.clearedFields[review.FieldReviewClassificationID] = struct{}{}
+}
+
+// ReviewClassificationIDCleared returns if the "review_classification_id" field was cleared in this mutation.
+func (m *ReviewMutation) ReviewClassificationIDCleared() bool {
+	_, ok := m.clearedFields[review.FieldReviewClassificationID]
+	return ok
+}
+
+// ResetReviewClassificationID resets all changes to the "review_classification_id" field.
+func (m *ReviewMutation) ResetReviewClassificationID() {
+	m.review_classification = nil
+	delete(m.clearedFields, review.FieldReviewClassificationID)
+}
+
+// SetReviewStateName sets the "review_state_name" field.
+func (m *ReviewMutation) SetReviewStateName(s string) {
+	m.review_state_name = &s
+}
+
+// ReviewStateName returns the value of the "review_state_name" field in the mutation.
+func (m *ReviewMutation) ReviewStateName() (r string, exists bool) {
+	v := m.review_state_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewStateName returns the old "review_state_name" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldReviewStateName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewStateName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewStateName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewStateName: %w", err)
+	}
+	return oldValue.ReviewStateName, nil
+}
+
+// ClearReviewStateName clears the value of the "review_state_name" field.
+func (m *ReviewMutation) ClearReviewStateName() {
+	m.review_state_name = nil
+	m.clearedFields[review.FieldReviewStateName] = struct{}{}
+}
+
+// ReviewStateNameCleared returns if the "review_state_name" field was cleared in this mutation.
+func (m *ReviewMutation) ReviewStateNameCleared() bool {
+	_, ok := m.clearedFields[review.FieldReviewStateName]
+	return ok
+}
+
+// ResetReviewStateName resets all changes to the "review_state_name" field.
+func (m *ReviewMutation) ResetReviewStateName() {
+	m.review_state_name = nil
+	delete(m.clearedFields, review.FieldReviewStateName)
+}
+
+// SetReviewStateID sets the "review_state_id" field.
+func (m *ReviewMutation) SetReviewStateID(s string) {
+	m.review_state = &s
+}
+
+// ReviewStateID returns the value of the "review_state_id" field in the mutation.
+func (m *ReviewMutation) ReviewStateID() (r string, exists bool) {
+	v := m.review_state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewStateID returns the old "review_state_id" field's value of the Review entity.
+// If the Review object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewMutation) OldReviewStateID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewStateID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewStateID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewStateID: %w", err)
+	}
+	return oldValue.ReviewStateID, nil
+}
+
+// ClearReviewStateID clears the value of the "review_state_id" field.
+func (m *ReviewMutation) ClearReviewStateID() {
+	m.review_state = nil
+	m.clearedFields[review.FieldReviewStateID] = struct{}{}
+}
+
+// ReviewStateIDCleared returns if the "review_state_id" field was cleared in this mutation.
+func (m *ReviewMutation) ReviewStateIDCleared() bool {
+	_, ok := m.clearedFields[review.FieldReviewStateID]
+	return ok
+}
+
+// ResetReviewStateID resets all changes to the "review_state_id" field.
+func (m *ReviewMutation) ResetReviewStateID() {
+	m.review_state = nil
+	delete(m.clearedFields, review.FieldReviewStateID)
 }
 
 // SetEnvironmentName sets the "environment_name" field.
@@ -225198,6 +228436,330 @@ func (m *ReviewMutation) ResetEditors() {
 	m.removededitors = nil
 }
 
+// ClearInternalOwnerUser clears the "internal_owner_user" edge to the User entity.
+func (m *ReviewMutation) ClearInternalOwnerUser() {
+	m.clearedinternal_owner_user = true
+	m.clearedFields[review.FieldInternalOwnerUserID] = struct{}{}
+}
+
+// InternalOwnerUserCleared reports if the "internal_owner_user" edge to the User entity was cleared.
+func (m *ReviewMutation) InternalOwnerUserCleared() bool {
+	return m.InternalOwnerUserIDCleared() || m.clearedinternal_owner_user
+}
+
+// InternalOwnerUserIDs returns the "internal_owner_user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// InternalOwnerUserID instead. It exists only for internal usage by the builders.
+func (m *ReviewMutation) InternalOwnerUserIDs() (ids []string) {
+	if id := m.internal_owner_user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetInternalOwnerUser resets all changes to the "internal_owner_user" edge.
+func (m *ReviewMutation) ResetInternalOwnerUser() {
+	m.internal_owner_user = nil
+	m.clearedinternal_owner_user = false
+}
+
+// ClearInternalOwnerGroup clears the "internal_owner_group" edge to the Group entity.
+func (m *ReviewMutation) ClearInternalOwnerGroup() {
+	m.clearedinternal_owner_group = true
+	m.clearedFields[review.FieldInternalOwnerGroupID] = struct{}{}
+}
+
+// InternalOwnerGroupCleared reports if the "internal_owner_group" edge to the Group entity was cleared.
+func (m *ReviewMutation) InternalOwnerGroupCleared() bool {
+	return m.InternalOwnerGroupIDCleared() || m.clearedinternal_owner_group
+}
+
+// InternalOwnerGroupIDs returns the "internal_owner_group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// InternalOwnerGroupID instead. It exists only for internal usage by the builders.
+func (m *ReviewMutation) InternalOwnerGroupIDs() (ids []string) {
+	if id := m.internal_owner_group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetInternalOwnerGroup resets all changes to the "internal_owner_group" edge.
+func (m *ReviewMutation) ResetInternalOwnerGroup() {
+	m.internal_owner_group = nil
+	m.clearedinternal_owner_group = false
+}
+
+// ClearInternalOwnerIdentityHolder clears the "internal_owner_identity_holder" edge to the IdentityHolder entity.
+func (m *ReviewMutation) ClearInternalOwnerIdentityHolder() {
+	m.clearedinternal_owner_identity_holder = true
+	m.clearedFields[review.FieldInternalOwnerIdentityHolderID] = struct{}{}
+}
+
+// InternalOwnerIdentityHolderCleared reports if the "internal_owner_identity_holder" edge to the IdentityHolder entity was cleared.
+func (m *ReviewMutation) InternalOwnerIdentityHolderCleared() bool {
+	return m.InternalOwnerIdentityHolderIDCleared() || m.clearedinternal_owner_identity_holder
+}
+
+// InternalOwnerIdentityHolderIDs returns the "internal_owner_identity_holder" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// InternalOwnerIdentityHolderID instead. It exists only for internal usage by the builders.
+func (m *ReviewMutation) InternalOwnerIdentityHolderIDs() (ids []string) {
+	if id := m.internal_owner_identity_holder; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetInternalOwnerIdentityHolder resets all changes to the "internal_owner_identity_holder" edge.
+func (m *ReviewMutation) ResetInternalOwnerIdentityHolder() {
+	m.internal_owner_identity_holder = nil
+	m.clearedinternal_owner_identity_holder = false
+}
+
+// ClearReviewedByUser clears the "reviewed_by_user" edge to the User entity.
+func (m *ReviewMutation) ClearReviewedByUser() {
+	m.clearedreviewed_by_user = true
+	m.clearedFields[review.FieldReviewedByUserID] = struct{}{}
+}
+
+// ReviewedByUserCleared reports if the "reviewed_by_user" edge to the User entity was cleared.
+func (m *ReviewMutation) ReviewedByUserCleared() bool {
+	return m.ReviewedByUserIDCleared() || m.clearedreviewed_by_user
+}
+
+// ReviewedByUserIDs returns the "reviewed_by_user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ReviewedByUserID instead. It exists only for internal usage by the builders.
+func (m *ReviewMutation) ReviewedByUserIDs() (ids []string) {
+	if id := m.reviewed_by_user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetReviewedByUser resets all changes to the "reviewed_by_user" edge.
+func (m *ReviewMutation) ResetReviewedByUser() {
+	m.reviewed_by_user = nil
+	m.clearedreviewed_by_user = false
+}
+
+// ClearReviewedByGroup clears the "reviewed_by_group" edge to the Group entity.
+func (m *ReviewMutation) ClearReviewedByGroup() {
+	m.clearedreviewed_by_group = true
+	m.clearedFields[review.FieldReviewedByGroupID] = struct{}{}
+}
+
+// ReviewedByGroupCleared reports if the "reviewed_by_group" edge to the Group entity was cleared.
+func (m *ReviewMutation) ReviewedByGroupCleared() bool {
+	return m.ReviewedByGroupIDCleared() || m.clearedreviewed_by_group
+}
+
+// ReviewedByGroupIDs returns the "reviewed_by_group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ReviewedByGroupID instead. It exists only for internal usage by the builders.
+func (m *ReviewMutation) ReviewedByGroupIDs() (ids []string) {
+	if id := m.reviewed_by_group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetReviewedByGroup resets all changes to the "reviewed_by_group" edge.
+func (m *ReviewMutation) ResetReviewedByGroup() {
+	m.reviewed_by_group = nil
+	m.clearedreviewed_by_group = false
+}
+
+// ClearReviewedByIdentityHolder clears the "reviewed_by_identity_holder" edge to the IdentityHolder entity.
+func (m *ReviewMutation) ClearReviewedByIdentityHolder() {
+	m.clearedreviewed_by_identity_holder = true
+	m.clearedFields[review.FieldReviewedByIdentityHolderID] = struct{}{}
+}
+
+// ReviewedByIdentityHolderCleared reports if the "reviewed_by_identity_holder" edge to the IdentityHolder entity was cleared.
+func (m *ReviewMutation) ReviewedByIdentityHolderCleared() bool {
+	return m.ReviewedByIdentityHolderIDCleared() || m.clearedreviewed_by_identity_holder
+}
+
+// ReviewedByIdentityHolderIDs returns the "reviewed_by_identity_holder" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ReviewedByIdentityHolderID instead. It exists only for internal usage by the builders.
+func (m *ReviewMutation) ReviewedByIdentityHolderIDs() (ids []string) {
+	if id := m.reviewed_by_identity_holder; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetReviewedByIdentityHolder resets all changes to the "reviewed_by_identity_holder" edge.
+func (m *ReviewMutation) ResetReviewedByIdentityHolder() {
+	m.reviewed_by_identity_holder = nil
+	m.clearedreviewed_by_identity_holder = false
+}
+
+// ClearDelegateUser clears the "delegate_user" edge to the User entity.
+func (m *ReviewMutation) ClearDelegateUser() {
+	m.cleareddelegate_user = true
+	m.clearedFields[review.FieldDelegateUserID] = struct{}{}
+}
+
+// DelegateUserCleared reports if the "delegate_user" edge to the User entity was cleared.
+func (m *ReviewMutation) DelegateUserCleared() bool {
+	return m.DelegateUserIDCleared() || m.cleareddelegate_user
+}
+
+// DelegateUserIDs returns the "delegate_user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// DelegateUserID instead. It exists only for internal usage by the builders.
+func (m *ReviewMutation) DelegateUserIDs() (ids []string) {
+	if id := m.delegate_user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetDelegateUser resets all changes to the "delegate_user" edge.
+func (m *ReviewMutation) ResetDelegateUser() {
+	m.delegate_user = nil
+	m.cleareddelegate_user = false
+}
+
+// ClearDelegateGroup clears the "delegate_group" edge to the Group entity.
+func (m *ReviewMutation) ClearDelegateGroup() {
+	m.cleareddelegate_group = true
+	m.clearedFields[review.FieldDelegateGroupID] = struct{}{}
+}
+
+// DelegateGroupCleared reports if the "delegate_group" edge to the Group entity was cleared.
+func (m *ReviewMutation) DelegateGroupCleared() bool {
+	return m.DelegateGroupIDCleared() || m.cleareddelegate_group
+}
+
+// DelegateGroupIDs returns the "delegate_group" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// DelegateGroupID instead. It exists only for internal usage by the builders.
+func (m *ReviewMutation) DelegateGroupIDs() (ids []string) {
+	if id := m.delegate_group; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetDelegateGroup resets all changes to the "delegate_group" edge.
+func (m *ReviewMutation) ResetDelegateGroup() {
+	m.delegate_group = nil
+	m.cleareddelegate_group = false
+}
+
+// ClearDelegateIdentityHolder clears the "delegate_identity_holder" edge to the IdentityHolder entity.
+func (m *ReviewMutation) ClearDelegateIdentityHolder() {
+	m.cleareddelegate_identity_holder = true
+	m.clearedFields[review.FieldDelegateIdentityHolderID] = struct{}{}
+}
+
+// DelegateIdentityHolderCleared reports if the "delegate_identity_holder" edge to the IdentityHolder entity was cleared.
+func (m *ReviewMutation) DelegateIdentityHolderCleared() bool {
+	return m.DelegateIdentityHolderIDCleared() || m.cleareddelegate_identity_holder
+}
+
+// DelegateIdentityHolderIDs returns the "delegate_identity_holder" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// DelegateIdentityHolderID instead. It exists only for internal usage by the builders.
+func (m *ReviewMutation) DelegateIdentityHolderIDs() (ids []string) {
+	if id := m.delegate_identity_holder; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetDelegateIdentityHolder resets all changes to the "delegate_identity_holder" edge.
+func (m *ReviewMutation) ResetDelegateIdentityHolder() {
+	m.delegate_identity_holder = nil
+	m.cleareddelegate_identity_holder = false
+}
+
+// ClearReviewKind clears the "review_kind" edge to the CustomTypeEnum entity.
+func (m *ReviewMutation) ClearReviewKind() {
+	m.clearedreview_kind = true
+	m.clearedFields[review.FieldReviewKindID] = struct{}{}
+}
+
+// ReviewKindCleared reports if the "review_kind" edge to the CustomTypeEnum entity was cleared.
+func (m *ReviewMutation) ReviewKindCleared() bool {
+	return m.ReviewKindIDCleared() || m.clearedreview_kind
+}
+
+// ReviewKindIDs returns the "review_kind" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ReviewKindID instead. It exists only for internal usage by the builders.
+func (m *ReviewMutation) ReviewKindIDs() (ids []string) {
+	if id := m.review_kind; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetReviewKind resets all changes to the "review_kind" edge.
+func (m *ReviewMutation) ResetReviewKind() {
+	m.review_kind = nil
+	m.clearedreview_kind = false
+}
+
+// ClearReviewClassification clears the "review_classification" edge to the CustomTypeEnum entity.
+func (m *ReviewMutation) ClearReviewClassification() {
+	m.clearedreview_classification = true
+	m.clearedFields[review.FieldReviewClassificationID] = struct{}{}
+}
+
+// ReviewClassificationCleared reports if the "review_classification" edge to the CustomTypeEnum entity was cleared.
+func (m *ReviewMutation) ReviewClassificationCleared() bool {
+	return m.ReviewClassificationIDCleared() || m.clearedreview_classification
+}
+
+// ReviewClassificationIDs returns the "review_classification" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ReviewClassificationID instead. It exists only for internal usage by the builders.
+func (m *ReviewMutation) ReviewClassificationIDs() (ids []string) {
+	if id := m.review_classification; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetReviewClassification resets all changes to the "review_classification" edge.
+func (m *ReviewMutation) ResetReviewClassification() {
+	m.review_classification = nil
+	m.clearedreview_classification = false
+}
+
+// ClearReviewState clears the "review_state" edge to the CustomTypeEnum entity.
+func (m *ReviewMutation) ClearReviewState() {
+	m.clearedreview_state = true
+	m.clearedFields[review.FieldReviewStateID] = struct{}{}
+}
+
+// ReviewStateCleared reports if the "review_state" edge to the CustomTypeEnum entity was cleared.
+func (m *ReviewMutation) ReviewStateCleared() bool {
+	return m.ReviewStateIDCleared() || m.clearedreview_state
+}
+
+// ReviewStateIDs returns the "review_state" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ReviewStateID instead. It exists only for internal usage by the builders.
+func (m *ReviewMutation) ReviewStateIDs() (ids []string) {
+	if id := m.review_state; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetReviewState resets all changes to the "review_state" edge.
+func (m *ReviewMutation) ResetReviewState() {
+	m.review_state = nil
+	m.clearedreview_state = false
+}
+
 // ClearEnvironment clears the "environment" edge to the CustomTypeEnum entity.
 func (m *ReviewMutation) ClearEnvironment() {
 	m.clearedenvironment = true
@@ -226035,6 +229597,114 @@ func (m *ReviewMutation) ResetFiles() {
 	m.removedfiles = nil
 }
 
+// AddPlatformIDs adds the "platforms" edge to the Platform entity by ids.
+func (m *ReviewMutation) AddPlatformIDs(ids ...string) {
+	if m.platforms == nil {
+		m.platforms = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.platforms[ids[i]] = struct{}{}
+	}
+}
+
+// ClearPlatforms clears the "platforms" edge to the Platform entity.
+func (m *ReviewMutation) ClearPlatforms() {
+	m.clearedplatforms = true
+}
+
+// PlatformsCleared reports if the "platforms" edge to the Platform entity was cleared.
+func (m *ReviewMutation) PlatformsCleared() bool {
+	return m.clearedplatforms
+}
+
+// RemovePlatformIDs removes the "platforms" edge to the Platform entity by IDs.
+func (m *ReviewMutation) RemovePlatformIDs(ids ...string) {
+	if m.removedplatforms == nil {
+		m.removedplatforms = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.platforms, ids[i])
+		m.removedplatforms[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedPlatforms returns the removed IDs of the "platforms" edge to the Platform entity.
+func (m *ReviewMutation) RemovedPlatformsIDs() (ids []string) {
+	for id := range m.removedplatforms {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// PlatformsIDs returns the "platforms" edge IDs in the mutation.
+func (m *ReviewMutation) PlatformsIDs() (ids []string) {
+	for id := range m.platforms {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetPlatforms resets all changes to the "platforms" edge.
+func (m *ReviewMutation) ResetPlatforms() {
+	m.platforms = nil
+	m.clearedplatforms = false
+	m.removedplatforms = nil
+}
+
+// AddSystemDetailIDs adds the "system_details" edge to the SystemDetail entity by ids.
+func (m *ReviewMutation) AddSystemDetailIDs(ids ...string) {
+	if m.system_details == nil {
+		m.system_details = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.system_details[ids[i]] = struct{}{}
+	}
+}
+
+// ClearSystemDetails clears the "system_details" edge to the SystemDetail entity.
+func (m *ReviewMutation) ClearSystemDetails() {
+	m.clearedsystem_details = true
+}
+
+// SystemDetailsCleared reports if the "system_details" edge to the SystemDetail entity was cleared.
+func (m *ReviewMutation) SystemDetailsCleared() bool {
+	return m.clearedsystem_details
+}
+
+// RemoveSystemDetailIDs removes the "system_details" edge to the SystemDetail entity by IDs.
+func (m *ReviewMutation) RemoveSystemDetailIDs(ids ...string) {
+	if m.removedsystem_details == nil {
+		m.removedsystem_details = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.system_details, ids[i])
+		m.removedsystem_details[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedSystemDetails returns the removed IDs of the "system_details" edge to the SystemDetail entity.
+func (m *ReviewMutation) RemovedSystemDetailsIDs() (ids []string) {
+	for id := range m.removedsystem_details {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// SystemDetailsIDs returns the "system_details" edge IDs in the mutation.
+func (m *ReviewMutation) SystemDetailsIDs() (ids []string) {
+	for id := range m.system_details {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetSystemDetails resets all changes to the "system_details" edge.
+func (m *ReviewMutation) ResetSystemDetails() {
+	m.system_details = nil
+	m.clearedsystem_details = false
+	m.removedsystem_details = nil
+}
+
 // AddInternalPolicyIDs adds the "internal_policies" edge to the InternalPolicy entity by ids.
 func (m *ReviewMutation) AddInternalPolicyIDs(ids ...string) {
 	if m.internal_policies == nil {
@@ -226123,7 +229793,7 @@ func (m *ReviewMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ReviewMutation) Fields() []string {
-	fields := make([]string, 0, 41)
+	fields := make([]string, 0, 59)
 	if m.created_at != nil {
 		fields = append(fields, review.FieldCreatedAt)
 	}
@@ -226172,6 +229842,42 @@ func (m *ReviewMutation) Fields() []string {
 	if m.owner != nil {
 		fields = append(fields, review.FieldOwnerID)
 	}
+	if m.internal_owner != nil {
+		fields = append(fields, review.FieldInternalOwner)
+	}
+	if m.internal_owner_user != nil {
+		fields = append(fields, review.FieldInternalOwnerUserID)
+	}
+	if m.internal_owner_group != nil {
+		fields = append(fields, review.FieldInternalOwnerGroupID)
+	}
+	if m.internal_owner_identity_holder != nil {
+		fields = append(fields, review.FieldInternalOwnerIdentityHolderID)
+	}
+	if m.reviewed_by != nil {
+		fields = append(fields, review.FieldReviewedBy)
+	}
+	if m.reviewed_by_user != nil {
+		fields = append(fields, review.FieldReviewedByUserID)
+	}
+	if m.reviewed_by_group != nil {
+		fields = append(fields, review.FieldReviewedByGroupID)
+	}
+	if m.reviewed_by_identity_holder != nil {
+		fields = append(fields, review.FieldReviewedByIdentityHolderID)
+	}
+	if m.delegate_name != nil {
+		fields = append(fields, review.FieldDelegateName)
+	}
+	if m.delegate_user != nil {
+		fields = append(fields, review.FieldDelegateUserID)
+	}
+	if m.delegate_group != nil {
+		fields = append(fields, review.FieldDelegateGroupID)
+	}
+	if m.delegate_identity_holder != nil {
+		fields = append(fields, review.FieldDelegateIdentityHolderID)
+	}
 	if m.system_owned != nil {
 		fields = append(fields, review.FieldSystemOwned)
 	}
@@ -226180,6 +229886,24 @@ func (m *ReviewMutation) Fields() []string {
 	}
 	if m.system_internal_id != nil {
 		fields = append(fields, review.FieldSystemInternalID)
+	}
+	if m.review_kind_name != nil {
+		fields = append(fields, review.FieldReviewKindName)
+	}
+	if m.review_kind != nil {
+		fields = append(fields, review.FieldReviewKindID)
+	}
+	if m.review_classification_name != nil {
+		fields = append(fields, review.FieldReviewClassificationName)
+	}
+	if m.review_classification != nil {
+		fields = append(fields, review.FieldReviewClassificationID)
+	}
+	if m.review_state_name != nil {
+		fields = append(fields, review.FieldReviewStateName)
+	}
+	if m.review_state != nil {
+		fields = append(fields, review.FieldReviewStateID)
 	}
 	if m.environment_name != nil {
 		fields = append(fields, review.FieldEnvironmentName)
@@ -226287,12 +230011,48 @@ func (m *ReviewMutation) Field(name string) (ent.Value, bool) {
 		return m.ExternalID()
 	case review.FieldOwnerID:
 		return m.OwnerID()
+	case review.FieldInternalOwner:
+		return m.InternalOwner()
+	case review.FieldInternalOwnerUserID:
+		return m.InternalOwnerUserID()
+	case review.FieldInternalOwnerGroupID:
+		return m.InternalOwnerGroupID()
+	case review.FieldInternalOwnerIdentityHolderID:
+		return m.InternalOwnerIdentityHolderID()
+	case review.FieldReviewedBy:
+		return m.ReviewedBy()
+	case review.FieldReviewedByUserID:
+		return m.ReviewedByUserID()
+	case review.FieldReviewedByGroupID:
+		return m.ReviewedByGroupID()
+	case review.FieldReviewedByIdentityHolderID:
+		return m.ReviewedByIdentityHolderID()
+	case review.FieldDelegateName:
+		return m.DelegateName()
+	case review.FieldDelegateUserID:
+		return m.DelegateUserID()
+	case review.FieldDelegateGroupID:
+		return m.DelegateGroupID()
+	case review.FieldDelegateIdentityHolderID:
+		return m.DelegateIdentityHolderID()
 	case review.FieldSystemOwned:
 		return m.SystemOwned()
 	case review.FieldInternalNotes:
 		return m.InternalNotes()
 	case review.FieldSystemInternalID:
 		return m.SystemInternalID()
+	case review.FieldReviewKindName:
+		return m.ReviewKindName()
+	case review.FieldReviewKindID:
+		return m.ReviewKindID()
+	case review.FieldReviewClassificationName:
+		return m.ReviewClassificationName()
+	case review.FieldReviewClassificationID:
+		return m.ReviewClassificationID()
+	case review.FieldReviewStateName:
+		return m.ReviewStateName()
+	case review.FieldReviewStateID:
+		return m.ReviewStateID()
 	case review.FieldEnvironmentName:
 		return m.EnvironmentName()
 	case review.FieldEnvironmentID:
@@ -226378,12 +230138,48 @@ func (m *ReviewMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldExternalID(ctx)
 	case review.FieldOwnerID:
 		return m.OldOwnerID(ctx)
+	case review.FieldInternalOwner:
+		return m.OldInternalOwner(ctx)
+	case review.FieldInternalOwnerUserID:
+		return m.OldInternalOwnerUserID(ctx)
+	case review.FieldInternalOwnerGroupID:
+		return m.OldInternalOwnerGroupID(ctx)
+	case review.FieldInternalOwnerIdentityHolderID:
+		return m.OldInternalOwnerIdentityHolderID(ctx)
+	case review.FieldReviewedBy:
+		return m.OldReviewedBy(ctx)
+	case review.FieldReviewedByUserID:
+		return m.OldReviewedByUserID(ctx)
+	case review.FieldReviewedByGroupID:
+		return m.OldReviewedByGroupID(ctx)
+	case review.FieldReviewedByIdentityHolderID:
+		return m.OldReviewedByIdentityHolderID(ctx)
+	case review.FieldDelegateName:
+		return m.OldDelegateName(ctx)
+	case review.FieldDelegateUserID:
+		return m.OldDelegateUserID(ctx)
+	case review.FieldDelegateGroupID:
+		return m.OldDelegateGroupID(ctx)
+	case review.FieldDelegateIdentityHolderID:
+		return m.OldDelegateIdentityHolderID(ctx)
 	case review.FieldSystemOwned:
 		return m.OldSystemOwned(ctx)
 	case review.FieldInternalNotes:
 		return m.OldInternalNotes(ctx)
 	case review.FieldSystemInternalID:
 		return m.OldSystemInternalID(ctx)
+	case review.FieldReviewKindName:
+		return m.OldReviewKindName(ctx)
+	case review.FieldReviewKindID:
+		return m.OldReviewKindID(ctx)
+	case review.FieldReviewClassificationName:
+		return m.OldReviewClassificationName(ctx)
+	case review.FieldReviewClassificationID:
+		return m.OldReviewClassificationID(ctx)
+	case review.FieldReviewStateName:
+		return m.OldReviewStateName(ctx)
+	case review.FieldReviewStateID:
+		return m.OldReviewStateID(ctx)
 	case review.FieldEnvironmentName:
 		return m.OldEnvironmentName(ctx)
 	case review.FieldEnvironmentID:
@@ -226549,6 +230345,90 @@ func (m *ReviewMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetOwnerID(v)
 		return nil
+	case review.FieldInternalOwner:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwner(v)
+		return nil
+	case review.FieldInternalOwnerUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwnerUserID(v)
+		return nil
+	case review.FieldInternalOwnerGroupID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwnerGroupID(v)
+		return nil
+	case review.FieldInternalOwnerIdentityHolderID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwnerIdentityHolderID(v)
+		return nil
+	case review.FieldReviewedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewedBy(v)
+		return nil
+	case review.FieldReviewedByUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewedByUserID(v)
+		return nil
+	case review.FieldReviewedByGroupID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewedByGroupID(v)
+		return nil
+	case review.FieldReviewedByIdentityHolderID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewedByIdentityHolderID(v)
+		return nil
+	case review.FieldDelegateName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateName(v)
+		return nil
+	case review.FieldDelegateUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateUserID(v)
+		return nil
+	case review.FieldDelegateGroupID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateGroupID(v)
+		return nil
+	case review.FieldDelegateIdentityHolderID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateIdentityHolderID(v)
+		return nil
 	case review.FieldSystemOwned:
 		v, ok := value.(bool)
 		if !ok {
@@ -226569,6 +230449,48 @@ func (m *ReviewMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSystemInternalID(v)
+		return nil
+	case review.FieldReviewKindName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewKindName(v)
+		return nil
+	case review.FieldReviewKindID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewKindID(v)
+		return nil
+	case review.FieldReviewClassificationName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewClassificationName(v)
+		return nil
+	case review.FieldReviewClassificationID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewClassificationID(v)
+		return nil
+	case review.FieldReviewStateName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewStateName(v)
+		return nil
+	case review.FieldReviewStateID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewStateID(v)
 		return nil
 	case review.FieldEnvironmentName:
 		v, ok := value.(string)
@@ -226802,6 +230724,42 @@ func (m *ReviewMutation) ClearedFields() []string {
 	if m.FieldCleared(review.FieldOwnerID) {
 		fields = append(fields, review.FieldOwnerID)
 	}
+	if m.FieldCleared(review.FieldInternalOwner) {
+		fields = append(fields, review.FieldInternalOwner)
+	}
+	if m.FieldCleared(review.FieldInternalOwnerUserID) {
+		fields = append(fields, review.FieldInternalOwnerUserID)
+	}
+	if m.FieldCleared(review.FieldInternalOwnerGroupID) {
+		fields = append(fields, review.FieldInternalOwnerGroupID)
+	}
+	if m.FieldCleared(review.FieldInternalOwnerIdentityHolderID) {
+		fields = append(fields, review.FieldInternalOwnerIdentityHolderID)
+	}
+	if m.FieldCleared(review.FieldReviewedBy) {
+		fields = append(fields, review.FieldReviewedBy)
+	}
+	if m.FieldCleared(review.FieldReviewedByUserID) {
+		fields = append(fields, review.FieldReviewedByUserID)
+	}
+	if m.FieldCleared(review.FieldReviewedByGroupID) {
+		fields = append(fields, review.FieldReviewedByGroupID)
+	}
+	if m.FieldCleared(review.FieldReviewedByIdentityHolderID) {
+		fields = append(fields, review.FieldReviewedByIdentityHolderID)
+	}
+	if m.FieldCleared(review.FieldDelegateName) {
+		fields = append(fields, review.FieldDelegateName)
+	}
+	if m.FieldCleared(review.FieldDelegateUserID) {
+		fields = append(fields, review.FieldDelegateUserID)
+	}
+	if m.FieldCleared(review.FieldDelegateGroupID) {
+		fields = append(fields, review.FieldDelegateGroupID)
+	}
+	if m.FieldCleared(review.FieldDelegateIdentityHolderID) {
+		fields = append(fields, review.FieldDelegateIdentityHolderID)
+	}
 	if m.FieldCleared(review.FieldSystemOwned) {
 		fields = append(fields, review.FieldSystemOwned)
 	}
@@ -226810,6 +230768,24 @@ func (m *ReviewMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(review.FieldSystemInternalID) {
 		fields = append(fields, review.FieldSystemInternalID)
+	}
+	if m.FieldCleared(review.FieldReviewKindName) {
+		fields = append(fields, review.FieldReviewKindName)
+	}
+	if m.FieldCleared(review.FieldReviewKindID) {
+		fields = append(fields, review.FieldReviewKindID)
+	}
+	if m.FieldCleared(review.FieldReviewClassificationName) {
+		fields = append(fields, review.FieldReviewClassificationName)
+	}
+	if m.FieldCleared(review.FieldReviewClassificationID) {
+		fields = append(fields, review.FieldReviewClassificationID)
+	}
+	if m.FieldCleared(review.FieldReviewStateName) {
+		fields = append(fields, review.FieldReviewStateName)
+	}
+	if m.FieldCleared(review.FieldReviewStateID) {
+		fields = append(fields, review.FieldReviewStateID)
 	}
 	if m.FieldCleared(review.FieldEnvironmentName) {
 		fields = append(fields, review.FieldEnvironmentName)
@@ -226936,6 +230912,42 @@ func (m *ReviewMutation) ClearField(name string) error {
 	case review.FieldOwnerID:
 		m.ClearOwnerID()
 		return nil
+	case review.FieldInternalOwner:
+		m.ClearInternalOwner()
+		return nil
+	case review.FieldInternalOwnerUserID:
+		m.ClearInternalOwnerUserID()
+		return nil
+	case review.FieldInternalOwnerGroupID:
+		m.ClearInternalOwnerGroupID()
+		return nil
+	case review.FieldInternalOwnerIdentityHolderID:
+		m.ClearInternalOwnerIdentityHolderID()
+		return nil
+	case review.FieldReviewedBy:
+		m.ClearReviewedBy()
+		return nil
+	case review.FieldReviewedByUserID:
+		m.ClearReviewedByUserID()
+		return nil
+	case review.FieldReviewedByGroupID:
+		m.ClearReviewedByGroupID()
+		return nil
+	case review.FieldReviewedByIdentityHolderID:
+		m.ClearReviewedByIdentityHolderID()
+		return nil
+	case review.FieldDelegateName:
+		m.ClearDelegateName()
+		return nil
+	case review.FieldDelegateUserID:
+		m.ClearDelegateUserID()
+		return nil
+	case review.FieldDelegateGroupID:
+		m.ClearDelegateGroupID()
+		return nil
+	case review.FieldDelegateIdentityHolderID:
+		m.ClearDelegateIdentityHolderID()
+		return nil
 	case review.FieldSystemOwned:
 		m.ClearSystemOwned()
 		return nil
@@ -226944,6 +230956,24 @@ func (m *ReviewMutation) ClearField(name string) error {
 		return nil
 	case review.FieldSystemInternalID:
 		m.ClearSystemInternalID()
+		return nil
+	case review.FieldReviewKindName:
+		m.ClearReviewKindName()
+		return nil
+	case review.FieldReviewKindID:
+		m.ClearReviewKindID()
+		return nil
+	case review.FieldReviewClassificationName:
+		m.ClearReviewClassificationName()
+		return nil
+	case review.FieldReviewClassificationID:
+		m.ClearReviewClassificationID()
+		return nil
+	case review.FieldReviewStateName:
+		m.ClearReviewStateName()
+		return nil
+	case review.FieldReviewStateID:
+		m.ClearReviewStateID()
 		return nil
 	case review.FieldEnvironmentName:
 		m.ClearEnvironmentName()
@@ -227064,6 +231094,42 @@ func (m *ReviewMutation) ResetField(name string) error {
 	case review.FieldOwnerID:
 		m.ResetOwnerID()
 		return nil
+	case review.FieldInternalOwner:
+		m.ResetInternalOwner()
+		return nil
+	case review.FieldInternalOwnerUserID:
+		m.ResetInternalOwnerUserID()
+		return nil
+	case review.FieldInternalOwnerGroupID:
+		m.ResetInternalOwnerGroupID()
+		return nil
+	case review.FieldInternalOwnerIdentityHolderID:
+		m.ResetInternalOwnerIdentityHolderID()
+		return nil
+	case review.FieldReviewedBy:
+		m.ResetReviewedBy()
+		return nil
+	case review.FieldReviewedByUserID:
+		m.ResetReviewedByUserID()
+		return nil
+	case review.FieldReviewedByGroupID:
+		m.ResetReviewedByGroupID()
+		return nil
+	case review.FieldReviewedByIdentityHolderID:
+		m.ResetReviewedByIdentityHolderID()
+		return nil
+	case review.FieldDelegateName:
+		m.ResetDelegateName()
+		return nil
+	case review.FieldDelegateUserID:
+		m.ResetDelegateUserID()
+		return nil
+	case review.FieldDelegateGroupID:
+		m.ResetDelegateGroupID()
+		return nil
+	case review.FieldDelegateIdentityHolderID:
+		m.ResetDelegateIdentityHolderID()
+		return nil
 	case review.FieldSystemOwned:
 		m.ResetSystemOwned()
 		return nil
@@ -227072,6 +231138,24 @@ func (m *ReviewMutation) ResetField(name string) error {
 		return nil
 	case review.FieldSystemInternalID:
 		m.ResetSystemInternalID()
+		return nil
+	case review.FieldReviewKindName:
+		m.ResetReviewKindName()
+		return nil
+	case review.FieldReviewKindID:
+		m.ResetReviewKindID()
+		return nil
+	case review.FieldReviewClassificationName:
+		m.ResetReviewClassificationName()
+		return nil
+	case review.FieldReviewClassificationID:
+		m.ResetReviewClassificationID()
+		return nil
+	case review.FieldReviewStateName:
+		m.ResetReviewStateName()
+		return nil
+	case review.FieldReviewStateID:
+		m.ResetReviewStateID()
 		return nil
 	case review.FieldEnvironmentName:
 		m.ResetEnvironmentName()
@@ -227145,7 +231229,7 @@ func (m *ReviewMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *ReviewMutation) AddedEdges() []string {
-	edges := make([]string, 0, 22)
+	edges := make([]string, 0, 36)
 	if m.integration_runs != nil {
 		edges = append(edges, review.EdgeIntegrationRuns)
 	}
@@ -227157,6 +231241,42 @@ func (m *ReviewMutation) AddedEdges() []string {
 	}
 	if m.editors != nil {
 		edges = append(edges, review.EdgeEditors)
+	}
+	if m.internal_owner_user != nil {
+		edges = append(edges, review.EdgeInternalOwnerUser)
+	}
+	if m.internal_owner_group != nil {
+		edges = append(edges, review.EdgeInternalOwnerGroup)
+	}
+	if m.internal_owner_identity_holder != nil {
+		edges = append(edges, review.EdgeInternalOwnerIdentityHolder)
+	}
+	if m.reviewed_by_user != nil {
+		edges = append(edges, review.EdgeReviewedByUser)
+	}
+	if m.reviewed_by_group != nil {
+		edges = append(edges, review.EdgeReviewedByGroup)
+	}
+	if m.reviewed_by_identity_holder != nil {
+		edges = append(edges, review.EdgeReviewedByIdentityHolder)
+	}
+	if m.delegate_user != nil {
+		edges = append(edges, review.EdgeDelegateUser)
+	}
+	if m.delegate_group != nil {
+		edges = append(edges, review.EdgeDelegateGroup)
+	}
+	if m.delegate_identity_holder != nil {
+		edges = append(edges, review.EdgeDelegateIdentityHolder)
+	}
+	if m.review_kind != nil {
+		edges = append(edges, review.EdgeReviewKind)
+	}
+	if m.review_classification != nil {
+		edges = append(edges, review.EdgeReviewClassification)
+	}
+	if m.review_state != nil {
+		edges = append(edges, review.EdgeReviewState)
 	}
 	if m.environment != nil {
 		edges = append(edges, review.EdgeEnvironment)
@@ -227209,6 +231329,12 @@ func (m *ReviewMutation) AddedEdges() []string {
 	if m.files != nil {
 		edges = append(edges, review.EdgeFiles)
 	}
+	if m.platforms != nil {
+		edges = append(edges, review.EdgePlatforms)
+	}
+	if m.system_details != nil {
+		edges = append(edges, review.EdgeSystemDetails)
+	}
 	if m.internal_policies != nil {
 		edges = append(edges, review.EdgeInternalPolicies)
 	}
@@ -227241,6 +231367,54 @@ func (m *ReviewMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case review.EdgeInternalOwnerUser:
+		if id := m.internal_owner_user; id != nil {
+			return []ent.Value{*id}
+		}
+	case review.EdgeInternalOwnerGroup:
+		if id := m.internal_owner_group; id != nil {
+			return []ent.Value{*id}
+		}
+	case review.EdgeInternalOwnerIdentityHolder:
+		if id := m.internal_owner_identity_holder; id != nil {
+			return []ent.Value{*id}
+		}
+	case review.EdgeReviewedByUser:
+		if id := m.reviewed_by_user; id != nil {
+			return []ent.Value{*id}
+		}
+	case review.EdgeReviewedByGroup:
+		if id := m.reviewed_by_group; id != nil {
+			return []ent.Value{*id}
+		}
+	case review.EdgeReviewedByIdentityHolder:
+		if id := m.reviewed_by_identity_holder; id != nil {
+			return []ent.Value{*id}
+		}
+	case review.EdgeDelegateUser:
+		if id := m.delegate_user; id != nil {
+			return []ent.Value{*id}
+		}
+	case review.EdgeDelegateGroup:
+		if id := m.delegate_group; id != nil {
+			return []ent.Value{*id}
+		}
+	case review.EdgeDelegateIdentityHolder:
+		if id := m.delegate_identity_holder; id != nil {
+			return []ent.Value{*id}
+		}
+	case review.EdgeReviewKind:
+		if id := m.review_kind; id != nil {
+			return []ent.Value{*id}
+		}
+	case review.EdgeReviewClassification:
+		if id := m.review_classification; id != nil {
+			return []ent.Value{*id}
+		}
+	case review.EdgeReviewState:
+		if id := m.review_state; id != nil {
+			return []ent.Value{*id}
+		}
 	case review.EdgeEnvironment:
 		if id := m.environment; id != nil {
 			return []ent.Value{*id}
@@ -227337,6 +231511,18 @@ func (m *ReviewMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case review.EdgePlatforms:
+		ids := make([]ent.Value, 0, len(m.platforms))
+		for id := range m.platforms {
+			ids = append(ids, id)
+		}
+		return ids
+	case review.EdgeSystemDetails:
+		ids := make([]ent.Value, 0, len(m.system_details))
+		for id := range m.system_details {
+			ids = append(ids, id)
+		}
+		return ids
 	case review.EdgeInternalPolicies:
 		ids := make([]ent.Value, 0, len(m.internal_policies))
 		for id := range m.internal_policies {
@@ -227349,7 +231535,7 @@ func (m *ReviewMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *ReviewMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 22)
+	edges := make([]string, 0, 36)
 	if m.removedintegration_runs != nil {
 		edges = append(edges, review.EdgeIntegrationRuns)
 	}
@@ -227400,6 +231586,12 @@ func (m *ReviewMutation) RemovedEdges() []string {
 	}
 	if m.removedfiles != nil {
 		edges = append(edges, review.EdgeFiles)
+	}
+	if m.removedplatforms != nil {
+		edges = append(edges, review.EdgePlatforms)
+	}
+	if m.removedsystem_details != nil {
+		edges = append(edges, review.EdgeSystemDetails)
 	}
 	if m.removedinternal_policies != nil {
 		edges = append(edges, review.EdgeInternalPolicies)
@@ -227513,6 +231705,18 @@ func (m *ReviewMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case review.EdgePlatforms:
+		ids := make([]ent.Value, 0, len(m.removedplatforms))
+		for id := range m.removedplatforms {
+			ids = append(ids, id)
+		}
+		return ids
+	case review.EdgeSystemDetails:
+		ids := make([]ent.Value, 0, len(m.removedsystem_details))
+		for id := range m.removedsystem_details {
+			ids = append(ids, id)
+		}
+		return ids
 	case review.EdgeInternalPolicies:
 		ids := make([]ent.Value, 0, len(m.removedinternal_policies))
 		for id := range m.removedinternal_policies {
@@ -227525,7 +231729,7 @@ func (m *ReviewMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *ReviewMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 22)
+	edges := make([]string, 0, 36)
 	if m.clearedintegration_runs {
 		edges = append(edges, review.EdgeIntegrationRuns)
 	}
@@ -227537,6 +231741,42 @@ func (m *ReviewMutation) ClearedEdges() []string {
 	}
 	if m.clearededitors {
 		edges = append(edges, review.EdgeEditors)
+	}
+	if m.clearedinternal_owner_user {
+		edges = append(edges, review.EdgeInternalOwnerUser)
+	}
+	if m.clearedinternal_owner_group {
+		edges = append(edges, review.EdgeInternalOwnerGroup)
+	}
+	if m.clearedinternal_owner_identity_holder {
+		edges = append(edges, review.EdgeInternalOwnerIdentityHolder)
+	}
+	if m.clearedreviewed_by_user {
+		edges = append(edges, review.EdgeReviewedByUser)
+	}
+	if m.clearedreviewed_by_group {
+		edges = append(edges, review.EdgeReviewedByGroup)
+	}
+	if m.clearedreviewed_by_identity_holder {
+		edges = append(edges, review.EdgeReviewedByIdentityHolder)
+	}
+	if m.cleareddelegate_user {
+		edges = append(edges, review.EdgeDelegateUser)
+	}
+	if m.cleareddelegate_group {
+		edges = append(edges, review.EdgeDelegateGroup)
+	}
+	if m.cleareddelegate_identity_holder {
+		edges = append(edges, review.EdgeDelegateIdentityHolder)
+	}
+	if m.clearedreview_kind {
+		edges = append(edges, review.EdgeReviewKind)
+	}
+	if m.clearedreview_classification {
+		edges = append(edges, review.EdgeReviewClassification)
+	}
+	if m.clearedreview_state {
+		edges = append(edges, review.EdgeReviewState)
 	}
 	if m.clearedenvironment {
 		edges = append(edges, review.EdgeEnvironment)
@@ -227589,6 +231829,12 @@ func (m *ReviewMutation) ClearedEdges() []string {
 	if m.clearedfiles {
 		edges = append(edges, review.EdgeFiles)
 	}
+	if m.clearedplatforms {
+		edges = append(edges, review.EdgePlatforms)
+	}
+	if m.clearedsystem_details {
+		edges = append(edges, review.EdgeSystemDetails)
+	}
 	if m.clearedinternal_policies {
 		edges = append(edges, review.EdgeInternalPolicies)
 	}
@@ -227607,6 +231853,30 @@ func (m *ReviewMutation) EdgeCleared(name string) bool {
 		return m.clearedblocked_groups
 	case review.EdgeEditors:
 		return m.clearededitors
+	case review.EdgeInternalOwnerUser:
+		return m.clearedinternal_owner_user
+	case review.EdgeInternalOwnerGroup:
+		return m.clearedinternal_owner_group
+	case review.EdgeInternalOwnerIdentityHolder:
+		return m.clearedinternal_owner_identity_holder
+	case review.EdgeReviewedByUser:
+		return m.clearedreviewed_by_user
+	case review.EdgeReviewedByGroup:
+		return m.clearedreviewed_by_group
+	case review.EdgeReviewedByIdentityHolder:
+		return m.clearedreviewed_by_identity_holder
+	case review.EdgeDelegateUser:
+		return m.cleareddelegate_user
+	case review.EdgeDelegateGroup:
+		return m.cleareddelegate_group
+	case review.EdgeDelegateIdentityHolder:
+		return m.cleareddelegate_identity_holder
+	case review.EdgeReviewKind:
+		return m.clearedreview_kind
+	case review.EdgeReviewClassification:
+		return m.clearedreview_classification
+	case review.EdgeReviewState:
+		return m.clearedreview_state
 	case review.EdgeEnvironment:
 		return m.clearedenvironment
 	case review.EdgeScope:
@@ -227641,6 +231911,10 @@ func (m *ReviewMutation) EdgeCleared(name string) bool {
 		return m.clearedcomments
 	case review.EdgeFiles:
 		return m.clearedfiles
+	case review.EdgePlatforms:
+		return m.clearedplatforms
+	case review.EdgeSystemDetails:
+		return m.clearedsystem_details
 	case review.EdgeInternalPolicies:
 		return m.clearedinternal_policies
 	}
@@ -227653,6 +231927,42 @@ func (m *ReviewMutation) ClearEdge(name string) error {
 	switch name {
 	case review.EdgeOwner:
 		m.ClearOwner()
+		return nil
+	case review.EdgeInternalOwnerUser:
+		m.ClearInternalOwnerUser()
+		return nil
+	case review.EdgeInternalOwnerGroup:
+		m.ClearInternalOwnerGroup()
+		return nil
+	case review.EdgeInternalOwnerIdentityHolder:
+		m.ClearInternalOwnerIdentityHolder()
+		return nil
+	case review.EdgeReviewedByUser:
+		m.ClearReviewedByUser()
+		return nil
+	case review.EdgeReviewedByGroup:
+		m.ClearReviewedByGroup()
+		return nil
+	case review.EdgeReviewedByIdentityHolder:
+		m.ClearReviewedByIdentityHolder()
+		return nil
+	case review.EdgeDelegateUser:
+		m.ClearDelegateUser()
+		return nil
+	case review.EdgeDelegateGroup:
+		m.ClearDelegateGroup()
+		return nil
+	case review.EdgeDelegateIdentityHolder:
+		m.ClearDelegateIdentityHolder()
+		return nil
+	case review.EdgeReviewKind:
+		m.ClearReviewKind()
+		return nil
+	case review.EdgeReviewClassification:
+		m.ClearReviewClassification()
+		return nil
+	case review.EdgeReviewState:
+		m.ClearReviewState()
 		return nil
 	case review.EdgeEnvironment:
 		m.ClearEnvironment()
@@ -227682,6 +231992,42 @@ func (m *ReviewMutation) ResetEdge(name string) error {
 		return nil
 	case review.EdgeEditors:
 		m.ResetEditors()
+		return nil
+	case review.EdgeInternalOwnerUser:
+		m.ResetInternalOwnerUser()
+		return nil
+	case review.EdgeInternalOwnerGroup:
+		m.ResetInternalOwnerGroup()
+		return nil
+	case review.EdgeInternalOwnerIdentityHolder:
+		m.ResetInternalOwnerIdentityHolder()
+		return nil
+	case review.EdgeReviewedByUser:
+		m.ResetReviewedByUser()
+		return nil
+	case review.EdgeReviewedByGroup:
+		m.ResetReviewedByGroup()
+		return nil
+	case review.EdgeReviewedByIdentityHolder:
+		m.ResetReviewedByIdentityHolder()
+		return nil
+	case review.EdgeDelegateUser:
+		m.ResetDelegateUser()
+		return nil
+	case review.EdgeDelegateGroup:
+		m.ResetDelegateGroup()
+		return nil
+	case review.EdgeDelegateIdentityHolder:
+		m.ResetDelegateIdentityHolder()
+		return nil
+	case review.EdgeReviewKind:
+		m.ResetReviewKind()
+		return nil
+	case review.EdgeReviewClassification:
+		m.ResetReviewClassification()
+		return nil
+	case review.EdgeReviewState:
+		m.ResetReviewState()
 		return nil
 	case review.EdgeEnvironment:
 		m.ResetEnvironment()
@@ -227733,6 +232079,12 @@ func (m *ReviewMutation) ResetEdge(name string) error {
 		return nil
 	case review.EdgeFiles:
 		m.ResetFiles()
+		return nil
+	case review.EdgePlatforms:
+		m.ResetPlatforms()
+		return nil
+	case review.EdgeSystemDetails:
+		m.ResetSystemDetails()
 		return nil
 	case review.EdgeInternalPolicies:
 		m.ResetInternalPolicies()
@@ -241453,6 +245805,3324 @@ func (m *ScanMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Scan edge %s", name)
 }
 
+// ShareLinkMutation represents an operation that mutates the ShareLink nodes in the graph.
+type ShareLinkMutation struct {
+	config
+	op                              Op
+	typ                             string
+	id                              *string
+	created_at                      *time.Time
+	updated_at                      *time.Time
+	created_by                      *string
+	updated_by                      *string
+	updated_by_impersonator         *string
+	deleted_at                      *time.Time
+	deleted_by                      *string
+	name                            *string
+	expires_at                      *time.Time
+	max_uses                        *int
+	addmax_uses                     *int
+	use_count                       *int
+	adduse_count                    *int
+	recipient_emails                *[]string
+	appendrecipient_emails          []string
+	landing_page                    *bool
+	require_session                 *bool
+	code_hash                       *[]byte
+	code_expires_at                 *time.Time
+	code_attempts                   *int
+	addcode_attempts                *int
+	revoked_at                      *time.Time
+	token                           *string
+	secret                          *[]byte
+	clearedFields                   map[string]struct{}
+	owner                           *string
+	clearedowner                    bool
+	files                           map[string]struct{}
+	removedfiles                    map[string]struct{}
+	clearedfiles                    bool
+	share_link_access_events        map[string]struct{}
+	removedshare_link_access_events map[string]struct{}
+	clearedshare_link_access_events bool
+	done                            bool
+	oldValue                        func(context.Context) (*ShareLink, error)
+	predicates                      []predicate.ShareLink
+}
+
+var _ ent.Mutation = (*ShareLinkMutation)(nil)
+
+// sharelinkOption allows management of the mutation configuration using functional options.
+type sharelinkOption func(*ShareLinkMutation)
+
+// newShareLinkMutation creates new mutation for the ShareLink entity.
+func newShareLinkMutation(c config, op Op, opts ...sharelinkOption) *ShareLinkMutation {
+	m := &ShareLinkMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeShareLink,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withShareLinkID sets the ID field of the mutation.
+func withShareLinkID(id string) sharelinkOption {
+	return func(m *ShareLinkMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ShareLink
+		)
+		m.oldValue = func(ctx context.Context) (*ShareLink, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ShareLink.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withShareLink sets the old ShareLink of the mutation.
+func withShareLink(node *ShareLink) sharelinkOption {
+	return func(m *ShareLinkMutation) {
+		m.oldValue = func(context.Context) (*ShareLink, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ShareLinkMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ShareLinkMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("generated: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ShareLink entities.
+func (m *ShareLinkMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ShareLinkMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ShareLinkMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ShareLink.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ShareLinkMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ShareLinkMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *ShareLinkMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[sharelink.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *ShareLinkMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldCreatedAt]
+	return ok
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ShareLinkMutation) ResetCreatedAt() {
+	m.created_at = nil
+	delete(m.clearedFields, sharelink.FieldCreatedAt)
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ShareLinkMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ShareLinkMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *ShareLinkMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[sharelink.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *ShareLinkMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldUpdatedAt]
+	return ok
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ShareLinkMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+	delete(m.clearedFields, sharelink.FieldUpdatedAt)
+}
+
+// SetCreatedBy sets the "created_by" field.
+func (m *ShareLinkMutation) SetCreatedBy(s string) {
+	m.created_by = &s
+}
+
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *ShareLinkMutation) CreatedBy() (r string, exists bool) {
+	v := m.created_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldCreatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// ClearCreatedBy clears the value of the "created_by" field.
+func (m *ShareLinkMutation) ClearCreatedBy() {
+	m.created_by = nil
+	m.clearedFields[sharelink.FieldCreatedBy] = struct{}{}
+}
+
+// CreatedByCleared returns if the "created_by" field was cleared in this mutation.
+func (m *ShareLinkMutation) CreatedByCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldCreatedBy]
+	return ok
+}
+
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *ShareLinkMutation) ResetCreatedBy() {
+	m.created_by = nil
+	delete(m.clearedFields, sharelink.FieldCreatedBy)
+}
+
+// SetUpdatedBy sets the "updated_by" field.
+func (m *ShareLinkMutation) SetUpdatedBy(s string) {
+	m.updated_by = &s
+}
+
+// UpdatedBy returns the value of the "updated_by" field in the mutation.
+func (m *ShareLinkMutation) UpdatedBy() (r string, exists bool) {
+	v := m.updated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedBy returns the old "updated_by" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldUpdatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedBy: %w", err)
+	}
+	return oldValue.UpdatedBy, nil
+}
+
+// ClearUpdatedBy clears the value of the "updated_by" field.
+func (m *ShareLinkMutation) ClearUpdatedBy() {
+	m.updated_by = nil
+	m.clearedFields[sharelink.FieldUpdatedBy] = struct{}{}
+}
+
+// UpdatedByCleared returns if the "updated_by" field was cleared in this mutation.
+func (m *ShareLinkMutation) UpdatedByCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldUpdatedBy]
+	return ok
+}
+
+// ResetUpdatedBy resets all changes to the "updated_by" field.
+func (m *ShareLinkMutation) ResetUpdatedBy() {
+	m.updated_by = nil
+	delete(m.clearedFields, sharelink.FieldUpdatedBy)
+}
+
+// SetUpdatedByImpersonator sets the "updated_by_impersonator" field.
+func (m *ShareLinkMutation) SetUpdatedByImpersonator(s string) {
+	m.updated_by_impersonator = &s
+}
+
+// UpdatedByImpersonator returns the value of the "updated_by_impersonator" field in the mutation.
+func (m *ShareLinkMutation) UpdatedByImpersonator() (r string, exists bool) {
+	v := m.updated_by_impersonator
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedByImpersonator returns the old "updated_by_impersonator" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldUpdatedByImpersonator(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedByImpersonator is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedByImpersonator requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedByImpersonator: %w", err)
+	}
+	return oldValue.UpdatedByImpersonator, nil
+}
+
+// ClearUpdatedByImpersonator clears the value of the "updated_by_impersonator" field.
+func (m *ShareLinkMutation) ClearUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	m.clearedFields[sharelink.FieldUpdatedByImpersonator] = struct{}{}
+}
+
+// UpdatedByImpersonatorCleared returns if the "updated_by_impersonator" field was cleared in this mutation.
+func (m *ShareLinkMutation) UpdatedByImpersonatorCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldUpdatedByImpersonator]
+	return ok
+}
+
+// ResetUpdatedByImpersonator resets all changes to the "updated_by_impersonator" field.
+func (m *ShareLinkMutation) ResetUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	delete(m.clearedFields, sharelink.FieldUpdatedByImpersonator)
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *ShareLinkMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *ShareLinkMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldDeletedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *ShareLinkMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[sharelink.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *ShareLinkMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *ShareLinkMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, sharelink.FieldDeletedAt)
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (m *ShareLinkMutation) SetDeletedBy(s string) {
+	m.deleted_by = &s
+}
+
+// DeletedBy returns the value of the "deleted_by" field in the mutation.
+func (m *ShareLinkMutation) DeletedBy() (r string, exists bool) {
+	v := m.deleted_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedBy returns the old "deleted_by" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldDeletedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedBy: %w", err)
+	}
+	return oldValue.DeletedBy, nil
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (m *ShareLinkMutation) ClearDeletedBy() {
+	m.deleted_by = nil
+	m.clearedFields[sharelink.FieldDeletedBy] = struct{}{}
+}
+
+// DeletedByCleared returns if the "deleted_by" field was cleared in this mutation.
+func (m *ShareLinkMutation) DeletedByCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldDeletedBy]
+	return ok
+}
+
+// ResetDeletedBy resets all changes to the "deleted_by" field.
+func (m *ShareLinkMutation) ResetDeletedBy() {
+	m.deleted_by = nil
+	delete(m.clearedFields, sharelink.FieldDeletedBy)
+}
+
+// SetOwnerID sets the "owner_id" field.
+func (m *ShareLinkMutation) SetOwnerID(s string) {
+	m.owner = &s
+}
+
+// OwnerID returns the value of the "owner_id" field in the mutation.
+func (m *ShareLinkMutation) OwnerID() (r string, exists bool) {
+	v := m.owner
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerID returns the old "owner_id" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldOwnerID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+	}
+	return oldValue.OwnerID, nil
+}
+
+// ClearOwnerID clears the value of the "owner_id" field.
+func (m *ShareLinkMutation) ClearOwnerID() {
+	m.owner = nil
+	m.clearedFields[sharelink.FieldOwnerID] = struct{}{}
+}
+
+// OwnerIDCleared returns if the "owner_id" field was cleared in this mutation.
+func (m *ShareLinkMutation) OwnerIDCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldOwnerID]
+	return ok
+}
+
+// ResetOwnerID resets all changes to the "owner_id" field.
+func (m *ShareLinkMutation) ResetOwnerID() {
+	m.owner = nil
+	delete(m.clearedFields, sharelink.FieldOwnerID)
+}
+
+// SetName sets the "name" field.
+func (m *ShareLinkMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *ShareLinkMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ClearName clears the value of the "name" field.
+func (m *ShareLinkMutation) ClearName() {
+	m.name = nil
+	m.clearedFields[sharelink.FieldName] = struct{}{}
+}
+
+// NameCleared returns if the "name" field was cleared in this mutation.
+func (m *ShareLinkMutation) NameCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldName]
+	return ok
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *ShareLinkMutation) ResetName() {
+	m.name = nil
+	delete(m.clearedFields, sharelink.FieldName)
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (m *ShareLinkMutation) SetExpiresAt(t time.Time) {
+	m.expires_at = &t
+}
+
+// ExpiresAt returns the value of the "expires_at" field in the mutation.
+func (m *ShareLinkMutation) ExpiresAt() (r time.Time, exists bool) {
+	v := m.expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// ClearExpiresAt clears the value of the "expires_at" field.
+func (m *ShareLinkMutation) ClearExpiresAt() {
+	m.expires_at = nil
+	m.clearedFields[sharelink.FieldExpiresAt] = struct{}{}
+}
+
+// ExpiresAtCleared returns if the "expires_at" field was cleared in this mutation.
+func (m *ShareLinkMutation) ExpiresAtCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldExpiresAt]
+	return ok
+}
+
+// ResetExpiresAt resets all changes to the "expires_at" field.
+func (m *ShareLinkMutation) ResetExpiresAt() {
+	m.expires_at = nil
+	delete(m.clearedFields, sharelink.FieldExpiresAt)
+}
+
+// SetMaxUses sets the "max_uses" field.
+func (m *ShareLinkMutation) SetMaxUses(i int) {
+	m.max_uses = &i
+	m.addmax_uses = nil
+}
+
+// MaxUses returns the value of the "max_uses" field in the mutation.
+func (m *ShareLinkMutation) MaxUses() (r int, exists bool) {
+	v := m.max_uses
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMaxUses returns the old "max_uses" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldMaxUses(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMaxUses is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMaxUses requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaxUses: %w", err)
+	}
+	return oldValue.MaxUses, nil
+}
+
+// AddMaxUses adds i to the "max_uses" field.
+func (m *ShareLinkMutation) AddMaxUses(i int) {
+	if m.addmax_uses != nil {
+		*m.addmax_uses += i
+	} else {
+		m.addmax_uses = &i
+	}
+}
+
+// AddedMaxUses returns the value that was added to the "max_uses" field in this mutation.
+func (m *ShareLinkMutation) AddedMaxUses() (r int, exists bool) {
+	v := m.addmax_uses
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearMaxUses clears the value of the "max_uses" field.
+func (m *ShareLinkMutation) ClearMaxUses() {
+	m.max_uses = nil
+	m.addmax_uses = nil
+	m.clearedFields[sharelink.FieldMaxUses] = struct{}{}
+}
+
+// MaxUsesCleared returns if the "max_uses" field was cleared in this mutation.
+func (m *ShareLinkMutation) MaxUsesCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldMaxUses]
+	return ok
+}
+
+// ResetMaxUses resets all changes to the "max_uses" field.
+func (m *ShareLinkMutation) ResetMaxUses() {
+	m.max_uses = nil
+	m.addmax_uses = nil
+	delete(m.clearedFields, sharelink.FieldMaxUses)
+}
+
+// SetUseCount sets the "use_count" field.
+func (m *ShareLinkMutation) SetUseCount(i int) {
+	m.use_count = &i
+	m.adduse_count = nil
+}
+
+// UseCount returns the value of the "use_count" field in the mutation.
+func (m *ShareLinkMutation) UseCount() (r int, exists bool) {
+	v := m.use_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUseCount returns the old "use_count" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldUseCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUseCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUseCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUseCount: %w", err)
+	}
+	return oldValue.UseCount, nil
+}
+
+// AddUseCount adds i to the "use_count" field.
+func (m *ShareLinkMutation) AddUseCount(i int) {
+	if m.adduse_count != nil {
+		*m.adduse_count += i
+	} else {
+		m.adduse_count = &i
+	}
+}
+
+// AddedUseCount returns the value that was added to the "use_count" field in this mutation.
+func (m *ShareLinkMutation) AddedUseCount() (r int, exists bool) {
+	v := m.adduse_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUseCount resets all changes to the "use_count" field.
+func (m *ShareLinkMutation) ResetUseCount() {
+	m.use_count = nil
+	m.adduse_count = nil
+}
+
+// SetRecipientEmails sets the "recipient_emails" field.
+func (m *ShareLinkMutation) SetRecipientEmails(s []string) {
+	m.recipient_emails = &s
+	m.appendrecipient_emails = nil
+}
+
+// RecipientEmails returns the value of the "recipient_emails" field in the mutation.
+func (m *ShareLinkMutation) RecipientEmails() (r []string, exists bool) {
+	v := m.recipient_emails
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRecipientEmails returns the old "recipient_emails" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldRecipientEmails(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRecipientEmails is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRecipientEmails requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRecipientEmails: %w", err)
+	}
+	return oldValue.RecipientEmails, nil
+}
+
+// AppendRecipientEmails adds s to the "recipient_emails" field.
+func (m *ShareLinkMutation) AppendRecipientEmails(s []string) {
+	m.appendrecipient_emails = append(m.appendrecipient_emails, s...)
+}
+
+// AppendedRecipientEmails returns the list of values that were appended to the "recipient_emails" field in this mutation.
+func (m *ShareLinkMutation) AppendedRecipientEmails() ([]string, bool) {
+	if len(m.appendrecipient_emails) == 0 {
+		return nil, false
+	}
+	return m.appendrecipient_emails, true
+}
+
+// ClearRecipientEmails clears the value of the "recipient_emails" field.
+func (m *ShareLinkMutation) ClearRecipientEmails() {
+	m.recipient_emails = nil
+	m.appendrecipient_emails = nil
+	m.clearedFields[sharelink.FieldRecipientEmails] = struct{}{}
+}
+
+// RecipientEmailsCleared returns if the "recipient_emails" field was cleared in this mutation.
+func (m *ShareLinkMutation) RecipientEmailsCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldRecipientEmails]
+	return ok
+}
+
+// ResetRecipientEmails resets all changes to the "recipient_emails" field.
+func (m *ShareLinkMutation) ResetRecipientEmails() {
+	m.recipient_emails = nil
+	m.appendrecipient_emails = nil
+	delete(m.clearedFields, sharelink.FieldRecipientEmails)
+}
+
+// SetLandingPage sets the "landing_page" field.
+func (m *ShareLinkMutation) SetLandingPage(b bool) {
+	m.landing_page = &b
+}
+
+// LandingPage returns the value of the "landing_page" field in the mutation.
+func (m *ShareLinkMutation) LandingPage() (r bool, exists bool) {
+	v := m.landing_page
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLandingPage returns the old "landing_page" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldLandingPage(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLandingPage is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLandingPage requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLandingPage: %w", err)
+	}
+	return oldValue.LandingPage, nil
+}
+
+// ClearLandingPage clears the value of the "landing_page" field.
+func (m *ShareLinkMutation) ClearLandingPage() {
+	m.landing_page = nil
+	m.clearedFields[sharelink.FieldLandingPage] = struct{}{}
+}
+
+// LandingPageCleared returns if the "landing_page" field was cleared in this mutation.
+func (m *ShareLinkMutation) LandingPageCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldLandingPage]
+	return ok
+}
+
+// ResetLandingPage resets all changes to the "landing_page" field.
+func (m *ShareLinkMutation) ResetLandingPage() {
+	m.landing_page = nil
+	delete(m.clearedFields, sharelink.FieldLandingPage)
+}
+
+// SetRequireSession sets the "require_session" field.
+func (m *ShareLinkMutation) SetRequireSession(b bool) {
+	m.require_session = &b
+}
+
+// RequireSession returns the value of the "require_session" field in the mutation.
+func (m *ShareLinkMutation) RequireSession() (r bool, exists bool) {
+	v := m.require_session
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequireSession returns the old "require_session" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldRequireSession(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequireSession is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequireSession requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequireSession: %w", err)
+	}
+	return oldValue.RequireSession, nil
+}
+
+// ClearRequireSession clears the value of the "require_session" field.
+func (m *ShareLinkMutation) ClearRequireSession() {
+	m.require_session = nil
+	m.clearedFields[sharelink.FieldRequireSession] = struct{}{}
+}
+
+// RequireSessionCleared returns if the "require_session" field was cleared in this mutation.
+func (m *ShareLinkMutation) RequireSessionCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldRequireSession]
+	return ok
+}
+
+// ResetRequireSession resets all changes to the "require_session" field.
+func (m *ShareLinkMutation) ResetRequireSession() {
+	m.require_session = nil
+	delete(m.clearedFields, sharelink.FieldRequireSession)
+}
+
+// SetCodeHash sets the "code_hash" field.
+func (m *ShareLinkMutation) SetCodeHash(b []byte) {
+	m.code_hash = &b
+}
+
+// CodeHash returns the value of the "code_hash" field in the mutation.
+func (m *ShareLinkMutation) CodeHash() (r []byte, exists bool) {
+	v := m.code_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCodeHash returns the old "code_hash" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldCodeHash(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCodeHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCodeHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCodeHash: %w", err)
+	}
+	return oldValue.CodeHash, nil
+}
+
+// ClearCodeHash clears the value of the "code_hash" field.
+func (m *ShareLinkMutation) ClearCodeHash() {
+	m.code_hash = nil
+	m.clearedFields[sharelink.FieldCodeHash] = struct{}{}
+}
+
+// CodeHashCleared returns if the "code_hash" field was cleared in this mutation.
+func (m *ShareLinkMutation) CodeHashCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldCodeHash]
+	return ok
+}
+
+// ResetCodeHash resets all changes to the "code_hash" field.
+func (m *ShareLinkMutation) ResetCodeHash() {
+	m.code_hash = nil
+	delete(m.clearedFields, sharelink.FieldCodeHash)
+}
+
+// SetCodeExpiresAt sets the "code_expires_at" field.
+func (m *ShareLinkMutation) SetCodeExpiresAt(t time.Time) {
+	m.code_expires_at = &t
+}
+
+// CodeExpiresAt returns the value of the "code_expires_at" field in the mutation.
+func (m *ShareLinkMutation) CodeExpiresAt() (r time.Time, exists bool) {
+	v := m.code_expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCodeExpiresAt returns the old "code_expires_at" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldCodeExpiresAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCodeExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCodeExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCodeExpiresAt: %w", err)
+	}
+	return oldValue.CodeExpiresAt, nil
+}
+
+// ClearCodeExpiresAt clears the value of the "code_expires_at" field.
+func (m *ShareLinkMutation) ClearCodeExpiresAt() {
+	m.code_expires_at = nil
+	m.clearedFields[sharelink.FieldCodeExpiresAt] = struct{}{}
+}
+
+// CodeExpiresAtCleared returns if the "code_expires_at" field was cleared in this mutation.
+func (m *ShareLinkMutation) CodeExpiresAtCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldCodeExpiresAt]
+	return ok
+}
+
+// ResetCodeExpiresAt resets all changes to the "code_expires_at" field.
+func (m *ShareLinkMutation) ResetCodeExpiresAt() {
+	m.code_expires_at = nil
+	delete(m.clearedFields, sharelink.FieldCodeExpiresAt)
+}
+
+// SetCodeAttempts sets the "code_attempts" field.
+func (m *ShareLinkMutation) SetCodeAttempts(i int) {
+	m.code_attempts = &i
+	m.addcode_attempts = nil
+}
+
+// CodeAttempts returns the value of the "code_attempts" field in the mutation.
+func (m *ShareLinkMutation) CodeAttempts() (r int, exists bool) {
+	v := m.code_attempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCodeAttempts returns the old "code_attempts" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldCodeAttempts(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCodeAttempts is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCodeAttempts requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCodeAttempts: %w", err)
+	}
+	return oldValue.CodeAttempts, nil
+}
+
+// AddCodeAttempts adds i to the "code_attempts" field.
+func (m *ShareLinkMutation) AddCodeAttempts(i int) {
+	if m.addcode_attempts != nil {
+		*m.addcode_attempts += i
+	} else {
+		m.addcode_attempts = &i
+	}
+}
+
+// AddedCodeAttempts returns the value that was added to the "code_attempts" field in this mutation.
+func (m *ShareLinkMutation) AddedCodeAttempts() (r int, exists bool) {
+	v := m.addcode_attempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCodeAttempts resets all changes to the "code_attempts" field.
+func (m *ShareLinkMutation) ResetCodeAttempts() {
+	m.code_attempts = nil
+	m.addcode_attempts = nil
+}
+
+// SetRevokedAt sets the "revoked_at" field.
+func (m *ShareLinkMutation) SetRevokedAt(t time.Time) {
+	m.revoked_at = &t
+}
+
+// RevokedAt returns the value of the "revoked_at" field in the mutation.
+func (m *ShareLinkMutation) RevokedAt() (r time.Time, exists bool) {
+	v := m.revoked_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevokedAt returns the old "revoked_at" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldRevokedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevokedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevokedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevokedAt: %w", err)
+	}
+	return oldValue.RevokedAt, nil
+}
+
+// ClearRevokedAt clears the value of the "revoked_at" field.
+func (m *ShareLinkMutation) ClearRevokedAt() {
+	m.revoked_at = nil
+	m.clearedFields[sharelink.FieldRevokedAt] = struct{}{}
+}
+
+// RevokedAtCleared returns if the "revoked_at" field was cleared in this mutation.
+func (m *ShareLinkMutation) RevokedAtCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldRevokedAt]
+	return ok
+}
+
+// ResetRevokedAt resets all changes to the "revoked_at" field.
+func (m *ShareLinkMutation) ResetRevokedAt() {
+	m.revoked_at = nil
+	delete(m.clearedFields, sharelink.FieldRevokedAt)
+}
+
+// SetToken sets the "token" field.
+func (m *ShareLinkMutation) SetToken(s string) {
+	m.token = &s
+}
+
+// Token returns the value of the "token" field in the mutation.
+func (m *ShareLinkMutation) Token() (r string, exists bool) {
+	v := m.token
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldToken returns the old "token" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldToken(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldToken is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldToken requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldToken: %w", err)
+	}
+	return oldValue.Token, nil
+}
+
+// ResetToken resets all changes to the "token" field.
+func (m *ShareLinkMutation) ResetToken() {
+	m.token = nil
+}
+
+// SetSecret sets the "secret" field.
+func (m *ShareLinkMutation) SetSecret(b []byte) {
+	m.secret = &b
+}
+
+// Secret returns the value of the "secret" field in the mutation.
+func (m *ShareLinkMutation) Secret() (r []byte, exists bool) {
+	v := m.secret
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSecret returns the old "secret" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldSecret(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSecret is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSecret requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSecret: %w", err)
+	}
+	return oldValue.Secret, nil
+}
+
+// ClearSecret clears the value of the "secret" field.
+func (m *ShareLinkMutation) ClearSecret() {
+	m.secret = nil
+	m.clearedFields[sharelink.FieldSecret] = struct{}{}
+}
+
+// SecretCleared returns if the "secret" field was cleared in this mutation.
+func (m *ShareLinkMutation) SecretCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldSecret]
+	return ok
+}
+
+// ResetSecret resets all changes to the "secret" field.
+func (m *ShareLinkMutation) ResetSecret() {
+	m.secret = nil
+	delete(m.clearedFields, sharelink.FieldSecret)
+}
+
+// ClearOwner clears the "owner" edge to the Organization entity.
+func (m *ShareLinkMutation) ClearOwner() {
+	m.clearedowner = true
+	m.clearedFields[sharelink.FieldOwnerID] = struct{}{}
+}
+
+// OwnerCleared reports if the "owner" edge to the Organization entity was cleared.
+func (m *ShareLinkMutation) OwnerCleared() bool {
+	return m.OwnerIDCleared() || m.clearedowner
+}
+
+// OwnerIDs returns the "owner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OwnerID instead. It exists only for internal usage by the builders.
+func (m *ShareLinkMutation) OwnerIDs() (ids []string) {
+	if id := m.owner; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOwner resets all changes to the "owner" edge.
+func (m *ShareLinkMutation) ResetOwner() {
+	m.owner = nil
+	m.clearedowner = false
+}
+
+// AddFileIDs adds the "files" edge to the File entity by ids.
+func (m *ShareLinkMutation) AddFileIDs(ids ...string) {
+	if m.files == nil {
+		m.files = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.files[ids[i]] = struct{}{}
+	}
+}
+
+// ClearFiles clears the "files" edge to the File entity.
+func (m *ShareLinkMutation) ClearFiles() {
+	m.clearedfiles = true
+}
+
+// FilesCleared reports if the "files" edge to the File entity was cleared.
+func (m *ShareLinkMutation) FilesCleared() bool {
+	return m.clearedfiles
+}
+
+// RemoveFileIDs removes the "files" edge to the File entity by IDs.
+func (m *ShareLinkMutation) RemoveFileIDs(ids ...string) {
+	if m.removedfiles == nil {
+		m.removedfiles = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.files, ids[i])
+		m.removedfiles[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedFiles returns the removed IDs of the "files" edge to the File entity.
+func (m *ShareLinkMutation) RemovedFilesIDs() (ids []string) {
+	for id := range m.removedfiles {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// FilesIDs returns the "files" edge IDs in the mutation.
+func (m *ShareLinkMutation) FilesIDs() (ids []string) {
+	for id := range m.files {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetFiles resets all changes to the "files" edge.
+func (m *ShareLinkMutation) ResetFiles() {
+	m.files = nil
+	m.clearedfiles = false
+	m.removedfiles = nil
+}
+
+// AddShareLinkAccessEventIDs adds the "share_link_access_events" edge to the ShareLinkAccessEvent entity by ids.
+func (m *ShareLinkMutation) AddShareLinkAccessEventIDs(ids ...string) {
+	if m.share_link_access_events == nil {
+		m.share_link_access_events = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.share_link_access_events[ids[i]] = struct{}{}
+	}
+}
+
+// ClearShareLinkAccessEvents clears the "share_link_access_events" edge to the ShareLinkAccessEvent entity.
+func (m *ShareLinkMutation) ClearShareLinkAccessEvents() {
+	m.clearedshare_link_access_events = true
+}
+
+// ShareLinkAccessEventsCleared reports if the "share_link_access_events" edge to the ShareLinkAccessEvent entity was cleared.
+func (m *ShareLinkMutation) ShareLinkAccessEventsCleared() bool {
+	return m.clearedshare_link_access_events
+}
+
+// RemoveShareLinkAccessEventIDs removes the "share_link_access_events" edge to the ShareLinkAccessEvent entity by IDs.
+func (m *ShareLinkMutation) RemoveShareLinkAccessEventIDs(ids ...string) {
+	if m.removedshare_link_access_events == nil {
+		m.removedshare_link_access_events = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.share_link_access_events, ids[i])
+		m.removedshare_link_access_events[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedShareLinkAccessEvents returns the removed IDs of the "share_link_access_events" edge to the ShareLinkAccessEvent entity.
+func (m *ShareLinkMutation) RemovedShareLinkAccessEventsIDs() (ids []string) {
+	for id := range m.removedshare_link_access_events {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ShareLinkAccessEventsIDs returns the "share_link_access_events" edge IDs in the mutation.
+func (m *ShareLinkMutation) ShareLinkAccessEventsIDs() (ids []string) {
+	for id := range m.share_link_access_events {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetShareLinkAccessEvents resets all changes to the "share_link_access_events" edge.
+func (m *ShareLinkMutation) ResetShareLinkAccessEvents() {
+	m.share_link_access_events = nil
+	m.clearedshare_link_access_events = false
+	m.removedshare_link_access_events = nil
+}
+
+// Where appends a list predicates to the ShareLinkMutation builder.
+func (m *ShareLinkMutation) Where(ps ...predicate.ShareLink) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ShareLinkMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ShareLinkMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ShareLink, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ShareLinkMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ShareLinkMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ShareLink).
+func (m *ShareLinkMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ShareLinkMutation) Fields() []string {
+	fields := make([]string, 0, 21)
+	if m.created_at != nil {
+		fields = append(fields, sharelink.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, sharelink.FieldUpdatedAt)
+	}
+	if m.created_by != nil {
+		fields = append(fields, sharelink.FieldCreatedBy)
+	}
+	if m.updated_by != nil {
+		fields = append(fields, sharelink.FieldUpdatedBy)
+	}
+	if m.updated_by_impersonator != nil {
+		fields = append(fields, sharelink.FieldUpdatedByImpersonator)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, sharelink.FieldDeletedAt)
+	}
+	if m.deleted_by != nil {
+		fields = append(fields, sharelink.FieldDeletedBy)
+	}
+	if m.owner != nil {
+		fields = append(fields, sharelink.FieldOwnerID)
+	}
+	if m.name != nil {
+		fields = append(fields, sharelink.FieldName)
+	}
+	if m.expires_at != nil {
+		fields = append(fields, sharelink.FieldExpiresAt)
+	}
+	if m.max_uses != nil {
+		fields = append(fields, sharelink.FieldMaxUses)
+	}
+	if m.use_count != nil {
+		fields = append(fields, sharelink.FieldUseCount)
+	}
+	if m.recipient_emails != nil {
+		fields = append(fields, sharelink.FieldRecipientEmails)
+	}
+	if m.landing_page != nil {
+		fields = append(fields, sharelink.FieldLandingPage)
+	}
+	if m.require_session != nil {
+		fields = append(fields, sharelink.FieldRequireSession)
+	}
+	if m.code_hash != nil {
+		fields = append(fields, sharelink.FieldCodeHash)
+	}
+	if m.code_expires_at != nil {
+		fields = append(fields, sharelink.FieldCodeExpiresAt)
+	}
+	if m.code_attempts != nil {
+		fields = append(fields, sharelink.FieldCodeAttempts)
+	}
+	if m.revoked_at != nil {
+		fields = append(fields, sharelink.FieldRevokedAt)
+	}
+	if m.token != nil {
+		fields = append(fields, sharelink.FieldToken)
+	}
+	if m.secret != nil {
+		fields = append(fields, sharelink.FieldSecret)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ShareLinkMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case sharelink.FieldCreatedAt:
+		return m.CreatedAt()
+	case sharelink.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case sharelink.FieldCreatedBy:
+		return m.CreatedBy()
+	case sharelink.FieldUpdatedBy:
+		return m.UpdatedBy()
+	case sharelink.FieldUpdatedByImpersonator:
+		return m.UpdatedByImpersonator()
+	case sharelink.FieldDeletedAt:
+		return m.DeletedAt()
+	case sharelink.FieldDeletedBy:
+		return m.DeletedBy()
+	case sharelink.FieldOwnerID:
+		return m.OwnerID()
+	case sharelink.FieldName:
+		return m.Name()
+	case sharelink.FieldExpiresAt:
+		return m.ExpiresAt()
+	case sharelink.FieldMaxUses:
+		return m.MaxUses()
+	case sharelink.FieldUseCount:
+		return m.UseCount()
+	case sharelink.FieldRecipientEmails:
+		return m.RecipientEmails()
+	case sharelink.FieldLandingPage:
+		return m.LandingPage()
+	case sharelink.FieldRequireSession:
+		return m.RequireSession()
+	case sharelink.FieldCodeHash:
+		return m.CodeHash()
+	case sharelink.FieldCodeExpiresAt:
+		return m.CodeExpiresAt()
+	case sharelink.FieldCodeAttempts:
+		return m.CodeAttempts()
+	case sharelink.FieldRevokedAt:
+		return m.RevokedAt()
+	case sharelink.FieldToken:
+		return m.Token()
+	case sharelink.FieldSecret:
+		return m.Secret()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ShareLinkMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case sharelink.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case sharelink.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case sharelink.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case sharelink.FieldUpdatedBy:
+		return m.OldUpdatedBy(ctx)
+	case sharelink.FieldUpdatedByImpersonator:
+		return m.OldUpdatedByImpersonator(ctx)
+	case sharelink.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	case sharelink.FieldDeletedBy:
+		return m.OldDeletedBy(ctx)
+	case sharelink.FieldOwnerID:
+		return m.OldOwnerID(ctx)
+	case sharelink.FieldName:
+		return m.OldName(ctx)
+	case sharelink.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	case sharelink.FieldMaxUses:
+		return m.OldMaxUses(ctx)
+	case sharelink.FieldUseCount:
+		return m.OldUseCount(ctx)
+	case sharelink.FieldRecipientEmails:
+		return m.OldRecipientEmails(ctx)
+	case sharelink.FieldLandingPage:
+		return m.OldLandingPage(ctx)
+	case sharelink.FieldRequireSession:
+		return m.OldRequireSession(ctx)
+	case sharelink.FieldCodeHash:
+		return m.OldCodeHash(ctx)
+	case sharelink.FieldCodeExpiresAt:
+		return m.OldCodeExpiresAt(ctx)
+	case sharelink.FieldCodeAttempts:
+		return m.OldCodeAttempts(ctx)
+	case sharelink.FieldRevokedAt:
+		return m.OldRevokedAt(ctx)
+	case sharelink.FieldToken:
+		return m.OldToken(ctx)
+	case sharelink.FieldSecret:
+		return m.OldSecret(ctx)
+	}
+	return nil, fmt.Errorf("unknown ShareLink field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ShareLinkMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case sharelink.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case sharelink.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case sharelink.FieldCreatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedBy(v)
+		return nil
+	case sharelink.FieldUpdatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedBy(v)
+		return nil
+	case sharelink.FieldUpdatedByImpersonator:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedByImpersonator(v)
+		return nil
+	case sharelink.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	case sharelink.FieldDeletedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedBy(v)
+		return nil
+	case sharelink.FieldOwnerID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerID(v)
+		return nil
+	case sharelink.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case sharelink.FieldExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiresAt(v)
+		return nil
+	case sharelink.FieldMaxUses:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaxUses(v)
+		return nil
+	case sharelink.FieldUseCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUseCount(v)
+		return nil
+	case sharelink.FieldRecipientEmails:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRecipientEmails(v)
+		return nil
+	case sharelink.FieldLandingPage:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLandingPage(v)
+		return nil
+	case sharelink.FieldRequireSession:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequireSession(v)
+		return nil
+	case sharelink.FieldCodeHash:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCodeHash(v)
+		return nil
+	case sharelink.FieldCodeExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCodeExpiresAt(v)
+		return nil
+	case sharelink.FieldCodeAttempts:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCodeAttempts(v)
+		return nil
+	case sharelink.FieldRevokedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevokedAt(v)
+		return nil
+	case sharelink.FieldToken:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetToken(v)
+		return nil
+	case sharelink.FieldSecret:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSecret(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ShareLink field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ShareLinkMutation) AddedFields() []string {
+	var fields []string
+	if m.addmax_uses != nil {
+		fields = append(fields, sharelink.FieldMaxUses)
+	}
+	if m.adduse_count != nil {
+		fields = append(fields, sharelink.FieldUseCount)
+	}
+	if m.addcode_attempts != nil {
+		fields = append(fields, sharelink.FieldCodeAttempts)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ShareLinkMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case sharelink.FieldMaxUses:
+		return m.AddedMaxUses()
+	case sharelink.FieldUseCount:
+		return m.AddedUseCount()
+	case sharelink.FieldCodeAttempts:
+		return m.AddedCodeAttempts()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ShareLinkMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case sharelink.FieldMaxUses:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMaxUses(v)
+		return nil
+	case sharelink.FieldUseCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUseCount(v)
+		return nil
+	case sharelink.FieldCodeAttempts:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCodeAttempts(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ShareLink numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ShareLinkMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(sharelink.FieldCreatedAt) {
+		fields = append(fields, sharelink.FieldCreatedAt)
+	}
+	if m.FieldCleared(sharelink.FieldUpdatedAt) {
+		fields = append(fields, sharelink.FieldUpdatedAt)
+	}
+	if m.FieldCleared(sharelink.FieldCreatedBy) {
+		fields = append(fields, sharelink.FieldCreatedBy)
+	}
+	if m.FieldCleared(sharelink.FieldUpdatedBy) {
+		fields = append(fields, sharelink.FieldUpdatedBy)
+	}
+	if m.FieldCleared(sharelink.FieldUpdatedByImpersonator) {
+		fields = append(fields, sharelink.FieldUpdatedByImpersonator)
+	}
+	if m.FieldCleared(sharelink.FieldDeletedAt) {
+		fields = append(fields, sharelink.FieldDeletedAt)
+	}
+	if m.FieldCleared(sharelink.FieldDeletedBy) {
+		fields = append(fields, sharelink.FieldDeletedBy)
+	}
+	if m.FieldCleared(sharelink.FieldOwnerID) {
+		fields = append(fields, sharelink.FieldOwnerID)
+	}
+	if m.FieldCleared(sharelink.FieldName) {
+		fields = append(fields, sharelink.FieldName)
+	}
+	if m.FieldCleared(sharelink.FieldExpiresAt) {
+		fields = append(fields, sharelink.FieldExpiresAt)
+	}
+	if m.FieldCleared(sharelink.FieldMaxUses) {
+		fields = append(fields, sharelink.FieldMaxUses)
+	}
+	if m.FieldCleared(sharelink.FieldRecipientEmails) {
+		fields = append(fields, sharelink.FieldRecipientEmails)
+	}
+	if m.FieldCleared(sharelink.FieldLandingPage) {
+		fields = append(fields, sharelink.FieldLandingPage)
+	}
+	if m.FieldCleared(sharelink.FieldRequireSession) {
+		fields = append(fields, sharelink.FieldRequireSession)
+	}
+	if m.FieldCleared(sharelink.FieldCodeHash) {
+		fields = append(fields, sharelink.FieldCodeHash)
+	}
+	if m.FieldCleared(sharelink.FieldCodeExpiresAt) {
+		fields = append(fields, sharelink.FieldCodeExpiresAt)
+	}
+	if m.FieldCleared(sharelink.FieldRevokedAt) {
+		fields = append(fields, sharelink.FieldRevokedAt)
+	}
+	if m.FieldCleared(sharelink.FieldSecret) {
+		fields = append(fields, sharelink.FieldSecret)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ShareLinkMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ShareLinkMutation) ClearField(name string) error {
+	switch name {
+	case sharelink.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case sharelink.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	case sharelink.FieldCreatedBy:
+		m.ClearCreatedBy()
+		return nil
+	case sharelink.FieldUpdatedBy:
+		m.ClearUpdatedBy()
+		return nil
+	case sharelink.FieldUpdatedByImpersonator:
+		m.ClearUpdatedByImpersonator()
+		return nil
+	case sharelink.FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	case sharelink.FieldDeletedBy:
+		m.ClearDeletedBy()
+		return nil
+	case sharelink.FieldOwnerID:
+		m.ClearOwnerID()
+		return nil
+	case sharelink.FieldName:
+		m.ClearName()
+		return nil
+	case sharelink.FieldExpiresAt:
+		m.ClearExpiresAt()
+		return nil
+	case sharelink.FieldMaxUses:
+		m.ClearMaxUses()
+		return nil
+	case sharelink.FieldRecipientEmails:
+		m.ClearRecipientEmails()
+		return nil
+	case sharelink.FieldLandingPage:
+		m.ClearLandingPage()
+		return nil
+	case sharelink.FieldRequireSession:
+		m.ClearRequireSession()
+		return nil
+	case sharelink.FieldCodeHash:
+		m.ClearCodeHash()
+		return nil
+	case sharelink.FieldCodeExpiresAt:
+		m.ClearCodeExpiresAt()
+		return nil
+	case sharelink.FieldRevokedAt:
+		m.ClearRevokedAt()
+		return nil
+	case sharelink.FieldSecret:
+		m.ClearSecret()
+		return nil
+	}
+	return fmt.Errorf("unknown ShareLink nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ShareLinkMutation) ResetField(name string) error {
+	switch name {
+	case sharelink.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case sharelink.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case sharelink.FieldCreatedBy:
+		m.ResetCreatedBy()
+		return nil
+	case sharelink.FieldUpdatedBy:
+		m.ResetUpdatedBy()
+		return nil
+	case sharelink.FieldUpdatedByImpersonator:
+		m.ResetUpdatedByImpersonator()
+		return nil
+	case sharelink.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	case sharelink.FieldDeletedBy:
+		m.ResetDeletedBy()
+		return nil
+	case sharelink.FieldOwnerID:
+		m.ResetOwnerID()
+		return nil
+	case sharelink.FieldName:
+		m.ResetName()
+		return nil
+	case sharelink.FieldExpiresAt:
+		m.ResetExpiresAt()
+		return nil
+	case sharelink.FieldMaxUses:
+		m.ResetMaxUses()
+		return nil
+	case sharelink.FieldUseCount:
+		m.ResetUseCount()
+		return nil
+	case sharelink.FieldRecipientEmails:
+		m.ResetRecipientEmails()
+		return nil
+	case sharelink.FieldLandingPage:
+		m.ResetLandingPage()
+		return nil
+	case sharelink.FieldRequireSession:
+		m.ResetRequireSession()
+		return nil
+	case sharelink.FieldCodeHash:
+		m.ResetCodeHash()
+		return nil
+	case sharelink.FieldCodeExpiresAt:
+		m.ResetCodeExpiresAt()
+		return nil
+	case sharelink.FieldCodeAttempts:
+		m.ResetCodeAttempts()
+		return nil
+	case sharelink.FieldRevokedAt:
+		m.ResetRevokedAt()
+		return nil
+	case sharelink.FieldToken:
+		m.ResetToken()
+		return nil
+	case sharelink.FieldSecret:
+		m.ResetSecret()
+		return nil
+	}
+	return fmt.Errorf("unknown ShareLink field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ShareLinkMutation) AddedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.owner != nil {
+		edges = append(edges, sharelink.EdgeOwner)
+	}
+	if m.files != nil {
+		edges = append(edges, sharelink.EdgeFiles)
+	}
+	if m.share_link_access_events != nil {
+		edges = append(edges, sharelink.EdgeShareLinkAccessEvents)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ShareLinkMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case sharelink.EdgeOwner:
+		if id := m.owner; id != nil {
+			return []ent.Value{*id}
+		}
+	case sharelink.EdgeFiles:
+		ids := make([]ent.Value, 0, len(m.files))
+		for id := range m.files {
+			ids = append(ids, id)
+		}
+		return ids
+	case sharelink.EdgeShareLinkAccessEvents:
+		ids := make([]ent.Value, 0, len(m.share_link_access_events))
+		for id := range m.share_link_access_events {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ShareLinkMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.removedfiles != nil {
+		edges = append(edges, sharelink.EdgeFiles)
+	}
+	if m.removedshare_link_access_events != nil {
+		edges = append(edges, sharelink.EdgeShareLinkAccessEvents)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ShareLinkMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case sharelink.EdgeFiles:
+		ids := make([]ent.Value, 0, len(m.removedfiles))
+		for id := range m.removedfiles {
+			ids = append(ids, id)
+		}
+		return ids
+	case sharelink.EdgeShareLinkAccessEvents:
+		ids := make([]ent.Value, 0, len(m.removedshare_link_access_events))
+		for id := range m.removedshare_link_access_events {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ShareLinkMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.clearedowner {
+		edges = append(edges, sharelink.EdgeOwner)
+	}
+	if m.clearedfiles {
+		edges = append(edges, sharelink.EdgeFiles)
+	}
+	if m.clearedshare_link_access_events {
+		edges = append(edges, sharelink.EdgeShareLinkAccessEvents)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ShareLinkMutation) EdgeCleared(name string) bool {
+	switch name {
+	case sharelink.EdgeOwner:
+		return m.clearedowner
+	case sharelink.EdgeFiles:
+		return m.clearedfiles
+	case sharelink.EdgeShareLinkAccessEvents:
+		return m.clearedshare_link_access_events
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ShareLinkMutation) ClearEdge(name string) error {
+	switch name {
+	case sharelink.EdgeOwner:
+		m.ClearOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown ShareLink unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ShareLinkMutation) ResetEdge(name string) error {
+	switch name {
+	case sharelink.EdgeOwner:
+		m.ResetOwner()
+		return nil
+	case sharelink.EdgeFiles:
+		m.ResetFiles()
+		return nil
+	case sharelink.EdgeShareLinkAccessEvents:
+		m.ResetShareLinkAccessEvents()
+		return nil
+	}
+	return fmt.Errorf("unknown ShareLink edge %s", name)
+}
+
+// ShareLinkAccessEventMutation represents an operation that mutates the ShareLinkAccessEvent nodes in the graph.
+type ShareLinkAccessEventMutation struct {
+	config
+	op                      Op
+	typ                     string
+	id                      *string
+	created_at              *time.Time
+	updated_at              *time.Time
+	created_by              *string
+	updated_by              *string
+	updated_by_impersonator *string
+	deleted_at              *time.Time
+	deleted_by              *string
+	file_id                 *string
+	ip_address              *string
+	user_agent              *string
+	clearedFields           map[string]struct{}
+	owner                   *string
+	clearedowner            bool
+	share_link              *string
+	clearedshare_link       bool
+	done                    bool
+	oldValue                func(context.Context) (*ShareLinkAccessEvent, error)
+	predicates              []predicate.ShareLinkAccessEvent
+}
+
+var _ ent.Mutation = (*ShareLinkAccessEventMutation)(nil)
+
+// sharelinkaccesseventOption allows management of the mutation configuration using functional options.
+type sharelinkaccesseventOption func(*ShareLinkAccessEventMutation)
+
+// newShareLinkAccessEventMutation creates new mutation for the ShareLinkAccessEvent entity.
+func newShareLinkAccessEventMutation(c config, op Op, opts ...sharelinkaccesseventOption) *ShareLinkAccessEventMutation {
+	m := &ShareLinkAccessEventMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeShareLinkAccessEvent,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withShareLinkAccessEventID sets the ID field of the mutation.
+func withShareLinkAccessEventID(id string) sharelinkaccesseventOption {
+	return func(m *ShareLinkAccessEventMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ShareLinkAccessEvent
+		)
+		m.oldValue = func(ctx context.Context) (*ShareLinkAccessEvent, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ShareLinkAccessEvent.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withShareLinkAccessEvent sets the old ShareLinkAccessEvent of the mutation.
+func withShareLinkAccessEvent(node *ShareLinkAccessEvent) sharelinkaccesseventOption {
+	return func(m *ShareLinkAccessEventMutation) {
+		m.oldValue = func(context.Context) (*ShareLinkAccessEvent, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ShareLinkAccessEventMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ShareLinkAccessEventMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("generated: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ShareLinkAccessEvent entities.
+func (m *ShareLinkAccessEventMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ShareLinkAccessEventMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ShareLinkAccessEventMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ShareLinkAccessEvent.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ShareLinkAccessEventMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ShareLinkAccessEventMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ShareLinkAccessEvent entity.
+// If the ShareLinkAccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkAccessEventMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *ShareLinkAccessEventMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[sharelinkaccessevent.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *ShareLinkAccessEventMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[sharelinkaccessevent.FieldCreatedAt]
+	return ok
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ShareLinkAccessEventMutation) ResetCreatedAt() {
+	m.created_at = nil
+	delete(m.clearedFields, sharelinkaccessevent.FieldCreatedAt)
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ShareLinkAccessEventMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ShareLinkAccessEventMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ShareLinkAccessEvent entity.
+// If the ShareLinkAccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkAccessEventMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *ShareLinkAccessEventMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[sharelinkaccessevent.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *ShareLinkAccessEventMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[sharelinkaccessevent.FieldUpdatedAt]
+	return ok
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ShareLinkAccessEventMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+	delete(m.clearedFields, sharelinkaccessevent.FieldUpdatedAt)
+}
+
+// SetCreatedBy sets the "created_by" field.
+func (m *ShareLinkAccessEventMutation) SetCreatedBy(s string) {
+	m.created_by = &s
+}
+
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *ShareLinkAccessEventMutation) CreatedBy() (r string, exists bool) {
+	v := m.created_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the ShareLinkAccessEvent entity.
+// If the ShareLinkAccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkAccessEventMutation) OldCreatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// ClearCreatedBy clears the value of the "created_by" field.
+func (m *ShareLinkAccessEventMutation) ClearCreatedBy() {
+	m.created_by = nil
+	m.clearedFields[sharelinkaccessevent.FieldCreatedBy] = struct{}{}
+}
+
+// CreatedByCleared returns if the "created_by" field was cleared in this mutation.
+func (m *ShareLinkAccessEventMutation) CreatedByCleared() bool {
+	_, ok := m.clearedFields[sharelinkaccessevent.FieldCreatedBy]
+	return ok
+}
+
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *ShareLinkAccessEventMutation) ResetCreatedBy() {
+	m.created_by = nil
+	delete(m.clearedFields, sharelinkaccessevent.FieldCreatedBy)
+}
+
+// SetUpdatedBy sets the "updated_by" field.
+func (m *ShareLinkAccessEventMutation) SetUpdatedBy(s string) {
+	m.updated_by = &s
+}
+
+// UpdatedBy returns the value of the "updated_by" field in the mutation.
+func (m *ShareLinkAccessEventMutation) UpdatedBy() (r string, exists bool) {
+	v := m.updated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedBy returns the old "updated_by" field's value of the ShareLinkAccessEvent entity.
+// If the ShareLinkAccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkAccessEventMutation) OldUpdatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedBy: %w", err)
+	}
+	return oldValue.UpdatedBy, nil
+}
+
+// ClearUpdatedBy clears the value of the "updated_by" field.
+func (m *ShareLinkAccessEventMutation) ClearUpdatedBy() {
+	m.updated_by = nil
+	m.clearedFields[sharelinkaccessevent.FieldUpdatedBy] = struct{}{}
+}
+
+// UpdatedByCleared returns if the "updated_by" field was cleared in this mutation.
+func (m *ShareLinkAccessEventMutation) UpdatedByCleared() bool {
+	_, ok := m.clearedFields[sharelinkaccessevent.FieldUpdatedBy]
+	return ok
+}
+
+// ResetUpdatedBy resets all changes to the "updated_by" field.
+func (m *ShareLinkAccessEventMutation) ResetUpdatedBy() {
+	m.updated_by = nil
+	delete(m.clearedFields, sharelinkaccessevent.FieldUpdatedBy)
+}
+
+// SetUpdatedByImpersonator sets the "updated_by_impersonator" field.
+func (m *ShareLinkAccessEventMutation) SetUpdatedByImpersonator(s string) {
+	m.updated_by_impersonator = &s
+}
+
+// UpdatedByImpersonator returns the value of the "updated_by_impersonator" field in the mutation.
+func (m *ShareLinkAccessEventMutation) UpdatedByImpersonator() (r string, exists bool) {
+	v := m.updated_by_impersonator
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedByImpersonator returns the old "updated_by_impersonator" field's value of the ShareLinkAccessEvent entity.
+// If the ShareLinkAccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkAccessEventMutation) OldUpdatedByImpersonator(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedByImpersonator is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedByImpersonator requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedByImpersonator: %w", err)
+	}
+	return oldValue.UpdatedByImpersonator, nil
+}
+
+// ClearUpdatedByImpersonator clears the value of the "updated_by_impersonator" field.
+func (m *ShareLinkAccessEventMutation) ClearUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	m.clearedFields[sharelinkaccessevent.FieldUpdatedByImpersonator] = struct{}{}
+}
+
+// UpdatedByImpersonatorCleared returns if the "updated_by_impersonator" field was cleared in this mutation.
+func (m *ShareLinkAccessEventMutation) UpdatedByImpersonatorCleared() bool {
+	_, ok := m.clearedFields[sharelinkaccessevent.FieldUpdatedByImpersonator]
+	return ok
+}
+
+// ResetUpdatedByImpersonator resets all changes to the "updated_by_impersonator" field.
+func (m *ShareLinkAccessEventMutation) ResetUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	delete(m.clearedFields, sharelinkaccessevent.FieldUpdatedByImpersonator)
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *ShareLinkAccessEventMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *ShareLinkAccessEventMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the ShareLinkAccessEvent entity.
+// If the ShareLinkAccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkAccessEventMutation) OldDeletedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *ShareLinkAccessEventMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[sharelinkaccessevent.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *ShareLinkAccessEventMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[sharelinkaccessevent.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *ShareLinkAccessEventMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, sharelinkaccessevent.FieldDeletedAt)
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (m *ShareLinkAccessEventMutation) SetDeletedBy(s string) {
+	m.deleted_by = &s
+}
+
+// DeletedBy returns the value of the "deleted_by" field in the mutation.
+func (m *ShareLinkAccessEventMutation) DeletedBy() (r string, exists bool) {
+	v := m.deleted_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedBy returns the old "deleted_by" field's value of the ShareLinkAccessEvent entity.
+// If the ShareLinkAccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkAccessEventMutation) OldDeletedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedBy: %w", err)
+	}
+	return oldValue.DeletedBy, nil
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (m *ShareLinkAccessEventMutation) ClearDeletedBy() {
+	m.deleted_by = nil
+	m.clearedFields[sharelinkaccessevent.FieldDeletedBy] = struct{}{}
+}
+
+// DeletedByCleared returns if the "deleted_by" field was cleared in this mutation.
+func (m *ShareLinkAccessEventMutation) DeletedByCleared() bool {
+	_, ok := m.clearedFields[sharelinkaccessevent.FieldDeletedBy]
+	return ok
+}
+
+// ResetDeletedBy resets all changes to the "deleted_by" field.
+func (m *ShareLinkAccessEventMutation) ResetDeletedBy() {
+	m.deleted_by = nil
+	delete(m.clearedFields, sharelinkaccessevent.FieldDeletedBy)
+}
+
+// SetOwnerID sets the "owner_id" field.
+func (m *ShareLinkAccessEventMutation) SetOwnerID(s string) {
+	m.owner = &s
+}
+
+// OwnerID returns the value of the "owner_id" field in the mutation.
+func (m *ShareLinkAccessEventMutation) OwnerID() (r string, exists bool) {
+	v := m.owner
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerID returns the old "owner_id" field's value of the ShareLinkAccessEvent entity.
+// If the ShareLinkAccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkAccessEventMutation) OldOwnerID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+	}
+	return oldValue.OwnerID, nil
+}
+
+// ClearOwnerID clears the value of the "owner_id" field.
+func (m *ShareLinkAccessEventMutation) ClearOwnerID() {
+	m.owner = nil
+	m.clearedFields[sharelinkaccessevent.FieldOwnerID] = struct{}{}
+}
+
+// OwnerIDCleared returns if the "owner_id" field was cleared in this mutation.
+func (m *ShareLinkAccessEventMutation) OwnerIDCleared() bool {
+	_, ok := m.clearedFields[sharelinkaccessevent.FieldOwnerID]
+	return ok
+}
+
+// ResetOwnerID resets all changes to the "owner_id" field.
+func (m *ShareLinkAccessEventMutation) ResetOwnerID() {
+	m.owner = nil
+	delete(m.clearedFields, sharelinkaccessevent.FieldOwnerID)
+}
+
+// SetShareLinkID sets the "share_link_id" field.
+func (m *ShareLinkAccessEventMutation) SetShareLinkID(s string) {
+	m.share_link = &s
+}
+
+// ShareLinkID returns the value of the "share_link_id" field in the mutation.
+func (m *ShareLinkAccessEventMutation) ShareLinkID() (r string, exists bool) {
+	v := m.share_link
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldShareLinkID returns the old "share_link_id" field's value of the ShareLinkAccessEvent entity.
+// If the ShareLinkAccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkAccessEventMutation) OldShareLinkID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldShareLinkID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldShareLinkID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldShareLinkID: %w", err)
+	}
+	return oldValue.ShareLinkID, nil
+}
+
+// ResetShareLinkID resets all changes to the "share_link_id" field.
+func (m *ShareLinkAccessEventMutation) ResetShareLinkID() {
+	m.share_link = nil
+}
+
+// SetFileID sets the "file_id" field.
+func (m *ShareLinkAccessEventMutation) SetFileID(s string) {
+	m.file_id = &s
+}
+
+// FileID returns the value of the "file_id" field in the mutation.
+func (m *ShareLinkAccessEventMutation) FileID() (r string, exists bool) {
+	v := m.file_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFileID returns the old "file_id" field's value of the ShareLinkAccessEvent entity.
+// If the ShareLinkAccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkAccessEventMutation) OldFileID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFileID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFileID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFileID: %w", err)
+	}
+	return oldValue.FileID, nil
+}
+
+// ResetFileID resets all changes to the "file_id" field.
+func (m *ShareLinkAccessEventMutation) ResetFileID() {
+	m.file_id = nil
+}
+
+// SetIPAddress sets the "ip_address" field.
+func (m *ShareLinkAccessEventMutation) SetIPAddress(s string) {
+	m.ip_address = &s
+}
+
+// IPAddress returns the value of the "ip_address" field in the mutation.
+func (m *ShareLinkAccessEventMutation) IPAddress() (r string, exists bool) {
+	v := m.ip_address
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIPAddress returns the old "ip_address" field's value of the ShareLinkAccessEvent entity.
+// If the ShareLinkAccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkAccessEventMutation) OldIPAddress(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIPAddress is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIPAddress requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIPAddress: %w", err)
+	}
+	return oldValue.IPAddress, nil
+}
+
+// ClearIPAddress clears the value of the "ip_address" field.
+func (m *ShareLinkAccessEventMutation) ClearIPAddress() {
+	m.ip_address = nil
+	m.clearedFields[sharelinkaccessevent.FieldIPAddress] = struct{}{}
+}
+
+// IPAddressCleared returns if the "ip_address" field was cleared in this mutation.
+func (m *ShareLinkAccessEventMutation) IPAddressCleared() bool {
+	_, ok := m.clearedFields[sharelinkaccessevent.FieldIPAddress]
+	return ok
+}
+
+// ResetIPAddress resets all changes to the "ip_address" field.
+func (m *ShareLinkAccessEventMutation) ResetIPAddress() {
+	m.ip_address = nil
+	delete(m.clearedFields, sharelinkaccessevent.FieldIPAddress)
+}
+
+// SetUserAgent sets the "user_agent" field.
+func (m *ShareLinkAccessEventMutation) SetUserAgent(s string) {
+	m.user_agent = &s
+}
+
+// UserAgent returns the value of the "user_agent" field in the mutation.
+func (m *ShareLinkAccessEventMutation) UserAgent() (r string, exists bool) {
+	v := m.user_agent
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserAgent returns the old "user_agent" field's value of the ShareLinkAccessEvent entity.
+// If the ShareLinkAccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkAccessEventMutation) OldUserAgent(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserAgent is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserAgent requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserAgent: %w", err)
+	}
+	return oldValue.UserAgent, nil
+}
+
+// ClearUserAgent clears the value of the "user_agent" field.
+func (m *ShareLinkAccessEventMutation) ClearUserAgent() {
+	m.user_agent = nil
+	m.clearedFields[sharelinkaccessevent.FieldUserAgent] = struct{}{}
+}
+
+// UserAgentCleared returns if the "user_agent" field was cleared in this mutation.
+func (m *ShareLinkAccessEventMutation) UserAgentCleared() bool {
+	_, ok := m.clearedFields[sharelinkaccessevent.FieldUserAgent]
+	return ok
+}
+
+// ResetUserAgent resets all changes to the "user_agent" field.
+func (m *ShareLinkAccessEventMutation) ResetUserAgent() {
+	m.user_agent = nil
+	delete(m.clearedFields, sharelinkaccessevent.FieldUserAgent)
+}
+
+// ClearOwner clears the "owner" edge to the Organization entity.
+func (m *ShareLinkAccessEventMutation) ClearOwner() {
+	m.clearedowner = true
+	m.clearedFields[sharelinkaccessevent.FieldOwnerID] = struct{}{}
+}
+
+// OwnerCleared reports if the "owner" edge to the Organization entity was cleared.
+func (m *ShareLinkAccessEventMutation) OwnerCleared() bool {
+	return m.OwnerIDCleared() || m.clearedowner
+}
+
+// OwnerIDs returns the "owner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OwnerID instead. It exists only for internal usage by the builders.
+func (m *ShareLinkAccessEventMutation) OwnerIDs() (ids []string) {
+	if id := m.owner; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOwner resets all changes to the "owner" edge.
+func (m *ShareLinkAccessEventMutation) ResetOwner() {
+	m.owner = nil
+	m.clearedowner = false
+}
+
+// ClearShareLink clears the "share_link" edge to the ShareLink entity.
+func (m *ShareLinkAccessEventMutation) ClearShareLink() {
+	m.clearedshare_link = true
+	m.clearedFields[sharelinkaccessevent.FieldShareLinkID] = struct{}{}
+}
+
+// ShareLinkCleared reports if the "share_link" edge to the ShareLink entity was cleared.
+func (m *ShareLinkAccessEventMutation) ShareLinkCleared() bool {
+	return m.clearedshare_link
+}
+
+// ShareLinkIDs returns the "share_link" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ShareLinkID instead. It exists only for internal usage by the builders.
+func (m *ShareLinkAccessEventMutation) ShareLinkIDs() (ids []string) {
+	if id := m.share_link; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetShareLink resets all changes to the "share_link" edge.
+func (m *ShareLinkAccessEventMutation) ResetShareLink() {
+	m.share_link = nil
+	m.clearedshare_link = false
+}
+
+// Where appends a list predicates to the ShareLinkAccessEventMutation builder.
+func (m *ShareLinkAccessEventMutation) Where(ps ...predicate.ShareLinkAccessEvent) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ShareLinkAccessEventMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ShareLinkAccessEventMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ShareLinkAccessEvent, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ShareLinkAccessEventMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ShareLinkAccessEventMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ShareLinkAccessEvent).
+func (m *ShareLinkAccessEventMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ShareLinkAccessEventMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.created_at != nil {
+		fields = append(fields, sharelinkaccessevent.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, sharelinkaccessevent.FieldUpdatedAt)
+	}
+	if m.created_by != nil {
+		fields = append(fields, sharelinkaccessevent.FieldCreatedBy)
+	}
+	if m.updated_by != nil {
+		fields = append(fields, sharelinkaccessevent.FieldUpdatedBy)
+	}
+	if m.updated_by_impersonator != nil {
+		fields = append(fields, sharelinkaccessevent.FieldUpdatedByImpersonator)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, sharelinkaccessevent.FieldDeletedAt)
+	}
+	if m.deleted_by != nil {
+		fields = append(fields, sharelinkaccessevent.FieldDeletedBy)
+	}
+	if m.owner != nil {
+		fields = append(fields, sharelinkaccessevent.FieldOwnerID)
+	}
+	if m.share_link != nil {
+		fields = append(fields, sharelinkaccessevent.FieldShareLinkID)
+	}
+	if m.file_id != nil {
+		fields = append(fields, sharelinkaccessevent.FieldFileID)
+	}
+	if m.ip_address != nil {
+		fields = append(fields, sharelinkaccessevent.FieldIPAddress)
+	}
+	if m.user_agent != nil {
+		fields = append(fields, sharelinkaccessevent.FieldUserAgent)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ShareLinkAccessEventMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case sharelinkaccessevent.FieldCreatedAt:
+		return m.CreatedAt()
+	case sharelinkaccessevent.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case sharelinkaccessevent.FieldCreatedBy:
+		return m.CreatedBy()
+	case sharelinkaccessevent.FieldUpdatedBy:
+		return m.UpdatedBy()
+	case sharelinkaccessevent.FieldUpdatedByImpersonator:
+		return m.UpdatedByImpersonator()
+	case sharelinkaccessevent.FieldDeletedAt:
+		return m.DeletedAt()
+	case sharelinkaccessevent.FieldDeletedBy:
+		return m.DeletedBy()
+	case sharelinkaccessevent.FieldOwnerID:
+		return m.OwnerID()
+	case sharelinkaccessevent.FieldShareLinkID:
+		return m.ShareLinkID()
+	case sharelinkaccessevent.FieldFileID:
+		return m.FileID()
+	case sharelinkaccessevent.FieldIPAddress:
+		return m.IPAddress()
+	case sharelinkaccessevent.FieldUserAgent:
+		return m.UserAgent()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ShareLinkAccessEventMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case sharelinkaccessevent.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case sharelinkaccessevent.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case sharelinkaccessevent.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case sharelinkaccessevent.FieldUpdatedBy:
+		return m.OldUpdatedBy(ctx)
+	case sharelinkaccessevent.FieldUpdatedByImpersonator:
+		return m.OldUpdatedByImpersonator(ctx)
+	case sharelinkaccessevent.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	case sharelinkaccessevent.FieldDeletedBy:
+		return m.OldDeletedBy(ctx)
+	case sharelinkaccessevent.FieldOwnerID:
+		return m.OldOwnerID(ctx)
+	case sharelinkaccessevent.FieldShareLinkID:
+		return m.OldShareLinkID(ctx)
+	case sharelinkaccessevent.FieldFileID:
+		return m.OldFileID(ctx)
+	case sharelinkaccessevent.FieldIPAddress:
+		return m.OldIPAddress(ctx)
+	case sharelinkaccessevent.FieldUserAgent:
+		return m.OldUserAgent(ctx)
+	}
+	return nil, fmt.Errorf("unknown ShareLinkAccessEvent field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ShareLinkAccessEventMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case sharelinkaccessevent.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case sharelinkaccessevent.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case sharelinkaccessevent.FieldCreatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedBy(v)
+		return nil
+	case sharelinkaccessevent.FieldUpdatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedBy(v)
+		return nil
+	case sharelinkaccessevent.FieldUpdatedByImpersonator:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedByImpersonator(v)
+		return nil
+	case sharelinkaccessevent.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	case sharelinkaccessevent.FieldDeletedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedBy(v)
+		return nil
+	case sharelinkaccessevent.FieldOwnerID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerID(v)
+		return nil
+	case sharelinkaccessevent.FieldShareLinkID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetShareLinkID(v)
+		return nil
+	case sharelinkaccessevent.FieldFileID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFileID(v)
+		return nil
+	case sharelinkaccessevent.FieldIPAddress:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIPAddress(v)
+		return nil
+	case sharelinkaccessevent.FieldUserAgent:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserAgent(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ShareLinkAccessEvent field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ShareLinkAccessEventMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ShareLinkAccessEventMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ShareLinkAccessEventMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown ShareLinkAccessEvent numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ShareLinkAccessEventMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(sharelinkaccessevent.FieldCreatedAt) {
+		fields = append(fields, sharelinkaccessevent.FieldCreatedAt)
+	}
+	if m.FieldCleared(sharelinkaccessevent.FieldUpdatedAt) {
+		fields = append(fields, sharelinkaccessevent.FieldUpdatedAt)
+	}
+	if m.FieldCleared(sharelinkaccessevent.FieldCreatedBy) {
+		fields = append(fields, sharelinkaccessevent.FieldCreatedBy)
+	}
+	if m.FieldCleared(sharelinkaccessevent.FieldUpdatedBy) {
+		fields = append(fields, sharelinkaccessevent.FieldUpdatedBy)
+	}
+	if m.FieldCleared(sharelinkaccessevent.FieldUpdatedByImpersonator) {
+		fields = append(fields, sharelinkaccessevent.FieldUpdatedByImpersonator)
+	}
+	if m.FieldCleared(sharelinkaccessevent.FieldDeletedAt) {
+		fields = append(fields, sharelinkaccessevent.FieldDeletedAt)
+	}
+	if m.FieldCleared(sharelinkaccessevent.FieldDeletedBy) {
+		fields = append(fields, sharelinkaccessevent.FieldDeletedBy)
+	}
+	if m.FieldCleared(sharelinkaccessevent.FieldOwnerID) {
+		fields = append(fields, sharelinkaccessevent.FieldOwnerID)
+	}
+	if m.FieldCleared(sharelinkaccessevent.FieldIPAddress) {
+		fields = append(fields, sharelinkaccessevent.FieldIPAddress)
+	}
+	if m.FieldCleared(sharelinkaccessevent.FieldUserAgent) {
+		fields = append(fields, sharelinkaccessevent.FieldUserAgent)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ShareLinkAccessEventMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ShareLinkAccessEventMutation) ClearField(name string) error {
+	switch name {
+	case sharelinkaccessevent.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case sharelinkaccessevent.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	case sharelinkaccessevent.FieldCreatedBy:
+		m.ClearCreatedBy()
+		return nil
+	case sharelinkaccessevent.FieldUpdatedBy:
+		m.ClearUpdatedBy()
+		return nil
+	case sharelinkaccessevent.FieldUpdatedByImpersonator:
+		m.ClearUpdatedByImpersonator()
+		return nil
+	case sharelinkaccessevent.FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	case sharelinkaccessevent.FieldDeletedBy:
+		m.ClearDeletedBy()
+		return nil
+	case sharelinkaccessevent.FieldOwnerID:
+		m.ClearOwnerID()
+		return nil
+	case sharelinkaccessevent.FieldIPAddress:
+		m.ClearIPAddress()
+		return nil
+	case sharelinkaccessevent.FieldUserAgent:
+		m.ClearUserAgent()
+		return nil
+	}
+	return fmt.Errorf("unknown ShareLinkAccessEvent nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ShareLinkAccessEventMutation) ResetField(name string) error {
+	switch name {
+	case sharelinkaccessevent.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case sharelinkaccessevent.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case sharelinkaccessevent.FieldCreatedBy:
+		m.ResetCreatedBy()
+		return nil
+	case sharelinkaccessevent.FieldUpdatedBy:
+		m.ResetUpdatedBy()
+		return nil
+	case sharelinkaccessevent.FieldUpdatedByImpersonator:
+		m.ResetUpdatedByImpersonator()
+		return nil
+	case sharelinkaccessevent.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	case sharelinkaccessevent.FieldDeletedBy:
+		m.ResetDeletedBy()
+		return nil
+	case sharelinkaccessevent.FieldOwnerID:
+		m.ResetOwnerID()
+		return nil
+	case sharelinkaccessevent.FieldShareLinkID:
+		m.ResetShareLinkID()
+		return nil
+	case sharelinkaccessevent.FieldFileID:
+		m.ResetFileID()
+		return nil
+	case sharelinkaccessevent.FieldIPAddress:
+		m.ResetIPAddress()
+		return nil
+	case sharelinkaccessevent.FieldUserAgent:
+		m.ResetUserAgent()
+		return nil
+	}
+	return fmt.Errorf("unknown ShareLinkAccessEvent field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ShareLinkAccessEventMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.owner != nil {
+		edges = append(edges, sharelinkaccessevent.EdgeOwner)
+	}
+	if m.share_link != nil {
+		edges = append(edges, sharelinkaccessevent.EdgeShareLink)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ShareLinkAccessEventMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case sharelinkaccessevent.EdgeOwner:
+		if id := m.owner; id != nil {
+			return []ent.Value{*id}
+		}
+	case sharelinkaccessevent.EdgeShareLink:
+		if id := m.share_link; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ShareLinkAccessEventMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ShareLinkAccessEventMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ShareLinkAccessEventMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedowner {
+		edges = append(edges, sharelinkaccessevent.EdgeOwner)
+	}
+	if m.clearedshare_link {
+		edges = append(edges, sharelinkaccessevent.EdgeShareLink)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ShareLinkAccessEventMutation) EdgeCleared(name string) bool {
+	switch name {
+	case sharelinkaccessevent.EdgeOwner:
+		return m.clearedowner
+	case sharelinkaccessevent.EdgeShareLink:
+		return m.clearedshare_link
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ShareLinkAccessEventMutation) ClearEdge(name string) error {
+	switch name {
+	case sharelinkaccessevent.EdgeOwner:
+		m.ClearOwner()
+		return nil
+	case sharelinkaccessevent.EdgeShareLink:
+		m.ClearShareLink()
+		return nil
+	}
+	return fmt.Errorf("unknown ShareLinkAccessEvent unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ShareLinkAccessEventMutation) ResetEdge(name string) error {
+	switch name {
+	case sharelinkaccessevent.EdgeOwner:
+		m.ResetOwner()
+		return nil
+	case sharelinkaccessevent.EdgeShareLink:
+		m.ResetShareLink()
+		return nil
+	}
+	return fmt.Errorf("unknown ShareLinkAccessEvent edge %s", name)
+}
+
 // StandardMutation represents an operation that mutates the Standard nodes in the graph.
 type StandardMutation struct {
 	config
@@ -254831,56 +262501,62 @@ func (m *SubscriberMutation) ResetEdge(name string) error {
 // SystemDetailMutation represents an operation that mutates the SystemDetail nodes in the graph.
 type SystemDetailMutation struct {
 	config
-	op                        Op
-	typ                       string
-	id                        *string
-	created_at                *time.Time
-	updated_at                *time.Time
-	created_by                *string
-	updated_by                *string
-	updated_by_impersonator   *string
-	deleted_at                *time.Time
-	deleted_by                *string
-	display_id                *string
-	tags                      *[]string
-	appendtags                []string
-	source_definition_id      *string
-	source_definition_version *string
-	source_instance_id        *string
-	managed_by                *string
-	integration_run_id        *string
-	source_key                *string
-	external_id               *string
-	system_name               *string
-	version                   *string
-	description               *string
-	authorization_boundary    *string
-	sensitivity_level         *enums.SystemSensitivityLevel
-	last_reviewed             *models.DateTime
-	revision_history          *[]interface{}
-	appendrevision_history    []interface{}
-	oscal_metadata_json       *map[string]interface{}
-	clearedFields             map[string]struct{}
-	integration_runs          map[string]struct{}
-	removedintegration_runs   map[string]struct{}
-	clearedintegration_runs   bool
-	owner                     *string
-	clearedowner              bool
-	programs                  map[string]struct{}
-	removedprograms           map[string]struct{}
-	clearedprograms           bool
-	platforms                 map[string]struct{}
-	removedplatforms          map[string]struct{}
-	clearedplatforms          bool
-	entities                  map[string]struct{}
-	removedentities           map[string]struct{}
-	clearedentities           bool
-	assets                    map[string]struct{}
-	removedassets             map[string]struct{}
-	clearedassets             bool
-	done                      bool
-	oldValue                  func(context.Context) (*SystemDetail, error)
-	predicates                []predicate.SystemDetail
+	op                             Op
+	typ                            string
+	id                             *string
+	created_at                     *time.Time
+	updated_at                     *time.Time
+	created_by                     *string
+	updated_by                     *string
+	updated_by_impersonator        *string
+	deleted_at                     *time.Time
+	deleted_by                     *string
+	display_id                     *string
+	tags                           *[]string
+	appendtags                     []string
+	source_definition_id           *string
+	source_definition_version      *string
+	source_instance_id             *string
+	managed_by                     *string
+	integration_run_id             *string
+	source_key                     *string
+	external_id                    *string
+	system_name                    *string
+	version                        *string
+	description                    *string
+	authorization_boundary         *string
+	sensitivity_level              *enums.SystemSensitivityLevel
+	last_reviewed                  *models.DateTime
+	revision_history               *[]interface{}
+	appendrevision_history         []interface{}
+	oscal_metadata_json            *map[string]interface{}
+	clearedFields                  map[string]struct{}
+	integration_runs               map[string]struct{}
+	removedintegration_runs        map[string]struct{}
+	clearedintegration_runs        bool
+	owner                          *string
+	clearedowner                   bool
+	programs                       map[string]struct{}
+	removedprograms                map[string]struct{}
+	clearedprograms                bool
+	platforms                      map[string]struct{}
+	removedplatforms               map[string]struct{}
+	clearedplatforms               bool
+	entities                       map[string]struct{}
+	removedentities                map[string]struct{}
+	clearedentities                bool
+	assets                         map[string]struct{}
+	removedassets                  map[string]struct{}
+	clearedassets                  bool
+	control_implementations        map[string]struct{}
+	removedcontrol_implementations map[string]struct{}
+	clearedcontrol_implementations bool
+	reviews                        map[string]struct{}
+	removedreviews                 map[string]struct{}
+	clearedreviews                 bool
+	done                           bool
+	oldValue                       func(context.Context) (*SystemDetail, error)
+	predicates                     []predicate.SystemDetail
 }
 
 var _ ent.Mutation = (*SystemDetailMutation)(nil)
@@ -256515,6 +264191,114 @@ func (m *SystemDetailMutation) ResetAssets() {
 	m.removedassets = nil
 }
 
+// AddControlImplementationIDs adds the "control_implementations" edge to the ControlImplementation entity by ids.
+func (m *SystemDetailMutation) AddControlImplementationIDs(ids ...string) {
+	if m.control_implementations == nil {
+		m.control_implementations = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.control_implementations[ids[i]] = struct{}{}
+	}
+}
+
+// ClearControlImplementations clears the "control_implementations" edge to the ControlImplementation entity.
+func (m *SystemDetailMutation) ClearControlImplementations() {
+	m.clearedcontrol_implementations = true
+}
+
+// ControlImplementationsCleared reports if the "control_implementations" edge to the ControlImplementation entity was cleared.
+func (m *SystemDetailMutation) ControlImplementationsCleared() bool {
+	return m.clearedcontrol_implementations
+}
+
+// RemoveControlImplementationIDs removes the "control_implementations" edge to the ControlImplementation entity by IDs.
+func (m *SystemDetailMutation) RemoveControlImplementationIDs(ids ...string) {
+	if m.removedcontrol_implementations == nil {
+		m.removedcontrol_implementations = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.control_implementations, ids[i])
+		m.removedcontrol_implementations[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedControlImplementations returns the removed IDs of the "control_implementations" edge to the ControlImplementation entity.
+func (m *SystemDetailMutation) RemovedControlImplementationsIDs() (ids []string) {
+	for id := range m.removedcontrol_implementations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ControlImplementationsIDs returns the "control_implementations" edge IDs in the mutation.
+func (m *SystemDetailMutation) ControlImplementationsIDs() (ids []string) {
+	for id := range m.control_implementations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetControlImplementations resets all changes to the "control_implementations" edge.
+func (m *SystemDetailMutation) ResetControlImplementations() {
+	m.control_implementations = nil
+	m.clearedcontrol_implementations = false
+	m.removedcontrol_implementations = nil
+}
+
+// AddReviewIDs adds the "reviews" edge to the Review entity by ids.
+func (m *SystemDetailMutation) AddReviewIDs(ids ...string) {
+	if m.reviews == nil {
+		m.reviews = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.reviews[ids[i]] = struct{}{}
+	}
+}
+
+// ClearReviews clears the "reviews" edge to the Review entity.
+func (m *SystemDetailMutation) ClearReviews() {
+	m.clearedreviews = true
+}
+
+// ReviewsCleared reports if the "reviews" edge to the Review entity was cleared.
+func (m *SystemDetailMutation) ReviewsCleared() bool {
+	return m.clearedreviews
+}
+
+// RemoveReviewIDs removes the "reviews" edge to the Review entity by IDs.
+func (m *SystemDetailMutation) RemoveReviewIDs(ids ...string) {
+	if m.removedreviews == nil {
+		m.removedreviews = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.reviews, ids[i])
+		m.removedreviews[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedReviews returns the removed IDs of the "reviews" edge to the Review entity.
+func (m *SystemDetailMutation) RemovedReviewsIDs() (ids []string) {
+	for id := range m.removedreviews {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ReviewsIDs returns the "reviews" edge IDs in the mutation.
+func (m *SystemDetailMutation) ReviewsIDs() (ids []string) {
+	for id := range m.reviews {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetReviews resets all changes to the "reviews" edge.
+func (m *SystemDetailMutation) ResetReviews() {
+	m.reviews = nil
+	m.clearedreviews = false
+	m.removedreviews = nil
+}
+
 // Where appends a list predicates to the SystemDetailMutation builder.
 func (m *SystemDetailMutation) Where(ps ...predicate.SystemDetail) {
 	m.predicates = append(m.predicates, ps...)
@@ -257197,7 +264981,7 @@ func (m *SystemDetailMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *SystemDetailMutation) AddedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 8)
 	if m.integration_runs != nil {
 		edges = append(edges, systemdetail.EdgeIntegrationRuns)
 	}
@@ -257215,6 +264999,12 @@ func (m *SystemDetailMutation) AddedEdges() []string {
 	}
 	if m.assets != nil {
 		edges = append(edges, systemdetail.EdgeAssets)
+	}
+	if m.control_implementations != nil {
+		edges = append(edges, systemdetail.EdgeControlImplementations)
+	}
+	if m.reviews != nil {
+		edges = append(edges, systemdetail.EdgeReviews)
 	}
 	return edges
 }
@@ -257257,13 +265047,25 @@ func (m *SystemDetailMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case systemdetail.EdgeControlImplementations:
+		ids := make([]ent.Value, 0, len(m.control_implementations))
+		for id := range m.control_implementations {
+			ids = append(ids, id)
+		}
+		return ids
+	case systemdetail.EdgeReviews:
+		ids := make([]ent.Value, 0, len(m.reviews))
+		for id := range m.reviews {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *SystemDetailMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 8)
 	if m.removedintegration_runs != nil {
 		edges = append(edges, systemdetail.EdgeIntegrationRuns)
 	}
@@ -257278,6 +265080,12 @@ func (m *SystemDetailMutation) RemovedEdges() []string {
 	}
 	if m.removedassets != nil {
 		edges = append(edges, systemdetail.EdgeAssets)
+	}
+	if m.removedcontrol_implementations != nil {
+		edges = append(edges, systemdetail.EdgeControlImplementations)
+	}
+	if m.removedreviews != nil {
+		edges = append(edges, systemdetail.EdgeReviews)
 	}
 	return edges
 }
@@ -257316,13 +265124,25 @@ func (m *SystemDetailMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case systemdetail.EdgeControlImplementations:
+		ids := make([]ent.Value, 0, len(m.removedcontrol_implementations))
+		for id := range m.removedcontrol_implementations {
+			ids = append(ids, id)
+		}
+		return ids
+	case systemdetail.EdgeReviews:
+		ids := make([]ent.Value, 0, len(m.removedreviews))
+		for id := range m.removedreviews {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *SystemDetailMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 8)
 	if m.clearedintegration_runs {
 		edges = append(edges, systemdetail.EdgeIntegrationRuns)
 	}
@@ -257340,6 +265160,12 @@ func (m *SystemDetailMutation) ClearedEdges() []string {
 	}
 	if m.clearedassets {
 		edges = append(edges, systemdetail.EdgeAssets)
+	}
+	if m.clearedcontrol_implementations {
+		edges = append(edges, systemdetail.EdgeControlImplementations)
+	}
+	if m.clearedreviews {
+		edges = append(edges, systemdetail.EdgeReviews)
 	}
 	return edges
 }
@@ -257360,6 +265186,10 @@ func (m *SystemDetailMutation) EdgeCleared(name string) bool {
 		return m.clearedentities
 	case systemdetail.EdgeAssets:
 		return m.clearedassets
+	case systemdetail.EdgeControlImplementations:
+		return m.clearedcontrol_implementations
+	case systemdetail.EdgeReviews:
+		return m.clearedreviews
 	}
 	return false
 }
@@ -257396,6 +265226,12 @@ func (m *SystemDetailMutation) ResetEdge(name string) error {
 		return nil
 	case systemdetail.EdgeAssets:
 		m.ResetAssets()
+		return nil
+	case systemdetail.EdgeControlImplementations:
+		m.ResetControlImplementations()
+		return nil
+	case systemdetail.EdgeReviews:
+		m.ResetReviews()
 		return nil
 	}
 	return fmt.Errorf("unknown SystemDetail edge %s", name)

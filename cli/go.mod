@@ -16,11 +16,11 @@ require (
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c
 	github.com/rs/zerolog v1.35.1
 	github.com/spf13/cobra v1.10.2
-	github.com/theopenlane/core/common v1.2.3
-	github.com/theopenlane/core/v2 v2.17.4
+	github.com/theopenlane/core/common v1.2.4
+	github.com/theopenlane/core/v2 v2.17.10
 	github.com/theopenlane/go-client v0.17.1
 	github.com/theopenlane/httpsling v0.3.0
-	github.com/theopenlane/iam v0.42.2
+	github.com/theopenlane/iam v0.42.3
 	github.com/theopenlane/utils v0.7.4
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/term v0.48.0
@@ -84,7 +84,6 @@ require (
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/redis/go-redis/v9 v9.23.0 // indirect
 	github.com/robfig/cron/v3 v3.0.1 // indirect
-	github.com/rogpeppe/go-internal v1.15.0 // indirect
 	github.com/samber/lo v1.53.0 // indirect
 	github.com/sosodev/duration v1.4.0 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
@@ -108,7 +107,7 @@ require (
 	go.uber.org/atomic v1.12.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/crypto v0.59.0 // indirect
-	golang.org/x/exp v0.0.0-20261112162710-dab199d8bf38 // indirect
+	golang.org/x/exp v0.0.0-20261113113407-e3970619a1a4 // indirect
 	golang.org/x/image v0.48.0 // indirect
 	golang.org/x/net v0.62.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect

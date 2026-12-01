@@ -75,6 +75,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
 	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelink"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelinkaccessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sladefinition"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
@@ -116,7 +118,7 @@ import (
 
 // schemaGraph holds a representation of ent/schema at runtime.
 var schemaGraph = func() *sqlgraph.Schema {
-	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 103)}
+	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 105)}
 	graph.Nodes[0] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   apitoken.Table,
@@ -661,31 +663,40 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "ControlImplementation",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			controlimplementation.FieldCreatedAt:               {Type: field.TypeTime, Column: controlimplementation.FieldCreatedAt},
-			controlimplementation.FieldUpdatedAt:               {Type: field.TypeTime, Column: controlimplementation.FieldUpdatedAt},
-			controlimplementation.FieldCreatedBy:               {Type: field.TypeString, Column: controlimplementation.FieldCreatedBy},
-			controlimplementation.FieldUpdatedBy:               {Type: field.TypeString, Column: controlimplementation.FieldUpdatedBy},
-			controlimplementation.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: controlimplementation.FieldUpdatedByImpersonator},
-			controlimplementation.FieldDeletedAt:               {Type: field.TypeTime, Column: controlimplementation.FieldDeletedAt},
-			controlimplementation.FieldDeletedBy:               {Type: field.TypeString, Column: controlimplementation.FieldDeletedBy},
-			controlimplementation.FieldTags:                    {Type: field.TypeJSON, Column: controlimplementation.FieldTags},
-			controlimplementation.FieldSourceDefinitionID:      {Type: field.TypeString, Column: controlimplementation.FieldSourceDefinitionID},
-			controlimplementation.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: controlimplementation.FieldSourceDefinitionVersion},
-			controlimplementation.FieldSourceInstanceID:        {Type: field.TypeString, Column: controlimplementation.FieldSourceInstanceID},
-			controlimplementation.FieldManagedBy:               {Type: field.TypeString, Column: controlimplementation.FieldManagedBy},
-			controlimplementation.FieldIntegrationRunID:        {Type: field.TypeString, Column: controlimplementation.FieldIntegrationRunID},
-			controlimplementation.FieldSourceKey:               {Type: field.TypeString, Column: controlimplementation.FieldSourceKey},
-			controlimplementation.FieldExternalID:              {Type: field.TypeString, Column: controlimplementation.FieldExternalID},
-			controlimplementation.FieldOwnerID:                 {Type: field.TypeString, Column: controlimplementation.FieldOwnerID},
-			controlimplementation.FieldSystemOwned:             {Type: field.TypeBool, Column: controlimplementation.FieldSystemOwned},
-			controlimplementation.FieldInternalNotes:           {Type: field.TypeString, Column: controlimplementation.FieldInternalNotes},
-			controlimplementation.FieldSystemInternalID:        {Type: field.TypeString, Column: controlimplementation.FieldSystemInternalID},
-			controlimplementation.FieldStatus:                  {Type: field.TypeEnum, Column: controlimplementation.FieldStatus},
-			controlimplementation.FieldImplementationDate:      {Type: field.TypeTime, Column: controlimplementation.FieldImplementationDate},
-			controlimplementation.FieldVerified:                {Type: field.TypeBool, Column: controlimplementation.FieldVerified},
-			controlimplementation.FieldVerificationDate:        {Type: field.TypeTime, Column: controlimplementation.FieldVerificationDate},
-			controlimplementation.FieldDetails:                 {Type: field.TypeString, Column: controlimplementation.FieldDetails},
-			controlimplementation.FieldDetailsJSON:             {Type: field.TypeJSON, Column: controlimplementation.FieldDetailsJSON},
+			controlimplementation.FieldCreatedAt:                     {Type: field.TypeTime, Column: controlimplementation.FieldCreatedAt},
+			controlimplementation.FieldUpdatedAt:                     {Type: field.TypeTime, Column: controlimplementation.FieldUpdatedAt},
+			controlimplementation.FieldCreatedBy:                     {Type: field.TypeString, Column: controlimplementation.FieldCreatedBy},
+			controlimplementation.FieldUpdatedBy:                     {Type: field.TypeString, Column: controlimplementation.FieldUpdatedBy},
+			controlimplementation.FieldUpdatedByImpersonator:         {Type: field.TypeString, Column: controlimplementation.FieldUpdatedByImpersonator},
+			controlimplementation.FieldDeletedAt:                     {Type: field.TypeTime, Column: controlimplementation.FieldDeletedAt},
+			controlimplementation.FieldDeletedBy:                     {Type: field.TypeString, Column: controlimplementation.FieldDeletedBy},
+			controlimplementation.FieldTags:                          {Type: field.TypeJSON, Column: controlimplementation.FieldTags},
+			controlimplementation.FieldSourceDefinitionID:            {Type: field.TypeString, Column: controlimplementation.FieldSourceDefinitionID},
+			controlimplementation.FieldSourceDefinitionVersion:       {Type: field.TypeString, Column: controlimplementation.FieldSourceDefinitionVersion},
+			controlimplementation.FieldSourceInstanceID:              {Type: field.TypeString, Column: controlimplementation.FieldSourceInstanceID},
+			controlimplementation.FieldManagedBy:                     {Type: field.TypeString, Column: controlimplementation.FieldManagedBy},
+			controlimplementation.FieldIntegrationRunID:              {Type: field.TypeString, Column: controlimplementation.FieldIntegrationRunID},
+			controlimplementation.FieldSourceKey:                     {Type: field.TypeString, Column: controlimplementation.FieldSourceKey},
+			controlimplementation.FieldExternalID:                    {Type: field.TypeString, Column: controlimplementation.FieldExternalID},
+			controlimplementation.FieldOwnerID:                       {Type: field.TypeString, Column: controlimplementation.FieldOwnerID},
+			controlimplementation.FieldInternalOwner:                 {Type: field.TypeString, Column: controlimplementation.FieldInternalOwner},
+			controlimplementation.FieldInternalOwnerUserID:           {Type: field.TypeString, Column: controlimplementation.FieldInternalOwnerUserID},
+			controlimplementation.FieldInternalOwnerGroupID:          {Type: field.TypeString, Column: controlimplementation.FieldInternalOwnerGroupID},
+			controlimplementation.FieldInternalOwnerIdentityHolderID: {Type: field.TypeString, Column: controlimplementation.FieldInternalOwnerIdentityHolderID},
+			controlimplementation.FieldDelegateName:                  {Type: field.TypeString, Column: controlimplementation.FieldDelegateName},
+			controlimplementation.FieldDelegateUserID:                {Type: field.TypeString, Column: controlimplementation.FieldDelegateUserID},
+			controlimplementation.FieldDelegateGroupID:               {Type: field.TypeString, Column: controlimplementation.FieldDelegateGroupID},
+			controlimplementation.FieldDelegateIdentityHolderID:      {Type: field.TypeString, Column: controlimplementation.FieldDelegateIdentityHolderID},
+			controlimplementation.FieldSystemOwned:                   {Type: field.TypeBool, Column: controlimplementation.FieldSystemOwned},
+			controlimplementation.FieldInternalNotes:                 {Type: field.TypeString, Column: controlimplementation.FieldInternalNotes},
+			controlimplementation.FieldSystemInternalID:              {Type: field.TypeString, Column: controlimplementation.FieldSystemInternalID},
+			controlimplementation.FieldTitle:                         {Type: field.TypeString, Column: controlimplementation.FieldTitle},
+			controlimplementation.FieldStatus:                        {Type: field.TypeEnum, Column: controlimplementation.FieldStatus},
+			controlimplementation.FieldImplementationDate:            {Type: field.TypeTime, Column: controlimplementation.FieldImplementationDate},
+			controlimplementation.FieldVerified:                      {Type: field.TypeBool, Column: controlimplementation.FieldVerified},
+			controlimplementation.FieldVerificationDate:              {Type: field.TypeTime, Column: controlimplementation.FieldVerificationDate},
+			controlimplementation.FieldDetails:                       {Type: field.TypeString, Column: controlimplementation.FieldDetails},
+			controlimplementation.FieldDetailsJSON:                   {Type: field.TypeJSON, Column: controlimplementation.FieldDetailsJSON},
 		},
 	}
 	graph.Nodes[12] = &sqlgraph.Node{
@@ -1156,6 +1167,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			entity.FieldEntitySecurityQuestionnaireStatusID:   {Type: field.TypeString, Column: entity.FieldEntitySecurityQuestionnaireStatusID},
 			entity.FieldEntitySourceTypeName:                  {Type: field.TypeString, Column: entity.FieldEntitySourceTypeName},
 			entity.FieldEntitySourceTypeID:                    {Type: field.TypeString, Column: entity.FieldEntitySourceTypeID},
+			entity.FieldEntityCategoryName:                    {Type: field.TypeString, Column: entity.FieldEntityCategoryName},
+			entity.FieldEntityCategoryID:                      {Type: field.TypeString, Column: entity.FieldEntityCategoryID},
 			entity.FieldEnvironmentName:                       {Type: field.TypeString, Column: entity.FieldEnvironmentName},
 			entity.FieldEnvironmentID:                         {Type: field.TypeString, Column: entity.FieldEnvironmentID},
 			entity.FieldScopeName:                             {Type: field.TypeString, Column: entity.FieldScopeName},
@@ -1196,6 +1209,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			entity.FieldLogoRemoteURL:                         {Type: field.TypeString, Column: entity.FieldLogoRemoteURL},
 			entity.FieldLogoFileID:                            {Type: field.TypeString, Column: entity.FieldLogoFileID},
 			entity.FieldObservedAt:                            {Type: field.TypeTime, Column: entity.FieldObservedAt},
+			entity.FieldVatNumber:                             {Type: field.TypeString, Column: entity.FieldVatNumber},
+			entity.FieldAddress:                               {Type: field.TypeJSON, Column: entity.FieldAddress},
 		},
 	}
 	graph.Nodes[24] = &sqlgraph.Node{
@@ -2442,6 +2457,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			organizationsetting.FieldBillingNotificationsEnabled:      {Type: field.TypeBool, Column: organizationsetting.FieldBillingNotificationsEnabled},
 			organizationsetting.FieldAllowedEmailDomains:              {Type: field.TypeJSON, Column: organizationsetting.FieldAllowedEmailDomains},
 			organizationsetting.FieldAllowMatchingDomainsAutojoin:     {Type: field.TypeBool, Column: organizationsetting.FieldAllowMatchingDomainsAutojoin},
+			organizationsetting.FieldExternalSharingEnabled:           {Type: field.TypeBool, Column: organizationsetting.FieldExternalSharingEnabled},
 			organizationsetting.FieldIdentityProvider:                 {Type: field.TypeEnum, Column: organizationsetting.FieldIdentityProvider},
 			organizationsetting.FieldIdentityProviderClientID:         {Type: field.TypeString, Column: organizationsetting.FieldIdentityProviderClientID},
 			organizationsetting.FieldIdentityProviderClientSecret:     {Type: field.TypeString, Column: organizationsetting.FieldIdentityProviderClientSecret},
@@ -2855,47 +2871,65 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "Review",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			review.FieldCreatedAt:               {Type: field.TypeTime, Column: review.FieldCreatedAt},
-			review.FieldUpdatedAt:               {Type: field.TypeTime, Column: review.FieldUpdatedAt},
-			review.FieldCreatedBy:               {Type: field.TypeString, Column: review.FieldCreatedBy},
-			review.FieldUpdatedBy:               {Type: field.TypeString, Column: review.FieldUpdatedBy},
-			review.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: review.FieldUpdatedByImpersonator},
-			review.FieldDeletedAt:               {Type: field.TypeTime, Column: review.FieldDeletedAt},
-			review.FieldDeletedBy:               {Type: field.TypeString, Column: review.FieldDeletedBy},
-			review.FieldTags:                    {Type: field.TypeJSON, Column: review.FieldTags},
-			review.FieldSourceDefinitionID:      {Type: field.TypeString, Column: review.FieldSourceDefinitionID},
-			review.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: review.FieldSourceDefinitionVersion},
-			review.FieldSourceInstanceID:        {Type: field.TypeString, Column: review.FieldSourceInstanceID},
-			review.FieldManagedBy:               {Type: field.TypeString, Column: review.FieldManagedBy},
-			review.FieldIntegrationRunID:        {Type: field.TypeString, Column: review.FieldIntegrationRunID},
-			review.FieldSourceKey:               {Type: field.TypeString, Column: review.FieldSourceKey},
-			review.FieldExternalID:              {Type: field.TypeString, Column: review.FieldExternalID},
-			review.FieldOwnerID:                 {Type: field.TypeString, Column: review.FieldOwnerID},
-			review.FieldSystemOwned:             {Type: field.TypeBool, Column: review.FieldSystemOwned},
-			review.FieldInternalNotes:           {Type: field.TypeString, Column: review.FieldInternalNotes},
-			review.FieldSystemInternalID:        {Type: field.TypeString, Column: review.FieldSystemInternalID},
-			review.FieldEnvironmentName:         {Type: field.TypeString, Column: review.FieldEnvironmentName},
-			review.FieldEnvironmentID:           {Type: field.TypeString, Column: review.FieldEnvironmentID},
-			review.FieldScopeName:               {Type: field.TypeString, Column: review.FieldScopeName},
-			review.FieldScopeID:                 {Type: field.TypeString, Column: review.FieldScopeID},
-			review.FieldExternalOwnerID:         {Type: field.TypeString, Column: review.FieldExternalOwnerID},
-			review.FieldTitle:                   {Type: field.TypeString, Column: review.FieldTitle},
-			review.FieldState:                   {Type: field.TypeString, Column: review.FieldState},
-			review.FieldStatus:                  {Type: field.TypeEnum, Column: review.FieldStatus},
-			review.FieldCategory:                {Type: field.TypeString, Column: review.FieldCategory},
-			review.FieldClassification:          {Type: field.TypeString, Column: review.FieldClassification},
-			review.FieldSummary:                 {Type: field.TypeString, Column: review.FieldSummary},
-			review.FieldDetails:                 {Type: field.TypeString, Column: review.FieldDetails},
-			review.FieldReporter:                {Type: field.TypeString, Column: review.FieldReporter},
-			review.FieldApproved:                {Type: field.TypeBool, Column: review.FieldApproved},
-			review.FieldReviewedAt:              {Type: field.TypeTime, Column: review.FieldReviewedAt},
-			review.FieldReportedAt:              {Type: field.TypeTime, Column: review.FieldReportedAt},
-			review.FieldApprovedAt:              {Type: field.TypeTime, Column: review.FieldApprovedAt},
-			review.FieldReviewerID:              {Type: field.TypeString, Column: review.FieldReviewerID},
-			review.FieldSource:                  {Type: field.TypeString, Column: review.FieldSource},
-			review.FieldExternalURI:             {Type: field.TypeString, Column: review.FieldExternalURI},
-			review.FieldMetadata:                {Type: field.TypeJSON, Column: review.FieldMetadata},
-			review.FieldRawPayload:              {Type: field.TypeJSON, Column: review.FieldRawPayload},
+			review.FieldCreatedAt:                     {Type: field.TypeTime, Column: review.FieldCreatedAt},
+			review.FieldUpdatedAt:                     {Type: field.TypeTime, Column: review.FieldUpdatedAt},
+			review.FieldCreatedBy:                     {Type: field.TypeString, Column: review.FieldCreatedBy},
+			review.FieldUpdatedBy:                     {Type: field.TypeString, Column: review.FieldUpdatedBy},
+			review.FieldUpdatedByImpersonator:         {Type: field.TypeString, Column: review.FieldUpdatedByImpersonator},
+			review.FieldDeletedAt:                     {Type: field.TypeTime, Column: review.FieldDeletedAt},
+			review.FieldDeletedBy:                     {Type: field.TypeString, Column: review.FieldDeletedBy},
+			review.FieldTags:                          {Type: field.TypeJSON, Column: review.FieldTags},
+			review.FieldSourceDefinitionID:            {Type: field.TypeString, Column: review.FieldSourceDefinitionID},
+			review.FieldSourceDefinitionVersion:       {Type: field.TypeString, Column: review.FieldSourceDefinitionVersion},
+			review.FieldSourceInstanceID:              {Type: field.TypeString, Column: review.FieldSourceInstanceID},
+			review.FieldManagedBy:                     {Type: field.TypeString, Column: review.FieldManagedBy},
+			review.FieldIntegrationRunID:              {Type: field.TypeString, Column: review.FieldIntegrationRunID},
+			review.FieldSourceKey:                     {Type: field.TypeString, Column: review.FieldSourceKey},
+			review.FieldExternalID:                    {Type: field.TypeString, Column: review.FieldExternalID},
+			review.FieldOwnerID:                       {Type: field.TypeString, Column: review.FieldOwnerID},
+			review.FieldInternalOwner:                 {Type: field.TypeString, Column: review.FieldInternalOwner},
+			review.FieldInternalOwnerUserID:           {Type: field.TypeString, Column: review.FieldInternalOwnerUserID},
+			review.FieldInternalOwnerGroupID:          {Type: field.TypeString, Column: review.FieldInternalOwnerGroupID},
+			review.FieldInternalOwnerIdentityHolderID: {Type: field.TypeString, Column: review.FieldInternalOwnerIdentityHolderID},
+			review.FieldReviewedBy:                    {Type: field.TypeString, Column: review.FieldReviewedBy},
+			review.FieldReviewedByUserID:              {Type: field.TypeString, Column: review.FieldReviewedByUserID},
+			review.FieldReviewedByGroupID:             {Type: field.TypeString, Column: review.FieldReviewedByGroupID},
+			review.FieldReviewedByIdentityHolderID:    {Type: field.TypeString, Column: review.FieldReviewedByIdentityHolderID},
+			review.FieldDelegateName:                  {Type: field.TypeString, Column: review.FieldDelegateName},
+			review.FieldDelegateUserID:                {Type: field.TypeString, Column: review.FieldDelegateUserID},
+			review.FieldDelegateGroupID:               {Type: field.TypeString, Column: review.FieldDelegateGroupID},
+			review.FieldDelegateIdentityHolderID:      {Type: field.TypeString, Column: review.FieldDelegateIdentityHolderID},
+			review.FieldSystemOwned:                   {Type: field.TypeBool, Column: review.FieldSystemOwned},
+			review.FieldInternalNotes:                 {Type: field.TypeString, Column: review.FieldInternalNotes},
+			review.FieldSystemInternalID:              {Type: field.TypeString, Column: review.FieldSystemInternalID},
+			review.FieldReviewKindName:                {Type: field.TypeString, Column: review.FieldReviewKindName},
+			review.FieldReviewKindID:                  {Type: field.TypeString, Column: review.FieldReviewKindID},
+			review.FieldReviewClassificationName:      {Type: field.TypeString, Column: review.FieldReviewClassificationName},
+			review.FieldReviewClassificationID:        {Type: field.TypeString, Column: review.FieldReviewClassificationID},
+			review.FieldReviewStateName:               {Type: field.TypeString, Column: review.FieldReviewStateName},
+			review.FieldReviewStateID:                 {Type: field.TypeString, Column: review.FieldReviewStateID},
+			review.FieldEnvironmentName:               {Type: field.TypeString, Column: review.FieldEnvironmentName},
+			review.FieldEnvironmentID:                 {Type: field.TypeString, Column: review.FieldEnvironmentID},
+			review.FieldScopeName:                     {Type: field.TypeString, Column: review.FieldScopeName},
+			review.FieldScopeID:                       {Type: field.TypeString, Column: review.FieldScopeID},
+			review.FieldExternalOwnerID:               {Type: field.TypeString, Column: review.FieldExternalOwnerID},
+			review.FieldTitle:                         {Type: field.TypeString, Column: review.FieldTitle},
+			review.FieldState:                         {Type: field.TypeString, Column: review.FieldState},
+			review.FieldStatus:                        {Type: field.TypeEnum, Column: review.FieldStatus},
+			review.FieldCategory:                      {Type: field.TypeString, Column: review.FieldCategory},
+			review.FieldClassification:                {Type: field.TypeString, Column: review.FieldClassification},
+			review.FieldSummary:                       {Type: field.TypeString, Column: review.FieldSummary},
+			review.FieldDetails:                       {Type: field.TypeString, Column: review.FieldDetails},
+			review.FieldReporter:                      {Type: field.TypeString, Column: review.FieldReporter},
+			review.FieldApproved:                      {Type: field.TypeBool, Column: review.FieldApproved},
+			review.FieldReviewedAt:                    {Type: field.TypeTime, Column: review.FieldReviewedAt},
+			review.FieldReportedAt:                    {Type: field.TypeTime, Column: review.FieldReportedAt},
+			review.FieldApprovedAt:                    {Type: field.TypeTime, Column: review.FieldApprovedAt},
+			review.FieldReviewerID:                    {Type: field.TypeString, Column: review.FieldReviewerID},
+			review.FieldSource:                        {Type: field.TypeString, Column: review.FieldSource},
+			review.FieldExternalURI:                   {Type: field.TypeString, Column: review.FieldExternalURI},
+			review.FieldMetadata:                      {Type: field.TypeJSON, Column: review.FieldMetadata},
+			review.FieldRawPayload:                    {Type: field.TypeJSON, Column: review.FieldRawPayload},
 		},
 	}
 	graph.Nodes[69] = &sqlgraph.Node{
@@ -3052,6 +3086,65 @@ var schemaGraph = func() *sqlgraph.Schema {
 	}
 	graph.Nodes[72] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
+			Table:   sharelink.Table,
+			Columns: sharelink.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeString,
+				Column: sharelink.FieldID,
+			},
+		},
+		Type: "ShareLink",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			sharelink.FieldCreatedAt:             {Type: field.TypeTime, Column: sharelink.FieldCreatedAt},
+			sharelink.FieldUpdatedAt:             {Type: field.TypeTime, Column: sharelink.FieldUpdatedAt},
+			sharelink.FieldCreatedBy:             {Type: field.TypeString, Column: sharelink.FieldCreatedBy},
+			sharelink.FieldUpdatedBy:             {Type: field.TypeString, Column: sharelink.FieldUpdatedBy},
+			sharelink.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: sharelink.FieldUpdatedByImpersonator},
+			sharelink.FieldDeletedAt:             {Type: field.TypeTime, Column: sharelink.FieldDeletedAt},
+			sharelink.FieldDeletedBy:             {Type: field.TypeString, Column: sharelink.FieldDeletedBy},
+			sharelink.FieldOwnerID:               {Type: field.TypeString, Column: sharelink.FieldOwnerID},
+			sharelink.FieldName:                  {Type: field.TypeString, Column: sharelink.FieldName},
+			sharelink.FieldExpiresAt:             {Type: field.TypeTime, Column: sharelink.FieldExpiresAt},
+			sharelink.FieldMaxUses:               {Type: field.TypeInt, Column: sharelink.FieldMaxUses},
+			sharelink.FieldUseCount:              {Type: field.TypeInt, Column: sharelink.FieldUseCount},
+			sharelink.FieldRecipientEmails:       {Type: field.TypeJSON, Column: sharelink.FieldRecipientEmails},
+			sharelink.FieldLandingPage:           {Type: field.TypeBool, Column: sharelink.FieldLandingPage},
+			sharelink.FieldRequireSession:        {Type: field.TypeBool, Column: sharelink.FieldRequireSession},
+			sharelink.FieldCodeHash:              {Type: field.TypeBytes, Column: sharelink.FieldCodeHash},
+			sharelink.FieldCodeExpiresAt:         {Type: field.TypeTime, Column: sharelink.FieldCodeExpiresAt},
+			sharelink.FieldCodeAttempts:          {Type: field.TypeInt, Column: sharelink.FieldCodeAttempts},
+			sharelink.FieldRevokedAt:             {Type: field.TypeTime, Column: sharelink.FieldRevokedAt},
+			sharelink.FieldToken:                 {Type: field.TypeString, Column: sharelink.FieldToken},
+			sharelink.FieldSecret:                {Type: field.TypeBytes, Column: sharelink.FieldSecret},
+		},
+	}
+	graph.Nodes[73] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   sharelinkaccessevent.Table,
+			Columns: sharelinkaccessevent.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeString,
+				Column: sharelinkaccessevent.FieldID,
+			},
+		},
+		Type: "ShareLinkAccessEvent",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			sharelinkaccessevent.FieldCreatedAt:             {Type: field.TypeTime, Column: sharelinkaccessevent.FieldCreatedAt},
+			sharelinkaccessevent.FieldUpdatedAt:             {Type: field.TypeTime, Column: sharelinkaccessevent.FieldUpdatedAt},
+			sharelinkaccessevent.FieldCreatedBy:             {Type: field.TypeString, Column: sharelinkaccessevent.FieldCreatedBy},
+			sharelinkaccessevent.FieldUpdatedBy:             {Type: field.TypeString, Column: sharelinkaccessevent.FieldUpdatedBy},
+			sharelinkaccessevent.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: sharelinkaccessevent.FieldUpdatedByImpersonator},
+			sharelinkaccessevent.FieldDeletedAt:             {Type: field.TypeTime, Column: sharelinkaccessevent.FieldDeletedAt},
+			sharelinkaccessevent.FieldDeletedBy:             {Type: field.TypeString, Column: sharelinkaccessevent.FieldDeletedBy},
+			sharelinkaccessevent.FieldOwnerID:               {Type: field.TypeString, Column: sharelinkaccessevent.FieldOwnerID},
+			sharelinkaccessevent.FieldShareLinkID:           {Type: field.TypeString, Column: sharelinkaccessevent.FieldShareLinkID},
+			sharelinkaccessevent.FieldFileID:                {Type: field.TypeString, Column: sharelinkaccessevent.FieldFileID},
+			sharelinkaccessevent.FieldIPAddress:             {Type: field.TypeString, Column: sharelinkaccessevent.FieldIPAddress},
+			sharelinkaccessevent.FieldUserAgent:             {Type: field.TypeString, Column: sharelinkaccessevent.FieldUserAgent},
+		},
+	}
+	graph.Nodes[74] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
 			Table:   standard.Table,
 			Columns: standard.Columns,
 			ID: &sqlgraph.FieldSpec{
@@ -3090,7 +3183,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			standard.FieldLogoFileID:            {Type: field.TypeString, Column: standard.FieldLogoFileID},
 		},
 	}
-	graph.Nodes[73] = &sqlgraph.Node{
+	graph.Nodes[75] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   subcontrol.Table,
 			Columns: subcontrol.Columns,
@@ -3160,7 +3253,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			subcontrol.FieldControlID:                  {Type: field.TypeString, Column: subcontrol.FieldControlID},
 		},
 	}
-	graph.Nodes[74] = &sqlgraph.Node{
+	graph.Nodes[76] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   subprocessor.Table,
 			Columns: subprocessor.Columns,
@@ -3189,7 +3282,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			subprocessor.FieldLogoFileID:            {Type: field.TypeString, Column: subprocessor.FieldLogoFileID},
 		},
 	}
-	graph.Nodes[75] = &sqlgraph.Node{
+	graph.Nodes[77] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   subscriber.Table,
 			Columns: subscriber.Columns,
@@ -3224,7 +3317,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			subscriber.FieldUserID:                {Type: field.TypeString, Column: subscriber.FieldUserID},
 		},
 	}
-	graph.Nodes[76] = &sqlgraph.Node{
+	graph.Nodes[78] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   systemdetail.Table,
 			Columns: systemdetail.Columns,
@@ -3262,7 +3355,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			systemdetail.FieldOscalMetadataJSON:       {Type: field.TypeJSON, Column: systemdetail.FieldOscalMetadataJSON},
 		},
 	}
-	graph.Nodes[77] = &sqlgraph.Node{
+	graph.Nodes[79] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   tfasetting.Table,
 			Columns: tfasetting.Columns,
@@ -3289,7 +3382,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			tfasetting.FieldTotpAllowed:           {Type: field.TypeBool, Column: tfasetting.FieldTotpAllowed},
 		},
 	}
-	graph.Nodes[78] = &sqlgraph.Node{
+	graph.Nodes[80] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   tagdefinition.Table,
 			Columns: tagdefinition.Columns,
@@ -3325,7 +3418,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			tagdefinition.FieldColor:                   {Type: field.TypeString, Column: tagdefinition.FieldColor},
 		},
 	}
-	graph.Nodes[79] = &sqlgraph.Node{
+	graph.Nodes[81] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   task.Table,
 			Columns: task.Columns,
@@ -3380,7 +3473,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			task.FieldParentTaskID:            {Type: field.TypeString, Column: task.FieldParentTaskID},
 		},
 	}
-	graph.Nodes[80] = &sqlgraph.Node{
+	graph.Nodes[82] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   template.Table,
 			Columns: template.Columns,
@@ -3424,7 +3517,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			template.FieldTransformConfiguration:  {Type: field.TypeJSON, Column: template.FieldTransformConfiguration},
 		},
 	}
-	graph.Nodes[81] = &sqlgraph.Node{
+	graph.Nodes[83] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcenter.Table,
 			Columns: trustcenter.Columns,
@@ -3454,7 +3547,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcenter.FieldSubprocessorURL:          {Type: field.TypeString, Column: trustcenter.FieldSubprocessorURL},
 		},
 	}
-	graph.Nodes[82] = &sqlgraph.Node{
+	graph.Nodes[84] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcentercompliance.Table,
 			Columns: trustcentercompliance.Columns,
@@ -3477,7 +3570,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcentercompliance.FieldTrustCenterID:         {Type: field.TypeString, Column: trustcentercompliance.FieldTrustCenterID},
 		},
 	}
-	graph.Nodes[83] = &sqlgraph.Node{
+	graph.Nodes[85] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcenterdoc.Table,
 			Columns: trustcenterdoc.Columns,
@@ -3508,7 +3601,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcenterdoc.FieldStandardID:             {Type: field.TypeString, Column: trustcenterdoc.FieldStandardID},
 		},
 	}
-	graph.Nodes[84] = &sqlgraph.Node{
+	graph.Nodes[86] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcenterentity.Table,
 			Columns: trustcenterentity.Columns,
@@ -3533,7 +3626,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcenterentity.FieldEntityTypeID:          {Type: field.TypeString, Column: trustcenterentity.FieldEntityTypeID},
 		},
 	}
-	graph.Nodes[85] = &sqlgraph.Node{
+	graph.Nodes[87] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcenterfaq.Table,
 			Columns: trustcenterfaq.Columns,
@@ -3559,7 +3652,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcenterfaq.FieldDisplayOrder:           {Type: field.TypeInt, Column: trustcenterfaq.FieldDisplayOrder},
 		},
 	}
-	graph.Nodes[86] = &sqlgraph.Node{
+	graph.Nodes[88] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcenterndarequest.Table,
 			Columns: trustcenterndarequest.Columns,
@@ -3594,7 +3687,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcenterndarequest.FieldFileID:                {Type: field.TypeString, Column: trustcenterndarequest.FieldFileID},
 		},
 	}
-	graph.Nodes[87] = &sqlgraph.Node{
+	graph.Nodes[89] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcentersetting.Table,
 			Columns: trustcentersetting.Columns,
@@ -3646,7 +3739,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcentersetting.FieldDisableDefaultDomain:                  {Type: field.TypeBool, Column: trustcentersetting.FieldDisableDefaultDomain},
 		},
 	}
-	graph.Nodes[88] = &sqlgraph.Node{
+	graph.Nodes[90] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcentersubprocessor.Table,
 			Columns: trustcentersubprocessor.Columns,
@@ -3671,7 +3764,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcentersubprocessor.FieldCountries:                       {Type: field.TypeJSON, Column: trustcentersubprocessor.FieldCountries},
 		},
 	}
-	graph.Nodes[89] = &sqlgraph.Node{
+	graph.Nodes[91] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcenterwatermarkconfig.Table,
 			Columns: trustcenterwatermarkconfig.Columns,
@@ -3701,7 +3794,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcenterwatermarkconfig.FieldFont:                  {Type: field.TypeEnum, Column: trustcenterwatermarkconfig.FieldFont},
 		},
 	}
-	graph.Nodes[90] = &sqlgraph.Node{
+	graph.Nodes[92] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   user.Table,
 			Columns: user.Columns,
@@ -3740,7 +3833,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			user.FieldScimLocale:            {Type: field.TypeString, Column: user.FieldScimLocale},
 		},
 	}
-	graph.Nodes[91] = &sqlgraph.Node{
+	graph.Nodes[93] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usersetting.Table,
 			Columns: usersetting.Columns,
@@ -3773,7 +3866,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usersetting.FieldPhoneNumber:           {Type: field.TypeString, Column: usersetting.FieldPhoneNumber},
 		},
 	}
-	graph.Nodes[92] = &sqlgraph.Node{
+	graph.Nodes[94] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   vendorriskscore.Table,
 			Columns: vendorriskscore.Columns,
@@ -3815,7 +3908,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			vendorriskscore.FieldAssessmentResponseID:    {Type: field.TypeString, Column: vendorriskscore.FieldAssessmentResponseID},
 		},
 	}
-	graph.Nodes[93] = &sqlgraph.Node{
+	graph.Nodes[95] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   vendorscoringconfig.Table,
 			Columns: vendorscoringconfig.Columns,
@@ -3840,7 +3933,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			vendorscoringconfig.FieldRiskThresholds:        {Type: field.TypeJSON, Column: vendorscoringconfig.FieldRiskThresholds},
 		},
 	}
-	graph.Nodes[94] = &sqlgraph.Node{
+	graph.Nodes[96] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   vulnerability.Table,
 			Columns: vulnerability.Columns,
@@ -3933,7 +4026,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			vulnerability.FieldRawPayload:                    {Type: field.TypeJSON, Column: vulnerability.FieldRawPayload},
 		},
 	}
-	graph.Nodes[95] = &sqlgraph.Node{
+	graph.Nodes[97] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   webauthn.Table,
 			Columns: webauthn.Columns,
@@ -3962,7 +4055,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			webauthn.FieldUserVerified:    {Type: field.TypeBool, Column: webauthn.FieldUserVerified},
 		},
 	}
-	graph.Nodes[96] = &sqlgraph.Node{
+	graph.Nodes[98] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   workflowassignment.Table,
 			Columns: workflowassignment.Columns,
@@ -4001,7 +4094,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			workflowassignment.FieldDueAt:                 {Type: field.TypeTime, Column: workflowassignment.FieldDueAt},
 		},
 	}
-	graph.Nodes[97] = &sqlgraph.Node{
+	graph.Nodes[99] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   workflowassignmenttarget.Table,
 			Columns: workflowassignmenttarget.Columns,
@@ -4029,7 +4122,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			workflowassignmenttarget.FieldResolverKey:           {Type: field.TypeString, Column: workflowassignmenttarget.FieldResolverKey},
 		},
 	}
-	graph.Nodes[98] = &sqlgraph.Node{
+	graph.Nodes[100] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   workflowdefinition.Table,
 			Columns: workflowdefinition.Columns,
@@ -4072,7 +4165,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			workflowdefinition.FieldTrackedFields:          {Type: field.TypeJSON, Column: workflowdefinition.FieldTrackedFields},
 		},
 	}
-	graph.Nodes[99] = &sqlgraph.Node{
+	graph.Nodes[101] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   workflowevent.Table,
 			Columns: workflowevent.Columns,
@@ -4098,7 +4191,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			workflowevent.FieldPayload:               {Type: field.TypeJSON, Column: workflowevent.FieldPayload},
 		},
 	}
-	graph.Nodes[100] = &sqlgraph.Node{
+	graph.Nodes[102] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   workflowinstance.Table,
 			Columns: workflowinstance.Columns,
@@ -4146,7 +4239,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			workflowinstance.FieldVulnerabilityID:       {Type: field.TypeString, Column: workflowinstance.FieldVulnerabilityID},
 		},
 	}
-	graph.Nodes[101] = &sqlgraph.Node{
+	graph.Nodes[103] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   workflowobjectref.Table,
 			Columns: workflowobjectref.Columns,
@@ -4187,7 +4280,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			workflowobjectref.FieldRemediationID:         {Type: field.TypeString, Column: workflowobjectref.FieldRemediationID},
 		},
 	}
-	graph.Nodes[102] = &sqlgraph.Node{
+	graph.Nodes[104] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   workflowproposal.Table,
 			Columns: workflowproposal.Columns,
@@ -6270,6 +6363,78 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Group",
 	)
 	graph.MustAddE(
+		"internal_owner_user",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   controlimplementation.InternalOwnerUserTable,
+			Columns: []string{controlimplementation.InternalOwnerUserColumn},
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"User",
+	)
+	graph.MustAddE(
+		"internal_owner_group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   controlimplementation.InternalOwnerGroupTable,
+			Columns: []string{controlimplementation.InternalOwnerGroupColumn},
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"Group",
+	)
+	graph.MustAddE(
+		"internal_owner_identity_holder",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   controlimplementation.InternalOwnerIdentityHolderTable,
+			Columns: []string{controlimplementation.InternalOwnerIdentityHolderColumn},
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"IdentityHolder",
+	)
+	graph.MustAddE(
+		"delegate_user",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   controlimplementation.DelegateUserTable,
+			Columns: []string{controlimplementation.DelegateUserColumn},
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"User",
+	)
+	graph.MustAddE(
+		"delegate_group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   controlimplementation.DelegateGroupTable,
+			Columns: []string{controlimplementation.DelegateGroupColumn},
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"Group",
+	)
+	graph.MustAddE(
+		"delegate_identity_holder",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   controlimplementation.DelegateIdentityHolderTable,
+			Columns: []string{controlimplementation.DelegateIdentityHolderColumn},
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"IdentityHolder",
+	)
+	graph.MustAddE(
 		"controls",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2M,
@@ -6304,6 +6469,54 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"ControlImplementation",
 		"Task",
+	)
+	graph.MustAddE(
+		"evidence",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   controlimplementation.EvidenceTable,
+			Columns: controlimplementation.EvidencePrimaryKey,
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"Evidence",
+	)
+	graph.MustAddE(
+		"platforms",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   controlimplementation.PlatformsTable,
+			Columns: controlimplementation.PlatformsPrimaryKey,
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"Platform",
+	)
+	graph.MustAddE(
+		"system_details",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   controlimplementation.SystemDetailsTable,
+			Columns: controlimplementation.SystemDetailsPrimaryKey,
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"SystemDetail",
+	)
+	graph.MustAddE(
+		"comments",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   controlimplementation.CommentsTable,
+			Columns: []string{controlimplementation.CommentsColumn},
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"Note",
 	)
 	graph.MustAddE(
 		"integration_runs",
@@ -7542,6 +7755,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"CustomTypeEnum",
 	)
 	graph.MustAddE(
+		"entity_category",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entity.EntityCategoryTable,
+			Columns: []string{entity.EntityCategoryColumn},
+			Bidi:    false,
+		},
+		"Entity",
+		"CustomTypeEnum",
+	)
+	graph.MustAddE(
 		"environment",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -8156,10 +8381,10 @@ var schemaGraph = func() *sqlgraph.Schema {
 	graph.MustAddE(
 		"control_implementations",
 		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   evidence.ControlImplementationsTable,
-			Columns: []string{evidence.ControlImplementationsColumn},
+			Columns: evidence.ControlImplementationsPrimaryKey,
 			Bidi:    false,
 		},
 		"Evidence",
@@ -8536,6 +8761,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"File",
 		"TrustCenterEntity",
+	)
+	graph.MustAddE(
+		"share_links",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   file.ShareLinksTable,
+			Columns: file.ShareLinksPrimaryKey,
+			Bidi:    false,
+		},
+		"File",
+		"ShareLink",
 	)
 	graph.MustAddE(
 		"trust_center_doc",
@@ -11526,6 +11763,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Finding",
 	)
 	graph.MustAddE(
+		"control_implementation",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   note.ControlImplementationTable,
+			Columns: []string{note.ControlImplementationColumn},
+			Bidi:    false,
+		},
+		"Note",
+		"ControlImplementation",
+	)
+	graph.MustAddE(
 		"evidence",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -12534,6 +12783,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Group",
 	)
 	graph.MustAddE(
+		"share_link_creators",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ShareLinkCreatorsTable,
+			Columns: []string{organization.ShareLinkCreatorsColumn},
+			Bidi:    false,
+		},
+		"Organization",
+		"Group",
+	)
+	graph.MustAddE(
 		"sla_definition_creators",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -12864,6 +13125,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 			Inverse: false,
 			Table:   organization.RiskManagerTable,
 			Columns: []string{organization.RiskManagerColumn},
+			Bidi:    false,
+		},
+		"Organization",
+		"Group",
+	)
+	graph.MustAddE(
+		"share_link_manager",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ShareLinkManagerTable,
+			Columns: []string{organization.ShareLinkManagerColumn},
 			Bidi:    false,
 		},
 		"Organization",
@@ -13914,6 +14187,30 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"CheckResult",
 	)
 	graph.MustAddE(
+		"share_links",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ShareLinksTable,
+			Columns: []string{organization.ShareLinksColumn},
+			Bidi:    false,
+		},
+		"Organization",
+		"ShareLink",
+	)
+	graph.MustAddE(
+		"share_link_access_events",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ShareLinkAccessEventsTable,
+			Columns: []string{organization.ShareLinkAccessEventsColumn},
+			Bidi:    false,
+		},
+		"Organization",
+		"ShareLinkAccessEvent",
+	)
+	graph.MustAddE(
 		"members",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -14416,6 +14713,30 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Platform",
 		"Control",
+	)
+	graph.MustAddE(
+		"control_implementations",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   platform.ControlImplementationsTable,
+			Columns: platform.ControlImplementationsPrimaryKey,
+			Bidi:    false,
+		},
+		"Platform",
+		"ControlImplementation",
+	)
+	graph.MustAddE(
+		"reviews",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   platform.ReviewsTable,
+			Columns: platform.ReviewsPrimaryKey,
+			Bidi:    false,
+		},
+		"Platform",
+		"Review",
 	)
 	graph.MustAddE(
 		"assessments",
@@ -15654,6 +15975,150 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Group",
 	)
 	graph.MustAddE(
+		"internal_owner_user",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.InternalOwnerUserTable,
+			Columns: []string{review.InternalOwnerUserColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"User",
+	)
+	graph.MustAddE(
+		"internal_owner_group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.InternalOwnerGroupTable,
+			Columns: []string{review.InternalOwnerGroupColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"Group",
+	)
+	graph.MustAddE(
+		"internal_owner_identity_holder",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.InternalOwnerIdentityHolderTable,
+			Columns: []string{review.InternalOwnerIdentityHolderColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"IdentityHolder",
+	)
+	graph.MustAddE(
+		"reviewed_by_user",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.ReviewedByUserTable,
+			Columns: []string{review.ReviewedByUserColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"User",
+	)
+	graph.MustAddE(
+		"reviewed_by_group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.ReviewedByGroupTable,
+			Columns: []string{review.ReviewedByGroupColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"Group",
+	)
+	graph.MustAddE(
+		"reviewed_by_identity_holder",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.ReviewedByIdentityHolderTable,
+			Columns: []string{review.ReviewedByIdentityHolderColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"IdentityHolder",
+	)
+	graph.MustAddE(
+		"delegate_user",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.DelegateUserTable,
+			Columns: []string{review.DelegateUserColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"User",
+	)
+	graph.MustAddE(
+		"delegate_group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.DelegateGroupTable,
+			Columns: []string{review.DelegateGroupColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"Group",
+	)
+	graph.MustAddE(
+		"delegate_identity_holder",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.DelegateIdentityHolderTable,
+			Columns: []string{review.DelegateIdentityHolderColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"IdentityHolder",
+	)
+	graph.MustAddE(
+		"review_kind",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.ReviewKindTable,
+			Columns: []string{review.ReviewKindColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"CustomTypeEnum",
+	)
+	graph.MustAddE(
+		"review_classification",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.ReviewClassificationTable,
+			Columns: []string{review.ReviewClassificationColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"CustomTypeEnum",
+	)
+	graph.MustAddE(
+		"review_state",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.ReviewStateTable,
+			Columns: []string{review.ReviewStateColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"CustomTypeEnum",
+	)
+	graph.MustAddE(
 		"environment",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -15856,6 +16321,30 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Review",
 		"File",
+	)
+	graph.MustAddE(
+		"platforms",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   review.PlatformsTable,
+			Columns: review.PlatformsPrimaryKey,
+			Bidi:    false,
+		},
+		"Review",
+		"Platform",
+	)
+	graph.MustAddE(
+		"system_details",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   review.SystemDetailsTable,
+			Columns: review.SystemDetailsPrimaryKey,
+			Bidi:    false,
+		},
+		"Review",
+		"SystemDetail",
 	)
 	graph.MustAddE(
 		"internal_policies",
@@ -16666,6 +17155,66 @@ var schemaGraph = func() *sqlgraph.Schema {
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
+			Table:   sharelink.OwnerTable,
+			Columns: []string{sharelink.OwnerColumn},
+			Bidi:    false,
+		},
+		"ShareLink",
+		"Organization",
+	)
+	graph.MustAddE(
+		"files",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   sharelink.FilesTable,
+			Columns: sharelink.FilesPrimaryKey,
+			Bidi:    false,
+		},
+		"ShareLink",
+		"File",
+	)
+	graph.MustAddE(
+		"share_link_access_events",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   sharelink.ShareLinkAccessEventsTable,
+			Columns: []string{sharelink.ShareLinkAccessEventsColumn},
+			Bidi:    false,
+		},
+		"ShareLink",
+		"ShareLinkAccessEvent",
+	)
+	graph.MustAddE(
+		"owner",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   sharelinkaccessevent.OwnerTable,
+			Columns: []string{sharelinkaccessevent.OwnerColumn},
+			Bidi:    false,
+		},
+		"ShareLinkAccessEvent",
+		"Organization",
+	)
+	graph.MustAddE(
+		"share_link",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   sharelinkaccessevent.ShareLinkTable,
+			Columns: []string{sharelinkaccessevent.ShareLinkColumn},
+			Bidi:    false,
+		},
+		"ShareLinkAccessEvent",
+		"ShareLink",
+	)
+	graph.MustAddE(
+		"owner",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
 			Table:   standard.OwnerTable,
 			Columns: []string{standard.OwnerColumn},
 			Bidi:    false,
@@ -17284,6 +17833,30 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"SystemDetail",
 		"Asset",
+	)
+	graph.MustAddE(
+		"control_implementations",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   systemdetail.ControlImplementationsTable,
+			Columns: systemdetail.ControlImplementationsPrimaryKey,
+			Bidi:    false,
+		},
+		"SystemDetail",
+		"ControlImplementation",
+	)
+	graph.MustAddE(
+		"reviews",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   systemdetail.ReviewsTable,
+			Columns: systemdetail.ReviewsPrimaryKey,
+			Bidi:    false,
+		},
+		"SystemDetail",
+		"Review",
 	)
 	graph.MustAddE(
 		"owner",
@@ -25104,6 +25677,46 @@ func (f *ControlImplementationFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(controlimplementation.FieldOwnerID))
 }
 
+// WhereInternalOwner applies the entql string predicate on the internal_owner field.
+func (f *ControlImplementationFilter) WhereInternalOwner(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldInternalOwner))
+}
+
+// WhereInternalOwnerUserID applies the entql string predicate on the internal_owner_user_id field.
+func (f *ControlImplementationFilter) WhereInternalOwnerUserID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldInternalOwnerUserID))
+}
+
+// WhereInternalOwnerGroupID applies the entql string predicate on the internal_owner_group_id field.
+func (f *ControlImplementationFilter) WhereInternalOwnerGroupID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldInternalOwnerGroupID))
+}
+
+// WhereInternalOwnerIdentityHolderID applies the entql string predicate on the internal_owner_identity_holder_id field.
+func (f *ControlImplementationFilter) WhereInternalOwnerIdentityHolderID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldInternalOwnerIdentityHolderID))
+}
+
+// WhereDelegateName applies the entql string predicate on the delegate_name field.
+func (f *ControlImplementationFilter) WhereDelegateName(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldDelegateName))
+}
+
+// WhereDelegateUserID applies the entql string predicate on the delegate_user_id field.
+func (f *ControlImplementationFilter) WhereDelegateUserID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldDelegateUserID))
+}
+
+// WhereDelegateGroupID applies the entql string predicate on the delegate_group_id field.
+func (f *ControlImplementationFilter) WhereDelegateGroupID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldDelegateGroupID))
+}
+
+// WhereDelegateIdentityHolderID applies the entql string predicate on the delegate_identity_holder_id field.
+func (f *ControlImplementationFilter) WhereDelegateIdentityHolderID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldDelegateIdentityHolderID))
+}
+
 // WhereSystemOwned applies the entql bool predicate on the system_owned field.
 func (f *ControlImplementationFilter) WhereSystemOwned(p entql.BoolP) {
 	f.Where(p.Field(controlimplementation.FieldSystemOwned))
@@ -25117,6 +25730,11 @@ func (f *ControlImplementationFilter) WhereInternalNotes(p entql.StringP) {
 // WhereSystemInternalID applies the entql string predicate on the system_internal_id field.
 func (f *ControlImplementationFilter) WhereSystemInternalID(p entql.StringP) {
 	f.Where(p.Field(controlimplementation.FieldSystemInternalID))
+}
+
+// WhereTitle applies the entql string predicate on the title field.
+func (f *ControlImplementationFilter) WhereTitle(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldTitle))
 }
 
 // WhereStatus applies the entql string predicate on the status field.
@@ -25219,6 +25837,90 @@ func (f *ControlImplementationFilter) WhereHasViewersWith(preds ...predicate.Gro
 	})))
 }
 
+// WhereHasInternalOwnerUser applies a predicate to check if query has an edge internal_owner_user.
+func (f *ControlImplementationFilter) WhereHasInternalOwnerUser() {
+	f.Where(entql.HasEdge("internal_owner_user"))
+}
+
+// WhereHasInternalOwnerUserWith applies a predicate to check if query has an edge internal_owner_user with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasInternalOwnerUserWith(preds ...predicate.User) {
+	f.Where(entql.HasEdgeWith("internal_owner_user", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasInternalOwnerGroup applies a predicate to check if query has an edge internal_owner_group.
+func (f *ControlImplementationFilter) WhereHasInternalOwnerGroup() {
+	f.Where(entql.HasEdge("internal_owner_group"))
+}
+
+// WhereHasInternalOwnerGroupWith applies a predicate to check if query has an edge internal_owner_group with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasInternalOwnerGroupWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("internal_owner_group", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasInternalOwnerIdentityHolder applies a predicate to check if query has an edge internal_owner_identity_holder.
+func (f *ControlImplementationFilter) WhereHasInternalOwnerIdentityHolder() {
+	f.Where(entql.HasEdge("internal_owner_identity_holder"))
+}
+
+// WhereHasInternalOwnerIdentityHolderWith applies a predicate to check if query has an edge internal_owner_identity_holder with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasInternalOwnerIdentityHolderWith(preds ...predicate.IdentityHolder) {
+	f.Where(entql.HasEdgeWith("internal_owner_identity_holder", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasDelegateUser applies a predicate to check if query has an edge delegate_user.
+func (f *ControlImplementationFilter) WhereHasDelegateUser() {
+	f.Where(entql.HasEdge("delegate_user"))
+}
+
+// WhereHasDelegateUserWith applies a predicate to check if query has an edge delegate_user with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasDelegateUserWith(preds ...predicate.User) {
+	f.Where(entql.HasEdgeWith("delegate_user", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasDelegateGroup applies a predicate to check if query has an edge delegate_group.
+func (f *ControlImplementationFilter) WhereHasDelegateGroup() {
+	f.Where(entql.HasEdge("delegate_group"))
+}
+
+// WhereHasDelegateGroupWith applies a predicate to check if query has an edge delegate_group with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasDelegateGroupWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("delegate_group", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasDelegateIdentityHolder applies a predicate to check if query has an edge delegate_identity_holder.
+func (f *ControlImplementationFilter) WhereHasDelegateIdentityHolder() {
+	f.Where(entql.HasEdge("delegate_identity_holder"))
+}
+
+// WhereHasDelegateIdentityHolderWith applies a predicate to check if query has an edge delegate_identity_holder with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasDelegateIdentityHolderWith(preds ...predicate.IdentityHolder) {
+	f.Where(entql.HasEdgeWith("delegate_identity_holder", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasControls applies a predicate to check if query has an edge controls.
 func (f *ControlImplementationFilter) WhereHasControls() {
 	f.Where(entql.HasEdge("controls"))
@@ -25255,6 +25957,62 @@ func (f *ControlImplementationFilter) WhereHasTasks() {
 // WhereHasTasksWith applies a predicate to check if query has an edge tasks with a given conditions (other predicates).
 func (f *ControlImplementationFilter) WhereHasTasksWith(preds ...predicate.Task) {
 	f.Where(entql.HasEdgeWith("tasks", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasEvidence applies a predicate to check if query has an edge evidence.
+func (f *ControlImplementationFilter) WhereHasEvidence() {
+	f.Where(entql.HasEdge("evidence"))
+}
+
+// WhereHasEvidenceWith applies a predicate to check if query has an edge evidence with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasEvidenceWith(preds ...predicate.Evidence) {
+	f.Where(entql.HasEdgeWith("evidence", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasPlatforms applies a predicate to check if query has an edge platforms.
+func (f *ControlImplementationFilter) WhereHasPlatforms() {
+	f.Where(entql.HasEdge("platforms"))
+}
+
+// WhereHasPlatformsWith applies a predicate to check if query has an edge platforms with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasPlatformsWith(preds ...predicate.Platform) {
+	f.Where(entql.HasEdgeWith("platforms", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasSystemDetails applies a predicate to check if query has an edge system_details.
+func (f *ControlImplementationFilter) WhereHasSystemDetails() {
+	f.Where(entql.HasEdge("system_details"))
+}
+
+// WhereHasSystemDetailsWith applies a predicate to check if query has an edge system_details with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasSystemDetailsWith(preds ...predicate.SystemDetail) {
+	f.Where(entql.HasEdgeWith("system_details", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasComments applies a predicate to check if query has an edge comments.
+func (f *ControlImplementationFilter) WhereHasComments() {
+	f.Where(entql.HasEdge("comments"))
+}
+
+// WhereHasCommentsWith applies a predicate to check if query has an edge comments with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasCommentsWith(preds ...predicate.Note) {
+	f.Where(entql.HasEdgeWith("comments", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -28543,6 +29301,16 @@ func (f *EntityFilter) WhereEntitySourceTypeID(p entql.StringP) {
 	f.Where(p.Field(entity.FieldEntitySourceTypeID))
 }
 
+// WhereEntityCategoryName applies the entql string predicate on the entity_category_name field.
+func (f *EntityFilter) WhereEntityCategoryName(p entql.StringP) {
+	f.Where(p.Field(entity.FieldEntityCategoryName))
+}
+
+// WhereEntityCategoryID applies the entql string predicate on the entity_category_id field.
+func (f *EntityFilter) WhereEntityCategoryID(p entql.StringP) {
+	f.Where(p.Field(entity.FieldEntityCategoryID))
+}
+
 // WhereEnvironmentName applies the entql string predicate on the environment_name field.
 func (f *EntityFilter) WhereEnvironmentName(p entql.StringP) {
 	f.Where(p.Field(entity.FieldEnvironmentName))
@@ -28741,6 +29509,16 @@ func (f *EntityFilter) WhereLogoFileID(p entql.StringP) {
 // WhereObservedAt applies the entql time.Time predicate on the observed_at field.
 func (f *EntityFilter) WhereObservedAt(p entql.TimeP) {
 	f.Where(p.Field(entity.FieldObservedAt))
+}
+
+// WhereVatNumber applies the entql string predicate on the vat_number field.
+func (f *EntityFilter) WhereVatNumber(p entql.StringP) {
+	f.Where(p.Field(entity.FieldVatNumber))
+}
+
+// WhereAddress applies the entql json.RawMessage predicate on the address field.
+func (f *EntityFilter) WhereAddress(p entql.BytesP) {
+	f.Where(p.Field(entity.FieldAddress))
 }
 
 // WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
@@ -28947,6 +29725,20 @@ func (f *EntityFilter) WhereHasEntitySourceType() {
 // WhereHasEntitySourceTypeWith applies a predicate to check if query has an edge entity_source_type with a given conditions (other predicates).
 func (f *EntityFilter) WhereHasEntitySourceTypeWith(preds ...predicate.CustomTypeEnum) {
 	f.Where(entql.HasEdgeWith("entity_source_type", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasEntityCategory applies a predicate to check if query has an edge entity_category.
+func (f *EntityFilter) WhereHasEntityCategory() {
+	f.Where(entql.HasEdge("entity_category"))
+}
+
+// WhereHasEntityCategoryWith applies a predicate to check if query has an edge entity_category with a given conditions (other predicates).
+func (f *EntityFilter) WhereHasEntityCategoryWith(preds ...predicate.CustomTypeEnum) {
+	f.Where(entql.HasEdgeWith("entity_category", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -30854,6 +31646,20 @@ func (f *FileFilter) WhereHasTrustCenterEntities() {
 // WhereHasTrustCenterEntitiesWith applies a predicate to check if query has an edge trust_center_entities with a given conditions (other predicates).
 func (f *FileFilter) WhereHasTrustCenterEntitiesWith(preds ...predicate.TrustCenterEntity) {
 	f.Where(entql.HasEdgeWith("trust_center_entities", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasShareLinks applies a predicate to check if query has an edge share_links.
+func (f *FileFilter) WhereHasShareLinks() {
+	f.Where(entql.HasEdge("share_links"))
+}
+
+// WhereHasShareLinksWith applies a predicate to check if query has an edge share_links with a given conditions (other predicates).
+func (f *FileFilter) WhereHasShareLinksWith(preds ...predicate.ShareLink) {
+	f.Where(entql.HasEdgeWith("share_links", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -37366,6 +38172,20 @@ func (f *NoteFilter) WhereHasFindingWith(preds ...predicate.Finding) {
 	})))
 }
 
+// WhereHasControlImplementation applies a predicate to check if query has an edge control_implementation.
+func (f *NoteFilter) WhereHasControlImplementation() {
+	f.Where(entql.HasEdge("control_implementation"))
+}
+
+// WhereHasControlImplementationWith applies a predicate to check if query has an edge control_implementation with a given conditions (other predicates).
+func (f *NoteFilter) WhereHasControlImplementationWith(preds ...predicate.ControlImplementation) {
+	f.Where(entql.HasEdgeWith("control_implementation", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasEvidence applies a predicate to check if query has an edge evidence.
 func (f *NoteFilter) WhereHasEvidence() {
 	f.Where(entql.HasEdge("evidence"))
@@ -39882,6 +40702,20 @@ func (f *OrganizationFilter) WhereHasScanCreatorsWith(preds ...predicate.Group) 
 	})))
 }
 
+// WhereHasShareLinkCreators applies a predicate to check if query has an edge share_link_creators.
+func (f *OrganizationFilter) WhereHasShareLinkCreators() {
+	f.Where(entql.HasEdge("share_link_creators"))
+}
+
+// WhereHasShareLinkCreatorsWith applies a predicate to check if query has an edge share_link_creators with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasShareLinkCreatorsWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("share_link_creators", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasSLADefinitionCreators applies a predicate to check if query has an edge sla_definition_creators.
 func (f *OrganizationFilter) WhereHasSLADefinitionCreators() {
 	f.Where(entql.HasEdge("sla_definition_creators"))
@@ -40268,6 +41102,20 @@ func (f *OrganizationFilter) WhereHasRiskManager() {
 // WhereHasRiskManagerWith applies a predicate to check if query has an edge risk_manager with a given conditions (other predicates).
 func (f *OrganizationFilter) WhereHasRiskManagerWith(preds ...predicate.Group) {
 	f.Where(entql.HasEdgeWith("risk_manager", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasShareLinkManager applies a predicate to check if query has an edge share_link_manager.
+func (f *OrganizationFilter) WhereHasShareLinkManager() {
+	f.Where(entql.HasEdge("share_link_manager"))
+}
+
+// WhereHasShareLinkManagerWith applies a predicate to check if query has an edge share_link_manager with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasShareLinkManagerWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("share_link_manager", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -41492,6 +42340,34 @@ func (f *OrganizationFilter) WhereHasCheckResultsWith(preds ...predicate.CheckRe
 	})))
 }
 
+// WhereHasShareLinks applies a predicate to check if query has an edge share_links.
+func (f *OrganizationFilter) WhereHasShareLinks() {
+	f.Where(entql.HasEdge("share_links"))
+}
+
+// WhereHasShareLinksWith applies a predicate to check if query has an edge share_links with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasShareLinksWith(preds ...predicate.ShareLink) {
+	f.Where(entql.HasEdgeWith("share_links", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasShareLinkAccessEvents applies a predicate to check if query has an edge share_link_access_events.
+func (f *OrganizationFilter) WhereHasShareLinkAccessEvents() {
+	f.Where(entql.HasEdge("share_link_access_events"))
+}
+
+// WhereHasShareLinkAccessEventsWith applies a predicate to check if query has an edge share_link_access_events with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasShareLinkAccessEventsWith(preds ...predicate.ShareLinkAccessEvent) {
+	f.Where(entql.HasEdgeWith("share_link_access_events", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasMembers applies a predicate to check if query has an edge members.
 func (f *OrganizationFilter) WhereHasMembers() {
 	f.Where(entql.HasEdge("members"))
@@ -41768,6 +42644,11 @@ func (f *OrganizationSettingFilter) WhereAllowedEmailDomains(p entql.BytesP) {
 // WhereAllowMatchingDomainsAutojoin applies the entql bool predicate on the allow_matching_domains_autojoin field.
 func (f *OrganizationSettingFilter) WhereAllowMatchingDomainsAutojoin(p entql.BoolP) {
 	f.Where(p.Field(organizationsetting.FieldAllowMatchingDomainsAutojoin))
+}
+
+// WhereExternalSharingEnabled applies the entql bool predicate on the external_sharing_enabled field.
+func (f *OrganizationSettingFilter) WhereExternalSharingEnabled(p entql.BoolP) {
+	f.Where(p.Field(organizationsetting.FieldExternalSharingEnabled))
 }
 
 // WhereIdentityProvider applies the entql string predicate on the identity_provider field.
@@ -43034,6 +43915,34 @@ func (f *PlatformFilter) WhereHasControls() {
 // WhereHasControlsWith applies a predicate to check if query has an edge controls with a given conditions (other predicates).
 func (f *PlatformFilter) WhereHasControlsWith(preds ...predicate.Control) {
 	f.Where(entql.HasEdgeWith("controls", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasControlImplementations applies a predicate to check if query has an edge control_implementations.
+func (f *PlatformFilter) WhereHasControlImplementations() {
+	f.Where(entql.HasEdge("control_implementations"))
+}
+
+// WhereHasControlImplementationsWith applies a predicate to check if query has an edge control_implementations with a given conditions (other predicates).
+func (f *PlatformFilter) WhereHasControlImplementationsWith(preds ...predicate.ControlImplementation) {
+	f.Where(entql.HasEdgeWith("control_implementations", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviews applies a predicate to check if query has an edge reviews.
+func (f *PlatformFilter) WhereHasReviews() {
+	f.Where(entql.HasEdge("reviews"))
+}
+
+// WhereHasReviewsWith applies a predicate to check if query has an edge reviews with a given conditions (other predicates).
+func (f *PlatformFilter) WhereHasReviewsWith(preds ...predicate.Review) {
+	f.Where(entql.HasEdgeWith("reviews", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -45611,6 +46520,66 @@ func (f *ReviewFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(review.FieldOwnerID))
 }
 
+// WhereInternalOwner applies the entql string predicate on the internal_owner field.
+func (f *ReviewFilter) WhereInternalOwner(p entql.StringP) {
+	f.Where(p.Field(review.FieldInternalOwner))
+}
+
+// WhereInternalOwnerUserID applies the entql string predicate on the internal_owner_user_id field.
+func (f *ReviewFilter) WhereInternalOwnerUserID(p entql.StringP) {
+	f.Where(p.Field(review.FieldInternalOwnerUserID))
+}
+
+// WhereInternalOwnerGroupID applies the entql string predicate on the internal_owner_group_id field.
+func (f *ReviewFilter) WhereInternalOwnerGroupID(p entql.StringP) {
+	f.Where(p.Field(review.FieldInternalOwnerGroupID))
+}
+
+// WhereInternalOwnerIdentityHolderID applies the entql string predicate on the internal_owner_identity_holder_id field.
+func (f *ReviewFilter) WhereInternalOwnerIdentityHolderID(p entql.StringP) {
+	f.Where(p.Field(review.FieldInternalOwnerIdentityHolderID))
+}
+
+// WhereReviewedBy applies the entql string predicate on the reviewed_by field.
+func (f *ReviewFilter) WhereReviewedBy(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewedBy))
+}
+
+// WhereReviewedByUserID applies the entql string predicate on the reviewed_by_user_id field.
+func (f *ReviewFilter) WhereReviewedByUserID(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewedByUserID))
+}
+
+// WhereReviewedByGroupID applies the entql string predicate on the reviewed_by_group_id field.
+func (f *ReviewFilter) WhereReviewedByGroupID(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewedByGroupID))
+}
+
+// WhereReviewedByIdentityHolderID applies the entql string predicate on the reviewed_by_identity_holder_id field.
+func (f *ReviewFilter) WhereReviewedByIdentityHolderID(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewedByIdentityHolderID))
+}
+
+// WhereDelegateName applies the entql string predicate on the delegate_name field.
+func (f *ReviewFilter) WhereDelegateName(p entql.StringP) {
+	f.Where(p.Field(review.FieldDelegateName))
+}
+
+// WhereDelegateUserID applies the entql string predicate on the delegate_user_id field.
+func (f *ReviewFilter) WhereDelegateUserID(p entql.StringP) {
+	f.Where(p.Field(review.FieldDelegateUserID))
+}
+
+// WhereDelegateGroupID applies the entql string predicate on the delegate_group_id field.
+func (f *ReviewFilter) WhereDelegateGroupID(p entql.StringP) {
+	f.Where(p.Field(review.FieldDelegateGroupID))
+}
+
+// WhereDelegateIdentityHolderID applies the entql string predicate on the delegate_identity_holder_id field.
+func (f *ReviewFilter) WhereDelegateIdentityHolderID(p entql.StringP) {
+	f.Where(p.Field(review.FieldDelegateIdentityHolderID))
+}
+
 // WhereSystemOwned applies the entql bool predicate on the system_owned field.
 func (f *ReviewFilter) WhereSystemOwned(p entql.BoolP) {
 	f.Where(p.Field(review.FieldSystemOwned))
@@ -45624,6 +46593,36 @@ func (f *ReviewFilter) WhereInternalNotes(p entql.StringP) {
 // WhereSystemInternalID applies the entql string predicate on the system_internal_id field.
 func (f *ReviewFilter) WhereSystemInternalID(p entql.StringP) {
 	f.Where(p.Field(review.FieldSystemInternalID))
+}
+
+// WhereReviewKindName applies the entql string predicate on the review_kind_name field.
+func (f *ReviewFilter) WhereReviewKindName(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewKindName))
+}
+
+// WhereReviewKindID applies the entql string predicate on the review_kind_id field.
+func (f *ReviewFilter) WhereReviewKindID(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewKindID))
+}
+
+// WhereReviewClassificationName applies the entql string predicate on the review_classification_name field.
+func (f *ReviewFilter) WhereReviewClassificationName(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewClassificationName))
+}
+
+// WhereReviewClassificationID applies the entql string predicate on the review_classification_id field.
+func (f *ReviewFilter) WhereReviewClassificationID(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewClassificationID))
+}
+
+// WhereReviewStateName applies the entql string predicate on the review_state_name field.
+func (f *ReviewFilter) WhereReviewStateName(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewStateName))
+}
+
+// WhereReviewStateID applies the entql string predicate on the review_state_id field.
+func (f *ReviewFilter) WhereReviewStateID(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewStateID))
 }
 
 // WhereEnvironmentName applies the entql string predicate on the environment_name field.
@@ -45786,6 +46785,174 @@ func (f *ReviewFilter) WhereHasEditors() {
 // WhereHasEditorsWith applies a predicate to check if query has an edge editors with a given conditions (other predicates).
 func (f *ReviewFilter) WhereHasEditorsWith(preds ...predicate.Group) {
 	f.Where(entql.HasEdgeWith("editors", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasInternalOwnerUser applies a predicate to check if query has an edge internal_owner_user.
+func (f *ReviewFilter) WhereHasInternalOwnerUser() {
+	f.Where(entql.HasEdge("internal_owner_user"))
+}
+
+// WhereHasInternalOwnerUserWith applies a predicate to check if query has an edge internal_owner_user with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasInternalOwnerUserWith(preds ...predicate.User) {
+	f.Where(entql.HasEdgeWith("internal_owner_user", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasInternalOwnerGroup applies a predicate to check if query has an edge internal_owner_group.
+func (f *ReviewFilter) WhereHasInternalOwnerGroup() {
+	f.Where(entql.HasEdge("internal_owner_group"))
+}
+
+// WhereHasInternalOwnerGroupWith applies a predicate to check if query has an edge internal_owner_group with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasInternalOwnerGroupWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("internal_owner_group", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasInternalOwnerIdentityHolder applies a predicate to check if query has an edge internal_owner_identity_holder.
+func (f *ReviewFilter) WhereHasInternalOwnerIdentityHolder() {
+	f.Where(entql.HasEdge("internal_owner_identity_holder"))
+}
+
+// WhereHasInternalOwnerIdentityHolderWith applies a predicate to check if query has an edge internal_owner_identity_holder with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasInternalOwnerIdentityHolderWith(preds ...predicate.IdentityHolder) {
+	f.Where(entql.HasEdgeWith("internal_owner_identity_holder", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviewedByUser applies a predicate to check if query has an edge reviewed_by_user.
+func (f *ReviewFilter) WhereHasReviewedByUser() {
+	f.Where(entql.HasEdge("reviewed_by_user"))
+}
+
+// WhereHasReviewedByUserWith applies a predicate to check if query has an edge reviewed_by_user with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasReviewedByUserWith(preds ...predicate.User) {
+	f.Where(entql.HasEdgeWith("reviewed_by_user", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviewedByGroup applies a predicate to check if query has an edge reviewed_by_group.
+func (f *ReviewFilter) WhereHasReviewedByGroup() {
+	f.Where(entql.HasEdge("reviewed_by_group"))
+}
+
+// WhereHasReviewedByGroupWith applies a predicate to check if query has an edge reviewed_by_group with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasReviewedByGroupWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("reviewed_by_group", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviewedByIdentityHolder applies a predicate to check if query has an edge reviewed_by_identity_holder.
+func (f *ReviewFilter) WhereHasReviewedByIdentityHolder() {
+	f.Where(entql.HasEdge("reviewed_by_identity_holder"))
+}
+
+// WhereHasReviewedByIdentityHolderWith applies a predicate to check if query has an edge reviewed_by_identity_holder with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasReviewedByIdentityHolderWith(preds ...predicate.IdentityHolder) {
+	f.Where(entql.HasEdgeWith("reviewed_by_identity_holder", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasDelegateUser applies a predicate to check if query has an edge delegate_user.
+func (f *ReviewFilter) WhereHasDelegateUser() {
+	f.Where(entql.HasEdge("delegate_user"))
+}
+
+// WhereHasDelegateUserWith applies a predicate to check if query has an edge delegate_user with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasDelegateUserWith(preds ...predicate.User) {
+	f.Where(entql.HasEdgeWith("delegate_user", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasDelegateGroup applies a predicate to check if query has an edge delegate_group.
+func (f *ReviewFilter) WhereHasDelegateGroup() {
+	f.Where(entql.HasEdge("delegate_group"))
+}
+
+// WhereHasDelegateGroupWith applies a predicate to check if query has an edge delegate_group with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasDelegateGroupWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("delegate_group", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasDelegateIdentityHolder applies a predicate to check if query has an edge delegate_identity_holder.
+func (f *ReviewFilter) WhereHasDelegateIdentityHolder() {
+	f.Where(entql.HasEdge("delegate_identity_holder"))
+}
+
+// WhereHasDelegateIdentityHolderWith applies a predicate to check if query has an edge delegate_identity_holder with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasDelegateIdentityHolderWith(preds ...predicate.IdentityHolder) {
+	f.Where(entql.HasEdgeWith("delegate_identity_holder", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviewKind applies a predicate to check if query has an edge review_kind.
+func (f *ReviewFilter) WhereHasReviewKind() {
+	f.Where(entql.HasEdge("review_kind"))
+}
+
+// WhereHasReviewKindWith applies a predicate to check if query has an edge review_kind with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasReviewKindWith(preds ...predicate.CustomTypeEnum) {
+	f.Where(entql.HasEdgeWith("review_kind", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviewClassification applies a predicate to check if query has an edge review_classification.
+func (f *ReviewFilter) WhereHasReviewClassification() {
+	f.Where(entql.HasEdge("review_classification"))
+}
+
+// WhereHasReviewClassificationWith applies a predicate to check if query has an edge review_classification with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasReviewClassificationWith(preds ...predicate.CustomTypeEnum) {
+	f.Where(entql.HasEdgeWith("review_classification", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviewState applies a predicate to check if query has an edge review_state.
+func (f *ReviewFilter) WhereHasReviewState() {
+	f.Where(entql.HasEdge("review_state"))
+}
+
+// WhereHasReviewStateWith applies a predicate to check if query has an edge review_state with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasReviewStateWith(preds ...predicate.CustomTypeEnum) {
+	f.Where(entql.HasEdgeWith("review_state", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -46024,6 +47191,34 @@ func (f *ReviewFilter) WhereHasFiles() {
 // WhereHasFilesWith applies a predicate to check if query has an edge files with a given conditions (other predicates).
 func (f *ReviewFilter) WhereHasFilesWith(preds ...predicate.File) {
 	f.Where(entql.HasEdgeWith("files", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasPlatforms applies a predicate to check if query has an edge platforms.
+func (f *ReviewFilter) WhereHasPlatforms() {
+	f.Where(entql.HasEdge("platforms"))
+}
+
+// WhereHasPlatformsWith applies a predicate to check if query has an edge platforms with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasPlatformsWith(preds ...predicate.Platform) {
+	f.Where(entql.HasEdgeWith("platforms", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasSystemDetails applies a predicate to check if query has an edge system_details.
+func (f *ReviewFilter) WhereHasSystemDetails() {
+	f.Where(entql.HasEdge("system_details"))
+}
+
+// WhereHasSystemDetailsWith applies a predicate to check if query has an edge system_details with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasSystemDetailsWith(preds ...predicate.SystemDetail) {
+	f.Where(entql.HasEdgeWith("system_details", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -47654,6 +48849,321 @@ func (f *ScanFilter) WhereHasPerformedByGroupWith(preds ...predicate.Group) {
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *ShareLinkQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the ShareLinkQuery builder.
+func (_q *ShareLinkQuery) Filter() *ShareLinkFilter {
+	return &ShareLinkFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *ShareLinkMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the ShareLinkMutation builder.
+func (m *ShareLinkMutation) Filter() *ShareLinkFilter {
+	return &ShareLinkFilter{config: m.config, predicateAdder: m}
+}
+
+// ShareLinkFilter provides a generic filtering capability at runtime for ShareLinkQuery.
+type ShareLinkFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *ShareLinkFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[72].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql string predicate on the id field.
+func (f *ShareLinkFilter) WhereID(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *ShareLinkFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(sharelink.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *ShareLinkFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(sharelink.FieldUpdatedAt))
+}
+
+// WhereCreatedBy applies the entql string predicate on the created_by field.
+func (f *ShareLinkFilter) WhereCreatedBy(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldCreatedBy))
+}
+
+// WhereUpdatedBy applies the entql string predicate on the updated_by field.
+func (f *ShareLinkFilter) WhereUpdatedBy(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldUpdatedBy))
+}
+
+// WhereUpdatedByImpersonator applies the entql string predicate on the updated_by_impersonator field.
+func (f *ShareLinkFilter) WhereUpdatedByImpersonator(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldUpdatedByImpersonator))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *ShareLinkFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(sharelink.FieldDeletedAt))
+}
+
+// WhereDeletedBy applies the entql string predicate on the deleted_by field.
+func (f *ShareLinkFilter) WhereDeletedBy(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldDeletedBy))
+}
+
+// WhereOwnerID applies the entql string predicate on the owner_id field.
+func (f *ShareLinkFilter) WhereOwnerID(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldOwnerID))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *ShareLinkFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldName))
+}
+
+// WhereExpiresAt applies the entql time.Time predicate on the expires_at field.
+func (f *ShareLinkFilter) WhereExpiresAt(p entql.TimeP) {
+	f.Where(p.Field(sharelink.FieldExpiresAt))
+}
+
+// WhereMaxUses applies the entql int predicate on the max_uses field.
+func (f *ShareLinkFilter) WhereMaxUses(p entql.IntP) {
+	f.Where(p.Field(sharelink.FieldMaxUses))
+}
+
+// WhereUseCount applies the entql int predicate on the use_count field.
+func (f *ShareLinkFilter) WhereUseCount(p entql.IntP) {
+	f.Where(p.Field(sharelink.FieldUseCount))
+}
+
+// WhereRecipientEmails applies the entql json.RawMessage predicate on the recipient_emails field.
+func (f *ShareLinkFilter) WhereRecipientEmails(p entql.BytesP) {
+	f.Where(p.Field(sharelink.FieldRecipientEmails))
+}
+
+// WhereLandingPage applies the entql bool predicate on the landing_page field.
+func (f *ShareLinkFilter) WhereLandingPage(p entql.BoolP) {
+	f.Where(p.Field(sharelink.FieldLandingPage))
+}
+
+// WhereRequireSession applies the entql bool predicate on the require_session field.
+func (f *ShareLinkFilter) WhereRequireSession(p entql.BoolP) {
+	f.Where(p.Field(sharelink.FieldRequireSession))
+}
+
+// WhereCodeHash applies the entql []byte predicate on the code_hash field.
+func (f *ShareLinkFilter) WhereCodeHash(p entql.BytesP) {
+	f.Where(p.Field(sharelink.FieldCodeHash))
+}
+
+// WhereCodeExpiresAt applies the entql time.Time predicate on the code_expires_at field.
+func (f *ShareLinkFilter) WhereCodeExpiresAt(p entql.TimeP) {
+	f.Where(p.Field(sharelink.FieldCodeExpiresAt))
+}
+
+// WhereCodeAttempts applies the entql int predicate on the code_attempts field.
+func (f *ShareLinkFilter) WhereCodeAttempts(p entql.IntP) {
+	f.Where(p.Field(sharelink.FieldCodeAttempts))
+}
+
+// WhereRevokedAt applies the entql time.Time predicate on the revoked_at field.
+func (f *ShareLinkFilter) WhereRevokedAt(p entql.TimeP) {
+	f.Where(p.Field(sharelink.FieldRevokedAt))
+}
+
+// WhereToken applies the entql string predicate on the token field.
+func (f *ShareLinkFilter) WhereToken(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldToken))
+}
+
+// WhereSecret applies the entql []byte predicate on the secret field.
+func (f *ShareLinkFilter) WhereSecret(p entql.BytesP) {
+	f.Where(p.Field(sharelink.FieldSecret))
+}
+
+// WhereHasOwner applies a predicate to check if query has an edge owner.
+func (f *ShareLinkFilter) WhereHasOwner() {
+	f.Where(entql.HasEdge("owner"))
+}
+
+// WhereHasOwnerWith applies a predicate to check if query has an edge owner with a given conditions (other predicates).
+func (f *ShareLinkFilter) WhereHasOwnerWith(preds ...predicate.Organization) {
+	f.Where(entql.HasEdgeWith("owner", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasFiles applies a predicate to check if query has an edge files.
+func (f *ShareLinkFilter) WhereHasFiles() {
+	f.Where(entql.HasEdge("files"))
+}
+
+// WhereHasFilesWith applies a predicate to check if query has an edge files with a given conditions (other predicates).
+func (f *ShareLinkFilter) WhereHasFilesWith(preds ...predicate.File) {
+	f.Where(entql.HasEdgeWith("files", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasShareLinkAccessEvents applies a predicate to check if query has an edge share_link_access_events.
+func (f *ShareLinkFilter) WhereHasShareLinkAccessEvents() {
+	f.Where(entql.HasEdge("share_link_access_events"))
+}
+
+// WhereHasShareLinkAccessEventsWith applies a predicate to check if query has an edge share_link_access_events with a given conditions (other predicates).
+func (f *ShareLinkFilter) WhereHasShareLinkAccessEventsWith(preds ...predicate.ShareLinkAccessEvent) {
+	f.Where(entql.HasEdgeWith("share_link_access_events", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *ShareLinkAccessEventQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the ShareLinkAccessEventQuery builder.
+func (_q *ShareLinkAccessEventQuery) Filter() *ShareLinkAccessEventFilter {
+	return &ShareLinkAccessEventFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *ShareLinkAccessEventMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the ShareLinkAccessEventMutation builder.
+func (m *ShareLinkAccessEventMutation) Filter() *ShareLinkAccessEventFilter {
+	return &ShareLinkAccessEventFilter{config: m.config, predicateAdder: m}
+}
+
+// ShareLinkAccessEventFilter provides a generic filtering capability at runtime for ShareLinkAccessEventQuery.
+type ShareLinkAccessEventFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *ShareLinkAccessEventFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[73].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql string predicate on the id field.
+func (f *ShareLinkAccessEventFilter) WhereID(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *ShareLinkAccessEventFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *ShareLinkAccessEventFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldUpdatedAt))
+}
+
+// WhereCreatedBy applies the entql string predicate on the created_by field.
+func (f *ShareLinkAccessEventFilter) WhereCreatedBy(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldCreatedBy))
+}
+
+// WhereUpdatedBy applies the entql string predicate on the updated_by field.
+func (f *ShareLinkAccessEventFilter) WhereUpdatedBy(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldUpdatedBy))
+}
+
+// WhereUpdatedByImpersonator applies the entql string predicate on the updated_by_impersonator field.
+func (f *ShareLinkAccessEventFilter) WhereUpdatedByImpersonator(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldUpdatedByImpersonator))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *ShareLinkAccessEventFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldDeletedAt))
+}
+
+// WhereDeletedBy applies the entql string predicate on the deleted_by field.
+func (f *ShareLinkAccessEventFilter) WhereDeletedBy(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldDeletedBy))
+}
+
+// WhereOwnerID applies the entql string predicate on the owner_id field.
+func (f *ShareLinkAccessEventFilter) WhereOwnerID(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldOwnerID))
+}
+
+// WhereShareLinkID applies the entql string predicate on the share_link_id field.
+func (f *ShareLinkAccessEventFilter) WhereShareLinkID(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldShareLinkID))
+}
+
+// WhereFileID applies the entql string predicate on the file_id field.
+func (f *ShareLinkAccessEventFilter) WhereFileID(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldFileID))
+}
+
+// WhereIPAddress applies the entql string predicate on the ip_address field.
+func (f *ShareLinkAccessEventFilter) WhereIPAddress(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldIPAddress))
+}
+
+// WhereUserAgent applies the entql string predicate on the user_agent field.
+func (f *ShareLinkAccessEventFilter) WhereUserAgent(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldUserAgent))
+}
+
+// WhereHasOwner applies a predicate to check if query has an edge owner.
+func (f *ShareLinkAccessEventFilter) WhereHasOwner() {
+	f.Where(entql.HasEdge("owner"))
+}
+
+// WhereHasOwnerWith applies a predicate to check if query has an edge owner with a given conditions (other predicates).
+func (f *ShareLinkAccessEventFilter) WhereHasOwnerWith(preds ...predicate.Organization) {
+	f.Where(entql.HasEdgeWith("owner", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasShareLink applies a predicate to check if query has an edge share_link.
+func (f *ShareLinkAccessEventFilter) WhereHasShareLink() {
+	f.Where(entql.HasEdge("share_link"))
+}
+
+// WhereHasShareLinkWith applies a predicate to check if query has an edge share_link with a given conditions (other predicates).
+func (f *ShareLinkAccessEventFilter) WhereHasShareLinkWith(preds ...predicate.ShareLink) {
+	f.Where(entql.HasEdgeWith("share_link", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *StandardQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -47682,7 +49192,7 @@ type StandardFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *StandardFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[72].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[74].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -47941,7 +49451,7 @@ type SubcontrolFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SubcontrolFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[73].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[75].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -48686,7 +50196,7 @@ type SubprocessorFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SubprocessorFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[74].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[76].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -48862,7 +50372,7 @@ type SubscriberFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SubscriberFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[75].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[77].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -49096,7 +50606,7 @@ type SystemDetailFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SystemDetailFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[76].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[78].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -49316,6 +50826,34 @@ func (f *SystemDetailFilter) WhereHasAssetsWith(preds ...predicate.Asset) {
 	})))
 }
 
+// WhereHasControlImplementations applies a predicate to check if query has an edge control_implementations.
+func (f *SystemDetailFilter) WhereHasControlImplementations() {
+	f.Where(entql.HasEdge("control_implementations"))
+}
+
+// WhereHasControlImplementationsWith applies a predicate to check if query has an edge control_implementations with a given conditions (other predicates).
+func (f *SystemDetailFilter) WhereHasControlImplementationsWith(preds ...predicate.ControlImplementation) {
+	f.Where(entql.HasEdgeWith("control_implementations", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviews applies a predicate to check if query has an edge reviews.
+func (f *SystemDetailFilter) WhereHasReviews() {
+	f.Where(entql.HasEdge("reviews"))
+}
+
+// WhereHasReviewsWith applies a predicate to check if query has an edge reviews with a given conditions (other predicates).
+func (f *SystemDetailFilter) WhereHasReviewsWith(preds ...predicate.Review) {
+	f.Where(entql.HasEdgeWith("reviews", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // addPredicate implements the predicateAdder interface.
 func (_q *TFASettingQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
@@ -49345,7 +50883,7 @@ type TFASettingFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TFASettingFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[77].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[79].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -49469,7 +51007,7 @@ type TagDefinitionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TagDefinitionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[78].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[80].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -49652,7 +51190,7 @@ type TaskFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TaskFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[79].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[81].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -50280,7 +51818,7 @@ type TemplateFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TemplateFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[80].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[82].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -50615,7 +52153,7 @@ type TrustCenterFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[81].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[83].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -51006,7 +52544,7 @@ type TrustCenterComplianceFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterComplianceFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[82].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[84].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -51152,7 +52690,7 @@ type TrustCenterDocFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterDocFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[83].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[85].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -51380,7 +52918,7 @@ type TrustCenterEntityFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterEntityFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[84].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[86].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -51550,7 +53088,7 @@ type TrustCenterFAQFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterFAQFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[85].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[87].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -51725,7 +53263,7 @@ type TrustCenterNDARequestFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterNDARequestFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[86].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[88].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -51973,7 +53511,7 @@ type TrustCenterSettingFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterSettingFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[87].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[89].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -52292,7 +53830,7 @@ type TrustCenterSubprocessorFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterSubprocessorFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[88].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[90].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -52462,7 +54000,7 @@ type TrustCenterWatermarkConfigFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterWatermarkConfigFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[89].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[91].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -52657,7 +54195,7 @@ type UserFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[90].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[92].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -53247,7 +54785,7 @@ type UserSettingFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserSettingFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[91].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[93].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -53415,7 +54953,7 @@ type VendorRiskScoreFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *VendorRiskScoreFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[92].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[94].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -53670,7 +55208,7 @@ type VendorScoringConfigFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *VendorScoringConfigFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[93].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[95].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -53798,7 +55336,7 @@ type VulnerabilityFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *VulnerabilityFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[94].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[96].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -54700,7 +56238,7 @@ type WebauthnFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WebauthnFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[95].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[97].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -54834,7 +56372,7 @@ type WorkflowAssignmentFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WorkflowAssignmentFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[96].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[98].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -55074,7 +56612,7 @@ type WorkflowAssignmentTargetFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WorkflowAssignmentTargetFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[97].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[99].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -55245,7 +56783,7 @@ type WorkflowDefinitionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WorkflowDefinitionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[98].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[100].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -55561,7 +57099,7 @@ type WorkflowEventFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WorkflowEventFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[99].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[101].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -55694,7 +57232,7 @@ type WorkflowInstanceFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WorkflowInstanceFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[100].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[102].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -56259,7 +57797,7 @@ type WorkflowObjectRefFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WorkflowObjectRefFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[101].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[103].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -56761,7 +58299,7 @@ type WorkflowProposalFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WorkflowProposalFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[102].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[104].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})

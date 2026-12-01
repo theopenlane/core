@@ -83,6 +83,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
 	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelink"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelinkaccessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sladefinition"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
@@ -6430,6 +6432,54 @@ var (
 			Topic: gala.NamespacedTopic[IngestRequest](IngestTopics, "scan.ingest.requested"),
 		},
 	}
+	SchemaShareLink = &Schema{
+		SchemaDescriptor: SchemaDescriptor{
+			Name:   "ShareLink",
+			Snake:  "share_link",
+			Lower:  "sharelink",
+			Plural: "share_links",
+		},
+		OwnerField: sharelink.FieldOwnerID,
+		Load: func(ctx context.Context, client *generated.Client, entityID string) (json.RawMessage, error) {
+			ref := SchemaRef{Schema: "share_link", Operation: refOpLoad, EntityID: entityID}
+
+			entity, err := client.ShareLink.Get(ctx, entityID)
+			if err != nil {
+				return nil, logError(ctx, ref, ErrLoadFailed, err)
+			}
+
+			data, err := json.Marshal(entity)
+			if err != nil {
+				return nil, logError(ctx, ref, ErrMarshalFailed, err)
+			}
+
+			return data, nil
+		},
+	}
+	SchemaShareLinkAccessEvent = &Schema{
+		SchemaDescriptor: SchemaDescriptor{
+			Name:   "ShareLinkAccessEvent",
+			Snake:  "share_link_access_event",
+			Lower:  "sharelinkaccessevent",
+			Plural: "share_link_access_events",
+		},
+		OwnerField: sharelinkaccessevent.FieldOwnerID,
+		Load: func(ctx context.Context, client *generated.Client, entityID string) (json.RawMessage, error) {
+			ref := SchemaRef{Schema: "share_link_access_event", Operation: refOpLoad, EntityID: entityID}
+
+			entity, err := client.ShareLinkAccessEvent.Get(ctx, entityID)
+			if err != nil {
+				return nil, logError(ctx, ref, ErrLoadFailed, err)
+			}
+
+			data, err := json.Marshal(entity)
+			if err != nil {
+				return nil, logError(ctx, ref, ErrMarshalFailed, err)
+			}
+
+			return data, nil
+		},
+	}
 	SchemaStandard = &Schema{
 		SchemaDescriptor: SchemaDescriptor{
 			Name:   "Standard",
@@ -8320,6 +8370,10 @@ func init() {
 	SchemaControlImplementation.Fields = []FieldDescriptor{
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "delegate_group_id", Label: "DelegateGroupID", Type: "string", MatchKey: true, InputKey: "delegate_group_id", Clearable: true},
+		{Name: "delegate_identity_holder_id", Label: "DelegateIdentityHolderID", Type: "string", MatchKey: true, InputKey: "delegate_identity_holder_id", Clearable: true},
+		{Name: "delegate_name", Label: "DelegateName", Type: "string", MatchKey: true, InputKey: "delegate_name", Clearable: true},
+		{Name: "delegate_user_id", Label: "DelegateUserID", Type: "string", MatchKey: true, InputKey: "delegate_user_id", Clearable: true},
 		{Name: "deleted_at", Label: "DeletedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "deleted_by", Label: "DeletedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "details", Label: "Details", Type: "string", MatchKey: true, InputKey: "details", Clearable: true},
@@ -8328,6 +8382,10 @@ func init() {
 		{Name: "implementation_date", Label: "ImplementationDate", Type: "time.Time", InputKey: "implementation_date", Clearable: true},
 		{Name: "integration_run_id", Label: "IntegrationRunID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true, Volatile: true},
 		{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+		{Name: "internal_owner", Label: "InternalOwner", Type: "string", MatchKey: true, InputKey: "internal_owner", Clearable: true},
+		{Name: "internal_owner_group_id", Label: "InternalOwnerGroupID", Type: "string", MatchKey: true, InputKey: "internal_owner_group_id", Clearable: true},
+		{Name: "internal_owner_identity_holder_id", Label: "InternalOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "internal_owner_identity_holder_id", Clearable: true},
+		{Name: "internal_owner_user_id", Label: "InternalOwnerUserID", Type: "string", MatchKey: true, InputKey: "internal_owner_user_id", Clearable: true},
 		{Name: "managed_by", Label: "ManagedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "owner_id", Label: "OwnerID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "source_definition_id", Label: "SourceDefinitionID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
@@ -8338,6 +8396,7 @@ func init() {
 		{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
 		{Name: "system_owned", Label: "SystemOwned", Type: "bool", Clearable: true},
 		{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+		{Name: "title", Label: "Title", Type: "string", MatchKey: true, InputKey: "title", Clearable: true},
 		{Name: "updated_at", Label: "UpdatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
@@ -8643,6 +8702,7 @@ func init() {
 		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 	}
 	SchemaEntity.Fields = []FieldDescriptor{
+		{Name: "address", Label: "Address", Type: "models.Address", InputKey: "address", Clearable: true},
 		{Name: "aliases", Label: "Aliases", Type: "[]string", InputKey: "aliases", Clearable: true, SourceManaged: true},
 		{Name: "annual_spend", Label: "AnnualSpend", Type: "float64", InputKey: "annual_spend", Clearable: true},
 		{Name: "approved_for_use", Label: "ApprovedForUse", Type: "bool", InputKey: "approved_for_use", Clearable: true},
@@ -8660,6 +8720,8 @@ func init() {
 		{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true, SourceManaged: true},
 		{Name: "display_name", Label: "DisplayName", Type: "string", MatchKey: true, InputKey: "display_name", Clearable: true, SourceManaged: true},
 		{Name: "domains", Label: "Domains", Type: "[]string", InputKey: "domains", Clearable: true, SourceManaged: true},
+		{Name: "entity_category_id", Label: "EntityCategoryID", Type: "string", MatchKey: true, InputKey: "entity_category_id", Clearable: true},
+		{Name: "entity_category_name", Label: "EntityCategoryName", Type: "string", MatchKey: true, InputKey: "entity_category_name", Clearable: true, CaseInsensitive: true},
 		{Name: "entity_relationship_state_id", Label: "EntityRelationshipStateID", Type: "string", MatchKey: true, InputKey: "entity_relationship_state_id", Clearable: true},
 		{Name: "entity_relationship_state_name", Label: "EntityRelationshipStateName", Type: "string", MatchKey: true, InputKey: "entity_relationship_state_name", Clearable: true, CaseInsensitive: true},
 		{Name: "entity_security_questionnaire_status_id", Label: "EntitySecurityQuestionnaireStatusID", Type: "string", MatchKey: true, InputKey: "entity_security_questionnaire_status_id", Clearable: true},
@@ -8720,6 +8782,7 @@ func init() {
 		{Name: "updated_at", Label: "UpdatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "vat_number", Label: "VatNumber", Type: "string", MatchKey: true, InputKey: "vat_number", Clearable: true},
 		{Name: "vendor_metadata", Label: "VendorMetadata", Type: "map[string]interface {}", InputKey: "vendor_metadata", Clearable: true, Volatile: true},
 	}
 	SchemaEntityType.Fields = []FieldDescriptor{
@@ -9576,6 +9639,7 @@ func init() {
 		{Name: "deleted_at", Label: "DeletedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "deleted_by", Label: "DeletedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "domains", Label: "Domains", Type: "[]string", Clearable: true},
+		{Name: "external_sharing_enabled", Label: "ExternalSharingEnabled", Type: "bool", Clearable: true},
 		{Name: "geo_location", Label: "GeoLocation", Type: "enums.Region", Clearable: true},
 		{Name: "identity_provider", Label: "IdentityProvider", Type: "enums.SSOProvider", Clearable: true},
 		{Name: "identity_provider_auth_tested", Label: "IdentityProviderAuthTested", Type: "bool"},
@@ -9891,6 +9955,10 @@ func init() {
 		{Name: "classification", Label: "Classification", Type: "string", MatchKey: true, InputKey: "classification", Clearable: true},
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "delegate_group_id", Label: "DelegateGroupID", Type: "string", MatchKey: true, InputKey: "delegate_group_id", Clearable: true},
+		{Name: "delegate_identity_holder_id", Label: "DelegateIdentityHolderID", Type: "string", MatchKey: true, InputKey: "delegate_identity_holder_id", Clearable: true},
+		{Name: "delegate_name", Label: "DelegateName", Type: "string", MatchKey: true, InputKey: "delegate_name", Clearable: true},
+		{Name: "delegate_user_id", Label: "DelegateUserID", Type: "string", MatchKey: true, InputKey: "delegate_user_id", Clearable: true},
 		{Name: "deleted_at", Label: "DeletedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "deleted_by", Label: "DeletedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "details", Label: "Details", Type: "string", MatchKey: true, InputKey: "details", Clearable: true},
@@ -9901,13 +9969,27 @@ func init() {
 		{Name: "external_uri", Label: "ExternalURI", Type: "string", MatchKey: true, InputKey: "external_uri", Clearable: true},
 		{Name: "integration_run_id", Label: "IntegrationRunID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true, Volatile: true},
 		{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+		{Name: "internal_owner", Label: "InternalOwner", Type: "string", MatchKey: true, InputKey: "internal_owner", Clearable: true},
+		{Name: "internal_owner_group_id", Label: "InternalOwnerGroupID", Type: "string", MatchKey: true, InputKey: "internal_owner_group_id", Clearable: true},
+		{Name: "internal_owner_identity_holder_id", Label: "InternalOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "internal_owner_identity_holder_id", Clearable: true},
+		{Name: "internal_owner_user_id", Label: "InternalOwnerUserID", Type: "string", MatchKey: true, InputKey: "internal_owner_user_id", Clearable: true},
 		{Name: "managed_by", Label: "ManagedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "metadata", Label: "Metadata", Type: "map[string]interface {}", InputKey: "metadata", Clearable: true},
 		{Name: "owner_id", Label: "OwnerID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "raw_payload", Label: "RawPayload", Type: "map[string]interface {}", InputKey: "raw_payload", Clearable: true},
 		{Name: "reported_at", Label: "ReportedAt", Type: "models.DateTime", InputKey: "reported_at", Clearable: true},
 		{Name: "reporter", Label: "Reporter", Type: "string", MatchKey: true, InputKey: "reporter", Clearable: true},
+		{Name: "review_classification_id", Label: "ReviewClassificationID", Type: "string", MatchKey: true, InputKey: "review_classification_id", Clearable: true},
+		{Name: "review_classification_name", Label: "ReviewClassificationName", Type: "string", MatchKey: true, InputKey: "review_classification_name", Clearable: true, CaseInsensitive: true},
+		{Name: "review_kind_id", Label: "ReviewKindID", Type: "string", MatchKey: true, InputKey: "review_kind_id", Clearable: true},
+		{Name: "review_kind_name", Label: "ReviewKindName", Type: "string", MatchKey: true, InputKey: "review_kind_name", Clearable: true, CaseInsensitive: true},
+		{Name: "review_state_id", Label: "ReviewStateID", Type: "string", MatchKey: true, InputKey: "review_state_id", Clearable: true},
+		{Name: "review_state_name", Label: "ReviewStateName", Type: "string", MatchKey: true, InputKey: "review_state_name", Clearable: true, CaseInsensitive: true},
 		{Name: "reviewed_at", Label: "ReviewedAt", Type: "models.DateTime", InputKey: "reviewed_at", Clearable: true},
+		{Name: "reviewed_by", Label: "ReviewedBy", Type: "string", MatchKey: true, InputKey: "reviewed_by", Clearable: true},
+		{Name: "reviewed_by_group_id", Label: "ReviewedByGroupID", Type: "string", MatchKey: true, InputKey: "reviewed_by_group_id", Clearable: true},
+		{Name: "reviewed_by_identity_holder_id", Label: "ReviewedByIdentityHolderID", Type: "string", MatchKey: true, InputKey: "reviewed_by_identity_holder_id", Clearable: true},
+		{Name: "reviewed_by_user_id", Label: "ReviewedByUserID", Type: "string", MatchKey: true, InputKey: "reviewed_by_user_id", Clearable: true},
 		{Name: "reviewer_id", Label: "ReviewerID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
 		{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
@@ -10045,6 +10127,43 @@ func init() {
 		{Name: "updated_at", Label: "UpdatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+	}
+	SchemaShareLink.Fields = []FieldDescriptor{
+		{Name: "code_attempts", Label: "CodeAttempts", Type: "int"},
+		{Name: "code_expires_at", Label: "CodeExpiresAt", Type: "time.Time", Clearable: true},
+		{Name: "code_hash", Label: "CodeHash", Type: "[]byte", Clearable: true},
+		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
+		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "deleted_at", Label: "DeletedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
+		{Name: "deleted_by", Label: "DeletedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "expires_at", Label: "ExpiresAt", Type: "time.Time", Clearable: true},
+		{Name: "landing_page", Label: "LandingPage", Type: "bool", Clearable: true},
+		{Name: "max_uses", Label: "MaxUses", Type: "int", Clearable: true},
+		{Name: "name", Label: "Name", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "owner_id", Label: "OwnerID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "recipient_emails", Label: "RecipientEmails", Type: "[]string", Clearable: true},
+		{Name: "require_session", Label: "RequireSession", Type: "bool", Clearable: true},
+		{Name: "revoked_at", Label: "RevokedAt", Type: "time.Time", Clearable: true},
+		{Name: "secret", Label: "Secret", Type: "[]byte", Clearable: true},
+		{Name: "token", Label: "Token", Type: "string"},
+		{Name: "updated_at", Label: "UpdatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
+		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "use_count", Label: "UseCount", Type: "int"},
+	}
+	SchemaShareLinkAccessEvent.Fields = []FieldDescriptor{
+		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
+		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "deleted_at", Label: "DeletedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
+		{Name: "deleted_by", Label: "DeletedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "file_id", Label: "FileID", Type: "string", MatchKey: true},
+		{Name: "ip_address", Label: "IPAddress", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "owner_id", Label: "OwnerID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "share_link_id", Label: "ShareLinkID", Type: "string", MatchKey: true},
+		{Name: "updated_at", Label: "UpdatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
+		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "user_agent", Label: "UserAgent", Type: "string", MatchKey: true, Clearable: true},
 	}
 	SchemaStandard.Fields = []FieldDescriptor{
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
@@ -12370,12 +12489,47 @@ func init() {
 			AddField:    "add_blocked_group_ids",
 		},
 		{
+			Name:        "comments",
+			Label:       "Comments",
+			Target:      SchemaNote,
+			TargetType:  "Note",
+			CreateField: "comment_ids",
+			AddField:    "add_comment_ids",
+		},
+		{
 			Name:        "controls",
 			Label:       "Controls",
 			Target:      SchemaControl,
 			TargetType:  "Control",
 			CreateField: "control_ids",
 			AddField:    "add_control_ids",
+		},
+		{
+			Name:        "delegate_group",
+			Label:       "DelegateGroup",
+			Target:      SchemaGroup,
+			TargetType:  "Group",
+			Unique:      true,
+			CreateField: "delegate_group_id",
+			Field:       "delegate_group_id",
+		},
+		{
+			Name:        "delegate_identity_holder",
+			Label:       "DelegateIdentityHolder",
+			Target:      SchemaIdentityHolder,
+			TargetType:  "IdentityHolder",
+			Unique:      true,
+			CreateField: "delegate_identity_holder_id",
+			Field:       "delegate_identity_holder_id",
+		},
+		{
+			Name:        "delegate_user",
+			Label:       "DelegateUser",
+			Target:      SchemaUser,
+			TargetType:  "User",
+			Unique:      true,
+			CreateField: "delegate_user_id",
+			Field:       "delegate_user_id",
 		},
 		{
 			Name:        "editors",
@@ -12386,12 +12540,47 @@ func init() {
 			AddField:    "add_editor_ids",
 		},
 		{
+			Name:        "evidence",
+			Label:       "Evidence",
+			Target:      SchemaEvidence,
+			TargetType:  "Evidence",
+			CreateField: "evidence_ids",
+			AddField:    "add_evidence_ids",
+		},
+		{
 			Name:        "integration_runs",
 			Label:       "IntegrationRuns",
 			Target:      SchemaIntegrationRun,
 			TargetType:  "IntegrationRun",
 			CreateField: "integration_run_ids",
 			AddField:    "add_integration_run_ids",
+		},
+		{
+			Name:        "internal_owner_group",
+			Label:       "InternalOwnerGroup",
+			Target:      SchemaGroup,
+			TargetType:  "Group",
+			Unique:      true,
+			CreateField: "internal_owner_group_id",
+			Field:       "internal_owner_group_id",
+		},
+		{
+			Name:        "internal_owner_identity_holder",
+			Label:       "InternalOwnerIdentityHolder",
+			Target:      SchemaIdentityHolder,
+			TargetType:  "IdentityHolder",
+			Unique:      true,
+			CreateField: "internal_owner_identity_holder_id",
+			Field:       "internal_owner_identity_holder_id",
+		},
+		{
+			Name:        "internal_owner_user",
+			Label:       "InternalOwnerUser",
+			Target:      SchemaUser,
+			TargetType:  "User",
+			Unique:      true,
+			CreateField: "internal_owner_user_id",
+			Field:       "internal_owner_user_id",
 		},
 		{
 			Name:        "owner",
@@ -12403,12 +12592,28 @@ func init() {
 			Field:       "owner_id",
 		},
 		{
+			Name:        "platforms",
+			Label:       "Platforms",
+			Target:      SchemaPlatform,
+			TargetType:  "Platform",
+			CreateField: "platform_ids",
+			AddField:    "add_platform_ids",
+		},
+		{
 			Name:        "subcontrols",
 			Label:       "Subcontrols",
 			Target:      SchemaSubcontrol,
 			TargetType:  "Subcontrol",
 			CreateField: "subcontrol_ids",
 			AddField:    "add_subcontrol_ids",
+		},
+		{
+			Name:        "system_details",
+			Label:       "SystemDetails",
+			Target:      SchemaSystemDetail,
+			TargetType:  "SystemDetail",
+			CreateField: "system_detail_ids",
+			AddField:    "add_system_detail_ids",
 		},
 		{
 			Name:        "tasks",
@@ -13343,6 +13548,15 @@ func init() {
 			AddField:    "add_employer_identity_holder_ids",
 		},
 		{
+			Name:        "entity_category",
+			Label:       "EntityCategory",
+			Target:      SchemaCustomTypeEnum,
+			TargetType:  "CustomTypeEnum",
+			Unique:      true,
+			CreateField: "entity_category_id",
+			Field:       "entity_category_id",
+		},
+		{
 			Name:        "entity_relationship_state",
 			Label:       "EntityRelationshipState",
 			Target:      SchemaCustomTypeEnum,
@@ -14054,6 +14268,14 @@ func init() {
 			TargetType:  "Hush",
 			CreateField: "secret_ids",
 			AddField:    "add_secret_ids",
+		},
+		{
+			Name:        "share_links",
+			Label:       "ShareLinks",
+			Target:      SchemaShareLink,
+			TargetType:  "ShareLink",
+			CreateField: "share_link_ids",
+			AddField:    "add_share_link_ids",
 		},
 		{
 			Name:        "standard_logo",
@@ -16156,6 +16378,15 @@ func init() {
 			Field:       "control_comments",
 		},
 		{
+			Name:        "control_implementation",
+			Label:       "ControlImplementation",
+			Target:      SchemaControlImplementation,
+			TargetType:  "ControlImplementation",
+			Unique:      true,
+			CreateField: "control_implementation_id",
+			Field:       "control_implementation_comments",
+		},
+		{
 			Name:        "discussion",
 			Label:       "Discussion",
 			Target:      SchemaDiscussion,
@@ -17521,6 +17752,38 @@ func init() {
 			CreateField: "setting_id",
 		},
 		{
+			Name:        "share_link_access_events",
+			Label:       "ShareLinkAccessEvents",
+			Target:      SchemaShareLinkAccessEvent,
+			TargetType:  "ShareLinkAccessEvent",
+			CreateField: "share_link_access_event_ids",
+			AddField:    "add_share_link_access_event_ids",
+		},
+		{
+			Name:        "share_link_creators",
+			Label:       "ShareLinkCreators",
+			Target:      SchemaGroup,
+			TargetType:  "Group",
+			CreateField: "share_link_creator_ids",
+			AddField:    "add_share_link_creator_ids",
+		},
+		{
+			Name:        "share_link_manager",
+			Label:       "ShareLinkManager",
+			Target:      SchemaGroup,
+			TargetType:  "Group",
+			CreateField: "share_link_manager_ids",
+			AddField:    "add_share_link_manager_ids",
+		},
+		{
+			Name:        "share_links",
+			Label:       "ShareLinks",
+			Target:      SchemaShareLink,
+			TargetType:  "ShareLink",
+			CreateField: "share_link_ids",
+			AddField:    "add_share_link_ids",
+		},
+		{
 			Name:        "sla_definition_creators",
 			Label:       "SLADefinitionCreators",
 			Target:      SchemaGroup,
@@ -18052,6 +18315,14 @@ func init() {
 			Field:       "business_owner_user_id",
 		},
 		{
+			Name:        "control_implementations",
+			Label:       "ControlImplementations",
+			Target:      SchemaControlImplementation,
+			TargetType:  "ControlImplementation",
+			CreateField: "control_implementation_ids",
+			AddField:    "add_control_implementation_ids",
+		},
+		{
 			Name:        "controls",
 			Label:       "Controls",
 			Target:      SchemaControl,
@@ -18260,6 +18531,14 @@ func init() {
 			Unique:      true,
 			CreateField: "platform_owner_id",
 			Field:       "platform_owner_id",
+		},
+		{
+			Name:        "reviews",
+			Label:       "Reviews",
+			Target:      SchemaReview,
+			TargetType:  "Review",
+			CreateField: "review_ids",
+			AddField:    "add_review_ids",
 		},
 		{
 			Name:        "risks",
@@ -19201,6 +19480,33 @@ func init() {
 			AddField:    "add_control_ids",
 		},
 		{
+			Name:        "delegate_group",
+			Label:       "DelegateGroup",
+			Target:      SchemaGroup,
+			TargetType:  "Group",
+			Unique:      true,
+			CreateField: "delegate_group_id",
+			Field:       "delegate_group_id",
+		},
+		{
+			Name:        "delegate_identity_holder",
+			Label:       "DelegateIdentityHolder",
+			Target:      SchemaIdentityHolder,
+			TargetType:  "IdentityHolder",
+			Unique:      true,
+			CreateField: "delegate_identity_holder_id",
+			Field:       "delegate_identity_holder_id",
+		},
+		{
+			Name:        "delegate_user",
+			Label:       "DelegateUser",
+			Target:      SchemaUser,
+			TargetType:  "User",
+			Unique:      true,
+			CreateField: "delegate_user_id",
+			Field:       "delegate_user_id",
+		},
+		{
 			Name:        "editors",
 			Label:       "Editors",
 			Target:      SchemaGroup,
@@ -19258,6 +19564,33 @@ func init() {
 			AddField:    "add_integration_ids",
 		},
 		{
+			Name:        "internal_owner_group",
+			Label:       "InternalOwnerGroup",
+			Target:      SchemaGroup,
+			TargetType:  "Group",
+			Unique:      true,
+			CreateField: "internal_owner_group_id",
+			Field:       "internal_owner_group_id",
+		},
+		{
+			Name:        "internal_owner_identity_holder",
+			Label:       "InternalOwnerIdentityHolder",
+			Target:      SchemaIdentityHolder,
+			TargetType:  "IdentityHolder",
+			Unique:      true,
+			CreateField: "internal_owner_identity_holder_id",
+			Field:       "internal_owner_identity_holder_id",
+		},
+		{
+			Name:        "internal_owner_user",
+			Label:       "InternalOwnerUser",
+			Target:      SchemaUser,
+			TargetType:  "User",
+			Unique:      true,
+			CreateField: "internal_owner_user_id",
+			Field:       "internal_owner_user_id",
+		},
+		{
 			Name:        "internal_policies",
 			Label:       "InternalPolicies",
 			Target:      SchemaInternalPolicy,
@@ -19275,6 +19608,14 @@ func init() {
 			Field:       "owner_id",
 		},
 		{
+			Name:        "platforms",
+			Label:       "Platforms",
+			Target:      SchemaPlatform,
+			TargetType:  "Platform",
+			CreateField: "platform_ids",
+			AddField:    "add_platform_ids",
+		},
+		{
 			Name:        "programs",
 			Label:       "Programs",
 			Target:      SchemaProgram,
@@ -19289,6 +19630,60 @@ func init() {
 			TargetType:  "Remediation",
 			CreateField: "remediation_ids",
 			AddField:    "add_remediation_ids",
+		},
+		{
+			Name:        "review_classification",
+			Label:       "ReviewClassification",
+			Target:      SchemaCustomTypeEnum,
+			TargetType:  "CustomTypeEnum",
+			Unique:      true,
+			CreateField: "review_classification_id",
+			Field:       "review_classification_id",
+		},
+		{
+			Name:        "review_kind",
+			Label:       "ReviewKind",
+			Target:      SchemaCustomTypeEnum,
+			TargetType:  "CustomTypeEnum",
+			Unique:      true,
+			CreateField: "review_kind_id",
+			Field:       "review_kind_id",
+		},
+		{
+			Name:        "review_state",
+			Label:       "ReviewState",
+			Target:      SchemaCustomTypeEnum,
+			TargetType:  "CustomTypeEnum",
+			Unique:      true,
+			CreateField: "review_state_id",
+			Field:       "review_state_id",
+		},
+		{
+			Name:        "reviewed_by_group",
+			Label:       "ReviewedByGroup",
+			Target:      SchemaGroup,
+			TargetType:  "Group",
+			Unique:      true,
+			CreateField: "reviewed_by_group_id",
+			Field:       "reviewed_by_group_id",
+		},
+		{
+			Name:        "reviewed_by_identity_holder",
+			Label:       "ReviewedByIdentityHolder",
+			Target:      SchemaIdentityHolder,
+			TargetType:  "IdentityHolder",
+			Unique:      true,
+			CreateField: "reviewed_by_identity_holder_id",
+			Field:       "reviewed_by_identity_holder_id",
+		},
+		{
+			Name:        "reviewed_by_user",
+			Label:       "ReviewedByUser",
+			Target:      SchemaUser,
+			TargetType:  "User",
+			Unique:      true,
+			CreateField: "reviewed_by_user_id",
+			Field:       "reviewed_by_user_id",
 		},
 		{
 			Name:        "reviewer",
@@ -19323,6 +19718,14 @@ func init() {
 			TargetType:  "Subcontrol",
 			CreateField: "subcontrol_ids",
 			AddField:    "add_subcontrol_ids",
+		},
+		{
+			Name:        "system_details",
+			Label:       "SystemDetails",
+			Target:      SchemaSystemDetail,
+			TargetType:  "SystemDetail",
+			CreateField: "system_detail_ids",
+			AddField:    "add_system_detail_ids",
 		},
 		{
 			Name:        "tasks",
@@ -19901,6 +20304,52 @@ func init() {
 			AddField:    "add_vulnerability_ids",
 		},
 	}
+	SchemaShareLink.Edges = []EdgeDescriptor{
+		{
+			Name:        "files",
+			Label:       "Files",
+			Target:      SchemaFile,
+			TargetType:  "File",
+			CreateField: "file_ids",
+		},
+		{
+			Name:        "owner",
+			Label:       "Owner",
+			Target:      SchemaOrganization,
+			TargetType:  "Organization",
+			Unique:      true,
+			CreateField: "owner_id",
+			Field:       "owner_id",
+		},
+		{
+			Name:        "share_link_access_events",
+			Label:       "ShareLinkAccessEvents",
+			Target:      SchemaShareLinkAccessEvent,
+			TargetType:  "ShareLinkAccessEvent",
+			CreateField: "share_link_access_event_ids",
+			AddField:    "add_share_link_access_event_ids",
+		},
+	}
+	SchemaShareLinkAccessEvent.Edges = []EdgeDescriptor{
+		{
+			Name:        "owner",
+			Label:       "Owner",
+			Target:      SchemaOrganization,
+			TargetType:  "Organization",
+			Unique:      true,
+			CreateField: "owner_id",
+			Field:       "owner_id",
+		},
+		{
+			Name:        "share_link",
+			Label:       "ShareLink",
+			Target:      SchemaShareLink,
+			TargetType:  "ShareLink",
+			Unique:      true,
+			CreateField: "share_link_id",
+			Field:       "share_link_id",
+		},
+	}
 	SchemaStandard.Edges = []EdgeDescriptor{
 		{
 			Name:        "applicable_platforms",
@@ -20320,6 +20769,14 @@ func init() {
 			AddField:    "add_asset_ids",
 		},
 		{
+			Name:        "control_implementations",
+			Label:       "ControlImplementations",
+			Target:      SchemaControlImplementation,
+			TargetType:  "ControlImplementation",
+			CreateField: "control_implementation_ids",
+			AddField:    "add_control_implementation_ids",
+		},
+		{
 			Name:        "entities",
 			Label:       "Entities",
 			Target:      SchemaEntity,
@@ -20359,6 +20816,14 @@ func init() {
 			TargetType:  "Program",
 			CreateField: "program_ids",
 			AddField:    "add_program_ids",
+		},
+		{
+			Name:        "reviews",
+			Label:       "Reviews",
+			Target:      SchemaReview,
+			TargetType:  "Review",
+			CreateField: "review_ids",
+			AddField:    "add_review_ids",
 		},
 	}
 	SchemaTFASetting.Edges = []EdgeDescriptor{
@@ -24759,6 +25224,13 @@ func init() {
 			if err := entity.StatusPageURLValidator(*input.StatusPageURL); err != nil {
 				logSanitizedIngestField(ctx, "entity", "status_page_url", err)
 				input.StatusPageURL = nil
+			}
+		}
+
+		if input.VatNumber != nil {
+			if err := entity.VatNumberValidator(*input.VatNumber); err != nil {
+				logSanitizedIngestField(ctx, "entity", "vat_number", err)
+				input.VatNumber = nil
 			}
 		}
 		prepared, err := json.Marshal(input)
@@ -30677,6 +31149,8 @@ var allSchemas = []*Schema{
 	SchemaRisk,
 	SchemaSLADefinition,
 	SchemaScan,
+	SchemaShareLink,
+	SchemaShareLinkAccessEvent,
 	SchemaStandard,
 	SchemaSubcontrol,
 	SchemaSubprocessor,

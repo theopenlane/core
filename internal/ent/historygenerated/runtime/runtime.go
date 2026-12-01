@@ -544,7 +544,7 @@ func init() {
 	// controlimplementationhistory.DefaultTags holds the default value on creation for the tags field.
 	controlimplementationhistory.DefaultTags = controlimplementationhistoryDescTags.Default.([]string)
 	// controlimplementationhistoryDescSystemOwned is the schema descriptor for system_owned field.
-	controlimplementationhistoryDescSystemOwned := controlimplementationhistoryFields[20].Descriptor()
+	controlimplementationhistoryDescSystemOwned := controlimplementationhistoryFields[28].Descriptor()
 	// controlimplementationhistory.DefaultSystemOwned holds the default value on creation for the system_owned field.
 	controlimplementationhistory.DefaultSystemOwned = controlimplementationhistoryDescSystemOwned.Default.(bool)
 	// controlimplementationhistoryDescID is the schema descriptor for id field.
@@ -782,43 +782,43 @@ func init() {
 	// entityhistory.DefaultExternallyVisible holds the default value on creation for the externally_visible field.
 	entityhistory.DefaultExternallyVisible = entityhistoryDescExternallyVisible.Default.(bool)
 	// entityhistoryDescApprovedForUse is the schema descriptor for approved_for_use field.
-	entityhistoryDescApprovedForUse := entityhistoryFields[53].Descriptor()
+	entityhistoryDescApprovedForUse := entityhistoryFields[55].Descriptor()
 	// entityhistory.DefaultApprovedForUse holds the default value on creation for the approved_for_use field.
 	entityhistory.DefaultApprovedForUse = entityhistoryDescApprovedForUse.Default.(bool)
 	// entityhistoryDescLinkedAssetIds is the schema descriptor for linked_asset_ids field.
-	entityhistoryDescLinkedAssetIds := entityhistoryFields[54].Descriptor()
+	entityhistoryDescLinkedAssetIds := entityhistoryFields[56].Descriptor()
 	// entityhistory.DefaultLinkedAssetIds holds the default value on creation for the linked_asset_ids field.
 	entityhistory.DefaultLinkedAssetIds = entityhistoryDescLinkedAssetIds.Default.([]string)
 	// entityhistoryDescHasSoc2 is the schema descriptor for has_soc2 field.
-	entityhistoryDescHasSoc2 := entityhistoryFields[55].Descriptor()
+	entityhistoryDescHasSoc2 := entityhistoryFields[57].Descriptor()
 	// entityhistory.DefaultHasSoc2 holds the default value on creation for the has_soc2 field.
 	entityhistory.DefaultHasSoc2 = entityhistoryDescHasSoc2.Default.(bool)
 	// entityhistoryDescAutoRenews is the schema descriptor for auto_renews field.
-	entityhistoryDescAutoRenews := entityhistoryFields[59].Descriptor()
+	entityhistoryDescAutoRenews := entityhistoryFields[61].Descriptor()
 	// entityhistory.DefaultAutoRenews holds the default value on creation for the auto_renews field.
 	entityhistory.DefaultAutoRenews = entityhistoryDescAutoRenews.Default.(bool)
 	// entityhistoryDescSpendCurrency is the schema descriptor for spend_currency field.
-	entityhistoryDescSpendCurrency := entityhistoryFields[62].Descriptor()
+	entityhistoryDescSpendCurrency := entityhistoryFields[64].Descriptor()
 	// entityhistory.DefaultSpendCurrency holds the default value on creation for the spend_currency field.
 	entityhistory.DefaultSpendCurrency = entityhistoryDescSpendCurrency.Default.(string)
 	// entityhistoryDescSSOEnforced is the schema descriptor for sso_enforced field.
-	entityhistoryDescSSOEnforced := entityhistoryFields[65].Descriptor()
+	entityhistoryDescSSOEnforced := entityhistoryFields[67].Descriptor()
 	// entityhistory.DefaultSSOEnforced holds the default value on creation for the sso_enforced field.
 	entityhistory.DefaultSSOEnforced = entityhistoryDescSSOEnforced.Default.(bool)
 	// entityhistoryDescMfaSupported is the schema descriptor for mfa_supported field.
-	entityhistoryDescMfaSupported := entityhistoryFields[66].Descriptor()
+	entityhistoryDescMfaSupported := entityhistoryFields[68].Descriptor()
 	// entityhistory.DefaultMfaSupported holds the default value on creation for the mfa_supported field.
 	entityhistory.DefaultMfaSupported = entityhistoryDescMfaSupported.Default.(bool)
 	// entityhistoryDescMfaEnforced is the schema descriptor for mfa_enforced field.
-	entityhistoryDescMfaEnforced := entityhistoryFields[67].Descriptor()
+	entityhistoryDescMfaEnforced := entityhistoryFields[69].Descriptor()
 	// entityhistory.DefaultMfaEnforced holds the default value on creation for the mfa_enforced field.
 	entityhistory.DefaultMfaEnforced = entityhistoryDescMfaEnforced.Default.(bool)
 	// entityhistoryDescProvidedServices is the schema descriptor for provided_services field.
-	entityhistoryDescProvidedServices := entityhistoryFields[69].Descriptor()
+	entityhistoryDescProvidedServices := entityhistoryFields[71].Descriptor()
 	// entityhistory.DefaultProvidedServices holds the default value on creation for the provided_services field.
 	entityhistory.DefaultProvidedServices = entityhistoryDescProvidedServices.Default.([]string)
 	// entityhistoryDescLinks is the schema descriptor for links field.
-	entityhistoryDescLinks := entityhistoryFields[70].Descriptor()
+	entityhistoryDescLinks := entityhistoryFields[72].Descriptor()
 	// entityhistory.DefaultLinks holds the default value on creation for the links field.
 	entityhistory.DefaultLinks = entityhistoryDescLinks.Default.([]string)
 	// entityhistoryDescID is the schema descriptor for id field.
@@ -1694,28 +1694,32 @@ func init() {
 	organizationsettinghistoryDescAllowMatchingDomainsAutojoin := organizationsettinghistoryFields[22].Descriptor()
 	// organizationsettinghistory.DefaultAllowMatchingDomainsAutojoin holds the default value on creation for the allow_matching_domains_autojoin field.
 	organizationsettinghistory.DefaultAllowMatchingDomainsAutojoin = organizationsettinghistoryDescAllowMatchingDomainsAutojoin.Default.(bool)
+	// organizationsettinghistoryDescExternalSharingEnabled is the schema descriptor for external_sharing_enabled field.
+	organizationsettinghistoryDescExternalSharingEnabled := organizationsettinghistoryFields[23].Descriptor()
+	// organizationsettinghistory.DefaultExternalSharingEnabled holds the default value on creation for the external_sharing_enabled field.
+	organizationsettinghistory.DefaultExternalSharingEnabled = organizationsettinghistoryDescExternalSharingEnabled.Default.(bool)
 	// organizationsettinghistoryDescIdentityProviderAuthTested is the schema descriptor for identity_provider_auth_tested field.
-	organizationsettinghistoryDescIdentityProviderAuthTested := organizationsettinghistoryFields[27].Descriptor()
+	organizationsettinghistoryDescIdentityProviderAuthTested := organizationsettinghistoryFields[28].Descriptor()
 	// organizationsettinghistory.DefaultIdentityProviderAuthTested holds the default value on creation for the identity_provider_auth_tested field.
 	organizationsettinghistory.DefaultIdentityProviderAuthTested = organizationsettinghistoryDescIdentityProviderAuthTested.Default.(bool)
 	// organizationsettinghistoryDescIdentityProviderLoginEnforced is the schema descriptor for identity_provider_login_enforced field.
-	organizationsettinghistoryDescIdentityProviderLoginEnforced := organizationsettinghistoryFields[33].Descriptor()
+	organizationsettinghistoryDescIdentityProviderLoginEnforced := organizationsettinghistoryFields[34].Descriptor()
 	// organizationsettinghistory.DefaultIdentityProviderLoginEnforced holds the default value on creation for the identity_provider_login_enforced field.
 	organizationsettinghistory.DefaultIdentityProviderLoginEnforced = organizationsettinghistoryDescIdentityProviderLoginEnforced.Default.(bool)
 	// organizationsettinghistoryDescIdentityProviderJitProvisioning is the schema descriptor for identity_provider_jit_provisioning field.
-	organizationsettinghistoryDescIdentityProviderJitProvisioning := organizationsettinghistoryFields[34].Descriptor()
+	organizationsettinghistoryDescIdentityProviderJitProvisioning := organizationsettinghistoryFields[35].Descriptor()
 	// organizationsettinghistory.DefaultIdentityProviderJitProvisioning holds the default value on creation for the identity_provider_jit_provisioning field.
 	organizationsettinghistory.DefaultIdentityProviderJitProvisioning = organizationsettinghistoryDescIdentityProviderJitProvisioning.Default.(bool)
 	// organizationsettinghistoryDescMultifactorAuthEnforced is the schema descriptor for multifactor_auth_enforced field.
-	organizationsettinghistoryDescMultifactorAuthEnforced := organizationsettinghistoryFields[36].Descriptor()
+	organizationsettinghistoryDescMultifactorAuthEnforced := organizationsettinghistoryFields[37].Descriptor()
 	// organizationsettinghistory.DefaultMultifactorAuthEnforced holds the default value on creation for the multifactor_auth_enforced field.
 	organizationsettinghistory.DefaultMultifactorAuthEnforced = organizationsettinghistoryDescMultifactorAuthEnforced.Default.(bool)
 	// organizationsettinghistoryDescAllowSupportAccess is the schema descriptor for allow_support_access field.
-	organizationsettinghistoryDescAllowSupportAccess := organizationsettinghistoryFields[38].Descriptor()
+	organizationsettinghistoryDescAllowSupportAccess := organizationsettinghistoryFields[39].Descriptor()
 	// organizationsettinghistory.DefaultAllowSupportAccess holds the default value on creation for the allow_support_access field.
 	organizationsettinghistory.DefaultAllowSupportAccess = organizationsettinghistoryDescAllowSupportAccess.Default.(bool)
 	// organizationsettinghistoryDescPaymentMethodAdded is the schema descriptor for payment_method_added field.
-	organizationsettinghistoryDescPaymentMethodAdded := organizationsettinghistoryFields[39].Descriptor()
+	organizationsettinghistoryDescPaymentMethodAdded := organizationsettinghistoryFields[40].Descriptor()
 	// organizationsettinghistory.DefaultPaymentMethodAdded holds the default value on creation for the payment_method_added field.
 	organizationsettinghistory.DefaultPaymentMethodAdded = organizationsettinghistoryDescPaymentMethodAdded.Default.(bool)
 	// organizationsettinghistoryDescID is the schema descriptor for id field.
@@ -2047,11 +2051,11 @@ func init() {
 	// reviewhistory.DefaultTags holds the default value on creation for the tags field.
 	reviewhistory.DefaultTags = reviewhistoryDescTags.Default.([]string)
 	// reviewhistoryDescSystemOwned is the schema descriptor for system_owned field.
-	reviewhistoryDescSystemOwned := reviewhistoryFields[20].Descriptor()
+	reviewhistoryDescSystemOwned := reviewhistoryFields[32].Descriptor()
 	// reviewhistory.DefaultSystemOwned holds the default value on creation for the system_owned field.
 	reviewhistory.DefaultSystemOwned = reviewhistoryDescSystemOwned.Default.(bool)
 	// reviewhistoryDescApproved is the schema descriptor for approved field.
-	reviewhistoryDescApproved := reviewhistoryFields[36].Descriptor()
+	reviewhistoryDescApproved := reviewhistoryFields[54].Descriptor()
 	// reviewhistory.DefaultApproved holds the default value on creation for the approved field.
 	reviewhistory.DefaultApproved = reviewhistoryDescApproved.Default.(bool)
 	// reviewhistoryDescID is the schema descriptor for id field.

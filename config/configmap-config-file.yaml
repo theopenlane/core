@@ -28,6 +28,9 @@ data:
       {{- if .Values.openlane.coreConfiguration.server.metricsport }}
       metricsport: {{ .Values.openlane.coreConfiguration.server.metricsport | quote }}
       {{- end }}
+      {{- if .Values.openlane.coreConfiguration.server.shutdowndelay }}
+      shutdowndelay: {{ .Values.openlane.coreConfiguration.server.shutdowndelay | quote }}
+      {{- end }}
       {{- if .Values.openlane.coreConfiguration.server.shutdowngraceperiod }}
       shutdowngraceperiod: {{ .Values.openlane.coreConfiguration.server.shutdowngraceperiod | quote }}
       {{- end }}
@@ -1697,6 +1700,15 @@ data:
       {{- end }}
       {{- if .Values.openlane.coreConfiguration.shortlinks.linkttl }}
       linkttl: {{ .Values.openlane.coreConfiguration.shortlinks.linkttl | quote }}
+      {{- end }}
+    {{- end }}
+    {{- if .Values.openlane.coreConfiguration.storagelinks }}
+    storagelinks:
+      {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.storagelinks.enabled) }}
+      enabled: {{ .Values.openlane.coreConfiguration.storagelinks.enabled }}
+      {{- end }}
+      {{- if .Values.openlane.coreConfiguration.storagelinks.baseurl }}
+      baseurl: {{ .Values.openlane.coreConfiguration.storagelinks.baseurl | quote }}
       {{- end }}
     {{- end }}
     {{- if .Values.openlane.coreConfiguration.backfill }}

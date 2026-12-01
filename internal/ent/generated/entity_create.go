@@ -565,6 +565,34 @@ func (_c *EntityCreate) SetNillableEntitySourceTypeID(v *string) *EntityCreate {
 	return _c
 }
 
+// SetEntityCategoryName sets the "entity_category_name" field.
+func (_c *EntityCreate) SetEntityCategoryName(v string) *EntityCreate {
+	_c.mutation.SetEntityCategoryName(v)
+	return _c
+}
+
+// SetNillableEntityCategoryName sets the "entity_category_name" field if the given value is not nil.
+func (_c *EntityCreate) SetNillableEntityCategoryName(v *string) *EntityCreate {
+	if v != nil {
+		_c.SetEntityCategoryName(*v)
+	}
+	return _c
+}
+
+// SetEntityCategoryID sets the "entity_category_id" field.
+func (_c *EntityCreate) SetEntityCategoryID(v string) *EntityCreate {
+	_c.mutation.SetEntityCategoryID(v)
+	return _c
+}
+
+// SetNillableEntityCategoryID sets the "entity_category_id" field if the given value is not nil.
+func (_c *EntityCreate) SetNillableEntityCategoryID(v *string) *EntityCreate {
+	if v != nil {
+		_c.SetEntityCategoryID(*v)
+	}
+	return _c
+}
+
 // SetEnvironmentName sets the "environment_name" field.
 func (_c *EntityCreate) SetEnvironmentName(v string) *EntityCreate {
 	_c.mutation.SetEnvironmentName(v)
@@ -1077,6 +1105,34 @@ func (_c *EntityCreate) SetNillableObservedAt(v *models.DateTime) *EntityCreate 
 	return _c
 }
 
+// SetVatNumber sets the "vat_number" field.
+func (_c *EntityCreate) SetVatNumber(v string) *EntityCreate {
+	_c.mutation.SetVatNumber(v)
+	return _c
+}
+
+// SetNillableVatNumber sets the "vat_number" field if the given value is not nil.
+func (_c *EntityCreate) SetNillableVatNumber(v *string) *EntityCreate {
+	if v != nil {
+		_c.SetVatNumber(*v)
+	}
+	return _c
+}
+
+// SetAddress sets the "address" field.
+func (_c *EntityCreate) SetAddress(v models.Address) *EntityCreate {
+	_c.mutation.SetAddress(v)
+	return _c
+}
+
+// SetNillableAddress sets the "address" field if the given value is not nil.
+func (_c *EntityCreate) SetNillableAddress(v *models.Address) *EntityCreate {
+	if v != nil {
+		_c.SetAddress(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *EntityCreate) SetID(v string) *EntityCreate {
 	_c.mutation.SetID(v)
@@ -1204,6 +1260,11 @@ func (_c *EntityCreate) SetEntitySecurityQuestionnaireStatus(v *CustomTypeEnum) 
 // SetEntitySourceType sets the "entity_source_type" edge to the CustomTypeEnum entity.
 func (_c *EntityCreate) SetEntitySourceType(v *CustomTypeEnum) *EntityCreate {
 	return _c.SetEntitySourceTypeID(v.ID)
+}
+
+// SetEntityCategory sets the "entity_category" edge to the CustomTypeEnum entity.
+func (_c *EntityCreate) SetEntityCategory(v *CustomTypeEnum) *EntityCreate {
+	return _c.SetEntityCategoryID(v.ID)
 }
 
 // SetEnvironment sets the "environment" edge to the CustomTypeEnum entity.
@@ -1793,6 +1854,11 @@ func (_c *EntityCreate) check() error {
 			return &ValidationError{Name: "logo_remote_url", err: fmt.Errorf(`generated: validator failed for field "Entity.logo_remote_url": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.VatNumber(); ok {
+		if err := entity.VatNumberValidator(v); err != nil {
+			return &ValidationError{Name: "vat_number", err: fmt.Errorf(`generated: validator failed for field "Entity.vat_number": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -1935,6 +2001,10 @@ func (_c *EntityCreate) createSpec() (*Entity, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.EntitySourceTypeName(); ok {
 		_spec.SetField(entity.FieldEntitySourceTypeName, field.TypeString, value)
 		_node.EntitySourceTypeName = value
+	}
+	if value, ok := _c.mutation.EntityCategoryName(); ok {
+		_spec.SetField(entity.FieldEntityCategoryName, field.TypeString, value)
+		_node.EntityCategoryName = value
 	}
 	if value, ok := _c.mutation.EnvironmentName(); ok {
 		_spec.SetField(entity.FieldEnvironmentName, field.TypeString, value)
@@ -2079,6 +2149,14 @@ func (_c *EntityCreate) createSpec() (*Entity, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ObservedAt(); ok {
 		_spec.SetField(entity.FieldObservedAt, field.TypeTime, value)
 		_node.ObservedAt = &value
+	}
+	if value, ok := _c.mutation.VatNumber(); ok {
+		_spec.SetField(entity.FieldVatNumber, field.TypeString, value)
+		_node.VatNumber = value
+	}
+	if value, ok := _c.mutation.Address(); ok {
+		_spec.SetField(entity.FieldAddress, field.TypeJSON, value)
+		_node.Address = value
 	}
 	if nodes := _c.mutation.IntegrationRunsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -2329,6 +2407,23 @@ func (_c *EntityCreate) createSpec() (*Entity, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.EntitySourceTypeID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EntityCategoryIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entity.EntityCategoryTable,
+			Columns: []string{entity.EntityCategoryColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(customtypeenum.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.EntityCategoryID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.EnvironmentIDs(); len(nodes) > 0 {
