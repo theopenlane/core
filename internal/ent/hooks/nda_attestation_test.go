@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"maps"
 	"testing"
 
 	"github.com/pdfcpu/pdfcpu/pkg/api"
@@ -240,6 +241,14 @@ func TestValidateTrustCenterNDAJSON(t *testing.T) {
 
 	t.Run("valid document passes", func(t *testing.T) {
 		err := validateTrustCenterNDAJSON(context.Background(), validDoc, "tc-123", "jane@example.com", "user-456", templateFile)
+		assert.Check(t, err)
+	})
+
+	t.Run("acknowlegdement is backwards compatible", func(t *testing.T) {
+		doc := maps.Clone(validDoc)
+		doc["acknowledgment"] = true
+
+		err := validateTrustCenterNDAJSON(context.Background(), doc, "tc-123", "jane@example.com", "user-456", templateFile)
 		assert.Check(t, err)
 	})
 

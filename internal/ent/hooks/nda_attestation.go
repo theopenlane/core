@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/invopop/jsonschema"
 	"github.com/pdfcpu/pdfcpu/pkg/api"
 	"github.com/pdfcpu/pdfcpu/pkg/font"
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu"
@@ -48,6 +49,32 @@ type ndaAcknowledgementData struct {
 	FullName     string `json:"fullName" jsonschema:"required,minLength=1"`
 	Signature    string `json:"signature" jsonschema:"required,minLength=1"`
 	SignedAt     string `json:"signedAt" jsonschema:"required,format=date-time"`
+}
+
+func (ndaAcknowledgementData) JSONSchemaExtend(schema *jsonschema.Schema) {
+	objectSchema := *schema
+	*schema = jsonschema.Schema{
+		OneOf: []*jsonschema.Schema{
+			{
+				Type: "boolean",
+			},
+			&objectSchema,
+		},
+	}
+}
+
+func (a *ndaAcknowledgementData) UnmarshalJSON(data []byte) error {
+	switch value := string(data); value {
+	case "true", "false":
+		*a = ndaAcknowledgementData{
+			Acknowledged: value == "true",
+		}
+
+		return nil
+	default:
+		type alias ndaAcknowledgementData
+		return json.Unmarshal(data, (*alias)(a))
+	}
 }
 
 // signatoryInformation captures the key details of the NDA signer for attestation purposes
