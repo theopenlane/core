@@ -35,7 +35,8 @@ import (
 const (
 	authenticatedUserSSOCookieName  = "user_sso"
 	authenticatedUserSSOCookieValue = "1"
-	stateLength                     = 16
+	ssoVerificationCookieValue     = "test"
+	stateLength                    = 16
 )
 
 var ssoNonceContextKey = contextx.NewKey[nonce]()
@@ -69,6 +70,10 @@ func (h *Handler) SSOLoginHandler(ctx echo.Context) error {
 	if err != nil {
 		metrics.RecordLogin(false)
 		return h.BadRequest(ctx, err)
+	}
+
+	if in.IsTest {
+		sessions.SetCookie(ctx.Response().Writer, ssoVerificationCookieValue, authenticatedUserSSOCookieName, cfg)
 	}
 
 	out := apimodels.SSOLoginResponse{
@@ -285,6 +290,13 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
+	testCookie, err := sessions.GetCookie(ctx.Request(), authenticatedUserSSOCookieName)
+	hasSSOCookie := err == nil && testCookie != nil
+	isTestingSSO := hasSSOCookie && testCookie.Value == ssoVerificationCookieValue
+	hasSSOTestMarker := hasSSOCookie && (isTestingSSO || testCookie.Value == authenticatedUserSSOCookieValue)
+
+	h.clearAuthFlowCookies(ctx.Response().Writer, authenticatedUserSSOCookieName)
+
 	orgStatus, err := h.fetchSSOStatus(auth.WithInternalReadContext(userCtx), in.OrganizationID, entUser.ID)
 
 	// jit may not have created the user early if it is disabled or domain not allowed
@@ -298,11 +310,13 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
-	switch {
-	case entUser.Edges.Setting.IsTfaEnabled:
-		return h.startTFAAuthentication(ctx, entUser.ID, in.OrganizationID)
-	case orgStatus.OrgTFAEnforced:
-		return h.startTFAEnrollment(ctx, entUser, in.OrganizationID)
+	if !isTestingSSO {
+		switch {
+		case entUser.Edges.Setting.IsTfaEnabled:
+			return h.startTFAAuthentication(ctx, entUser.ID, in.OrganizationID)
+		case orgStatus.OrgTFAEnforced:
+			return h.startTFAEnrollment(ctx, entUser, in.OrganizationID)
+		}
 	}
 
 	// build the OAuth session request
@@ -359,6 +373,12 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 		}
 
 		h.clearAuthFlowCookies(ctx.Response().Writer, "token_id", "token_type")
+	}
+
+	if hasSSOTestMarker {
+		if err := h.setIDPAuthTested(userCtx, in.OrganizationID); err != nil {
+			return err
+		}
 	}
 
 	out := apimodels.LoginResponse{
