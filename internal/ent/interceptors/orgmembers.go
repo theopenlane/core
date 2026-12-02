@@ -91,14 +91,14 @@ func InterceptorOrgMember() ent.Interceptor {
 			}
 
 			if isRequestIncludingHistory(ctx) {
-				if err := includeRemovedUserEdges(ctx, members); err != nil {
-					return nil, err
-				}
-
 				for _, om := range members {
 					if v, err := om.Value(isDeletedProperty); err == nil {
 						om.IsDeleted, _ = v.(bool)
 					}
+				}
+
+				if err := includeRemovedUserEdges(ctx, members); err != nil {
+					return nil, err
 				}
 			}
 
@@ -265,14 +265,9 @@ func isRequestIncludingHistory(ctx context.Context) bool {
 func includeRemovedUserEdges(ctx context.Context, members []*generated.OrgMembership) error {
 	missingMembers := lo.Filter(members, func(om *generated.OrgMembership, _ int) bool {
 		_, err := om.Edges.UserOrErr()
-		return om.UserID != "" && generated.IsNotFound(err)
+		return om.IsDeleted && om.UserID != "" && generated.IsNotFound(err)
 	})
 	if len(missingMembers) == 0 {
-		return nil
-	}
-
-	userField, ok := getOrgMembershipUserField(ctx)
-	if !ok {
 		return nil
 	}
 
@@ -280,20 +275,10 @@ func includeRemovedUserEdges(ctx context.Context, members []*generated.OrgMember
 		return om.UserID
 	})
 
-	readCtx := entx.SkipSoftDelete(auth.WithInternalReadContext(ctx))
-
-	userCtx := graphql.WithFieldContext(readCtx, &graphql.FieldContext{
-		Field: userField,
-	})
-
-	uq, err := generated.FromContext(ctx).User.Query().
+	users, err := generated.FromContext(ctx).User.Query().
 		Where(user.IDIn(lo.Uniq(userIDs)...)).
-		CollectFields(userCtx)
-	if err != nil {
-		return err
-	}
-
-	users, err := uq.All(readCtx)
+		Select(user.FieldID, user.FieldDisplayName, user.FieldEmail).
+		All(entx.SkipSoftDelete(auth.WithInternalReadContext(ctx)))
 	if err != nil {
 		return err
 	}
@@ -307,35 +292,6 @@ func includeRemovedUserEdges(ctx context.Context, members []*generated.OrgMember
 	}
 
 	return nil
-}
-
-func getOrgMembershipUserField(ctx context.Context) (graphql.CollectedField, bool) {
-	opCtx := graphql.GetOperationContext(ctx)
-	field := graphql.GetFieldContext(ctx).Field
-
-	for _, name := range []string{"edges", "node", "user"} {
-		var match graphql.CollectedField
-
-		for _, child := range graphql.CollectFields(opCtx, field.Selections, nil) {
-			if child.Name != name {
-				continue
-			}
-
-			if match.Field == nil {
-				match.Field = child.Field
-			}
-
-			match.Selections = append(match.Selections, child.Selections...)
-		}
-
-		if match.Field == nil {
-			return graphql.CollectedField{}, false
-		}
-
-		field = match
-	}
-
-	return field, true
 }
 
 // withOrgMembershipHistoryModifier modifies the query to include the org_membership_history while preserving the
