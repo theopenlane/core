@@ -28916,14 +28916,81 @@ var (
 	// RiskOrderFieldResidualScore orders Risk by residual_score.
 	RiskOrderFieldResidualScore = &RiskOrderField{
 		Value: func(_m *Risk) (ent.Value, error) {
+			// allow for nil values for fields
+			if _m.ResidualScore == nil {
+				return nil, nil
+			}
 			return _m.ResidualScore, nil
 		},
 		column: risk.FieldResidualScore,
-		toTerm: risk.ByResidualScore,
+		toTerm: func(opts ...sql.OrderTermOption) risk.OrderOption {
+			opts = append(opts, sql.OrderNullsLast())
+			return risk.ByResidualScore(opts...)
+		},
 		toCursor: func(_m *Risk) Cursor {
+			if _m.ResidualScore == nil {
+				return Cursor{
+					ID:    _m.ID,
+					Value: nil, // handle nil values for fields
+				}
+			}
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.ResidualScore,
+			}
+		},
+	}
+	// RiskOrderFieldResidualImpact orders Risk by residual_impact.
+	RiskOrderFieldResidualImpact = &RiskOrderField{
+		Value: func(_m *Risk) (ent.Value, error) {
+			// allow for nil values for fields
+			if _m.ResidualImpact == nil {
+				return nil, nil
+			}
+			return _m.ResidualImpact, nil
+		},
+		column: risk.FieldResidualImpact,
+		toTerm: func(opts ...sql.OrderTermOption) risk.OrderOption {
+			opts = append(opts, sql.OrderNullsLast())
+			return risk.ByResidualImpact(opts...)
+		},
+		toCursor: func(_m *Risk) Cursor {
+			if _m.ResidualImpact == nil {
+				return Cursor{
+					ID:    _m.ID,
+					Value: nil, // handle nil values for fields
+				}
+			}
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ResidualImpact,
+			}
+		},
+	}
+	// RiskOrderFieldResidualLikelihood orders Risk by residual_likelihood.
+	RiskOrderFieldResidualLikelihood = &RiskOrderField{
+		Value: func(_m *Risk) (ent.Value, error) {
+			// allow for nil values for fields
+			if _m.ResidualLikelihood == nil {
+				return nil, nil
+			}
+			return _m.ResidualLikelihood, nil
+		},
+		column: risk.FieldResidualLikelihood,
+		toTerm: func(opts ...sql.OrderTermOption) risk.OrderOption {
+			opts = append(opts, sql.OrderNullsLast())
+			return risk.ByResidualLikelihood(opts...)
+		},
+		toCursor: func(_m *Risk) Cursor {
+			if _m.ResidualLikelihood == nil {
+				return Cursor{
+					ID:    _m.ID,
+					Value: nil, // handle nil values for fields
+				}
+			}
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ResidualLikelihood,
 			}
 		},
 	}
@@ -28985,6 +29052,10 @@ func (f RiskOrderField) String() string {
 		str = "next_review_due_at"
 	case RiskOrderFieldResidualScore.column:
 		str = "residual_score"
+	case RiskOrderFieldResidualImpact.column:
+		str = "residual_impact"
+	case RiskOrderFieldResidualLikelihood.column:
+		str = "residual_likelihood"
 	case RiskOrderFieldRiskDecision.column:
 		str = "risk_decision"
 	}
@@ -29041,6 +29112,10 @@ func (f *RiskOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *RiskOrderFieldNextReviewDueAt
 	case "residual_score":
 		*f = *RiskOrderFieldResidualScore
+	case "residual_impact":
+		*f = *RiskOrderFieldResidualImpact
+	case "residual_likelihood":
+		*f = *RiskOrderFieldResidualLikelihood
 	case "risk_decision":
 		*f = *RiskOrderFieldRiskDecision
 	default:

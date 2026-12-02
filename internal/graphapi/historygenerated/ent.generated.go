@@ -50670,15 +50670,15 @@ func (ec *executionContext) _RiskHistory_score(ctx context.Context, field graphq
 			return obj.Score, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
-			return ec.marshalOInt2int(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalOFloat2float64(ctx, selections, v)
 		},
 		true,
 		false,
 	)
 }
 func (ec *executionContext) fieldContext_RiskHistory_score(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("RiskHistory", field, false, false, "Int")
+	return graphql.NewScalarFieldContext("RiskHistory", field, false, false, "Float")
 }
 
 func (ec *executionContext) _RiskHistory_mitigation(ctx context.Context, field graphql.CollectedField, obj *historygenerated.RiskHistory) (ret graphql.Marshaler) {
@@ -51015,15 +51015,61 @@ func (ec *executionContext) _RiskHistory_residualScore(ctx context.Context, fiel
 			return obj.ResidualScore, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
-			return ec.marshalOInt2int(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v *float64) graphql.Marshaler {
+			return ec.marshalOFloat2ᚖfloat64(ctx, selections, v)
 		},
 		true,
 		false,
 	)
 }
 func (ec *executionContext) fieldContext_RiskHistory_residualScore(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("RiskHistory", field, false, false, "Int")
+	return graphql.NewScalarFieldContext("RiskHistory", field, false, false, "Float")
+}
+
+func (ec *executionContext) _RiskHistory_residualImpact(ctx context.Context, field graphql.CollectedField, obj *historygenerated.RiskHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RiskHistory_residualImpact(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ResidualImpact, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *enums.RiskImpact) graphql.Marshaler {
+			return ec.marshalORiskHistoryRiskImpact2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐRiskImpact(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_RiskHistory_residualImpact(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RiskHistory", field, false, false, "RiskHistoryRiskImpact")
+}
+
+func (ec *executionContext) _RiskHistory_residualLikelihood(ctx context.Context, field graphql.CollectedField, obj *historygenerated.RiskHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RiskHistory_residualLikelihood(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ResidualLikelihood, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *enums.RiskLikelihood) graphql.Marshaler {
+			return ec.marshalORiskHistoryRiskLikelihood2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐRiskLikelihood(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_RiskHistory_residualLikelihood(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RiskHistory", field, false, false, "RiskHistoryRiskLikelihood")
 }
 
 func (ec *executionContext) _RiskHistory_riskDecision(ctx context.Context, field graphql.CollectedField, obj *historygenerated.RiskHistory) (ret graphql.Marshaler) {
@@ -131574,6 +131620,16 @@ func (ec *executionContext) _RiskHistory(ctx context.Context, sel ast.SelectionS
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
+		case "residualImpact":
+			out.Values[i] = ec._RiskHistory_residualImpact(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "residualLikelihood":
+			out.Values[i] = ec._RiskHistory_residualLikelihood(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "riskDecision":
 			out.Values[i] = ec._RiskHistory_riskDecision(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
@@ -146146,6 +146202,22 @@ func (ec *executionContext) marshalORiskHistoryRiskImpact2githubᚗcomᚋtheopen
 	return v
 }
 
+func (ec *executionContext) unmarshalORiskHistoryRiskImpact2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐRiskImpact(ctx context.Context, v any) (*enums.RiskImpact, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(enums.RiskImpact)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalORiskHistoryRiskImpact2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐRiskImpact(ctx context.Context, sel ast.SelectionSet, v *enums.RiskImpact) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
 func (ec *executionContext) unmarshalORiskHistoryRiskLikelihood2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐRiskLikelihood(ctx context.Context, v any) (enums.RiskLikelihood, error) {
 	var res enums.RiskLikelihood
 	err := res.UnmarshalGQL(v)
@@ -146153,6 +146225,22 @@ func (ec *executionContext) unmarshalORiskHistoryRiskLikelihood2githubᚗcomᚋt
 }
 
 func (ec *executionContext) marshalORiskHistoryRiskLikelihood2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐRiskLikelihood(ctx context.Context, sel ast.SelectionSet, v enums.RiskLikelihood) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalORiskHistoryRiskLikelihood2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐRiskLikelihood(ctx context.Context, v any) (*enums.RiskLikelihood, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(enums.RiskLikelihood)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalORiskHistoryRiskLikelihood2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐRiskLikelihood(ctx context.Context, sel ast.SelectionSet, v *enums.RiskLikelihood) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
 	return v
 }
 

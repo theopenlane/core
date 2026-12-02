@@ -23165,7 +23165,7 @@ type CreateRiskInput struct {
 	Status                      *enums.RiskStatus     `json:"status,omitempty"`
 	Impact                      *enums.RiskImpact     `json:"impact,omitempty"`
 	Likelihood                  *enums.RiskLikelihood `json:"likelihood,omitempty"`
-	Score                       *int                  `json:"score,omitempty"`
+	Score                       *float64              `json:"score,omitempty"`
 	Mitigation                  *string               `json:"mitigation,omitempty"`
 	MitigationJSON              []interface{}         `json:"mitigation_json,omitempty"`
 	Details                     *string               `json:"details,omitempty"`
@@ -23178,7 +23178,9 @@ type CreateRiskInput struct {
 	ReviewFrequency             *enums.Frequency      `json:"review_frequency,omitempty"`
 	DueDate                     *models.DateTime      `json:"due_date,omitempty"`
 	NextReviewDueAt             *models.DateTime      `json:"next_review_due_at,omitempty"`
-	ResidualScore               *int                  `json:"residual_score,omitempty"`
+	ResidualScore               *float64              `json:"residual_score,omitempty"`
+	ResidualImpact              *enums.RiskImpact     `json:"residual_impact,omitempty"`
+	ResidualLikelihood          *enums.RiskLikelihood `json:"residual_likelihood,omitempty"`
 	RiskDecision                *enums.RiskDecision   `json:"risk_decision,omitempty"`
 	IntegrationRunIDs           []string              `json:"integration_run_ids,omitempty"`
 	OwnerID                     *string               `json:"owner_id,omitempty"`
@@ -23307,6 +23309,12 @@ func (i *CreateRiskInput) Mutate(m *RiskMutation) {
 	}
 	if v := i.ResidualScore; v != nil {
 		m.SetResidualScore(*v)
+	}
+	if v := i.ResidualImpact; v != nil {
+		m.SetResidualImpact(*v)
+	}
+	if v := i.ResidualLikelihood; v != nil {
+		m.SetResidualLikelihood(*v)
 	}
 	if v := i.RiskDecision; v != nil {
 		m.SetRiskDecision(*v)
@@ -23462,7 +23470,7 @@ type UpdateRiskInput struct {
 	ClearLikelihood                bool
 	Likelihood                     *enums.RiskLikelihood `json:"likelihood,omitempty"`
 	ClearScore                     bool
-	Score                          *int `json:"score,omitempty"`
+	Score                          *float64 `json:"score,omitempty"`
 	ClearMitigation                bool
 	Mitigation                     *string `json:"mitigation,omitempty"`
 	ClearMitigationJSON            bool
@@ -23491,7 +23499,11 @@ type UpdateRiskInput struct {
 	ClearNextReviewDueAt           bool
 	NextReviewDueAt                *models.DateTime `json:"next_review_due_at,omitempty"`
 	ClearResidualScore             bool
-	ResidualScore                  *int `json:"residual_score,omitempty"`
+	ResidualScore                  *float64 `json:"residual_score,omitempty"`
+	ClearResidualImpact            bool
+	ResidualImpact                 *enums.RiskImpact `json:"residual_impact,omitempty"`
+	ClearResidualLikelihood        bool
+	ResidualLikelihood             *enums.RiskLikelihood `json:"residual_likelihood,omitempty"`
 	ClearRiskDecision              bool
 	RiskDecision                   *enums.RiskDecision `json:"risk_decision,omitempty"`
 	ClearIntegrationRuns           bool
@@ -23779,6 +23791,18 @@ func (i *UpdateRiskInput) Mutate(m *RiskMutation) {
 	}
 	if v := i.ResidualScore; v != nil {
 		m.SetResidualScore(*v)
+	}
+	if i.ClearResidualImpact {
+		m.ClearResidualImpact()
+	}
+	if v := i.ResidualImpact; v != nil {
+		m.SetResidualImpact(*v)
+	}
+	if i.ClearResidualLikelihood {
+		m.ClearResidualLikelihood()
+	}
+	if v := i.ResidualLikelihood; v != nil {
+		m.SetResidualLikelihood(*v)
 	}
 	if i.ClearRiskDecision {
 		m.ClearRiskDecision()

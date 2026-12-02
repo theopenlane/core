@@ -2311,6 +2311,10 @@ var RiskFields = struct {
 	NextReviewDueAt FieldDescriptor
 	// ObservedAt is the observed_at field
 	ObservedAt FieldDescriptor
+	// ResidualImpact is the residual_impact field
+	ResidualImpact FieldDescriptor
+	// ResidualLikelihood is the residual_likelihood field
+	ResidualLikelihood FieldDescriptor
 	// ResidualScore is the residual_score field
 	ResidualScore FieldDescriptor
 	// ReviewFrequency is the review_frequency field
@@ -2368,7 +2372,9 @@ var RiskFields = struct {
 	Name:                        FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name", DisplayKey: true},
 	NextReviewDueAt:             FieldDescriptor{Name: "next_review_due_at", Label: "NextReviewDueAt", Type: "models.DateTime", WorkflowEligible: true, InputKey: "next_review_due_at", Clearable: true},
 	ObservedAt:                  FieldDescriptor{Name: "observed_at", Label: "ObservedAt", Type: "models.DateTime", InputKey: "observed_at", Clearable: true, Volatile: true},
-	ResidualScore:               FieldDescriptor{Name: "residual_score", Label: "ResidualScore", Type: "int", WorkflowEligible: true, InputKey: "residual_score", Clearable: true},
+	ResidualImpact:              FieldDescriptor{Name: "residual_impact", Label: "ResidualImpact", Type: "enums.RiskImpact", WorkflowEligible: true, InputKey: "residual_impact", Clearable: true},
+	ResidualLikelihood:          FieldDescriptor{Name: "residual_likelihood", Label: "ResidualLikelihood", Type: "enums.RiskLikelihood", WorkflowEligible: true, InputKey: "residual_likelihood", Clearable: true},
+	ResidualScore:               FieldDescriptor{Name: "residual_score", Label: "ResidualScore", Type: "float64", WorkflowEligible: true, InputKey: "residual_score", Clearable: true},
 	ReviewFrequency:             FieldDescriptor{Name: "review_frequency", Label: "ReviewFrequency", Type: "enums.Frequency", WorkflowEligible: true, InputKey: "review_frequency", Clearable: true},
 	ReviewRequired:              FieldDescriptor{Name: "review_required", Label: "ReviewRequired", Type: "bool", WorkflowEligible: true, InputKey: "review_required", Clearable: true},
 	RiskCategoryID:              FieldDescriptor{Name: "risk_category_id", Label: "RiskCategoryID", Type: "string", MatchKey: true, InputKey: "risk_category_id", Clearable: true},
@@ -2378,7 +2384,7 @@ var RiskFields = struct {
 	RiskKindName:                FieldDescriptor{Name: "risk_kind_name", Label: "RiskKindName", Type: "string", MatchKey: true, InputKey: "risk_kind_name", Clearable: true, CaseInsensitive: true},
 	ScopeID:                     FieldDescriptor{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
 	ScopeName:                   FieldDescriptor{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
-	Score:                       FieldDescriptor{Name: "score", Label: "Score", Type: "int", WorkflowEligible: true, InputKey: "score", Clearable: true},
+	Score:                       FieldDescriptor{Name: "score", Label: "Score", Type: "float64", WorkflowEligible: true, InputKey: "score", Clearable: true},
 	StakeholderGroupID:          FieldDescriptor{Name: "stakeholder_group_id", Label: "StakeholderGroupID", Type: "string", MatchKey: true, InputKey: "stakeholder_group_id", Clearable: true},
 	StakeholderIdentityHolderID: FieldDescriptor{Name: "stakeholder_identity_holder_id", Label: "StakeholderIdentityHolderID", Type: "string", MatchKey: true, InputKey: "stakeholder_identity_holder_id", Clearable: true},
 	StakeholderName:             FieldDescriptor{Name: "stakeholder_name", Label: "StakeholderName", Type: "string", MatchKey: true, InputKey: "stakeholder_name", Clearable: true},

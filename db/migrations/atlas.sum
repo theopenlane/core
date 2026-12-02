@@ -1,4 +1,4 @@
-h1:dhoiqMNrHJcX9GjceCOVqwnIWQM/LHfnYN2pRg9XPYI=
+h1:1LtGEEwCGwpk4ztSbBtvIGqLMwWkvKe44eDIBZokbdE=
 20260809191420_init.sql h1:ObM5szvl8p6UZgYQ950JUsGmmDrA6j3EN3HAeEXJc4w=
 20260809191425_init_history.sql h1:MqbWdqJijxlm1/ZFPqqkTgDz71pC6D4+fCSUCteBwKc=
 20260824131122_drop_scheduledjob_scheduledjobrun_jobresult_jobrunnerregistrationtoken_jobrunnertoken_jobrunner_jobtemplate.sql h1:CVj3t5qSt3lvOvUKqL8Hwxa3Vq/3SJ44BrGrLz85Jk4=
@@ -60,3 +60,5 @@ h1:dhoiqMNrHJcX9GjceCOVqwnIWQM/LHfnYN2pRg9XPYI=
 20261129133334_review_controlimplementation_history.sql h1:lLkNrWqryInoYmU1h769k1s2D/cRV/xcN/rG5TvauZA=
 20261130222548_vat_entity.sql h1:MZUHIUCRM87oxcH+vX6BmtmO2RNEwSRfdFZKdL2+9AQ=
 20261130222605_vat_entity_history.sql h1:kpUzL+Roio4RjAoEXuyIQRoaKz15FDP2HzG67UAcxRE=
+20261202041519_residual_risk.sql h1:h5B24cCuEE9oOTYJFo7Lte6mCyPbys/kS/1W0phNizw=
+20261202041528_residual_risk_history.sql h1:gMAjSV1MJY1AmDApPBFMWacuFBiU3FAXxYwlDIz+tAI=

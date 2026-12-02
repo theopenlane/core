@@ -20998,7 +20998,15 @@ func (m *RiskMutation) CreateHistoryFromCreate(ctx context.Context) error {
 	}
 
 	if residualScore, exists := m.ResidualScore(); exists {
-		create = create.SetResidualScore(residualScore)
+		create = create.SetNillableResidualScore(&residualScore)
+	}
+
+	if residualImpact, exists := m.ResidualImpact(); exists {
+		create = create.SetNillableResidualImpact(&residualImpact)
+	}
+
+	if residualLikelihood, exists := m.ResidualLikelihood(); exists {
+		create = create.SetNillableResidualLikelihood(&residualLikelihood)
 	}
 
 	if riskDecision, exists := m.RiskDecision(); exists {
@@ -21376,9 +21384,21 @@ func (m *RiskMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 		}
 
 		if residualScore, exists := m.ResidualScore(); exists {
-			create = create.SetResidualScore(residualScore)
+			create = create.SetNillableResidualScore(&residualScore)
 		} else {
-			create = create.SetResidualScore(risk.ResidualScore)
+			create = create.SetNillableResidualScore(risk.ResidualScore)
+		}
+
+		if residualImpact, exists := m.ResidualImpact(); exists {
+			create = create.SetNillableResidualImpact(&residualImpact)
+		} else {
+			create = create.SetNillableResidualImpact(risk.ResidualImpact)
+		}
+
+		if residualLikelihood, exists := m.ResidualLikelihood(); exists {
+			create = create.SetNillableResidualLikelihood(&residualLikelihood)
+		} else {
+			create = create.SetNillableResidualLikelihood(risk.ResidualLikelihood)
 		}
 
 		if riskDecision, exists := m.RiskDecision(); exists {
@@ -21481,7 +21501,9 @@ func (m *RiskMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetReviewFrequency(risk.ReviewFrequency).
 			SetNillableDueDate(risk.DueDate).
 			SetNillableNextReviewDueAt(risk.NextReviewDueAt).
-			SetResidualScore(risk.ResidualScore).
+			SetNillableResidualScore(risk.ResidualScore).
+			SetNillableResidualImpact(risk.ResidualImpact).
+			SetNillableResidualLikelihood(risk.ResidualLikelihood).
 			SetRiskDecision(risk.RiskDecision).
 			Save(ctx)
 		if err != nil {
