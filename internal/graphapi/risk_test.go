@@ -260,6 +260,7 @@ func TestMutationCreateRisk(t *testing.T) {
 			ctx:            th.SharedTestUser1.UserCtx,
 			expectedStatus: enums.RiskIdentified,
 			expectedImpact: enums.RiskImpactLow,
+			expectedScore:  4,
 		},
 		{
 			name: "happy path, all input",
@@ -340,6 +341,7 @@ func TestMutationCreateRisk(t *testing.T) {
 			ctx:            th.SharedTestUser1.UserCtx,
 			expectedStatus: enums.RiskIdentified,
 			expectedImpact: enums.RiskImpactLow,
+			expectedScore:  4,
 		},
 		{
 			name: "happy path, using pat",
@@ -351,6 +353,7 @@ func TestMutationCreateRisk(t *testing.T) {
 			ctx:            context.Background(),
 			expectedStatus: enums.RiskIdentified,
 			expectedImpact: enums.RiskImpactLow,
+			expectedScore:  4,
 		},
 		{
 			name: "using api token",
@@ -361,6 +364,7 @@ func TestMutationCreateRisk(t *testing.T) {
 			ctx:            context.Background(),
 			expectedStatus: enums.RiskIdentified,
 			expectedImpact: enums.RiskImpactLow,
+			expectedScore:  4,
 		},
 		{
 			name: "using api token with only risk read/write scope, missing sla_definition scope",
@@ -407,6 +411,7 @@ func TestMutationCreateRisk(t *testing.T) {
 			ctx:            th.SharedAdminUser.UserCtx,
 			expectedStatus: enums.RiskIdentified,
 			expectedImpact: enums.RiskImpactLow,
+			expectedScore:  4,
 		},
 		{
 			name: "user authorized, user not authorized to one of the programs",
@@ -702,6 +707,17 @@ func TestMutationUpdateRisk(t *testing.T) {
 			ctx:                    context.Background(),
 			expectedResidualImpact: enums.RiskImpactModerate,
 			expectedResidualScore:  1.5,
+		},
+		{
+			name: "happy path, clear residual impact and set residual score in the same update",
+			request: testclient.UpdateRiskInput{
+				ClearResidualImpact: new(true),
+				ResidualScore:       new(float64(12)),
+			},
+			client:                 suite.Client.APIWithPAT,
+			ctx:                    context.Background(),
+			expectedResidualImpact: enums.RiskImpactHigh,
+			expectedResidualScore:  12,
 		},
 		{
 			name: "happy path, clearing residual score clears residual impact and likelihood",

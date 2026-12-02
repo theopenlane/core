@@ -56,6 +56,8 @@ func HookRisks() ent.Hook {
 			// set next review date based on review edges
 			reviewUpdates := setNextReviewDate(ctx, m)
 
+			defaultImpactOnCreate(m)
+
 			// recalculate scores from impact and likelihood, otherwise set impact based on score for backwards compatibility
 			if !setScoreFromImpactAndLikelihood(ctx, m, inherentScoreFields(m)) {
 				setImpactFromScore(m)
@@ -290,17 +292,33 @@ func setImpactFromScore(m *generated.RiskMutation) {
 	}
 
 	score, ok := m.Score()
-	if !ok {
-		if m.Op().Is(ent.OpCreate) {
-			m.SetImpact(enums.RiskImpactLow)
-		}
-
+	if !ok || score == 0 {
 		return
 	}
 
-	if score != 0 {
-		m.SetImpact(models.RiskImpactFromScore(score))
+	// reset a clear in the same mutation so the column is not assigned twice
+	if m.ImpactCleared() {
+		m.ResetImpact()
 	}
+
+	m.SetImpact(models.RiskImpactFromScore(score))
+}
+
+// defaultImpactOnCreate defaults impact to low on create when neither impact nor score is provided
+func defaultImpactOnCreate(m *generated.RiskMutation) {
+	if !m.Op().Is(ent.OpCreate) {
+		return
+	}
+
+	if _, ok := m.Impact(); ok {
+		return
+	}
+
+	if _, ok := m.Score(); ok {
+		return
+	}
+
+	m.SetImpact(enums.RiskImpactLow)
 }
 
 // setResidualImpactFromScore sets the residual impact level based on the residual score
@@ -312,9 +330,16 @@ func setResidualImpactFromScore(m *generated.RiskMutation) {
 	}
 
 	score, ok := m.ResidualScore()
-	if ok && score != 0 {
-		m.SetResidualImpact(models.RiskImpactFromScore(score))
+	if !ok || score == 0 {
+		return
 	}
+
+	// reset a clear in the same mutation so the column is not assigned twice
+	if m.ResidualImpactCleared() {
+		m.ResetResidualImpact()
+	}
+
+	m.SetResidualImpact(models.RiskImpactFromScore(score))
 }
 
 // clearResidualImpactAndLikelihood clears the residual impact and likelihood so they stay in sync with a cleared residual score

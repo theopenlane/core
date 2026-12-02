@@ -2,6 +2,7 @@ package models
 
 import (
 	"io"
+	"slices"
 
 	"github.com/theopenlane/core/common/enums"
 )
@@ -93,7 +94,7 @@ func DefaultRiskScoringMatrix() RiskScoringMatrix {
 	return RiskScoringMatrix{
 		Impacts:     orderedWeights(enums.RiskImpact("").Values(), riskImpactWeights),
 		Likelihoods: orderedWeights(enums.RiskLikelihood("").Values(), riskLikelihoodWeights),
-		Bands:       riskScoreBands,
+		Bands:       slices.Clone(riskScoreBands),
 	}
 }
 
