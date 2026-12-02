@@ -52,6 +52,8 @@ type IngestOptions struct {
 	WebhookEvent string
 	// DeliveryID is the provider-assigned delivery identifier; used for deduplication
 	DeliveryID string
+	// FilterOperation is the operation whose installation filter applies, when it differs from the ingesting operation
+	FilterOperation string
 	// WorkflowMeta carries workflow instance context
 	WorkflowMeta *types.WorkflowMeta
 }
@@ -290,7 +292,7 @@ func newPayloadRun(ctx context.Context, ic IngestContext, batch ingestBatch, han
 		return nil, ctx, ErrIngestInstanceIDRequired
 	}
 
-	filterExpr, err := resolveInstallationFilterExpr(ic.Integration, batch.OperationName)
+	filterExpr, err := resolveInstallationFilterExpr(ic.Integration, lo.CoalesceOrEmpty(batch.Options.FilterOperation, batch.OperationName))
 	if err != nil {
 		return nil, ctx, ErrIngestInstallationFilterConfigInvalid
 	}
