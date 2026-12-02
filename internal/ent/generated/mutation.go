@@ -232130,8 +232130,8 @@ type RiskMutation struct {
 	status                             *enums.RiskStatus
 	impact                             *enums.RiskImpact
 	likelihood                         *enums.RiskLikelihood
-	score                              *int
-	addscore                           *int
+	score                              *float64
+	addscore                           *float64
 	mitigation                         *string
 	mitigation_json                    *[]interface{}
 	appendmitigation_json              []interface{}
@@ -232147,8 +232147,10 @@ type RiskMutation struct {
 	review_frequency                   *enums.Frequency
 	due_date                           *models.DateTime
 	next_review_due_at                 *models.DateTime
-	residual_score                     *int
-	addresidual_score                  *int
+	residual_score                     *float64
+	addresidual_score                  *float64
+	residual_impact                    *enums.RiskImpact
+	residual_likelihood                *enums.RiskLikelihood
 	risk_decision                      *enums.RiskDecision
 	clearedFields                      map[string]struct{}
 	integration_runs                   map[string]struct{}
@@ -234355,13 +234357,13 @@ func (m *RiskMutation) ResetLikelihood() {
 }
 
 // SetScore sets the "score" field.
-func (m *RiskMutation) SetScore(i int) {
-	m.score = &i
+func (m *RiskMutation) SetScore(f float64) {
+	m.score = &f
 	m.addscore = nil
 }
 
 // Score returns the value of the "score" field in the mutation.
-func (m *RiskMutation) Score() (r int, exists bool) {
+func (m *RiskMutation) Score() (r float64, exists bool) {
 	v := m.score
 	if v == nil {
 		return
@@ -234372,7 +234374,7 @@ func (m *RiskMutation) Score() (r int, exists bool) {
 // OldScore returns the old "score" field's value of the Risk entity.
 // If the Risk object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RiskMutation) OldScore(ctx context.Context) (v int, err error) {
+func (m *RiskMutation) OldScore(ctx context.Context) (v float64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldScore is only allowed on UpdateOne operations")
 	}
@@ -234386,17 +234388,17 @@ func (m *RiskMutation) OldScore(ctx context.Context) (v int, err error) {
 	return oldValue.Score, nil
 }
 
-// AddScore adds i to the "score" field.
-func (m *RiskMutation) AddScore(i int) {
+// AddScore adds f to the "score" field.
+func (m *RiskMutation) AddScore(f float64) {
 	if m.addscore != nil {
-		*m.addscore += i
+		*m.addscore += f
 	} else {
-		m.addscore = &i
+		m.addscore = &f
 	}
 }
 
 // AddedScore returns the value that was added to the "score" field in this mutation.
-func (m *RiskMutation) AddedScore() (r int, exists bool) {
+func (m *RiskMutation) AddedScore() (r float64, exists bool) {
 	v := m.addscore
 	if v == nil {
 		return
@@ -235159,13 +235161,13 @@ func (m *RiskMutation) ResetNextReviewDueAt() {
 }
 
 // SetResidualScore sets the "residual_score" field.
-func (m *RiskMutation) SetResidualScore(i int) {
-	m.residual_score = &i
+func (m *RiskMutation) SetResidualScore(f float64) {
+	m.residual_score = &f
 	m.addresidual_score = nil
 }
 
 // ResidualScore returns the value of the "residual_score" field in the mutation.
-func (m *RiskMutation) ResidualScore() (r int, exists bool) {
+func (m *RiskMutation) ResidualScore() (r float64, exists bool) {
 	v := m.residual_score
 	if v == nil {
 		return
@@ -235176,7 +235178,7 @@ func (m *RiskMutation) ResidualScore() (r int, exists bool) {
 // OldResidualScore returns the old "residual_score" field's value of the Risk entity.
 // If the Risk object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RiskMutation) OldResidualScore(ctx context.Context) (v int, err error) {
+func (m *RiskMutation) OldResidualScore(ctx context.Context) (v *float64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldResidualScore is only allowed on UpdateOne operations")
 	}
@@ -235190,17 +235192,17 @@ func (m *RiskMutation) OldResidualScore(ctx context.Context) (v int, err error) 
 	return oldValue.ResidualScore, nil
 }
 
-// AddResidualScore adds i to the "residual_score" field.
-func (m *RiskMutation) AddResidualScore(i int) {
+// AddResidualScore adds f to the "residual_score" field.
+func (m *RiskMutation) AddResidualScore(f float64) {
 	if m.addresidual_score != nil {
-		*m.addresidual_score += i
+		*m.addresidual_score += f
 	} else {
-		m.addresidual_score = &i
+		m.addresidual_score = &f
 	}
 }
 
 // AddedResidualScore returns the value that was added to the "residual_score" field in this mutation.
-func (m *RiskMutation) AddedResidualScore() (r int, exists bool) {
+func (m *RiskMutation) AddedResidualScore() (r float64, exists bool) {
 	v := m.addresidual_score
 	if v == nil {
 		return
@@ -235226,6 +235228,104 @@ func (m *RiskMutation) ResetResidualScore() {
 	m.residual_score = nil
 	m.addresidual_score = nil
 	delete(m.clearedFields, risk.FieldResidualScore)
+}
+
+// SetResidualImpact sets the "residual_impact" field.
+func (m *RiskMutation) SetResidualImpact(ei enums.RiskImpact) {
+	m.residual_impact = &ei
+}
+
+// ResidualImpact returns the value of the "residual_impact" field in the mutation.
+func (m *RiskMutation) ResidualImpact() (r enums.RiskImpact, exists bool) {
+	v := m.residual_impact
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResidualImpact returns the old "residual_impact" field's value of the Risk entity.
+// If the Risk object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RiskMutation) OldResidualImpact(ctx context.Context) (v *enums.RiskImpact, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResidualImpact is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResidualImpact requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResidualImpact: %w", err)
+	}
+	return oldValue.ResidualImpact, nil
+}
+
+// ClearResidualImpact clears the value of the "residual_impact" field.
+func (m *RiskMutation) ClearResidualImpact() {
+	m.residual_impact = nil
+	m.clearedFields[risk.FieldResidualImpact] = struct{}{}
+}
+
+// ResidualImpactCleared returns if the "residual_impact" field was cleared in this mutation.
+func (m *RiskMutation) ResidualImpactCleared() bool {
+	_, ok := m.clearedFields[risk.FieldResidualImpact]
+	return ok
+}
+
+// ResetResidualImpact resets all changes to the "residual_impact" field.
+func (m *RiskMutation) ResetResidualImpact() {
+	m.residual_impact = nil
+	delete(m.clearedFields, risk.FieldResidualImpact)
+}
+
+// SetResidualLikelihood sets the "residual_likelihood" field.
+func (m *RiskMutation) SetResidualLikelihood(el enums.RiskLikelihood) {
+	m.residual_likelihood = &el
+}
+
+// ResidualLikelihood returns the value of the "residual_likelihood" field in the mutation.
+func (m *RiskMutation) ResidualLikelihood() (r enums.RiskLikelihood, exists bool) {
+	v := m.residual_likelihood
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResidualLikelihood returns the old "residual_likelihood" field's value of the Risk entity.
+// If the Risk object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RiskMutation) OldResidualLikelihood(ctx context.Context) (v *enums.RiskLikelihood, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResidualLikelihood is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResidualLikelihood requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResidualLikelihood: %w", err)
+	}
+	return oldValue.ResidualLikelihood, nil
+}
+
+// ClearResidualLikelihood clears the value of the "residual_likelihood" field.
+func (m *RiskMutation) ClearResidualLikelihood() {
+	m.residual_likelihood = nil
+	m.clearedFields[risk.FieldResidualLikelihood] = struct{}{}
+}
+
+// ResidualLikelihoodCleared returns if the "residual_likelihood" field was cleared in this mutation.
+func (m *RiskMutation) ResidualLikelihoodCleared() bool {
+	_, ok := m.clearedFields[risk.FieldResidualLikelihood]
+	return ok
+}
+
+// ResetResidualLikelihood resets all changes to the "residual_likelihood" field.
+func (m *RiskMutation) ResetResidualLikelihood() {
+	m.residual_likelihood = nil
+	delete(m.clearedFields, risk.FieldResidualLikelihood)
 }
 
 // SetRiskDecision sets the "risk_decision" field.
@@ -236904,7 +237004,7 @@ func (m *RiskMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RiskMutation) Fields() []string {
-	fields := make([]string, 0, 58)
+	fields := make([]string, 0, 60)
 	if m.created_at != nil {
 		fields = append(fields, risk.FieldCreatedAt)
 	}
@@ -237076,6 +237176,12 @@ func (m *RiskMutation) Fields() []string {
 	if m.residual_score != nil {
 		fields = append(fields, risk.FieldResidualScore)
 	}
+	if m.residual_impact != nil {
+		fields = append(fields, risk.FieldResidualImpact)
+	}
+	if m.residual_likelihood != nil {
+		fields = append(fields, risk.FieldResidualLikelihood)
+	}
 	if m.risk_decision != nil {
 		fields = append(fields, risk.FieldRiskDecision)
 	}
@@ -237201,6 +237307,10 @@ func (m *RiskMutation) Field(name string) (ent.Value, bool) {
 		return m.NextReviewDueAt()
 	case risk.FieldResidualScore:
 		return m.ResidualScore()
+	case risk.FieldResidualImpact:
+		return m.ResidualImpact()
+	case risk.FieldResidualLikelihood:
+		return m.ResidualLikelihood()
 	case risk.FieldRiskDecision:
 		return m.RiskDecision()
 	}
@@ -237326,6 +237436,10 @@ func (m *RiskMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldNextReviewDueAt(ctx)
 	case risk.FieldResidualScore:
 		return m.OldResidualScore(ctx)
+	case risk.FieldResidualImpact:
+		return m.OldResidualImpact(ctx)
+	case risk.FieldResidualLikelihood:
+		return m.OldResidualLikelihood(ctx)
 	case risk.FieldRiskDecision:
 		return m.OldRiskDecision(ctx)
 	}
@@ -237625,7 +237739,7 @@ func (m *RiskMutation) SetField(name string, value ent.Value) error {
 		m.SetLikelihood(v)
 		return nil
 	case risk.FieldScore:
-		v, ok := value.(int)
+		v, ok := value.(float64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -237730,11 +237844,25 @@ func (m *RiskMutation) SetField(name string, value ent.Value) error {
 		m.SetNextReviewDueAt(v)
 		return nil
 	case risk.FieldResidualScore:
-		v, ok := value.(int)
+		v, ok := value.(float64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetResidualScore(v)
+		return nil
+	case risk.FieldResidualImpact:
+		v, ok := value.(enums.RiskImpact)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResidualImpact(v)
+		return nil
+	case risk.FieldResidualLikelihood:
+		v, ok := value.(enums.RiskLikelihood)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResidualLikelihood(v)
 		return nil
 	case risk.FieldRiskDecision:
 		v, ok := value.(enums.RiskDecision)
@@ -237779,14 +237907,14 @@ func (m *RiskMutation) AddedField(name string) (ent.Value, bool) {
 func (m *RiskMutation) AddField(name string, value ent.Value) error {
 	switch name {
 	case risk.FieldScore:
-		v, ok := value.(int)
+		v, ok := value.(float64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddScore(v)
 		return nil
 	case risk.FieldResidualScore:
-		v, ok := value.(int)
+		v, ok := value.(float64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -237964,6 +238092,12 @@ func (m *RiskMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(risk.FieldResidualScore) {
 		fields = append(fields, risk.FieldResidualScore)
+	}
+	if m.FieldCleared(risk.FieldResidualImpact) {
+		fields = append(fields, risk.FieldResidualImpact)
+	}
+	if m.FieldCleared(risk.FieldResidualLikelihood) {
+		fields = append(fields, risk.FieldResidualLikelihood)
 	}
 	if m.FieldCleared(risk.FieldRiskDecision) {
 		fields = append(fields, risk.FieldRiskDecision)
@@ -238147,6 +238281,12 @@ func (m *RiskMutation) ClearField(name string) error {
 	case risk.FieldResidualScore:
 		m.ClearResidualScore()
 		return nil
+	case risk.FieldResidualImpact:
+		m.ClearResidualImpact()
+		return nil
+	case risk.FieldResidualLikelihood:
+		m.ClearResidualLikelihood()
+		return nil
 	case risk.FieldRiskDecision:
 		m.ClearRiskDecision()
 		return nil
@@ -238328,6 +238468,12 @@ func (m *RiskMutation) ResetField(name string) error {
 		return nil
 	case risk.FieldResidualScore:
 		m.ResetResidualScore()
+		return nil
+	case risk.FieldResidualImpact:
+		m.ResetResidualImpact()
+		return nil
+	case risk.FieldResidualLikelihood:
+		m.ResetResidualLikelihood()
 		return nil
 	case risk.FieldRiskDecision:
 		m.ResetRiskDecision()

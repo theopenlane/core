@@ -2984,7 +2984,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			risk.FieldStatus:                      {Type: field.TypeEnum, Column: risk.FieldStatus},
 			risk.FieldImpact:                      {Type: field.TypeEnum, Column: risk.FieldImpact},
 			risk.FieldLikelihood:                  {Type: field.TypeEnum, Column: risk.FieldLikelihood},
-			risk.FieldScore:                       {Type: field.TypeInt, Column: risk.FieldScore},
+			risk.FieldScore:                       {Type: field.TypeFloat64, Column: risk.FieldScore},
 			risk.FieldMitigation:                  {Type: field.TypeString, Column: risk.FieldMitigation},
 			risk.FieldMitigationJSON:              {Type: field.TypeJSON, Column: risk.FieldMitigationJSON},
 			risk.FieldDetails:                     {Type: field.TypeString, Column: risk.FieldDetails},
@@ -2999,7 +2999,9 @@ var schemaGraph = func() *sqlgraph.Schema {
 			risk.FieldReviewFrequency:             {Type: field.TypeEnum, Column: risk.FieldReviewFrequency},
 			risk.FieldDueDate:                     {Type: field.TypeTime, Column: risk.FieldDueDate},
 			risk.FieldNextReviewDueAt:             {Type: field.TypeTime, Column: risk.FieldNextReviewDueAt},
-			risk.FieldResidualScore:               {Type: field.TypeInt, Column: risk.FieldResidualScore},
+			risk.FieldResidualScore:               {Type: field.TypeFloat64, Column: risk.FieldResidualScore},
+			risk.FieldResidualImpact:              {Type: field.TypeEnum, Column: risk.FieldResidualImpact},
+			risk.FieldResidualLikelihood:          {Type: field.TypeEnum, Column: risk.FieldResidualLikelihood},
 			risk.FieldRiskDecision:                {Type: field.TypeEnum, Column: risk.FieldRiskDecision},
 		},
 	}
@@ -47484,8 +47486,8 @@ func (f *RiskFilter) WhereLikelihood(p entql.StringP) {
 	f.Where(p.Field(risk.FieldLikelihood))
 }
 
-// WhereScore applies the entql int predicate on the score field.
-func (f *RiskFilter) WhereScore(p entql.IntP) {
+// WhereScore applies the entql float64 predicate on the score field.
+func (f *RiskFilter) WhereScore(p entql.Float64P) {
 	f.Where(p.Field(risk.FieldScore))
 }
 
@@ -47559,9 +47561,19 @@ func (f *RiskFilter) WhereNextReviewDueAt(p entql.TimeP) {
 	f.Where(p.Field(risk.FieldNextReviewDueAt))
 }
 
-// WhereResidualScore applies the entql int predicate on the residual_score field.
-func (f *RiskFilter) WhereResidualScore(p entql.IntP) {
+// WhereResidualScore applies the entql float64 predicate on the residual_score field.
+func (f *RiskFilter) WhereResidualScore(p entql.Float64P) {
 	f.Where(p.Field(risk.FieldResidualScore))
+}
+
+// WhereResidualImpact applies the entql string predicate on the residual_impact field.
+func (f *RiskFilter) WhereResidualImpact(p entql.StringP) {
+	f.Where(p.Field(risk.FieldResidualImpact))
+}
+
+// WhereResidualLikelihood applies the entql string predicate on the residual_likelihood field.
+func (f *RiskFilter) WhereResidualLikelihood(p entql.StringP) {
+	f.Where(p.Field(risk.FieldResidualLikelihood))
 }
 
 // WhereRiskDecision applies the entql string predicate on the risk_decision field.

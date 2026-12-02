@@ -1889,7 +1889,9 @@ type RiskProjection struct {
 	NextReviewDueAt             models.DateTime      `json:"next_review_due_at,omitempty"`
 	ObservedAt                  models.DateTime      `json:"observed_at,omitempty"`
 	OwnerID                     string               `json:"owner_id,omitempty"`
-	ResidualScore               int                  `json:"residual_score,omitempty"`
+	ResidualImpact              enums.RiskImpact     `json:"residual_impact,omitempty"`
+	ResidualLikelihood          enums.RiskLikelihood `json:"residual_likelihood,omitempty"`
+	ResidualScore               float64              `json:"residual_score,omitempty"`
 	ReviewFrequency             enums.Frequency      `json:"review_frequency,omitempty"`
 	ReviewRequired              bool                 `json:"review_required,omitempty"`
 	RiskCategoryID              string               `json:"risk_category_id,omitempty"`
@@ -1899,7 +1901,7 @@ type RiskProjection struct {
 	RiskKindName                string               `json:"risk_kind_name,omitempty"`
 	ScopeID                     string               `json:"scope_id,omitempty"`
 	ScopeName                   string               `json:"scope_name,omitempty"`
-	Score                       int                  `json:"score,omitempty"`
+	Score                       float64              `json:"score,omitempty"`
 	SourceDefinitionID          string               `json:"source_definition_id,omitempty"`
 	SourceDefinitionVersion     string               `json:"source_definition_version,omitempty"`
 	SourceInstanceID            string               `json:"source_instance_id,omitempty"`

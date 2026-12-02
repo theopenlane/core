@@ -32,6 +32,8 @@ mutation CreateBulkCSVRisk ($input: Upload!) {
 			nextReviewDueAt
 			observedAt
 			ownerID
+			residualImpact
+			residualLikelihood
 			residualScore
 			reviewFrequency
 			reviewRequired
@@ -103,6 +105,8 @@ mutation CreateBulkRisk ($input: [CreateRiskInput!]) {
 			nextReviewDueAt
 			observedAt
 			ownerID
+			residualImpact
+			residualLikelihood
 			residualScore
 			reviewFrequency
 			reviewRequired
@@ -174,6 +178,8 @@ mutation CreateRisk ($input: CreateRiskInput!) {
 			nextReviewDueAt
 			observedAt
 			ownerID
+			residualImpact
+			residualLikelihood
 			residualScore
 			reviewFrequency
 			reviewRequired
@@ -290,6 +296,8 @@ query GetAllRisks ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $or
 				nextReviewDueAt
 				observedAt
 				ownerID
+				residualImpact
+				residualLikelihood
 				residualScore
 				reviewFrequency
 				reviewRequired
@@ -393,6 +401,8 @@ query GetRiskByID ($riskId: ID!) {
 		nextReviewDueAt
 		observedAt
 		ownerID
+		residualImpact
+		residualLikelihood
 		residualScore
 		reviewFrequency
 		reviewRequired
@@ -503,6 +513,8 @@ query GetRisks ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $order
 				nextReviewDueAt
 				observedAt
 				ownerID
+				residualImpact
+				residualLikelihood
 				residualScore
 				reviewFrequency
 				reviewRequired
@@ -607,6 +619,8 @@ mutation UpdateBulkRisk ($ids: [ID!]!, $input: UpdateRiskInput!) {
 			nextReviewDueAt
 			observedAt
 			ownerID
+			residualImpact
+			residualLikelihood
 			residualScore
 			reviewFrequency
 			reviewRequired
@@ -681,6 +695,8 @@ mutation UpdateRisk ($updateRiskId: ID!, $input: UpdateRiskInput!) {
 			nextReviewDueAt
 			observedAt
 			ownerID
+			residualImpact
+			residualLikelihood
 			residualScore
 			reviewFrequency
 			reviewRequired

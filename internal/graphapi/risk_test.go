@@ -15,6 +15,7 @@ import (
 	"github.com/theopenlane/utils/ulids"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 )
@@ -248,6 +249,7 @@ func TestMutationCreateRisk(t *testing.T) {
 		expectedErr    string
 		expectedStatus enums.RiskStatus
 		expectedImpact enums.RiskImpact
+		expectedScore  float64
 	}{
 		{
 			name: "happy path, minimal input",
@@ -258,6 +260,7 @@ func TestMutationCreateRisk(t *testing.T) {
 			ctx:            th.SharedTestUser1.UserCtx,
 			expectedStatus: enums.RiskIdentified,
 			expectedImpact: enums.RiskImpactLow,
+			expectedScore:  4,
 		},
 		{
 			name: "happy path, all input",
@@ -269,24 +272,62 @@ func TestMutationCreateRisk(t *testing.T) {
 				Impact:        &enums.RiskImpactLow,
 				Likelihood:    &enums.RiskLikelihoodHigh,
 				Mitigation:    new("did the thing"),
-				Score:         new(int64(5)),
+				Score:         new(float64(5)),
 				ProgramIDs:    []string{program1.ID, program2.ID}, // multiple programs
 				StakeholderID: &stakeholderGroup.ID,
 				DelegateID:    &delegateGroup.ID,
 			},
-			client: suite.Client.API,
-			ctx:    th.SharedTestUser1.UserCtx,
+			client:        suite.Client.API,
+			ctx:           th.SharedTestUser1.UserCtx,
+			expectedScore: 6,
 		},
 		{
 			name: "happy path, hook defaults are applied",
 			request: testclient.CreateRiskInput{
 				Name:  "Another Risk",
-				Score: new(int64(19)),
+				Score: new(float64(19)),
 			},
 			client:         suite.Client.API,
 			ctx:            th.SharedTestUser1.UserCtx,
 			expectedStatus: enums.RiskIdentified,
 			expectedImpact: enums.RiskImpactCritical,
+			expectedScore:  19,
+		},
+		{
+			name: "happy path, score at the critical band edge sets critical impact",
+			request: testclient.CreateRiskInput{
+				Name:  "Another Risk",
+				Score: new(float64(16)),
+			},
+			client:         suite.Client.API,
+			ctx:            th.SharedTestUser1.UserCtx,
+			expectedStatus: enums.RiskIdentified,
+			expectedImpact: enums.RiskImpactCritical,
+			expectedScore:  16,
+		},
+		{
+			name: "happy path, score is recalculated from impact and likelihood",
+			request: testclient.CreateRiskInput{
+				Name:       "Another Risk",
+				Impact:     &enums.RiskImpactCritical,
+				Likelihood: &enums.RiskLikelihoodVeryLow,
+				Score:      new(float64(20)),
+			},
+			client:         suite.Client.API,
+			ctx:            th.SharedTestUser1.UserCtx,
+			expectedStatus: enums.RiskIdentified,
+			expectedScore:  2.5,
+		},
+		{
+			name: "happy path, impact only uses the default likelihood",
+			request: testclient.CreateRiskInput{
+				Name:   "Another Risk",
+				Impact: &enums.RiskImpactHigh,
+			},
+			client:         suite.Client.API,
+			ctx:            th.SharedTestUser1.UserCtx,
+			expectedStatus: enums.RiskIdentified,
+			expectedScore:  8,
 		},
 		{
 			name: "add groups",
@@ -300,6 +341,7 @@ func TestMutationCreateRisk(t *testing.T) {
 			ctx:            th.SharedTestUser1.UserCtx,
 			expectedStatus: enums.RiskIdentified,
 			expectedImpact: enums.RiskImpactLow,
+			expectedScore:  4,
 		},
 		{
 			name: "happy path, using pat",
@@ -311,6 +353,7 @@ func TestMutationCreateRisk(t *testing.T) {
 			ctx:            context.Background(),
 			expectedStatus: enums.RiskIdentified,
 			expectedImpact: enums.RiskImpactLow,
+			expectedScore:  4,
 		},
 		{
 			name: "using api token",
@@ -321,6 +364,7 @@ func TestMutationCreateRisk(t *testing.T) {
 			ctx:            context.Background(),
 			expectedStatus: enums.RiskIdentified,
 			expectedImpact: enums.RiskImpactLow,
+			expectedScore:  4,
 		},
 		{
 			name: "using api token with only risk read/write scope, missing sla_definition scope",
@@ -333,6 +377,7 @@ func TestMutationCreateRisk(t *testing.T) {
 			ctx:            context.Background(),
 			expectedStatus: enums.RiskIdentified,
 			expectedImpact: enums.RiskImpactLow,
+			expectedScore:  4,
 		},
 		{
 			name: "user not authorized, not enough permissions",
@@ -354,6 +399,7 @@ func TestMutationCreateRisk(t *testing.T) {
 			ctx:            groupMemberCtx,
 			expectedStatus: enums.RiskIdentified,
 			expectedImpact: enums.RiskImpactLow,
+			expectedScore:  4,
 		},
 		{
 			name: "user authorized, they were added to the program",
@@ -365,6 +411,7 @@ func TestMutationCreateRisk(t *testing.T) {
 			ctx:            th.SharedAdminUser.UserCtx,
 			expectedStatus: enums.RiskIdentified,
 			expectedImpact: enums.RiskImpactLow,
+			expectedScore:  4,
 		},
 		{
 			name: "user authorized, user not authorized to one of the programs",
@@ -463,11 +510,7 @@ func TestMutationCreateRisk(t *testing.T) {
 				assert.Check(t, is.Len(*resp.CreateRisk.Risk.Mitigation, 0))
 			}
 
-			if tc.request.Score != nil {
-				assert.Check(t, is.Equal(*tc.request.Score, *resp.CreateRisk.Risk.Score))
-			} else {
-				assert.Check(t, is.Equal(*resp.CreateRisk.Risk.Score, int64(0)))
-			}
+			assert.Check(t, is.Equal(tc.expectedScore, *resp.CreateRisk.Risk.Score))
 
 			if tc.request.Details != nil {
 				assert.Check(t, is.Equal(*tc.request.Details, *resp.CreateRisk.Risk.Details))
@@ -573,11 +616,16 @@ func TestMutationUpdateRisk(t *testing.T) {
 	assert.NilError(t, err)
 
 	testCases := []struct {
-		name        string
-		request     testclient.UpdateRiskInput
-		client      *testclient.TestClient
-		ctx         context.Context
-		expectedErr string
+		name                   string
+		request                testclient.UpdateRiskInput
+		client                 *testclient.TestClient
+		ctx                    context.Context
+		expectedErr            string
+		expectedImpact         enums.RiskImpact
+		expectedScore          float64
+		expectedResidualImpact enums.RiskImpact
+		expectedResidualScore  float64
+		expectResidualCleared  bool
 	}{
 		{
 			name: "happy path, update field",
@@ -610,8 +658,77 @@ func TestMutationUpdateRisk(t *testing.T) {
 				RiskDecision:      &enums.RiskDecisionTransfer,
 				AddRemediationIDs: []string{createRemediation.CreateRemediation.Remediation.ID},
 			},
-			client: suite.Client.APIWithPAT,
-			ctx:    context.Background(),
+			client:        suite.Client.APIWithPAT,
+			ctx:           context.Background(),
+			expectedScore: 3,
+		},
+		{
+			name: "happy path, update likelihood only uses the stored impact",
+			request: testclient.UpdateRiskInput{
+				Likelihood: &enums.RiskLikelihoodVeryHigh,
+			},
+			client:         suite.Client.APIWithPAT,
+			ctx:            context.Background(),
+			expectedImpact: enums.RiskImpactModerate,
+			expectedScore:  12,
+		},
+		{
+			name: "happy path, residual score only sets residual impact and leaves impact",
+			request: testclient.UpdateRiskInput{
+				ResidualScore: new(float64(4)),
+			},
+			client:                 suite.Client.APIWithPAT,
+			ctx:                    context.Background(),
+			expectedImpact:         enums.RiskImpactModerate,
+			expectedScore:          12,
+			expectedResidualImpact: enums.RiskImpactLow,
+			expectedResidualScore:  4,
+		},
+		{
+			name: "happy path, residual score is recalculated from residual impact and likelihood",
+			request: testclient.UpdateRiskInput{
+				ResidualImpact:     &enums.RiskImpactModerate,
+				ResidualLikelihood: &enums.RiskLikelihoodLow,
+				ResidualScore:      new(float64(20)),
+			},
+			client:                 suite.Client.APIWithPAT,
+			ctx:                    context.Background(),
+			expectedImpact:         enums.RiskImpactModerate,
+			expectedScore:          12,
+			expectedResidualImpact: enums.RiskImpactModerate,
+			expectedResidualScore:  3,
+		},
+		{
+			name: "happy path, update residual likelihood only uses the stored residual impact",
+			request: testclient.UpdateRiskInput{
+				ResidualLikelihood: &enums.RiskLikelihoodVeryLow,
+			},
+			client:                 suite.Client.APIWithPAT,
+			ctx:                    context.Background(),
+			expectedResidualImpact: enums.RiskImpactModerate,
+			expectedResidualScore:  1.5,
+		},
+		{
+			name: "happy path, clear residual impact and set residual score in the same update",
+			request: testclient.UpdateRiskInput{
+				ClearResidualImpact: new(true),
+				ResidualScore:       new(float64(12)),
+			},
+			client:                 suite.Client.APIWithPAT,
+			ctx:                    context.Background(),
+			expectedResidualImpact: enums.RiskImpactHigh,
+			expectedResidualScore:  12,
+		},
+		{
+			name: "happy path, clearing residual score clears residual impact and likelihood",
+			request: testclient.UpdateRiskInput{
+				ClearResidualScore: new(true),
+			},
+			client:                suite.Client.APIWithPAT,
+			ctx:                   context.Background(),
+			expectedImpact:        enums.RiskImpactModerate,
+			expectedScore:         12,
+			expectResidualCleared: true,
 		},
 		{
 			name: "happy path, set status to mitigated, timestamp should be updated",
@@ -694,8 +811,26 @@ func TestMutationUpdateRisk(t *testing.T) {
 				assert.Check(t, is.DeepEqual(tc.request.Details, resp.UpdateRisk.Risk.Details))
 			}
 
-			if tc.request.Score != nil {
-				assert.Check(t, is.Equal(*tc.request.Score, *resp.UpdateRisk.Risk.Score))
+			if tc.expectedImpact != "" {
+				assert.Check(t, is.Equal(tc.expectedImpact, *resp.UpdateRisk.Risk.Impact))
+			}
+
+			if tc.expectedScore != 0 {
+				assert.Check(t, is.Equal(tc.expectedScore, *resp.UpdateRisk.Risk.Score))
+			}
+
+			if tc.expectedResidualImpact != "" {
+				assert.Check(t, is.Equal(tc.expectedResidualImpact, *resp.UpdateRisk.Risk.ResidualImpact))
+			}
+
+			if tc.expectedResidualScore != 0 {
+				assert.Check(t, is.Equal(tc.expectedResidualScore, *resp.UpdateRisk.Risk.ResidualScore))
+			}
+
+			if tc.expectResidualCleared {
+				assert.Check(t, is.Nil(resp.UpdateRisk.Risk.ResidualImpact))
+				assert.Check(t, is.Nil(resp.UpdateRisk.Risk.ResidualLikelihood))
+				assert.Check(t, is.Nil(resp.UpdateRisk.Risk.ResidualScore))
 			}
 
 			if tc.request.RiskDecision != nil {
@@ -874,7 +1009,27 @@ func TestMutationUpdateBulkRisk(t *testing.T) {
 			name: "happy path, update risk type and score",
 			ids:  []string{risk1.ID, risk2.ID},
 			input: testclient.UpdateRiskInput{
-				Score: new(int64(8)),
+				Score: new(float64(8)),
+			},
+			client:               suite.Client.API,
+			ctx:                  th.SharedTestUser1.UserCtx,
+			expectedUpdatedCount: 2,
+		},
+		{
+			name: "happy path, update likelihood only",
+			ids:  []string{risk1.ID, risk2.ID},
+			input: testclient.UpdateRiskInput{
+				Likelihood: &enums.RiskLikelihoodVeryHigh,
+			},
+			client:               suite.Client.API,
+			ctx:                  th.SharedTestUser1.UserCtx,
+			expectedUpdatedCount: 2,
+		},
+		{
+			name: "happy path, update residual likelihood only",
+			ids:  []string{risk1.ID, risk2.ID},
+			input: testclient.UpdateRiskInput{
+				ResidualLikelihood: &enums.RiskLikelihoodVeryLow,
 			},
 			client:               suite.Client.API,
 			ctx:                  th.SharedTestUser1.UserCtx,
@@ -989,4 +1144,12 @@ func TestMutationUpdateBulkRisk(t *testing.T) {
 	(&th.Cleanup[*generated.RiskDeleteOne]{Client: suite.Client.DB.Risk, IDs: []string{risk1.ID, risk2.ID, risk3.ID}}).MustDelete(th.SharedTestUser1.UserCtx, t)
 	(&th.Cleanup[*generated.RiskDeleteOne]{Client: suite.Client.DB.Risk, ID: riskAnotherUser.ID}).MustDelete(th.SharedTestUser2.UserCtx, t)
 	(&th.Cleanup[*generated.GroupDeleteOne]{Client: suite.Client.DB.Group, IDs: []string{stakeholderGroup.ID, delegateGroup.ID}}).MustDelete(th.SharedTestUser1.UserCtx, t)
+}
+
+func TestQueryRiskScoringMatrix(t *testing.T) {
+	resp, err := suite.Client.API.GetRiskScoringMatrix(th.SharedTestUser1.UserCtx)
+	assert.NilError(t, err)
+	assert.Assert(t, resp != nil)
+
+	assert.Check(t, is.DeepEqual(models.DefaultRiskScoringMatrix(), resp.RiskScoringMatrix))
 }
