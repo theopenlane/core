@@ -121,6 +121,7 @@ type TestGraphClient interface {
 	CloneBulkCSVControl(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*CloneBulkCSVControl, error)
 	CreateControlsByClone(ctx context.Context, input CloneControlInput, interceptors ...clientv2.RequestInterceptor) (*CreateControlsByClone, error)
 	CreateControlsByCloneReturnID(ctx context.Context, input CloneControlInput, interceptors ...clientv2.RequestInterceptor) (*CreateControlsByCloneReturnID, error)
+	CreateTrustCenterControlFromControl(ctx context.Context, controlID string, trustCenterVisibility *enums.TrustCenterControlVisibility, interceptors ...clientv2.RequestInterceptor) (*CreateTrustCenterControlFromControl, error)
 	GetControlCategories(ctx context.Context, interceptors ...clientv2.RequestInterceptor) (*GetControlCategories, error)
 	GetControlCategoriesWithFramework(ctx context.Context, where *ControlWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetControlCategoriesWithFramework, error)
 	GetControlsGroupByCategory(ctx context.Context, first *int64, last *int64, after *string, before *string, where *ControlWhereInput, orderBy []*ControlOrder, category *string, interceptors ...clientv2.RequestInterceptor) (*GetControlsGroupByCategory, error)
@@ -27011,6 +27012,91 @@ func (t *CreateControlsByCloneReturnID_CreateControlsByClone) GetControls() []*C
 		t = &CreateControlsByCloneReturnID_CreateControlsByClone{}
 	}
 	return t.Controls
+}
+
+type CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control struct {
+	Category              *string                             `json:"category,omitempty" graphql:"category"`
+	Description           *string                             `json:"description,omitempty" graphql:"description"`
+	ID                    string                              `json:"id" graphql:"id"`
+	IsTrustCenterControl  *bool                               `json:"isTrustCenterControl,omitempty" graphql:"isTrustCenterControl"`
+	RefCode               string                              `json:"refCode" graphql:"refCode"`
+	ReferenceFramework    *string                             `json:"referenceFramework,omitempty" graphql:"referenceFramework"`
+	Source                *enums.ControlSource                `json:"source,omitempty" graphql:"source"`
+	Subcategory           *string                             `json:"subcategory,omitempty" graphql:"subcategory"`
+	Title                 *string                             `json:"title,omitempty" graphql:"title"`
+	TrustCenterVisibility *enums.TrustCenterControlVisibility `json:"trustCenterVisibility,omitempty" graphql:"trustCenterVisibility"`
+}
+
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetCategory() *string {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.Category
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetDescription() *string {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.Description
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetID() string {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.ID
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetIsTrustCenterControl() *bool {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.IsTrustCenterControl
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetRefCode() string {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.RefCode
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetReferenceFramework() *string {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.ReferenceFramework
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetSource() *enums.ControlSource {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.Source
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetSubcategory() *string {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.Subcategory
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetTitle() *string {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.Title
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetTrustCenterVisibility() *enums.TrustCenterControlVisibility {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.TrustCenterVisibility
+}
+
+type CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl struct {
+	Control CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control `json:"control" graphql:"control"`
+}
+
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl) GetControl() *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl{}
+	}
+	return &t.Control
 }
 
 type GetControlCategoriesWithFramework_ControlCategoriesByFramework_Node struct {
@@ -180499,6 +180585,17 @@ func (t *CreateControlsByCloneReturnID) GetCreateControlsByClone() *CreateContro
 	return &t.CreateControlsByClone
 }
 
+type CreateTrustCenterControlFromControl struct {
+	CreateTrustCenterControlFromControl CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl `json:"createTrustCenterControlFromControl" graphql:"createTrustCenterControlFromControl"`
+}
+
+func (t *CreateTrustCenterControlFromControl) GetCreateTrustCenterControlFromControl() *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl{}
+	}
+	return &t.CreateTrustCenterControlFromControl
+}
+
 type GetControlCategories struct {
 	ControlCategories []string `json:"controlCategories,omitempty" graphql:"controlCategories"`
 }
@@ -194349,6 +194446,42 @@ func (c *Client) CreateControlsByCloneReturnID(ctx context.Context, input CloneC
 
 	var res CreateControlsByCloneReturnID
 	if err := c.Client.Post(ctx, "CreateControlsByCloneReturnID", CreateControlsByCloneReturnIDDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const CreateTrustCenterControlFromControlDocument = `mutation CreateTrustCenterControlFromControl ($controlID: ID!, $trustCenterVisibility: ControlTrustCenterControlVisibility) {
+	createTrustCenterControlFromControl(controlID: $controlID, trustCenterVisibility: $trustCenterVisibility) {
+		control {
+			id
+			refCode
+			title
+			description
+			category
+			subcategory
+			source
+			referenceFramework
+			isTrustCenterControl
+			trustCenterVisibility
+		}
+	}
+}
+`
+
+func (c *Client) CreateTrustCenterControlFromControl(ctx context.Context, controlID string, trustCenterVisibility *enums.TrustCenterControlVisibility, interceptors ...clientv2.RequestInterceptor) (*CreateTrustCenterControlFromControl, error) {
+	vars := map[string]any{
+		"controlID":             controlID,
+		"trustCenterVisibility": trustCenterVisibility,
+	}
+
+	var res CreateTrustCenterControlFromControl
+	if err := c.Client.Post(ctx, "CreateTrustCenterControlFromControl", CreateTrustCenterControlFromControlDocument, &res, vars, interceptors...); err != nil {
 		if c.Client.ParseDataWhenErrors {
 			return &res, err
 		}
@@ -233077,6 +233210,7 @@ var DocumentOperationNames = map[string]string{
 	CloneBulkCSVControlDocument:                         "CloneBulkCSVControl",
 	CreateControlsByCloneDocument:                       "CreateControlsByClone",
 	CreateControlsByCloneReturnIDDocument:               "CreateControlsByCloneReturnID",
+	CreateTrustCenterControlFromControlDocument:         "CreateTrustCenterControlFromControl",
 	GetControlCategoriesDocument:                        "GetControlCategories",
 	GetControlCategoriesWithFrameworkDocument:           "GetControlCategoriesWithFramework",
 	GetControlsGroupByCategoryDocument:                  "GetControlsGroupByCategory",

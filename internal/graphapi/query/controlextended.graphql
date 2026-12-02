@@ -120,6 +120,23 @@ mutation CreateControlsByCloneReturnID($input: CloneControlInput!) {
   }
 }
 
+mutation CreateTrustCenterControlFromControl($controlID: ID!, $trustCenterVisibility: ControlTrustCenterControlVisibility) {
+  createTrustCenterControlFromControl(controlID: $controlID, trustCenterVisibility: $trustCenterVisibility) {
+    control {
+      id
+      refCode
+      title
+      description
+      category
+      subcategory
+      source
+      referenceFramework
+      isTrustCenterControl
+      trustCenterVisibility
+    }
+  }
+}
+
 query GetControlCategories {
   controlCategories
 }

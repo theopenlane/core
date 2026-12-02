@@ -47064,6 +47064,20 @@ type Mutation {
 		input: Upload!
 	): ControlBulkCreatePayload!
 	"""
+	Create a trust center control from the public representation of an existing control and map the two together
+	"""
+	createTrustCenterControlFromControl(
+		"""
+		id of the control to create the trust center control from
+		"""
+		controlID: ID!
+
+		"""
+		visibility of the trust center control, defaults to NOT_VISIBLE
+		"""
+		trustCenterVisibility: ControlTrustCenterControlVisibility
+	): ControlCreatePayload!
+	"""
 	Create a new controlImplementation
 	"""
 	createControlImplementation(
