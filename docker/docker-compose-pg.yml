@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:18
+    image: postgres:19
     command: postgres -c 'max_connections=150'
     ports:
       - "5432:5432"
