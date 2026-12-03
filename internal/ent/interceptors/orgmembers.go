@@ -196,42 +196,43 @@ func dedupeOrgMembers(ctx context.Context, members []*generated.OrgMembership) (
 		})
 	}
 
-	seen := map[string]*generated.OrgMembership{}
-	deduped := []*generated.OrgMembership{}
+	seen := map[string]int{}
+	deduped := make([]bool, len(members))
 
-	for _, om := range members {
+	for idx, om := range members {
 		org := om.Edges.Organization
 		if org == nil {
 			org = orgsMap[om.OrganizationID]
 		}
 
 		if org == nil {
-			deduped = append(deduped, om)
-			seen[om.UserID] = om
+			seen[om.UserID] = idx
 
 			continue
 		}
 
-		// we dedupe for hierarchical orgs, we should skip this if the org has no parent or children
 		children, err := org.QueryChildren().All(ctx)
 		if err != nil {
 			return nil, err
 		}
 
-		if org.ParentOrganizationID == "" && len(children) == 0 {
-			deduped = append(deduped, om)
-			seen[om.UserID] = om
+		shouldSkip := org.ParentOrganizationID == "" && len(children) == 0
+		knownIdx, ok := seen[om.UserID]
 
-			continue
-		}
-
-		if _, ok := seen[om.UserID]; !ok {
-			deduped = append(deduped, om)
-			seen[om.UserID] = om
+		switch {
+		case !ok, shouldSkip:
+			seen[om.UserID] = idx
+		case members[knownIdx].IsDeleted && !om.IsDeleted:
+			deduped[knownIdx] = true
+			seen[om.UserID] = idx
+		default:
+			deduped[idx] = true
 		}
 	}
 
-	return deduped, nil
+	return lo.Filter(members, func(_ *generated.OrgMembership, index int) bool {
+		return !deduped[index]
+	}), nil
 }
 
 // orgMembersSkipInterceptor includes conditions to skip the org members interceptor
