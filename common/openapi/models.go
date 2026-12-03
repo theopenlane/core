@@ -96,6 +96,13 @@ type AuthData struct {
 	TokenType string `json:"token_type,omitempty" description:"The type of token being returned" example:"bearer"`
 }
 
+type AuthSecurityRequirements struct {
+	// NeedsSSO is the needs_sso value
+	NeedsSSO bool `json:"needs_sso,omitempty"`
+	// TFASetupRequired is the tfa_required value
+	TFASetupRequired bool `json:"tfa_required,omitempty"`
+}
+
 // =========
 // LOGIN
 // =========
@@ -118,10 +125,9 @@ type LoginResponse struct {
 	rout.Reply
 	// AuthData is the authdata value
 	AuthData
+	AuthSecurityRequirements
 	// TFAEnabled is the tfa_enabled value
 	TFAEnabled bool `json:"tfa_enabled,omitempty"`
-	// TFASetupRequired is the tfa_required value
-	TFASetupRequired bool `json:"tfa_required,omitempty"`
 	// RedirectURI directs the caller to a second factor identity provider; set for the Openlane support login path
 	RedirectURI string `json:"redirect_uri,omitempty"`
 	// Message is the message value
@@ -510,8 +516,7 @@ type SwitchOrganizationResponse struct {
 	rout.Reply
 	// AuthData is the authdata value
 	AuthData
-	// NeedsSSO is the needs_sso value
-	NeedsSSO bool `json:"needs_sso,omitempty"`
+	AuthSecurityRequirements
 	// NeedsTFA is the needs_tfa value
 	NeedsTFA bool `json:"needs_tfa,omitempty"`
 	// RedirectURI is the redirect_uri value
@@ -586,6 +591,7 @@ type VerifyResponse struct {
 	Message string `json:"message,omitempty"`
 	// AuthData is the authdata value
 	AuthData
+	AuthSecurityRequirements
 }
 
 // ExampleResponse returns an example VerifyResponse for OpenAPI documentation
@@ -1477,10 +1483,9 @@ type InviteResponse struct {
 	JoinedOrgID string `json:"joined_org_id" description:"The ID of the organization the user joined" example:"01JJFVMGENQS9ZG3GVA50QVX5E"`
 	// Role is the role value
 	Role string `json:"role" description:"The role the user has in the organization" example:"admin"`
-	// NeedsSSO is the needs_sso value
-	NeedsSSO bool `json:"needs_sso,omitempty"`
 	// AuthData is the authdata value
 	AuthData
+	AuthSecurityRequirements
 }
 
 // ExampleResponse returns an example InviteResponse for OpenAPI documentation
