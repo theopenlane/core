@@ -15,6 +15,7 @@ import (
 	"github.com/theopenlane/entx"
 	"github.com/theopenlane/entx/accessmap"
 	"github.com/theopenlane/entx/history"
+	"github.com/theopenlane/gqlgen-plugins/groupby"
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
@@ -156,6 +157,7 @@ func (DirectoryGroup) Fields() []ent.Field {
 			Nillable().
 			Annotations(
 				entgql.OrderField("directory_name"),
+				groupby.Groupable(),
 			),
 	}
 }

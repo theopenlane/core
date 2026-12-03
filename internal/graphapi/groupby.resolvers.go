@@ -12,7 +12,12 @@ import (
 	"entgo.io/contrib/entgql"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
+	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
+	"github.com/theopenlane/core/v2/internal/ent/generated/directoryaccount"
+	"github.com/theopenlane/core/v2/internal/ent/generated/directorygroup"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
+	"github.com/theopenlane/core/v2/internal/ent/generated/review"
+	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
 	"github.com/theopenlane/core/v2/internal/ent/generated/vulnerability"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
@@ -50,6 +55,105 @@ func (r *controlGroupByBucketResolver) Controls(ctx context.Context, obj *groupb
 		generated.WithControlOrder(orderBy))
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "control"})
+	}
+
+	return res, err
+}
+
+// CustomTypeEnums is the resolver for the customTypeEnums field.
+func (r *customTypeEnumGroupByBucketResolver) CustomTypeEnums(ctx context.Context, obj *groupby.Bucket, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CustomTypeEnumOrder) (*generated.CustomTypeEnumConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = []*generated.CustomTypeEnumOrder{
+			{
+				Field:     generated.CustomTypeEnumOrderFieldCreatedAt,
+				Direction: entgql.OrderDirectionDesc,
+			},
+		}
+	}
+
+	query, err := withTransactionalMutation(ctx).CustomTypeEnum.Query().Where(predicate.CustomTypeEnum(obj.Filter)).CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "customtypeenum"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		generated.WithCustomTypeEnumOrder(orderBy))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "customtypeenum"})
+	}
+
+	return res, err
+}
+
+// DirectoryAccounts is the resolver for the directoryAccounts field.
+func (r *directoryAccountGroupByBucketResolver) DirectoryAccounts(ctx context.Context, obj *groupby.Bucket, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryAccountOrder) (*generated.DirectoryAccountConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = []*generated.DirectoryAccountOrder{
+			{
+				Field:     generated.DirectoryAccountOrderFieldCreatedAt,
+				Direction: entgql.OrderDirectionDesc,
+			},
+		}
+	}
+
+	query, err := withTransactionalMutation(ctx).DirectoryAccount.Query().Where(predicate.DirectoryAccount(obj.Filter)).CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "directoryaccount"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		generated.WithDirectoryAccountOrder(orderBy))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "directoryaccount"})
+	}
+
+	return res, err
+}
+
+// DirectoryGroups is the resolver for the directoryGroups field.
+func (r *directoryGroupGroupByBucketResolver) DirectoryGroups(ctx context.Context, obj *groupby.Bucket, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryGroupOrder) (*generated.DirectoryGroupConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = []*generated.DirectoryGroupOrder{
+			{
+				Field:     generated.DirectoryGroupOrderFieldCreatedAt,
+				Direction: entgql.OrderDirectionDesc,
+			},
+		}
+	}
+
+	query, err := withTransactionalMutation(ctx).DirectoryGroup.Query().Where(predicate.DirectoryGroup(obj.Filter)).CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "directorygroup"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		generated.WithDirectoryGroupOrder(orderBy))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "directorygroup"})
 	}
 
 	return res, err
@@ -101,6 +205,260 @@ func (r *queryResolver) ControlsGroupBy(ctx context.Context, field model.Control
 		total, err = query.Modify(groupQuery.TotalModifier).Int(ctx)
 		if err != nil {
 			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "control"})
+		}
+	}
+
+	return groupQuery.Connection(rows, total), nil
+}
+
+// CustomTypeEnumsGroupBy is the resolver for the customTypeEnumsGroupBy field.
+func (r *queryResolver) CustomTypeEnumsGroupBy(ctx context.Context, field model.CustomTypeEnumGroupByField, where *generated.CustomTypeEnumWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) (*groupby.Connection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	var column string
+
+	switch field {
+	case model.CustomTypeEnumGroupByFieldObjectType:
+		column = customtypeenum.FieldObjectType
+	default:
+		return nil, parseRequestError(ctx, groupby.ErrInvalidField, common.Action{Action: common.ActionGet, Object: "customtypeenum"})
+	}
+
+	var (
+		filter predicate.CustomTypeEnum
+		rows   []groupby.Row
+		total  int
+		err    error
+	)
+
+	query := withTransactionalMutation(ctx).CustomTypeEnum.Query()
+
+	if where != nil {
+		filter, err = where.P()
+		if err != nil && !errors.Is(err, generated.ErrEmptyCustomTypeEnumWhereInput) {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "customtypeenum"})
+		}
+	}
+
+	if filter != nil {
+		query = query.Where(filter)
+	}
+
+	groupQuery := groupby.NewQuery(column, filter, orderBy, after, first, before, last)
+
+	if err := query.Clone().Modify(groupQuery.Modifier).Scan(ctx, &rows); err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "customtypeenum"})
+	}
+
+	if graphutils.CheckForRequestedField(ctx, "totalCount") {
+		total, err = query.Modify(groupQuery.TotalModifier).Int(ctx)
+		if err != nil {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "customtypeenum"})
+		}
+	}
+
+	return groupQuery.Connection(rows, total), nil
+}
+
+// DirectoryAccountsGroupBy is the resolver for the directoryAccountsGroupBy field.
+func (r *queryResolver) DirectoryAccountsGroupBy(ctx context.Context, field model.DirectoryAccountGroupByField, where *generated.DirectoryAccountWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) (*groupby.Connection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	var column string
+
+	switch field {
+	case model.DirectoryAccountGroupByFieldDirectoryName:
+		column = directoryaccount.FieldDirectoryName
+	default:
+		return nil, parseRequestError(ctx, groupby.ErrInvalidField, common.Action{Action: common.ActionGet, Object: "directoryaccount"})
+	}
+
+	var (
+		filter predicate.DirectoryAccount
+		rows   []groupby.Row
+		total  int
+		err    error
+	)
+
+	query := withTransactionalMutation(ctx).DirectoryAccount.Query()
+
+	if where != nil {
+		filter, err = where.P()
+		if err != nil && !errors.Is(err, generated.ErrEmptyDirectoryAccountWhereInput) {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "directoryaccount"})
+		}
+	}
+
+	if filter != nil {
+		query = query.Where(filter)
+	}
+
+	groupQuery := groupby.NewQuery(column, filter, orderBy, after, first, before, last)
+
+	if err := query.Clone().Modify(groupQuery.Modifier).Scan(ctx, &rows); err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "directoryaccount"})
+	}
+
+	if graphutils.CheckForRequestedField(ctx, "totalCount") {
+		total, err = query.Modify(groupQuery.TotalModifier).Int(ctx)
+		if err != nil {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "directoryaccount"})
+		}
+	}
+
+	return groupQuery.Connection(rows, total), nil
+}
+
+// DirectoryGroupsGroupBy is the resolver for the directoryGroupsGroupBy field.
+func (r *queryResolver) DirectoryGroupsGroupBy(ctx context.Context, field model.DirectoryGroupGroupByField, where *generated.DirectoryGroupWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) (*groupby.Connection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	var column string
+
+	switch field {
+	case model.DirectoryGroupGroupByFieldDirectoryName:
+		column = directorygroup.FieldDirectoryName
+	default:
+		return nil, parseRequestError(ctx, groupby.ErrInvalidField, common.Action{Action: common.ActionGet, Object: "directorygroup"})
+	}
+
+	var (
+		filter predicate.DirectoryGroup
+		rows   []groupby.Row
+		total  int
+		err    error
+	)
+
+	query := withTransactionalMutation(ctx).DirectoryGroup.Query()
+
+	if where != nil {
+		filter, err = where.P()
+		if err != nil && !errors.Is(err, generated.ErrEmptyDirectoryGroupWhereInput) {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "directorygroup"})
+		}
+	}
+
+	if filter != nil {
+		query = query.Where(filter)
+	}
+
+	groupQuery := groupby.NewQuery(column, filter, orderBy, after, first, before, last)
+
+	if err := query.Clone().Modify(groupQuery.Modifier).Scan(ctx, &rows); err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "directorygroup"})
+	}
+
+	if graphutils.CheckForRequestedField(ctx, "totalCount") {
+		total, err = query.Modify(groupQuery.TotalModifier).Int(ctx)
+		if err != nil {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "directorygroup"})
+		}
+	}
+
+	return groupQuery.Connection(rows, total), nil
+}
+
+// ReviewsGroupBy is the resolver for the reviewsGroupBy field.
+func (r *queryResolver) ReviewsGroupBy(ctx context.Context, field model.ReviewGroupByField, where *generated.ReviewWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) (*groupby.Connection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	var column string
+
+	switch field {
+	case model.ReviewGroupByFieldReviewKindName:
+		column = review.FieldReviewKindName
+	case model.ReviewGroupByFieldReviewClassificationName:
+		column = review.FieldReviewClassificationName
+	default:
+		return nil, parseRequestError(ctx, groupby.ErrInvalidField, common.Action{Action: common.ActionGet, Object: "review"})
+	}
+
+	var (
+		filter predicate.Review
+		rows   []groupby.Row
+		total  int
+		err    error
+	)
+
+	query := withTransactionalMutation(ctx).Review.Query()
+
+	if where != nil {
+		filter, err = where.P()
+		if err != nil && !errors.Is(err, generated.ErrEmptyReviewWhereInput) {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "review"})
+		}
+	}
+
+	if filter != nil {
+		query = query.Where(filter)
+	}
+
+	groupQuery := groupby.NewQuery(column, filter, orderBy, after, first, before, last)
+
+	if err := query.Clone().Modify(groupQuery.Modifier).Scan(ctx, &rows); err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "review"})
+	}
+
+	if graphutils.CheckForRequestedField(ctx, "totalCount") {
+		total, err = query.Modify(groupQuery.TotalModifier).Int(ctx)
+		if err != nil {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "review"})
+		}
+	}
+
+	return groupQuery.Connection(rows, total), nil
+}
+
+// RisksGroupBy is the resolver for the risksGroupBy field.
+func (r *queryResolver) RisksGroupBy(ctx context.Context, field model.RiskGroupByField, where *generated.RiskWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) (*groupby.Connection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	var column string
+
+	switch field {
+	case model.RiskGroupByFieldRiskKindName:
+		column = risk.FieldRiskKindName
+	case model.RiskGroupByFieldRiskCategoryName:
+		column = risk.FieldRiskCategoryName
+	default:
+		return nil, parseRequestError(ctx, groupby.ErrInvalidField, common.Action{Action: common.ActionGet, Object: "risk"})
+	}
+
+	var (
+		filter predicate.Risk
+		rows   []groupby.Row
+		total  int
+		err    error
+	)
+
+	query := withTransactionalMutation(ctx).Risk.Query()
+
+	if where != nil {
+		filter, err = where.P()
+		if err != nil && !errors.Is(err, generated.ErrEmptyRiskWhereInput) {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "risk"})
+		}
+	}
+
+	if filter != nil {
+		query = query.Where(filter)
+	}
+
+	groupQuery := groupby.NewQuery(column, filter, orderBy, after, first, before, last)
+
+	if err := query.Clone().Modify(groupQuery.Modifier).Scan(ctx, &rows); err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "risk"})
+	}
+
+	if graphutils.CheckForRequestedField(ctx, "totalCount") {
+		total, err = query.Modify(groupQuery.TotalModifier).Int(ctx)
+		if err != nil {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "risk"})
 		}
 	}
 
@@ -217,6 +575,72 @@ func (r *queryResolver) VulnerabilitiesGroupBy(ctx context.Context, field model.
 	return groupQuery.Connection(rows, total), nil
 }
 
+// Reviews is the resolver for the reviews field.
+func (r *reviewGroupByBucketResolver) Reviews(ctx context.Context, obj *groupby.Bucket, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReviewOrder) (*generated.ReviewConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = []*generated.ReviewOrder{
+			{
+				Field:     generated.ReviewOrderFieldCreatedAt,
+				Direction: entgql.OrderDirectionDesc,
+			},
+		}
+	}
+
+	query, err := withTransactionalMutation(ctx).Review.Query().Where(predicate.Review(obj.Filter)).CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "review"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		generated.WithReviewOrder(orderBy))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "review"})
+	}
+
+	return res, err
+}
+
+// Risks is the resolver for the risks field.
+func (r *riskGroupByBucketResolver) Risks(ctx context.Context, obj *groupby.Bucket, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RiskOrder) (*generated.RiskConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = []*generated.RiskOrder{
+			{
+				Field:     generated.RiskOrderFieldCreatedAt,
+				Direction: entgql.OrderDirectionDesc,
+			},
+		}
+	}
+
+	query, err := withTransactionalMutation(ctx).Risk.Query().Where(predicate.Risk(obj.Filter)).CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "risk"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		generated.WithRiskOrder(orderBy))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "risk"})
+	}
+
+	return res, err
+}
+
 // Subcontrols is the resolver for the subcontrols field.
 func (r *subcontrolGroupByBucketResolver) Subcontrols(ctx context.Context, obj *groupby.Bucket, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubcontrolOrder) (*generated.SubcontrolConnection, error) {
 	// set page limit if nothing was set
@@ -288,6 +712,31 @@ func (r *Resolver) ControlGroupByBucket() gqlgenerated.ControlGroupByBucketResol
 	return &controlGroupByBucketResolver{r}
 }
 
+// CustomTypeEnumGroupByBucket returns gqlgenerated.CustomTypeEnumGroupByBucketResolver implementation.
+func (r *Resolver) CustomTypeEnumGroupByBucket() gqlgenerated.CustomTypeEnumGroupByBucketResolver {
+	return &customTypeEnumGroupByBucketResolver{r}
+}
+
+// DirectoryAccountGroupByBucket returns gqlgenerated.DirectoryAccountGroupByBucketResolver implementation.
+func (r *Resolver) DirectoryAccountGroupByBucket() gqlgenerated.DirectoryAccountGroupByBucketResolver {
+	return &directoryAccountGroupByBucketResolver{r}
+}
+
+// DirectoryGroupGroupByBucket returns gqlgenerated.DirectoryGroupGroupByBucketResolver implementation.
+func (r *Resolver) DirectoryGroupGroupByBucket() gqlgenerated.DirectoryGroupGroupByBucketResolver {
+	return &directoryGroupGroupByBucketResolver{r}
+}
+
+// ReviewGroupByBucket returns gqlgenerated.ReviewGroupByBucketResolver implementation.
+func (r *Resolver) ReviewGroupByBucket() gqlgenerated.ReviewGroupByBucketResolver {
+	return &reviewGroupByBucketResolver{r}
+}
+
+// RiskGroupByBucket returns gqlgenerated.RiskGroupByBucketResolver implementation.
+func (r *Resolver) RiskGroupByBucket() gqlgenerated.RiskGroupByBucketResolver {
+	return &riskGroupByBucketResolver{r}
+}
+
 // SubcontrolGroupByBucket returns gqlgenerated.SubcontrolGroupByBucketResolver implementation.
 func (r *Resolver) SubcontrolGroupByBucket() gqlgenerated.SubcontrolGroupByBucketResolver {
 	return &subcontrolGroupByBucketResolver{r}
@@ -299,7 +748,12 @@ func (r *Resolver) VulnerabilityGroupByBucket() gqlgenerated.VulnerabilityGroupB
 }
 
 type (
-	controlGroupByBucketResolver       struct{ *Resolver }
-	subcontrolGroupByBucketResolver    struct{ *Resolver }
-	vulnerabilityGroupByBucketResolver struct{ *Resolver }
+	controlGroupByBucketResolver          struct{ *Resolver }
+	customTypeEnumGroupByBucketResolver   struct{ *Resolver }
+	directoryAccountGroupByBucketResolver struct{ *Resolver }
+	directoryGroupGroupByBucketResolver   struct{ *Resolver }
+	reviewGroupByBucketResolver           struct{ *Resolver }
+	riskGroupByBucketResolver             struct{ *Resolver }
+	subcontrolGroupByBucketResolver       struct{ *Resolver }
+	vulnerabilityGroupByBucketResolver    struct{ *Resolver }
 )

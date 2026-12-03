@@ -125,11 +125,11 @@ type TestGraphClient interface {
 	CreateTrustCenterControlFromControl(ctx context.Context, controlID string, trustCenterVisibility *enums.TrustCenterControlVisibility, interceptors ...clientv2.RequestInterceptor) (*CreateTrustCenterControlFromControl, error)
 	GetControlCategories(ctx context.Context, interceptors ...clientv2.RequestInterceptor) (*GetControlCategories, error)
 	GetControlCategoriesWithFramework(ctx context.Context, where *ControlWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetControlCategoriesWithFramework, error)
+	GetControlsGroupBy(ctx context.Context, field ControlGroupByField, first *int64, last *int64, after *string, before *string, where *ControlWhereInput, orderBy *groupby.Order, rowsFirst *int64, rowsAfter *string, rowsOrderBy []*ControlOrder, interceptors ...clientv2.RequestInterceptor) (*GetControlsGroupBy, error)
 	GetControlsGroupByCategory(ctx context.Context, first *int64, last *int64, after *string, before *string, where *ControlWhereInput, orderBy []*ControlOrder, category *string, interceptors ...clientv2.RequestInterceptor) (*GetControlsGroupByCategory, error)
 	GetControlSubcategories(ctx context.Context, interceptors ...clientv2.RequestInterceptor) (*GetControlSubcategories, error)
 	GetControlSubcategoriesWithFramework(ctx context.Context, where *ControlWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetControlSubcategoriesWithFramework, error)
 	UpdateControlComment(ctx context.Context, updateControlCommentID string, input UpdateNoteInput, interceptors ...clientv2.RequestInterceptor) (*UpdateControlComment, error)
-	GetControlsGroupBy(ctx context.Context, field ControlGroupByField, first *int64, last *int64, after *string, before *string, where *ControlWhereInput, orderBy *groupby.Order, rowsFirst *int64, rowsAfter *string, rowsOrderBy []*ControlOrder, interceptors ...clientv2.RequestInterceptor) (*GetControlsGroupBy, error)
 	CreateBulkCSVControlImplementation(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*CreateBulkCSVControlImplementation, error)
 	CreateBulkControlImplementation(ctx context.Context, input []*CreateControlImplementationInput, interceptors ...clientv2.RequestInterceptor) (*CreateBulkControlImplementation, error)
 	CreateControlImplementation(ctx context.Context, input CreateControlImplementationInput, interceptors ...clientv2.RequestInterceptor) (*CreateControlImplementation, error)
@@ -27136,6 +27136,220 @@ func (t *GetControlCategoriesWithFramework_ControlCategoriesByFramework) GetNode
 	return &t.Node
 }
 
+type GetControlsGroupBy_ControlsGroupBy_PageInfo struct {
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy_PageInfo) GetEndCursor() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_PageInfo{}
+	}
+	return t.EndCursor
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_PageInfo) GetHasNextPage() bool {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_PageInfo{}
+	}
+	return t.HasNextPage
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_PageInfo) GetHasPreviousPage() bool {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_PageInfo{}
+	}
+	return t.HasPreviousPage
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_PageInfo) GetStartCursor() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_PageInfo{}
+	}
+	return t.StartCursor
+}
+
+type GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo struct {
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo) GetEndCursor() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo{}
+	}
+	return t.EndCursor
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo) GetHasNextPage() bool {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo{}
+	}
+	return t.HasNextPage
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo) GetHasPreviousPage() bool {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo{}
+	}
+	return t.HasPreviousPage
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo) GetStartCursor() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo{}
+	}
+	return t.StartCursor
+}
+
+type GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node struct {
+	Category           *string `json:"category,omitempty" graphql:"category"`
+	ID                 string  `json:"id" graphql:"id"`
+	OwnerID            *string `json:"ownerID,omitempty" graphql:"ownerID"`
+	RefCode            string  `json:"refCode" graphql:"refCode"`
+	ReferenceFramework *string `json:"referenceFramework,omitempty" graphql:"referenceFramework"`
+	Subcategory        *string `json:"subcategory,omitempty" graphql:"subcategory"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetCategory() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
+	}
+	return t.Category
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetID() string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
+	}
+	return t.ID
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetOwnerID() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
+	}
+	return t.OwnerID
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetRefCode() string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
+	}
+	return t.RefCode
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetReferenceFramework() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
+	}
+	return t.ReferenceFramework
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetSubcategory() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
+	}
+	return t.Subcategory
+}
+
+type GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges struct {
+	Node *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node `json:"node,omitempty" graphql:"node"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges) GetNode() *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges{}
+	}
+	return t.Node
+}
+
+type GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls struct {
+	Edges      []*GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges `json:"edges,omitempty" graphql:"edges"`
+	PageInfo   GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                                                           `json:"totalCount" graphql:"totalCount"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls) GetEdges() []*GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls{}
+	}
+	return t.Edges
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls) GetPageInfo() *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls{}
+	}
+	return &t.PageInfo
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls) GetTotalCount() int64 {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls{}
+	}
+	return t.TotalCount
+}
+
+type GetControlsGroupBy_ControlsGroupBy_Edges_Node struct {
+	Controls GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls `json:"controls" graphql:"controls"`
+	Count    int64                                                  `json:"count" graphql:"count"`
+	Key      *string                                                `json:"key,omitempty" graphql:"key"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node) GetControls() *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node{}
+	}
+	return &t.Controls
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node) GetCount() int64 {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node{}
+	}
+	return t.Count
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node) GetKey() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node{}
+	}
+	return t.Key
+}
+
+type GetControlsGroupBy_ControlsGroupBy_Edges struct {
+	Cursor string                                        `json:"cursor" graphql:"cursor"`
+	Node   GetControlsGroupBy_ControlsGroupBy_Edges_Node `json:"node" graphql:"node"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges) GetCursor() string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges{}
+	}
+	return t.Cursor
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges) GetNode() *GetControlsGroupBy_ControlsGroupBy_Edges_Node {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges{}
+	}
+	return &t.Node
+}
+
+type GetControlsGroupBy_ControlsGroupBy struct {
+	Edges      []*GetControlsGroupBy_ControlsGroupBy_Edges `json:"edges" graphql:"edges"`
+	PageInfo   GetControlsGroupBy_ControlsGroupBy_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                                       `json:"totalCount" graphql:"totalCount"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy) GetEdges() []*GetControlsGroupBy_ControlsGroupBy_Edges {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy{}
+	}
+	return t.Edges
+}
+func (t *GetControlsGroupBy_ControlsGroupBy) GetPageInfo() *GetControlsGroupBy_ControlsGroupBy_PageInfo {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy{}
+	}
+	return &t.PageInfo
+}
+func (t *GetControlsGroupBy_ControlsGroupBy) GetTotalCount() int64 {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy{}
+	}
+	return t.TotalCount
+}
+
 type GetControlsGroupByCategory_ControlsGroupByCategory_Edges_Node_Controls_Edges_Node struct {
 	ID                 string  `json:"id" graphql:"id"`
 	OwnerID            *string `json:"ownerID,omitempty" graphql:"ownerID"`
@@ -27473,220 +27687,6 @@ func (t *UpdateControlComment_UpdateControlComment) GetControl() *UpdateControlC
 		t = &UpdateControlComment_UpdateControlComment{}
 	}
 	return &t.Control
-}
-
-type GetControlsGroupBy_ControlsGroupBy_PageInfo struct {
-	EndCursor       *string "json:\"endCursor,omitempty\" graphql:\"endCursor\""
-	HasNextPage     bool    "json:\"hasNextPage\" graphql:\"hasNextPage\""
-	HasPreviousPage bool    "json:\"hasPreviousPage\" graphql:\"hasPreviousPage\""
-	StartCursor     *string "json:\"startCursor,omitempty\" graphql:\"startCursor\""
-}
-
-func (t *GetControlsGroupBy_ControlsGroupBy_PageInfo) GetEndCursor() *string {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_PageInfo{}
-	}
-	return t.EndCursor
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_PageInfo) GetHasNextPage() bool {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_PageInfo{}
-	}
-	return t.HasNextPage
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_PageInfo) GetHasPreviousPage() bool {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_PageInfo{}
-	}
-	return t.HasPreviousPage
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_PageInfo) GetStartCursor() *string {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_PageInfo{}
-	}
-	return t.StartCursor
-}
-
-type GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo struct {
-	EndCursor       *string "json:\"endCursor,omitempty\" graphql:\"endCursor\""
-	HasNextPage     bool    "json:\"hasNextPage\" graphql:\"hasNextPage\""
-	HasPreviousPage bool    "json:\"hasPreviousPage\" graphql:\"hasPreviousPage\""
-	StartCursor     *string "json:\"startCursor,omitempty\" graphql:\"startCursor\""
-}
-
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo) GetEndCursor() *string {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo{}
-	}
-	return t.EndCursor
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo) GetHasNextPage() bool {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo{}
-	}
-	return t.HasNextPage
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo) GetHasPreviousPage() bool {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo{}
-	}
-	return t.HasPreviousPage
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo) GetStartCursor() *string {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo{}
-	}
-	return t.StartCursor
-}
-
-type GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node struct {
-	Category           *string "json:\"category,omitempty\" graphql:\"category\""
-	ID                 string  "json:\"id\" graphql:\"id\""
-	OwnerID            *string "json:\"ownerID,omitempty\" graphql:\"ownerID\""
-	RefCode            string  "json:\"refCode\" graphql:\"refCode\""
-	ReferenceFramework *string "json:\"referenceFramework,omitempty\" graphql:\"referenceFramework\""
-	Subcategory        *string "json:\"subcategory,omitempty\" graphql:\"subcategory\""
-}
-
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetCategory() *string {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
-	}
-	return t.Category
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetID() string {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
-	}
-	return t.ID
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetOwnerID() *string {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
-	}
-	return t.OwnerID
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetRefCode() string {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
-	}
-	return t.RefCode
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetReferenceFramework() *string {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
-	}
-	return t.ReferenceFramework
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetSubcategory() *string {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
-	}
-	return t.Subcategory
-}
-
-type GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges struct {
-	Node *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node "json:\"node,omitempty\" graphql:\"node\""
-}
-
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges) GetNode() *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges{}
-	}
-	return t.Node
-}
-
-type GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls struct {
-	Edges      []*GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges "json:\"edges,omitempty\" graphql:\"edges\""
-	PageInfo   GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo "json:\"pageInfo\" graphql:\"pageInfo\""
-	TotalCount int64                                                           "json:\"totalCount\" graphql:\"totalCount\""
-}
-
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls) GetEdges() []*GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls{}
-	}
-	return t.Edges
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls) GetPageInfo() *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls{}
-	}
-	return &t.PageInfo
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls) GetTotalCount() int64 {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls{}
-	}
-	return t.TotalCount
-}
-
-type GetControlsGroupBy_ControlsGroupBy_Edges_Node struct {
-	Controls GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls "json:\"controls\" graphql:\"controls\""
-	Count    int64                                                  "json:\"count\" graphql:\"count\""
-	Key      *string                                                "json:\"key,omitempty\" graphql:\"key\""
-}
-
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node) GetControls() *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node{}
-	}
-	return &t.Controls
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node) GetCount() int64 {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node{}
-	}
-	return t.Count
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node) GetKey() *string {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node{}
-	}
-	return t.Key
-}
-
-type GetControlsGroupBy_ControlsGroupBy_Edges struct {
-	Cursor string                                        "json:\"cursor\" graphql:\"cursor\""
-	Node   GetControlsGroupBy_ControlsGroupBy_Edges_Node "json:\"node\" graphql:\"node\""
-}
-
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges) GetCursor() string {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges{}
-	}
-	return t.Cursor
-}
-func (t *GetControlsGroupBy_ControlsGroupBy_Edges) GetNode() *GetControlsGroupBy_ControlsGroupBy_Edges_Node {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy_Edges{}
-	}
-	return &t.Node
-}
-
-type GetControlsGroupBy_ControlsGroupBy struct {
-	Edges      []*GetControlsGroupBy_ControlsGroupBy_Edges "json:\"edges\" graphql:\"edges\""
-	PageInfo   GetControlsGroupBy_ControlsGroupBy_PageInfo "json:\"pageInfo\" graphql:\"pageInfo\""
-	TotalCount int64                                       "json:\"totalCount\" graphql:\"totalCount\""
-}
-
-func (t *GetControlsGroupBy_ControlsGroupBy) GetEdges() []*GetControlsGroupBy_ControlsGroupBy_Edges {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy{}
-	}
-	return t.Edges
-}
-func (t *GetControlsGroupBy_ControlsGroupBy) GetPageInfo() *GetControlsGroupBy_ControlsGroupBy_PageInfo {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy{}
-	}
-	return &t.PageInfo
-}
-func (t *GetControlsGroupBy_ControlsGroupBy) GetTotalCount() int64 {
-	if t == nil {
-		t = &GetControlsGroupBy_ControlsGroupBy{}
-	}
-	return t.TotalCount
 }
 
 type CreateBulkCSVControlImplementation_CreateBulkCSVControlImplementation_ControlImplementations_Controls_Edges_Node struct {
@@ -167489,10 +167489,10 @@ func (t *UpdateVulnerabilityComment_UpdateVulnerabilityComment) GetVulnerability
 }
 
 type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo struct {
-	EndCursor       *string "json:\"endCursor,omitempty\" graphql:\"endCursor\""
-	HasNextPage     bool    "json:\"hasNextPage\" graphql:\"hasNextPage\""
-	HasPreviousPage bool    "json:\"hasPreviousPage\" graphql:\"hasPreviousPage\""
-	StartCursor     *string "json:\"startCursor,omitempty\" graphql:\"startCursor\""
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
 }
 
 func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo) GetEndCursor() *string {
@@ -167521,10 +167521,10 @@ func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo) GetStartCurs
 }
 
 type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_PageInfo struct {
-	EndCursor       *string "json:\"endCursor,omitempty\" graphql:\"endCursor\""
-	HasNextPage     bool    "json:\"hasNextPage\" graphql:\"hasNextPage\""
-	HasPreviousPage bool    "json:\"hasPreviousPage\" graphql:\"hasPreviousPage\""
-	StartCursor     *string "json:\"startCursor,omitempty\" graphql:\"startCursor\""
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
 }
 
 func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_PageInfo) GetEndCursor() *string {
@@ -167553,84 +167553,84 @@ func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabili
 }
 
 type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node struct {
-	AssignedTo                    *string              "json:\"assignedTo,omitempty\" graphql:\"assignedTo\""
-	AssignedToGroupID             *string              "json:\"assignedToGroupID,omitempty\" graphql:\"assignedToGroupID\""
-	AssignedToIdentityHolderID    *string              "json:\"assignedToIdentityHolderID,omitempty\" graphql:\"assignedToIdentityHolderID\""
-	AssignedToUserID              *string              "json:\"assignedToUserID,omitempty\" graphql:\"assignedToUserID\""
-	AutoDismissedAt               *models.DateTime     "json:\"autoDismissedAt,omitempty\" graphql:\"autoDismissedAt\""
-	Blocking                      *bool                "json:\"blocking,omitempty\" graphql:\"blocking\""
-	Category                      *string              "json:\"category,omitempty\" graphql:\"category\""
-	CreatedAt                     *time.Time           "json:\"createdAt,omitempty\" graphql:\"createdAt\""
-	CreatedBy                     *string              "json:\"createdBy,omitempty\" graphql:\"createdBy\""
-	CveID                         *string              "json:\"cveID,omitempty\" graphql:\"cveID\""
-	CweIds                        []string             "json:\"cweIds,omitempty\" graphql:\"cweIds\""
-	DependencyScope               *string              "json:\"dependencyScope,omitempty\" graphql:\"dependencyScope\""
-	Description                   *string              "json:\"description,omitempty\" graphql:\"description\""
-	DiscoveredAt                  *models.DateTime     "json:\"discoveredAt,omitempty\" graphql:\"discoveredAt\""
-	DismissedAt                   *models.DateTime     "json:\"dismissedAt,omitempty\" graphql:\"dismissedAt\""
-	DismissedComment              *string              "json:\"dismissedComment,omitempty\" graphql:\"dismissedComment\""
-	DismissedReason               *string              "json:\"dismissedReason,omitempty\" graphql:\"dismissedReason\""
-	DisplayID                     string               "json:\"displayID\" graphql:\"displayID\""
-	DisplayName                   *string              "json:\"displayName,omitempty\" graphql:\"displayName\""
-	EnvironmentID                 *string              "json:\"environmentID,omitempty\" graphql:\"environmentID\""
-	EnvironmentName               *string              "json:\"environmentName,omitempty\" graphql:\"environmentName\""
-	Exploitability                *float64             "json:\"exploitability,omitempty\" graphql:\"exploitability\""
-	ExternalID                    string               "json:\"externalID\" graphql:\"externalID\""
-	ExternalOwnerID               *string              "json:\"externalOwnerID,omitempty\" graphql:\"externalOwnerID\""
-	ExternalURI                   *string              "json:\"externalURI,omitempty\" graphql:\"externalURI\""
-	FirstPatchedVersion           *string              "json:\"firstPatchedVersion,omitempty\" graphql:\"firstPatchedVersion\""
-	FixAvailable                  *bool                "json:\"fixAvailable,omitempty\" graphql:\"fixAvailable\""
-	FixedAt                       *models.DateTime     "json:\"fixedAt,omitempty\" graphql:\"fixedAt\""
-	ID                            string               "json:\"id\" graphql:\"id\""
-	Impact                        *float64             "json:\"impact,omitempty\" graphql:\"impact\""
-	Impacts                       []string             "json:\"impacts,omitempty\" graphql:\"impacts\""
-	IntegrationRunID              *string              "json:\"integrationRunID,omitempty\" graphql:\"integrationRunID\""
-	InternalNotes                 *string              "json:\"internalNotes,omitempty\" graphql:\"internalNotes\""
-	InternalOwner                 *string              "json:\"internalOwner,omitempty\" graphql:\"internalOwner\""
-	InternalOwnerGroupID          *string              "json:\"internalOwnerGroupID,omitempty\" graphql:\"internalOwnerGroupID\""
-	InternalOwnerIdentityHolderID *string              "json:\"internalOwnerIdentityHolderID,omitempty\" graphql:\"internalOwnerIdentityHolderID\""
-	InternalOwnerUserID           *string              "json:\"internalOwnerUserID,omitempty\" graphql:\"internalOwnerUserID\""
-	ManagedBy                     *string              "json:\"managedBy,omitempty\" graphql:\"managedBy\""
-	ManifestPath                  *string              "json:\"manifestPath,omitempty\" graphql:\"manifestPath\""
-	Metadata                      map[string]any       "json:\"metadata,omitempty\" graphql:\"metadata\""
-	Open                          *bool                "json:\"open,omitempty\" graphql:\"open\""
-	OwnerID                       *string              "json:\"ownerID,omitempty\" graphql:\"ownerID\""
-	PackageEcosystem              *string              "json:\"packageEcosystem,omitempty\" graphql:\"packageEcosystem\""
-	PackageName                   *string              "json:\"packageName,omitempty\" graphql:\"packageName\""
-	Priority                      *string              "json:\"priority,omitempty\" graphql:\"priority\""
-	Production                    *bool                "json:\"production,omitempty\" graphql:\"production\""
-	Public                        *bool                "json:\"public,omitempty\" graphql:\"public\""
-	PublishedAt                   *models.DateTime     "json:\"publishedAt,omitempty\" graphql:\"publishedAt\""
-	RawPayload                    map[string]any       "json:\"rawPayload,omitempty\" graphql:\"rawPayload\""
-	References                    []string             "json:\"references,omitempty\" graphql:\"references\""
-	RemediationSLA                *int64               "json:\"remediationSLA,omitempty\" graphql:\"remediationSLA\""
-	ReviewedBy                    *string              "json:\"reviewedBy,omitempty\" graphql:\"reviewedBy\""
-	ReviewedByGroupID             *string              "json:\"reviewedByGroupID,omitempty\" graphql:\"reviewedByGroupID\""
-	ReviewedByIdentityHolderID    *string              "json:\"reviewedByIdentityHolderID,omitempty\" graphql:\"reviewedByIdentityHolderID\""
-	ReviewedByUserID              *string              "json:\"reviewedByUserID,omitempty\" graphql:\"reviewedByUserID\""
-	ScopeID                       *string              "json:\"scopeID,omitempty\" graphql:\"scopeID\""
-	ScopeName                     *string              "json:\"scopeName,omitempty\" graphql:\"scopeName\""
-	Score                         *float64             "json:\"score,omitempty\" graphql:\"score\""
-	SecurityLevel                 *enums.SecurityLevel "json:\"securityLevel,omitempty\" graphql:\"securityLevel\""
-	Severity                      *string              "json:\"severity,omitempty\" graphql:\"severity\""
-	Source                        *string              "json:\"source,omitempty\" graphql:\"source\""
-	SourceDefinitionID            *string              "json:\"sourceDefinitionID,omitempty\" graphql:\"sourceDefinitionID\""
-	SourceDefinitionVersion       *string              "json:\"sourceDefinitionVersion,omitempty\" graphql:\"sourceDefinitionVersion\""
-	SourceInstanceID              *string              "json:\"sourceInstanceID,omitempty\" graphql:\"sourceInstanceID\""
-	SourceUpdatedAt               *models.DateTime     "json:\"sourceUpdatedAt,omitempty\" graphql:\"sourceUpdatedAt\""
-	Summary                       *string              "json:\"summary,omitempty\" graphql:\"summary\""
-	SystemInternalID              *string              "json:\"systemInternalID,omitempty\" graphql:\"systemInternalID\""
-	SystemOwned                   *bool                "json:\"systemOwned,omitempty\" graphql:\"systemOwned\""
-	Tags                          []string             "json:\"tags,omitempty\" graphql:\"tags\""
-	UpdatedAt                     *time.Time           "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
-	UpdatedBy                     *string              "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
-	UpdatedByImpersonator         *string              "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
-	Validated                     *bool                "json:\"validated,omitempty\" graphql:\"validated\""
-	Vector                        *string              "json:\"vector,omitempty\" graphql:\"vector\""
-	VulnerabilityStatusID         *string              "json:\"vulnerabilityStatusID,omitempty\" graphql:\"vulnerabilityStatusID\""
-	VulnerabilityStatusName       *string              "json:\"vulnerabilityStatusName,omitempty\" graphql:\"vulnerabilityStatusName\""
-	VulnerableVersionRange        *string              "json:\"vulnerableVersionRange,omitempty\" graphql:\"vulnerableVersionRange\""
-	WorkflowEligibleMarker        *bool                "json:\"workflowEligibleMarker,omitempty\" graphql:\"workflowEligibleMarker\""
+	AssignedTo                    *string              `json:"assignedTo,omitempty" graphql:"assignedTo"`
+	AssignedToGroupID             *string              `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
+	AssignedToIdentityHolderID    *string              `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
+	AssignedToUserID              *string              `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
+	AutoDismissedAt               *models.DateTime     `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
+	Blocking                      *bool                `json:"blocking,omitempty" graphql:"blocking"`
+	Category                      *string              `json:"category,omitempty" graphql:"category"`
+	CreatedAt                     *time.Time           `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy                     *string              `json:"createdBy,omitempty" graphql:"createdBy"`
+	CveID                         *string              `json:"cveID,omitempty" graphql:"cveID"`
+	CweIds                        []string             `json:"cweIds,omitempty" graphql:"cweIds"`
+	DependencyScope               *string              `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
+	Description                   *string              `json:"description,omitempty" graphql:"description"`
+	DiscoveredAt                  *models.DateTime     `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
+	DismissedAt                   *models.DateTime     `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
+	DismissedComment              *string              `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
+	DismissedReason               *string              `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
+	DisplayID                     string               `json:"displayID" graphql:"displayID"`
+	DisplayName                   *string              `json:"displayName,omitempty" graphql:"displayName"`
+	EnvironmentID                 *string              `json:"environmentID,omitempty" graphql:"environmentID"`
+	EnvironmentName               *string              `json:"environmentName,omitempty" graphql:"environmentName"`
+	Exploitability                *float64             `json:"exploitability,omitempty" graphql:"exploitability"`
+	ExternalID                    string               `json:"externalID" graphql:"externalID"`
+	ExternalOwnerID               *string              `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
+	ExternalURI                   *string              `json:"externalURI,omitempty" graphql:"externalURI"`
+	FirstPatchedVersion           *string              `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
+	FixAvailable                  *bool                `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
+	FixedAt                       *models.DateTime     `json:"fixedAt,omitempty" graphql:"fixedAt"`
+	ID                            string               `json:"id" graphql:"id"`
+	Impact                        *float64             `json:"impact,omitempty" graphql:"impact"`
+	Impacts                       []string             `json:"impacts,omitempty" graphql:"impacts"`
+	IntegrationRunID              *string              `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
+	InternalNotes                 *string              `json:"internalNotes,omitempty" graphql:"internalNotes"`
+	InternalOwner                 *string              `json:"internalOwner,omitempty" graphql:"internalOwner"`
+	InternalOwnerGroupID          *string              `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
+	InternalOwnerIdentityHolderID *string              `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
+	InternalOwnerUserID           *string              `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
+	ManagedBy                     *string              `json:"managedBy,omitempty" graphql:"managedBy"`
+	ManifestPath                  *string              `json:"manifestPath,omitempty" graphql:"manifestPath"`
+	Metadata                      map[string]any       `json:"metadata,omitempty" graphql:"metadata"`
+	Open                          *bool                `json:"open,omitempty" graphql:"open"`
+	OwnerID                       *string              `json:"ownerID,omitempty" graphql:"ownerID"`
+	PackageEcosystem              *string              `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
+	PackageName                   *string              `json:"packageName,omitempty" graphql:"packageName"`
+	Priority                      *string              `json:"priority,omitempty" graphql:"priority"`
+	Production                    *bool                `json:"production,omitempty" graphql:"production"`
+	Public                        *bool                `json:"public,omitempty" graphql:"public"`
+	PublishedAt                   *models.DateTime     `json:"publishedAt,omitempty" graphql:"publishedAt"`
+	RawPayload                    map[string]any       `json:"rawPayload,omitempty" graphql:"rawPayload"`
+	References                    []string             `json:"references,omitempty" graphql:"references"`
+	RemediationSLA                *int64               `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
+	ReviewedBy                    *string              `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
+	ReviewedByGroupID             *string              `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
+	ReviewedByIdentityHolderID    *string              `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
+	ReviewedByUserID              *string              `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
+	ScopeID                       *string              `json:"scopeID,omitempty" graphql:"scopeID"`
+	ScopeName                     *string              `json:"scopeName,omitempty" graphql:"scopeName"`
+	Score                         *float64             `json:"score,omitempty" graphql:"score"`
+	SecurityLevel                 *enums.SecurityLevel `json:"securityLevel,omitempty" graphql:"securityLevel"`
+	Severity                      *string              `json:"severity,omitempty" graphql:"severity"`
+	Source                        *string              `json:"source,omitempty" graphql:"source"`
+	SourceDefinitionID            *string              `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
+	SourceDefinitionVersion       *string              `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
+	SourceInstanceID              *string              `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
+	SourceUpdatedAt               *models.DateTime     `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
+	Summary                       *string              `json:"summary,omitempty" graphql:"summary"`
+	SystemInternalID              *string              `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
+	SystemOwned                   *bool                `json:"systemOwned,omitempty" graphql:"systemOwned"`
+	Tags                          []string             `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt                     *time.Time           `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy                     *string              `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator         *string              `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	Validated                     *bool                `json:"validated,omitempty" graphql:"validated"`
+	Vector                        *string              `json:"vector,omitempty" graphql:"vector"`
+	VulnerabilityStatusID         *string              `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
+	VulnerabilityStatusName       *string              `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
+	VulnerableVersionRange        *string              `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
+	WorkflowEligibleMarker        *bool                `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
 func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetAssignedTo() *string {
@@ -168103,7 +168103,7 @@ func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabili
 }
 
 type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges struct {
-	Node *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node "json:\"node,omitempty\" graphql:\"node\""
+	Node *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node `json:"node,omitempty" graphql:"node"`
 }
 
 func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges) GetNode() *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node {
@@ -168114,9 +168114,9 @@ func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabili
 }
 
 type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities struct {
-	Edges      []*GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges "json:\"edges,omitempty\" graphql:\"edges\""
-	PageInfo   GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_PageInfo "json:\"pageInfo\" graphql:\"pageInfo\""
-	TotalCount int64                                                                                "json:\"totalCount\" graphql:\"totalCount\""
+	Edges      []*GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges `json:"edges,omitempty" graphql:"edges"`
+	PageInfo   GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                                                                                `json:"totalCount" graphql:"totalCount"`
 }
 
 func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities) GetEdges() []*GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges {
@@ -168139,9 +168139,9 @@ func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabili
 }
 
 type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node struct {
-	Count           int64                                                                       "json:\"count\" graphql:\"count\""
-	Key             *string                                                                     "json:\"key,omitempty\" graphql:\"key\""
-	Vulnerabilities GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities "json:\"vulnerabilities\" graphql:\"vulnerabilities\""
+	Count           int64                                                                       `json:"count" graphql:"count"`
+	Key             *string                                                                     `json:"key,omitempty" graphql:"key"`
+	Vulnerabilities GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities `json:"vulnerabilities" graphql:"vulnerabilities"`
 }
 
 func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node) GetCount() int64 {
@@ -168164,8 +168164,8 @@ func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node) GetVulnera
 }
 
 type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges struct {
-	Cursor string                                                      "json:\"cursor\" graphql:\"cursor\""
-	Node   GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node "json:\"node\" graphql:\"node\""
+	Cursor string                                                      `json:"cursor" graphql:"cursor"`
+	Node   GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node `json:"node" graphql:"node"`
 }
 
 func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges) GetCursor() string {
@@ -168182,9 +168182,9 @@ func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges) GetNode() *GetV
 }
 
 type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy struct {
-	Edges      []*GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges "json:\"edges\" graphql:\"edges\""
-	PageInfo   GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo "json:\"pageInfo\" graphql:\"pageInfo\""
-	TotalCount int64                                                     "json:\"totalCount\" graphql:\"totalCount\""
+	Edges      []*GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges `json:"edges" graphql:"edges"`
+	PageInfo   GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                                                     `json:"totalCount" graphql:"totalCount"`
 }
 
 func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy) GetEdges() []*GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges {
@@ -182383,6 +182383,17 @@ func (t *GetControlCategoriesWithFramework) GetControlCategoriesByFramework() []
 	return t.ControlCategoriesByFramework
 }
 
+type GetControlsGroupBy struct {
+	ControlsGroupBy GetControlsGroupBy_ControlsGroupBy `json:"controlsGroupBy" graphql:"controlsGroupBy"`
+}
+
+func (t *GetControlsGroupBy) GetControlsGroupBy() *GetControlsGroupBy_ControlsGroupBy {
+	if t == nil {
+		t = &GetControlsGroupBy{}
+	}
+	return &t.ControlsGroupBy
+}
+
 type GetControlsGroupByCategory struct {
 	ControlsGroupByCategory GetControlsGroupByCategory_ControlsGroupByCategory `json:"controlsGroupByCategory" graphql:"controlsGroupByCategory"`
 }
@@ -182425,17 +182436,6 @@ func (t *UpdateControlComment) GetUpdateControlComment() *UpdateControlComment_U
 		t = &UpdateControlComment{}
 	}
 	return &t.UpdateControlComment
-}
-
-type GetControlsGroupBy struct {
-	ControlsGroupBy GetControlsGroupBy_ControlsGroupBy "json:\"controlsGroupBy\" graphql:\"controlsGroupBy\""
-}
-
-func (t *GetControlsGroupBy) GetControlsGroupBy() *GetControlsGroupBy_ControlsGroupBy {
-	if t == nil {
-		t = &GetControlsGroupBy{}
-	}
-	return &t.ControlsGroupBy
 }
 
 type CreateBulkCSVControlImplementation struct {
@@ -189266,7 +189266,7 @@ func (t *UpdateVulnerabilityComment) GetUpdateVulnerabilityComment() *UpdateVuln
 }
 
 type GetVulnerabilitiesGroupBy struct {
-	VulnerabilitiesGroupBy GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy "json:\"vulnerabilitiesGroupBy\" graphql:\"vulnerabilitiesGroupBy\""
+	VulnerabilitiesGroupBy GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy `json:"vulnerabilitiesGroupBy" graphql:"vulnerabilitiesGroupBy"`
 }
 
 func (t *GetVulnerabilitiesGroupBy) GetVulnerabilitiesGroupBy() *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy {
@@ -196381,6 +196381,71 @@ func (c *Client) GetControlCategoriesWithFramework(ctx context.Context, where *C
 	return &res, nil
 }
 
+const GetControlsGroupByDocument = `query GetControlsGroupBy ($field: ControlGroupByField!, $first: Int, $last: Int, $after: Cursor, $before: Cursor, $where: ControlWhereInput, $orderBy: GroupByOrder, $rowsFirst: Int, $rowsAfter: Cursor, $rowsOrderBy: [ControlOrder!]) {
+	controlsGroupBy(field: $field, first: $first, last: $last, after: $after, before: $before, where: $where, orderBy: $orderBy) {
+		totalCount
+		pageInfo {
+			startCursor
+			endCursor
+			hasPreviousPage
+			hasNextPage
+		}
+		edges {
+			cursor
+			node {
+				key
+				count
+				controls(first: $rowsFirst, after: $rowsAfter, orderBy: $rowsOrderBy) {
+					totalCount
+					pageInfo {
+						startCursor
+						endCursor
+						hasPreviousPage
+						hasNextPage
+					}
+					edges {
+						node {
+							id
+							refCode
+							category
+							subcategory
+							referenceFramework
+							ownerID
+						}
+					}
+				}
+			}
+		}
+	}
+}
+`
+
+func (c *Client) GetControlsGroupBy(ctx context.Context, field ControlGroupByField, first *int64, last *int64, after *string, before *string, where *ControlWhereInput, orderBy *groupby.Order, rowsFirst *int64, rowsAfter *string, rowsOrderBy []*ControlOrder, interceptors ...clientv2.RequestInterceptor) (*GetControlsGroupBy, error) {
+	vars := map[string]any{
+		"field":       field,
+		"first":       first,
+		"last":        last,
+		"after":       after,
+		"before":      before,
+		"where":       where,
+		"orderBy":     orderBy,
+		"rowsFirst":   rowsFirst,
+		"rowsAfter":   rowsAfter,
+		"rowsOrderBy": rowsOrderBy,
+	}
+
+	var res GetControlsGroupBy
+	if err := c.Client.Post(ctx, "GetControlsGroupBy", GetControlsGroupByDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
 const GetControlsGroupByCategoryDocument = `query GetControlsGroupByCategory ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $where: ControlWhereInput, $orderBy: [ControlOrder!], $category: String) {
 	controlsGroupByCategory(first: $first, last: $last, after: $after, before: $before, where: $where, orderBy: $orderBy, category: $category) {
 		edges {
@@ -196521,71 +196586,6 @@ func (c *Client) UpdateControlComment(ctx context.Context, updateControlCommentI
 
 	var res UpdateControlComment
 	if err := c.Client.Post(ctx, "UpdateControlComment", UpdateControlCommentDocument, &res, vars, interceptors...); err != nil {
-		if c.Client.ParseDataWhenErrors {
-			return &res, err
-		}
-
-		return nil, err
-	}
-
-	return &res, nil
-}
-
-const GetControlsGroupByDocument = `query GetControlsGroupBy ($field: ControlGroupByField!, $first: Int, $last: Int, $after: Cursor, $before: Cursor, $where: ControlWhereInput, $orderBy: GroupByOrder, $rowsFirst: Int, $rowsAfter: Cursor, $rowsOrderBy: [ControlOrder!]) {
-	controlsGroupBy(field: $field, first: $first, last: $last, after: $after, before: $before, where: $where, orderBy: $orderBy) {
-		totalCount
-		pageInfo {
-			startCursor
-			endCursor
-			hasPreviousPage
-			hasNextPage
-		}
-		edges {
-			cursor
-			node {
-				key
-				count
-				controls(first: $rowsFirst, after: $rowsAfter, orderBy: $rowsOrderBy) {
-					totalCount
-					pageInfo {
-						startCursor
-						endCursor
-						hasPreviousPage
-						hasNextPage
-					}
-					edges {
-						node {
-							id
-							refCode
-							category
-							subcategory
-							referenceFramework
-							ownerID
-						}
-					}
-				}
-			}
-		}
-	}
-}
-`
-
-func (c *Client) GetControlsGroupBy(ctx context.Context, field ControlGroupByField, first *int64, last *int64, after *string, before *string, where *ControlWhereInput, orderBy *groupby.Order, rowsFirst *int64, rowsAfter *string, rowsOrderBy []*ControlOrder, interceptors ...clientv2.RequestInterceptor) (*GetControlsGroupBy, error) {
-	vars := map[string]any{
-		"field":       field,
-		"first":       first,
-		"last":        last,
-		"after":       after,
-		"before":      before,
-		"where":       where,
-		"orderBy":     orderBy,
-		"rowsFirst":   rowsFirst,
-		"rowsAfter":   rowsAfter,
-		"rowsOrderBy": rowsOrderBy,
-	}
-
-	var res GetControlsGroupBy
-	if err := c.Client.Post(ctx, "GetControlsGroupBy", GetControlsGroupByDocument, &res, vars, interceptors...); err != nil {
 		if c.Client.ParseDataWhenErrors {
 			return &res, err
 		}
@@ -235500,11 +235500,11 @@ var DocumentOperationNames = map[string]string{
 	CreateTrustCenterControlFromControlDocument:         "CreateTrustCenterControlFromControl",
 	GetControlCategoriesDocument:                        "GetControlCategories",
 	GetControlCategoriesWithFrameworkDocument:           "GetControlCategoriesWithFramework",
+	GetControlsGroupByDocument:                          "GetControlsGroupBy",
 	GetControlsGroupByCategoryDocument:                  "GetControlsGroupByCategory",
 	GetControlSubcategoriesDocument:                     "GetControlSubcategories",
 	GetControlSubcategoriesWithFrameworkDocument:        "GetControlSubcategoriesWithFramework",
 	UpdateControlCommentDocument:                        "UpdateControlComment",
-	GetControlsGroupByDocument:                          "GetControlsGroupBy",
 	CreateBulkCSVControlImplementationDocument:          "CreateBulkCSVControlImplementation",
 	CreateBulkControlImplementationDocument:             "CreateBulkControlImplementation",
 	CreateControlImplementationDocument:                 "CreateControlImplementation",
