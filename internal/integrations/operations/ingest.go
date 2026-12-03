@@ -52,6 +52,8 @@ type IngestOptions struct {
 	WebhookEvent string
 	// DeliveryID is the provider-assigned delivery identifier; used for deduplication
 	DeliveryID string
+	// FilterOperation is the operation whose installation filter applies, when it differs from the ingesting operation
+	FilterOperation string
 	// WorkflowMeta carries workflow instance context
 	WorkflowMeta *types.WorkflowMeta
 }
@@ -290,7 +292,7 @@ func newPayloadRun(ctx context.Context, ic IngestContext, batch ingestBatch, han
 		return nil, ctx, ErrIngestInstanceIDRequired
 	}
 
-	filterExpr, err := resolveInstallationFilterExpr(ic.Integration, batch.OperationName)
+	filterExpr, err := resolveInstallationFilterExpr(ic.Integration, lo.CoalesceOrEmpty(batch.Options.FilterOperation, batch.OperationName))
 	if err != nil {
 		return nil, ctx, ErrIngestInstallationFilterConfigInvalid
 	}
@@ -843,13 +845,9 @@ func prefetchLookupMatches(ctx context.Context, db *ent.Client, ownerID string, 
 // keyLookupRows indexes rows by their lookup alternative key
 func keyLookupRows(schema *entityops.Schema, alt entityops.LookupAlternative, rows []json.RawMessage, keyed map[string][]json.RawMessage) {
 	for _, row := range rows {
-		rowValues := make(entityops.LookupValues, len(alt.Fields))
-		for _, name := range alt.Fields {
-			rowValues[name] = entityops.FieldValue(row, name)
+		for _, key := range entityops.LookupRowKeys(schema, alt, row) {
+			keyed[key] = append(keyed[key], row)
 		}
-
-		key := entityops.EncodeLookupKey(schema, alt, rowValues)
-		keyed[key] = append(keyed[key], row)
 	}
 }
 

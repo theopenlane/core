@@ -121,6 +121,7 @@ type TestGraphClient interface {
 	CloneBulkCSVControl(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*CloneBulkCSVControl, error)
 	CreateControlsByClone(ctx context.Context, input CloneControlInput, interceptors ...clientv2.RequestInterceptor) (*CreateControlsByClone, error)
 	CreateControlsByCloneReturnID(ctx context.Context, input CloneControlInput, interceptors ...clientv2.RequestInterceptor) (*CreateControlsByCloneReturnID, error)
+	CreateTrustCenterControlFromControl(ctx context.Context, controlID string, trustCenterVisibility *enums.TrustCenterControlVisibility, interceptors ...clientv2.RequestInterceptor) (*CreateTrustCenterControlFromControl, error)
 	GetControlCategories(ctx context.Context, interceptors ...clientv2.RequestInterceptor) (*GetControlCategories, error)
 	GetControlCategoriesWithFramework(ctx context.Context, where *ControlWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetControlCategoriesWithFramework, error)
 	GetControlsGroupByCategory(ctx context.Context, first *int64, last *int64, after *string, before *string, where *ControlWhereInput, orderBy []*ControlOrder, category *string, interceptors ...clientv2.RequestInterceptor) (*GetControlsGroupByCategory, error)
@@ -520,6 +521,7 @@ type TestGraphClient interface {
 	GetRisks(ctx context.Context, first *int64, last *int64, after *string, before *string, orderBy []*RiskOrder, where *RiskWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetRisks, error)
 	UpdateBulkRisk(ctx context.Context, ids []string, input UpdateRiskInput, interceptors ...clientv2.RequestInterceptor) (*UpdateBulkRisk, error)
 	UpdateRisk(ctx context.Context, updateRiskID string, input UpdateRiskInput, interceptors ...clientv2.RequestInterceptor) (*UpdateRisk, error)
+	GetRiskScoringMatrix(ctx context.Context, interceptors ...clientv2.RequestInterceptor) (*GetRiskScoringMatrix, error)
 	CreateBulkCSVScan(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*CreateBulkCSVScan, error)
 	CreateBulkScan(ctx context.Context, input []*CreateScanInput, interceptors ...clientv2.RequestInterceptor) (*CreateBulkScan, error)
 	CreateScan(ctx context.Context, input CreateScanInput, interceptors ...clientv2.RequestInterceptor) (*CreateScan, error)
@@ -27010,6 +27012,91 @@ func (t *CreateControlsByCloneReturnID_CreateControlsByClone) GetControls() []*C
 		t = &CreateControlsByCloneReturnID_CreateControlsByClone{}
 	}
 	return t.Controls
+}
+
+type CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control struct {
+	Category              *string                             `json:"category,omitempty" graphql:"category"`
+	Description           *string                             `json:"description,omitempty" graphql:"description"`
+	ID                    string                              `json:"id" graphql:"id"`
+	IsTrustCenterControl  *bool                               `json:"isTrustCenterControl,omitempty" graphql:"isTrustCenterControl"`
+	RefCode               string                              `json:"refCode" graphql:"refCode"`
+	ReferenceFramework    *string                             `json:"referenceFramework,omitempty" graphql:"referenceFramework"`
+	Source                *enums.ControlSource                `json:"source,omitempty" graphql:"source"`
+	Subcategory           *string                             `json:"subcategory,omitempty" graphql:"subcategory"`
+	Title                 *string                             `json:"title,omitempty" graphql:"title"`
+	TrustCenterVisibility *enums.TrustCenterControlVisibility `json:"trustCenterVisibility,omitempty" graphql:"trustCenterVisibility"`
+}
+
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetCategory() *string {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.Category
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetDescription() *string {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.Description
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetID() string {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.ID
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetIsTrustCenterControl() *bool {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.IsTrustCenterControl
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetRefCode() string {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.RefCode
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetReferenceFramework() *string {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.ReferenceFramework
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetSource() *enums.ControlSource {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.Source
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetSubcategory() *string {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.Subcategory
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetTitle() *string {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.Title
+}
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control) GetTrustCenterVisibility() *enums.TrustCenterControlVisibility {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control{}
+	}
+	return t.TrustCenterVisibility
+}
+
+type CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl struct {
+	Control CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control `json:"control" graphql:"control"`
+}
+
+func (t *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl) GetControl() *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl_Control {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl{}
+	}
+	return &t.Control
 }
 
 type GetControlCategoriesWithFramework_ControlCategoriesByFramework_Node struct {
@@ -114411,7 +114498,9 @@ type CreateBulkCSVRisk_CreateBulkCSVRisk_Risks struct {
 	NextReviewDueAt             *models.DateTime                                       `json:"nextReviewDueAt,omitempty" graphql:"nextReviewDueAt"`
 	ObservedAt                  *models.DateTime                                       `json:"observedAt,omitempty" graphql:"observedAt"`
 	OwnerID                     *string                                                `json:"ownerID,omitempty" graphql:"ownerID"`
-	ResidualScore               *int64                                                 `json:"residualScore,omitempty" graphql:"residualScore"`
+	ResidualImpact              *enums.RiskImpact                                      `json:"residualImpact,omitempty" graphql:"residualImpact"`
+	ResidualLikelihood          *enums.RiskLikelihood                                  `json:"residualLikelihood,omitempty" graphql:"residualLikelihood"`
+	ResidualScore               *float64                                               `json:"residualScore,omitempty" graphql:"residualScore"`
 	ReviewFrequency             *enums.Frequency                                       `json:"reviewFrequency,omitempty" graphql:"reviewFrequency"`
 	ReviewRequired              *bool                                                  `json:"reviewRequired,omitempty" graphql:"reviewRequired"`
 	RiskCategoryID              *string                                                `json:"riskCategoryID,omitempty" graphql:"riskCategoryID"`
@@ -114421,7 +114510,7 @@ type CreateBulkCSVRisk_CreateBulkCSVRisk_Risks struct {
 	RiskKindName                *string                                                `json:"riskKindName,omitempty" graphql:"riskKindName"`
 	ScopeID                     *string                                                `json:"scopeID,omitempty" graphql:"scopeID"`
 	ScopeName                   *string                                                `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                       *int64                                                 `json:"score,omitempty" graphql:"score"`
+	Score                       *float64                                               `json:"score,omitempty" graphql:"score"`
 	SourceDefinitionID          *string                                                `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
 	SourceDefinitionVersion     *string                                                `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
 	SourceInstanceID            *string                                                `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
@@ -114632,7 +114721,19 @@ func (t *CreateBulkCSVRisk_CreateBulkCSVRisk_Risks) GetOwnerID() *string {
 	}
 	return t.OwnerID
 }
-func (t *CreateBulkCSVRisk_CreateBulkCSVRisk_Risks) GetResidualScore() *int64 {
+func (t *CreateBulkCSVRisk_CreateBulkCSVRisk_Risks) GetResidualImpact() *enums.RiskImpact {
+	if t == nil {
+		t = &CreateBulkCSVRisk_CreateBulkCSVRisk_Risks{}
+	}
+	return t.ResidualImpact
+}
+func (t *CreateBulkCSVRisk_CreateBulkCSVRisk_Risks) GetResidualLikelihood() *enums.RiskLikelihood {
+	if t == nil {
+		t = &CreateBulkCSVRisk_CreateBulkCSVRisk_Risks{}
+	}
+	return t.ResidualLikelihood
+}
+func (t *CreateBulkCSVRisk_CreateBulkCSVRisk_Risks) GetResidualScore() *float64 {
 	if t == nil {
 		t = &CreateBulkCSVRisk_CreateBulkCSVRisk_Risks{}
 	}
@@ -114692,7 +114793,7 @@ func (t *CreateBulkCSVRisk_CreateBulkCSVRisk_Risks) GetScopeName() *string {
 	}
 	return t.ScopeName
 }
-func (t *CreateBulkCSVRisk_CreateBulkCSVRisk_Risks) GetScore() *int64 {
+func (t *CreateBulkCSVRisk_CreateBulkCSVRisk_Risks) GetScore() *float64 {
 	if t == nil {
 		t = &CreateBulkCSVRisk_CreateBulkCSVRisk_Risks{}
 	}
@@ -114875,7 +114976,9 @@ type CreateBulkRisk_CreateBulkRisk_Risks struct {
 	NextReviewDueAt             *models.DateTime                                 `json:"nextReviewDueAt,omitempty" graphql:"nextReviewDueAt"`
 	ObservedAt                  *models.DateTime                                 `json:"observedAt,omitempty" graphql:"observedAt"`
 	OwnerID                     *string                                          `json:"ownerID,omitempty" graphql:"ownerID"`
-	ResidualScore               *int64                                           `json:"residualScore,omitempty" graphql:"residualScore"`
+	ResidualImpact              *enums.RiskImpact                                `json:"residualImpact,omitempty" graphql:"residualImpact"`
+	ResidualLikelihood          *enums.RiskLikelihood                            `json:"residualLikelihood,omitempty" graphql:"residualLikelihood"`
+	ResidualScore               *float64                                         `json:"residualScore,omitempty" graphql:"residualScore"`
 	ReviewFrequency             *enums.Frequency                                 `json:"reviewFrequency,omitempty" graphql:"reviewFrequency"`
 	ReviewRequired              *bool                                            `json:"reviewRequired,omitempty" graphql:"reviewRequired"`
 	RiskCategoryID              *string                                          `json:"riskCategoryID,omitempty" graphql:"riskCategoryID"`
@@ -114885,7 +114988,7 @@ type CreateBulkRisk_CreateBulkRisk_Risks struct {
 	RiskKindName                *string                                          `json:"riskKindName,omitempty" graphql:"riskKindName"`
 	ScopeID                     *string                                          `json:"scopeID,omitempty" graphql:"scopeID"`
 	ScopeName                   *string                                          `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                       *int64                                           `json:"score,omitempty" graphql:"score"`
+	Score                       *float64                                         `json:"score,omitempty" graphql:"score"`
 	SourceDefinitionID          *string                                          `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
 	SourceDefinitionVersion     *string                                          `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
 	SourceInstanceID            *string                                          `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
@@ -115096,7 +115199,19 @@ func (t *CreateBulkRisk_CreateBulkRisk_Risks) GetOwnerID() *string {
 	}
 	return t.OwnerID
 }
-func (t *CreateBulkRisk_CreateBulkRisk_Risks) GetResidualScore() *int64 {
+func (t *CreateBulkRisk_CreateBulkRisk_Risks) GetResidualImpact() *enums.RiskImpact {
+	if t == nil {
+		t = &CreateBulkRisk_CreateBulkRisk_Risks{}
+	}
+	return t.ResidualImpact
+}
+func (t *CreateBulkRisk_CreateBulkRisk_Risks) GetResidualLikelihood() *enums.RiskLikelihood {
+	if t == nil {
+		t = &CreateBulkRisk_CreateBulkRisk_Risks{}
+	}
+	return t.ResidualLikelihood
+}
+func (t *CreateBulkRisk_CreateBulkRisk_Risks) GetResidualScore() *float64 {
 	if t == nil {
 		t = &CreateBulkRisk_CreateBulkRisk_Risks{}
 	}
@@ -115156,7 +115271,7 @@ func (t *CreateBulkRisk_CreateBulkRisk_Risks) GetScopeName() *string {
 	}
 	return t.ScopeName
 }
-func (t *CreateBulkRisk_CreateBulkRisk_Risks) GetScore() *int64 {
+func (t *CreateBulkRisk_CreateBulkRisk_Risks) GetScore() *float64 {
 	if t == nil {
 		t = &CreateBulkRisk_CreateBulkRisk_Risks{}
 	}
@@ -115502,7 +115617,9 @@ type CreateRisk_CreateRisk_Risk struct {
 	ObservedAt                  *models.DateTime                         `json:"observedAt,omitempty" graphql:"observedAt"`
 	OwnerID                     *string                                  `json:"ownerID,omitempty" graphql:"ownerID"`
 	Programs                    CreateRisk_CreateRisk_Risk_Programs      `json:"programs" graphql:"programs"`
-	ResidualScore               *int64                                   `json:"residualScore,omitempty" graphql:"residualScore"`
+	ResidualImpact              *enums.RiskImpact                        `json:"residualImpact,omitempty" graphql:"residualImpact"`
+	ResidualLikelihood          *enums.RiskLikelihood                    `json:"residualLikelihood,omitempty" graphql:"residualLikelihood"`
+	ResidualScore               *float64                                 `json:"residualScore,omitempty" graphql:"residualScore"`
 	ReviewFrequency             *enums.Frequency                         `json:"reviewFrequency,omitempty" graphql:"reviewFrequency"`
 	ReviewRequired              *bool                                    `json:"reviewRequired,omitempty" graphql:"reviewRequired"`
 	RiskCategoryID              *string                                  `json:"riskCategoryID,omitempty" graphql:"riskCategoryID"`
@@ -115512,7 +115629,7 @@ type CreateRisk_CreateRisk_Risk struct {
 	RiskKindName                *string                                  `json:"riskKindName,omitempty" graphql:"riskKindName"`
 	ScopeID                     *string                                  `json:"scopeID,omitempty" graphql:"scopeID"`
 	ScopeName                   *string                                  `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                       *int64                                   `json:"score,omitempty" graphql:"score"`
+	Score                       *float64                                 `json:"score,omitempty" graphql:"score"`
 	SourceDefinitionID          *string                                  `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
 	SourceDefinitionVersion     *string                                  `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
 	SourceInstanceID            *string                                  `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
@@ -115742,7 +115859,19 @@ func (t *CreateRisk_CreateRisk_Risk) GetPrograms() *CreateRisk_CreateRisk_Risk_P
 	}
 	return &t.Programs
 }
-func (t *CreateRisk_CreateRisk_Risk) GetResidualScore() *int64 {
+func (t *CreateRisk_CreateRisk_Risk) GetResidualImpact() *enums.RiskImpact {
+	if t == nil {
+		t = &CreateRisk_CreateRisk_Risk{}
+	}
+	return t.ResidualImpact
+}
+func (t *CreateRisk_CreateRisk_Risk) GetResidualLikelihood() *enums.RiskLikelihood {
+	if t == nil {
+		t = &CreateRisk_CreateRisk_Risk{}
+	}
+	return t.ResidualLikelihood
+}
+func (t *CreateRisk_CreateRisk_Risk) GetResidualScore() *float64 {
 	if t == nil {
 		t = &CreateRisk_CreateRisk_Risk{}
 	}
@@ -115802,7 +115931,7 @@ func (t *CreateRisk_CreateRisk_Risk) GetScopeName() *string {
 	}
 	return t.ScopeName
 }
-func (t *CreateRisk_CreateRisk_Risk) GetScore() *int64 {
+func (t *CreateRisk_CreateRisk_Risk) GetScore() *float64 {
 	if t == nil {
 		t = &CreateRisk_CreateRisk_Risk{}
 	}
@@ -116197,7 +116326,9 @@ type GetAllRisks_Risks_Edges_Node struct {
 	ObservedAt                  *models.DateTime                           `json:"observedAt,omitempty" graphql:"observedAt"`
 	OwnerID                     *string                                    `json:"ownerID,omitempty" graphql:"ownerID"`
 	Programs                    GetAllRisks_Risks_Edges_Node_Programs      `json:"programs" graphql:"programs"`
-	ResidualScore               *int64                                     `json:"residualScore,omitempty" graphql:"residualScore"`
+	ResidualImpact              *enums.RiskImpact                          `json:"residualImpact,omitempty" graphql:"residualImpact"`
+	ResidualLikelihood          *enums.RiskLikelihood                      `json:"residualLikelihood,omitempty" graphql:"residualLikelihood"`
+	ResidualScore               *float64                                   `json:"residualScore,omitempty" graphql:"residualScore"`
 	ReviewFrequency             *enums.Frequency                           `json:"reviewFrequency,omitempty" graphql:"reviewFrequency"`
 	ReviewRequired              *bool                                      `json:"reviewRequired,omitempty" graphql:"reviewRequired"`
 	RiskCategoryID              *string                                    `json:"riskCategoryID,omitempty" graphql:"riskCategoryID"`
@@ -116207,7 +116338,7 @@ type GetAllRisks_Risks_Edges_Node struct {
 	RiskKindName                *string                                    `json:"riskKindName,omitempty" graphql:"riskKindName"`
 	ScopeID                     *string                                    `json:"scopeID,omitempty" graphql:"scopeID"`
 	ScopeName                   *string                                    `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                       *int64                                     `json:"score,omitempty" graphql:"score"`
+	Score                       *float64                                   `json:"score,omitempty" graphql:"score"`
 	SourceDefinitionID          *string                                    `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
 	SourceDefinitionVersion     *string                                    `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
 	SourceInstanceID            *string                                    `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
@@ -116437,7 +116568,19 @@ func (t *GetAllRisks_Risks_Edges_Node) GetPrograms() *GetAllRisks_Risks_Edges_No
 	}
 	return &t.Programs
 }
-func (t *GetAllRisks_Risks_Edges_Node) GetResidualScore() *int64 {
+func (t *GetAllRisks_Risks_Edges_Node) GetResidualImpact() *enums.RiskImpact {
+	if t == nil {
+		t = &GetAllRisks_Risks_Edges_Node{}
+	}
+	return t.ResidualImpact
+}
+func (t *GetAllRisks_Risks_Edges_Node) GetResidualLikelihood() *enums.RiskLikelihood {
+	if t == nil {
+		t = &GetAllRisks_Risks_Edges_Node{}
+	}
+	return t.ResidualLikelihood
+}
+func (t *GetAllRisks_Risks_Edges_Node) GetResidualScore() *float64 {
 	if t == nil {
 		t = &GetAllRisks_Risks_Edges_Node{}
 	}
@@ -116497,7 +116640,7 @@ func (t *GetAllRisks_Risks_Edges_Node) GetScopeName() *string {
 	}
 	return t.ScopeName
 }
-func (t *GetAllRisks_Risks_Edges_Node) GetScore() *int64 {
+func (t *GetAllRisks_Risks_Edges_Node) GetScore() *float64 {
 	if t == nil {
 		t = &GetAllRisks_Risks_Edges_Node{}
 	}
@@ -116874,7 +117017,9 @@ type GetRiskByID_Risk struct {
 	ObservedAt                  *models.DateTime               `json:"observedAt,omitempty" graphql:"observedAt"`
 	OwnerID                     *string                        `json:"ownerID,omitempty" graphql:"ownerID"`
 	Programs                    GetRiskByID_Risk_Programs      `json:"programs" graphql:"programs"`
-	ResidualScore               *int64                         `json:"residualScore,omitempty" graphql:"residualScore"`
+	ResidualImpact              *enums.RiskImpact              `json:"residualImpact,omitempty" graphql:"residualImpact"`
+	ResidualLikelihood          *enums.RiskLikelihood          `json:"residualLikelihood,omitempty" graphql:"residualLikelihood"`
+	ResidualScore               *float64                       `json:"residualScore,omitempty" graphql:"residualScore"`
 	ReviewFrequency             *enums.Frequency               `json:"reviewFrequency,omitempty" graphql:"reviewFrequency"`
 	ReviewRequired              *bool                          `json:"reviewRequired,omitempty" graphql:"reviewRequired"`
 	RiskCategoryID              *string                        `json:"riskCategoryID,omitempty" graphql:"riskCategoryID"`
@@ -116884,7 +117029,7 @@ type GetRiskByID_Risk struct {
 	RiskKindName                *string                        `json:"riskKindName,omitempty" graphql:"riskKindName"`
 	ScopeID                     *string                        `json:"scopeID,omitempty" graphql:"scopeID"`
 	ScopeName                   *string                        `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                       *int64                         `json:"score,omitempty" graphql:"score"`
+	Score                       *float64                       `json:"score,omitempty" graphql:"score"`
 	SourceDefinitionID          *string                        `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
 	SourceDefinitionVersion     *string                        `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
 	SourceInstanceID            *string                        `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
@@ -117114,7 +117259,19 @@ func (t *GetRiskByID_Risk) GetPrograms() *GetRiskByID_Risk_Programs {
 	}
 	return &t.Programs
 }
-func (t *GetRiskByID_Risk) GetResidualScore() *int64 {
+func (t *GetRiskByID_Risk) GetResidualImpact() *enums.RiskImpact {
+	if t == nil {
+		t = &GetRiskByID_Risk{}
+	}
+	return t.ResidualImpact
+}
+func (t *GetRiskByID_Risk) GetResidualLikelihood() *enums.RiskLikelihood {
+	if t == nil {
+		t = &GetRiskByID_Risk{}
+	}
+	return t.ResidualLikelihood
+}
+func (t *GetRiskByID_Risk) GetResidualScore() *float64 {
 	if t == nil {
 		t = &GetRiskByID_Risk{}
 	}
@@ -117174,7 +117331,7 @@ func (t *GetRiskByID_Risk) GetScopeName() *string {
 	}
 	return t.ScopeName
 }
-func (t *GetRiskByID_Risk) GetScore() *int64 {
+func (t *GetRiskByID_Risk) GetScore() *float64 {
 	if t == nil {
 		t = &GetRiskByID_Risk{}
 	}
@@ -117547,7 +117704,9 @@ type GetRisks_Risks_Edges_Node struct {
 	ObservedAt                  *models.DateTime                        `json:"observedAt,omitempty" graphql:"observedAt"`
 	OwnerID                     *string                                 `json:"ownerID,omitempty" graphql:"ownerID"`
 	Programs                    GetRisks_Risks_Edges_Node_Programs      `json:"programs" graphql:"programs"`
-	ResidualScore               *int64                                  `json:"residualScore,omitempty" graphql:"residualScore"`
+	ResidualImpact              *enums.RiskImpact                       `json:"residualImpact,omitempty" graphql:"residualImpact"`
+	ResidualLikelihood          *enums.RiskLikelihood                   `json:"residualLikelihood,omitempty" graphql:"residualLikelihood"`
+	ResidualScore               *float64                                `json:"residualScore,omitempty" graphql:"residualScore"`
 	ReviewFrequency             *enums.Frequency                        `json:"reviewFrequency,omitempty" graphql:"reviewFrequency"`
 	ReviewRequired              *bool                                   `json:"reviewRequired,omitempty" graphql:"reviewRequired"`
 	RiskCategoryID              *string                                 `json:"riskCategoryID,omitempty" graphql:"riskCategoryID"`
@@ -117557,7 +117716,7 @@ type GetRisks_Risks_Edges_Node struct {
 	RiskKindName                *string                                 `json:"riskKindName,omitempty" graphql:"riskKindName"`
 	ScopeID                     *string                                 `json:"scopeID,omitempty" graphql:"scopeID"`
 	ScopeName                   *string                                 `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                       *int64                                  `json:"score,omitempty" graphql:"score"`
+	Score                       *float64                                `json:"score,omitempty" graphql:"score"`
 	SourceDefinitionID          *string                                 `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
 	SourceDefinitionVersion     *string                                 `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
 	SourceInstanceID            *string                                 `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
@@ -117787,7 +117946,19 @@ func (t *GetRisks_Risks_Edges_Node) GetPrograms() *GetRisks_Risks_Edges_Node_Pro
 	}
 	return &t.Programs
 }
-func (t *GetRisks_Risks_Edges_Node) GetResidualScore() *int64 {
+func (t *GetRisks_Risks_Edges_Node) GetResidualImpact() *enums.RiskImpact {
+	if t == nil {
+		t = &GetRisks_Risks_Edges_Node{}
+	}
+	return t.ResidualImpact
+}
+func (t *GetRisks_Risks_Edges_Node) GetResidualLikelihood() *enums.RiskLikelihood {
+	if t == nil {
+		t = &GetRisks_Risks_Edges_Node{}
+	}
+	return t.ResidualLikelihood
+}
+func (t *GetRisks_Risks_Edges_Node) GetResidualScore() *float64 {
 	if t == nil {
 		t = &GetRisks_Risks_Edges_Node{}
 	}
@@ -117847,7 +118018,7 @@ func (t *GetRisks_Risks_Edges_Node) GetScopeName() *string {
 	}
 	return t.ScopeName
 }
-func (t *GetRisks_Risks_Edges_Node) GetScore() *int64 {
+func (t *GetRisks_Risks_Edges_Node) GetScore() *float64 {
 	if t == nil {
 		t = &GetRisks_Risks_Edges_Node{}
 	}
@@ -118061,7 +118232,9 @@ type UpdateBulkRisk_UpdateBulkRisk_Risks struct {
 	NextReviewDueAt             *models.DateTime                                 `json:"nextReviewDueAt,omitempty" graphql:"nextReviewDueAt"`
 	ObservedAt                  *models.DateTime                                 `json:"observedAt,omitempty" graphql:"observedAt"`
 	OwnerID                     *string                                          `json:"ownerID,omitempty" graphql:"ownerID"`
-	ResidualScore               *int64                                           `json:"residualScore,omitempty" graphql:"residualScore"`
+	ResidualImpact              *enums.RiskImpact                                `json:"residualImpact,omitempty" graphql:"residualImpact"`
+	ResidualLikelihood          *enums.RiskLikelihood                            `json:"residualLikelihood,omitempty" graphql:"residualLikelihood"`
+	ResidualScore               *float64                                         `json:"residualScore,omitempty" graphql:"residualScore"`
 	ReviewFrequency             *enums.Frequency                                 `json:"reviewFrequency,omitempty" graphql:"reviewFrequency"`
 	ReviewRequired              *bool                                            `json:"reviewRequired,omitempty" graphql:"reviewRequired"`
 	RiskCategoryID              *string                                          `json:"riskCategoryID,omitempty" graphql:"riskCategoryID"`
@@ -118071,7 +118244,7 @@ type UpdateBulkRisk_UpdateBulkRisk_Risks struct {
 	RiskKindName                *string                                          `json:"riskKindName,omitempty" graphql:"riskKindName"`
 	ScopeID                     *string                                          `json:"scopeID,omitempty" graphql:"scopeID"`
 	ScopeName                   *string                                          `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                       *int64                                           `json:"score,omitempty" graphql:"score"`
+	Score                       *float64                                         `json:"score,omitempty" graphql:"score"`
 	SourceDefinitionID          *string                                          `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
 	SourceDefinitionVersion     *string                                          `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
 	SourceInstanceID            *string                                          `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
@@ -118282,7 +118455,19 @@ func (t *UpdateBulkRisk_UpdateBulkRisk_Risks) GetOwnerID() *string {
 	}
 	return t.OwnerID
 }
-func (t *UpdateBulkRisk_UpdateBulkRisk_Risks) GetResidualScore() *int64 {
+func (t *UpdateBulkRisk_UpdateBulkRisk_Risks) GetResidualImpact() *enums.RiskImpact {
+	if t == nil {
+		t = &UpdateBulkRisk_UpdateBulkRisk_Risks{}
+	}
+	return t.ResidualImpact
+}
+func (t *UpdateBulkRisk_UpdateBulkRisk_Risks) GetResidualLikelihood() *enums.RiskLikelihood {
+	if t == nil {
+		t = &UpdateBulkRisk_UpdateBulkRisk_Risks{}
+	}
+	return t.ResidualLikelihood
+}
+func (t *UpdateBulkRisk_UpdateBulkRisk_Risks) GetResidualScore() *float64 {
 	if t == nil {
 		t = &UpdateBulkRisk_UpdateBulkRisk_Risks{}
 	}
@@ -118342,7 +118527,7 @@ func (t *UpdateBulkRisk_UpdateBulkRisk_Risks) GetScopeName() *string {
 	}
 	return t.ScopeName
 }
-func (t *UpdateBulkRisk_UpdateBulkRisk_Risks) GetScore() *int64 {
+func (t *UpdateBulkRisk_UpdateBulkRisk_Risks) GetScore() *float64 {
 	if t == nil {
 		t = &UpdateBulkRisk_UpdateBulkRisk_Risks{}
 	}
@@ -118709,7 +118894,9 @@ type UpdateRisk_UpdateRisk_Risk struct {
 	ObservedAt                  *models.DateTime                         `json:"observedAt,omitempty" graphql:"observedAt"`
 	OwnerID                     *string                                  `json:"ownerID,omitempty" graphql:"ownerID"`
 	Programs                    UpdateRisk_UpdateRisk_Risk_Programs      `json:"programs" graphql:"programs"`
-	ResidualScore               *int64                                   `json:"residualScore,omitempty" graphql:"residualScore"`
+	ResidualImpact              *enums.RiskImpact                        `json:"residualImpact,omitempty" graphql:"residualImpact"`
+	ResidualLikelihood          *enums.RiskLikelihood                    `json:"residualLikelihood,omitempty" graphql:"residualLikelihood"`
+	ResidualScore               *float64                                 `json:"residualScore,omitempty" graphql:"residualScore"`
 	ReviewFrequency             *enums.Frequency                         `json:"reviewFrequency,omitempty" graphql:"reviewFrequency"`
 	ReviewRequired              *bool                                    `json:"reviewRequired,omitempty" graphql:"reviewRequired"`
 	RiskCategoryID              *string                                  `json:"riskCategoryID,omitempty" graphql:"riskCategoryID"`
@@ -118719,7 +118906,7 @@ type UpdateRisk_UpdateRisk_Risk struct {
 	RiskKindName                *string                                  `json:"riskKindName,omitempty" graphql:"riskKindName"`
 	ScopeID                     *string                                  `json:"scopeID,omitempty" graphql:"scopeID"`
 	ScopeName                   *string                                  `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                       *int64                                   `json:"score,omitempty" graphql:"score"`
+	Score                       *float64                                 `json:"score,omitempty" graphql:"score"`
 	SourceDefinitionID          *string                                  `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
 	SourceDefinitionVersion     *string                                  `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
 	SourceInstanceID            *string                                  `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
@@ -118949,7 +119136,19 @@ func (t *UpdateRisk_UpdateRisk_Risk) GetPrograms() *UpdateRisk_UpdateRisk_Risk_P
 	}
 	return &t.Programs
 }
-func (t *UpdateRisk_UpdateRisk_Risk) GetResidualScore() *int64 {
+func (t *UpdateRisk_UpdateRisk_Risk) GetResidualImpact() *enums.RiskImpact {
+	if t == nil {
+		t = &UpdateRisk_UpdateRisk_Risk{}
+	}
+	return t.ResidualImpact
+}
+func (t *UpdateRisk_UpdateRisk_Risk) GetResidualLikelihood() *enums.RiskLikelihood {
+	if t == nil {
+		t = &UpdateRisk_UpdateRisk_Risk{}
+	}
+	return t.ResidualLikelihood
+}
+func (t *UpdateRisk_UpdateRisk_Risk) GetResidualScore() *float64 {
 	if t == nil {
 		t = &UpdateRisk_UpdateRisk_Risk{}
 	}
@@ -119009,7 +119208,7 @@ func (t *UpdateRisk_UpdateRisk_Risk) GetScopeName() *string {
 	}
 	return t.ScopeName
 }
-func (t *UpdateRisk_UpdateRisk_Risk) GetScore() *int64 {
+func (t *UpdateRisk_UpdateRisk_Risk) GetScore() *float64 {
 	if t == nil {
 		t = &UpdateRisk_UpdateRisk_Risk{}
 	}
@@ -180393,6 +180592,17 @@ func (t *CreateControlsByCloneReturnID) GetCreateControlsByClone() *CreateContro
 	return &t.CreateControlsByClone
 }
 
+type CreateTrustCenterControlFromControl struct {
+	CreateTrustCenterControlFromControl CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl `json:"createTrustCenterControlFromControl" graphql:"createTrustCenterControlFromControl"`
+}
+
+func (t *CreateTrustCenterControlFromControl) GetCreateTrustCenterControlFromControl() *CreateTrustCenterControlFromControl_CreateTrustCenterControlFromControl {
+	if t == nil {
+		t = &CreateTrustCenterControlFromControl{}
+	}
+	return &t.CreateTrustCenterControlFromControl
+}
+
 type GetControlCategories struct {
 	ControlCategories []string `json:"controlCategories,omitempty" graphql:"controlCategories"`
 }
@@ -184780,6 +184990,17 @@ func (t *UpdateRisk) GetUpdateRisk() *UpdateRisk_UpdateRisk {
 		t = &UpdateRisk{}
 	}
 	return &t.UpdateRisk
+}
+
+type GetRiskScoringMatrix struct {
+	RiskScoringMatrix models.RiskScoringMatrix `json:"riskScoringMatrix" graphql:"riskScoringMatrix"`
+}
+
+func (t *GetRiskScoringMatrix) GetRiskScoringMatrix() *models.RiskScoringMatrix {
+	if t == nil {
+		t = &GetRiskScoringMatrix{}
+	}
+	return &t.RiskScoringMatrix
 }
 
 type CreateBulkCSVScan struct {
@@ -194232,6 +194453,42 @@ func (c *Client) CreateControlsByCloneReturnID(ctx context.Context, input CloneC
 
 	var res CreateControlsByCloneReturnID
 	if err := c.Client.Post(ctx, "CreateControlsByCloneReturnID", CreateControlsByCloneReturnIDDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const CreateTrustCenterControlFromControlDocument = `mutation CreateTrustCenterControlFromControl ($controlID: ID!, $trustCenterVisibility: ControlTrustCenterControlVisibility) {
+	createTrustCenterControlFromControl(controlID: $controlID, trustCenterVisibility: $trustCenterVisibility) {
+		control {
+			id
+			refCode
+			title
+			description
+			category
+			subcategory
+			source
+			referenceFramework
+			isTrustCenterControl
+			trustCenterVisibility
+		}
+	}
+}
+`
+
+func (c *Client) CreateTrustCenterControlFromControl(ctx context.Context, controlID string, trustCenterVisibility *enums.TrustCenterControlVisibility, interceptors ...clientv2.RequestInterceptor) (*CreateTrustCenterControlFromControl, error) {
+	vars := map[string]any{
+		"controlID":             controlID,
+		"trustCenterVisibility": trustCenterVisibility,
+	}
+
+	var res CreateTrustCenterControlFromControl
+	if err := c.Client.Post(ctx, "CreateTrustCenterControlFromControl", CreateTrustCenterControlFromControlDocument, &res, vars, interceptors...); err != nil {
 		if c.Client.ParseDataWhenErrors {
 			return &res, err
 		}
@@ -216322,6 +216579,8 @@ const CreateBulkCSVRiskDocument = `mutation CreateBulkCSVRisk ($input: Upload!) 
 			nextReviewDueAt
 			observedAt
 			ownerID
+			residualImpact
+			residualLikelihood
 			residualScore
 			reviewFrequency
 			reviewRequired
@@ -216412,6 +216671,8 @@ const CreateBulkRiskDocument = `mutation CreateBulkRisk ($input: [CreateRiskInpu
 			nextReviewDueAt
 			observedAt
 			ownerID
+			residualImpact
+			residualLikelihood
 			residualScore
 			reviewFrequency
 			reviewRequired
@@ -216502,6 +216763,8 @@ const CreateRiskDocument = `mutation CreateRisk ($input: CreateRiskInput!) {
 			nextReviewDueAt
 			observedAt
 			ownerID
+			residualImpact
+			residualLikelihood
 			residualScore
 			reviewFrequency
 			reviewRequired
@@ -216656,6 +216919,8 @@ const GetAllRisksDocument = `query GetAllRisks ($first: Int, $last: Int, $after:
 				nextReviewDueAt
 				observedAt
 				ownerID
+				residualImpact
+				residualLikelihood
 				residualScore
 				reviewFrequency
 				reviewRequired
@@ -216782,6 +217047,8 @@ const GetRiskByIDDocument = `query GetRiskByID ($riskId: ID!) {
 		nextReviewDueAt
 		observedAt
 		ownerID
+		residualImpact
+		residualLikelihood
 		residualScore
 		reviewFrequency
 		reviewRequired
@@ -216911,6 +217178,8 @@ const GetRisksDocument = `query GetRisks ($first: Int, $last: Int, $after: Curso
 				nextReviewDueAt
 				observedAt
 				ownerID
+				residualImpact
+				residualLikelihood
 				residualScore
 				reviewFrequency
 				reviewRequired
@@ -217039,6 +217308,8 @@ const UpdateBulkRiskDocument = `mutation UpdateBulkRisk ($ids: [ID!]!, $input: U
 			nextReviewDueAt
 			observedAt
 			ownerID
+			residualImpact
+			residualLikelihood
 			residualScore
 			reviewFrequency
 			reviewRequired
@@ -217133,6 +217404,8 @@ const UpdateRiskDocument = `mutation UpdateRisk ($updateRiskId: ID!, $input: Upd
 			nextReviewDueAt
 			observedAt
 			ownerID
+			residualImpact
+			residualLikelihood
 			residualScore
 			reviewFrequency
 			reviewRequired
@@ -217212,6 +217485,26 @@ func (c *Client) UpdateRisk(ctx context.Context, updateRiskID string, input Upda
 
 	var res UpdateRisk
 	if err := c.Client.Post(ctx, "UpdateRisk", UpdateRiskDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const GetRiskScoringMatrixDocument = `query GetRiskScoringMatrix {
+	riskScoringMatrix
+}
+`
+
+func (c *Client) GetRiskScoringMatrix(ctx context.Context, interceptors ...clientv2.RequestInterceptor) (*GetRiskScoringMatrix, error) {
+	vars := map[string]any{}
+
+	var res GetRiskScoringMatrix
+	if err := c.Client.Post(ctx, "GetRiskScoringMatrix", GetRiskScoringMatrixDocument, &res, vars, interceptors...); err != nil {
 		if c.Client.ParseDataWhenErrors {
 			return &res, err
 		}
@@ -232925,6 +233218,7 @@ var DocumentOperationNames = map[string]string{
 	CloneBulkCSVControlDocument:                         "CloneBulkCSVControl",
 	CreateControlsByCloneDocument:                       "CreateControlsByClone",
 	CreateControlsByCloneReturnIDDocument:               "CreateControlsByCloneReturnID",
+	CreateTrustCenterControlFromControlDocument:         "CreateTrustCenterControlFromControl",
 	GetControlCategoriesDocument:                        "GetControlCategories",
 	GetControlCategoriesWithFrameworkDocument:           "GetControlCategoriesWithFramework",
 	GetControlsGroupByCategoryDocument:                  "GetControlsGroupByCategory",
@@ -233324,6 +233618,7 @@ var DocumentOperationNames = map[string]string{
 	GetRisksDocument:                                    "GetRisks",
 	UpdateBulkRiskDocument:                              "UpdateBulkRisk",
 	UpdateRiskDocument:                                  "UpdateRisk",
+	GetRiskScoringMatrixDocument:                        "GetRiskScoringMatrix",
 	CreateBulkCSVScanDocument:                           "CreateBulkCSVScan",
 	CreateBulkScanDocument:                              "CreateBulkScan",
 	CreateScanDocument:                                  "CreateScan",

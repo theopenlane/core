@@ -16545,9 +16545,9 @@ type RiskHistory implements Node {
 	"""
 	likelihood: RiskHistoryRiskLikelihood
 	"""
-	score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+	score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
 	"""
-	score: Int
+	score: Float
 	"""
 	mitigation for the risk
 	"""
@@ -16602,9 +16602,17 @@ type RiskHistory implements Node {
 	"""
 	nextReviewDueAt: DateTime
 	"""
-	score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+	score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
 	"""
-	residualScore: Int
+	residualScore: Float
+	"""
+	impact of the risk after mitigation
+	"""
+	residualImpact: RiskHistoryRiskImpact
+	"""
+	likelihood of the risk occurring after mitigation
+	"""
+	residualLikelihood: RiskHistoryRiskLikelihood
 	"""
 	the decision made for the risk - accept, transfer, avoid, mitigate, or none
 	"""
@@ -16697,6 +16705,8 @@ enum RiskHistoryOrderField {
 	due_date
 	next_review_due_at
 	residual_score
+	residual_impact
+	residual_likelihood
 	risk_decision
 }
 """
@@ -16722,9 +16732,11 @@ enum RiskHistoryRiskImpact @goModel(model: "github.com/theopenlane/core/common/e
 RiskHistoryRiskLikelihood is enum for the field likelihood
 """
 enum RiskHistoryRiskLikelihood @goModel(model: "github.com/theopenlane/core/common/enums.RiskLikelihood") {
+	RARE
 	UNLIKELY
 	LIKELY
 	HIGHLY_LIKELY
+	ALMOST_CERTAIN
 }
 """
 RiskHistoryRiskStatus is enum for the field status
@@ -16863,6 +16875,10 @@ input RiskHistoryWhereInput {
 	ownerIDEqualFold: String
 	ownerIDContainsFold: String
 }
+"""
+RiskScoringMatrix holds the impact and likelihood weights and score bands used to calculate risk scores
+"""
+scalar RiskScoringMatrix
 """
 RiskThresholdsConfig holds org-custom threshold overrides for vendor risk levels
 """

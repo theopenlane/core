@@ -13,7 +13,10 @@ import (
 	"github.com/theopenlane/logx"
 )
 
-var (
+const (
+	// TrustCenterReferenceFramework is the reference framework set on trust center controls created from an existing control
+	TrustCenterReferenceFramework = "TC"
+
 	// trustCenterStandardShortName is the short name of the trust center standard
 	// used to identify controls that should be flagged as trust center controls during clone
 	trustCenterStandardShortName = "OTS"
@@ -23,11 +26,13 @@ var (
 
 	// StandardTrustCenterFrameworkName is the name of the fremework the default standards go to
 	StandardTrustCenterFrameworkName = "openlane-standard"
+)
 
+var (
 	// trustCenterStandardFilter is the filter used to identify controls that should be flagged as trust center controls during clone
 	trustCenterStandardFilter = CloneFilterOptions{
-		StandardShortName:     &trustCenterStandardShortName,
-		StandardFrameworkName: &TrustCenterFrameworkName,
+		StandardShortName:     new(trustCenterStandardShortName),
+		StandardFrameworkName: new(TrustCenterFrameworkName),
 	}
 )
 

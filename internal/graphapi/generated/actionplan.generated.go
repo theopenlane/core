@@ -98,6 +98,7 @@ type MutationResolver interface {
 	DeleteBulkControl(ctx context.Context, ids []string) (*model.ControlBulkDeletePayload, error)
 	CreateControlsByClone(ctx context.Context, input *model.CloneControlInput) (*model.ControlBulkCreatePayload, error)
 	CloneBulkCSVControl(ctx context.Context, input graphql.Upload) (*model.ControlBulkCreatePayload, error)
+	CreateTrustCenterControlFromControl(ctx context.Context, controlID string, trustCenterVisibility *enums.TrustCenterControlVisibility) (*model.ControlCreatePayload, error)
 	CreateControlImplementation(ctx context.Context, input generated.CreateControlImplementationInput) (*model.ControlImplementationCreatePayload, error)
 	CreateBulkControlImplementation(ctx context.Context, input []*generated.CreateControlImplementationInput) (*model.ControlImplementationBulkCreatePayload, error)
 	CreateBulkCSVControlImplementation(ctx context.Context, input graphql.Upload) (*model.ControlImplementationBulkCreatePayload, error)
@@ -4017,6 +4018,28 @@ func (ec *executionContext) field_Mutation_createTrustCenterCompliance_args(ctx 
 		return nil, err
 	}
 	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_createTrustCenterControlFromControl_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "controlID",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["controlID"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "trustCenterVisibility",
+		func(ctx context.Context, v any) (*enums.TrustCenterControlVisibility, error) {
+			return ec.unmarshalOControlTrustCenterControlVisibility2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterControlVisibility(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["trustCenterVisibility"] = arg1
 	return args, nil
 }
 
@@ -15239,6 +15262,50 @@ func (ec *executionContext) fieldContext_Mutation_cloneBulkCSVControl(ctx contex
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Mutation_cloneBulkCSVControl_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_createTrustCenterControlFromControl(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_createTrustCenterControlFromControl(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().CreateTrustCenterControlFromControl(ctx, fc.Args["controlID"].(string), fc.Args["trustCenterVisibility"].(*enums.TrustCenterControlVisibility))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.ControlCreatePayload) graphql.Marshaler {
+			return ec.marshalNControlCreatePayload2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋgraphapiᚋmodelᚐControlCreatePayload(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_createTrustCenterControlFromControl(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ControlCreatePayload(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_createTrustCenterControlFromControl_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -38307,6 +38374,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		case "cloneBulkCSVControl":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_cloneBulkCSVControl(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "createTrustCenterControlFromControl":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_createTrustCenterControlFromControl(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++

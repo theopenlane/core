@@ -2306,6 +2306,8 @@ type ComplexityRoot struct {
 		Operation                   func(childComplexity int) int
 		OwnerID                     func(childComplexity int) int
 		Ref                         func(childComplexity int) int
+		ResidualImpact              func(childComplexity int) int
+		ResidualLikelihood          func(childComplexity int) int
 		ResidualScore               func(childComplexity int) int
 		ReviewFrequency             func(childComplexity int) int
 		ReviewRequired              func(childComplexity int) int
@@ -14991,6 +14993,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.RiskHistory.Ref(childComplexity), true
+	case "RiskHistory.residualImpact":
+		if e.ComplexityRoot.RiskHistory.ResidualImpact == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskHistory.ResidualImpact(childComplexity), true
+	case "RiskHistory.residualLikelihood":
+		if e.ComplexityRoot.RiskHistory.ResidualLikelihood == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskHistory.ResidualLikelihood(childComplexity), true
 	case "RiskHistory.residualScore":
 		if e.ComplexityRoot.RiskHistory.ResidualScore == nil {
 			break
@@ -20248,6 +20262,10 @@ scalar VendorScoringQuestionsConfig
 RiskThresholdsConfig holds org-custom threshold overrides for vendor risk levels
 """
 scalar RiskThresholdsConfig
+"""
+RiskScoringMatrix holds the impact and likelihood weights and score bands used to calculate risk scores
+"""
+scalar RiskScoringMatrix
 """
 The ` + "`" + `IntegrationHealth` + "`" + ` scalar type records the runtime health state of an installed integration, including the unhealthy reason, per-operation failure reasons, and the last successful health check time
 """
@@ -36683,9 +36701,9 @@ type RiskHistory implements Node {
   """
   likelihood: RiskHistoryRiskLikelihood
   """
-  score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
   """
-  score: Int
+  score: Float
   """
   mitigation for the risk
   """
@@ -36740,9 +36758,17 @@ type RiskHistory implements Node {
   """
   nextReviewDueAt: DateTime
   """
-  score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
   """
-  residualScore: Int
+  residualScore: Float
+  """
+  impact of the risk after mitigation
+  """
+  residualImpact: RiskHistoryRiskImpact
+  """
+  likelihood of the risk occurring after mitigation
+  """
+  residualLikelihood: RiskHistoryRiskLikelihood
   """
   the decision made for the risk - accept, transfer, avoid, mitigate, or none
   """
@@ -36835,6 +36861,8 @@ enum RiskHistoryOrderField {
   due_date
   next_review_due_at
   residual_score
+  residual_impact
+  residual_likelihood
   risk_decision
 }
 """
@@ -36860,9 +36888,11 @@ enum RiskHistoryRiskImpact @goModel(model: "github.com/theopenlane/core/common/e
 RiskHistoryRiskLikelihood is enum for the field likelihood
 """
 enum RiskHistoryRiskLikelihood @goModel(model: "github.com/theopenlane/core/common/enums.RiskLikelihood") {
+  RARE
   UNLIKELY
   LIKELY
   HIGHLY_LIKELY
+  ALMOST_CERTAIN
 }
 """
 RiskHistoryRiskStatus is enum for the field status
@@ -48096,6 +48126,10 @@ func (ec *executionContext) childFields_RiskHistory(ctx context.Context, field g
 		return ec.fieldContext_RiskHistory_nextReviewDueAt(ctx, field)
 	case "residualScore":
 		return ec.fieldContext_RiskHistory_residualScore(ctx, field)
+	case "residualImpact":
+		return ec.fieldContext_RiskHistory_residualImpact(ctx, field)
+	case "residualLikelihood":
+		return ec.fieldContext_RiskHistory_residualLikelihood(ctx, field)
 	case "riskDecision":
 		return ec.fieldContext_RiskHistory_riskDecision(ctx, field)
 	}

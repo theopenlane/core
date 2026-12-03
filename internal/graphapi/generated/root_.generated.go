@@ -3832,6 +3832,7 @@ type ComplexityRoot struct {
 		CreateTemplate                           func(childComplexity int, input generated.CreateTemplateInput, templateFiles []*graphql.Upload, templateFilesMetadata []*model.FileMetadataInput) int
 		CreateTrustCenter                        func(childComplexity int, input generated.CreateTrustCenterInput) int
 		CreateTrustCenterCompliance              func(childComplexity int, input generated.CreateTrustCenterComplianceInput) int
+		CreateTrustCenterControlFromControl      func(childComplexity int, controlID string, trustCenterVisibility *enums.TrustCenterControlVisibility) int
 		CreateTrustCenterDoc                     func(childComplexity int, input generated.CreateTrustCenterDocInput, trustCenterDocFile graphql.Upload, trustCenterDocFileMetadata *model.FileMetadataInput) int
 		CreateTrustCenterDomain                  func(childComplexity int, input model.CreateTrustCenterDomainInput) int
 		CreateTrustCenterEntity                  func(childComplexity int, input generated.CreateTrustCenterEntityInput, logoFile *graphql.Upload, logoFileMetadata *model.FileMetadataInput) int
@@ -5548,6 +5549,7 @@ type ComplexityRoot struct {
 		ReviewSearch                    func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Reviews                         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReviewOrder, where *generated.ReviewWhereInput) int
 		Risk                            func(childComplexity int, id string) int
+		RiskScoringMatrix               func(childComplexity int) int
 		RiskSearch                      func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Risks                           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RiskOrder, where *generated.RiskWhereInput) int
 		SLADefinition                   func(childComplexity int, id string) int
@@ -6054,6 +6056,8 @@ type ComplexityRoot struct {
 		Procedures                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ProcedureOrder, where *generated.ProcedureWhereInput) int
 		Programs                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ProgramOrder, where *generated.ProgramWhereInput) int
 		Remediations                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RemediationOrder, where *generated.RemediationWhereInput) int
+		ResidualImpact              func(childComplexity int) int
+		ResidualLikelihood          func(childComplexity int) int
 		ResidualScore               func(childComplexity int) int
 		ReviewFrequency             func(childComplexity int) int
 		ReviewRequired              func(childComplexity int) int
@@ -28097,6 +28101,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.CreateTrustCenterCompliance(childComplexity, args["input"].(generated.CreateTrustCenterComplianceInput)), true
+	case "Mutation.createTrustCenterControlFromControl":
+		if e.ComplexityRoot.Mutation.CreateTrustCenterControlFromControl == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createTrustCenterControlFromControl_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CreateTrustCenterControlFromControl(childComplexity, args["controlID"].(string), args["trustCenterVisibility"].(*enums.TrustCenterControlVisibility)), true
 	case "Mutation.createTrustCenterDoc":
 		if e.ComplexityRoot.Mutation.CreateTrustCenterDoc == nil {
 			break
@@ -39934,6 +39949,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Risk(childComplexity, args["id"].(string)), true
+	case "Query.riskScoringMatrix":
+		if e.ComplexityRoot.Query.RiskScoringMatrix == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.RiskScoringMatrix(childComplexity), true
 	case "Query.riskSearch":
 		if e.ComplexityRoot.Query.RiskSearch == nil {
 			break
@@ -43083,6 +43104,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Risk.Remediations(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.RemediationOrder), args["where"].(*generated.RemediationWhereInput)), true
+	case "Risk.residualImpact":
+		if e.ComplexityRoot.Risk.ResidualImpact == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Risk.ResidualImpact(childComplexity), true
+	case "Risk.residualLikelihood":
+		if e.ComplexityRoot.Risk.ResidualLikelihood == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Risk.ResidualLikelihood(childComplexity), true
 	case "Risk.residualScore":
 		if e.ComplexityRoot.Risk.ResidualScore == nil {
 			break
@@ -55008,6 +55041,10 @@ RiskThresholdsConfig holds org-custom threshold overrides for vendor risk levels
 """
 scalar RiskThresholdsConfig
 """
+RiskScoringMatrix holds the impact and likelihood weights and score bands used to calculate risk scores
+"""
+scalar RiskScoringMatrix
+"""
 The ` + "`" + `IntegrationHealth` + "`" + ` scalar type records the runtime health state of an installed integration, including the unhealthy reason, per-operation failure reasons, and the last successful health check time
 """
 scalar IntegrationHealth
@@ -57141,6 +57178,19 @@ extend type Mutation{
       """
       input: Upload!
   ): ControlBulkCreatePayload!
+  """
+  Create a trust center control from the public representation of an existing control and map the two together
+  """
+  createTrustCenterControlFromControl(
+      """
+      id of the control to create the trust center control from
+      """
+      controlID: ID!
+      """
+      visibility of the trust center control, defaults to NOT_VISIBLE
+      """
+      trustCenterVisibility: ControlTrustCenterControlVisibility
+  ): ControlCreatePayload!
 }
 
 """
@@ -76731,9 +76781,9 @@ input CreateRiskInput {
   """
   likelihood: RiskRiskLikelihood
   """
-  score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
   """
-  score: Int
+  score: Float
   """
   mitigation for the risk
   """
@@ -76780,9 +76830,17 @@ input CreateRiskInput {
   """
   nextReviewDueAt: DateTime
   """
-  score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
   """
-  residualScore: Int
+  residualScore: Float
+  """
+  impact of the risk after mitigation
+  """
+  residualImpact: RiskRiskImpact
+  """
+  likelihood of the risk occurring after mitigation
+  """
+  residualLikelihood: RiskRiskLikelihood
   """
   the decision made for the risk - accept, transfer, avoid, mitigate, or none
   """
@@ -122261,9 +122319,9 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
   """
   likelihood: RiskRiskLikelihood
   """
-  score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
   """
-  score: Int
+  score: Float
   """
   mitigation for the risk
   """
@@ -122318,9 +122376,17 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
   """
   nextReviewDueAt: DateTime
   """
-  score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
   """
-  residualScore: Int
+  residualScore: Float
+  """
+  impact of the risk after mitigation
+  """
+  residualImpact: RiskRiskImpact
+  """
+  likelihood of the risk occurring after mitigation
+  """
+  residualLikelihood: RiskRiskLikelihood
   """
   the decision made for the risk - accept, transfer, avoid, mitigate, or none
   """
@@ -123136,6 +123202,8 @@ enum RiskOrderField {
   due_date
   next_review_due_at
   residual_score
+  residual_impact
+  residual_likelihood
   risk_decision
 }
 """
@@ -123161,9 +123229,11 @@ enum RiskRiskImpact @goModel(model: "github.com/theopenlane/core/common/enums.Ri
 RiskRiskLikelihood is enum for the field likelihood
 """
 enum RiskRiskLikelihood @goModel(model: "github.com/theopenlane/core/common/enums.RiskLikelihood") {
+  RARE
   UNLIKELY
   LIKELY
   HIGHLY_LIKELY
+  ALMOST_CERTAIN
 }
 """
 RiskRiskStatus is enum for the field status
@@ -123693,12 +123763,14 @@ input RiskWhereInput {
   """
   score field predicates
   """
-  score: Int
-  scoreNEQ: Int
-  scoreGT: Int
-  scoreGTE: Int
-  scoreLT: Int
-  scoreLTE: Int
+  score: Float
+  scoreNEQ: Float
+  scoreIn: [Float!]
+  scoreNotIn: [Float!]
+  scoreGT: Float
+  scoreGTE: Float
+  scoreLT: Float
+  scoreLTE: Float
   scoreIsNil: Boolean
   scoreNotNil: Boolean
   """
@@ -123830,14 +123902,34 @@ input RiskWhereInput {
   """
   residual_score field predicates
   """
-  residualScore: Int
-  residualScoreNEQ: Int
-  residualScoreGT: Int
-  residualScoreGTE: Int
-  residualScoreLT: Int
-  residualScoreLTE: Int
+  residualScore: Float
+  residualScoreNEQ: Float
+  residualScoreIn: [Float!]
+  residualScoreNotIn: [Float!]
+  residualScoreGT: Float
+  residualScoreGTE: Float
+  residualScoreLT: Float
+  residualScoreLTE: Float
   residualScoreIsNil: Boolean
   residualScoreNotNil: Boolean
+  """
+  residual_impact field predicates
+  """
+  residualImpact: RiskRiskImpact
+  residualImpactNEQ: RiskRiskImpact
+  residualImpactIn: [RiskRiskImpact!]
+  residualImpactNotIn: [RiskRiskImpact!]
+  residualImpactIsNil: Boolean
+  residualImpactNotNil: Boolean
+  """
+  residual_likelihood field predicates
+  """
+  residualLikelihood: RiskRiskLikelihood
+  residualLikelihoodNEQ: RiskRiskLikelihood
+  residualLikelihoodIn: [RiskRiskLikelihood!]
+  residualLikelihoodNotIn: [RiskRiskLikelihood!]
+  residualLikelihoodIsNil: Boolean
+  residualLikelihoodNotNil: Boolean
   """
   risk_decision field predicates
   """
@@ -143418,9 +143510,9 @@ input UpdateRiskInput {
   likelihood: RiskRiskLikelihood
   clearLikelihood: Boolean
   """
-  score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
   """
-  score: Int
+  score: Float
   clearScore: Boolean
   """
   mitigation for the risk
@@ -143483,10 +143575,20 @@ input UpdateRiskInput {
   nextReviewDueAt: DateTime
   clearNextReviewDueAt: Boolean
   """
-  score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
   """
-  residualScore: Int
+  residualScore: Float
   clearResidualScore: Boolean
+  """
+  impact of the risk after mitigation
+  """
+  residualImpact: RiskRiskImpact
+  clearResidualImpact: Boolean
+  """
+  likelihood of the risk occurring after mitigation
+  """
+  residualLikelihood: RiskRiskLikelihood
+  clearResidualLikelihood: Boolean
   """
   the decision made for the risk - accept, transfer, avoid, mitigate, or none
   """
@@ -160215,6 +160317,13 @@ type RiskBulkDeletePayload {
     """
     error: String
 }`, BuiltIn: false},
+	{Name: "../schema/riskextended.graphql", Input: `extend type Query {
+    """
+    Impact and likelihood weights and score bands used to calculate risk scores
+    """
+    riskScoringMatrix: RiskScoringMatrix!
+}
+`, BuiltIn: false},
 	{Name: "../schema/scan.graphql", Input: `extend type Query {
     """
     Look up scan by ID
@@ -176455,6 +176564,10 @@ func (ec *executionContext) childFields_Risk(ctx context.Context, field graphql.
 		return ec.fieldContext_Risk_nextReviewDueAt(ctx, field)
 	case "residualScore":
 		return ec.fieldContext_Risk_residualScore(ctx, field)
+	case "residualImpact":
+		return ec.fieldContext_Risk_residualImpact(ctx, field)
+	case "residualLikelihood":
+		return ec.fieldContext_Risk_residualLikelihood(ctx, field)
 	case "riskDecision":
 		return ec.fieldContext_Risk_riskDecision(ctx, field)
 	case "integrationRuns":

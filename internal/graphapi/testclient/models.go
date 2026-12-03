@@ -9986,8 +9986,8 @@ type CreateRiskInput struct {
 	Impact *enums.RiskImpact `json:"impact,omitempty"`
 	// likelihood of the risk occurring; unlikely, likely, highly likely
 	Likelihood *enums.RiskLikelihood `json:"likelihood,omitempty"`
-	// score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
-	Score *int64 `json:"score,omitempty"`
+	// score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
+	Score *float64 `json:"score,omitempty"`
 	// mitigation for the risk
 	Mitigation *string `json:"mitigation,omitempty"`
 	// structured details of the mitigation in JSON format
@@ -10011,8 +10011,12 @@ type CreateRiskInput struct {
 	DueDate *models.DateTime `json:"dueDate,omitempty"`
 	// the time when the next review is due for the risk
 	NextReviewDueAt *models.DateTime `json:"nextReviewDueAt,omitempty"`
-	// score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
-	ResidualScore *int64 `json:"residualScore,omitempty"`
+	// score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
+	ResidualScore *float64 `json:"residualScore,omitempty"`
+	// impact of the risk after mitigation
+	ResidualImpact *enums.RiskImpact `json:"residualImpact,omitempty"`
+	// likelihood of the risk occurring after mitigation
+	ResidualLikelihood *enums.RiskLikelihood `json:"residualLikelihood,omitempty"`
 	// the decision made for the risk - accept, transfer, avoid, mitigate, or none
 	RiskDecision                *enums.RiskDecision `json:"riskDecision,omitempty"`
 	IntegrationRunIDs           []string            `json:"integrationRunIDs,omitempty"`
@@ -31839,8 +31843,8 @@ type Risk struct {
 	Impact *enums.RiskImpact `json:"impact,omitempty"`
 	// likelihood of the risk occurring; unlikely, likely, highly likely
 	Likelihood *enums.RiskLikelihood `json:"likelihood,omitempty"`
-	// score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
-	Score *int64 `json:"score,omitempty"`
+	// score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
+	Score *float64 `json:"score,omitempty"`
 	// mitigation for the risk
 	Mitigation *string `json:"mitigation,omitempty"`
 	// structured details of the mitigation in JSON format
@@ -31868,8 +31872,12 @@ type Risk struct {
 	DueDate *models.DateTime `json:"dueDate,omitempty"`
 	// the time when the next review is due for the risk
 	NextReviewDueAt *models.DateTime `json:"nextReviewDueAt,omitempty"`
-	// score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
-	ResidualScore *int64 `json:"residualScore,omitempty"`
+	// score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
+	ResidualScore *float64 `json:"residualScore,omitempty"`
+	// impact of the risk after mitigation
+	ResidualImpact *enums.RiskImpact `json:"residualImpact,omitempty"`
+	// likelihood of the risk occurring after mitigation
+	ResidualLikelihood *enums.RiskLikelihood `json:"residualLikelihood,omitempty"`
 	// the decision made for the risk - accept, transfer, avoid, mitigate, or none
 	RiskDecision              *enums.RiskDecision       `json:"riskDecision,omitempty"`
 	IntegrationRuns           *IntegrationRunConnection `json:"integrationRuns"`
@@ -32426,14 +32434,16 @@ type RiskWhereInput struct {
 	LikelihoodIsNil  *bool                  `json:"likelihoodIsNil,omitempty"`
 	LikelihoodNotNil *bool                  `json:"likelihoodNotNil,omitempty"`
 	// score field predicates
-	Score       *int64 `json:"score,omitempty"`
-	ScoreNeq    *int64 `json:"scoreNEQ,omitempty"`
-	ScoreGt     *int64 `json:"scoreGT,omitempty"`
-	ScoreGte    *int64 `json:"scoreGTE,omitempty"`
-	ScoreLt     *int64 `json:"scoreLT,omitempty"`
-	ScoreLte    *int64 `json:"scoreLTE,omitempty"`
-	ScoreIsNil  *bool  `json:"scoreIsNil,omitempty"`
-	ScoreNotNil *bool  `json:"scoreNotNil,omitempty"`
+	Score       *float64  `json:"score,omitempty"`
+	ScoreNeq    *float64  `json:"scoreNEQ,omitempty"`
+	ScoreIn     []float64 `json:"scoreIn,omitempty"`
+	ScoreNotIn  []float64 `json:"scoreNotIn,omitempty"`
+	ScoreGt     *float64  `json:"scoreGT,omitempty"`
+	ScoreGte    *float64  `json:"scoreGTE,omitempty"`
+	ScoreLt     *float64  `json:"scoreLT,omitempty"`
+	ScoreLte    *float64  `json:"scoreLTE,omitempty"`
+	ScoreIsNil  *bool     `json:"scoreIsNil,omitempty"`
+	ScoreNotNil *bool     `json:"scoreNotNil,omitempty"`
 	// mitigation field predicates
 	Mitigation             *string  `json:"mitigation,omitempty"`
 	MitigationNeq          *string  `json:"mitigationNEQ,omitempty"`
@@ -32539,14 +32549,30 @@ type RiskWhereInput struct {
 	NextReviewDueAtIsNil  *bool            `json:"nextReviewDueAtIsNil,omitempty"`
 	NextReviewDueAtNotNil *bool            `json:"nextReviewDueAtNotNil,omitempty"`
 	// residual_score field predicates
-	ResidualScore       *int64 `json:"residualScore,omitempty"`
-	ResidualScoreNeq    *int64 `json:"residualScoreNEQ,omitempty"`
-	ResidualScoreGt     *int64 `json:"residualScoreGT,omitempty"`
-	ResidualScoreGte    *int64 `json:"residualScoreGTE,omitempty"`
-	ResidualScoreLt     *int64 `json:"residualScoreLT,omitempty"`
-	ResidualScoreLte    *int64 `json:"residualScoreLTE,omitempty"`
-	ResidualScoreIsNil  *bool  `json:"residualScoreIsNil,omitempty"`
-	ResidualScoreNotNil *bool  `json:"residualScoreNotNil,omitempty"`
+	ResidualScore       *float64  `json:"residualScore,omitempty"`
+	ResidualScoreNeq    *float64  `json:"residualScoreNEQ,omitempty"`
+	ResidualScoreIn     []float64 `json:"residualScoreIn,omitempty"`
+	ResidualScoreNotIn  []float64 `json:"residualScoreNotIn,omitempty"`
+	ResidualScoreGt     *float64  `json:"residualScoreGT,omitempty"`
+	ResidualScoreGte    *float64  `json:"residualScoreGTE,omitempty"`
+	ResidualScoreLt     *float64  `json:"residualScoreLT,omitempty"`
+	ResidualScoreLte    *float64  `json:"residualScoreLTE,omitempty"`
+	ResidualScoreIsNil  *bool     `json:"residualScoreIsNil,omitempty"`
+	ResidualScoreNotNil *bool     `json:"residualScoreNotNil,omitempty"`
+	// residual_impact field predicates
+	ResidualImpact       *enums.RiskImpact  `json:"residualImpact,omitempty"`
+	ResidualImpactNeq    *enums.RiskImpact  `json:"residualImpactNEQ,omitempty"`
+	ResidualImpactIn     []enums.RiskImpact `json:"residualImpactIn,omitempty"`
+	ResidualImpactNotIn  []enums.RiskImpact `json:"residualImpactNotIn,omitempty"`
+	ResidualImpactIsNil  *bool              `json:"residualImpactIsNil,omitempty"`
+	ResidualImpactNotNil *bool              `json:"residualImpactNotNil,omitempty"`
+	// residual_likelihood field predicates
+	ResidualLikelihood       *enums.RiskLikelihood  `json:"residualLikelihood,omitempty"`
+	ResidualLikelihoodNeq    *enums.RiskLikelihood  `json:"residualLikelihoodNEQ,omitempty"`
+	ResidualLikelihoodIn     []enums.RiskLikelihood `json:"residualLikelihoodIn,omitempty"`
+	ResidualLikelihoodNotIn  []enums.RiskLikelihood `json:"residualLikelihoodNotIn,omitempty"`
+	ResidualLikelihoodIsNil  *bool                  `json:"residualLikelihoodIsNil,omitempty"`
+	ResidualLikelihoodNotNil *bool                  `json:"residualLikelihoodNotNil,omitempty"`
 	// risk_decision field predicates
 	RiskDecision       *enums.RiskDecision  `json:"riskDecision,omitempty"`
 	RiskDecisionNeq    *enums.RiskDecision  `json:"riskDecisionNEQ,omitempty"`
@@ -45327,9 +45353,9 @@ type UpdateRiskInput struct {
 	// likelihood of the risk occurring; unlikely, likely, highly likely
 	Likelihood      *enums.RiskLikelihood `json:"likelihood,omitempty"`
 	ClearLikelihood *bool                 `json:"clearLikelihood,omitempty"`
-	// score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
-	Score      *int64 `json:"score,omitempty"`
-	ClearScore *bool  `json:"clearScore,omitempty"`
+	// score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
+	Score      *float64 `json:"score,omitempty"`
+	ClearScore *bool    `json:"clearScore,omitempty"`
 	// mitigation for the risk
 	Mitigation      *string `json:"mitigation,omitempty"`
 	ClearMitigation *bool   `json:"clearMitigation,omitempty"`
@@ -45368,9 +45394,15 @@ type UpdateRiskInput struct {
 	// the time when the next review is due for the risk
 	NextReviewDueAt      *models.DateTime `json:"nextReviewDueAt,omitempty"`
 	ClearNextReviewDueAt *bool            `json:"clearNextReviewDueAt,omitempty"`
-	// score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
-	ResidualScore      *int64 `json:"residualScore,omitempty"`
-	ClearResidualScore *bool  `json:"clearResidualScore,omitempty"`
+	// score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
+	ResidualScore      *float64 `json:"residualScore,omitempty"`
+	ClearResidualScore *bool    `json:"clearResidualScore,omitempty"`
+	// impact of the risk after mitigation
+	ResidualImpact      *enums.RiskImpact `json:"residualImpact,omitempty"`
+	ClearResidualImpact *bool             `json:"clearResidualImpact,omitempty"`
+	// likelihood of the risk occurring after mitigation
+	ResidualLikelihood      *enums.RiskLikelihood `json:"residualLikelihood,omitempty"`
+	ClearResidualLikelihood *bool                 `json:"clearResidualLikelihood,omitempty"`
 	// the decision made for the risk - accept, transfer, avoid, mitigate, or none
 	RiskDecision                   *enums.RiskDecision     `json:"riskDecision,omitempty"`
 	ClearRiskDecision              *bool                   `json:"clearRiskDecision,omitempty"`
@@ -56219,26 +56251,28 @@ func (e ReviewOrderField) MarshalJSON() ([]byte, error) {
 type RiskOrderField string
 
 const (
-	RiskOrderFieldCreatedAt       RiskOrderField = "created_at"
-	RiskOrderFieldUpdatedAt       RiskOrderField = "updated_at"
-	RiskOrderFieldExternalID      RiskOrderField = "external_id"
-	RiskOrderFieldStakeholderName RiskOrderField = "stakeholder_name"
-	RiskOrderFieldDelegateName    RiskOrderField = "delegate_name"
-	RiskOrderFieldObservedAt      RiskOrderField = "observed_at"
-	RiskOrderFieldName            RiskOrderField = "name"
-	RiskOrderFieldStatus          RiskOrderField = "STATUS"
-	RiskOrderFieldImpact          RiskOrderField = "IMPACT"
-	RiskOrderFieldLikelihood      RiskOrderField = "LIKELIHOOD"
-	RiskOrderFieldScore           RiskOrderField = "score"
-	RiskOrderFieldBusinessCosts   RiskOrderField = "business_costs"
-	RiskOrderFieldMitigatedAt     RiskOrderField = "mitigated_at"
-	RiskOrderFieldReviewRequired  RiskOrderField = "review_required"
-	RiskOrderFieldLastReviewedAt  RiskOrderField = "last_reviewed_at"
-	RiskOrderFieldReviewFrequency RiskOrderField = "review_frequency"
-	RiskOrderFieldDueDate         RiskOrderField = "due_date"
-	RiskOrderFieldNextReviewDueAt RiskOrderField = "next_review_due_at"
-	RiskOrderFieldResidualScore   RiskOrderField = "residual_score"
-	RiskOrderFieldRiskDecision    RiskOrderField = "risk_decision"
+	RiskOrderFieldCreatedAt          RiskOrderField = "created_at"
+	RiskOrderFieldUpdatedAt          RiskOrderField = "updated_at"
+	RiskOrderFieldExternalID         RiskOrderField = "external_id"
+	RiskOrderFieldStakeholderName    RiskOrderField = "stakeholder_name"
+	RiskOrderFieldDelegateName       RiskOrderField = "delegate_name"
+	RiskOrderFieldObservedAt         RiskOrderField = "observed_at"
+	RiskOrderFieldName               RiskOrderField = "name"
+	RiskOrderFieldStatus             RiskOrderField = "STATUS"
+	RiskOrderFieldImpact             RiskOrderField = "IMPACT"
+	RiskOrderFieldLikelihood         RiskOrderField = "LIKELIHOOD"
+	RiskOrderFieldScore              RiskOrderField = "score"
+	RiskOrderFieldBusinessCosts      RiskOrderField = "business_costs"
+	RiskOrderFieldMitigatedAt        RiskOrderField = "mitigated_at"
+	RiskOrderFieldReviewRequired     RiskOrderField = "review_required"
+	RiskOrderFieldLastReviewedAt     RiskOrderField = "last_reviewed_at"
+	RiskOrderFieldReviewFrequency    RiskOrderField = "review_frequency"
+	RiskOrderFieldDueDate            RiskOrderField = "due_date"
+	RiskOrderFieldNextReviewDueAt    RiskOrderField = "next_review_due_at"
+	RiskOrderFieldResidualScore      RiskOrderField = "residual_score"
+	RiskOrderFieldResidualImpact     RiskOrderField = "residual_impact"
+	RiskOrderFieldResidualLikelihood RiskOrderField = "residual_likelihood"
+	RiskOrderFieldRiskDecision       RiskOrderField = "risk_decision"
 )
 
 var AllRiskOrderField = []RiskOrderField{
@@ -56261,12 +56295,14 @@ var AllRiskOrderField = []RiskOrderField{
 	RiskOrderFieldDueDate,
 	RiskOrderFieldNextReviewDueAt,
 	RiskOrderFieldResidualScore,
+	RiskOrderFieldResidualImpact,
+	RiskOrderFieldResidualLikelihood,
 	RiskOrderFieldRiskDecision,
 }
 
 func (e RiskOrderField) IsValid() bool {
 	switch e {
-	case RiskOrderFieldCreatedAt, RiskOrderFieldUpdatedAt, RiskOrderFieldExternalID, RiskOrderFieldStakeholderName, RiskOrderFieldDelegateName, RiskOrderFieldObservedAt, RiskOrderFieldName, RiskOrderFieldStatus, RiskOrderFieldImpact, RiskOrderFieldLikelihood, RiskOrderFieldScore, RiskOrderFieldBusinessCosts, RiskOrderFieldMitigatedAt, RiskOrderFieldReviewRequired, RiskOrderFieldLastReviewedAt, RiskOrderFieldReviewFrequency, RiskOrderFieldDueDate, RiskOrderFieldNextReviewDueAt, RiskOrderFieldResidualScore, RiskOrderFieldRiskDecision:
+	case RiskOrderFieldCreatedAt, RiskOrderFieldUpdatedAt, RiskOrderFieldExternalID, RiskOrderFieldStakeholderName, RiskOrderFieldDelegateName, RiskOrderFieldObservedAt, RiskOrderFieldName, RiskOrderFieldStatus, RiskOrderFieldImpact, RiskOrderFieldLikelihood, RiskOrderFieldScore, RiskOrderFieldBusinessCosts, RiskOrderFieldMitigatedAt, RiskOrderFieldReviewRequired, RiskOrderFieldLastReviewedAt, RiskOrderFieldReviewFrequency, RiskOrderFieldDueDate, RiskOrderFieldNextReviewDueAt, RiskOrderFieldResidualScore, RiskOrderFieldResidualImpact, RiskOrderFieldResidualLikelihood, RiskOrderFieldRiskDecision:
 		return true
 	}
 	return false

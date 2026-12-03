@@ -76605,6 +76605,16 @@ func (_q *RiskQuery) collectField(ctx context.Context, oneNode bool, opCtx *grap
 				selectedFields = append(selectedFields, risk.FieldResidualScore)
 				fieldSeen[risk.FieldResidualScore] = struct{}{}
 			}
+		case "residualImpact":
+			if _, ok := fieldSeen[risk.FieldResidualImpact]; !ok {
+				selectedFields = append(selectedFields, risk.FieldResidualImpact)
+				fieldSeen[risk.FieldResidualImpact] = struct{}{}
+			}
+		case "residualLikelihood":
+			if _, ok := fieldSeen[risk.FieldResidualLikelihood]; !ok {
+				selectedFields = append(selectedFields, risk.FieldResidualLikelihood)
+				fieldSeen[risk.FieldResidualLikelihood] = struct{}{}
+			}
 		case "riskDecision":
 			if _, ok := fieldSeen[risk.FieldRiskDecision]; !ok {
 				selectedFields = append(selectedFields, risk.FieldRiskDecision)

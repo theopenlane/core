@@ -278,7 +278,7 @@ func includeRemovedUserEdges(ctx context.Context, members []*generated.OrgMember
 
 	users, err := generated.FromContext(ctx).User.Query().
 		Where(user.IDIn(lo.Uniq(userIDs)...)).
-		Select(user.FieldID, user.FieldDisplayName, user.FieldEmail).
+		Select(user.FieldID, user.FieldDisplayName).
 		All(entx.SkipSoftDelete(auth.WithInternalReadContext(ctx)))
 	if err != nil {
 		return err

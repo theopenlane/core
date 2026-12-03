@@ -1321,7 +1321,6 @@ func TestQueryOrgMembers_IncludesHistory(t *testing.T) {
 		assert.Assert(t, ok)
 		assert.Check(t, is.Equal(memberUser.ID, member.Node.User.ID))
 		assert.Check(t, is.Equal(memberUser.DisplayName, member.Node.User.DisplayName))
-		assert.Check(t, is.Equal(memberUser.Email, member.Node.User.Email))
 		assert.Check(t, lo.FromPtr(member.Node.IsDeleted))
 
 		owner, ok := lo.Find(resp.OrgMemberships.Edges, func(edge *testclient.GetOrgMembersByOrgID_OrgMemberships_Edges) bool {
@@ -1420,7 +1419,6 @@ func TestQueryOrgMembers_IncludesHistory(t *testing.T) {
 		assert.Assert(t, ok)
 		assert.Check(t, is.Equal(memberUser.ID, member.Node.User.ID))
 		assert.Check(t, is.Equal(memberUser.DisplayName, member.Node.User.DisplayName))
-		assert.Check(t, is.Equal(memberUser.Email, member.Node.User.Email))
 		assert.Check(t, lo.FromPtr(member.Node.IsDeleted))
 	})
 }

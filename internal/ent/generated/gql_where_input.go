@@ -87841,14 +87841,16 @@ type RiskWhereInput struct {
 	LikelihoodNotNil bool                   `json:"likelihoodNotNil,omitempty"`
 
 	// "score" field predicates.
-	Score       *int `json:"score,omitempty"`
-	ScoreNEQ    *int `json:"scoreNEQ,omitempty"`
-	ScoreGT     *int `json:"scoreGT,omitempty"`
-	ScoreGTE    *int `json:"scoreGTE,omitempty"`
-	ScoreLT     *int `json:"scoreLT,omitempty"`
-	ScoreLTE    *int `json:"scoreLTE,omitempty"`
-	ScoreIsNil  bool `json:"scoreIsNil,omitempty"`
-	ScoreNotNil bool `json:"scoreNotNil,omitempty"`
+	Score       *float64  `json:"score,omitempty"`
+	ScoreNEQ    *float64  `json:"scoreNEQ,omitempty"`
+	ScoreIn     []float64 `json:"scoreIn,omitempty"`
+	ScoreNotIn  []float64 `json:"scoreNotIn,omitempty"`
+	ScoreGT     *float64  `json:"scoreGT,omitempty"`
+	ScoreGTE    *float64  `json:"scoreGTE,omitempty"`
+	ScoreLT     *float64  `json:"scoreLT,omitempty"`
+	ScoreLTE    *float64  `json:"scoreLTE,omitempty"`
+	ScoreIsNil  bool      `json:"scoreIsNil,omitempty"`
+	ScoreNotNil bool      `json:"scoreNotNil,omitempty"`
 
 	// "mitigation" field predicates.
 	Mitigation             *string  `json:"mitigation,omitempty"`
@@ -87966,14 +87968,32 @@ type RiskWhereInput struct {
 	NextReviewDueAtNotNil bool             `json:"nextReviewDueAtNotNil,omitempty"`
 
 	// "residual_score" field predicates.
-	ResidualScore       *int `json:"residualScore,omitempty"`
-	ResidualScoreNEQ    *int `json:"residualScoreNEQ,omitempty"`
-	ResidualScoreGT     *int `json:"residualScoreGT,omitempty"`
-	ResidualScoreGTE    *int `json:"residualScoreGTE,omitempty"`
-	ResidualScoreLT     *int `json:"residualScoreLT,omitempty"`
-	ResidualScoreLTE    *int `json:"residualScoreLTE,omitempty"`
-	ResidualScoreIsNil  bool `json:"residualScoreIsNil,omitempty"`
-	ResidualScoreNotNil bool `json:"residualScoreNotNil,omitempty"`
+	ResidualScore       *float64  `json:"residualScore,omitempty"`
+	ResidualScoreNEQ    *float64  `json:"residualScoreNEQ,omitempty"`
+	ResidualScoreIn     []float64 `json:"residualScoreIn,omitempty"`
+	ResidualScoreNotIn  []float64 `json:"residualScoreNotIn,omitempty"`
+	ResidualScoreGT     *float64  `json:"residualScoreGT,omitempty"`
+	ResidualScoreGTE    *float64  `json:"residualScoreGTE,omitempty"`
+	ResidualScoreLT     *float64  `json:"residualScoreLT,omitempty"`
+	ResidualScoreLTE    *float64  `json:"residualScoreLTE,omitempty"`
+	ResidualScoreIsNil  bool      `json:"residualScoreIsNil,omitempty"`
+	ResidualScoreNotNil bool      `json:"residualScoreNotNil,omitempty"`
+
+	// "residual_impact" field predicates.
+	ResidualImpact       *enums.RiskImpact  `json:"residualImpact,omitempty"`
+	ResidualImpactNEQ    *enums.RiskImpact  `json:"residualImpactNEQ,omitempty"`
+	ResidualImpactIn     []enums.RiskImpact `json:"residualImpactIn,omitempty"`
+	ResidualImpactNotIn  []enums.RiskImpact `json:"residualImpactNotIn,omitempty"`
+	ResidualImpactIsNil  bool               `json:"residualImpactIsNil,omitempty"`
+	ResidualImpactNotNil bool               `json:"residualImpactNotNil,omitempty"`
+
+	// "residual_likelihood" field predicates.
+	ResidualLikelihood       *enums.RiskLikelihood  `json:"residualLikelihood,omitempty"`
+	ResidualLikelihoodNEQ    *enums.RiskLikelihood  `json:"residualLikelihoodNEQ,omitempty"`
+	ResidualLikelihoodIn     []enums.RiskLikelihood `json:"residualLikelihoodIn,omitempty"`
+	ResidualLikelihoodNotIn  []enums.RiskLikelihood `json:"residualLikelihoodNotIn,omitempty"`
+	ResidualLikelihoodIsNil  bool                   `json:"residualLikelihoodIsNil,omitempty"`
+	ResidualLikelihoodNotNil bool                   `json:"residualLikelihoodNotNil,omitempty"`
 
 	// "risk_decision" field predicates.
 	RiskDecision       *enums.RiskDecision  `json:"riskDecision,omitempty"`
@@ -89366,6 +89386,12 @@ func (i *RiskWhereInput) P() (predicate.Risk, error) {
 	if i.ScoreNEQ != nil {
 		predicates = append(predicates, risk.ScoreNEQ(*i.ScoreNEQ))
 	}
+	if len(i.ScoreIn) > 0 {
+		predicates = append(predicates, risk.ScoreIn(i.ScoreIn...))
+	}
+	if len(i.ScoreNotIn) > 0 {
+		predicates = append(predicates, risk.ScoreNotIn(i.ScoreNotIn...))
+	}
 	if i.ScoreGT != nil {
 		predicates = append(predicates, risk.ScoreGT(*i.ScoreGT))
 	}
@@ -89669,6 +89695,12 @@ func (i *RiskWhereInput) P() (predicate.Risk, error) {
 	if i.ResidualScoreNEQ != nil {
 		predicates = append(predicates, risk.ResidualScoreNEQ(*i.ResidualScoreNEQ))
 	}
+	if len(i.ResidualScoreIn) > 0 {
+		predicates = append(predicates, risk.ResidualScoreIn(i.ResidualScoreIn...))
+	}
+	if len(i.ResidualScoreNotIn) > 0 {
+		predicates = append(predicates, risk.ResidualScoreNotIn(i.ResidualScoreNotIn...))
+	}
 	if i.ResidualScoreGT != nil {
 		predicates = append(predicates, risk.ResidualScoreGT(*i.ResidualScoreGT))
 	}
@@ -89686,6 +89718,42 @@ func (i *RiskWhereInput) P() (predicate.Risk, error) {
 	}
 	if i.ResidualScoreNotNil {
 		predicates = append(predicates, risk.ResidualScoreNotNil())
+	}
+	if i.ResidualImpact != nil {
+		predicates = append(predicates, risk.ResidualImpactEQ(*i.ResidualImpact))
+	}
+	if i.ResidualImpactNEQ != nil {
+		predicates = append(predicates, risk.ResidualImpactNEQ(*i.ResidualImpactNEQ))
+	}
+	if len(i.ResidualImpactIn) > 0 {
+		predicates = append(predicates, risk.ResidualImpactIn(i.ResidualImpactIn...))
+	}
+	if len(i.ResidualImpactNotIn) > 0 {
+		predicates = append(predicates, risk.ResidualImpactNotIn(i.ResidualImpactNotIn...))
+	}
+	if i.ResidualImpactIsNil {
+		predicates = append(predicates, risk.ResidualImpactIsNil())
+	}
+	if i.ResidualImpactNotNil {
+		predicates = append(predicates, risk.ResidualImpactNotNil())
+	}
+	if i.ResidualLikelihood != nil {
+		predicates = append(predicates, risk.ResidualLikelihoodEQ(*i.ResidualLikelihood))
+	}
+	if i.ResidualLikelihoodNEQ != nil {
+		predicates = append(predicates, risk.ResidualLikelihoodNEQ(*i.ResidualLikelihoodNEQ))
+	}
+	if len(i.ResidualLikelihoodIn) > 0 {
+		predicates = append(predicates, risk.ResidualLikelihoodIn(i.ResidualLikelihoodIn...))
+	}
+	if len(i.ResidualLikelihoodNotIn) > 0 {
+		predicates = append(predicates, risk.ResidualLikelihoodNotIn(i.ResidualLikelihoodNotIn...))
+	}
+	if i.ResidualLikelihoodIsNil {
+		predicates = append(predicates, risk.ResidualLikelihoodIsNil())
+	}
+	if i.ResidualLikelihoodNotNil {
+		predicates = append(predicates, risk.ResidualLikelihoodNotNil())
 	}
 	if i.RiskDecision != nil {
 		predicates = append(predicates, risk.RiskDecisionEQ(*i.RiskDecision))
