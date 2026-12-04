@@ -17,15 +17,12 @@ import (
 
 // Run reads the object under the key, reporting a missing object as not found rather than as an error
 func (r ReadObject) Run(ctx context.Context, client storage.Provider) (ReadObjectResult, error) {
-	file := &storagetypes.File{Key: r.Key}
-
-	// if the object store supports Opener, use that, otherwise fall back to download
 	opener, ok := client.(storage.Opener)
 	if !ok {
-		return r.runDownload(ctx, client, file)
+		return ReadObjectResult{}, ErrProviderCannotOpen
 	}
 
-	body, err := opener.Open(ctx, file)
+	body, err := opener.Open(ctx, &storagetypes.File{Key: r.Key})
 	if err != nil {
 		if objectMissing(err) {
 			return ReadObjectResult{}, nil
@@ -46,34 +43,6 @@ func (r ReadObject) Run(ctx context.Context, client storage.Provider) (ReadObjec
 	}
 
 	return documentResult(document)
-}
-
-// runDownload reads the object through Download for providers that cannot stream it, such as the database provider
-func (r ReadObject) runDownload(ctx context.Context, client storage.Provider, file *storagetypes.File) (ReadObjectResult, error) {
-	exists, err := client.Exists(ctx, file)
-	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Str("key", r.Key).Msg("objectstore: object exists check failed")
-
-		return ReadObjectResult{}, err
-	}
-
-	if !exists {
-		return ReadObjectResult{}, nil
-	}
-
-	// the object can still be removed between the exists check and the download
-	downloaded, err := client.Download(ctx, file, &storagetypes.DownloadFileOptions{})
-	if err != nil {
-		if objectMissing(err) {
-			return ReadObjectResult{}, nil
-		}
-
-		logx.FromContext(ctx).Error().Err(err).Str("key", r.Key).Msg("objectstore: object download failed")
-
-		return ReadObjectResult{}, fmt.Errorf("%w: %s: %w", ErrObjectDownloadFailed, r.Key, err)
-	}
-
-	return documentResult(downloaded.File)
 }
 
 // documentResult returns the document as found content, wrapping a document that is not JSON as a JSON string
