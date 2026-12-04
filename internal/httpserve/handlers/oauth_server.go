@@ -617,6 +617,13 @@ func (h *Handler) OAuthRevokeHandler(ctx echo.Context) error {
 		return ctx.String(http.StatusOK, "")
 	}
 
+	// RFC 7009 2.1, revoking a refresh token also revokes the access tokens issued under its grant
+	if kind == iamoauth.KindRefresh {
+		h.revokeOAuthGrantTokens(auth.WithInternalOperationContext(reqCtx), token.OauthGrantID)
+
+		return ctx.String(http.StatusOK, "")
+	}
+
 	if _, err := store.Consume(auth.WithInternalOperationContext(reqCtx), h.DBClient, token.ID); err != nil {
 		logx.FromContext(reqCtx).Error().Err(err).Msg("oauth revoke: unable to revoke token")
 	}

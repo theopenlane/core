@@ -25,6 +25,8 @@ func getPrePolicies(skipDenyOrgRule bool, beforeScope privacy.MutationPolicy) pr
 			rule.DenyIfMissingAllModules(),
 			// allow internal operations (system code paths with CapInternalOperation) to proceed to mutate tables
 			rule.AllowIfInternalRequest(),
+			// deny every mutation from an application granted read-only access
+			rule.DenyIfReadOnlyOAuthApp(),
 			// deny mutations of object types a personal connection's scopes don't cover
 			rule.DenyIfOAuthAppMissingMutationScope(),
 		},

@@ -28,6 +28,8 @@ var (
 	ErrOAuthUserNotMember = errors.New("the user who connected this application is no longer a member of the organization")
 	// ErrOAuthObjectLimited is returned when an application limited to specific objects calls outside the GraphQL API
 	ErrOAuthObjectLimited = errors.New("this application is limited to specific objects and can only use the GraphQL API")
+	// ErrOAuthAppRESTWrite is returned when an application tries to change data outside the GraphQL API
+	ErrOAuthAppRESTWrite = errors.New("applications can only make changes through the GraphQL API")
 )
 
 // checkOAuthAccessToken validates an OAuth access token and returns the caller and grant for the request
@@ -114,11 +116,11 @@ func checkOAuthAccessToken(ctx context.Context, conf *Options, token string) (*a
 
 // isOAuthAccessDenied reports whether err came from enforceOAuthAccess
 func isOAuthAccessDenied(err error) bool {
-	return errors.Is(err, ErrOAuthObjectLimited) || errors.Is(err, rule.ErrOAuthAppReadOnly)
+	return errors.Is(err, ErrOAuthObjectLimited) || errors.Is(err, ErrOAuthAppRESTWrite) || errors.Is(err, rule.ErrOAuthAppReadOnly)
 }
 
 // enforceOAuthAccess rejects requests outside an application's access before they reach a handler
-// read-only apps may only read, and apps limited to specific objects may only use GraphQL, where every field is checked
+// read-only apps may only read, apps limited to specific objects may only use GraphQL, and every app changes data only through GraphQL
 func enforceOAuthAccess(c echo.Context, g oauthserver.CallerGrant) error {
 	method := c.Request().Method
 	isRead := method == http.MethodGet || method == http.MethodHead || method == http.MethodOptions
@@ -136,8 +138,8 @@ func enforceOAuthAccess(c echo.Context, g oauthserver.CallerGrant) error {
 		return rule.ErrOAuthAppReadOnly
 	}
 
-	if g.WriteLimited() && !isRead && !isGraphQL {
-		return ErrOAuthObjectLimited
+	if !isRead && !isGraphQL {
+		return ErrOAuthAppRESTWrite
 	}
 
 	return nil

@@ -62,7 +62,7 @@ func TestDetectGraphQLOperationType(t *testing.T) {
 		{
 			name:     "subscription uppercase",
 			query:    "SUBSCRIPTION MessageAdded { messageAdded { id content } }",
-			expected: true,
+			expected: false,
 		},
 		{
 			name:     "query operation",
@@ -77,7 +77,7 @@ func TestDetectGraphQLOperationType(t *testing.T) {
 		{
 			name:     "query uppercase",
 			query:    "QUERY GetUser { user(id: \"123\") { name email } }",
-			expected: true,
+			expected: false,
 		},
 		{
 			name:     "anonymous query",
@@ -102,13 +102,13 @@ func TestDetectGraphQLOperationType(t *testing.T) {
 		{
 			name:     "invalid operation type",
 			query:    "invalid { user { id } }",
-			expected: true,
+			expected: false,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := detectGraphQLOperationType(tt.query)
+			result := detectGraphQLOperationType(tt.query, "")
 			assert.Check(t, is.Equal(tt.expected, result))
 		})
 	}

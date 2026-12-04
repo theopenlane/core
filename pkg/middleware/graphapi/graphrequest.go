@@ -5,9 +5,11 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
-	"strings"
+	"slices"
 
 	echo "github.com/theopenlane/echox"
+	"github.com/vektah/gqlparser/v2/ast"
+	"github.com/vektah/gqlparser/v2/parser"
 )
 
 const (
@@ -31,7 +33,7 @@ func CheckGraphReadRequest(c echo.Context) bool {
 		return false
 	}
 
-	var queryStr string
+	var queryStr, operationName string
 
 	switch req.Method {
 	case http.MethodOptions, http.MethodGet:
@@ -53,7 +55,8 @@ func CheckGraphReadRequest(c echo.Context) bool {
 		req.Body = io.NopCloser(bytes.NewReader(bodyBytes))
 
 		var payload struct {
-			Query string `json:"query"`
+			Query         string `json:"query"`
+			OperationName string `json:"operationName"`
 		}
 
 		if err := json.Unmarshal(bodyBytes, &payload); err != nil {
@@ -62,34 +65,32 @@ func CheckGraphReadRequest(c echo.Context) bool {
 		}
 
 		queryStr = payload.Query
+		operationName = payload.OperationName
 	default:
 		return false
 	}
 
-	return detectGraphQLOperationType(queryStr)
+	return detectGraphQLOperationType(queryStr, operationName)
 }
 
-// detectGraphQLOperationType inspects the GraphQL query string to determine the operation type
-func detectGraphQLOperationType(query string) bool {
-	s := strings.TrimSpace(query)
-
-	// empty query cannot be determined as nothing was provided in the request
-	if s == "" {
+// detectGraphQLOperationType parses the query and reports whether the operation that runs is a query or subscription
+func detectGraphQLOperationType(query, operationName string) bool {
+	doc, err := parser.ParseQuery(&ast.Source{Input: query})
+	if err != nil || len(doc.Operations) == 0 {
 		return false
 	}
 
-	sLower := strings.ToLower(s)
-
-	switch {
-	case strings.HasPrefix(sLower, "mutation "):
-		return false
-	case strings.HasPrefix(sLower, "subscription "):
-		// skip subscriptions as they are read-only as well
-		return true
-	case strings.HasPrefix(sLower, "query "):
-		return true
-	default:
-		// anonymous operation like `{ me { id } }` is implicitly a query
-		return true
+	// several operations without a name to pick one is only a read when none of them is a mutation
+	if operationName == "" && len(doc.Operations) > 1 {
+		return !slices.ContainsFunc(doc.Operations, isMutation)
 	}
+
+	op := doc.Operations.ForName(operationName)
+
+	return op != nil && !isMutation(op)
+}
+
+// isMutation reports whether op is a mutation
+func isMutation(op *ast.OperationDefinition) bool {
+	return op.Operation == ast.Mutation
 }

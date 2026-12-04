@@ -169,3 +169,112 @@ func TestOauthGrantSoftDeleteRevokesTokens(t *testing.T) {
 	assert.NilError(t, err)
 	assert.Check(t, got.ConsumedAt != nil)
 }
+
+func TestOauthGrantReadOnlyDeniesMutations(t *testing.T) {
+	control := (&th.ControlBuilder{Client: suite.Client}).MustNew(th.SharedTestUser1.UserCtx, t)
+
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.ControlDeleteOne]{Client: suite.Client.DB.Control, ID: control.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+	})
+
+	testCases := []struct {
+		name   string
+		scopes []string
+	}{
+		{name: "read all", scopes: []string{oauthserver.ScopeRead}},
+		{name: "read one object", scopes: []string{"control:read", "group:read", "standard:read", "subcontrol:read", "control_implementation:read", "program:read"}},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			grant := (&th.OauthGrantBuilder{Client: suite.Client, Scopes: tc.scopes}).MustNew(th.SharedTestUser1.UserCtx, t)
+
+			t.Cleanup(func() {
+				(&th.Cleanup[*generated.OauthGrantDeleteOne]{Client: suite.Client.DB.OauthGrant, ID: grant.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+			})
+
+			ctx := oauthserver.WithCallerGrant(th.SharedTestUser1.UserCtx, oauthserver.CallerGrant{
+				ID:     grant.ID,
+				Kind:   enums.OAuthGrantKindUser,
+				Access: enums.OAuthAccessLevelRead,
+				Scopes: tc.scopes,
+			})
+
+			// reads the scopes cover still work
+			_, err := suite.Client.API.GetControlByID(ctx, control.ID)
+			assert.NilError(t, err)
+
+			_, err = suite.Client.API.CreateControl(ctx, testclient.CreateControlInput{RefCode: "CTL-" + ulids.New().String()})
+			assert.ErrorContains(t, err, th.MissingScopeErrorMsg)
+
+			_, err = suite.Client.API.UpdateControl(ctx, control.ID, testclient.UpdateControlInput{Description: new("changed by a read-only app")})
+			assert.ErrorContains(t, err, th.MissingScopeErrorMsg)
+
+			_, err = suite.Client.API.DeleteControl(ctx, control.ID)
+			assert.ErrorContains(t, err, th.MissingScopeErrorMsg)
+
+			// the control is untouched
+			got, err := suite.Client.API.GetControlByID(th.SharedTestUser1.UserCtx, control.ID)
+			assert.NilError(t, err)
+			assert.Check(t, got.Control.Description == nil || *got.Control.Description != "changed by a read-only app")
+		})
+	}
+}
+
+func TestOauthGrantObjectScopedDeniesUnscopedReads(t *testing.T) {
+	integration := (&th.IntegrationBuilder{Client: suite.Client}).MustNew(th.SharedTestUser1.UserCtx, t)
+
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.IntegrationDeleteOne]{Client: suite.Client.DB.Integration, ID: integration.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+	})
+
+	scopes := []string{"control:read"}
+
+	grant := (&th.OauthGrantBuilder{Client: suite.Client, Scopes: scopes}).MustNew(th.SharedTestUser1.UserCtx, t)
+
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.OauthGrantDeleteOne]{Client: suite.Client.DB.OauthGrant, ID: grant.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+	})
+
+	ctx := oauthserver.WithCallerGrant(th.SharedTestUser1.UserCtx, oauthserver.CallerGrant{
+		ID:     grant.ID,
+		Kind:   enums.OAuthGrantKindUser,
+		Access: enums.OAuthAccessLevelRead,
+		Scopes: scopes,
+	})
+
+	_, err := suite.Client.API.GetIntegrationByID(th.SharedTestUser1.UserCtx, integration.ID)
+	assert.NilError(t, err)
+
+	_, err = suite.Client.API.GetIntegrationByID(ctx, integration.ID)
+	assert.ErrorContains(t, err, th.MissingScopeErrorMsg)
+}
+
+func TestOauthGrantWriteAppCannotDeleteIntegration(t *testing.T) {
+	integration := (&th.IntegrationBuilder{Client: suite.Client}).MustNew(th.SharedTestUser1.UserCtx, t)
+
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.IntegrationDeleteOne]{Client: suite.Client.DB.Integration, ID: integration.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+	})
+
+	scopes := []string{oauthserver.ScopeRead, oauthserver.ScopeWrite}
+
+	grant := (&th.OauthGrantBuilder{Client: suite.Client, Scopes: scopes}).MustNew(th.SharedTestUser1.UserCtx, t)
+
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.OauthGrantDeleteOne]{Client: suite.Client.DB.OauthGrant, ID: grant.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+	})
+
+	ctx := oauthserver.WithCallerGrant(th.SharedTestUser1.UserCtx, oauthserver.CallerGrant{
+		ID:     grant.ID,
+		Kind:   enums.OAuthGrantKindUser,
+		Access: enums.OAuthAccessLevelWrite,
+		Scopes: scopes,
+	})
+
+	_, err := suite.Client.API.DeleteIntegration(ctx, integration.ID)
+	assert.Check(t, err != nil)
+
+	_, err = suite.Client.API.GetIntegrationByID(th.SharedTestUser1.UserCtx, integration.ID)
+	assert.NilError(t, err)
+}

@@ -21,7 +21,7 @@ import (
 
 var (
 	// ErrOAuthAppReadOnly is returned when an application with read-only access attempts a mutation
-	ErrOAuthAppReadOnly = errors.New("this application has read-only access")
+	ErrOAuthAppReadOnly = fmt.Errorf("%w: this application has read-only access", ErrRequiredScopeNotSet)
 	// ErrOAuthAppNotAllowed is returned when an application attempts to change an object its schema protects from applications
 	ErrOAuthAppNotAllowed = errors.New("applications are not allowed to modify this object")
 	// ErrOAuthAppScopeMissing is returned when a personal connection's scopes don't cover the object type
@@ -49,7 +49,7 @@ func DenyIfOAuthAppMissingMutationScope() privacy.MutationRule {
 
 		op := m.Op()
 
-		return checkOAuthAppScope(ctx, g, scopedRelation(strings.TrimSuffix(m.Type(), "History"), "", &op), true)
+		return checkOAuthAppScope(ctx, g, scopedRelation(strings.TrimSuffix(m.Type(), "History"), "", &op))
 	})
 }
 
@@ -73,24 +73,20 @@ func DenyIfOAuthAppMissingReadScope() privacy.QueryRule {
 			return privacy.Skip
 		}
 
-		return checkOAuthAppScope(ctx, g, scopedRelation(objectType, fgax.CanView, nil), false)
+		return checkOAuthAppScope(ctx, g, scopedRelation(objectType, fgax.CanView, nil))
 	})
 }
 
 // checkOAuthAppScope denies unless the grant's service subject holds relation on the organization
-// a relation outside the scope model denies only when denyUnscoped is set
-func checkOAuthAppScope(ctx context.Context, g oauthserver.CallerGrant, relation string, denyUnscoped bool) error {
+// a relation outside the scope model can't be granted, so it always denies
+func checkOAuthAppScope(ctx context.Context, g oauthserver.CallerGrant, relation string) error {
 	scopeSet, err := fgamodel.DefaultServiceScopeSet()
 	if err != nil {
 		return err
 	}
 
 	if _, ok := scopeSet[relation]; !ok {
-		if denyUnscoped {
-			return privacy.Denyf("%w: %s", ErrOAuthAppScopeMissing, relation)
-		}
-
-		return privacy.Skip
+		return privacy.Denyf("%w: %s", ErrOAuthAppScopeMissing, relation)
 	}
 
 	orgID, err := auth.GetOrganizationIDFromContext(ctx)
