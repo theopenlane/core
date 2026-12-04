@@ -103,7 +103,6 @@ func resolveIdentityHolder(ctx context.Context, client *entgen.Client, account *
 	ownerID := account.OwnerID
 	emails := confirmedAccountEmails(account)
 	hasEmail := len(emails) > 0
-	hasName := lo.FromPtr(account.GivenName) != "" && lo.FromPtr(account.FamilyName) != ""
 
 	// exact canonical (SSO) email match on IdentityHolder
 	if lo.FromPtr(account.CanonicalEmail) != "" {
@@ -152,31 +151,7 @@ func resolveIdentityHolder(ctx context.Context, client *entgen.Client, account *
 		}
 	}
 
-	// name-based match via sibling directory accounts with no identity holder link
-	if hasName {
-		siblings, err := client.DirectoryAccount.Query().
-			Where(directoryaccount.OwnerID(ownerID),
-				directoryaccount.GivenName(*account.GivenName),
-				directoryaccount.FamilyName(*account.FamilyName),
-				directoryaccount.IdentityHolderIDNotNil(),
-				directoryaccount.IDNEQ(account.ID)).All(ctx)
-		if err != nil {
-			return nil, err
-		}
-
-		holderIDs := lo.Uniq(lo.FilterMap(siblings, func(s *entgen.DirectoryAccount, _ int) (string, bool) {
-			if s.IdentityHolderID == nil {
-				return "", false
-			}
-			return *s.IdentityHolderID, true
-		}))
-
-		if len(holderIDs) == 1 {
-			return client.IdentityHolder.Get(ctx, holderIDs[0])
-		}
-	}
-
-	// Step 4: create new identity holder (requires canonical email)
+	// create new identity holder (requires canonical email)
 	if lo.FromPtr(account.CanonicalEmail) == "" {
 		return nil, nil
 	}
