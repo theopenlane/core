@@ -674,6 +674,74 @@ func TestIdentityResolution(t *testing.T) {
 		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holderID}).MustDelete(ctx, t)
 	})
 
+	t.Run("same name different emails creates separate holders", func(t *testing.T) {
+		email1 := "same-name-1@testresolution.io"
+		email2 := "same-name-2@testresolution.io"
+		email3 := "same-name-3@testresolution.io"
+
+		da1 := (&th.DirectoryAccountBuilder{
+			Client:         suite.Client,
+			CanonicalEmail: &email1,
+			GivenName:      new("John"),
+			FamilyName:     new("Smith"),
+			DirectoryName:  new("googleworkspace"),
+			PrimarySource:  true,
+			Status:         enums.DirectoryAccountStatusActive,
+			OwnerID:        th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked1, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da1.ID)
+		assert.NilError(t, err)
+
+		holderID1 := *linked1.IdentityHolderID
+
+		da2 := (&th.DirectoryAccountBuilder{
+			Client:         suite.Client,
+			CanonicalEmail: &email2,
+			GivenName:      new("John"),
+			FamilyName:     new("Smith"),
+			DirectoryName:  new("slack"),
+			Status:         enums.DirectoryAccountStatusActive,
+			OwnerID:        th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked2, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da2.ID)
+		assert.NilError(t, err)
+
+		holderID2 := *linked2.IdentityHolderID
+		assert.Check(t, holderID2 != holderID1, "same name should not link to an existing holder")
+
+		da3 := (&th.DirectoryAccountBuilder{
+			Client:         suite.Client,
+			CanonicalEmail: &email3,
+			GivenName:      new("John"),
+			FamilyName:     new("Smith"),
+			DirectoryName:  new("github"),
+			Status:         enums.DirectoryAccountStatusActive,
+			OwnerID:        th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked3, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da3.ID)
+		assert.NilError(t, err)
+
+		holderID3 := *linked3.IdentityHolderID
+		assert.Check(t, holderID3 != holderID1, "same name should create a new holder")
+		assert.Check(t, holderID3 != holderID2, "same name should not pick either existing holder")
+
+		holder3, err := suite.Client.DB.IdentityHolder.Get(ctx, holderID3)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(email3, holder3.Email))
+
+		(&th.Cleanup[*generated.DirectoryAccountDeleteOne]{Client: suite.Client.DB.DirectoryAccount, IDs: []string{da1.ID, da2.ID, da3.ID}}).MustDelete(ctx, t)
+		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, IDs: []string{holderID1, holderID2, holderID3}}).MustDelete(ctx, t)
+	})
+
 	t.Run("non-primary source unknown status no metadata", func(t *testing.T) {
 		email := "non-primary-status@testresolution.io"
 
