@@ -17,11 +17,13 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 	apimodels "github.com/theopenlane/core/common/openapi"
-	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
-	"github.com/theopenlane/core/v2/internal/ent/hooks"
-	"github.com/theopenlane/core/v2/internal/httpserve/handlers"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
+
+	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
+	"github.com/theopenlane/core/v2/internal/ent/hooks"
+	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
+	"github.com/theopenlane/core/v2/internal/httpserve/handlers"
 )
 
 func TestOrgInviteAcceptHandler(t *testing.T) {
@@ -245,6 +247,82 @@ func TestOrgInviteAcceptHandler(t *testing.T) {
 			for _, snippet := range expectedSnippets {
 				assert.Check(t, found[snippet], "expected snippet not found: %s", snippet)
 			}
+		})
+	}
+}
+
+func TestOrgInviteAcceptHandler_SecurityRequirements(t *testing.T) {
+	suite := suite.setupParallelTest(t).withAPIClient()
+	suite.registerTestHandler(http.MethodGet, "invite", suite.h.OrganizationInviteAccept)
+
+	tt := []struct {
+		name          string
+		isSSOEnforced bool
+	}{
+		{
+			name: "requires 2fa enrollment before issuing session",
+		},
+		{
+			name:          "requires sso before issuing a session",
+			isSSOEnforced: true,
+		},
+	}
+
+	for _, tc := range tt {
+		t.Run(tc.name, func(t *testing.T) {
+			owner := suite.userBuilder(context.Background())
+
+			settings, err := suite.api.GetOrganizationSettings(owner.UserCtx, testclient.OrganizationSettingWhereInput{
+				OrganizationID: &owner.OrganizationID,
+			})
+			assert.NilError(t, err)
+			assert.Assert(t, is.Len(settings.OrganizationSettings.Edges, 1))
+			settingID := settings.OrganizationSettings.Edges[0].Node.ID
+
+			_, err = suite.api.UpdateOrganizationSetting(owner.UserCtx, settingID, testclient.UpdateOrganizationSettingInput{
+				MultifactorAuthEnforced: new(true),
+			})
+			assert.NilError(t, err)
+
+			if tc.isSSOEnforced {
+				suite.enforceSSOOnSetting(owner.UserCtx, settingID)
+			}
+
+			userToInvite := suite.userBuilderWithInput(context.Background(), &userInput{
+				confirmedUser: true,
+			})
+
+			inv, err := suite.db.Invite.Create().
+				SetRecipient(userToInvite.UserInfo.Email).
+				Save(owner.UserCtx)
+			assert.NilError(t, err)
+
+			target := fmt.Sprintf("/invite?token=%s", inv.Token)
+			req := httptest.NewRequest(http.MethodGet, target, nil)
+			recorder := httptest.NewRecorder()
+
+			recipientCtx := auth.NewTestContextWithOrgID(userToInvite.ID, userToInvite.PersonalOrgID)
+			suite.e.ServeHTTP(recorder, req.WithContext(recipientCtx))
+			res := recorder.Result()
+			defer res.Body.Close()
+
+			assert.Assert(t, is.Equal(http.StatusCreated, recorder.Code))
+
+			var out apimodels.InviteResponse
+			assert.NilError(t, json.NewDecoder(res.Body).Decode(&out))
+
+			assert.Check(t, is.Equal(owner.OrganizationID, out.JoinedOrgID))
+			assert.Check(t, is.Equal(tc.isSSOEnforced, out.NeedsSSO))
+			assert.Check(t, is.Equal(!tc.isSSOEnforced, out.TFASetupRequired))
+
+			if tc.isSSOEnforced {
+				assert.Check(t, is.DeepEqual(apimodels.AuthData{}, out.AuthData))
+				return
+			}
+
+			claims := accessTokenClaims(t, out.AccessToken)
+			assert.Check(t, is.Equal(owner.OrganizationID, claims["org"]))
+			assert.Check(t, is.Equal(true, claims["tfa_enrollment_required"]))
 		})
 	}
 }
