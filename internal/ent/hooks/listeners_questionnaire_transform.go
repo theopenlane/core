@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/mail"
 	"strings"
 
 	"github.com/samber/lo"
@@ -276,7 +275,7 @@ func applyInternalOwner(ctx context.Context, client *entgen.Client, organization
 		return nil
 	}
 
-	if _, err := mail.ParseAddress(ownerValue); err == nil {
+	if isValidEmail(ownerValue) {
 		userID, err := orgUserIDByEmail(ctx, client, organizationID, ownerValue)
 		if err != nil {
 			return err

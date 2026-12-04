@@ -102,11 +102,12 @@ func enrichAndSyncHolder(ctx context.Context, client *entgen.Client, holder *ent
 func resolveIdentityHolder(ctx context.Context, client *entgen.Client, account *entgen.DirectoryAccount) (*entgen.IdentityHolder, error) {
 	ownerID := account.OwnerID
 	emails := confirmedAccountEmails(account)
+	hasPrimaryEmail := isValidEmail(lo.FromPtr(account.CanonicalEmail))
 	hasEmail := len(emails) > 0
 	hasName := lo.FromPtr(account.GivenName) != "" && lo.FromPtr(account.FamilyName) != ""
 
 	// exact canonical (SSO) email match on IdentityHolder
-	if lo.FromPtr(account.CanonicalEmail) != "" {
+	if hasPrimaryEmail {
 		holder, err := client.IdentityHolder.Query().
 			Where(identityholder.OwnerID(ownerID),
 				identityholder.EmailEqualFold(*account.CanonicalEmail)).Only(ctx)
@@ -132,11 +133,9 @@ func resolveIdentityHolder(ctx context.Context, client *entgen.Client, account *
 		if !entgen.IsNotFound(err) {
 			return nil, err
 		}
-	}
 
-	// check directory accounts for any that might be linked to an identity holder
-	// through their canonical email or confirmed aliases
-	if hasEmail {
+		// check directory accounts for any that might be linked to an identity holder
+		// through their canonical email or confirmed aliases
 		sibling, err := client.DirectoryAccount.Query().
 			Where(directoryaccount.OwnerID(ownerID),
 				directoryaccount.IdentityHolderIDNotNil(),
@@ -153,15 +152,14 @@ func resolveIdentityHolder(ctx context.Context, client *entgen.Client, account *
 	}
 
 	// create new identity holder (requires canonical email)
-	if lo.FromPtr(account.CanonicalEmail) != "" {
-		holder, err := createIdentityHolder(ctx, client, account)
-		// a nil holder with no error means the email was invalid, so fall through to name matching
-		if err != nil || holder != nil {
-			return holder, err
-		}
+	if hasPrimaryEmail {
+		return createIdentityHolder(ctx, client, account)
 	}
 
-	if !hasName {
+	// exit early if we don't have a name or any emails at all
+	// the only time we should match on name is when we have
+	// no email addresses at all
+	if hasEmail || !hasName {
 		return nil, nil
 	}
 
@@ -207,22 +205,25 @@ func emailOrAliasMatch(emailColumn, aliasColumn string, emails []string) func(*s
 }
 
 // confirmedAccountEmails returns the canonical email followed by every confirmed alias
-// for a directory account, deduplicated with empties removed
+// for a directory account, deduplicated with invalid emails removed
 func confirmedAccountEmails(account *entgen.DirectoryAccount) []string {
-	return lo.Uniq(lo.Compact(append([]string{lo.FromPtr(account.CanonicalEmail)}, account.EmailAliases...)))
+	return lo.Uniq(lo.Filter(append([]string{lo.FromPtr(account.CanonicalEmail)}, account.EmailAliases...), func(email string, _ int) bool {
+		return isValidEmail(email)
+	}))
+}
+
+// isValidEmail confirms the email is a bare parsable address without a display name
+func isValidEmail(email string) bool {
+	addr, err := mail.ParseAddress(email)
+
+	return err == nil && addr.Address == email
 }
 
 // createIdentityHolder creates a new identity holder from a directory account with
 // conservative defaults, using primary source fields when available
+// this function assumes the canonical email is a valid email address
 func createIdentityHolder(ctx context.Context, client *entgen.Client, account *entgen.DirectoryAccount) (*entgen.IdentityHolder, error) {
 	canonicalEmail := lo.FromPtr(account.CanonicalEmail)
-
-	// check if it is a valid email, otherwise skip creation; identity holders are required to have a valid email address
-	if _, err := mail.ParseAddress(canonicalEmail); err != nil {
-		logx.FromContext(ctx).Info().Str("email", canonicalEmail).Msg("identityholder: email is not a valid address, skipping identity holder creation for directory account")
-
-		return nil, nil
-	}
 
 	exists := resolveIsOpenlaneUser(ctx, client, account.OwnerID, canonicalEmail)
 
