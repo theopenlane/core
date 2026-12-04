@@ -275,8 +275,8 @@ func applyInternalOwner(ctx context.Context, client *entgen.Client, organization
 		return nil
 	}
 
-	if isValidEmail(ownerValue) {
-		userID, err := orgUserIDByEmail(ctx, client, organizationID, ownerValue)
+	if email, ok := parseEmail(ownerValue); ok {
+		userID, err := orgUserIDByEmail(ctx, client, organizationID, email)
 		if err != nil {
 			return err
 		}

@@ -102,7 +102,7 @@ func enrichAndSyncHolder(ctx context.Context, client *entgen.Client, holder *ent
 func resolveIdentityHolder(ctx context.Context, client *entgen.Client, account *entgen.DirectoryAccount) (*entgen.IdentityHolder, error) {
 	ownerID := account.OwnerID
 	emails := confirmedAccountEmails(account)
-	hasPrimaryEmail := isValidEmail(lo.FromPtr(account.CanonicalEmail))
+	canonicalEmail, hasPrimaryEmail := parseEmail(lo.FromPtr(account.CanonicalEmail))
 	hasEmail := len(emails) > 0
 	hasName := lo.FromPtr(account.GivenName) != "" && lo.FromPtr(account.FamilyName) != ""
 
@@ -110,7 +110,7 @@ func resolveIdentityHolder(ctx context.Context, client *entgen.Client, account *
 	if hasPrimaryEmail {
 		holder, err := client.IdentityHolder.Query().
 			Where(identityholder.OwnerID(ownerID),
-				identityholder.EmailEqualFold(*account.CanonicalEmail)).Only(ctx)
+				identityholder.EmailEqualFold(canonicalEmail)).Only(ctx)
 		if err == nil {
 			return holder, nil
 		}
@@ -153,7 +153,7 @@ func resolveIdentityHolder(ctx context.Context, client *entgen.Client, account *
 
 	// create new identity holder (requires canonical email)
 	if hasPrimaryEmail {
-		return createIdentityHolder(ctx, client, account)
+		return createIdentityHolder(ctx, client, account, canonicalEmail)
 	}
 
 	// exit early if we don't have a name or any emails at all
@@ -205,26 +205,27 @@ func emailOrAliasMatch(emailColumn, aliasColumn string, emails []string) func(*s
 }
 
 // confirmedAccountEmails returns the canonical email followed by every confirmed alias
-// for a directory account, deduplicated with invalid emails removed
+// for a directory account as bare addresses, deduplicated with invalid emails removed
 func confirmedAccountEmails(account *entgen.DirectoryAccount) []string {
-	return lo.Uniq(lo.Filter(append([]string{lo.FromPtr(account.CanonicalEmail)}, account.EmailAliases...), func(email string, _ int) bool {
-		return isValidEmail(email)
+	return lo.Uniq(lo.FilterMap(append([]string{lo.FromPtr(account.CanonicalEmail)}, account.EmailAliases...), func(email string, _ int) (string, bool) {
+		return parseEmail(email)
 	}))
 }
 
-// isValidEmail confirms the email is a bare parsable address without a display name
-func isValidEmail(email string) bool {
+// parseEmail returns the bare address from an email, dropping any display name, and whether it could be parsed
+func parseEmail(email string) (string, bool) {
 	addr, err := mail.ParseAddress(email)
+	if err != nil {
+		return "", false
+	}
 
-	return err == nil && addr.Address == email
+	return addr.Address, true
 }
 
 // createIdentityHolder creates a new identity holder from a directory account with
 // conservative defaults, using primary source fields when available
-// this function assumes the canonical email is a valid email address
-func createIdentityHolder(ctx context.Context, client *entgen.Client, account *entgen.DirectoryAccount) (*entgen.IdentityHolder, error) {
-	canonicalEmail := lo.FromPtr(account.CanonicalEmail)
-
+// canonicalEmail must be the parsed bare address of the account's canonical email
+func createIdentityHolder(ctx context.Context, client *entgen.Client, account *entgen.DirectoryAccount, canonicalEmail string) (*entgen.IdentityHolder, error) {
 	exists := resolveIsOpenlaneUser(ctx, client, account.OwnerID, canonicalEmail)
 
 	create := client.IdentityHolder.Create().
