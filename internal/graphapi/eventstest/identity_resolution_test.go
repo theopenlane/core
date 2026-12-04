@@ -742,6 +742,47 @@ func TestIdentityResolution(t *testing.T) {
 		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, IDs: []string{holderID1, holderID2, holderID3}}).MustDelete(ctx, t)
 	})
 
+	t.Run("no email links by name to existing holder", func(t *testing.T) {
+		email := "name-fallback@testresolution.io"
+
+		da1 := (&th.DirectoryAccountBuilder{
+			Client:         suite.Client,
+			CanonicalEmail: &email,
+			GivenName:      new("Name"),
+			FamilyName:     new("Fallback"),
+			DirectoryName:  new("googleworkspace"),
+			PrimarySource:  true,
+			Status:         enums.DirectoryAccountStatusActive,
+			OwnerID:        th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked1, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da1.ID)
+		assert.NilError(t, err)
+
+		holderID := *linked1.IdentityHolderID
+
+		da2 := (&th.DirectoryAccountBuilder{
+			Client:        suite.Client,
+			GivenName:     new("Name"),
+			FamilyName:    new("Fallback"),
+			DirectoryName: new("github"),
+			Status:        enums.DirectoryAccountStatusActive,
+			OwnerID:       th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked2, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da2.ID)
+		assert.NilError(t, err)
+		assert.Assert(t, linked2.IdentityHolderID != nil)
+		assert.Check(t, is.Equal(holderID, *linked2.IdentityHolderID))
+
+		(&th.Cleanup[*generated.DirectoryAccountDeleteOne]{Client: suite.Client.DB.DirectoryAccount, IDs: []string{da1.ID, da2.ID}}).MustDelete(ctx, t)
+		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holderID}).MustDelete(ctx, t)
+	})
+
 	t.Run("non-primary source unknown status no metadata", func(t *testing.T) {
 		email := "non-primary-status@testresolution.io"
 
