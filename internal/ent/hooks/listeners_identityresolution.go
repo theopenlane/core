@@ -103,6 +103,7 @@ func resolveIdentityHolder(ctx context.Context, client *entgen.Client, account *
 	ownerID := account.OwnerID
 	emails := confirmedAccountEmails(account)
 	hasEmail := len(emails) > 0
+	hasName := lo.FromPtr(account.GivenName) != "" && lo.FromPtr(account.FamilyName) != ""
 
 	// exact canonical (SSO) email match on IdentityHolder
 	if lo.FromPtr(account.CanonicalEmail) != "" {
@@ -152,11 +153,42 @@ func resolveIdentityHolder(ctx context.Context, client *entgen.Client, account *
 	}
 
 	// create new identity holder (requires canonical email)
-	if lo.FromPtr(account.CanonicalEmail) == "" {
+	if lo.FromPtr(account.CanonicalEmail) != "" {
+		holder, err := createIdentityHolder(ctx, client, account)
+		// a nil holder with no error means the email was invalid, so fall through to name matching
+		if err != nil || holder != nil {
+			return holder, err
+		}
+	}
+
+	if !hasName {
 		return nil, nil
 	}
 
-	return createIdentityHolder(ctx, client, account)
+	// name-based match for accounts without a usable email
+	siblings, err := client.DirectoryAccount.Query().
+		Where(directoryaccount.OwnerID(ownerID),
+			directoryaccount.GivenName(*account.GivenName),
+			directoryaccount.FamilyName(*account.FamilyName),
+			directoryaccount.IdentityHolderIDNotNil(),
+			directoryaccount.IDNEQ(account.ID)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	holderIDs := lo.Uniq(lo.FilterMap(siblings, func(s *entgen.DirectoryAccount, _ int) (string, bool) {
+		if s.IdentityHolderID == nil {
+			return "", false
+		}
+		return *s.IdentityHolderID, true
+	}))
+
+	// zero or multiple holders share this name, so don't guess
+	if len(holderIDs) != 1 {
+		return nil, nil
+	}
+
+	return client.IdentityHolder.Get(ctx, holderIDs[0])
 }
 
 // emailOrAliasMatch matches rows whose email column equals any of the given emails or
