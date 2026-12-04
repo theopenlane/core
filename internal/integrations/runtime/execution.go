@@ -30,9 +30,9 @@ import (
 const operationCompletedSummary = "operation completed"
 
 const (
-	// runInterruptedError replaces a bare context canceled error, which a server restart or job cancellation causes
+	// runInterruptedError prefixes a context canceled error, which a server restart or job cancellation causes
 	runInterruptedError = "the run was interrupted before it finished, such as by a server restart, run it again or wait for the next scheduled sync"
-	// runTimedOutError replaces a bare context deadline exceeded error
+	// runTimedOutError prefixes a context deadline exceeded error
 	runTimedOutError = "the run did not finish within its time limit"
 )
 
@@ -160,7 +160,9 @@ func (r *Runtime) reconcileCyclePreflight(ctx context.Context, installation *ent
 func (r *Runtime) failReconcileCycle(ctx context.Context, cycle reconcileCycle, response json.RawMessage, ingestResult operations.IngestResult, execErr error) error {
 	logx.FromContext(ctx).Error().Err(execErr).Msg("reconcile operation failed")
 
-	if completeErr := operations.CompleteRun(ctx, r.DB(), cycle.runID, cycle.startedAt, executionRunResult(false, response, ingestResult, execErr)); completeErr != nil {
+	result := executionRunResult(false, response, ingestResult, execErr)
+
+	if completeErr := operations.CompleteRun(ctx, r.DB(), cycle.runID, cycle.startedAt, result); completeErr != nil {
 		return errors.Join(execErr, completeErr)
 	}
 
@@ -169,8 +171,8 @@ func (r *Runtime) failReconcileCycle(ctx context.Context, cycle reconcileCycle, 
 		DefinitionID:  cycle.src.DefinitionID,
 		Operation:     cycle.operation,
 		RunID:         cycle.runID,
-		Status:        enums.IntegrationRunStatusFailed,
-		Error:         execErr.Error(),
+		Status:        result.Status,
+		Error:         result.Error,
 		DurationMS:    time.Since(cycle.startedAt).Milliseconds(),
 	}); outputErr != nil {
 		logx.FromContext(ctx).Error().Err(outputErr).Msg("failed to record river output")
@@ -203,8 +205,6 @@ func (r *Runtime) completeReconcileCycle(ctx context.Context, cycle reconcileCyc
 		return delta, err
 	}
 
-	r.announceIngestCompleted(ctx, cycle.installation, operation, ingestResult)
-
 	if outputErr := river.RecordOutput(ctx, reconcileOutput{
 		IntegrationID: cycle.src.IntegrationID,
 		DefinitionID:  cycle.src.DefinitionID,
@@ -216,6 +216,8 @@ func (r *Runtime) completeReconcileCycle(ctx context.Context, cycle reconcileCyc
 	}); outputErr != nil {
 		return delta, outputErr
 	}
+
+	r.announceIngestCompleted(ctx, cycle.installation, operation, ingestResult)
 
 	return delta, nil
 }
@@ -298,9 +300,9 @@ func executionRunResult(ingest bool, response json.RawMessage, ingestResult oper
 
 	switch {
 	case errors.Is(execErr, context.Canceled):
-		return operations.RunResult{Status: enums.IntegrationRunStatusCancelled, Error: runInterruptedError, Metrics: metrics}
+		return operations.RunResult{Status: enums.IntegrationRunStatusCancelled, Error: runInterruptedError + ": " + execErr.Error(), Metrics: metrics}
 	case errors.Is(execErr, context.DeadlineExceeded):
-		return operations.RunResult{Status: enums.IntegrationRunStatusFailed, Error: runTimedOutError, Metrics: metrics}
+		return operations.RunResult{Status: enums.IntegrationRunStatusFailed, Error: runTimedOutError + ": " + execErr.Error(), Metrics: metrics}
 	case execErr != nil:
 		return operations.RunResult{Status: enums.IntegrationRunStatusFailed, Error: execErr.Error(), Metrics: metrics}
 	}
