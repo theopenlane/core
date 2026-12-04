@@ -497,8 +497,8 @@ func TestExecutionRunResultContextErrors(t *testing.T) {
 		wantStatus enums.IntegrationRunStatus
 		wantError  string
 	}{
-		{name: "canceled", err: fmt.Errorf("aikido: unable to export issues: %w", context.Canceled), wantStatus: enums.IntegrationRunStatusCancelled, wantError: runInterruptedError},
-		{name: "deadline", err: context.DeadlineExceeded, wantStatus: enums.IntegrationRunStatusFailed, wantError: runTimedOutError},
+		{name: "canceled", err: fmt.Errorf("aikido: unable to export issues: %w", context.Canceled), wantStatus: enums.IntegrationRunStatusCancelled, wantError: runInterruptedError + ": aikido: unable to export issues: context canceled"},
+		{name: "deadline", err: context.DeadlineExceeded, wantStatus: enums.IntegrationRunStatusFailed, wantError: runTimedOutError + ": context deadline exceeded"},
 		{name: "other", err: errors.New("boom"), wantStatus: enums.IntegrationRunStatusFailed, wantError: "boom"},
 	}
 

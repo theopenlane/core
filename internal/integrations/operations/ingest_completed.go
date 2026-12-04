@@ -17,10 +17,10 @@ type IngestCompletedEnvelope struct {
 var ingestCompletedTopics = gala.IntegrationRun.At("ingest.completed")
 
 // IngestCompletedTopic carries one envelope per installation run that persisted records, keyed so repeat runs of one
-// operation collapse while a listener is still pending
+// operation collapse while a listener is still pending or running
 var IngestCompletedTopic = gala.NamespacedTopicFor(ingestCompletedTopics, gala.WithUniqueKey(ingestCompletedKey))
 
-// ingestCompletedKey dedupes pending ingest completed envelopes per installation operation
+// ingestCompletedKey dedupes pending or running ingest completed envelopes per installation operation
 func ingestCompletedKey(envelope IngestCompletedEnvelope) string {
 	return ingestCompletedTopics.Key(types.IntegrationSourceFrom(envelope.OperationContext).IntegrationID, envelope.Operation)
 }
