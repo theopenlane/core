@@ -20096,6 +20096,13 @@ func init() {
 			TargetType:  "OauthToken",
 			CreateField: "oauth_token_ids",
 			AddField:    "add_oauth_token_ids",
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.OauthGrant.Query().
+					Where(predicate.OauthGrant(sql.FieldEQ("id", sourceID))).
+					QueryOauthTokens().
+					Where(predicate.OauthToken(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
 		},
 		{
 			Name:        "owner",
@@ -21732,6 +21739,13 @@ func init() {
 			TargetType:  "Group",
 			CreateField: "oauth_grant_creator_ids",
 			AddField:    "add_oauth_grant_creator_ids",
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.Organization.Query().
+					Where(predicate.Organization(sql.FieldEQ("id", sourceID))).
+					QueryOauthGrantCreators().
+					Where(predicate.Group(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
 		},
 		{
 			Name:        "oauth_grants",
@@ -21740,6 +21754,13 @@ func init() {
 			TargetType:  "OauthGrant",
 			CreateField: "oauth_grant_ids",
 			AddField:    "add_oauth_grant_ids",
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.Organization.Query().
+					Where(predicate.Organization(sql.FieldEQ("id", sourceID))).
+					QueryOauthGrants().
+					Where(predicate.OauthGrant(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
 		},
 		{
 			Name:        "org_membership_creators",

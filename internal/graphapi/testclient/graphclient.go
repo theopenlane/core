@@ -85417,28 +85417,28 @@ func (t *UpdateNotificationTemplate_UpdateNotificationTemplate) GetNotificationT
 }
 
 type CreateBulkCSVOauthGrant_CreateBulkCSVOauthGrant_OauthGrants struct {
-	AccessLevel           *enums.OAuthAccessLevel "json:\"accessLevel,omitempty\" graphql:\"accessLevel\""
-	ClientID              string                  "json:\"clientID\" graphql:\"clientID\""
-	ClientName            string                  "json:\"clientName\" graphql:\"clientName\""
-	ClientURI             *string                 "json:\"clientURI,omitempty\" graphql:\"clientURI\""
-	CreatedAt             *time.Time              "json:\"createdAt,omitempty\" graphql:\"createdAt\""
-	CreatedBy             *string                 "json:\"createdBy,omitempty\" graphql:\"createdBy\""
-	ID                    string                  "json:\"id\" graphql:\"id\""
-	InstalledByUserID     string                  "json:\"installedByUserID\" graphql:\"installedByUserID\""
-	IsActive              bool                    "json:\"isActive\" graphql:\"isActive\""
-	Kind                  enums.OAuthGrantKind    "json:\"kind\" graphql:\"kind\""
-	LastUsedAt            *time.Time              "json:\"lastUsedAt,omitempty\" graphql:\"lastUsedAt\""
-	LogoURI               *string                 "json:\"logoURI,omitempty\" graphql:\"logoURI\""
-	OwnerID               *string                 "json:\"ownerID,omitempty\" graphql:\"ownerID\""
-	RevokedAt             *time.Time              "json:\"revokedAt,omitempty\" graphql:\"revokedAt\""
-	RevokedBy             *string                 "json:\"revokedBy,omitempty\" graphql:\"revokedBy\""
-	RevokedReason         *string                 "json:\"revokedReason,omitempty\" graphql:\"revokedReason\""
-	Scopes                []string                "json:\"scopes,omitempty\" graphql:\"scopes\""
-	Tags                  []string                "json:\"tags,omitempty\" graphql:\"tags\""
-	UpdatedAt             *time.Time              "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
-	UpdatedBy             *string                 "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
-	UpdatedByImpersonator *string                 "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
-	UserID                *string                 "json:\"userID,omitempty\" graphql:\"userID\""
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
 }
 
 func (t *CreateBulkCSVOauthGrant_CreateBulkCSVOauthGrant_OauthGrants) GetAccessLevel() *enums.OAuthAccessLevel {
@@ -85575,7 +85575,7 @@ func (t *CreateBulkCSVOauthGrant_CreateBulkCSVOauthGrant_OauthGrants) GetUserID(
 }
 
 type CreateBulkCSVOauthGrant_CreateBulkCSVOauthGrant struct {
-	OauthGrants []*CreateBulkCSVOauthGrant_CreateBulkCSVOauthGrant_OauthGrants "json:\"oauthGrants,omitempty\" graphql:\"oauthGrants\""
+	OauthGrants []*CreateBulkCSVOauthGrant_CreateBulkCSVOauthGrant_OauthGrants `json:"oauthGrants,omitempty" graphql:"oauthGrants"`
 }
 
 func (t *CreateBulkCSVOauthGrant_CreateBulkCSVOauthGrant) GetOauthGrants() []*CreateBulkCSVOauthGrant_CreateBulkCSVOauthGrant_OauthGrants {
@@ -85586,28 +85586,28 @@ func (t *CreateBulkCSVOauthGrant_CreateBulkCSVOauthGrant) GetOauthGrants() []*Cr
 }
 
 type CreateBulkOauthGrant_CreateBulkOauthGrant_OauthGrants struct {
-	AccessLevel           *enums.OAuthAccessLevel "json:\"accessLevel,omitempty\" graphql:\"accessLevel\""
-	ClientID              string                  "json:\"clientID\" graphql:\"clientID\""
-	ClientName            string                  "json:\"clientName\" graphql:\"clientName\""
-	ClientURI             *string                 "json:\"clientURI,omitempty\" graphql:\"clientURI\""
-	CreatedAt             *time.Time              "json:\"createdAt,omitempty\" graphql:\"createdAt\""
-	CreatedBy             *string                 "json:\"createdBy,omitempty\" graphql:\"createdBy\""
-	ID                    string                  "json:\"id\" graphql:\"id\""
-	InstalledByUserID     string                  "json:\"installedByUserID\" graphql:\"installedByUserID\""
-	IsActive              bool                    "json:\"isActive\" graphql:\"isActive\""
-	Kind                  enums.OAuthGrantKind    "json:\"kind\" graphql:\"kind\""
-	LastUsedAt            *time.Time              "json:\"lastUsedAt,omitempty\" graphql:\"lastUsedAt\""
-	LogoURI               *string                 "json:\"logoURI,omitempty\" graphql:\"logoURI\""
-	OwnerID               *string                 "json:\"ownerID,omitempty\" graphql:\"ownerID\""
-	RevokedAt             *time.Time              "json:\"revokedAt,omitempty\" graphql:\"revokedAt\""
-	RevokedBy             *string                 "json:\"revokedBy,omitempty\" graphql:\"revokedBy\""
-	RevokedReason         *string                 "json:\"revokedReason,omitempty\" graphql:\"revokedReason\""
-	Scopes                []string                "json:\"scopes,omitempty\" graphql:\"scopes\""
-	Tags                  []string                "json:\"tags,omitempty\" graphql:\"tags\""
-	UpdatedAt             *time.Time              "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
-	UpdatedBy             *string                 "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
-	UpdatedByImpersonator *string                 "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
-	UserID                *string                 "json:\"userID,omitempty\" graphql:\"userID\""
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
 }
 
 func (t *CreateBulkOauthGrant_CreateBulkOauthGrant_OauthGrants) GetAccessLevel() *enums.OAuthAccessLevel {
@@ -85744,7 +85744,7 @@ func (t *CreateBulkOauthGrant_CreateBulkOauthGrant_OauthGrants) GetUserID() *str
 }
 
 type CreateBulkOauthGrant_CreateBulkOauthGrant struct {
-	OauthGrants []*CreateBulkOauthGrant_CreateBulkOauthGrant_OauthGrants "json:\"oauthGrants,omitempty\" graphql:\"oauthGrants\""
+	OauthGrants []*CreateBulkOauthGrant_CreateBulkOauthGrant_OauthGrants `json:"oauthGrants,omitempty" graphql:"oauthGrants"`
 }
 
 func (t *CreateBulkOauthGrant_CreateBulkOauthGrant) GetOauthGrants() []*CreateBulkOauthGrant_CreateBulkOauthGrant_OauthGrants {
@@ -85755,28 +85755,28 @@ func (t *CreateBulkOauthGrant_CreateBulkOauthGrant) GetOauthGrants() []*CreateBu
 }
 
 type CreateOauthGrant_CreateOauthGrant_OauthGrant struct {
-	AccessLevel           *enums.OAuthAccessLevel "json:\"accessLevel,omitempty\" graphql:\"accessLevel\""
-	ClientID              string                  "json:\"clientID\" graphql:\"clientID\""
-	ClientName            string                  "json:\"clientName\" graphql:\"clientName\""
-	ClientURI             *string                 "json:\"clientURI,omitempty\" graphql:\"clientURI\""
-	CreatedAt             *time.Time              "json:\"createdAt,omitempty\" graphql:\"createdAt\""
-	CreatedBy             *string                 "json:\"createdBy,omitempty\" graphql:\"createdBy\""
-	ID                    string                  "json:\"id\" graphql:\"id\""
-	InstalledByUserID     string                  "json:\"installedByUserID\" graphql:\"installedByUserID\""
-	IsActive              bool                    "json:\"isActive\" graphql:\"isActive\""
-	Kind                  enums.OAuthGrantKind    "json:\"kind\" graphql:\"kind\""
-	LastUsedAt            *time.Time              "json:\"lastUsedAt,omitempty\" graphql:\"lastUsedAt\""
-	LogoURI               *string                 "json:\"logoURI,omitempty\" graphql:\"logoURI\""
-	OwnerID               *string                 "json:\"ownerID,omitempty\" graphql:\"ownerID\""
-	RevokedAt             *time.Time              "json:\"revokedAt,omitempty\" graphql:\"revokedAt\""
-	RevokedBy             *string                 "json:\"revokedBy,omitempty\" graphql:\"revokedBy\""
-	RevokedReason         *string                 "json:\"revokedReason,omitempty\" graphql:\"revokedReason\""
-	Scopes                []string                "json:\"scopes,omitempty\" graphql:\"scopes\""
-	Tags                  []string                "json:\"tags,omitempty\" graphql:\"tags\""
-	UpdatedAt             *time.Time              "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
-	UpdatedBy             *string                 "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
-	UpdatedByImpersonator *string                 "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
-	UserID                *string                 "json:\"userID,omitempty\" graphql:\"userID\""
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
 }
 
 func (t *CreateOauthGrant_CreateOauthGrant_OauthGrant) GetAccessLevel() *enums.OAuthAccessLevel {
@@ -85913,7 +85913,7 @@ func (t *CreateOauthGrant_CreateOauthGrant_OauthGrant) GetUserID() *string {
 }
 
 type CreateOauthGrant_CreateOauthGrant struct {
-	OauthGrant CreateOauthGrant_CreateOauthGrant_OauthGrant "json:\"oauthGrant\" graphql:\"oauthGrant\""
+	OauthGrant CreateOauthGrant_CreateOauthGrant_OauthGrant `json:"oauthGrant" graphql:"oauthGrant"`
 }
 
 func (t *CreateOauthGrant_CreateOauthGrant) GetOauthGrant() *CreateOauthGrant_CreateOauthGrant_OauthGrant {
@@ -85924,7 +85924,7 @@ func (t *CreateOauthGrant_CreateOauthGrant) GetOauthGrant() *CreateOauthGrant_Cr
 }
 
 type DeleteBulkOauthGrant_DeleteBulkOauthGrant struct {
-	DeletedIDs []string "json:\"deletedIDs\" graphql:\"deletedIDs\""
+	DeletedIDs []string `json:"deletedIDs" graphql:"deletedIDs"`
 }
 
 func (t *DeleteBulkOauthGrant_DeleteBulkOauthGrant) GetDeletedIDs() []string {
@@ -85935,7 +85935,7 @@ func (t *DeleteBulkOauthGrant_DeleteBulkOauthGrant) GetDeletedIDs() []string {
 }
 
 type DeleteOauthGrant_DeleteOauthGrant struct {
-	DeletedID string "json:\"deletedID\" graphql:\"deletedID\""
+	DeletedID string `json:"deletedID" graphql:"deletedID"`
 }
 
 func (t *DeleteOauthGrant_DeleteOauthGrant) GetDeletedID() string {
@@ -85946,10 +85946,10 @@ func (t *DeleteOauthGrant_DeleteOauthGrant) GetDeletedID() string {
 }
 
 type GetAllOauthGrants_OauthGrants_PageInfo struct {
-	EndCursor       *string "json:\"endCursor,omitempty\" graphql:\"endCursor\""
-	HasNextPage     bool    "json:\"hasNextPage\" graphql:\"hasNextPage\""
-	HasPreviousPage bool    "json:\"hasPreviousPage\" graphql:\"hasPreviousPage\""
-	StartCursor     *string "json:\"startCursor,omitempty\" graphql:\"startCursor\""
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
 }
 
 func (t *GetAllOauthGrants_OauthGrants_PageInfo) GetEndCursor() *string {
@@ -85978,28 +85978,28 @@ func (t *GetAllOauthGrants_OauthGrants_PageInfo) GetStartCursor() *string {
 }
 
 type GetAllOauthGrants_OauthGrants_Edges_Node struct {
-	AccessLevel           *enums.OAuthAccessLevel "json:\"accessLevel,omitempty\" graphql:\"accessLevel\""
-	ClientID              string                  "json:\"clientID\" graphql:\"clientID\""
-	ClientName            string                  "json:\"clientName\" graphql:\"clientName\""
-	ClientURI             *string                 "json:\"clientURI,omitempty\" graphql:\"clientURI\""
-	CreatedAt             *time.Time              "json:\"createdAt,omitempty\" graphql:\"createdAt\""
-	CreatedBy             *string                 "json:\"createdBy,omitempty\" graphql:\"createdBy\""
-	ID                    string                  "json:\"id\" graphql:\"id\""
-	InstalledByUserID     string                  "json:\"installedByUserID\" graphql:\"installedByUserID\""
-	IsActive              bool                    "json:\"isActive\" graphql:\"isActive\""
-	Kind                  enums.OAuthGrantKind    "json:\"kind\" graphql:\"kind\""
-	LastUsedAt            *time.Time              "json:\"lastUsedAt,omitempty\" graphql:\"lastUsedAt\""
-	LogoURI               *string                 "json:\"logoURI,omitempty\" graphql:\"logoURI\""
-	OwnerID               *string                 "json:\"ownerID,omitempty\" graphql:\"ownerID\""
-	RevokedAt             *time.Time              "json:\"revokedAt,omitempty\" graphql:\"revokedAt\""
-	RevokedBy             *string                 "json:\"revokedBy,omitempty\" graphql:\"revokedBy\""
-	RevokedReason         *string                 "json:\"revokedReason,omitempty\" graphql:\"revokedReason\""
-	Scopes                []string                "json:\"scopes,omitempty\" graphql:\"scopes\""
-	Tags                  []string                "json:\"tags,omitempty\" graphql:\"tags\""
-	UpdatedAt             *time.Time              "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
-	UpdatedBy             *string                 "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
-	UpdatedByImpersonator *string                 "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
-	UserID                *string                 "json:\"userID,omitempty\" graphql:\"userID\""
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
 }
 
 func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetAccessLevel() *enums.OAuthAccessLevel {
@@ -86136,7 +86136,7 @@ func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetUserID() *string {
 }
 
 type GetAllOauthGrants_OauthGrants_Edges struct {
-	Node *GetAllOauthGrants_OauthGrants_Edges_Node "json:\"node,omitempty\" graphql:\"node\""
+	Node *GetAllOauthGrants_OauthGrants_Edges_Node `json:"node,omitempty" graphql:"node"`
 }
 
 func (t *GetAllOauthGrants_OauthGrants_Edges) GetNode() *GetAllOauthGrants_OauthGrants_Edges_Node {
@@ -86147,9 +86147,9 @@ func (t *GetAllOauthGrants_OauthGrants_Edges) GetNode() *GetAllOauthGrants_Oauth
 }
 
 type GetAllOauthGrants_OauthGrants struct {
-	Edges      []*GetAllOauthGrants_OauthGrants_Edges "json:\"edges,omitempty\" graphql:\"edges\""
-	PageInfo   GetAllOauthGrants_OauthGrants_PageInfo "json:\"pageInfo\" graphql:\"pageInfo\""
-	TotalCount int64                                  "json:\"totalCount\" graphql:\"totalCount\""
+	Edges      []*GetAllOauthGrants_OauthGrants_Edges `json:"edges,omitempty" graphql:"edges"`
+	PageInfo   GetAllOauthGrants_OauthGrants_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                                  `json:"totalCount" graphql:"totalCount"`
 }
 
 func (t *GetAllOauthGrants_OauthGrants) GetEdges() []*GetAllOauthGrants_OauthGrants_Edges {
@@ -86172,28 +86172,28 @@ func (t *GetAllOauthGrants_OauthGrants) GetTotalCount() int64 {
 }
 
 type GetOauthGrantByID_OauthGrant struct {
-	AccessLevel           *enums.OAuthAccessLevel "json:\"accessLevel,omitempty\" graphql:\"accessLevel\""
-	ClientID              string                  "json:\"clientID\" graphql:\"clientID\""
-	ClientName            string                  "json:\"clientName\" graphql:\"clientName\""
-	ClientURI             *string                 "json:\"clientURI,omitempty\" graphql:\"clientURI\""
-	CreatedAt             *time.Time              "json:\"createdAt,omitempty\" graphql:\"createdAt\""
-	CreatedBy             *string                 "json:\"createdBy,omitempty\" graphql:\"createdBy\""
-	ID                    string                  "json:\"id\" graphql:\"id\""
-	InstalledByUserID     string                  "json:\"installedByUserID\" graphql:\"installedByUserID\""
-	IsActive              bool                    "json:\"isActive\" graphql:\"isActive\""
-	Kind                  enums.OAuthGrantKind    "json:\"kind\" graphql:\"kind\""
-	LastUsedAt            *time.Time              "json:\"lastUsedAt,omitempty\" graphql:\"lastUsedAt\""
-	LogoURI               *string                 "json:\"logoURI,omitempty\" graphql:\"logoURI\""
-	OwnerID               *string                 "json:\"ownerID,omitempty\" graphql:\"ownerID\""
-	RevokedAt             *time.Time              "json:\"revokedAt,omitempty\" graphql:\"revokedAt\""
-	RevokedBy             *string                 "json:\"revokedBy,omitempty\" graphql:\"revokedBy\""
-	RevokedReason         *string                 "json:\"revokedReason,omitempty\" graphql:\"revokedReason\""
-	Scopes                []string                "json:\"scopes,omitempty\" graphql:\"scopes\""
-	Tags                  []string                "json:\"tags,omitempty\" graphql:\"tags\""
-	UpdatedAt             *time.Time              "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
-	UpdatedBy             *string                 "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
-	UpdatedByImpersonator *string                 "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
-	UserID                *string                 "json:\"userID,omitempty\" graphql:\"userID\""
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
 }
 
 func (t *GetOauthGrantByID_OauthGrant) GetAccessLevel() *enums.OAuthAccessLevel {
@@ -86330,10 +86330,10 @@ func (t *GetOauthGrantByID_OauthGrant) GetUserID() *string {
 }
 
 type GetOauthGrants_OauthGrants_PageInfo struct {
-	EndCursor       *string "json:\"endCursor,omitempty\" graphql:\"endCursor\""
-	HasNextPage     bool    "json:\"hasNextPage\" graphql:\"hasNextPage\""
-	HasPreviousPage bool    "json:\"hasPreviousPage\" graphql:\"hasPreviousPage\""
-	StartCursor     *string "json:\"startCursor,omitempty\" graphql:\"startCursor\""
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
 }
 
 func (t *GetOauthGrants_OauthGrants_PageInfo) GetEndCursor() *string {
@@ -86362,28 +86362,28 @@ func (t *GetOauthGrants_OauthGrants_PageInfo) GetStartCursor() *string {
 }
 
 type GetOauthGrants_OauthGrants_Edges_Node struct {
-	AccessLevel           *enums.OAuthAccessLevel "json:\"accessLevel,omitempty\" graphql:\"accessLevel\""
-	ClientID              string                  "json:\"clientID\" graphql:\"clientID\""
-	ClientName            string                  "json:\"clientName\" graphql:\"clientName\""
-	ClientURI             *string                 "json:\"clientURI,omitempty\" graphql:\"clientURI\""
-	CreatedAt             *time.Time              "json:\"createdAt,omitempty\" graphql:\"createdAt\""
-	CreatedBy             *string                 "json:\"createdBy,omitempty\" graphql:\"createdBy\""
-	ID                    string                  "json:\"id\" graphql:\"id\""
-	InstalledByUserID     string                  "json:\"installedByUserID\" graphql:\"installedByUserID\""
-	IsActive              bool                    "json:\"isActive\" graphql:\"isActive\""
-	Kind                  enums.OAuthGrantKind    "json:\"kind\" graphql:\"kind\""
-	LastUsedAt            *time.Time              "json:\"lastUsedAt,omitempty\" graphql:\"lastUsedAt\""
-	LogoURI               *string                 "json:\"logoURI,omitempty\" graphql:\"logoURI\""
-	OwnerID               *string                 "json:\"ownerID,omitempty\" graphql:\"ownerID\""
-	RevokedAt             *time.Time              "json:\"revokedAt,omitempty\" graphql:\"revokedAt\""
-	RevokedBy             *string                 "json:\"revokedBy,omitempty\" graphql:\"revokedBy\""
-	RevokedReason         *string                 "json:\"revokedReason,omitempty\" graphql:\"revokedReason\""
-	Scopes                []string                "json:\"scopes,omitempty\" graphql:\"scopes\""
-	Tags                  []string                "json:\"tags,omitempty\" graphql:\"tags\""
-	UpdatedAt             *time.Time              "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
-	UpdatedBy             *string                 "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
-	UpdatedByImpersonator *string                 "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
-	UserID                *string                 "json:\"userID,omitempty\" graphql:\"userID\""
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
 }
 
 func (t *GetOauthGrants_OauthGrants_Edges_Node) GetAccessLevel() *enums.OAuthAccessLevel {
@@ -86520,7 +86520,7 @@ func (t *GetOauthGrants_OauthGrants_Edges_Node) GetUserID() *string {
 }
 
 type GetOauthGrants_OauthGrants_Edges struct {
-	Node *GetOauthGrants_OauthGrants_Edges_Node "json:\"node,omitempty\" graphql:\"node\""
+	Node *GetOauthGrants_OauthGrants_Edges_Node `json:"node,omitempty" graphql:"node"`
 }
 
 func (t *GetOauthGrants_OauthGrants_Edges) GetNode() *GetOauthGrants_OauthGrants_Edges_Node {
@@ -86531,9 +86531,9 @@ func (t *GetOauthGrants_OauthGrants_Edges) GetNode() *GetOauthGrants_OauthGrants
 }
 
 type GetOauthGrants_OauthGrants struct {
-	Edges      []*GetOauthGrants_OauthGrants_Edges "json:\"edges,omitempty\" graphql:\"edges\""
-	PageInfo   GetOauthGrants_OauthGrants_PageInfo "json:\"pageInfo\" graphql:\"pageInfo\""
-	TotalCount int64                               "json:\"totalCount\" graphql:\"totalCount\""
+	Edges      []*GetOauthGrants_OauthGrants_Edges `json:"edges,omitempty" graphql:"edges"`
+	PageInfo   GetOauthGrants_OauthGrants_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                               `json:"totalCount" graphql:"totalCount"`
 }
 
 func (t *GetOauthGrants_OauthGrants) GetEdges() []*GetOauthGrants_OauthGrants_Edges {
@@ -86556,28 +86556,28 @@ func (t *GetOauthGrants_OauthGrants) GetTotalCount() int64 {
 }
 
 type UpdateBulkCSVOauthGrant_UpdateBulkCSVOauthGrant_OauthGrants struct {
-	AccessLevel           *enums.OAuthAccessLevel "json:\"accessLevel,omitempty\" graphql:\"accessLevel\""
-	ClientID              string                  "json:\"clientID\" graphql:\"clientID\""
-	ClientName            string                  "json:\"clientName\" graphql:\"clientName\""
-	ClientURI             *string                 "json:\"clientURI,omitempty\" graphql:\"clientURI\""
-	CreatedAt             *time.Time              "json:\"createdAt,omitempty\" graphql:\"createdAt\""
-	CreatedBy             *string                 "json:\"createdBy,omitempty\" graphql:\"createdBy\""
-	ID                    string                  "json:\"id\" graphql:\"id\""
-	InstalledByUserID     string                  "json:\"installedByUserID\" graphql:\"installedByUserID\""
-	IsActive              bool                    "json:\"isActive\" graphql:\"isActive\""
-	Kind                  enums.OAuthGrantKind    "json:\"kind\" graphql:\"kind\""
-	LastUsedAt            *time.Time              "json:\"lastUsedAt,omitempty\" graphql:\"lastUsedAt\""
-	LogoURI               *string                 "json:\"logoURI,omitempty\" graphql:\"logoURI\""
-	OwnerID               *string                 "json:\"ownerID,omitempty\" graphql:\"ownerID\""
-	RevokedAt             *time.Time              "json:\"revokedAt,omitempty\" graphql:\"revokedAt\""
-	RevokedBy             *string                 "json:\"revokedBy,omitempty\" graphql:\"revokedBy\""
-	RevokedReason         *string                 "json:\"revokedReason,omitempty\" graphql:\"revokedReason\""
-	Scopes                []string                "json:\"scopes,omitempty\" graphql:\"scopes\""
-	Tags                  []string                "json:\"tags,omitempty\" graphql:\"tags\""
-	UpdatedAt             *time.Time              "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
-	UpdatedBy             *string                 "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
-	UpdatedByImpersonator *string                 "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
-	UserID                *string                 "json:\"userID,omitempty\" graphql:\"userID\""
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
 }
 
 func (t *UpdateBulkCSVOauthGrant_UpdateBulkCSVOauthGrant_OauthGrants) GetAccessLevel() *enums.OAuthAccessLevel {
@@ -86714,8 +86714,8 @@ func (t *UpdateBulkCSVOauthGrant_UpdateBulkCSVOauthGrant_OauthGrants) GetUserID(
 }
 
 type UpdateBulkCSVOauthGrant_UpdateBulkCSVOauthGrant struct {
-	OauthGrants []*UpdateBulkCSVOauthGrant_UpdateBulkCSVOauthGrant_OauthGrants "json:\"oauthGrants,omitempty\" graphql:\"oauthGrants\""
-	UpdatedIDs  []string                                                       "json:\"updatedIDs,omitempty\" graphql:\"updatedIDs\""
+	OauthGrants []*UpdateBulkCSVOauthGrant_UpdateBulkCSVOauthGrant_OauthGrants `json:"oauthGrants,omitempty" graphql:"oauthGrants"`
+	UpdatedIDs  []string                                                       `json:"updatedIDs,omitempty" graphql:"updatedIDs"`
 }
 
 func (t *UpdateBulkCSVOauthGrant_UpdateBulkCSVOauthGrant) GetOauthGrants() []*UpdateBulkCSVOauthGrant_UpdateBulkCSVOauthGrant_OauthGrants {
@@ -86732,28 +86732,28 @@ func (t *UpdateBulkCSVOauthGrant_UpdateBulkCSVOauthGrant) GetUpdatedIDs() []stri
 }
 
 type UpdateBulkOauthGrant_UpdateBulkOauthGrant_OauthGrants struct {
-	AccessLevel           *enums.OAuthAccessLevel "json:\"accessLevel,omitempty\" graphql:\"accessLevel\""
-	ClientID              string                  "json:\"clientID\" graphql:\"clientID\""
-	ClientName            string                  "json:\"clientName\" graphql:\"clientName\""
-	ClientURI             *string                 "json:\"clientURI,omitempty\" graphql:\"clientURI\""
-	CreatedAt             *time.Time              "json:\"createdAt,omitempty\" graphql:\"createdAt\""
-	CreatedBy             *string                 "json:\"createdBy,omitempty\" graphql:\"createdBy\""
-	ID                    string                  "json:\"id\" graphql:\"id\""
-	InstalledByUserID     string                  "json:\"installedByUserID\" graphql:\"installedByUserID\""
-	IsActive              bool                    "json:\"isActive\" graphql:\"isActive\""
-	Kind                  enums.OAuthGrantKind    "json:\"kind\" graphql:\"kind\""
-	LastUsedAt            *time.Time              "json:\"lastUsedAt,omitempty\" graphql:\"lastUsedAt\""
-	LogoURI               *string                 "json:\"logoURI,omitempty\" graphql:\"logoURI\""
-	OwnerID               *string                 "json:\"ownerID,omitempty\" graphql:\"ownerID\""
-	RevokedAt             *time.Time              "json:\"revokedAt,omitempty\" graphql:\"revokedAt\""
-	RevokedBy             *string                 "json:\"revokedBy,omitempty\" graphql:\"revokedBy\""
-	RevokedReason         *string                 "json:\"revokedReason,omitempty\" graphql:\"revokedReason\""
-	Scopes                []string                "json:\"scopes,omitempty\" graphql:\"scopes\""
-	Tags                  []string                "json:\"tags,omitempty\" graphql:\"tags\""
-	UpdatedAt             *time.Time              "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
-	UpdatedBy             *string                 "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
-	UpdatedByImpersonator *string                 "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
-	UserID                *string                 "json:\"userID,omitempty\" graphql:\"userID\""
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
 }
 
 func (t *UpdateBulkOauthGrant_UpdateBulkOauthGrant_OauthGrants) GetAccessLevel() *enums.OAuthAccessLevel {
@@ -86890,8 +86890,8 @@ func (t *UpdateBulkOauthGrant_UpdateBulkOauthGrant_OauthGrants) GetUserID() *str
 }
 
 type UpdateBulkOauthGrant_UpdateBulkOauthGrant struct {
-	OauthGrants []*UpdateBulkOauthGrant_UpdateBulkOauthGrant_OauthGrants "json:\"oauthGrants,omitempty\" graphql:\"oauthGrants\""
-	UpdatedIDs  []string                                                 "json:\"updatedIDs,omitempty\" graphql:\"updatedIDs\""
+	OauthGrants []*UpdateBulkOauthGrant_UpdateBulkOauthGrant_OauthGrants `json:"oauthGrants,omitempty" graphql:"oauthGrants"`
+	UpdatedIDs  []string                                                 `json:"updatedIDs,omitempty" graphql:"updatedIDs"`
 }
 
 func (t *UpdateBulkOauthGrant_UpdateBulkOauthGrant) GetOauthGrants() []*UpdateBulkOauthGrant_UpdateBulkOauthGrant_OauthGrants {
@@ -86908,28 +86908,28 @@ func (t *UpdateBulkOauthGrant_UpdateBulkOauthGrant) GetUpdatedIDs() []string {
 }
 
 type UpdateOauthGrant_UpdateOauthGrant_OauthGrant struct {
-	AccessLevel           *enums.OAuthAccessLevel "json:\"accessLevel,omitempty\" graphql:\"accessLevel\""
-	ClientID              string                  "json:\"clientID\" graphql:\"clientID\""
-	ClientName            string                  "json:\"clientName\" graphql:\"clientName\""
-	ClientURI             *string                 "json:\"clientURI,omitempty\" graphql:\"clientURI\""
-	CreatedAt             *time.Time              "json:\"createdAt,omitempty\" graphql:\"createdAt\""
-	CreatedBy             *string                 "json:\"createdBy,omitempty\" graphql:\"createdBy\""
-	ID                    string                  "json:\"id\" graphql:\"id\""
-	InstalledByUserID     string                  "json:\"installedByUserID\" graphql:\"installedByUserID\""
-	IsActive              bool                    "json:\"isActive\" graphql:\"isActive\""
-	Kind                  enums.OAuthGrantKind    "json:\"kind\" graphql:\"kind\""
-	LastUsedAt            *time.Time              "json:\"lastUsedAt,omitempty\" graphql:\"lastUsedAt\""
-	LogoURI               *string                 "json:\"logoURI,omitempty\" graphql:\"logoURI\""
-	OwnerID               *string                 "json:\"ownerID,omitempty\" graphql:\"ownerID\""
-	RevokedAt             *time.Time              "json:\"revokedAt,omitempty\" graphql:\"revokedAt\""
-	RevokedBy             *string                 "json:\"revokedBy,omitempty\" graphql:\"revokedBy\""
-	RevokedReason         *string                 "json:\"revokedReason,omitempty\" graphql:\"revokedReason\""
-	Scopes                []string                "json:\"scopes,omitempty\" graphql:\"scopes\""
-	Tags                  []string                "json:\"tags,omitempty\" graphql:\"tags\""
-	UpdatedAt             *time.Time              "json:\"updatedAt,omitempty\" graphql:\"updatedAt\""
-	UpdatedBy             *string                 "json:\"updatedBy,omitempty\" graphql:\"updatedBy\""
-	UpdatedByImpersonator *string                 "json:\"updatedByImpersonator,omitempty\" graphql:\"updatedByImpersonator\""
-	UserID                *string                 "json:\"userID,omitempty\" graphql:\"userID\""
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
 }
 
 func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetAccessLevel() *enums.OAuthAccessLevel {
@@ -87066,7 +87066,7 @@ func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetUserID() *string {
 }
 
 type UpdateOauthGrant_UpdateOauthGrant struct {
-	OauthGrant UpdateOauthGrant_UpdateOauthGrant_OauthGrant "json:\"oauthGrant\" graphql:\"oauthGrant\""
+	OauthGrant UpdateOauthGrant_UpdateOauthGrant_OauthGrant `json:"oauthGrant" graphql:"oauthGrant"`
 }
 
 func (t *UpdateOauthGrant_UpdateOauthGrant) GetOauthGrant() *UpdateOauthGrant_UpdateOauthGrant_OauthGrant {
@@ -185256,7 +185256,7 @@ func (t *UpdateNotificationTemplate) GetUpdateNotificationTemplate() *UpdateNoti
 }
 
 type CreateBulkCSVOauthGrant struct {
-	CreateBulkCSVOauthGrant CreateBulkCSVOauthGrant_CreateBulkCSVOauthGrant "json:\"createBulkCSVOauthGrant\" graphql:\"createBulkCSVOauthGrant\""
+	CreateBulkCSVOauthGrant CreateBulkCSVOauthGrant_CreateBulkCSVOauthGrant `json:"createBulkCSVOauthGrant" graphql:"createBulkCSVOauthGrant"`
 }
 
 func (t *CreateBulkCSVOauthGrant) GetCreateBulkCSVOauthGrant() *CreateBulkCSVOauthGrant_CreateBulkCSVOauthGrant {
@@ -185267,7 +185267,7 @@ func (t *CreateBulkCSVOauthGrant) GetCreateBulkCSVOauthGrant() *CreateBulkCSVOau
 }
 
 type CreateBulkOauthGrant struct {
-	CreateBulkOauthGrant CreateBulkOauthGrant_CreateBulkOauthGrant "json:\"createBulkOauthGrant\" graphql:\"createBulkOauthGrant\""
+	CreateBulkOauthGrant CreateBulkOauthGrant_CreateBulkOauthGrant `json:"createBulkOauthGrant" graphql:"createBulkOauthGrant"`
 }
 
 func (t *CreateBulkOauthGrant) GetCreateBulkOauthGrant() *CreateBulkOauthGrant_CreateBulkOauthGrant {
@@ -185278,7 +185278,7 @@ func (t *CreateBulkOauthGrant) GetCreateBulkOauthGrant() *CreateBulkOauthGrant_C
 }
 
 type CreateOauthGrant struct {
-	CreateOauthGrant CreateOauthGrant_CreateOauthGrant "json:\"createOauthGrant\" graphql:\"createOauthGrant\""
+	CreateOauthGrant CreateOauthGrant_CreateOauthGrant `json:"createOauthGrant" graphql:"createOauthGrant"`
 }
 
 func (t *CreateOauthGrant) GetCreateOauthGrant() *CreateOauthGrant_CreateOauthGrant {
@@ -185289,7 +185289,7 @@ func (t *CreateOauthGrant) GetCreateOauthGrant() *CreateOauthGrant_CreateOauthGr
 }
 
 type DeleteBulkOauthGrant struct {
-	DeleteBulkOauthGrant DeleteBulkOauthGrant_DeleteBulkOauthGrant "json:\"deleteBulkOauthGrant\" graphql:\"deleteBulkOauthGrant\""
+	DeleteBulkOauthGrant DeleteBulkOauthGrant_DeleteBulkOauthGrant `json:"deleteBulkOauthGrant" graphql:"deleteBulkOauthGrant"`
 }
 
 func (t *DeleteBulkOauthGrant) GetDeleteBulkOauthGrant() *DeleteBulkOauthGrant_DeleteBulkOauthGrant {
@@ -185300,7 +185300,7 @@ func (t *DeleteBulkOauthGrant) GetDeleteBulkOauthGrant() *DeleteBulkOauthGrant_D
 }
 
 type DeleteOauthGrant struct {
-	DeleteOauthGrant DeleteOauthGrant_DeleteOauthGrant "json:\"deleteOauthGrant\" graphql:\"deleteOauthGrant\""
+	DeleteOauthGrant DeleteOauthGrant_DeleteOauthGrant `json:"deleteOauthGrant" graphql:"deleteOauthGrant"`
 }
 
 func (t *DeleteOauthGrant) GetDeleteOauthGrant() *DeleteOauthGrant_DeleteOauthGrant {
@@ -185311,7 +185311,7 @@ func (t *DeleteOauthGrant) GetDeleteOauthGrant() *DeleteOauthGrant_DeleteOauthGr
 }
 
 type GetAllOauthGrants struct {
-	OauthGrants GetAllOauthGrants_OauthGrants "json:\"oauthGrants\" graphql:\"oauthGrants\""
+	OauthGrants GetAllOauthGrants_OauthGrants `json:"oauthGrants" graphql:"oauthGrants"`
 }
 
 func (t *GetAllOauthGrants) GetOauthGrants() *GetAllOauthGrants_OauthGrants {
@@ -185322,7 +185322,7 @@ func (t *GetAllOauthGrants) GetOauthGrants() *GetAllOauthGrants_OauthGrants {
 }
 
 type GetOauthGrantByID struct {
-	OauthGrant GetOauthGrantByID_OauthGrant "json:\"oauthGrant\" graphql:\"oauthGrant\""
+	OauthGrant GetOauthGrantByID_OauthGrant `json:"oauthGrant" graphql:"oauthGrant"`
 }
 
 func (t *GetOauthGrantByID) GetOauthGrant() *GetOauthGrantByID_OauthGrant {
@@ -185333,7 +185333,7 @@ func (t *GetOauthGrantByID) GetOauthGrant() *GetOauthGrantByID_OauthGrant {
 }
 
 type GetOauthGrants struct {
-	OauthGrants GetOauthGrants_OauthGrants "json:\"oauthGrants\" graphql:\"oauthGrants\""
+	OauthGrants GetOauthGrants_OauthGrants `json:"oauthGrants" graphql:"oauthGrants"`
 }
 
 func (t *GetOauthGrants) GetOauthGrants() *GetOauthGrants_OauthGrants {
@@ -185344,7 +185344,7 @@ func (t *GetOauthGrants) GetOauthGrants() *GetOauthGrants_OauthGrants {
 }
 
 type UpdateBulkCSVOauthGrant struct {
-	UpdateBulkCSVOauthGrant UpdateBulkCSVOauthGrant_UpdateBulkCSVOauthGrant "json:\"updateBulkCSVOauthGrant\" graphql:\"updateBulkCSVOauthGrant\""
+	UpdateBulkCSVOauthGrant UpdateBulkCSVOauthGrant_UpdateBulkCSVOauthGrant `json:"updateBulkCSVOauthGrant" graphql:"updateBulkCSVOauthGrant"`
 }
 
 func (t *UpdateBulkCSVOauthGrant) GetUpdateBulkCSVOauthGrant() *UpdateBulkCSVOauthGrant_UpdateBulkCSVOauthGrant {
@@ -185355,7 +185355,7 @@ func (t *UpdateBulkCSVOauthGrant) GetUpdateBulkCSVOauthGrant() *UpdateBulkCSVOau
 }
 
 type UpdateBulkOauthGrant struct {
-	UpdateBulkOauthGrant UpdateBulkOauthGrant_UpdateBulkOauthGrant "json:\"updateBulkOauthGrant\" graphql:\"updateBulkOauthGrant\""
+	UpdateBulkOauthGrant UpdateBulkOauthGrant_UpdateBulkOauthGrant `json:"updateBulkOauthGrant" graphql:"updateBulkOauthGrant"`
 }
 
 func (t *UpdateBulkOauthGrant) GetUpdateBulkOauthGrant() *UpdateBulkOauthGrant_UpdateBulkOauthGrant {
@@ -185366,7 +185366,7 @@ func (t *UpdateBulkOauthGrant) GetUpdateBulkOauthGrant() *UpdateBulkOauthGrant_U
 }
 
 type UpdateOauthGrant struct {
-	UpdateOauthGrant UpdateOauthGrant_UpdateOauthGrant "json:\"updateOauthGrant\" graphql:\"updateOauthGrant\""
+	UpdateOauthGrant UpdateOauthGrant_UpdateOauthGrant `json:"updateOauthGrant" graphql:"updateOauthGrant"`
 }
 
 func (t *UpdateOauthGrant) GetUpdateOauthGrant() *UpdateOauthGrant_UpdateOauthGrant {
