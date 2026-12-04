@@ -15,7 +15,6 @@ import (
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
-	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
 )
 
@@ -104,7 +103,7 @@ func (r Report) Mixin() []ent.Mixin {
 		includeRequestor: true,
 		prefix:           "RPT",
 		additionalMixins: []ent.Mixin{
-			newOrgOwnedMixin(r),
+			newOrgOwnedMixin(r, withFilterQueryResults[generated.Report]()),
 			newGroupPermissionsMixin(),
 			newCustomEnumMixin(r),
 		},
@@ -134,12 +133,6 @@ func (Report) Hooks() []ent.Hook {
 	return []ent.Hook{
 		hooks.HookValidateReportQuery(),
 		hooks.HookReportAuthz(),
-	}
-}
-
-func (Report) Interceptors() []ent.Interceptor {
-	return []ent.Interceptor{
-		interceptors.FilterQueryResults[generated.Report](nil),
 	}
 }
 
