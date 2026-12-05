@@ -89,7 +89,7 @@ func HookOrgMembers() ent.Hook {
 
 			internalCtx := auth.WithInternalOperationContext(ctx)
 
-			if err := updateIdentityHolder(internalCtx, m.Client(), orgMember.UserID, true); err != nil {
+			if err := updateIdentityHolder(internalCtx, m.Client(), orgMember.UserID, orgMember.OrgID, true); err != nil {
 				return nil, err
 			}
 
@@ -256,7 +256,7 @@ func HookOrgMembersDelete() ent.Hook {
 
 			internalCtx := auth.WithInternalOperationContext(ctx)
 
-			if err := updateIdentityHolder(internalCtx, m.Client(), orgMembership.UserID, false); err != nil {
+			if err := updateIdentityHolder(internalCtx, m.Client(), orgMembership.UserID, orgMembership.OrganizationID, false); err != nil {
 				return nil, err
 			}
 
@@ -299,8 +299,7 @@ func HookOrgMembersDelete() ent.Hook {
 
 // updateIdentityHolder checks if the org member being removed also exists on the identity holder.
 // If they do, unset is_openlane_user
-func updateIdentityHolder(ctx context.Context, client *generated.Client, userID string, expectedOpenlaneUserValue bool) error {
-
+func updateIdentityHolder(ctx context.Context, client *generated.Client, userID, orgID string, expectedOpenlaneUserValue bool) error {
 	orgUser, err := client.User.Query().
 		Where(user.IDEQ(userID)).
 		Select(user.FieldEmail).
@@ -312,7 +311,10 @@ func updateIdentityHolder(ctx context.Context, client *generated.Client, userID 
 	}
 
 	err = client.IdentityHolder.Update().
-		Where(identityholder.EmailEqualFold(orgUser.Email)).
+		Where(
+			identityholder.OwnerID(orgID),
+			identityholder.EmailEqualFold(orgUser.Email),
+		).
 		SetIsOpenlaneUser(expectedOpenlaneUserValue).
 		Exec(ctx)
 

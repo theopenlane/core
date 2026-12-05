@@ -7,6 +7,7 @@ import (
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 
 	"github.com/brianvoe/gofakeit/v7"
+	"github.com/samber/lo"
 	"github.com/theopenlane/utils/rout"
 	"github.com/theopenlane/utils/ulids"
 	"gotest.tools/v3/assert"
@@ -141,6 +142,54 @@ func TestIdentityHolder_AutoSetOpenlaneUserFromOrgMembership(t *testing.T) {
 	assert.NilError(t, err)
 
 	assert.Check(t, is.Equal(true, *newHolder.IdentityHolder.IsOpenlaneUser))
+}
+
+func TestIdentityHolder_ScopedToOrg(t *testing.T) {
+	client := suite.Client.API
+
+	org := suite.SeedOrgOwner(t).Owner
+	secondOrg := suite.SeedOrgOwner(t).Owner
+
+	user := (&th.UserBuilder{Client: suite.Client}).MustNew(context.Background(), t)
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(org.UserCtx, t)
+		th.CleanupOrganizationDataWithContext(secondOrg.UserCtx, t)
+	})
+
+	// reuse the same email for both identity holders
+
+	identityHolderFirstOrg, err := client.CreateIdentityHolder(org.UserCtx, testclient.CreateIdentityHolderInput{
+		FullName: gofakeit.Name(),
+		Email:    user.Email,
+		OwnerID:  &org.OrganizationID,
+	})
+	assert.NilError(t, err)
+
+	assert.Equal(t, lo.FromPtr(identityHolderFirstOrg.CreateIdentityHolder.IdentityHolder.IsOpenlaneUser), false)
+
+	identityHolderSecondOrg, err := client.CreateIdentityHolder(secondOrg.UserCtx, testclient.CreateIdentityHolderInput{
+		FullName: gofakeit.Name(),
+		Email:    user.Email,
+		OwnerID:  &secondOrg.OrganizationID,
+	})
+	assert.NilError(t, err)
+	assert.Equal(t, lo.FromPtr(identityHolderSecondOrg.CreateIdentityHolder.IdentityHolder.IsOpenlaneUser), false)
+
+	_, err = client.AddUserToOrgWithRole(org.UserCtx, testclient.CreateOrgMembershipInput{
+		OrganizationID: org.OrganizationID,
+		UserID:         user.ID,
+		Role:           &enums.RoleMember,
+	})
+	assert.NilError(t, err)
+
+	identityHolder, err := client.GetIdentityHolderByID(org.UserCtx, identityHolderFirstOrg.CreateIdentityHolder.IdentityHolder.ID)
+	assert.NilError(t, err)
+	assert.Check(t, is.Equal(lo.FromPtr(identityHolder.IdentityHolder.IsOpenlaneUser), true), "first org holder should be an openlane user")
+
+	identityHolder, err = client.GetIdentityHolderByID(secondOrg.UserCtx, identityHolderSecondOrg.CreateIdentityHolder.IdentityHolder.ID)
+	assert.NilError(t, err)
+	assert.Check(t, is.Equal(lo.FromPtr(identityHolder.IdentityHolder.IsOpenlaneUser), false), "second org holder should not be an openlane user")
 }
 
 func TestQueryIdentityHolder(t *testing.T) {
