@@ -121,7 +121,7 @@ func TestMutationUpdateOauthGrant(t *testing.T) {
 }
 
 func TestOauthGrantScopeEnforcement(t *testing.T) {
-	grant := (&th.OauthGrantBuilder{Client: suite.Client, Scopes: []string{"control:write", "group:read", "program:read"}}).MustNew(th.SharedTestUser1.UserCtx, t)
+	grant := (&th.OauthGrantBuilder{Client: suite.Client, Scopes: []string{"control:write", "group:read", "program:read", "standard:read", "subcontrol:read", "control_implementation:read"}}).MustNew(th.SharedTestUser1.UserCtx, t)
 
 	t.Cleanup(func() {
 		(&th.Cleanup[*generated.OauthGrantDeleteOne]{Client: suite.Client.DB.OauthGrant, ID: grant.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
