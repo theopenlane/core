@@ -20,7 +20,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/graphapi/gqlerrors"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	"github.com/theopenlane/core/v2/internal/objects"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/core/v2/pkg/middleware/auth"
 	mock_shared "github.com/theopenlane/core/v2/pkg/objects/mocks"
 	"github.com/theopenlane/core/v2/pkg/objects/storage"
@@ -29,6 +28,7 @@ import (
 	"github.com/theopenlane/eddy"
 	"github.com/theopenlane/eddy/helpers"
 	"github.com/theopenlane/iam/tokens"
+	"github.com/theopenlane/logx"
 	"github.com/vektah/gqlparser/v2/ast"
 
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
@@ -37,7 +37,11 @@ import (
 var (
 	MaxResultLimit           = 10
 	TrustCenterCnameTarget   = "cname.test.net"
+	AssessmentCnameTarget    = "assessment-cname.test.net"
 	TrustCenterDefaultDomain = "trust.test.net"
+	TrustCenterPreviewZoneID = "mappable-domain-zone-id"
+	// MockStorageLinksBaseURL is the base URL the mock storage service mints download and share URLs under
+	MockStorageLinksBaseURL = "https://files.test.net/v1/storage"
 )
 
 // localRoundTripper is an http.RoundTripper that executes HTTP transactions
@@ -125,8 +129,10 @@ func testEchoServer(c *ent.Client, u *objects.Service, includeMiddleware bool) *
 	})
 	e.Logger = loggers.Echo
 
+	// per-request echo context so request-scoped values like the revision bump don't leak across tests
+	e.Use(echocontext.EchoContextToContextMiddleware())
+
 	if includeMiddleware {
-		e.Use(echocontext.EchoContextToContextMiddleware())
 		e.Use(auth.Authenticate(createAuthConfig(c)))
 		e.Use(logx.LoggingMiddleware(logx.Config{
 			Logger:          loggers.Echo,
@@ -175,6 +181,8 @@ func testGraphServer(c *ent.Client, u *objects.Service) *handler.Server {
 	r := graphapi.NewResolver(c, u).
 		WithMaxResultLimit(MaxResultLimit).
 		WithTrustCenterCnameTarget(TrustCenterCnameTarget).
+		WithTrustCenterPreviewZoneID(TrustCenterPreviewZoneID).
+		WithAssessmentCnameTarget(AssessmentCnameTarget).
 		WithTrustCenterDefaultDomain(TrustCenterDefaultDomain).
 		WithSubscriptions(true, nil)
 
@@ -286,6 +294,21 @@ func MockStorageServiceWithBackup(t *testing.T, source storage.ProviderType, rea
 // MockStorageServiceWithValidationAndProvider creates a new storage service for testing with custom validation
 // and returns both the StorageService and the mock provider for setting up expectations
 func MockStorageServiceWithValidationAndProvider(t *testing.T, uploader storage.UploaderFunc, validationFunc storage.ValidationFunc) (*objects.Service, *mock_shared.MockProvider, error) {
+	return newMockStorageService(t, validationFunc, asProvider, nil, nil)
+}
+
+// MockStorageServiceWithBuckets creates a storage service resolving the bucket and region configured for the hinted provider, with the mock wrapped by wrap
+func MockStorageServiceWithBuckets(t *testing.T, buckets, regions map[storage.ProviderType]string, wrap func(*mock_shared.MockProvider) storage.Provider) (*objects.Service, *mock_shared.MockProvider, error) {
+	return newMockStorageService(t, nil, wrap, buckets, regions)
+}
+
+// asProvider returns the mock provider unchanged
+func asProvider(p *mock_shared.MockProvider) storage.Provider {
+	return p
+}
+
+// newMockStorageService builds the mock-backed storage service
+func newMockStorageService(t *testing.T, validationFunc storage.ValidationFunc, wrap func(*mock_shared.MockProvider) storage.Provider, buckets, regions map[storage.ProviderType]string) (*objects.Service, *mock_shared.MockProvider, error) {
 	// Create mock provider - handle nil testing.T gracefully
 	var mockProvider *mock_shared.MockProvider
 	if t != nil {
@@ -308,7 +331,7 @@ func MockStorageServiceWithValidationAndProvider(t *testing.T, uploader storage.
 
 	// Create mock provider builder
 	mockBuilder := &testProviderBuilder{
-		provider: mockProvider,
+		provider: wrap(mockProvider),
 	}
 
 	// Create resolver with default rule that selects mock provider
@@ -319,11 +342,23 @@ func MockStorageServiceWithValidationAndProvider(t *testing.T, uploader storage.
 		Predicate: func(_ context.Context) bool {
 			return true
 		},
-		Resolver: func(_ context.Context) (*eddy.ResolvedProvider[storage.Provider, storage.ProviderCredentials, *storage.ProviderOptions], error) {
+		Resolver: func(ctx context.Context) (*eddy.ResolvedProvider[storage.Provider, storage.ProviderCredentials, *storage.ProviderOptions], error) {
+			opts := []storage.ProviderOption{storage.WithExtra("validation", validationFunc != nil)}
+
+			if known, ok := objects.KnownProviderHintFromContext(ctx); ok {
+				if bucket, ok := buckets[storage.ProviderType(known)]; ok {
+					opts = append(opts, storage.WithBucket(bucket))
+				}
+
+				if region, ok := regions[storage.ProviderType(known)]; ok {
+					opts = append(opts, storage.WithRegion(region))
+				}
+			}
+
 			return &eddy.ResolvedProvider[storage.Provider, storage.ProviderCredentials, *storage.ProviderOptions]{
 				Builder: mockBuilder,
 				Output:  storage.ProviderCredentials{},
-				Config:  storage.NewProviderOptions(storage.WithExtra("validation", validationFunc != nil)),
+				Config:  storage.NewProviderOptions(opts...),
 			}, nil
 		},
 	}
@@ -334,6 +369,7 @@ func MockStorageServiceWithValidationAndProvider(t *testing.T, uploader storage.
 		Resolver:       resolver,
 		ClientService:  clientService,
 		ValidationFunc: validationFunc,
+		Links:          storage.LinksConfig{Enabled: true, BaseURL: MockStorageLinksBaseURL},
 	})
 
 	// Return service and provider for test setup
@@ -342,7 +378,7 @@ func MockStorageServiceWithValidationAndProvider(t *testing.T, uploader storage.
 
 // testProviderBuilder implements eddy.Builder for mock providers
 type testProviderBuilder struct {
-	provider *mock_shared.MockProvider
+	provider storage.Provider
 }
 
 func (b *testProviderBuilder) Build(ctx context.Context, creds storage.ProviderCredentials, config *storage.ProviderOptions) (storage.Provider, error) {

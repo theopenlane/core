@@ -171,6 +171,8 @@ extend type organization
     define identity_holder_creator: [group#member]
     define can_create_identity_holder: can_edit or can_edit_identity_holder or identity_holder_creator or can_manage_registry or can_manage_compliance
 
+    define can_view_integration_run: [service, user] or can_manage_integrations or full_access
+
     define can_view_internal_policy: [service, user, group#member] or auditor or can_edit_internal_policy or can_manage_compliance or can_manage_policies or full_access
     define can_edit_internal_policy: [service, user, group#member] or can_delete_internal_policy or can_manage_compliance or can_manage_policies or full_access
     define can_delete_internal_policy: [service, user, group#member] or can_manage_compliance or can_manage_policies or full_access
@@ -217,6 +219,10 @@ extend type organization
     define can_edit_organization: [service, user] or can_delete_organization or full_access
     define can_delete_organization: [service, user] or owner
 
+    define can_view_organization_branding_setting: [service, user] or can_edit_organization_branding_setting or can_view_organization or full_access
+    define can_edit_organization_branding_setting: [service, user] or can_delete_organization_branding_setting or can_edit_organization or full_access
+    define can_delete_organization_branding_setting: [service, user] or can_delete_organization or full_access
+
     define can_view_organization_setting: [service, user] or can_edit_organization_setting or can_view_organization or full_access
     define can_edit_organization_setting: [service, user] or can_delete_organization_setting or can_edit_organization or full_access
     define can_delete_organization_setting: [service, user] or can_delete_organization or full_access
@@ -250,6 +256,17 @@ extend type organization
     define remediation_creator: [group#member]
     define can_create_remediation: can_edit or can_edit_remediation or remediation_creator or can_manage_risk or can_manage_compliance
 
+    define can_view_report: [service, user, group#member] or can_edit_report or full_access
+    define can_edit_report: [service, user, group#member] or can_delete_report or full_access
+    define can_delete_report: [service, user, group#member] or full_access
+    define report_creator: [group#member]
+    define can_create_report: can_edit or can_edit_report or report_creator or member
+
+    define can_view_report_membership: [service, user] or can_edit_report_membership or can_view_report or full_access
+    define can_edit_report_membership: [service, user] or can_delete_report_membership or can_edit_report or full_access
+    define can_delete_report_membership: [service, user] or can_delete_report or full_access
+    define can_create_report_membership: can_edit or can_edit_report_membership
+
     define can_view_review: [service, user, group#member] or auditor or auditor or can_edit_review or can_manage_compliance or can_manage_risk or full_access
     define can_edit_review: [service, user, group#member] or auditor or can_delete_review or can_manage_compliance or can_manage_risk or full_access
     define can_delete_review: [service, user, group#member] or auditor or can_manage_compliance or can_manage_risk or full_access
@@ -273,6 +290,13 @@ extend type organization
     define can_delete_scan: [service, user, group#member] or can_manage_compliance or can_manage_risk or full_access
     define scan_creator: [group#member]
     define can_create_scan: can_edit or can_edit_scan or scan_creator or can_manage_risk or can_manage_compliance
+
+    define can_view_share_link: [service, user] or can_edit_share_link or can_manage_share_link or full_access
+    define can_edit_share_link: [service, user] or can_delete_share_link or can_manage_share_link or full_access
+    define can_delete_share_link: [service, user] or can_manage_share_link or full_access
+    define can_create_share_link: can_edit or can_edit_share_link or can_manage_share_link
+
+    define can_view_share_link_access_event: [service, user] or can_manage_share_link or full_access
 
     define can_view_standard: [service, user] or can_edit_standard or can_manage_compliance or full_access
     define can_edit_standard: [service, user] or can_delete_standard or can_manage_compliance or full_access

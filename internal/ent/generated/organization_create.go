@@ -18,6 +18,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/asset"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaign"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaigntarget"
+	"github.com/theopenlane/core/v2/internal/ent/generated/checkresult"
 	"github.com/theopenlane/core/v2/internal/ent/generated/contact"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/controlimplementation"
@@ -55,6 +56,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationpreference"
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
+	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmodule"
@@ -66,9 +68,12 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/procedure"
 	"github.com/theopenlane/core/v2/internal/ent/generated/program"
 	"github.com/theopenlane/core/v2/internal/ent/generated/remediation"
+	"github.com/theopenlane/core/v2/internal/ent/generated/report"
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
 	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelink"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelinkaccessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sladefinition"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
@@ -995,6 +1000,36 @@ func (_c *OrganizationCreate) AddRemediationCreators(v ...*Group) *OrganizationC
 	return _c.AddRemediationCreatorIDs(ids...)
 }
 
+// AddReportCreatorIDs adds the "report_creators" edge to the Group entity by IDs.
+func (_c *OrganizationCreate) AddReportCreatorIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddReportCreatorIDs(ids...)
+	return _c
+}
+
+// AddReportCreators adds the "report_creators" edges to the Group entity.
+func (_c *OrganizationCreate) AddReportCreators(v ...*Group) *OrganizationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddReportCreatorIDs(ids...)
+}
+
+// AddReportMembershipCreatorIDs adds the "report_membership_creators" edge to the Group entity by IDs.
+func (_c *OrganizationCreate) AddReportMembershipCreatorIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddReportMembershipCreatorIDs(ids...)
+	return _c
+}
+
+// AddReportMembershipCreators adds the "report_membership_creators" edges to the Group entity.
+func (_c *OrganizationCreate) AddReportMembershipCreators(v ...*Group) *OrganizationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddReportMembershipCreatorIDs(ids...)
+}
+
 // AddReviewCreatorIDs adds the "review_creators" edge to the Group entity by IDs.
 func (_c *OrganizationCreate) AddReviewCreatorIDs(ids ...string) *OrganizationCreate {
 	_c.mutation.AddReviewCreatorIDs(ids...)
@@ -1038,6 +1073,21 @@ func (_c *OrganizationCreate) AddScanCreators(v ...*Group) *OrganizationCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddScanCreatorIDs(ids...)
+}
+
+// AddShareLinkCreatorIDs adds the "share_link_creators" edge to the Group entity by IDs.
+func (_c *OrganizationCreate) AddShareLinkCreatorIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddShareLinkCreatorIDs(ids...)
+	return _c
+}
+
+// AddShareLinkCreators adds the "share_link_creators" edges to the Group entity.
+func (_c *OrganizationCreate) AddShareLinkCreators(v ...*Group) *OrganizationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddShareLinkCreatorIDs(ids...)
 }
 
 // AddSLADefinitionCreatorIDs adds the "sla_definition_creators" edge to the Group entity by IDs.
@@ -1355,19 +1405,19 @@ func (_c *OrganizationCreate) AddWorkflowDefinitionCreators(v ...*Group) *Organi
 	return _c.AddWorkflowDefinitionCreatorIDs(ids...)
 }
 
-// AddCampaignsManagerIDs adds the "campaigns_manager" edge to the Group entity by IDs.
-func (_c *OrganizationCreate) AddCampaignsManagerIDs(ids ...string) *OrganizationCreate {
-	_c.mutation.AddCampaignsManagerIDs(ids...)
+// AddCampaignManagerIDs adds the "campaign_manager" edge to the Group entity by IDs.
+func (_c *OrganizationCreate) AddCampaignManagerIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddCampaignManagerIDs(ids...)
 	return _c
 }
 
-// AddCampaignsManager adds the "campaigns_manager" edges to the Group entity.
-func (_c *OrganizationCreate) AddCampaignsManager(v ...*Group) *OrganizationCreate {
+// AddCampaignManager adds the "campaign_manager" edges to the Group entity.
+func (_c *OrganizationCreate) AddCampaignManager(v ...*Group) *OrganizationCreate {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddCampaignsManagerIDs(ids...)
+	return _c.AddCampaignManagerIDs(ids...)
 }
 
 // AddComplianceManagerIDs adds the "compliance_manager" edge to the Group entity by IDs.
@@ -1400,19 +1450,34 @@ func (_c *OrganizationCreate) AddGroupManager(v ...*Group) *OrganizationCreate {
 	return _c.AddGroupManagerIDs(ids...)
 }
 
-// AddPoliciesManagerIDs adds the "policies_manager" edge to the Group entity by IDs.
-func (_c *OrganizationCreate) AddPoliciesManagerIDs(ids ...string) *OrganizationCreate {
-	_c.mutation.AddPoliciesManagerIDs(ids...)
+// AddIntegrationManagerIDs adds the "integration_manager" edge to the Group entity by IDs.
+func (_c *OrganizationCreate) AddIntegrationManagerIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddIntegrationManagerIDs(ids...)
 	return _c
 }
 
-// AddPoliciesManager adds the "policies_manager" edges to the Group entity.
-func (_c *OrganizationCreate) AddPoliciesManager(v ...*Group) *OrganizationCreate {
+// AddIntegrationManager adds the "integration_manager" edges to the Group entity.
+func (_c *OrganizationCreate) AddIntegrationManager(v ...*Group) *OrganizationCreate {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddPoliciesManagerIDs(ids...)
+	return _c.AddIntegrationManagerIDs(ids...)
+}
+
+// AddPolicyManagerIDs adds the "policy_manager" edge to the Group entity by IDs.
+func (_c *OrganizationCreate) AddPolicyManagerIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddPolicyManagerIDs(ids...)
+	return _c
+}
+
+// AddPolicyManager adds the "policy_manager" edges to the Group entity.
+func (_c *OrganizationCreate) AddPolicyManager(v ...*Group) *OrganizationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddPolicyManagerIDs(ids...)
 }
 
 // AddRegistryManagerIDs adds the "registry_manager" edge to the Group entity by IDs.
@@ -1445,6 +1510,21 @@ func (_c *OrganizationCreate) AddRiskManager(v ...*Group) *OrganizationCreate {
 	return _c.AddRiskManagerIDs(ids...)
 }
 
+// AddShareLinkManagerIDs adds the "share_link_manager" edge to the Group entity by IDs.
+func (_c *OrganizationCreate) AddShareLinkManagerIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddShareLinkManagerIDs(ids...)
+	return _c
+}
+
+// AddShareLinkManager adds the "share_link_manager" edges to the Group entity.
+func (_c *OrganizationCreate) AddShareLinkManager(v ...*Group) *OrganizationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddShareLinkManagerIDs(ids...)
+}
+
 // AddTrustCenterManagerIDs adds the "trust_center_manager" edge to the Group entity by IDs.
 func (_c *OrganizationCreate) AddTrustCenterManagerIDs(ids ...string) *OrganizationCreate {
 	_c.mutation.AddTrustCenterManagerIDs(ids...)
@@ -1460,19 +1540,19 @@ func (_c *OrganizationCreate) AddTrustCenterManager(v ...*Group) *OrganizationCr
 	return _c.AddTrustCenterManagerIDs(ids...)
 }
 
-// AddWorkflowsManagerIDs adds the "workflows_manager" edge to the Group entity by IDs.
-func (_c *OrganizationCreate) AddWorkflowsManagerIDs(ids ...string) *OrganizationCreate {
-	_c.mutation.AddWorkflowsManagerIDs(ids...)
+// AddWorkflowManagerIDs adds the "workflow_manager" edge to the Group entity by IDs.
+func (_c *OrganizationCreate) AddWorkflowManagerIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddWorkflowManagerIDs(ids...)
 	return _c
 }
 
-// AddWorkflowsManager adds the "workflows_manager" edges to the Group entity.
-func (_c *OrganizationCreate) AddWorkflowsManager(v ...*Group) *OrganizationCreate {
+// AddWorkflowManager adds the "workflow_manager" edges to the Group entity.
+func (_c *OrganizationCreate) AddWorkflowManager(v ...*Group) *OrganizationCreate {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddWorkflowsManagerIDs(ids...)
+	return _c.AddWorkflowManagerIDs(ids...)
 }
 
 // SetParentID sets the "parent" edge to the Organization entity by ID.
@@ -1541,6 +1621,25 @@ func (_c *OrganizationCreate) AddPersonalAccessTokens(v ...*PersonalAccessToken)
 		ids[i] = v[i].ID
 	}
 	return _c.AddPersonalAccessTokenIDs(ids...)
+}
+
+// SetBrandingSettingID sets the "branding_setting" edge to the OrganizationBrandingSetting entity by ID.
+func (_c *OrganizationCreate) SetBrandingSettingID(id string) *OrganizationCreate {
+	_c.mutation.SetBrandingSettingID(id)
+	return _c
+}
+
+// SetNillableBrandingSettingID sets the "branding_setting" edge to the OrganizationBrandingSetting entity by ID if the given value is not nil.
+func (_c *OrganizationCreate) SetNillableBrandingSettingID(id *string) *OrganizationCreate {
+	if id != nil {
+		_c = _c.SetBrandingSettingID(*id)
+	}
+	return _c
+}
+
+// SetBrandingSetting sets the "branding_setting" edge to the OrganizationBrandingSetting entity.
+func (_c *OrganizationCreate) SetBrandingSetting(v *OrganizationBrandingSetting) *OrganizationCreate {
+	return _c.SetBrandingSettingID(v.ID)
 }
 
 // AddAPITokenIDs adds the "api_tokens" edge to the APIToken entity by IDs.
@@ -2010,6 +2109,21 @@ func (_c *OrganizationCreate) AddPrograms(v ...*Program) *OrganizationCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddProgramIDs(ids...)
+}
+
+// AddReportIDs adds the "reports" edge to the Report entity by IDs.
+func (_c *OrganizationCreate) AddReportIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddReportIDs(ids...)
+	return _c
+}
+
+// AddReports adds the "reports" edges to the Report entity.
+func (_c *OrganizationCreate) AddReports(v ...*Report) *OrganizationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddReportIDs(ids...)
 }
 
 // AddSystemDetailIDs adds the "system_details" edge to the SystemDetail entity by IDs.
@@ -2715,6 +2829,51 @@ func (_c *OrganizationCreate) AddVendorRiskScores(v ...*VendorRiskScore) *Organi
 		ids[i] = v[i].ID
 	}
 	return _c.AddVendorRiskScoreIDs(ids...)
+}
+
+// AddCheckResultIDs adds the "check_results" edge to the CheckResult entity by IDs.
+func (_c *OrganizationCreate) AddCheckResultIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddCheckResultIDs(ids...)
+	return _c
+}
+
+// AddCheckResults adds the "check_results" edges to the CheckResult entity.
+func (_c *OrganizationCreate) AddCheckResults(v ...*CheckResult) *OrganizationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddCheckResultIDs(ids...)
+}
+
+// AddShareLinkIDs adds the "share_links" edge to the ShareLink entity by IDs.
+func (_c *OrganizationCreate) AddShareLinkIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddShareLinkIDs(ids...)
+	return _c
+}
+
+// AddShareLinks adds the "share_links" edges to the ShareLink entity.
+func (_c *OrganizationCreate) AddShareLinks(v ...*ShareLink) *OrganizationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddShareLinkIDs(ids...)
+}
+
+// AddShareLinkAccessEventIDs adds the "share_link_access_events" edge to the ShareLinkAccessEvent entity by IDs.
+func (_c *OrganizationCreate) AddShareLinkAccessEventIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddShareLinkAccessEventIDs(ids...)
+	return _c
+}
+
+// AddShareLinkAccessEvents adds the "share_link_access_events" edges to the ShareLinkAccessEvent entity.
+func (_c *OrganizationCreate) AddShareLinkAccessEvents(v ...*ShareLinkAccessEvent) *OrganizationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddShareLinkAccessEventIDs(ids...)
 }
 
 // AddMemberIDs adds the "members" edge to the OrgMembership entity by IDs.
@@ -3627,6 +3786,38 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.ReportCreatorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ReportCreatorsTable,
+			Columns: []string{organization.ReportCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ReportMembershipCreatorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ReportMembershipCreatorsTable,
+			Columns: []string{organization.ReportMembershipCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	if nodes := _c.mutation.ReviewCreatorsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -3665,6 +3856,22 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 			Inverse: false,
 			Table:   organization.ScanCreatorsTable,
 			Columns: []string{organization.ScanCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ShareLinkCreatorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ShareLinkCreatorsTable,
+			Columns: []string{organization.ShareLinkCreatorsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
@@ -4011,12 +4218,12 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.CampaignsManagerIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.CampaignManagerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   organization.CampaignsManagerTable,
-			Columns: []string{organization.CampaignsManagerColumn},
+			Table:   organization.CampaignManagerTable,
+			Columns: []string{organization.CampaignManagerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
@@ -4059,12 +4266,28 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.PoliciesManagerIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.IntegrationManagerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   organization.PoliciesManagerTable,
-			Columns: []string{organization.PoliciesManagerColumn},
+			Table:   organization.IntegrationManagerTable,
+			Columns: []string{organization.IntegrationManagerColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.PolicyManagerIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.PolicyManagerTable,
+			Columns: []string{organization.PolicyManagerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
@@ -4107,6 +4330,22 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.ShareLinkManagerIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ShareLinkManagerTable,
+			Columns: []string{organization.ShareLinkManagerColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	if nodes := _c.mutation.TrustCenterManagerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -4123,12 +4362,12 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.WorkflowsManagerIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.WorkflowManagerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   organization.WorkflowsManagerTable,
-			Columns: []string{organization.WorkflowsManagerColumn},
+			Table:   organization.WorkflowManagerTable,
+			Columns: []string{organization.WorkflowManagerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
@@ -4197,6 +4436,22 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(personalaccesstoken.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.BrandingSettingIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   organization.BrandingSettingTable,
+			Columns: []string{organization.BrandingSettingColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationbrandingsetting.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -4701,6 +4956,22 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(program.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ReportsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ReportsTable,
+			Columns: []string{organization.ReportsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(report.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -5453,6 +5724,54 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(vendorriskscore.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.CheckResultsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.CheckResultsTable,
+			Columns: []string{organization.CheckResultsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(checkresult.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ShareLinksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ShareLinksTable,
+			Columns: []string{organization.ShareLinksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(sharelink.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ShareLinkAccessEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ShareLinkAccessEventsTable,
+			Columns: []string{organization.ShareLinkAccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(sharelinkaccessevent.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

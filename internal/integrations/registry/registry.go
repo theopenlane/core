@@ -15,7 +15,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
 	"github.com/theopenlane/core/v2/pkg/gala"
-	"github.com/theopenlane/core/v2/pkg/mapx"
+	"github.com/theopenlane/utils/mapx"
 )
 
 // Builder builds one manifest-backed definition
@@ -49,8 +49,6 @@ type Surface struct {
 	Connections []string `json:"connections"`
 	// Operations lists every operation with its retired names and config schema, sorted by name
 	Operations []SurfaceOperation `json:"operations,omitempty"`
-	// Webhooks lists every webhook contract with its events, sorted by name
-	Webhooks []SurfaceWebhook `json:"webhooks,omitempty"`
 }
 
 // Snapshot is a definition's committed surface, its hash, and the version minted when the hash last changed
@@ -93,22 +91,12 @@ type SurfaceOperation struct {
 	Upgrade bool `json:"upgrade,omitempty"`
 }
 
-// SurfaceWebhook is one webhook contract with its events
-type SurfaceWebhook struct {
-	// Name is the stable webhook contract name
-	Name string `json:"name"`
-	// Replaces lists retired contract names whose webhook rows this contract takes over, sorted
-	Replaces []string `json:"replaces,omitempty"`
-	// Events lists the contract's event names, sorted
-	Events []string `json:"events,omitempty"`
-}
-
 // DefinitionSurface projects a definition onto its installation-facing surface
 func DefinitionSurface(def types.Definition) Surface {
 	declared := def.ConnectionList()
 
 	credentials := sortedProjection(declared, func(connection types.Connection) SurfaceCredential {
-		return SurfaceCredential{Ref: connection.Credential.Name, SurfaceSchema: SurfaceSchema{Schema: connection.Credential.Schema, Upgrade: connection.Credential.Upgrade != nil}, Replaces: connection.Replaces}
+		return SurfaceCredential{Ref: connection.Credential.Name, Schema: connection.Credential.Schema, Upgrade: connection.Credential.Upgrade != nil, Replaces: connection.Replaces}
 	}, func(credential SurfaceCredential) string { return credential.Ref })
 
 	connections := lo.Map(declared, func(connection types.Connection, _ int) string {
@@ -128,15 +116,8 @@ func DefinitionSurface(def types.Definition) Surface {
 		return surface
 	}, func(operation SurfaceOperation) string { return operation.Name })
 
-	webhooks := sortedProjection(def.Webhooks, func(webhook types.WebhookRegistration) SurfaceWebhook {
-		events := lo.Map(webhook.Events, func(event types.WebhookEventRegistration, _ int) string { return event.Name })
-
-		slices.Sort(events)
-
-		return SurfaceWebhook{Name: webhook.Name, Replaces: webhook.Replaces, Events: events}
-	}, func(webhook SurfaceWebhook) string { return webhook.Name })
-
-	surface := Surface{ID: def.ID, Credentials: credentials, Connections: connections, Operations: operations, Webhooks: webhooks}
+	// webhook contracts stay off the surface: builders register them from runtime config, so they vary per deployment rather than per definition version
+	surface := Surface{ID: def.ID, Credentials: credentials, Connections: connections, Operations: operations}
 
 	if def.UserInput != nil {
 		surface.UserInput = &SurfaceSchema{Schema: def.UserInput.Schema, Upgrade: def.UserInput.Upgrade != nil}
@@ -337,6 +318,25 @@ func (r *Registry) Operation(id string, name string) (types.OperationRegistratio
 	return lookupInEntry(r, id, name, func(e definitionEntry) map[string]types.OperationRegistration {
 		return e.operations
 	}, ErrOperationNotFound)
+}
+
+// IngestOperationFor returns the definition's single operation whose ingest contracts cover every given contract's schema
+func (r *Registry) IngestOperationFor(id string, contracts []types.IngestContract) (string, bool) {
+	if len(contracts) == 0 {
+		return "", false
+	}
+
+	matches := lo.Filter(lo.Values(r.definitions[id].operations), func(op types.OperationRegistration, _ int) bool {
+		return lo.EveryBy(contracts, func(c types.IngestContract) bool {
+			return lo.ContainsBy(op.Ingest, func(ingest types.IngestContract) bool { return ingest.Schema == c.Schema })
+		})
+	})
+
+	if len(matches) != 1 {
+		return "", false
+	}
+
+	return matches[0].Name, true
 }
 
 // Webhook returns one webhook registration for a definition
@@ -546,16 +546,31 @@ func validateLinkRuleFields(sourceSchema *entityops.Schema, edge entityops.EdgeD
 		return fmt.Errorf("%w: %s is not a match-key field on %s", ErrLinkTargetFieldInvalid, rule.TargetField, edge.TargetType)
 	}
 
+	validate := lo.Ternary(rule.PayloadKeys, validatePayloadKey, validateSourceKey)
+
 	if rule.SourceField != "" {
-		if err := validateSourceKey(sourceSchema, rule.SourceField, false); err != nil {
+		if err := validate(sourceSchema, rule.SourceField, false); err != nil {
 			return err
 		}
 	}
 
 	if rule.SourceList != "" {
-		if err := validateSourceKey(sourceSchema, rule.SourceList, true); err != nil {
+		if err := validate(sourceSchema, rule.SourceList, true); err != nil {
 			return err
 		}
+	}
+
+	return nil
+}
+
+// validatePayloadKey checks a payload-carried key collides with no input field or edge key on the source schema,
+// which ingest would otherwise write the unresolved match values into
+func validatePayloadKey(sourceSchema *entityops.Schema, key string, _ bool) error {
+	fieldKey := lo.ContainsBy(sourceSchema.Fields, func(f entityops.FieldDescriptor) bool { return f.InputKey == key })
+	edgeKey := lo.ContainsBy(sourceSchema.Edges, func(e entityops.EdgeDescriptor) bool { return e.CreateField == key })
+
+	if fieldKey || edgeKey {
+		return fmt.Errorf("%w: payload key %s collides with an input key on %s", ErrLinkSourceFieldInvalid, key, sourceSchema.Name)
 	}
 
 	return nil

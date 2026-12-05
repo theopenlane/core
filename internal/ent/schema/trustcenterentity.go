@@ -86,7 +86,7 @@ func (t TrustCenterEntity) Mixin() []ent.Mixin {
 		additionalMixins: []ent.Mixin{
 			newObjectOwnedMixin[generated.TrustCenterEntity](t,
 				withParents(TrustCenter{}),
-				withAllowAnonymousTrustCenterAccess(true),
+				withAnonymousTrustCenterAccess(),
 			),
 			newGroupPermissionsMixin(withSkipViewPermissions()),
 		},
@@ -126,7 +126,7 @@ func (TrustCenterEntity) Indexes() []ent.Index {
 func (TrustCenterEntity) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entx.FileCategory(SchemaTrustCenterEntity),
-		entfga.SettingsChecks("trust_center"),
+		entfga.SettingsChecks(TrustCenter{}.Name()),
 	}
 }
 
@@ -134,7 +134,7 @@ func (TrustCenterEntity) Annotations() []schema.Annotation {
 func (TrustCenterEntity) Hooks() []ent.Hook {
 	return []ent.Hook{
 		hooks.HookTrustCenterEntityCreate(),
-		hooks.HookTrustCenterEntityFiles(),
+		hooks.HookLogoFile(),
 	}
 }
 

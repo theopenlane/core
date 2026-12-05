@@ -266,6 +266,20 @@ func (_c *OrganizationSettingCreate) SetNillableAllowMatchingDomainsAutojoin(v *
 	return _c
 }
 
+// SetExternalSharingEnabled sets the "external_sharing_enabled" field.
+func (_c *OrganizationSettingCreate) SetExternalSharingEnabled(v bool) *OrganizationSettingCreate {
+	_c.mutation.SetExternalSharingEnabled(v)
+	return _c
+}
+
+// SetNillableExternalSharingEnabled sets the "external_sharing_enabled" field if the given value is not nil.
+func (_c *OrganizationSettingCreate) SetNillableExternalSharingEnabled(v *bool) *OrganizationSettingCreate {
+	if v != nil {
+		_c.SetExternalSharingEnabled(*v)
+	}
+	return _c
+}
+
 // SetIdentityProvider sets the "identity_provider" field.
 func (_c *OrganizationSettingCreate) SetIdentityProvider(v enums.SSOProvider) *OrganizationSettingCreate {
 	_c.mutation.SetIdentityProvider(v)
@@ -474,20 +488,6 @@ func (_c *OrganizationSettingCreate) SetNillableAllowSupportAccess(v *bool) *Org
 	return _c
 }
 
-// SetComplianceWebhookToken sets the "compliance_webhook_token" field.
-func (_c *OrganizationSettingCreate) SetComplianceWebhookToken(v string) *OrganizationSettingCreate {
-	_c.mutation.SetComplianceWebhookToken(v)
-	return _c
-}
-
-// SetNillableComplianceWebhookToken sets the "compliance_webhook_token" field if the given value is not nil.
-func (_c *OrganizationSettingCreate) SetNillableComplianceWebhookToken(v *string) *OrganizationSettingCreate {
-	if v != nil {
-		_c.SetComplianceWebhookToken(*v)
-	}
-	return _c
-}
-
 // SetPaymentMethodAdded sets the "payment_method_added" field.
 func (_c *OrganizationSettingCreate) SetPaymentMethodAdded(v bool) *OrganizationSettingCreate {
 	_c.mutation.SetPaymentMethodAdded(v)
@@ -617,6 +617,10 @@ func (_c *OrganizationSettingCreate) defaults() error {
 		v := organizationsetting.DefaultAllowMatchingDomainsAutojoin
 		_c.mutation.SetAllowMatchingDomainsAutojoin(v)
 	}
+	if _, ok := _c.mutation.ExternalSharingEnabled(); !ok {
+		v := organizationsetting.DefaultExternalSharingEnabled
+		_c.mutation.SetExternalSharingEnabled(v)
+	}
 	if _, ok := _c.mutation.IdentityProvider(); !ok {
 		v := organizationsetting.DefaultIdentityProvider
 		_c.mutation.SetIdentityProvider(v)
@@ -640,13 +644,6 @@ func (_c *OrganizationSettingCreate) defaults() error {
 	if _, ok := _c.mutation.AllowSupportAccess(); !ok {
 		v := organizationsetting.DefaultAllowSupportAccess
 		_c.mutation.SetAllowSupportAccess(v)
-	}
-	if _, ok := _c.mutation.ComplianceWebhookToken(); !ok {
-		if organizationsetting.DefaultComplianceWebhookToken == nil {
-			return fmt.Errorf("generated: uninitialized organizationsetting.DefaultComplianceWebhookToken (forgotten import generated/runtime?)")
-		}
-		v := organizationsetting.DefaultComplianceWebhookToken()
-		_c.mutation.SetComplianceWebhookToken(v)
 	}
 	if _, ok := _c.mutation.PaymentMethodAdded(); !ok {
 		v := organizationsetting.DefaultPaymentMethodAdded
@@ -831,6 +828,10 @@ func (_c *OrganizationSettingCreate) createSpec() (*OrganizationSetting, *sqlgra
 		_spec.SetField(organizationsetting.FieldAllowMatchingDomainsAutojoin, field.TypeBool, value)
 		_node.AllowMatchingDomainsAutojoin = value
 	}
+	if value, ok := _c.mutation.ExternalSharingEnabled(); ok {
+		_spec.SetField(organizationsetting.FieldExternalSharingEnabled, field.TypeBool, value)
+		_node.ExternalSharingEnabled = value
+	}
 	if value, ok := _c.mutation.IdentityProvider(); ok {
 		_spec.SetField(organizationsetting.FieldIdentityProvider, field.TypeEnum, value)
 		_node.IdentityProvider = value
@@ -894,10 +895,6 @@ func (_c *OrganizationSettingCreate) createSpec() (*OrganizationSetting, *sqlgra
 	if value, ok := _c.mutation.AllowSupportAccess(); ok {
 		_spec.SetField(organizationsetting.FieldAllowSupportAccess, field.TypeBool, value)
 		_node.AllowSupportAccess = value
-	}
-	if value, ok := _c.mutation.ComplianceWebhookToken(); ok {
-		_spec.SetField(organizationsetting.FieldComplianceWebhookToken, field.TypeString, value)
-		_node.ComplianceWebhookToken = value
 	}
 	if value, ok := _c.mutation.PaymentMethodAdded(); ok {
 		_spec.SetField(organizationsetting.FieldPaymentMethodAdded, field.TypeBool, value)

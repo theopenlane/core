@@ -10,7 +10,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // updateUserAuthSession updates the user session with the new org ID
@@ -25,6 +25,11 @@ func updateUserAuthSession(ctx context.Context, am *authmanager.Client, newOrgID
 	sessionCaller, ok := auth.CallerFromContext(ctx)
 	if !ok {
 		return ctx, auth.ErrNoAuthUser
+	}
+
+	// only a user signed in with their own session is issued a new one, tokens and impersonation sessions are not
+	if _, interactive := auth.InteractiveUserCallerFromContext(ctx); !interactive {
+		return ctx, nil
 	}
 
 	user, err := generated.FromContext(ctx).User.
@@ -43,7 +48,7 @@ func updateUserAuthSession(ctx context.Context, am *authmanager.Client, newOrgID
 
 	// generate a new auth session with the new org ID
 	// this will also set the session cookie
-	out, err := am.GenerateUserAuthSessionWithOrg(ctx, ec.Response().Writer, user, newOrgID)
+	out, err := am.GenerateUserAuthSessionWithOrg(ctx, ec.Response().Writer, user, newOrgID, false)
 	if err != nil {
 		return ctx, err
 	}

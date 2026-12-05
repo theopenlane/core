@@ -2249,6 +2249,52 @@ func HasRemediationCreatorsWith(preds ...predicate.Group) predicate.Organization
 	})
 }
 
+// HasReportCreators applies the HasEdge predicate on the "report_creators" edge.
+func HasReportCreators() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ReportCreatorsTable, ReportCreatorsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasReportCreatorsWith applies the HasEdge predicate on the "report_creators" edge with a given conditions (other predicates).
+func HasReportCreatorsWith(preds ...predicate.Group) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newReportCreatorsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasReportMembershipCreators applies the HasEdge predicate on the "report_membership_creators" edge.
+func HasReportMembershipCreators() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ReportMembershipCreatorsTable, ReportMembershipCreatorsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasReportMembershipCreatorsWith applies the HasEdge predicate on the "report_membership_creators" edge with a given conditions (other predicates).
+func HasReportMembershipCreatorsWith(preds ...predicate.Group) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newReportMembershipCreatorsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasReviewCreators applies the HasEdge predicate on the "review_creators" edge.
 func HasReviewCreators() predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
@@ -2310,6 +2356,29 @@ func HasScanCreators() predicate.Organization {
 func HasScanCreatorsWith(preds ...predicate.Group) predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
 		step := newScanCreatorsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasShareLinkCreators applies the HasEdge predicate on the "share_link_creators" edge.
+func HasShareLinkCreators() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ShareLinkCreatorsTable, ShareLinkCreatorsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasShareLinkCreatorsWith applies the HasEdge predicate on the "share_link_creators" edge with a given conditions (other predicates).
+func HasShareLinkCreatorsWith(preds ...predicate.Group) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newShareLinkCreatorsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
@@ -2801,21 +2870,21 @@ func HasWorkflowDefinitionCreatorsWith(preds ...predicate.Group) predicate.Organ
 	})
 }
 
-// HasCampaignsManager applies the HasEdge predicate on the "campaigns_manager" edge.
-func HasCampaignsManager() predicate.Organization {
+// HasCampaignManager applies the HasEdge predicate on the "campaign_manager" edge.
+func HasCampaignManager() predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, CampaignsManagerTable, CampaignsManagerColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, CampaignManagerTable, CampaignManagerColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasCampaignsManagerWith applies the HasEdge predicate on the "campaigns_manager" edge with a given conditions (other predicates).
-func HasCampaignsManagerWith(preds ...predicate.Group) predicate.Organization {
+// HasCampaignManagerWith applies the HasEdge predicate on the "campaign_manager" edge with a given conditions (other predicates).
+func HasCampaignManagerWith(preds ...predicate.Group) predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
-		step := newCampaignsManagerStep()
+		step := newCampaignManagerStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
@@ -2870,21 +2939,44 @@ func HasGroupManagerWith(preds ...predicate.Group) predicate.Organization {
 	})
 }
 
-// HasPoliciesManager applies the HasEdge predicate on the "policies_manager" edge.
-func HasPoliciesManager() predicate.Organization {
+// HasIntegrationManager applies the HasEdge predicate on the "integration_manager" edge.
+func HasIntegrationManager() predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, PoliciesManagerTable, PoliciesManagerColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, IntegrationManagerTable, IntegrationManagerColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasPoliciesManagerWith applies the HasEdge predicate on the "policies_manager" edge with a given conditions (other predicates).
-func HasPoliciesManagerWith(preds ...predicate.Group) predicate.Organization {
+// HasIntegrationManagerWith applies the HasEdge predicate on the "integration_manager" edge with a given conditions (other predicates).
+func HasIntegrationManagerWith(preds ...predicate.Group) predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
-		step := newPoliciesManagerStep()
+		step := newIntegrationManagerStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasPolicyManager applies the HasEdge predicate on the "policy_manager" edge.
+func HasPolicyManager() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, PolicyManagerTable, PolicyManagerColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasPolicyManagerWith applies the HasEdge predicate on the "policy_manager" edge with a given conditions (other predicates).
+func HasPolicyManagerWith(preds ...predicate.Group) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newPolicyManagerStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
@@ -2939,6 +3031,29 @@ func HasRiskManagerWith(preds ...predicate.Group) predicate.Organization {
 	})
 }
 
+// HasShareLinkManager applies the HasEdge predicate on the "share_link_manager" edge.
+func HasShareLinkManager() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ShareLinkManagerTable, ShareLinkManagerColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasShareLinkManagerWith applies the HasEdge predicate on the "share_link_manager" edge with a given conditions (other predicates).
+func HasShareLinkManagerWith(preds ...predicate.Group) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newShareLinkManagerStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasTrustCenterManager applies the HasEdge predicate on the "trust_center_manager" edge.
 func HasTrustCenterManager() predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
@@ -2962,21 +3077,21 @@ func HasTrustCenterManagerWith(preds ...predicate.Group) predicate.Organization 
 	})
 }
 
-// HasWorkflowsManager applies the HasEdge predicate on the "workflows_manager" edge.
-func HasWorkflowsManager() predicate.Organization {
+// HasWorkflowManager applies the HasEdge predicate on the "workflow_manager" edge.
+func HasWorkflowManager() predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, WorkflowsManagerTable, WorkflowsManagerColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, WorkflowManagerTable, WorkflowManagerColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasWorkflowsManagerWith applies the HasEdge predicate on the "workflows_manager" edge with a given conditions (other predicates).
-func HasWorkflowsManagerWith(preds ...predicate.Group) predicate.Organization {
+// HasWorkflowManagerWith applies the HasEdge predicate on the "workflow_manager" edge with a given conditions (other predicates).
+func HasWorkflowManagerWith(preds ...predicate.Group) predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
-		step := newWorkflowsManagerStep()
+		step := newWorkflowManagerStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
@@ -3069,6 +3184,29 @@ func HasPersonalAccessTokens() predicate.Organization {
 func HasPersonalAccessTokensWith(preds ...predicate.PersonalAccessToken) predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
 		step := newPersonalAccessTokensStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasBrandingSetting applies the HasEdge predicate on the "branding_setting" edge.
+func HasBrandingSetting() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, BrandingSettingTable, BrandingSettingColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasBrandingSettingWith applies the HasEdge predicate on the "branding_setting" edge with a given conditions (other predicates).
+func HasBrandingSettingWith(preds ...predicate.OrganizationBrandingSetting) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newBrandingSettingStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
@@ -3782,6 +3920,29 @@ func HasPrograms() predicate.Organization {
 func HasProgramsWith(preds ...predicate.Program) predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
 		step := newProgramsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasReports applies the HasEdge predicate on the "reports" edge.
+func HasReports() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ReportsTable, ReportsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasReportsWith applies the HasEdge predicate on the "reports" edge with a given conditions (other predicates).
+func HasReportsWith(preds ...predicate.Report) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newReportsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
@@ -4863,6 +5024,75 @@ func HasVendorRiskScores() predicate.Organization {
 func HasVendorRiskScoresWith(preds ...predicate.VendorRiskScore) predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
 		step := newVendorRiskScoresStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasCheckResults applies the HasEdge predicate on the "check_results" edge.
+func HasCheckResults() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, CheckResultsTable, CheckResultsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasCheckResultsWith applies the HasEdge predicate on the "check_results" edge with a given conditions (other predicates).
+func HasCheckResultsWith(preds ...predicate.CheckResult) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newCheckResultsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasShareLinks applies the HasEdge predicate on the "share_links" edge.
+func HasShareLinks() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ShareLinksTable, ShareLinksColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasShareLinksWith applies the HasEdge predicate on the "share_links" edge with a given conditions (other predicates).
+func HasShareLinksWith(preds ...predicate.ShareLink) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newShareLinksStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasShareLinkAccessEvents applies the HasEdge predicate on the "share_link_access_events" edge.
+func HasShareLinkAccessEvents() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ShareLinkAccessEventsTable, ShareLinkAccessEventsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasShareLinkAccessEventsWith applies the HasEdge predicate on the "share_link_access_events" edge with a given conditions (other predicates).
+func HasShareLinkAccessEventsWith(preds ...predicate.ShareLinkAccessEvent) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newShareLinkAccessEventsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

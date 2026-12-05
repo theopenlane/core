@@ -354,6 +354,26 @@ func (_u *OrganizationSettingUpdate) ClearAllowMatchingDomainsAutojoin() *Organi
 	return _u
 }
 
+// SetExternalSharingEnabled sets the "external_sharing_enabled" field.
+func (_u *OrganizationSettingUpdate) SetExternalSharingEnabled(v bool) *OrganizationSettingUpdate {
+	_u.mutation.SetExternalSharingEnabled(v)
+	return _u
+}
+
+// SetNillableExternalSharingEnabled sets the "external_sharing_enabled" field if the given value is not nil.
+func (_u *OrganizationSettingUpdate) SetNillableExternalSharingEnabled(v *bool) *OrganizationSettingUpdate {
+	if v != nil {
+		_u.SetExternalSharingEnabled(*v)
+	}
+	return _u
+}
+
+// ClearExternalSharingEnabled clears the value of the "external_sharing_enabled" field.
+func (_u *OrganizationSettingUpdate) ClearExternalSharingEnabled() *OrganizationSettingUpdate {
+	_u.mutation.ClearExternalSharingEnabled()
+	return _u
+}
+
 // SetIdentityProvider sets the "identity_provider" field.
 func (_u *OrganizationSettingUpdate) SetIdentityProvider(v enums.SSOProvider) *OrganizationSettingUpdate {
 	_u.mutation.SetIdentityProvider(v)
@@ -649,26 +669,6 @@ func (_u *OrganizationSettingUpdate) SetNillableAllowSupportAccess(v *bool) *Org
 // ClearAllowSupportAccess clears the value of the "allow_support_access" field.
 func (_u *OrganizationSettingUpdate) ClearAllowSupportAccess() *OrganizationSettingUpdate {
 	_u.mutation.ClearAllowSupportAccess()
-	return _u
-}
-
-// SetComplianceWebhookToken sets the "compliance_webhook_token" field.
-func (_u *OrganizationSettingUpdate) SetComplianceWebhookToken(v string) *OrganizationSettingUpdate {
-	_u.mutation.SetComplianceWebhookToken(v)
-	return _u
-}
-
-// SetNillableComplianceWebhookToken sets the "compliance_webhook_token" field if the given value is not nil.
-func (_u *OrganizationSettingUpdate) SetNillableComplianceWebhookToken(v *string) *OrganizationSettingUpdate {
-	if v != nil {
-		_u.SetComplianceWebhookToken(*v)
-	}
-	return _u
-}
-
-// ClearComplianceWebhookToken clears the value of the "compliance_webhook_token" field.
-func (_u *OrganizationSettingUpdate) ClearComplianceWebhookToken() *OrganizationSettingUpdate {
-	_u.mutation.ClearComplianceWebhookToken()
 	return _u
 }
 
@@ -982,6 +982,12 @@ func (_u *OrganizationSettingUpdate) sqlSave(ctx context.Context) (_node int, er
 	if _u.mutation.AllowMatchingDomainsAutojoinCleared() {
 		_spec.ClearField(organizationsetting.FieldAllowMatchingDomainsAutojoin, field.TypeBool)
 	}
+	if value, ok := _u.mutation.ExternalSharingEnabled(); ok {
+		_spec.SetField(organizationsetting.FieldExternalSharingEnabled, field.TypeBool, value)
+	}
+	if _u.mutation.ExternalSharingEnabledCleared() {
+		_spec.ClearField(organizationsetting.FieldExternalSharingEnabled, field.TypeBool)
+	}
 	if value, ok := _u.mutation.IdentityProvider(); ok {
 		_spec.SetField(organizationsetting.FieldIdentityProvider, field.TypeEnum, value)
 	}
@@ -1078,12 +1084,6 @@ func (_u *OrganizationSettingUpdate) sqlSave(ctx context.Context) (_node int, er
 	}
 	if _u.mutation.AllowSupportAccessCleared() {
 		_spec.ClearField(organizationsetting.FieldAllowSupportAccess, field.TypeBool)
-	}
-	if value, ok := _u.mutation.ComplianceWebhookToken(); ok {
-		_spec.SetField(organizationsetting.FieldComplianceWebhookToken, field.TypeString, value)
-	}
-	if _u.mutation.ComplianceWebhookTokenCleared() {
-		_spec.ClearField(organizationsetting.FieldComplianceWebhookToken, field.TypeString)
 	}
 	if value, ok := _u.mutation.PaymentMethodAdded(); ok {
 		_spec.SetField(organizationsetting.FieldPaymentMethodAdded, field.TypeBool, value)
@@ -1510,6 +1510,26 @@ func (_u *OrganizationSettingUpdateOne) ClearAllowMatchingDomainsAutojoin() *Org
 	return _u
 }
 
+// SetExternalSharingEnabled sets the "external_sharing_enabled" field.
+func (_u *OrganizationSettingUpdateOne) SetExternalSharingEnabled(v bool) *OrganizationSettingUpdateOne {
+	_u.mutation.SetExternalSharingEnabled(v)
+	return _u
+}
+
+// SetNillableExternalSharingEnabled sets the "external_sharing_enabled" field if the given value is not nil.
+func (_u *OrganizationSettingUpdateOne) SetNillableExternalSharingEnabled(v *bool) *OrganizationSettingUpdateOne {
+	if v != nil {
+		_u.SetExternalSharingEnabled(*v)
+	}
+	return _u
+}
+
+// ClearExternalSharingEnabled clears the value of the "external_sharing_enabled" field.
+func (_u *OrganizationSettingUpdateOne) ClearExternalSharingEnabled() *OrganizationSettingUpdateOne {
+	_u.mutation.ClearExternalSharingEnabled()
+	return _u
+}
+
 // SetIdentityProvider sets the "identity_provider" field.
 func (_u *OrganizationSettingUpdateOne) SetIdentityProvider(v enums.SSOProvider) *OrganizationSettingUpdateOne {
 	_u.mutation.SetIdentityProvider(v)
@@ -1805,26 +1825,6 @@ func (_u *OrganizationSettingUpdateOne) SetNillableAllowSupportAccess(v *bool) *
 // ClearAllowSupportAccess clears the value of the "allow_support_access" field.
 func (_u *OrganizationSettingUpdateOne) ClearAllowSupportAccess() *OrganizationSettingUpdateOne {
 	_u.mutation.ClearAllowSupportAccess()
-	return _u
-}
-
-// SetComplianceWebhookToken sets the "compliance_webhook_token" field.
-func (_u *OrganizationSettingUpdateOne) SetComplianceWebhookToken(v string) *OrganizationSettingUpdateOne {
-	_u.mutation.SetComplianceWebhookToken(v)
-	return _u
-}
-
-// SetNillableComplianceWebhookToken sets the "compliance_webhook_token" field if the given value is not nil.
-func (_u *OrganizationSettingUpdateOne) SetNillableComplianceWebhookToken(v *string) *OrganizationSettingUpdateOne {
-	if v != nil {
-		_u.SetComplianceWebhookToken(*v)
-	}
-	return _u
-}
-
-// ClearComplianceWebhookToken clears the value of the "compliance_webhook_token" field.
-func (_u *OrganizationSettingUpdateOne) ClearComplianceWebhookToken() *OrganizationSettingUpdateOne {
-	_u.mutation.ClearComplianceWebhookToken()
 	return _u
 }
 
@@ -2168,6 +2168,12 @@ func (_u *OrganizationSettingUpdateOne) sqlSave(ctx context.Context) (_node *Org
 	if _u.mutation.AllowMatchingDomainsAutojoinCleared() {
 		_spec.ClearField(organizationsetting.FieldAllowMatchingDomainsAutojoin, field.TypeBool)
 	}
+	if value, ok := _u.mutation.ExternalSharingEnabled(); ok {
+		_spec.SetField(organizationsetting.FieldExternalSharingEnabled, field.TypeBool, value)
+	}
+	if _u.mutation.ExternalSharingEnabledCleared() {
+		_spec.ClearField(organizationsetting.FieldExternalSharingEnabled, field.TypeBool)
+	}
 	if value, ok := _u.mutation.IdentityProvider(); ok {
 		_spec.SetField(organizationsetting.FieldIdentityProvider, field.TypeEnum, value)
 	}
@@ -2264,12 +2270,6 @@ func (_u *OrganizationSettingUpdateOne) sqlSave(ctx context.Context) (_node *Org
 	}
 	if _u.mutation.AllowSupportAccessCleared() {
 		_spec.ClearField(organizationsetting.FieldAllowSupportAccess, field.TypeBool)
-	}
-	if value, ok := _u.mutation.ComplianceWebhookToken(); ok {
-		_spec.SetField(organizationsetting.FieldComplianceWebhookToken, field.TypeString, value)
-	}
-	if _u.mutation.ComplianceWebhookTokenCleared() {
-		_spec.ClearField(organizationsetting.FieldComplianceWebhookToken, field.TypeString)
 	}
 	if value, ok := _u.mutation.PaymentMethodAdded(); ok {
 		_spec.SetField(organizationsetting.FieldPaymentMethodAdded, field.TypeBool, value)

@@ -20,9 +20,11 @@ query GetAllCampaignHistories ($first: Int, $last: Int, $after: Cursor, $before:
 				emailBrandingID
 				emailTemplateID
 				entityID
+				externalID
 				historyTime
 				id
 				integrationID
+				integrationRunID
 				internalOwner
 				internalOwnerGroupID
 				internalOwnerIdentityHolderID
@@ -32,6 +34,7 @@ query GetAllCampaignHistories ($first: Int, $last: Int, $after: Cursor, $before:
 				lastResentAt
 				lastRunAt
 				launchedAt
+				managedBy
 				metadata
 				name
 				nextRunAt
@@ -46,6 +49,10 @@ query GetAllCampaignHistories ($first: Int, $last: Int, $after: Cursor, $before:
 				ref
 				resendCount
 				scheduledAt
+				sourceDefinitionID
+				sourceDefinitionVersion
+				sourceInstanceID
+				sourceKey
 				status
 				tags
 				templateID
@@ -80,9 +87,11 @@ query GetCampaignHistories ($first: Int, $last: Int, $after: Cursor, $before: Cu
 				emailBrandingID
 				emailTemplateID
 				entityID
+				externalID
 				historyTime
 				id
 				integrationID
+				integrationRunID
 				internalOwner
 				internalOwnerGroupID
 				internalOwnerIdentityHolderID
@@ -92,6 +101,7 @@ query GetCampaignHistories ($first: Int, $last: Int, $after: Cursor, $before: Cu
 				lastResentAt
 				lastRunAt
 				launchedAt
+				managedBy
 				metadata
 				name
 				nextRunAt
@@ -106,6 +116,10 @@ query GetCampaignHistories ($first: Int, $last: Int, $after: Cursor, $before: Cu
 				ref
 				resendCount
 				scheduledAt
+				sourceDefinitionID
+				sourceDefinitionVersion
+				sourceInstanceID
+				sourceKey
 				status
 				tags
 				templateID

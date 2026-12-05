@@ -51,7 +51,7 @@ func (TagDefinition) Fields() []ent.Field {
 		field.String("name").
 			Comment("The name of the tag definition").
 			Immutable().
-			Annotations(entx.FieldSearchable(), entgql.OrderField("name")).
+			Annotations(entx.FieldSearchable(), entgql.OrderField("name"), entx.FieldMatchAlternative("aliases")).
 			SchemaType(map[string]string{
 				dialect.Postgres: "citext",
 			}).
@@ -88,6 +88,7 @@ func (t TagDefinition) Mixin() []ent.Mixin {
 	return mixinConfig{
 		excludeTags: true,
 		additionalMixins: []ent.Mixin{
+			newProvenanceMixin(t),
 			newOrgOwnedMixin(t),
 			mixin.NewSystemOwnedMixin(mixin.SkipTupleCreation()),
 		},
@@ -116,6 +117,9 @@ func (TagDefinition) Annotations() []schema.Annotation {
 		history.Annotations{
 			Exclude: true,
 		},
+		entx.IntegrationMappingSchema().
+			StockPersist().
+			LookupAlternative("name"),
 	}
 }
 

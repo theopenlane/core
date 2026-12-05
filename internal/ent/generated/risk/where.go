@@ -132,6 +132,16 @@ func IntegrationRunID(v string) predicate.Risk {
 	return predicate.Risk(sql.FieldEQ(FieldIntegrationRunID, v))
 }
 
+// SourceKey applies equality check predicate on the "source_key" field. It's identical to SourceKeyEQ.
+func SourceKey(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldEQ(FieldSourceKey, v))
+}
+
+// ExternalID applies equality check predicate on the "external_id" field. It's identical to ExternalIDEQ.
+func ExternalID(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldEQ(FieldExternalID, v))
+}
+
 // OwnerID applies equality check predicate on the "owner_id" field. It's identical to OwnerIDEQ.
 func OwnerID(v string) predicate.Risk {
 	return predicate.Risk(sql.FieldEQ(FieldOwnerID, v))
@@ -222,11 +232,6 @@ func WorkflowEligibleMarker(v bool) predicate.Risk {
 	return predicate.Risk(sql.FieldEQ(FieldWorkflowEligibleMarker, v))
 }
 
-// ExternalID applies equality check predicate on the "external_id" field. It's identical to ExternalIDEQ.
-func ExternalID(v string) predicate.Risk {
-	return predicate.Risk(sql.FieldEQ(FieldExternalID, v))
-}
-
 // IntegrationID applies equality check predicate on the "integration_id" field. It's identical to IntegrationIDEQ.
 func IntegrationID(v string) predicate.Risk {
 	return predicate.Risk(sql.FieldEQ(FieldIntegrationID, v))
@@ -248,7 +253,7 @@ func Name(v string) predicate.Risk {
 }
 
 // Score applies equality check predicate on the "score" field. It's identical to ScoreEQ.
-func Score(v int) predicate.Risk {
+func Score(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldEQ(FieldScore, v))
 }
 
@@ -303,7 +308,7 @@ func NextReviewDueAt(v models.DateTime) predicate.Risk {
 }
 
 // ResidualScore applies equality check predicate on the "residual_score" field. It's identical to ResidualScoreEQ.
-func ResidualScore(v int) predicate.Risk {
+func ResidualScore(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldEQ(FieldResidualScore, v))
 }
 
@@ -1205,6 +1210,156 @@ func IntegrationRunIDEqualFold(v string) predicate.Risk {
 // IntegrationRunIDContainsFold applies the ContainsFold predicate on the "integration_run_id" field.
 func IntegrationRunIDContainsFold(v string) predicate.Risk {
 	return predicate.Risk(sql.FieldContainsFold(FieldIntegrationRunID, v))
+}
+
+// SourceKeyEQ applies the EQ predicate on the "source_key" field.
+func SourceKeyEQ(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldEQ(FieldSourceKey, v))
+}
+
+// SourceKeyNEQ applies the NEQ predicate on the "source_key" field.
+func SourceKeyNEQ(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldNEQ(FieldSourceKey, v))
+}
+
+// SourceKeyIn applies the In predicate on the "source_key" field.
+func SourceKeyIn(vs ...string) predicate.Risk {
+	return predicate.Risk(sql.FieldIn(FieldSourceKey, vs...))
+}
+
+// SourceKeyNotIn applies the NotIn predicate on the "source_key" field.
+func SourceKeyNotIn(vs ...string) predicate.Risk {
+	return predicate.Risk(sql.FieldNotIn(FieldSourceKey, vs...))
+}
+
+// SourceKeyGT applies the GT predicate on the "source_key" field.
+func SourceKeyGT(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldGT(FieldSourceKey, v))
+}
+
+// SourceKeyGTE applies the GTE predicate on the "source_key" field.
+func SourceKeyGTE(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldGTE(FieldSourceKey, v))
+}
+
+// SourceKeyLT applies the LT predicate on the "source_key" field.
+func SourceKeyLT(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldLT(FieldSourceKey, v))
+}
+
+// SourceKeyLTE applies the LTE predicate on the "source_key" field.
+func SourceKeyLTE(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldLTE(FieldSourceKey, v))
+}
+
+// SourceKeyContains applies the Contains predicate on the "source_key" field.
+func SourceKeyContains(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldContains(FieldSourceKey, v))
+}
+
+// SourceKeyHasPrefix applies the HasPrefix predicate on the "source_key" field.
+func SourceKeyHasPrefix(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldHasPrefix(FieldSourceKey, v))
+}
+
+// SourceKeyHasSuffix applies the HasSuffix predicate on the "source_key" field.
+func SourceKeyHasSuffix(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldHasSuffix(FieldSourceKey, v))
+}
+
+// SourceKeyIsNil applies the IsNil predicate on the "source_key" field.
+func SourceKeyIsNil() predicate.Risk {
+	return predicate.Risk(sql.FieldIsNull(FieldSourceKey))
+}
+
+// SourceKeyNotNil applies the NotNil predicate on the "source_key" field.
+func SourceKeyNotNil() predicate.Risk {
+	return predicate.Risk(sql.FieldNotNull(FieldSourceKey))
+}
+
+// SourceKeyEqualFold applies the EqualFold predicate on the "source_key" field.
+func SourceKeyEqualFold(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldEqualFold(FieldSourceKey, v))
+}
+
+// SourceKeyContainsFold applies the ContainsFold predicate on the "source_key" field.
+func SourceKeyContainsFold(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldContainsFold(FieldSourceKey, v))
+}
+
+// ExternalIDEQ applies the EQ predicate on the "external_id" field.
+func ExternalIDEQ(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldEQ(FieldExternalID, v))
+}
+
+// ExternalIDNEQ applies the NEQ predicate on the "external_id" field.
+func ExternalIDNEQ(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldNEQ(FieldExternalID, v))
+}
+
+// ExternalIDIn applies the In predicate on the "external_id" field.
+func ExternalIDIn(vs ...string) predicate.Risk {
+	return predicate.Risk(sql.FieldIn(FieldExternalID, vs...))
+}
+
+// ExternalIDNotIn applies the NotIn predicate on the "external_id" field.
+func ExternalIDNotIn(vs ...string) predicate.Risk {
+	return predicate.Risk(sql.FieldNotIn(FieldExternalID, vs...))
+}
+
+// ExternalIDGT applies the GT predicate on the "external_id" field.
+func ExternalIDGT(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldGT(FieldExternalID, v))
+}
+
+// ExternalIDGTE applies the GTE predicate on the "external_id" field.
+func ExternalIDGTE(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldGTE(FieldExternalID, v))
+}
+
+// ExternalIDLT applies the LT predicate on the "external_id" field.
+func ExternalIDLT(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldLT(FieldExternalID, v))
+}
+
+// ExternalIDLTE applies the LTE predicate on the "external_id" field.
+func ExternalIDLTE(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldLTE(FieldExternalID, v))
+}
+
+// ExternalIDContains applies the Contains predicate on the "external_id" field.
+func ExternalIDContains(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldContains(FieldExternalID, v))
+}
+
+// ExternalIDHasPrefix applies the HasPrefix predicate on the "external_id" field.
+func ExternalIDHasPrefix(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldHasPrefix(FieldExternalID, v))
+}
+
+// ExternalIDHasSuffix applies the HasSuffix predicate on the "external_id" field.
+func ExternalIDHasSuffix(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldHasSuffix(FieldExternalID, v))
+}
+
+// ExternalIDIsNil applies the IsNil predicate on the "external_id" field.
+func ExternalIDIsNil() predicate.Risk {
+	return predicate.Risk(sql.FieldIsNull(FieldExternalID))
+}
+
+// ExternalIDNotNil applies the NotNil predicate on the "external_id" field.
+func ExternalIDNotNil() predicate.Risk {
+	return predicate.Risk(sql.FieldNotNull(FieldExternalID))
+}
+
+// ExternalIDEqualFold applies the EqualFold predicate on the "external_id" field.
+func ExternalIDEqualFold(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldEqualFold(FieldExternalID, v))
+}
+
+// ExternalIDContainsFold applies the ContainsFold predicate on the "external_id" field.
+func ExternalIDContainsFold(v string) predicate.Risk {
+	return predicate.Risk(sql.FieldContainsFold(FieldExternalID, v))
 }
 
 // OwnerIDEQ applies the EQ predicate on the "owner_id" field.
@@ -2502,81 +2657,6 @@ func WorkflowEligibleMarkerNotNil() predicate.Risk {
 	return predicate.Risk(sql.FieldNotNull(FieldWorkflowEligibleMarker))
 }
 
-// ExternalIDEQ applies the EQ predicate on the "external_id" field.
-func ExternalIDEQ(v string) predicate.Risk {
-	return predicate.Risk(sql.FieldEQ(FieldExternalID, v))
-}
-
-// ExternalIDNEQ applies the NEQ predicate on the "external_id" field.
-func ExternalIDNEQ(v string) predicate.Risk {
-	return predicate.Risk(sql.FieldNEQ(FieldExternalID, v))
-}
-
-// ExternalIDIn applies the In predicate on the "external_id" field.
-func ExternalIDIn(vs ...string) predicate.Risk {
-	return predicate.Risk(sql.FieldIn(FieldExternalID, vs...))
-}
-
-// ExternalIDNotIn applies the NotIn predicate on the "external_id" field.
-func ExternalIDNotIn(vs ...string) predicate.Risk {
-	return predicate.Risk(sql.FieldNotIn(FieldExternalID, vs...))
-}
-
-// ExternalIDGT applies the GT predicate on the "external_id" field.
-func ExternalIDGT(v string) predicate.Risk {
-	return predicate.Risk(sql.FieldGT(FieldExternalID, v))
-}
-
-// ExternalIDGTE applies the GTE predicate on the "external_id" field.
-func ExternalIDGTE(v string) predicate.Risk {
-	return predicate.Risk(sql.FieldGTE(FieldExternalID, v))
-}
-
-// ExternalIDLT applies the LT predicate on the "external_id" field.
-func ExternalIDLT(v string) predicate.Risk {
-	return predicate.Risk(sql.FieldLT(FieldExternalID, v))
-}
-
-// ExternalIDLTE applies the LTE predicate on the "external_id" field.
-func ExternalIDLTE(v string) predicate.Risk {
-	return predicate.Risk(sql.FieldLTE(FieldExternalID, v))
-}
-
-// ExternalIDContains applies the Contains predicate on the "external_id" field.
-func ExternalIDContains(v string) predicate.Risk {
-	return predicate.Risk(sql.FieldContains(FieldExternalID, v))
-}
-
-// ExternalIDHasPrefix applies the HasPrefix predicate on the "external_id" field.
-func ExternalIDHasPrefix(v string) predicate.Risk {
-	return predicate.Risk(sql.FieldHasPrefix(FieldExternalID, v))
-}
-
-// ExternalIDHasSuffix applies the HasSuffix predicate on the "external_id" field.
-func ExternalIDHasSuffix(v string) predicate.Risk {
-	return predicate.Risk(sql.FieldHasSuffix(FieldExternalID, v))
-}
-
-// ExternalIDIsNil applies the IsNil predicate on the "external_id" field.
-func ExternalIDIsNil() predicate.Risk {
-	return predicate.Risk(sql.FieldIsNull(FieldExternalID))
-}
-
-// ExternalIDNotNil applies the NotNil predicate on the "external_id" field.
-func ExternalIDNotNil() predicate.Risk {
-	return predicate.Risk(sql.FieldNotNull(FieldExternalID))
-}
-
-// ExternalIDEqualFold applies the EqualFold predicate on the "external_id" field.
-func ExternalIDEqualFold(v string) predicate.Risk {
-	return predicate.Risk(sql.FieldEqualFold(FieldExternalID, v))
-}
-
-// ExternalIDContainsFold applies the ContainsFold predicate on the "external_id" field.
-func ExternalIDContainsFold(v string) predicate.Risk {
-	return predicate.Risk(sql.FieldContainsFold(FieldExternalID, v))
-}
-
 // IntegrationIDEQ applies the EQ predicate on the "integration_id" field.
 func IntegrationIDEQ(v string) predicate.Risk {
 	return predicate.Risk(sql.FieldEQ(FieldIntegrationID, v))
@@ -2963,42 +3043,42 @@ func LikelihoodNotNil() predicate.Risk {
 }
 
 // ScoreEQ applies the EQ predicate on the "score" field.
-func ScoreEQ(v int) predicate.Risk {
+func ScoreEQ(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldEQ(FieldScore, v))
 }
 
 // ScoreNEQ applies the NEQ predicate on the "score" field.
-func ScoreNEQ(v int) predicate.Risk {
+func ScoreNEQ(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldNEQ(FieldScore, v))
 }
 
 // ScoreIn applies the In predicate on the "score" field.
-func ScoreIn(vs ...int) predicate.Risk {
+func ScoreIn(vs ...float64) predicate.Risk {
 	return predicate.Risk(sql.FieldIn(FieldScore, vs...))
 }
 
 // ScoreNotIn applies the NotIn predicate on the "score" field.
-func ScoreNotIn(vs ...int) predicate.Risk {
+func ScoreNotIn(vs ...float64) predicate.Risk {
 	return predicate.Risk(sql.FieldNotIn(FieldScore, vs...))
 }
 
 // ScoreGT applies the GT predicate on the "score" field.
-func ScoreGT(v int) predicate.Risk {
+func ScoreGT(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldGT(FieldScore, v))
 }
 
 // ScoreGTE applies the GTE predicate on the "score" field.
-func ScoreGTE(v int) predicate.Risk {
+func ScoreGTE(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldGTE(FieldScore, v))
 }
 
 // ScoreLT applies the LT predicate on the "score" field.
-func ScoreLT(v int) predicate.Risk {
+func ScoreLT(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldLT(FieldScore, v))
 }
 
 // ScoreLTE applies the LTE predicate on the "score" field.
-func ScoreLTE(v int) predicate.Risk {
+func ScoreLTE(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldLTE(FieldScore, v))
 }
 
@@ -3678,42 +3758,42 @@ func NextReviewDueAtNotNil() predicate.Risk {
 }
 
 // ResidualScoreEQ applies the EQ predicate on the "residual_score" field.
-func ResidualScoreEQ(v int) predicate.Risk {
+func ResidualScoreEQ(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldEQ(FieldResidualScore, v))
 }
 
 // ResidualScoreNEQ applies the NEQ predicate on the "residual_score" field.
-func ResidualScoreNEQ(v int) predicate.Risk {
+func ResidualScoreNEQ(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldNEQ(FieldResidualScore, v))
 }
 
 // ResidualScoreIn applies the In predicate on the "residual_score" field.
-func ResidualScoreIn(vs ...int) predicate.Risk {
+func ResidualScoreIn(vs ...float64) predicate.Risk {
 	return predicate.Risk(sql.FieldIn(FieldResidualScore, vs...))
 }
 
 // ResidualScoreNotIn applies the NotIn predicate on the "residual_score" field.
-func ResidualScoreNotIn(vs ...int) predicate.Risk {
+func ResidualScoreNotIn(vs ...float64) predicate.Risk {
 	return predicate.Risk(sql.FieldNotIn(FieldResidualScore, vs...))
 }
 
 // ResidualScoreGT applies the GT predicate on the "residual_score" field.
-func ResidualScoreGT(v int) predicate.Risk {
+func ResidualScoreGT(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldGT(FieldResidualScore, v))
 }
 
 // ResidualScoreGTE applies the GTE predicate on the "residual_score" field.
-func ResidualScoreGTE(v int) predicate.Risk {
+func ResidualScoreGTE(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldGTE(FieldResidualScore, v))
 }
 
 // ResidualScoreLT applies the LT predicate on the "residual_score" field.
-func ResidualScoreLT(v int) predicate.Risk {
+func ResidualScoreLT(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldLT(FieldResidualScore, v))
 }
 
 // ResidualScoreLTE applies the LTE predicate on the "residual_score" field.
-func ResidualScoreLTE(v int) predicate.Risk {
+func ResidualScoreLTE(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldLTE(FieldResidualScore, v))
 }
 
@@ -3725,6 +3805,86 @@ func ResidualScoreIsNil() predicate.Risk {
 // ResidualScoreNotNil applies the NotNil predicate on the "residual_score" field.
 func ResidualScoreNotNil() predicate.Risk {
 	return predicate.Risk(sql.FieldNotNull(FieldResidualScore))
+}
+
+// ResidualImpactEQ applies the EQ predicate on the "residual_impact" field.
+func ResidualImpactEQ(v enums.RiskImpact) predicate.Risk {
+	vc := v
+	return predicate.Risk(sql.FieldEQ(FieldResidualImpact, vc))
+}
+
+// ResidualImpactNEQ applies the NEQ predicate on the "residual_impact" field.
+func ResidualImpactNEQ(v enums.RiskImpact) predicate.Risk {
+	vc := v
+	return predicate.Risk(sql.FieldNEQ(FieldResidualImpact, vc))
+}
+
+// ResidualImpactIn applies the In predicate on the "residual_impact" field.
+func ResidualImpactIn(vs ...enums.RiskImpact) predicate.Risk {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Risk(sql.FieldIn(FieldResidualImpact, v...))
+}
+
+// ResidualImpactNotIn applies the NotIn predicate on the "residual_impact" field.
+func ResidualImpactNotIn(vs ...enums.RiskImpact) predicate.Risk {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Risk(sql.FieldNotIn(FieldResidualImpact, v...))
+}
+
+// ResidualImpactIsNil applies the IsNil predicate on the "residual_impact" field.
+func ResidualImpactIsNil() predicate.Risk {
+	return predicate.Risk(sql.FieldIsNull(FieldResidualImpact))
+}
+
+// ResidualImpactNotNil applies the NotNil predicate on the "residual_impact" field.
+func ResidualImpactNotNil() predicate.Risk {
+	return predicate.Risk(sql.FieldNotNull(FieldResidualImpact))
+}
+
+// ResidualLikelihoodEQ applies the EQ predicate on the "residual_likelihood" field.
+func ResidualLikelihoodEQ(v enums.RiskLikelihood) predicate.Risk {
+	vc := v
+	return predicate.Risk(sql.FieldEQ(FieldResidualLikelihood, vc))
+}
+
+// ResidualLikelihoodNEQ applies the NEQ predicate on the "residual_likelihood" field.
+func ResidualLikelihoodNEQ(v enums.RiskLikelihood) predicate.Risk {
+	vc := v
+	return predicate.Risk(sql.FieldNEQ(FieldResidualLikelihood, vc))
+}
+
+// ResidualLikelihoodIn applies the In predicate on the "residual_likelihood" field.
+func ResidualLikelihoodIn(vs ...enums.RiskLikelihood) predicate.Risk {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Risk(sql.FieldIn(FieldResidualLikelihood, v...))
+}
+
+// ResidualLikelihoodNotIn applies the NotIn predicate on the "residual_likelihood" field.
+func ResidualLikelihoodNotIn(vs ...enums.RiskLikelihood) predicate.Risk {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Risk(sql.FieldNotIn(FieldResidualLikelihood, v...))
+}
+
+// ResidualLikelihoodIsNil applies the IsNil predicate on the "residual_likelihood" field.
+func ResidualLikelihoodIsNil() predicate.Risk {
+	return predicate.Risk(sql.FieldIsNull(FieldResidualLikelihood))
+}
+
+// ResidualLikelihoodNotNil applies the NotNil predicate on the "residual_likelihood" field.
+func ResidualLikelihoodNotNil() predicate.Risk {
+	return predicate.Risk(sql.FieldNotNull(FieldResidualLikelihood))
 }
 
 // RiskDecisionEQ applies the EQ predicate on the "risk_decision" field.
@@ -4324,7 +4484,7 @@ func HasEntities() predicate.Risk {
 	return predicate.Risk(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, EntitiesTable, EntitiesColumn),
+			sqlgraph.Edge(sqlgraph.M2M, false, EntitiesTable, EntitiesPrimaryKey...),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
@@ -4334,6 +4494,29 @@ func HasEntities() predicate.Risk {
 func HasEntitiesWith(preds ...predicate.Entity) predicate.Risk {
 	return predicate.Risk(func(s *sql.Selector) {
 		step := newEntitiesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasLegacyEntities applies the HasEdge predicate on the "legacy_entities" edge.
+func HasLegacyEntities() predicate.Risk {
+	return predicate.Risk(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, LegacyEntitiesTable, LegacyEntitiesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasLegacyEntitiesWith applies the HasEdge predicate on the "legacy_entities" edge with a given conditions (other predicates).
+func HasLegacyEntitiesWith(preds ...predicate.Entity) predicate.Risk {
+	return predicate.Risk(func(s *sql.Selector) {
+		step := newLegacyEntitiesStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

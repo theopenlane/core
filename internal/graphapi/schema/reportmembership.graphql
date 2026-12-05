@@ -1,0 +1,95 @@
+extend type Query {
+    """
+    Look up reportMembership by ID
+    """
+     reportMembership(
+        """
+        ID of the reportMembership
+        """
+        id: ID!
+    ):  ReportMembership!
+}
+
+extend type Mutation{
+    """
+    Create a new reportMembership
+    """
+    createReportMembership(
+        """
+        values of the reportMembership
+        """
+        input: CreateReportMembershipInput!
+    ): ReportMembershipCreatePayload!
+    """
+    Create multiple new reportMemberships
+    """
+    createBulkReportMembership(
+        """
+        values of the reportMembership
+        """
+        input: [CreateReportMembershipInput!]
+    ): ReportMembershipBulkCreatePayload!
+    """
+    Update an existing reportMembership
+    """
+    updateReportMembership(
+        """
+        ID of the reportMembership
+        """
+        id: ID!
+        """
+        New values for the reportMembership
+        """
+        input: UpdateReportMembershipInput!
+    ): ReportMembershipUpdatePayload!
+    """
+    Delete an existing reportMembership
+    """
+    deleteReportMembership(
+        """
+        ID of the reportMembership
+        """
+        id: ID!
+    ): ReportMembershipDeletePayload!
+}
+
+"""
+Return response for createReportMembership mutation
+"""
+type ReportMembershipCreatePayload {
+    """
+    Created reportMembership
+    """
+    reportMembership: ReportMembership!
+}
+
+"""
+Return response for updateReportMembership mutation
+"""
+type ReportMembershipUpdatePayload {
+    """
+    Updated reportMembership
+    """
+    reportMembership: ReportMembership!
+}
+
+"""
+Return response for deleteReportMembership mutation
+"""
+type ReportMembershipDeletePayload {
+    """
+    Deleted reportMembership ID
+    """
+    deletedID: ID!
+}
+
+"""
+Return response for createBulkReportMembership mutation
+"""
+type ReportMembershipBulkCreatePayload {
+    """
+    Created reportMemberships
+    """
+    reportMemberships: [ReportMembership!]
+}
+

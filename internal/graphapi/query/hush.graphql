@@ -1,71 +1,8 @@
-mutation CreateBulkCSVHush ($input: Upload!) {
-	createBulkCSVHush(input: $input) {
-		hushes {
-			createdAt
-			createdBy
-			credentialSet
-			description
-			expiresAt
-			id
-			internalNotes
-			kind
-			lastUsedAt
-			metadata
-			name
-			ownerID
-			secretName
-			systemInternalID
-			systemOwned
-			updatedAt
-			updatedBy
-			updatedByImpersonator
-			integrations {
-				edges {
-					node {
-						id
-					}
-				}
-			}
-		}
-	}
-}
-mutation CreateBulkHush ($input: [CreateHushInput!]) {
-	createBulkHush(input: $input) {
-		hushes {
-			createdAt
-			createdBy
-			credentialSet
-			description
-			expiresAt
-			id
-			internalNotes
-			kind
-			lastUsedAt
-			metadata
-			name
-			ownerID
-			secretName
-			systemInternalID
-			systemOwned
-			updatedAt
-			updatedBy
-			updatedByImpersonator
-			integrations {
-				edges {
-					node {
-						id
-					}
-				}
-			}
-		}
-	}
-}
 mutation CreateHush ($input: CreateHushInput!) {
 	createHush(input: $input) {
 		hush {
 			createdAt
 			createdBy
-			credentialSet
 			description
 			expiresAt
 			id
@@ -120,7 +57,6 @@ query GetHushByID ($hushId: ID!) {
 	hush(id: $hushId) {
 		createdAt
 		createdBy
-		credentialSet
 		description
 		expiresAt
 		id
@@ -175,7 +111,6 @@ mutation UpdateHush ($updateHushId: ID!, $input: UpdateHushInput!) {
 		hush {
 			createdAt
 			createdBy
-			credentialSet
 			description
 			expiresAt
 			id

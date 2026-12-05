@@ -3,9 +3,10 @@ package s3
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io"
+	"net/url"
 	"path"
+	"strings"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -212,6 +213,8 @@ func (p *Provider) Upload(ctx context.Context, reader io.Reader, opts *storagety
 		return nil, err
 	}
 
+	defer objects.ReleaseSeeker(seeker)
+
 	// If size wasn't known upfront, get it from the seeker
 	if !sizeKnown {
 		if sized, ok := seeker.(objects.SizedReader); ok {
@@ -250,34 +253,28 @@ func (p *Provider) Upload(ctx context.Context, reader io.Reader, opts *storagety
 	metrics.RecordStorageUpload(string(storagetypes.S3Provider), size)
 
 	return &storagetypes.UploadedFileMetadata{
-		FileMetadata: storagetypes.FileMetadata{
-			Key:          objectKey,
-			Size:         size,
-			Folder:       opts.FolderDestination,
-			Bucket:       p.options.Bucket,
-			Region:       p.options.Region,
-			ContentType:  opts.ContentType,
-			ProviderType: storagetypes.S3Provider,
-			FullURI:      fmt.Sprintf("s3://%s/%s", p.options.Bucket, objectKey),
-		},
+		Key:          objectKey,
+		Size:         size,
+		Folder:       opts.FolderDestination,
+		Bucket:       p.options.Bucket,
+		Region:       p.options.Region,
+		ContentType:  opts.ContentType,
+		ProviderType: storagetypes.S3Provider,
+		FullURI:      storage.Scheme(storagetypes.S3Provider) + p.options.Bucket + "/" + objectKey,
 	}, nil
 }
 
 // Download implements storagetypes.Provider
-func (p *Provider) Download(ctx context.Context, file *storagetypes.File, opts *storagetypes.DownloadFileOptions) (*storagetypes.DownloadedFileMetadata, error) {
-	head, err := p.HeadObj(ctx, file.Key)
+func (p *Provider) Download(ctx context.Context, file *storagetypes.File, _ *storagetypes.DownloadFileOptions) (*storagetypes.DownloadedFileMetadata, error) {
+	bucket := p.options.BucketFor(file.StoredBucket())
+
+	head, err := p.HeadObj(ctx, bucket, file.Key)
 	if err != nil {
 		return nil, err
 	}
 
 	buf := make([]byte, int(*head.ContentLength))
 	w := manager.NewWriteAtBuffer(buf)
-
-	// Use bucket from options if provided, otherwise use default
-	bucket := p.options.Bucket
-	if opts.Bucket != "" {
-		bucket = opts.Bucket
-	}
 
 	_, err = p.downloader.DownloadObject(ctx, &transfermanager.DownloadObjectInput{
 		Bucket:   aws.String(bucket),
@@ -299,10 +296,7 @@ func (p *Provider) Download(ctx context.Context, file *storagetypes.File, opts *
 
 // Delete implements storagetypes.Provider
 func (p *Provider) Delete(ctx context.Context, file *storagetypes.File, _ *storagetypes.DeleteFileOptions) error {
-	bucket := file.Bucket
-	if bucket == "" {
-		bucket = p.options.Bucket
-	}
+	bucket := p.options.BucketFor(file.StoredBucket())
 
 	_, err := p.client.DeleteObject(ctx, &s3.DeleteObjectInput{
 		Bucket: aws.String(bucket),
@@ -315,6 +309,87 @@ func (p *Provider) Delete(ctx context.Context, file *storagetypes.File, _ *stora
 	metrics.RecordStorageDelete("s3")
 
 	return nil
+}
+
+// Copy implements storage.Copier through a server-side object copy
+func (p *Provider) Copy(ctx context.Context, file *storagetypes.File, opts *storage.CopyOptions) error {
+	_, err := p.client.CopyObject(ctx, &s3.CopyObjectInput{
+		Bucket:     aws.String(p.options.BucketFor(opts.Bucket)),
+		Key:        aws.String(opts.Key),
+		CopySource: aws.String(CopySource(p.options.BucketFor(file.StoredBucket()), file.Key)),
+	})
+
+	return err
+}
+
+// CopySource renders the bucket and key as the escaped source reference the S3 copy API expects
+func CopySource(bucket, key string) string {
+	segments := lo.Map(strings.Split(key, "/"), func(segment string, _ int) string {
+		return url.PathEscape(segment)
+	})
+
+	return bucket + "/" + strings.Join(segments, "/")
+}
+
+// TouchRange is the range header that requests only the first byte of an object
+const TouchRange = "bytes=0-0"
+
+// Open implements storage.Opener by streaming the object body
+func (p *Provider) Open(ctx context.Context, file *storagetypes.File) (io.ReadCloser, error) {
+	out, err := p.client.GetObject(ctx, &s3.GetObjectInput{
+		Bucket: aws.String(p.options.BucketFor(file.StoredBucket())),
+		Key:    aws.String(file.Key),
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return out.Body, nil
+}
+
+// Touch implements storage.Toucher by requesting the first byte of the object and discarding it
+func (p *Provider) Touch(ctx context.Context, file *storagetypes.File) error {
+	out, err := p.client.GetObject(ctx, &s3.GetObjectInput{
+		Bucket: aws.String(p.options.BucketFor(file.StoredBucket())),
+		Key:    aws.String(file.Key),
+		Range:  aws.String(TouchRange),
+	})
+	if err != nil {
+		return err
+	}
+
+	defer out.Body.Close()
+
+	_, err = io.Copy(io.Discard, out.Body)
+
+	return err
+}
+
+// Stat implements storage.Statter through a head request
+func (p *Provider) Stat(ctx context.Context, file *storagetypes.File) (*storagetypes.ObjectInfo, error) {
+	return ObjectInfoFromHead(p.client.HeadObject(ctx, &s3.HeadObjectInput{
+		Bucket: aws.String(p.options.BucketFor(file.StoredBucket())),
+		Key:    aws.String(file.Key),
+	}))
+}
+
+// ObjectInfoFromHead converts the result of a head request into object info, mapping a missing
+// object to storage.ErrObjectNotFound
+func ObjectInfoFromHead(head *s3.HeadObjectOutput, err error) (*storagetypes.ObjectInfo, error) {
+	if err != nil {
+		if _, ok := errors.AsType[*types.NotFound](err); ok {
+			return nil, storage.ErrObjectNotFound
+		}
+
+		return nil, err
+	}
+
+	return &storagetypes.ObjectInfo{
+		Size:         lo.FromPtr(head.ContentLength),
+		ETag:         strings.Trim(lo.FromPtr(head.ETag), `"`),
+		ContentType:  lo.FromPtr(head.ContentType),
+		LastModified: lo.FromPtr(head.LastModified),
+	}, nil
 }
 
 // GetPresignedURL implements storagetypes.Provider
@@ -346,7 +421,7 @@ func (p *Provider) GetPresignedURL(ctx context.Context, file *storagetypes.File,
 	}
 
 	presignURL, err := p.presignClient.PresignGetObject(ctx, &s3.GetObjectInput{
-		Bucket:                     aws.String(file.Bucket),
+		Bucket:                     aws.String(p.options.BucketFor(file.StoredBucket())),
 		Key:                        aws.String(file.Key),
 		ResponseContentType:        aws.String(file.ContentType),
 		ResponseContentDisposition: aws.String(storage.DispositionFor(file.ContentType)),
@@ -370,12 +445,11 @@ func (p *Provider) GetPresignedURL(ctx context.Context, file *storagetypes.File,
 // Exists checks if an object exists in S3
 func (p *Provider) Exists(ctx context.Context, file *storagetypes.File) (bool, error) {
 	_, err := p.client.HeadObject(ctx, &s3.HeadObjectInput{
-		Bucket: aws.String(p.options.Bucket),
+		Bucket: aws.String(p.options.BucketFor(file.StoredBucket())),
 		Key:    aws.String(file.Key),
 	})
 	if err != nil {
-		var notFound *types.NotFound
-		if errors.As(err, &notFound) {
+		if _, ok := errors.AsType[*types.NotFound](err); ok {
 			return false, nil
 		}
 		return false, err
@@ -413,7 +487,7 @@ func (p *Provider) ListObjects(ctx context.Context, prefix string, limit int) ([
 
 // GetScheme returns the URI scheme for S3
 func (p *Provider) GetScheme() *string {
-	scheme := "s3://"
+	scheme := storage.Scheme(storagetypes.S3Provider)
 
 	return &scheme
 }
@@ -439,10 +513,10 @@ func (p *Provider) ListBuckets() ([]string, error) {
 	return buckets, err
 }
 
-// HeadObj checks if an object exists in S3 and returns its metadata
-func (p *Provider) HeadObj(ctx context.Context, key string) (*s3.HeadObjectOutput, error) {
+// HeadObj checks if an object exists in the given S3 bucket and returns its metadata
+func (p *Provider) HeadObj(ctx context.Context, bucket, key string) (*s3.HeadObjectOutput, error) {
 	obj, err := p.client.HeadObject(ctx, &s3.HeadObjectInput{
-		Bucket: aws.String(p.options.Bucket),
+		Bucket: aws.String(bucket),
 		Key:    aws.String(key),
 	})
 	if err != nil {

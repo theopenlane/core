@@ -13,11 +13,12 @@ import (
 
 	fgamodel "github.com/theopenlane/core/v2/fga/model"
 
+	"github.com/theopenlane/logx"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/intercept"
 	"github.com/theopenlane/core/v2/internal/ent/generated/privacy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
-	"github.com/theopenlane/core/v2/pkg/logx"
 )
 
 const (
@@ -25,6 +26,13 @@ const (
 	CanEditPrefix   = "can_edit_"
 	CanDeletePrefix = "can_delete_"
 	CanViewPrefix   = "can_view_"
+
+	// CanManageIntegrationsRelation is the organization relation required to run integration operations
+	CanManageIntegrationsRelation = "can_manage_integrations"
+	// CanManageShareLinkRelation is the organization relation required to create, manage, and read share links
+	CanManageShareLinkRelation = "can_manage_share_link"
+	// CanEditOrganizationSetting is the org setting required to edit an org settings
+	CanEditOrganizationSetting = "can_edit_organization_setting"
 )
 
 // scopedRelation returns the scoped relation based on the object type, relation, and operation. A operation is checked for for create, update, delete. If instead a specific relation should be checked, that should be passed instead of the operation
@@ -107,9 +115,13 @@ func AllowIfTokenHasMutationScope() privacy.MutationRuleFunc {
 func CheckSubjectScope(ctx context.Context, objectType string, relation string, op *ent.Op) error {
 	ctx = logx.WithFields(ctx, map[string]any{"scope": relation, "object_type": objectType})
 
-	// allow api token access to api tokens
+	// api tokens can view api tokens, but only users can create, update, or delete them
 	if auth.IsAPITokenAuthentication(ctx) && objectType == generated.TypeAPIToken {
-		return privacy.Allow
+		if relation == fgax.CanView && op == nil {
+			return privacy.Allow
+		}
+
+		return generated.ErrPermissionDenied
 	}
 
 	// allow organizations, as they are needed for for requests
@@ -155,7 +167,7 @@ func CheckSubjectScope(ctx context.Context, objectType string, relation string, 
 		ObjectID:    orgID,
 	}
 
-	hasAccess, err := utils.AuthzClientFromContext(ctx).CheckAccess(ctx, ac)
+	hasAccess, err := utils.CheckAccess(ctx, utils.AuthzClientFromContext(ctx), ac)
 	if err != nil {
 		logx.FromContext(ctx).Debug().Err(err).Interface("check", ac).Msg("failed scope check, unable to determine access")
 

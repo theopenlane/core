@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -16,9 +17,10 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	models "github.com/theopenlane/core/common/openapi"
+	"github.com/theopenlane/logx"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/token"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/core/v2/pkg/middleware/transaction"
 )
 
@@ -51,6 +53,11 @@ func (h *Handler) OrganizationInviteAccept(ctx echo.Context) error {
 
 	reqCtx := ctx.Request().Context()
 
+	// accepting an invite mints a new session, so only a user signed in with their own session can accept
+	if _, ok := auth.InteractiveUserCallerFromContext(reqCtx); !ok {
+		return h.Unauthorized(ctx, ErrAuthenticationRequired)
+	}
+
 	// get the authenticated user from the context
 	subjectID, err := auth.GetSubjectIDFromContext(reqCtx)
 	if err != nil {
@@ -71,39 +78,39 @@ func (h *Handler) OrganizationInviteAccept(ctx echo.Context) error {
 		return h.BadRequest(ctx, err)
 	}
 
-	// create new claims for the user
-	authData, err := h.AuthManager.GenerateUserAuthSessionWithOrg(ctxWithToken, ctx.Response().Writer, user, invitedUser.OwnerID)
+	status, err := h.fetchSSOStatus(auth.WithInternalReadContext(reqCtx), invitedUser.OwnerID, user.ID)
 	if err != nil {
-		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to create new auth session")
+		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to resolve sso enforcement after invite acceptance")
 
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
 	// reply with the relevant details
 	out := &models.InviteResponse{
-		Reply:       rout.Reply{Success: true},
+		Success:     true,
 		ID:          subjectID,
 		Email:       invitedUser.Recipient,
 		JoinedOrgID: invitedUser.OwnerID,
 		Role:        string(invitedUser.Role),
 		Message:     "Welcome to your new organization!",
-		AuthData:    *authData,
 	}
 
-	// resolve enforcement for the accepting user; a member granted an SSO exemption via the
-	// invitation will not be flagged as needing SSO
-	internalCtx := auth.WithInternalReadContext(reqCtx)
-	status, err := h.fetchSSOStatus(internalCtx, invitedUser.OwnerID, user.ID)
-	if err != nil {
-		// the invitation is already accepted and the auth session issued at this point, so a failure to
-		// resolve enforcement must not fail the request; log it and leave NeedsSSO at its default
-		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to resolve sso enforcement after invite acceptance")
-	}
-
-	if err == nil && status.Enforced {
+	if status.Enforced {
 		out.NeedsSSO = true
+
+		return h.Created(ctx, out)
 	}
 
+	out.TFASetupRequired = status.OrgTFAEnforced && !user.Edges.Setting.IsTfaEnabled
+
+	authData, err := h.AuthManager.GenerateUserAuthSessionWithOrg(ctxWithToken, ctx.Response().Writer, user, invitedUser.OwnerID, out.TFASetupRequired)
+	if err != nil {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to create new auth session")
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	out.AuthData = *authData
 	return h.Created(ctx, out)
 }
 
@@ -238,7 +245,7 @@ func (i *Invite) validateInviteRequest() error {
 // validateUser is a helper function that ensures the logged-in user is the same as the invite
 func (i *Invite) validateUser(email string) error {
 	// ensure the logged in user is the same as the invite
-	if i.Email != email {
+	if !strings.EqualFold(i.Email, email) {
 		return ErrUnableToVerifyEmail
 	}
 

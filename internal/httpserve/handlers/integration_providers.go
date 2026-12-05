@@ -5,7 +5,6 @@ import (
 	echo "github.com/theopenlane/echox"
 
 	"github.com/theopenlane/core/v2/internal/integrations/types"
-	"github.com/theopenlane/utils/rout"
 )
 
 // ListIntegrationProviders returns declarative metadata about available third-party integration definitions
@@ -19,7 +18,7 @@ func (h *Handler) ListIntegrationProviders(ctx echo.Context) error {
 	})
 
 	return h.Success(ctx, IntegrationProvidersResponse{
-		Reply:     rout.Reply{Success: true},
+		Success:   true,
 		Providers: lo.Map(defs, func(def types.Definition, _ int) IntegrationProvider { return projectIntegrationProvider(def) }),
 	})
 }
@@ -39,6 +38,7 @@ func projectIntegrationProvider(def types.Definition) IntegrationProvider {
 				Description: c.Description,
 				Schema:      c.Form,
 				Recommended: c.Recommended,
+				Retired:     c.Retired,
 			}
 		}),
 		Connections: lo.Map(connections, func(c types.Connection, _ int) IntegrationProviderConnection {
@@ -50,6 +50,7 @@ func projectIntegrationProvider(def types.Definition) IntegrationProvider {
 				CredentialRefs: []string{c.Credential.Name},
 				Auth:           lo.Ternary(c.Auth != nil, &IntegrationProviderAuth{}, nil),
 				Disconnect:     c.Disconnect,
+				Retired:        c.Retired,
 			}
 		}),
 		Operations: lo.Filter(def.Operations, func(op types.OperationRegistration, _ int) bool {

@@ -21,6 +21,7 @@ import (
 	"github.com/theopenlane/core/common/models"
 
 	"github.com/theopenlane/core/common/enums"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/interceptors"
@@ -192,6 +193,7 @@ func (p Program) Mixin() []ent.Mixin {
 	return mixinConfig{
 		prefix: "PRG",
 		additionalMixins: []ent.Mixin{
+			newProvenanceMixin(p),
 			// all programs must be associated to an organization
 			newOrgOwnedMixin(p),
 			// add group permissions to the program
@@ -321,6 +323,9 @@ func (p Program) Annotations() []schema.Annotation {
 			),
 			oscalgen.WithOSCALAssembly("implementation-scope"),
 		),
+		entx.IntegrationMappingSchema().
+			StockPersist().
+			LookupAlternative("external_uuid"),
 	}
 }
 

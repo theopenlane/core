@@ -27,7 +27,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/token"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // HookUserSetting runs on user settings mutations and validates input on update
@@ -133,12 +133,10 @@ func HookUserSettingEmailConfirmation() ent.Hook {
 
 			// send a welcome email to the user
 			if err := sendSystemEmail(ctx, emaildef.WelcomeOp.Name(), emaildef.WelcomeRequest{
-				RecipientInfo: emaildef.RecipientInfo{
-					Email:     user.Email,
-					FirstName: user.FirstName,
-					LastName:  user.LastName,
-				},
-				UserID: user.ID,
+				Email:     user.Email,
+				FirstName: user.FirstName,
+				LastName:  user.LastName,
+				UserID:    user.ID,
 			}); err != nil {
 				logx.FromContext(ctx).Error().Err(err).Msg("could not send welcome email")
 

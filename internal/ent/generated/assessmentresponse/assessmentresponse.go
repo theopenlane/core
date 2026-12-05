@@ -209,7 +209,7 @@ func ValidColumn(column string) bool {
 //	import _ "github.com/theopenlane/core/v2/internal/ent/generated/runtime"
 var (
 	Hooks        [9]ent.Hook
-	Interceptors [3]ent.Interceptor
+	Interceptors [4]ent.Interceptor
 	Policy       ent.Policy
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
@@ -236,7 +236,7 @@ var (
 	// DefaultAssignedAt holds the default value on creation for the "assigned_at" field.
 	DefaultAssignedAt func() time.Time
 	// DefaultStartedAt holds the default value on creation for the "started_at" field.
-	DefaultStartedAt time.Time
+	DefaultStartedAt func() time.Time
 	// DefaultIsDraft holds the default value on creation for the "is_draft" field.
 	DefaultIsDraft bool
 	// DefaultID holds the default value on creation for the "id" field.

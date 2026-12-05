@@ -8,6 +8,9 @@ import (
 
 	"gotest.tools/v3/assert"
 
+	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/utils/ulids"
+
 	"github.com/theopenlane/core/common/openapi"
 
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
@@ -391,11 +394,9 @@ func testDefinition(t *testing.T, mappings []types.MappingRegistration) (*regist
 	t.Helper()
 
 	def := types.Definition{
-		DefinitionSpec: types.DefinitionSpec{
-			ID:          "test-def",
-			DisplayName: "Test",
-			Active:      true,
-		},
+		ID:          "test-def",
+		DisplayName: "Test",
+		Active:      true,
 		Operations: []types.OperationRegistration{
 			{
 				Name:  "sync",
@@ -423,13 +424,19 @@ var testInstallationMetadata = openapi.IntegrationInstallationMetadata{Display: 
 func applySingleEnvelopes(t *testing.T, ic IngestContext, operationName, schema string, envelopes ...types.MappingEnvelope) int {
 	t.Helper()
 
+	return applySingleEnvelopesWithOptions(t, ic, operationName, schema, IngestOptions{}, envelopes...)
+}
+
+func applySingleEnvelopesWithOptions(t *testing.T, ic IngestContext, operationName, schema string, options IngestOptions, envelopes ...types.MappingEnvelope) int {
+	t.Helper()
+
 	contracts := []types.IngestContract{{Schema: schema}}
 	handled := 0
 
 	for _, envelope := range envelopes {
 		payloadSets := []types.IngestPayloadSet{{Schema: schema, Envelopes: []types.MappingEnvelope{envelope}}}
 
-		_, err := applyPayloadSets(context.Background(), ic, ingestBatch{OperationName: operationName, Contracts: contracts, PayloadSets: payloadSets}, func(context.Context, mappedIngestRecord) (ingestOutcome, error) {
+		_, err := applyPayloadSets(context.Background(), ic, ingestBatch{OperationName: operationName, Contracts: contracts, PayloadSets: payloadSets, Options: options}, func(context.Context, mappedIngestRecord) (ingestOutcome, error) {
 			handled++
 			return ingestOutcome{}, nil
 		})
@@ -453,6 +460,110 @@ func TestProcessPayloadSets_DefinitionNotFound(t *testing.T) {
 	})
 
 	assert.ErrorIs(t, err, ErrIngestDefinitionNotFound)
+}
+
+func TestProcessPayloadSets_RuntimeDefinitionNotFound(t *testing.T) {
+	t.Parallel()
+
+	reg := registry.New()
+	ic := IngestContext{
+		Registry:     reg,
+		DefinitionID: "nonexistent",
+	}
+
+	_, err := applyPayloadSets(context.Background(), ic, ingestBatch{}, func(context.Context, mappedIngestRecord) (ingestOutcome, error) {
+		return ingestOutcome{}, nil
+	})
+
+	assert.ErrorIs(t, err, ErrIngestDefinitionNotFound)
+}
+
+func TestProcessPayloadSets_RuntimeMapsWithoutInstallation(t *testing.T) {
+	t.Parallel()
+
+	reg, _ := testDefinition(t, []types.MappingRegistration{
+		{
+			Schema:  entityops.SchemaAsset.Name,
+			Variant: "",
+			Spec:    types.MappingOverride{MapExpr: `{"sourceIdentifier": payload.id}`},
+		},
+	})
+
+	ic := IngestContext{
+		Registry:     reg,
+		DefinitionID: "test-def",
+	}
+
+	contracts := []types.IngestContract{{Schema: entityops.SchemaAsset.Name}}
+	payloadSets := []types.IngestPayloadSet{
+		{
+			Schema: entityops.SchemaAsset.Name,
+			Envelopes: []types.MappingEnvelope{
+				{Variant: "", Payload: json.RawMessage(`{"id":"asset-001"}`)},
+			},
+		},
+	}
+
+	var handled []mappedIngestRecord
+
+	_, err := applyPayloadSets(context.Background(), ic, ingestBatch{Contracts: contracts, PayloadSets: payloadSets}, func(_ context.Context, record mappedIngestRecord) (ingestOutcome, error) {
+		handled = append(handled, record)
+		return ingestOutcome{}, nil
+	})
+
+	assert.NilError(t, err)
+	assert.Equal(t, len(handled), 1)
+	assert.Equal(t, handled[0].Schema, entityops.SchemaAsset.Name)
+	assert.Equal(t, entityops.FieldValue(handled[0].Payload, entityops.SchemaAsset.OwnerField), "", "runtime ingest must not stamp an owner")
+	assert.Equal(t, entityops.FieldValue(handled[0].Payload, entityops.FieldSourceDefinitionID), "test-def", "runtime ingest must stamp the definition")
+}
+
+func TestProcessPayloadSets_RuntimeRejectsSchemaWithoutSystemOwned(t *testing.T) {
+	t.Parallel()
+
+	reg, _ := testDefinition(t, []types.MappingRegistration{
+		{
+			Schema: entityops.SchemaContact.Name,
+			Spec:   types.MappingOverride{MapExpr: `{"email": payload.email}`},
+		},
+	})
+
+	ic := IngestContext{
+		Registry:     reg,
+		DefinitionID: "test-def",
+	}
+
+	contracts := []types.IngestContract{{Schema: entityops.SchemaContact.Name}}
+	payloadSets := []types.IngestPayloadSet{
+		{
+			Schema:    entityops.SchemaContact.Name,
+			Envelopes: []types.MappingEnvelope{{Payload: json.RawMessage(`{"email":"a@example.com"}`)}},
+		},
+	}
+
+	_, err := applyPayloadSets(context.Background(), ic, ingestBatch{Contracts: contracts, PayloadSets: payloadSets}, func(context.Context, mappedIngestRecord) (ingestOutcome, error) {
+		return ingestOutcome{}, nil
+	})
+
+	assert.ErrorIs(t, err, ErrIngestSchemaNotSystemOwned)
+}
+
+func TestIngestContextOwnerID(t *testing.T) {
+	t.Parallel()
+
+	orgID := ulids.New().String()
+	orgCtx := auth.WithCaller(context.Background(), auth.NewIntegrationCaller(orgID))
+	systemCtx := auth.WithCaller(context.Background(), auth.NewSystemAdminCaller(auth.IntegrationSubjectID, auth.IntegrationDisplayName, auth.IntegrationEmail))
+
+	installed := IngestContext{Integration: &ent.Integration{OwnerID: "org_1", DefinitionID: "def_installed"}, DefinitionID: "def_runtime"}
+	assert.Equal(t, installed.ownerID(orgCtx), "org_1")
+	assert.Equal(t, installed.definitionID(), "def_installed")
+
+	runtime := IngestContext{DefinitionID: "def_runtime"}
+	assert.Equal(t, runtime.ownerID(orgCtx), orgID)
+	assert.Equal(t, runtime.ownerID(systemCtx), "")
+	assert.Equal(t, runtime.ownerID(context.Background()), "")
+	assert.Equal(t, runtime.definitionID(), "def_runtime")
 }
 
 func TestProcessPayloadSets_InstanceIDRequired(t *testing.T) {
@@ -654,10 +765,8 @@ func TestProcessPayloadSets_NestedInstallationFilter(t *testing.T) {
 	t.Parallel()
 
 	def := types.Definition{
-		DefinitionSpec: types.DefinitionSpec{
-			ID:     "test-def",
-			Active: true,
-		},
+		ID:     "test-def",
+		Active: true,
 		Operations: []types.OperationRegistration{
 			{
 				Name: "repo-sync",
@@ -703,10 +812,8 @@ func TestProcessPayloadSets_NestedFilterDoesNotLeakAcrossOperations(t *testing.T
 	t.Parallel()
 
 	def := types.Definition{
-		DefinitionSpec: types.DefinitionSpec{
-			ID:     "test-def",
-			Active: true,
-		},
+		ID:     "test-def",
+		Active: true,
 		Operations: []types.OperationRegistration{
 			{
 				Name:  "finding-sync",
@@ -757,6 +864,64 @@ func TestProcessPayloadSets_NestedFilterDoesNotLeakAcrossOperations(t *testing.T
 	assert.Equal(t, handled, 2)
 }
 
+func TestProcessPayloadSets_FilterOperationOverridesIngestingOperation(t *testing.T) {
+	t.Parallel()
+
+	def := types.Definition{
+		ID:     "test-def",
+		Active: true,
+		Operations: []types.OperationRegistration{
+			{
+				Name: "asset-sync",
+				Handle: func(context.Context, types.OperationRequest) (json.RawMessage, error) {
+					return nil, nil
+				},
+			},
+		},
+		Mappings: []types.MappingRegistration{
+			{
+				Schema:  entityops.SchemaAsset.Name,
+				Variant: "",
+				Spec:    types.MappingOverride{MapExpr: `payload`},
+			},
+		},
+	}
+
+	reg := registry.New()
+	assert.NilError(t, reg.Register(def))
+
+	ic := IngestContext{
+		Registry: reg,
+		Integration: &ent.Integration{
+			DefinitionID:         "test-def",
+			InstallationMetadata: testInstallationMetadata,
+			OperationConfig: openapi.IntegrationOperationConfig{
+				Operations: map[string]json.RawMessage{"asset-sync": json.RawMessage(`{"filterExpr":"!(resource in [\"org/skip\"])"}`)},
+			},
+		},
+	}
+
+	testCases := []struct {
+		name            string
+		filterOperation string
+		expected        int
+	}{
+		{name: "webhook ingest applies the owning operation filter", filterOperation: "asset-sync", expected: 1},
+		{name: "webhook ingest without a filter operation keeps every record", filterOperation: "", expected: 2},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			handled := applySingleEnvelopesWithOptions(t, ic, "app-webhook", entityops.SchemaAsset.Name, IngestOptions{FilterOperation: tc.filterOperation},
+				types.MappingEnvelope{Resource: "org/skip", Payload: json.RawMessage(`{"name":"skip"}`)},
+				types.MappingEnvelope{Resource: "org/keep", Payload: json.RawMessage(`{"name":"keep"}`)},
+			)
+
+			assert.Check(t, handled == tc.expected)
+		})
+	}
+}
+
 func TestStampProvenanceOverridesMappedValues(t *testing.T) {
 	t.Parallel()
 
@@ -769,11 +934,38 @@ func TestStampProvenanceOverridesMappedValues(t *testing.T) {
 
 	payload := json.RawMessage(`{"external_id":"acct-1","managed_by":"int_other","source_instance_id":"tenant-other","owner_id":"org_other","source_definition_id":"def_other"}`)
 
-	stamped := entityops.StampProvenance(payload, entityops.SchemaDirectoryAccount, installation, installation.DefinitionID, "run_1")
+	stamped := entityops.StampProvenance(payload, entityops.SchemaDirectoryAccount, entityops.ProvenanceSource{Integration: installation, DefinitionID: installation.DefinitionID, RunID: "run_1"})
 
 	assert.Equal(t, "int_owner", entityops.FieldValue(stamped, entityops.FieldManagedBy), "a mapping must not pick the managing installation")
 	assert.Equal(t, "tenant-test", entityops.FieldValue(stamped, entityops.FieldSourceInstanceID), "a mapping must not pick the source instance")
+	assert.Equal(t, "org_1", entityops.FieldValue(stamped, entityops.SchemaDirectoryAccount.OwnerField), "a mapping must not pick the owner")
 	assert.Equal(t, "def_dir", entityops.FieldValue(stamped, entityops.FieldSourceDefinitionID), "a mapping must not pick the source definition")
 	assert.Equal(t, "run_1", entityops.FieldValue(stamped, entityops.FieldIntegrationRunID))
 	assert.Equal(t, "acct-1", entityops.FieldValue(stamped, "external_id"), "mapped non-provenance fields pass through")
+}
+
+func TestStampProvenanceRuntime(t *testing.T) {
+	t.Parallel()
+
+	payload := json.RawMessage(`{"name":"Acme","source_key":"other"}`)
+
+	stamped := entityops.StampProvenance(payload, entityops.SchemaEntity, entityops.ProvenanceSource{
+		DefinitionID: "def_objectstore",
+		SourceKey:    "source_demo_data",
+		RunID:        "run_1",
+	})
+
+	assert.Equal(t, "source_demo_data", entityops.FieldValue(stamped, entityops.FieldSourceKey))
+	assert.Equal(t, "", entityops.FieldValue(stamped, entityops.FieldSourceInstanceID))
+	assert.Equal(t, "def_objectstore", entityops.FieldValue(stamped, entityops.FieldSourceDefinitionID))
+	assert.Equal(t, "run_1", entityops.FieldValue(stamped, entityops.FieldIntegrationRunID))
+	assert.Equal(t, "Acme", entityops.FieldValue(stamped, "name"))
+}
+
+func TestStampProvenanceRuntimeWithoutValues(t *testing.T) {
+	t.Parallel()
+
+	payload := json.RawMessage(`{"name":"Acme"}`)
+
+	assert.Equal(t, string(payload), string(entityops.StampProvenance(payload, entityops.SchemaEntity, entityops.ProvenanceSource{})))
 }

@@ -7,7 +7,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/theopenlane/core/v2/pkg/gala"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
+	"github.com/theopenlane/utils/jsonx"
 )
 
 // DefinitionSpec describes the catalog-visible metadata for one definition
@@ -112,6 +112,11 @@ func (d Definition) ConnectionList() []Connection {
 	})
 }
 
+// Installable reports whether the definition declares any per-installation surface an organization can configure; operator-only definitions declare none
+func (d Definition) Installable() bool {
+	return len(d.Connections) > 0 || d.UserInput != nil || d.Installation != nil
+}
+
 // Connection returns the connection with the given name
 func (d Definition) Connection(name string) (Connection, bool) {
 	return lo.Find(d.ConnectionList(), func(c Connection) bool {
@@ -169,6 +174,16 @@ func (d Definition) ResolveWebhook(name string) (registration WebhookRegistratio
 type DefinitionProviderState struct {
 	// CredentialRef identifies the connection active for the installation
 	CredentialRef string `json:"credentialRef"`
+}
+
+// SelectedResource is one provider resource a user selected for an installation
+type SelectedResource struct {
+	// ID is the provider identifier of the resource
+	ID string `json:"id" jsonschema:"required,title=ID"`
+	// Name is the resource's display name at the time it was selected
+	Name string `json:"name,omitempty" jsonschema:"title=Name"`
+	// ParentID is the provider identifier of the resource's container or parent folder
+	ParentID string `json:"parentId,omitempty" jsonschema:"title=Parent ID"`
 }
 
 // ProviderState returns the persisted provider state for this definition

@@ -15,12 +15,12 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/remediation"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
 )
 
 // CreateRemediation is the resolver for the createRemediation field.
-func (r *mutationResolver) CreateRemediation(ctx context.Context, input generated.CreateRemediationInput) (*model.RemediationCreatePayload, error) {
+func (r *mutationResolver) CreateRemediation(ctx context.Context, input generated.CreateRemediationInput, remediationFiles []*graphql.Upload, remediationFilesMetadata []*model.FileMetadataInput) (*model.RemediationCreatePayload, error) {
 	res, err := withTransactionalMutation(ctx).Remediation.Create().SetInput(input).Save(ctx)
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "remediation"})
@@ -79,16 +79,11 @@ func (r *mutationResolver) CreateBulkCSVRemediation(ctx context.Context, input g
 		return nil, err
 	}
 
-	inputs := make([]*generated.CreateRemediationInput, 0, len(data))
-	for i := range data {
-		inputs = append(inputs, &data[i].Input)
-	}
-
-	return r.bulkCreateRemediation(ctx, inputs)
+	return r.bulkCreateCSVRemediation(ctx, data)
 }
 
 // UpdateRemediation is the resolver for the updateRemediation field.
-func (r *mutationResolver) UpdateRemediation(ctx context.Context, id string, input generated.UpdateRemediationInput) (*model.RemediationUpdatePayload, error) {
+func (r *mutationResolver) UpdateRemediation(ctx context.Context, id string, input generated.UpdateRemediationInput, remediationFiles []*graphql.Upload, remediationFilesMetadata []*model.FileMetadataInput) (*model.RemediationUpdatePayload, error) {
 	res, err := withTransactionalMutation(ctx).Remediation.Get(ctx, id)
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "remediation"})

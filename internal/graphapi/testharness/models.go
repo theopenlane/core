@@ -13,7 +13,6 @@ import (
 
 	"github.com/brianvoe/gofakeit/v7"
 	"github.com/google/uuid"
-	"github.com/samber/lo"
 	"gotest.tools/v3/assert"
 
 	"github.com/99designs/gqlgen/graphql"
@@ -213,6 +212,7 @@ type TaskBuilder struct {
 	Due        time.Time
 	GroupID    string
 	RiskID     string
+	DueFunc    func() time.Time
 }
 
 type ProgramBuilder struct {
@@ -237,6 +237,16 @@ type ProgramMemberBuilder struct {
 	UserID    string
 	ProgramID string
 	Role      string
+}
+
+type ReportBuilder struct {
+	Client *Client
+
+	Name          string
+	Query         string
+	Variables     map[string]any
+	Visibility    enums.ReportVisibility
+	ReportOwnerID string
 }
 
 type ProcedureBuilder struct {
@@ -722,7 +732,7 @@ func (u *UserBuilder) MustNew(ctx context.Context, t *testing.T) *ent.User {
 // MustNew tfa settings builder is used to create, without authz checks, tfa settings in the database
 func (tf *TFASettingBuilder) MustNew(ctx context.Context, t *testing.T) *ent.TFASetting {
 	if tf.totpAllowed == nil {
-		tf.totpAllowed = lo.ToPtr(true)
+		tf.totpAllowed = new(true)
 	}
 
 	setting, err := tf.Client.DB.TFASetting.Create().
@@ -860,8 +870,11 @@ func (pat *PersonalAccessTokenBuilder) MustNew(ctx context.Context, t *testing.T
 	}
 
 	if pat.OrganizationIDs == nil {
-		// default to adding the test users organization ID
-		pat.OrganizationIDs = []string{SharedTestUser1.OrganizationID}
+		// default to adding the caller's organization ID
+		orgID, err := auth.GetOrganizationIDFromContext(ctx)
+		RequireNoError(t, err)
+
+		pat.OrganizationIDs = []string{orgID}
 	}
 
 	request := pat.Client.DB.PersonalAccessToken.Create().
@@ -1125,6 +1138,35 @@ func (c *ContactBuilder) MustNew(ctx context.Context, t *testing.T) *ent.Contact
 func (c *TaskBuilder) MustNew(ctx context.Context, t *testing.T) *ent.Task {
 	ctx = SetInternalContext(ctx, c.Client.DB)
 
+	task, err := c.taskCreate(c.Due).Save(ctx)
+	RequireNoError(t, err)
+
+	return task
+}
+
+// MustNewBulk creates count tasks in a single bulk insert, without authz checks
+func (c *TaskBuilder) MustNewBulk(ctx context.Context, t *testing.T, count int) []*ent.Task {
+	ctx = SetInternalContext(ctx, c.Client.DB)
+
+	builders := make([]*ent.TaskCreate, 0, count)
+
+	for range count {
+		due := c.Due
+		if c.DueFunc != nil {
+			due = c.DueFunc()
+		}
+
+		builders = append(builders, c.taskCreate(due))
+	}
+
+	tasks, err := c.Client.DB.Task.CreateBulk(builders...).Save(ctx)
+	RequireNoError(t, err)
+
+	return tasks
+}
+
+// taskCreate builds the task create mutation from the builder fields
+func (c *TaskBuilder) taskCreate(due time.Time) *ent.TaskCreate {
 	if c.Title == "" {
 		c.Title = gofakeit.AppName()
 	}
@@ -1145,8 +1187,8 @@ func (c *TaskBuilder) MustNew(ctx context.Context, t *testing.T) *ent.Task {
 		taskCreate.SetAssigneeID(c.AssigneeID)
 	}
 
-	if !c.Due.IsZero() {
-		taskCreate.SetDue(models.DateTime(c.Due))
+	if !due.IsZero() {
+		taskCreate.SetDue(models.DateTime(due))
 	}
 
 	if c.GroupID != "" {
@@ -1157,10 +1199,7 @@ func (c *TaskBuilder) MustNew(ctx context.Context, t *testing.T) *ent.Task {
 		taskCreate.AddRiskIDs(c.RiskID)
 	}
 
-	task, err := taskCreate.Save(ctx)
-	RequireNoError(t, err)
-
-	return task
+	return taskCreate
 }
 
 // MustNew program builder is used to create, without authz checks, programs in the database
@@ -1236,6 +1275,47 @@ func (pm *ProgramMemberBuilder) MustNew(ctx context.Context, t *testing.T) *ent.
 	RequireNoError(t, err)
 
 	return programMember
+}
+
+func (r *ReportBuilder) MustNew(ctx context.Context, t *testing.T) *testclient.CreateReport_CreateReport_Report {
+	t.Helper()
+
+	if r.Name == "" {
+		r.Name = gofakeit.AppName()
+	}
+
+	if r.Query == "" {
+		r.Query = `query ReportTasks {
+  tasks(first: 10) {
+    edges {
+      node {
+        id
+        title
+        status
+      }
+    }
+  }
+}`
+	}
+
+	input := testclient.CreateReportInput{
+		Name:      r.Name,
+		Query:     r.Query,
+		Variables: r.Variables,
+	}
+
+	if r.Visibility != "" {
+		input.Visibility = new(r.Visibility)
+	}
+
+	if r.ReportOwnerID != "" {
+		input.ReportOwnerID = &r.ReportOwnerID
+	}
+
+	resp, err := r.Client.API.CreateReport(ctx, input)
+	RequireNoError(t, err)
+
+	return &resp.CreateReport.Report
 }
 
 // MustNew procedure builder is used to create, without authz checks, procedures in the database
@@ -1364,8 +1444,37 @@ func (c *ControlBuilder) MustNew(ctx context.Context, t *testing.T) *ent.Control
 		c.Title = gofakeit.HipsterSentence()
 	}
 
+	control, err := c.controlCreate(c.RefCode, c.Title).Save(ctx)
+	RequireNoError(t, err)
+
+	return control
+}
+
+// MustNewBulk creates count controls in a single bulk insert, without authz checks, each with its own ref code
+func (c *ControlBuilder) MustNewBulk(ctx context.Context, t *testing.T, count int) []*ent.Control {
+	ctx = SetInternalContext(ctx, c.Client.DB)
+
+	builders := make([]*ent.ControlCreate, 0, count)
+
+	for range count {
+		title := c.Title
+		if title == "" {
+			title = gofakeit.HipsterSentence()
+		}
+
+		builders = append(builders, c.controlCreate(gofakeit.UUID(), title))
+	}
+
+	controls, err := c.Client.DB.Control.CreateBulk(builders...).Save(ctx)
+	RequireNoError(t, err)
+
+	return controls
+}
+
+// controlCreate builds the control create mutation from the builder fields
+func (c *ControlBuilder) controlCreate(refCode, title string) *ent.ControlCreate {
 	mutation := c.Client.DB.Control.Create().
-		SetRefCode(c.RefCode).SetTitle(c.Title).SetNillableReferenceFramework(c.ReferenceFramework)
+		SetRefCode(refCode).SetTitle(title).SetNillableReferenceFramework(c.ReferenceFramework)
 
 	if c.ProgramID != "" {
 		mutation.AddProgramIDs(c.ProgramID)
@@ -1442,11 +1551,7 @@ func (c *ControlBuilder) MustNew(ctx context.Context, t *testing.T) *ent.Control
 		mutation.SetAliases(c.Aliases)
 	}
 
-	control, err := mutation.
-		Save(ctx)
-	RequireNoError(t, err)
-
-	return control
+	return mutation
 }
 
 // MustNew subcontrol builder is used to create, without authz checks, subcontrols in the database
@@ -1750,6 +1855,8 @@ type CustomDomainBuilder struct {
 	// Fields
 	CnameRecord      string
 	MappableDomainID string
+	Purpose          enums.DomainPurpose
+	DomainType       enums.CustomDomainType
 }
 
 // DNSVerificationBuilder is used to create DNS verifications
@@ -1773,6 +1880,14 @@ type DNSVerificationBuilder struct {
 func (c *CustomDomainBuilder) MustNew(ctx context.Context, t *testing.T) *ent.CustomDomain {
 	ctx = SetInternalContext(ctx, c.Client.DB)
 
+	if c.Purpose == "" {
+		c.Purpose = enums.DomainPurposeTrustcenter
+	}
+
+	if c.DomainType == "" {
+		c.DomainType = enums.CustomDomainTypeExternal
+	}
+
 	if c.CnameRecord == "" {
 		c.CnameRecord = gofakeit.DomainName()
 	}
@@ -1785,6 +1900,8 @@ func (c *CustomDomainBuilder) MustNew(ctx context.Context, t *testing.T) *ent.Cu
 	customDomain, err := c.Client.DB.CustomDomain.Create().
 		SetCnameRecord(c.CnameRecord).
 		SetMappableDomainID(c.MappableDomainID).
+		SetPurpose(c.Purpose).
+		SetDomainType(c.DomainType).
 		Save(ctx)
 	RequireNoError(t, err)
 
@@ -2027,6 +2144,32 @@ func (te *TrustCenterEntityBuilder) MustNew(ctx context.Context, t *testing.T) *
 	RequireNoError(t, err)
 
 	return trustCenterEntity
+}
+
+// IntegrationRunBuilder is used to create integration run entires
+type IntegrationRunBuilder struct {
+	Client *Client
+
+	// Fields
+	IntegrationID string
+	OperationName string
+}
+
+// MustNew integration run builder is used to create, without authz checks, integration runs in the database
+func (irb *IntegrationRunBuilder) MustNew(ctx context.Context, t *testing.T) *ent.IntegrationRun {
+	ctx = SetInternalContext(ctx, irb.Client.DB)
+
+	if irb.OperationName == "" {
+		irb.OperationName = "DirectorySync"
+	}
+
+	run, err := irb.Client.DB.IntegrationRun.Create().
+		SetIntegrationID(irb.IntegrationID).
+		SetOperationName(irb.OperationName).
+		Save(ctx)
+	RequireNoError(t, err)
+
+	return run
 }
 
 // IntegrationBuilder is used to create integrations

@@ -7,7 +7,10 @@ import (
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/mappabledomainhistory"
+	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
+	"github.com/theopenlane/entx/history"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 )
@@ -55,6 +58,17 @@ func TestQueryMappableDomainByID(t *testing.T) {
 			assert.Check(t, is.Equal(tc.expectedName, resp.MappableDomain.Name))
 		})
 	}
+
+	adminSeesHistory, err := suite.Client.DB.HistoryClient.MappableDomainHistory.Query().
+		Where(mappabledomainhistory.Ref(mappableDomain.ID)).
+		Exist(history.WithContext(th.SharedSystemAdminUser.UserCtx))
+	assert.NilError(t, err)
+	assert.Check(t, adminSeesHistory)
+
+	_, err = suite.Client.DB.HistoryClient.MappableDomainHistory.Query().
+		Where(mappabledomainhistory.Ref(mappableDomain.ID)).
+		Exist(history.WithContext(th.SharedTestUser1.UserCtx))
+	assert.ErrorContains(t, err, interceptors.ErrRetrievingObjects.Error())
 
 	(&th.Cleanup[*generated.MappableDomainDeleteOne]{Client: suite.Client.DB.MappableDomain, ID: mappableDomain.ID}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
 }
@@ -170,113 +184,6 @@ func TestMutationCreateMappableDomain(t *testing.T) {
 			assert.Check(t, is.Equal(tc.request.Name, resp.CreateMappableDomain.MappableDomain.Name))
 
 			(&th.Cleanup[*generated.MappableDomainDeleteOne]{Client: suite.Client.DB.MappableDomain, ID: resp.CreateMappableDomain.MappableDomain.ID}).MustDelete(tc.ctx, t)
-		})
-	}
-}
-
-func TestMutationCreateBulkMappableDomain(t *testing.T) {
-	testCases := []struct {
-		name        string
-		requests    []*testclient.CreateMappableDomainInput
-		client      *testclient.TestClient
-		ctx         context.Context
-		expectedErr string
-		numExpected int
-	}{
-		{
-			name: "happy path - multiple domains",
-			requests: []*testclient.CreateMappableDomainInput{
-				{
-					Name:   "bulk1.theopenlane.io",
-					ZoneID: "bulk1-zone-id",
-				},
-				{
-					Name:   "bulk2.theopenlane.io",
-					ZoneID: "bulk2-zone-id",
-				},
-				{
-					Name:   "bulk3.theopenlane.io",
-					ZoneID: "bulk3-zone-id",
-				},
-			},
-			client:      suite.Client.API,
-			ctx:         th.SharedSystemAdminUser.UserCtx,
-			numExpected: 3,
-		},
-		{
-			name: "happy path - single domain",
-			requests: []*testclient.CreateMappableDomainInput{
-				{
-					Name:   "singlebulk.theopenlane.io",
-					ZoneID: "singlebulk-zone-id",
-				},
-			},
-			client:      suite.Client.API,
-			ctx:         th.SharedSystemAdminUser.UserCtx,
-			numExpected: 1,
-		},
-		{
-			name: "invalid domain in batch",
-			requests: []*testclient.CreateMappableDomainInput{
-				{
-					Name:   "valid.theopenlane.io",
-					ZoneID: "singlebulk-zone-id",
-				},
-				{
-					Name:   "!invalid-domain",
-					ZoneID: "singlebulk-zone-id",
-				},
-			},
-			client:      suite.Client.API,
-			ctx:         th.SharedSystemAdminUser.UserCtx,
-			expectedErr: "invalid or unparsable field: url",
-		},
-		{
-			name: "not system admin, unauthorized",
-			requests: []*testclient.CreateMappableDomainInput{
-				{
-					Name:   "unauthorized.theopenlane.io",
-					ZoneID: "singlebulk-zone-id",
-				},
-			},
-			client:      suite.Client.API,
-			ctx:         th.SharedTestUser1.UserCtx,
-			expectedErr: "not found",
-		},
-		{
-			name:        "empty input",
-			requests:    []*testclient.CreateMappableDomainInput{},
-			client:      suite.Client.API,
-			ctx:         th.SharedSystemAdminUser.UserCtx,
-			expectedErr: "input is required",
-		},
-	}
-
-	for _, tc := range testCases {
-		t.Run("Create "+tc.name, func(t *testing.T) {
-			resp, err := tc.client.CreateBulkMappableDomain(tc.ctx, tc.requests)
-			if tc.expectedErr != "" {
-				assert.ErrorContains(t, err, tc.expectedErr)
-
-				return
-			}
-
-			assert.NilError(t, err)
-			assert.Assert(t, resp != nil)
-			assert.Check(t, is.Len(resp.CreateBulkMappableDomain.MappableDomains, tc.numExpected))
-
-			// Verify each domain was created correctly
-			for i, request := range tc.requests {
-				assert.Check(t, is.Equal(request.Name, resp.CreateBulkMappableDomain.MappableDomains[i].Name))
-			}
-
-			// Clean up created domains
-			for _, domain := range resp.CreateBulkMappableDomain.MappableDomains {
-				(&th.Cleanup[*generated.MappableDomainDeleteOne]{
-					Client: suite.Client.DB.MappableDomain,
-					ID:     domain.ID,
-				}).MustDelete(tc.ctx, t)
-			}
 		})
 	}
 }

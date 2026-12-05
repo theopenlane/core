@@ -316,7 +316,7 @@ func (WorkflowInstance) Mixin() []ent.Mixin {
 
 // Modules this schema has access to
 func (WorkflowInstance) Modules() []models.OrgModule {
-	return []models.OrgModule{models.CatalogAnyModule}
+	return []models.OrgModule{models.CatalogWorkflowAddon}
 }
 
 // Annotations of the WorkflowInstance
@@ -324,6 +324,7 @@ func (WorkflowInstance) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entfga.SelfAccessChecks(),
 		entgql.Skip(entgql.SkipMutationCreateInput, entgql.SkipMutationUpdateInput),
+		entx.FGACrudSkip(entx.SkipAll),
 		history.Annotations{
 			Exclude: true,
 		},

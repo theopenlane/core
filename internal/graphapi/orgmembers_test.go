@@ -4,20 +4,25 @@ import (
 	"context"
 	"testing"
 
+	"github.com/samber/lo"
+
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 
+	"github.com/theopenlane/entx/history"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/utils/ulids"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/common/enums"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/groupmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/program"
 	"github.com/theopenlane/core/v2/internal/ent/generated/programmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/orgmembershiphistory"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 )
@@ -197,6 +202,18 @@ func TestQueryOrgMembers(t *testing.T) {
 			assert.Check(t, is.Len(resp.OrgMemberships.Edges[0].Node.AdditionalRoles, 0))
 		})
 	}
+
+	ownerSeesHistory, err := suite.Client.DB.HistoryClient.OrgMembershipHistory.Query().
+		Where(orgmembershiphistory.OrganizationID(localTestOrg.Owner.OrganizationID)).
+		Exist(history.WithContext(localTestOrg.Owner.UserCtx))
+	assert.NilError(t, err)
+	assert.Check(t, ownerSeesHistory)
+
+	otherOrgSeesHistory, err := suite.Client.DB.HistoryClient.OrgMembershipHistory.Query().
+		Where(orgmembershiphistory.OrganizationID(localTestOrg.Owner.OrganizationID)).
+		Exist(history.WithContext(th.SharedTestUser2.UserCtx))
+	assert.NilError(t, err)
+	assert.Check(t, !otherOrgSeesHistory)
 
 	// delete created org
 	th.CleanupOrganizationDataWithContext(localTestOrg.Owner.UserCtx, t)
@@ -416,6 +433,31 @@ func TestMutationCreateOrgMembers(t *testing.T) {
 	th.CleanupOrganizationDataWithContext(localTestOrg.UserCtx, t)
 }
 
+func TestMutationCreateOrgMember_NoOrganizationID(t *testing.T) {
+	t.Parallel()
+
+	org := suite.SeedFreshOrgUsers(t)
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(org.Owner.UserCtx, t)
+	})
+
+	user := (&th.UserBuilder{Client: suite.Client}).MustNew(org.Owner.UserCtx, t)
+
+	// no org id
+	_, err := suite.Client.API.AddUserToOrgWithRole(org.Member.UserCtx, testclient.CreateOrgMembershipInput{
+		UserID: user.ID,
+		Role:   lo.ToPtr(enums.RoleMember),
+	})
+	assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
+
+	_, err = suite.Client.API.AddUserToOrgWithRole(org.Owner.UserCtx, testclient.CreateOrgMembershipInput{
+		UserID:         user.ID,
+		Role:           lo.ToPtr(enums.RoleMember),
+		OrganizationID: org.Owner.OrganizationID,
+	})
+	assert.NilError(t, err)
+}
+
 func TestMutationCreateOrgMemberRoleCeiling(t *testing.T) {
 	t.Parallel()
 
@@ -423,10 +465,11 @@ func TestMutationCreateOrgMemberRoleCeiling(t *testing.T) {
 	t.Cleanup(func() { th.CleanupOrganizationDataWithContext(org.Owner.UserCtx, t) })
 
 	testCases := []struct {
-		name   string
-		ctx    context.Context
-		role   enums.Role
-		errMsg string
+		name     string
+		ctx      context.Context
+		role     enums.Role
+		emptyOrg bool
+		errMsg   string
 	}{
 		{
 			name: "admin can add admin",
@@ -473,14 +516,46 @@ func TestMutationCreateOrgMemberRoleCeiling(t *testing.T) {
 			role:   enums.RoleAdmin,
 			errMsg: th.NotAuthorizedErrorMsg,
 		},
+		{
+			name:     "admin can add admin with an empty organization id",
+			ctx:      org.Admin.UserCtx,
+			role:     enums.RoleAdmin,
+			emptyOrg: true,
+		},
+		{
+			name:     "member cannot add owner with an empty organization id",
+			ctx:      org.Member.UserCtx,
+			role:     enums.RoleOwner,
+			emptyOrg: true,
+			errMsg:   th.NotAuthorizedErrorMsg,
+		},
+		{
+			name:     "member cannot add super admin with an empty organization id",
+			ctx:      org.Member.UserCtx,
+			role:     enums.RoleSuperAdmin,
+			emptyOrg: true,
+			errMsg:   th.NotAuthorizedErrorMsg,
+		},
+		{
+			name:     "admin cannot add owner with an empty organization id",
+			ctx:      org.Admin.UserCtx,
+			role:     enums.RoleOwner,
+			emptyOrg: true,
+			errMsg:   th.NotAuthorizedErrorMsg,
+		},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			target := (&th.UserBuilder{Client: suite.Client}).MustNew(org.Owner.UserCtx, t)
 
+			orgID := org.Owner.OrganizationID
+			if tc.emptyOrg {
+				orgID = ""
+			}
+
 			input := testclient.CreateOrgMembershipInput{
-				OrganizationID: org.Owner.OrganizationID,
+				OrganizationID: orgID,
 				UserID:         target.ID,
 				Role:           &tc.role,
 			}
@@ -511,6 +586,20 @@ func TestMutationCreateOrgMemberRoleCeiling(t *testing.T) {
 			}
 
 			_, err := suite.Client.API.CreateBulkOrgMembers(org.Admin.UserCtx, input)
+			assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
+		})
+
+		t.Run("bulk, member cannot add "+role.String()+" with an empty organization id", func(t *testing.T) {
+			target := (&th.UserBuilder{Client: suite.Client}).MustNew(org.Owner.UserCtx, t)
+
+			input := []*testclient.CreateOrgMembershipInput{
+				{
+					UserID: target.ID,
+					Role:   &role,
+				},
+			}
+
+			_, err := suite.Client.API.CreateBulkOrgMembers(org.Member.UserCtx, input)
 			assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
 		})
 	}
@@ -1172,4 +1261,164 @@ func (suite *graphTestSuite) assertDefaultOrgUpdate(ctx context.Context, t *test
 	} else {
 		assert.Check(t, orgID != userSettingResp.UserSettings.Edges[0].Node.DefaultOrg.ID)
 	}
+}
+
+func TestQueryOrgMembers_IncludesHistory(t *testing.T) {
+	t.Parallel()
+
+	localTestOrg := suite.SeedFreshMinimalOrgUsers(t, false)
+	otherOrg := suite.SeedOrgOwner(t)
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(localTestOrg.Owner.UserCtx, t)
+		th.CleanupOrganizationDataWithContext(otherOrg.Owner.UserCtx, t)
+	})
+
+	internalCtx := auth.WithInternalOperationContext(localTestOrg.Owner.UserCtx)
+
+	memberUser := (&th.UserBuilder{Client: suite.Client}).MustNew(internalCtx, t)
+	memberUserCtx := auth.NewTestContextWithOrgID(memberUser.ID, memberUser.Edges.Setting.Edges.DefaultOrg.ID)
+
+	// add user to org
+	resp, err := suite.Client.API.AddUserToOrgWithRole(localTestOrg.Owner.UserCtx, testclient.CreateOrgMembershipInput{
+		OrganizationID: localTestOrg.Owner.OrganizationID,
+		UserID:         memberUser.ID,
+		Role:           &enums.RoleMember,
+	})
+	assert.NilError(t, err)
+
+	// then remove the user again
+	_, err = suite.Client.API.RemoveUserFromOrg(localTestOrg.Owner.UserCtx, resp.CreateOrgMembership.OrgMembership.ID)
+	assert.NilError(t, err)
+
+	t.Run("removed user excluded without includeDeleted", func(t *testing.T) {
+		members, err := suite.Client.API.GetOrgMembersByOrgID(localTestOrg.Member.UserCtx, &testclient.OrgMembershipWhereInput{})
+		assert.NilError(t, err)
+		assert.Check(t, !lo.ContainsBy(members.OrgMemberships.Edges, func(edge *testclient.GetOrgMembersByOrgID_OrgMemberships_Edges) bool {
+			return edge.Node.UserID == memberUser.ID
+		}))
+	})
+
+	t.Run("removed user can still be retrieved", func(t *testing.T) {
+		resp, err := suite.Client.API.GetOrgMembersByOrgID(localTestOrg.Member.UserCtx, &testclient.OrgMembershipWhereInput{
+			Or: []*testclient.OrgMembershipWhereInput{
+				{
+					UserID: &localTestOrg.Owner.ID,
+				},
+				{
+					UserID: &memberUser.ID,
+				},
+			},
+			IncludeDeleted: new(true),
+		})
+		assert.NilError(t, err)
+		assert.Check(t, is.Len(resp.OrgMemberships.Edges, 2))
+
+		member, ok := lo.Find(resp.OrgMemberships.Edges, func(edge *testclient.GetOrgMembersByOrgID_OrgMemberships_Edges) bool {
+			return edge.Node.UserID == memberUser.ID
+		})
+
+		assert.Assert(t, ok)
+		assert.Check(t, is.Equal(memberUser.ID, member.Node.User.ID))
+		assert.Check(t, is.Equal(memberUser.DisplayName, member.Node.User.DisplayName))
+		assert.Check(t, lo.FromPtr(member.Node.IsDeleted))
+
+		owner, ok := lo.Find(resp.OrgMemberships.Edges, func(edge *testclient.GetOrgMembersByOrgID_OrgMemberships_Edges) bool {
+			return edge.Node.UserID == localTestOrg.Owner.ID
+		})
+		assert.Assert(t, ok)
+		assert.Check(t, !lo.FromPtr(owner.Node.IsDeleted))
+	})
+
+	// make sure clients can't request for more than what they can see
+	t.Run("restrict edges for deleted/removed users", func(t *testing.T) {
+		caller := localTestOrg.Member
+
+		client, _ := suite.Client.API.TestGraphClient.(*testclient.Client)
+
+		graphClient := *client.Client
+		graphClient.ParseDataWhenErrors = true
+
+		const query = `
+			query MemberHistory($where: OrgMembershipWhereInput) {
+				orgMemberships(first: 2, where: $where) {
+					totalCount
+					edges {
+						node {
+							userID
+							user {
+								setting { 
+			            id 
+			          }
+							}
+						}
+					}
+				}
+			}
+		`
+
+		var result struct {
+			OrgMemberships testclient.OrgMembershipConnection `json:"orgMemberships"`
+		}
+
+		err := graphClient.Post(caller.UserCtx, "MemberHistory", query, &result, map[string]any{
+			"where": testclient.OrgMembershipWhereInput{
+				Or: []*testclient.OrgMembershipWhereInput{
+					{
+						UserID: &caller.ID,
+					},
+					{
+						UserID: &memberUser.ID,
+					},
+				},
+				IncludeDeleted: new(true),
+			},
+		})
+
+		assert.ErrorContains(t, err, "user_setting not found")
+
+		assert.Check(t, is.Equal(result.OrgMemberships.TotalCount, int64(2)))
+
+		assert.Assert(t, is.Len(result.OrgMemberships.Edges, 2))
+
+		edges, ok := lo.Find(result.OrgMemberships.Edges, func(edge *testclient.OrgMembershipEdge) bool {
+			return edge.Node != nil && edge.Node.UserID == caller.ID
+		})
+
+		assert.Assert(t, ok)
+		assert.Assert(t, edges.Node.User != nil)
+		assert.Check(t, edges.Node.User.Setting != nil)
+		assert.Check(t, is.Equal(lo.CountBy(result.OrgMemberships.Edges, func(edge *testclient.OrgMembershipEdge) bool {
+			return edge.Node == nil
+		}), 1))
+	})
+
+	t.Run("another org cannot view removed member", func(t *testing.T) {
+		otherResp, err := suite.Client.API.GetOrgMembersByOrgID(otherOrg.Owner.UserCtx, &testclient.OrgMembershipWhereInput{
+			UserID:         &memberUser.ID,
+			IncludeDeleted: new(true),
+		})
+		assert.NilError(t, err)
+		assert.Check(t, is.Len(otherResp.OrgMemberships.Edges, 0))
+	})
+
+	t.Run("soft-deleted user are included still", func(t *testing.T) {
+		_, err := suite.Client.API.DeleteUser(memberUserCtx, memberUser.ID)
+		assert.NilError(t, err)
+
+		resp, err := suite.Client.API.GetOrgMembersByOrgID(localTestOrg.Member.UserCtx, &testclient.OrgMembershipWhereInput{
+			UserID:         &memberUser.ID,
+			IncludeDeleted: new(true),
+		})
+		assert.NilError(t, err)
+		assert.Check(t, is.Len(resp.OrgMemberships.Edges, 1))
+
+		member, ok := lo.Find(resp.OrgMemberships.Edges, func(edge *testclient.GetOrgMembersByOrgID_OrgMemberships_Edges) bool {
+			return edge.Node.UserID == memberUser.ID
+		})
+		assert.Assert(t, ok)
+		assert.Check(t, is.Equal(memberUser.ID, member.Node.User.ID))
+		assert.Check(t, is.Equal(memberUser.DisplayName, member.Node.User.DisplayName))
+		assert.Check(t, lo.FromPtr(member.Node.IsDeleted))
+	})
 }

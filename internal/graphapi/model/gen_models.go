@@ -14,12 +14,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 )
 
-// Return response for createBulkAPIToken mutation
-type APITokenBulkCreatePayload struct {
-	// Created apiTokens
-	APITokens []*generated.APIToken `json:"apiTokens,omitempty"`
-}
-
 // Return response for deleteBulkAPIToken mutation
 type APITokenBulkDeletePayload struct {
 	// Deleted apiToken IDs
@@ -138,6 +132,11 @@ type AssessmentCreatePayload struct {
 type AssessmentDeletePayload struct {
 	// Deleted assessment ID
 	DeletedID string `json:"deletedID"`
+}
+
+// Return response for createAssessmentDomain mutation
+type AssessmentDomainCreatePayload struct {
+	CustomDomain *generated.CustomDomain `json:"customDomain"`
 }
 
 // AssessmentPoliciesInput is used to attach internal policies to an assessment
@@ -838,6 +837,10 @@ type ControlUpdatePayload struct {
 	Control *generated.Control `json:"control"`
 }
 
+type CreateAssessmentDomainInput struct {
+	CnameRecord string `json:"cnameRecord"`
+}
+
 // Input for creating a questionnaire template from an assessment
 type CreateAssessmentTemplateInput struct {
 	// ID of the assessment to turn into a template
@@ -1020,34 +1023,6 @@ type CustomTypeEnumUpdatePayload struct {
 	CustomTypeEnum *generated.CustomTypeEnum `json:"customTypeEnum"`
 }
 
-// Return response for createBulkDNSVerification mutation
-type DNSVerificationBulkCreatePayload struct {
-	// Created dnsVerifications
-	DNSVerifications []*generated.DNSVerification `json:"dnsVerifications,omitempty"`
-}
-
-// Return response for deleteBulkDNSVerification mutation
-type DNSVerificationBulkDeletePayload struct {
-	// Deleted dnsVerification IDs
-	DeletedIDs []string `json:"deletedIDs"`
-	// IDs that were not deleted
-	NotDeletedIDs []string `json:"notDeletedIDs"`
-	// Error message when the bulk delete did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
-// Return response for updateBulkDNSVerification mutation
-type DNSVerificationBulkUpdatePayload struct {
-	// Updated dnsVerifications
-	DNSVerifications []*generated.DNSVerification `json:"dnsVerifications,omitempty"`
-	// IDs of the updated dnsVerifications
-	UpdatedIDs []string `json:"updatedIDs,omitempty"`
-	// IDs that were not updated
-	NotUpdatedIDs []string `json:"notUpdatedIDs"`
-	// Error message when the bulk update did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
 // Return response for createDNSVerification mutation
 type DNSVerificationCreatePayload struct {
 	// Created dnsVerification
@@ -1064,6 +1039,21 @@ type DNSVerificationDeletePayload struct {
 type DNSVerificationUpdatePayload struct {
 	// Updated dnsVerification
 	DNSVerification *generated.DNSVerification `json:"dnsVerification"`
+}
+
+// Input for deleteDemoData mutation
+type DeleteDemoDataInput struct {
+	// the demo dataset to remove from the current organization, e.g. soc2
+	Dataset string `json:"dataset"`
+	// dataset object types whose seeded records are kept, by snake_case schema name, e.g. custom_type_enum
+	Keep []string `json:"keep,omitempty"`
+}
+
+// Return response for deleteDemoData mutation. Removal happens asynchronously, so this only confirms
+// the removal was queued - the outcome surfaces via a follow-up Notification once it finishes
+type DeleteDemoDataPayload struct {
+	// whether the removal was queued
+	Accepted bool `json:"accepted"`
 }
 
 // Return response for createBulkDirectoryAccount mutation
@@ -1662,28 +1652,6 @@ type GroupMembershipBulkCreatePayload struct {
 	GroupMemberships []*generated.GroupMembership `json:"groupMemberships,omitempty"`
 }
 
-// Return response for deleteBulkGroupMembership mutation
-type GroupMembershipBulkDeletePayload struct {
-	// Deleted groupMembership IDs
-	DeletedIDs []string `json:"deletedIDs"`
-	// IDs that were not deleted
-	NotDeletedIDs []string `json:"notDeletedIDs"`
-	// Error message when the bulk delete did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
-// Return response for updateBulkGroupMembership mutation
-type GroupMembershipBulkUpdatePayload struct {
-	// Updated groupMemberships
-	GroupMemberships []*generated.GroupMembership `json:"groupMemberships,omitempty"`
-	// IDs of the updated groupMemberships
-	UpdatedIDs []string `json:"updatedIDs,omitempty"`
-	// IDs that were not updated
-	NotUpdatedIDs []string `json:"notUpdatedIDs"`
-	// Error message when the bulk update did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
 // Return response for createGroupMembership mutation
 type GroupMembershipCreatePayload struct {
 	// Created groupMembership
@@ -1849,12 +1817,6 @@ type GroupSettingUpdatePayload struct {
 type GroupUpdatePayload struct {
 	// Updated group
 	Group *generated.Group `json:"group"`
-}
-
-// Return response for createBulkHush mutation
-type HushBulkCreatePayload struct {
-	// Created hushs
-	Hushes []*generated.Hush `json:"hushes,omitempty"`
 }
 
 // Return response for deleteBulkHush mutation
@@ -2161,34 +2123,6 @@ type LaunchCampaignInput struct {
 	ScheduledAt *models.DateTime `json:"scheduledAt,omitempty"`
 }
 
-// Return response for createBulkMappableDomain mutation
-type MappableDomainBulkCreatePayload struct {
-	// Created mappableDomains
-	MappableDomains []*generated.MappableDomain `json:"mappableDomains,omitempty"`
-}
-
-// Return response for deleteBulkMappableDomain mutation
-type MappableDomainBulkDeletePayload struct {
-	// Deleted mappableDomain IDs
-	DeletedIDs []string `json:"deletedIDs"`
-	// IDs that were not deleted
-	NotDeletedIDs []string `json:"notDeletedIDs"`
-	// Error message when the bulk delete did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
-// Return response for updateBulkMappableDomain mutation
-type MappableDomainBulkUpdatePayload struct {
-	// Updated mappableDomains
-	MappableDomains []*generated.MappableDomain `json:"mappableDomains,omitempty"`
-	// IDs of the updated mappableDomains
-	UpdatedIDs []string `json:"updatedIDs,omitempty"`
-	// IDs that were not updated
-	NotUpdatedIDs []string `json:"notUpdatedIDs"`
-	// Error message when the bulk update did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
 // Return response for createMappableDomain mutation
 type MappableDomainCreatePayload struct {
 	// Created mappableDomain
@@ -2468,6 +2402,52 @@ type OrgMembershipUpdatePayload struct {
 	OrgMembership *generated.OrgMembership `json:"orgMembership"`
 }
 
+// Return response for createBulkOrganizationBrandingSetting mutation
+type OrganizationBrandingSettingBulkCreatePayload struct {
+	// Created organizationBrandingSettings
+	OrganizationBrandingSettings []*generated.OrganizationBrandingSetting `json:"organizationBrandingSettings,omitempty"`
+}
+
+// Return response for deleteBulkOrganizationBrandingSetting mutation
+type OrganizationBrandingSettingBulkDeletePayload struct {
+	// Deleted organizationBrandingSetting IDs
+	DeletedIDs []string `json:"deletedIDs"`
+	// IDs that were not deleted
+	NotDeletedIDs []string `json:"notDeletedIDs"`
+	// Error message when the bulk delete did not apply to every requested ID
+	Error *string `json:"error,omitempty"`
+}
+
+// Return response for updateBulkOrganizationBrandingSetting mutation
+type OrganizationBrandingSettingBulkUpdatePayload struct {
+	// Updated organizationBrandingSettings
+	OrganizationBrandingSettings []*generated.OrganizationBrandingSetting `json:"organizationBrandingSettings,omitempty"`
+	// IDs of the updated organizationBrandingSettings
+	UpdatedIDs []string `json:"updatedIDs,omitempty"`
+	// IDs that were not updated
+	NotUpdatedIDs []string `json:"notUpdatedIDs"`
+	// Error message when the bulk update did not apply to every requested ID
+	Error *string `json:"error,omitempty"`
+}
+
+// Return response for createOrganizationBrandingSetting mutation
+type OrganizationBrandingSettingCreatePayload struct {
+	// Created organizationBrandingSetting
+	OrganizationBrandingSetting *generated.OrganizationBrandingSetting `json:"organizationBrandingSetting"`
+}
+
+// Return response for deleteOrganizationBrandingSetting mutation
+type OrganizationBrandingSettingDeletePayload struct {
+	// Deleted organizationBrandingSetting ID
+	DeletedID string `json:"deletedID"`
+}
+
+// Return response for updateOrganizationBrandingSetting mutation
+type OrganizationBrandingSettingUpdatePayload struct {
+	// Updated organizationBrandingSetting
+	OrganizationBrandingSetting *generated.OrganizationBrandingSetting `json:"organizationBrandingSetting"`
+}
+
 // Return response for createBulkOrganization mutation
 type OrganizationBulkCreatePayload struct {
 	// Created organizations
@@ -2484,34 +2464,6 @@ type OrganizationCreatePayload struct {
 type OrganizationDeletePayload struct {
 	// Deleted organization ID
 	DeletedID string `json:"deletedID"`
-}
-
-// Return response for createBulkOrganizationSetting mutation
-type OrganizationSettingBulkCreatePayload struct {
-	// Created organizationSettings
-	OrganizationSettings []*generated.OrganizationSetting `json:"organizationSettings,omitempty"`
-}
-
-// Return response for deleteBulkOrganizationSetting mutation
-type OrganizationSettingBulkDeletePayload struct {
-	// Deleted organizationSetting IDs
-	DeletedIDs []string `json:"deletedIDs"`
-	// IDs that were not deleted
-	NotDeletedIDs []string `json:"notDeletedIDs"`
-	// Error message when the bulk delete did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
-// Return response for updateBulkOrganizationSetting mutation
-type OrganizationSettingBulkUpdatePayload struct {
-	// Updated organizationSettings
-	OrganizationSettings []*generated.OrganizationSetting `json:"organizationSettings,omitempty"`
-	// IDs of the updated organizationSettings
-	UpdatedIDs []string `json:"updatedIDs,omitempty"`
-	// IDs that were not updated
-	NotUpdatedIDs []string `json:"notUpdatedIDs"`
-	// Error message when the bulk update did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
 }
 
 // Return response for createOrganizationSetting mutation
@@ -2700,28 +2652,6 @@ type ProgramMembershipBulkCreatePayload struct {
 	ProgramMemberships []*generated.ProgramMembership `json:"programMemberships,omitempty"`
 }
 
-// Return response for deleteBulkProgramMembership mutation
-type ProgramMembershipBulkDeletePayload struct {
-	// Deleted programMembership IDs
-	DeletedIDs []string `json:"deletedIDs"`
-	// IDs that were not deleted
-	NotDeletedIDs []string `json:"notDeletedIDs"`
-	// Error message when the bulk delete did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
-// Return response for updateBulkProgramMembership mutation
-type ProgramMembershipBulkUpdatePayload struct {
-	// Updated programMemberships
-	ProgramMemberships []*generated.ProgramMembership `json:"programMemberships,omitempty"`
-	// IDs of the updated programMemberships
-	UpdatedIDs []string `json:"updatedIDs,omitempty"`
-	// IDs that were not updated
-	NotUpdatedIDs []string `json:"notUpdatedIDs"`
-	// Error message when the bulk update did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
 // Return response for createProgramMembership mutation
 type ProgramMembershipCreatePayload struct {
 	// Created programMembership
@@ -2826,6 +2756,48 @@ type RemediationDeletePayload struct {
 type RemediationUpdatePayload struct {
 	// Updated remediation
 	Remediation *generated.Remediation `json:"remediation"`
+}
+
+// Return response for createReport mutation
+type ReportCreatePayload struct {
+	// Created report
+	Report *generated.Report `json:"report"`
+}
+
+// Return response for deleteReport mutation
+type ReportDeletePayload struct {
+	// Deleted report ID
+	DeletedID string `json:"deletedID"`
+}
+
+// Return response for createBulkReportMembership mutation
+type ReportMembershipBulkCreatePayload struct {
+	// Created reportMemberships
+	ReportMemberships []*generated.ReportMembership `json:"reportMemberships,omitempty"`
+}
+
+// Return response for createReportMembership mutation
+type ReportMembershipCreatePayload struct {
+	// Created reportMembership
+	ReportMembership *generated.ReportMembership `json:"reportMembership"`
+}
+
+// Return response for deleteReportMembership mutation
+type ReportMembershipDeletePayload struct {
+	// Deleted reportMembership ID
+	DeletedID string `json:"deletedID"`
+}
+
+// Return response for updateReportMembership mutation
+type ReportMembershipUpdatePayload struct {
+	// Updated reportMembership
+	ReportMembership *generated.ReportMembership `json:"reportMembership"`
+}
+
+// Return response for updateReport mutation
+type ReportUpdatePayload struct {
+	// Updated report
+	Report *generated.Report `json:"report"`
 }
 
 // Input for resendCampaignIncompleteTargets mutation
@@ -3042,47 +3014,64 @@ type SearchResults struct {
 	// Information to aid in pagination.
 	Page *entgql.PageInfo[string] `json:"page"`
 	// Identifies the total count of items in the connection.
-	TotalCount            int                                       `json:"totalCount"`
-	ActionPlans           *generated.ActionPlanConnection           `json:"actionPlans,omitempty"`
-	Assessments           *generated.AssessmentConnection           `json:"assessments,omitempty"`
-	AssessmentResponses   *generated.AssessmentResponseConnection   `json:"assessmentResponses,omitempty"`
-	Assets                *generated.AssetConnection                `json:"assets,omitempty"`
-	Campaigns             *generated.CampaignConnection             `json:"campaigns,omitempty"`
-	CampaignTargets       *generated.CampaignTargetConnection       `json:"campaignTargets,omitempty"`
-	Contacts              *generated.ContactConnection              `json:"contacts,omitempty"`
-	Controls              *generated.ControlConnection              `json:"controls,omitempty"`
-	ControlObjectives     *generated.ControlObjectiveConnection     `json:"controlObjectives,omitempty"`
-	CustomTypeEnums       *generated.CustomTypeEnumConnection       `json:"customTypeEnums,omitempty"`
-	EmailTemplates        *generated.EmailTemplateConnection        `json:"emailTemplates,omitempty"`
-	Entities              *generated.EntityConnection               `json:"entities,omitempty"`
-	Evidences             *generated.EvidenceConnection             `json:"evidences,omitempty"`
-	Findings              *generated.FindingConnection              `json:"findings,omitempty"`
-	Groups                *generated.GroupConnection                `json:"groups,omitempty"`
-	IdentityHolders       *generated.IdentityHolderConnection       `json:"identityHolders,omitempty"`
-	Integrations          *generated.IntegrationConnection          `json:"integrations,omitempty"`
-	InternalPolicies      *generated.InternalPolicyConnection       `json:"internalPolicies,omitempty"`
-	Invites               *generated.InviteConnection               `json:"invites,omitempty"`
-	Narratives            *generated.NarrativeConnection            `json:"narratives,omitempty"`
-	NotificationTemplates *generated.NotificationTemplateConnection `json:"notificationTemplates,omitempty"`
-	Organizations         *generated.OrganizationConnection         `json:"organizations,omitempty"`
-	Platforms             *generated.PlatformConnection             `json:"platforms,omitempty"`
-	Procedures            *generated.ProcedureConnection            `json:"procedures,omitempty"`
-	Programs              *generated.ProgramConnection              `json:"programs,omitempty"`
-	Remediations          *generated.RemediationConnection          `json:"remediations,omitempty"`
-	Reviews               *generated.ReviewConnection               `json:"reviews,omitempty"`
-	Risks                 *generated.RiskConnection                 `json:"risks,omitempty"`
-	Scans                 *generated.ScanConnection                 `json:"scans,omitempty"`
-	Standards             *generated.StandardConnection             `json:"standards,omitempty"`
-	Subcontrols           *generated.SubcontrolConnection           `json:"subcontrols,omitempty"`
-	Subprocessors         *generated.SubprocessorConnection         `json:"subprocessors,omitempty"`
-	Subscribers           *generated.SubscriberConnection           `json:"subscribers,omitempty"`
-	SystemDetails         *generated.SystemDetailConnection         `json:"systemDetails,omitempty"`
-	TagDefinitions        *generated.TagDefinitionConnection        `json:"tagDefinitions,omitempty"`
-	Tasks                 *generated.TaskConnection                 `json:"tasks,omitempty"`
-	Templates             *generated.TemplateConnection             `json:"templates,omitempty"`
-	TrustCenterEntities   *generated.TrustCenterEntityConnection    `json:"trustCenterEntities,omitempty"`
-	Vulnerabilities       *generated.VulnerabilityConnection        `json:"vulnerabilities,omitempty"`
-	SearchContext         []*models.SearchContext                   `json:"searchContext,omitempty"`
+	TotalCount             int                                        `json:"totalCount"`
+	ActionPlans            *generated.ActionPlanConnection            `json:"actionPlans,omitempty"`
+	Assessments            *generated.AssessmentConnection            `json:"assessments,omitempty"`
+	AssessmentResponses    *generated.AssessmentResponseConnection    `json:"assessmentResponses,omitempty"`
+	Assets                 *generated.AssetConnection                 `json:"assets,omitempty"`
+	Campaigns              *generated.CampaignConnection              `json:"campaigns,omitempty"`
+	CampaignTargets        *generated.CampaignTargetConnection        `json:"campaignTargets,omitempty"`
+	Contacts               *generated.ContactConnection               `json:"contacts,omitempty"`
+	Controls               *generated.ControlConnection               `json:"controls,omitempty"`
+	ControlImplementations *generated.ControlImplementationConnection `json:"controlImplementations,omitempty"`
+	ControlObjectives      *generated.ControlObjectiveConnection      `json:"controlObjectives,omitempty"`
+	CustomTypeEnums        *generated.CustomTypeEnumConnection        `json:"customTypeEnums,omitempty"`
+	EmailTemplates         *generated.EmailTemplateConnection         `json:"emailTemplates,omitempty"`
+	Entities               *generated.EntityConnection                `json:"entities,omitempty"`
+	Evidences              *generated.EvidenceConnection              `json:"evidences,omitempty"`
+	Findings               *generated.FindingConnection               `json:"findings,omitempty"`
+	Groups                 *generated.GroupConnection                 `json:"groups,omitempty"`
+	IdentityHolders        *generated.IdentityHolderConnection        `json:"identityHolders,omitempty"`
+	Integrations           *generated.IntegrationConnection           `json:"integrations,omitempty"`
+	InternalPolicies       *generated.InternalPolicyConnection        `json:"internalPolicies,omitempty"`
+	Invites                *generated.InviteConnection                `json:"invites,omitempty"`
+	Narratives             *generated.NarrativeConnection             `json:"narratives,omitempty"`
+	NotificationTemplates  *generated.NotificationTemplateConnection  `json:"notificationTemplates,omitempty"`
+	Organizations          *generated.OrganizationConnection          `json:"organizations,omitempty"`
+	Platforms              *generated.PlatformConnection              `json:"platforms,omitempty"`
+	Procedures             *generated.ProcedureConnection             `json:"procedures,omitempty"`
+	Programs               *generated.ProgramConnection               `json:"programs,omitempty"`
+	Remediations           *generated.RemediationConnection           `json:"remediations,omitempty"`
+	Reports                *generated.ReportConnection                `json:"reports,omitempty"`
+	Reviews                *generated.ReviewConnection                `json:"reviews,omitempty"`
+	Risks                  *generated.RiskConnection                  `json:"risks,omitempty"`
+	Scans                  *generated.ScanConnection                  `json:"scans,omitempty"`
+	Standards              *generated.StandardConnection              `json:"standards,omitempty"`
+	Subcontrols            *generated.SubcontrolConnection            `json:"subcontrols,omitempty"`
+	Subprocessors          *generated.SubprocessorConnection          `json:"subprocessors,omitempty"`
+	Subscribers            *generated.SubscriberConnection            `json:"subscribers,omitempty"`
+	SystemDetails          *generated.SystemDetailConnection          `json:"systemDetails,omitempty"`
+	TagDefinitions         *generated.TagDefinitionConnection         `json:"tagDefinitions,omitempty"`
+	Tasks                  *generated.TaskConnection                  `json:"tasks,omitempty"`
+	Templates              *generated.TemplateConnection              `json:"templates,omitempty"`
+	TrustCenterEntities    *generated.TrustCenterEntityConnection     `json:"trustCenterEntities,omitempty"`
+	Vulnerabilities        *generated.VulnerabilityConnection         `json:"vulnerabilities,omitempty"`
+	SearchContext          []*models.SearchContext                    `json:"searchContext,omitempty"`
+}
+
+// Input for seedDemoData mutation
+type SeedDemoDataInput struct {
+	// the demo dataset to seed into the current organization, e.g. soc2
+	Dataset string `json:"dataset"`
+	// the seed profile, DEMO when not set
+	Profile *enums.DemoDataProfile `json:"profile,omitempty"`
+}
+
+// Return response for seedDemoData mutation. Seeding happens asynchronously, so this only confirms
+// the seed was queued - the outcome surfaces via a follow-up Notification once it finishes
+type SeedDemoDataPayload struct {
+	// whether the seed was queued
+	Accepted bool `json:"accepted"`
 }
 
 // Input for sendCampaignTestEmail mutation
@@ -3091,6 +3080,24 @@ type SendCampaignTestEmailInput struct {
 	CampaignID string `json:"campaignID"`
 	// List of recipient emails to send the test to
 	Emails []string `json:"emails"`
+}
+
+// Return response for createShareLink mutation
+type ShareLinkCreatePayload struct {
+	// Created shareLink
+	ShareLink *generated.ShareLink `json:"shareLink"`
+}
+
+// Return response for deleteShareLink mutation
+type ShareLinkDeletePayload struct {
+	// Deleted shareLink ID
+	DeletedID string `json:"deletedID"`
+}
+
+// Return response for updateShareLink mutation
+type ShareLinkUpdatePayload struct {
+	// Updated shareLink
+	ShareLink *generated.ShareLink `json:"shareLink"`
 }
 
 // Return response for createBulkStandard mutation
@@ -3549,6 +3556,11 @@ type TrustCenterDomainCreatePayload struct {
 	CustomDomain *generated.CustomDomain `json:"customDomain"`
 }
 
+// Return response for setupTrustCenterDomains mutation
+type TrustCenterDomainsSetupPayload struct {
+	Success bool `json:"success"`
+}
+
 // Return response for createBulkTrustCenterEntity mutation
 type TrustCenterEntityBulkCreatePayload struct {
 	// Created trustCenterEntitys
@@ -3659,6 +3671,11 @@ type TrustCenterNDARequestUpdatePayload struct {
 
 type TrustCenterNDAUpdatePayload struct {
 	Template *generated.Template `json:"template"`
+}
+
+// Return response for createTrustCenterPreviewDomain mutation
+type TrustCenterPreviewDomainCreatePayload struct {
+	Success bool `json:"success"`
 }
 
 // Return response for createTrustCenterPreviewSetting mutation
@@ -3798,34 +3815,6 @@ type UserCreatePayload struct {
 type UserDeletePayload struct {
 	// Deleted user ID
 	DeletedID string `json:"deletedID"`
-}
-
-// Return response for createBulkUserSetting mutation
-type UserSettingBulkCreatePayload struct {
-	// Created userSettings
-	UserSettings []*generated.UserSetting `json:"userSettings,omitempty"`
-}
-
-// Return response for deleteBulkUserSetting mutation
-type UserSettingBulkDeletePayload struct {
-	// Deleted userSetting IDs
-	DeletedIDs []string `json:"deletedIDs"`
-	// IDs that were not deleted
-	NotDeletedIDs []string `json:"notDeletedIDs"`
-	// Error message when the bulk delete did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
-// Return response for updateBulkUserSetting mutation
-type UserSettingBulkUpdatePayload struct {
-	// Updated userSettings
-	UserSettings []*generated.UserSetting `json:"userSettings,omitempty"`
-	// IDs of the updated userSettings
-	UpdatedIDs []string `json:"updatedIDs,omitempty"`
-	// IDs that were not updated
-	NotUpdatedIDs []string `json:"notUpdatedIDs"`
-	// Error message when the bulk update did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
 }
 
 // Return response for createUserSetting mutation

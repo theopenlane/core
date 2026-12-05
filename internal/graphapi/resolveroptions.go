@@ -10,13 +10,25 @@ import (
 	integrationsruntime "github.com/theopenlane/core/v2/internal/integrations/runtime"
 	"github.com/theopenlane/core/v2/internal/workflows"
 	"github.com/theopenlane/core/v2/pkg/gala"
-	"github.com/theopenlane/core/v2/pkg/mapx"
 	mwauth "github.com/theopenlane/core/v2/pkg/middleware/auth"
+	"github.com/theopenlane/utils/mapx"
 )
 
 // WithTrustCenterCnameTarget sets the trust center cname target for the resolver
 func (r Resolver) WithTrustCenterCnameTarget(cname string) *Resolver {
 	r.trustCenterCnameTarget = cname
+
+	return &r
+}
+
+func (r Resolver) WithTrustCenterPreviewZoneID(zoneID string) *Resolver {
+	r.trustCenterPreviewZoneID = zoneID
+
+	return &r
+}
+
+func (r Resolver) WithAssessmentCnameTarget(cname string) *Resolver {
+	r.assessmentCnameTarget = cname
 
 	return &r
 }

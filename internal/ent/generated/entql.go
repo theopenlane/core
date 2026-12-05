@@ -55,6 +55,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/onboarding"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
+	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmodule"
@@ -69,9 +70,13 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/program"
 	"github.com/theopenlane/core/v2/internal/ent/generated/programmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/remediation"
+	"github.com/theopenlane/core/v2/internal/ent/generated/report"
+	"github.com/theopenlane/core/v2/internal/ent/generated/reportmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
 	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelink"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelinkaccessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sladefinition"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
@@ -113,7 +118,7 @@ import (
 
 // schemaGraph holds a representation of ent/schema at runtime.
 var schemaGraph = func() *sqlgraph.Schema {
-	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 100)}
+	graph := &sqlgraph.Schema{Nodes: make([]*sqlgraph.Node, 105)}
 	graph.Nodes[0] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   apitoken.Table,
@@ -172,6 +177,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			actionplan.FieldSourceInstanceID:                {Type: field.TypeString, Column: actionplan.FieldSourceInstanceID},
 			actionplan.FieldManagedBy:                       {Type: field.TypeString, Column: actionplan.FieldManagedBy},
 			actionplan.FieldIntegrationRunID:                {Type: field.TypeString, Column: actionplan.FieldIntegrationRunID},
+			actionplan.FieldSourceKey:                       {Type: field.TypeString, Column: actionplan.FieldSourceKey},
+			actionplan.FieldExternalID:                      {Type: field.TypeString, Column: actionplan.FieldExternalID},
 			actionplan.FieldName:                            {Type: field.TypeString, Column: actionplan.FieldName},
 			actionplan.FieldStatus:                          {Type: field.TypeEnum, Column: actionplan.FieldStatus},
 			actionplan.FieldManagementMode:                  {Type: field.TypeEnum, Column: actionplan.FieldManagementMode},
@@ -200,6 +207,10 @@ var schemaGraph = func() *sqlgraph.Schema {
 			actionplan.FieldActionPlanKindName:              {Type: field.TypeString, Column: actionplan.FieldActionPlanKindName},
 			actionplan.FieldActionPlanKindID:                {Type: field.TypeString, Column: actionplan.FieldActionPlanKindID},
 			actionplan.FieldWorkflowEligibleMarker:          {Type: field.TypeBool, Column: actionplan.FieldWorkflowEligibleMarker},
+			actionplan.FieldInternalOwner:                   {Type: field.TypeString, Column: actionplan.FieldInternalOwner},
+			actionplan.FieldInternalOwnerUserID:             {Type: field.TypeString, Column: actionplan.FieldInternalOwnerUserID},
+			actionplan.FieldInternalOwnerGroupID:            {Type: field.TypeString, Column: actionplan.FieldInternalOwnerGroupID},
+			actionplan.FieldInternalOwnerIdentityHolderID:   {Type: field.TypeString, Column: actionplan.FieldInternalOwnerIdentityHolderID},
 			actionplan.FieldTitle:                           {Type: field.TypeString, Column: actionplan.FieldTitle},
 			actionplan.FieldDescription:                     {Type: field.TypeString, Column: actionplan.FieldDescription},
 			actionplan.FieldDueDate:                         {Type: field.TypeTime, Column: actionplan.FieldDueDate},
@@ -224,25 +235,32 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "Assessment",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			assessment.FieldCreatedAt:              {Type: field.TypeTime, Column: assessment.FieldCreatedAt},
-			assessment.FieldUpdatedAt:              {Type: field.TypeTime, Column: assessment.FieldUpdatedAt},
-			assessment.FieldCreatedBy:              {Type: field.TypeString, Column: assessment.FieldCreatedBy},
-			assessment.FieldUpdatedBy:              {Type: field.TypeString, Column: assessment.FieldUpdatedBy},
-			assessment.FieldUpdatedByImpersonator:  {Type: field.TypeString, Column: assessment.FieldUpdatedByImpersonator},
-			assessment.FieldDeletedAt:              {Type: field.TypeTime, Column: assessment.FieldDeletedAt},
-			assessment.FieldDeletedBy:              {Type: field.TypeString, Column: assessment.FieldDeletedBy},
-			assessment.FieldTags:                   {Type: field.TypeJSON, Column: assessment.FieldTags},
-			assessment.FieldOwnerID:                {Type: field.TypeString, Column: assessment.FieldOwnerID},
-			assessment.FieldSystemOwned:            {Type: field.TypeBool, Column: assessment.FieldSystemOwned},
-			assessment.FieldInternalNotes:          {Type: field.TypeString, Column: assessment.FieldInternalNotes},
-			assessment.FieldSystemInternalID:       {Type: field.TypeString, Column: assessment.FieldSystemInternalID},
-			assessment.FieldWorkflowEligibleMarker: {Type: field.TypeBool, Column: assessment.FieldWorkflowEligibleMarker},
-			assessment.FieldName:                   {Type: field.TypeString, Column: assessment.FieldName},
-			assessment.FieldAssessmentType:         {Type: field.TypeEnum, Column: assessment.FieldAssessmentType},
-			assessment.FieldTemplateID:             {Type: field.TypeString, Column: assessment.FieldTemplateID},
-			assessment.FieldJsonconfig:             {Type: field.TypeJSON, Column: assessment.FieldJsonconfig},
-			assessment.FieldUischema:               {Type: field.TypeJSON, Column: assessment.FieldUischema},
-			assessment.FieldResponseDueDuration:    {Type: field.TypeInt64, Column: assessment.FieldResponseDueDuration},
+			assessment.FieldCreatedAt:               {Type: field.TypeTime, Column: assessment.FieldCreatedAt},
+			assessment.FieldUpdatedAt:               {Type: field.TypeTime, Column: assessment.FieldUpdatedAt},
+			assessment.FieldCreatedBy:               {Type: field.TypeString, Column: assessment.FieldCreatedBy},
+			assessment.FieldUpdatedBy:               {Type: field.TypeString, Column: assessment.FieldUpdatedBy},
+			assessment.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: assessment.FieldUpdatedByImpersonator},
+			assessment.FieldDeletedAt:               {Type: field.TypeTime, Column: assessment.FieldDeletedAt},
+			assessment.FieldDeletedBy:               {Type: field.TypeString, Column: assessment.FieldDeletedBy},
+			assessment.FieldTags:                    {Type: field.TypeJSON, Column: assessment.FieldTags},
+			assessment.FieldSourceDefinitionID:      {Type: field.TypeString, Column: assessment.FieldSourceDefinitionID},
+			assessment.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: assessment.FieldSourceDefinitionVersion},
+			assessment.FieldSourceInstanceID:        {Type: field.TypeString, Column: assessment.FieldSourceInstanceID},
+			assessment.FieldManagedBy:               {Type: field.TypeString, Column: assessment.FieldManagedBy},
+			assessment.FieldIntegrationRunID:        {Type: field.TypeString, Column: assessment.FieldIntegrationRunID},
+			assessment.FieldSourceKey:               {Type: field.TypeString, Column: assessment.FieldSourceKey},
+			assessment.FieldExternalID:              {Type: field.TypeString, Column: assessment.FieldExternalID},
+			assessment.FieldOwnerID:                 {Type: field.TypeString, Column: assessment.FieldOwnerID},
+			assessment.FieldSystemOwned:             {Type: field.TypeBool, Column: assessment.FieldSystemOwned},
+			assessment.FieldInternalNotes:           {Type: field.TypeString, Column: assessment.FieldInternalNotes},
+			assessment.FieldSystemInternalID:        {Type: field.TypeString, Column: assessment.FieldSystemInternalID},
+			assessment.FieldWorkflowEligibleMarker:  {Type: field.TypeBool, Column: assessment.FieldWorkflowEligibleMarker},
+			assessment.FieldName:                    {Type: field.TypeString, Column: assessment.FieldName},
+			assessment.FieldAssessmentType:          {Type: field.TypeEnum, Column: assessment.FieldAssessmentType},
+			assessment.FieldTemplateID:              {Type: field.TypeString, Column: assessment.FieldTemplateID},
+			assessment.FieldJsonconfig:              {Type: field.TypeJSON, Column: assessment.FieldJsonconfig},
+			assessment.FieldUischema:                {Type: field.TypeJSON, Column: assessment.FieldUischema},
+			assessment.FieldResponseDueDuration:     {Type: field.TypeInt64, Column: assessment.FieldResponseDueDuration},
 		},
 	}
 	graph.Nodes[3] = &sqlgraph.Node{
@@ -256,15 +274,22 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "AssessmentPolicy",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			assessmentpolicy.FieldCreatedAt:             {Type: field.TypeTime, Column: assessmentpolicy.FieldCreatedAt},
-			assessmentpolicy.FieldUpdatedAt:             {Type: field.TypeTime, Column: assessmentpolicy.FieldUpdatedAt},
-			assessmentpolicy.FieldCreatedBy:             {Type: field.TypeString, Column: assessmentpolicy.FieldCreatedBy},
-			assessmentpolicy.FieldUpdatedBy:             {Type: field.TypeString, Column: assessmentpolicy.FieldUpdatedBy},
-			assessmentpolicy.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: assessmentpolicy.FieldUpdatedByImpersonator},
-			assessmentpolicy.FieldOwnerID:               {Type: field.TypeString, Column: assessmentpolicy.FieldOwnerID},
-			assessmentpolicy.FieldAssessmentID:          {Type: field.TypeString, Column: assessmentpolicy.FieldAssessmentID},
-			assessmentpolicy.FieldInternalPolicyID:      {Type: field.TypeString, Column: assessmentpolicy.FieldInternalPolicyID},
-			assessmentpolicy.FieldPolicyRevision:        {Type: field.TypeString, Column: assessmentpolicy.FieldPolicyRevision},
+			assessmentpolicy.FieldCreatedAt:               {Type: field.TypeTime, Column: assessmentpolicy.FieldCreatedAt},
+			assessmentpolicy.FieldUpdatedAt:               {Type: field.TypeTime, Column: assessmentpolicy.FieldUpdatedAt},
+			assessmentpolicy.FieldCreatedBy:               {Type: field.TypeString, Column: assessmentpolicy.FieldCreatedBy},
+			assessmentpolicy.FieldUpdatedBy:               {Type: field.TypeString, Column: assessmentpolicy.FieldUpdatedBy},
+			assessmentpolicy.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: assessmentpolicy.FieldUpdatedByImpersonator},
+			assessmentpolicy.FieldSourceDefinitionID:      {Type: field.TypeString, Column: assessmentpolicy.FieldSourceDefinitionID},
+			assessmentpolicy.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: assessmentpolicy.FieldSourceDefinitionVersion},
+			assessmentpolicy.FieldSourceInstanceID:        {Type: field.TypeString, Column: assessmentpolicy.FieldSourceInstanceID},
+			assessmentpolicy.FieldManagedBy:               {Type: field.TypeString, Column: assessmentpolicy.FieldManagedBy},
+			assessmentpolicy.FieldIntegrationRunID:        {Type: field.TypeString, Column: assessmentpolicy.FieldIntegrationRunID},
+			assessmentpolicy.FieldSourceKey:               {Type: field.TypeString, Column: assessmentpolicy.FieldSourceKey},
+			assessmentpolicy.FieldExternalID:              {Type: field.TypeString, Column: assessmentpolicy.FieldExternalID},
+			assessmentpolicy.FieldOwnerID:                 {Type: field.TypeString, Column: assessmentpolicy.FieldOwnerID},
+			assessmentpolicy.FieldAssessmentID:            {Type: field.TypeString, Column: assessmentpolicy.FieldAssessmentID},
+			assessmentpolicy.FieldInternalPolicyID:        {Type: field.TypeString, Column: assessmentpolicy.FieldInternalPolicyID},
+			assessmentpolicy.FieldPolicyRevision:          {Type: field.TypeString, Column: assessmentpolicy.FieldPolicyRevision},
 		},
 	}
 	graph.Nodes[4] = &sqlgraph.Node{
@@ -335,6 +360,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			asset.FieldSourceInstanceID:              {Type: field.TypeString, Column: asset.FieldSourceInstanceID},
 			asset.FieldManagedBy:                     {Type: field.TypeString, Column: asset.FieldManagedBy},
 			asset.FieldIntegrationRunID:              {Type: field.TypeString, Column: asset.FieldIntegrationRunID},
+			asset.FieldSourceKey:                     {Type: field.TypeString, Column: asset.FieldSourceKey},
+			asset.FieldExternalID:                    {Type: field.TypeString, Column: asset.FieldExternalID},
 			asset.FieldOwnerID:                       {Type: field.TypeString, Column: asset.FieldOwnerID},
 			asset.FieldInternalOwner:                 {Type: field.TypeString, Column: asset.FieldInternalOwner},
 			asset.FieldInternalOwnerUserID:           {Type: field.TypeString, Column: asset.FieldInternalOwnerUserID},
@@ -400,6 +427,13 @@ var schemaGraph = func() *sqlgraph.Schema {
 			campaign.FieldDeletedBy:                     {Type: field.TypeString, Column: campaign.FieldDeletedBy},
 			campaign.FieldDisplayID:                     {Type: field.TypeString, Column: campaign.FieldDisplayID},
 			campaign.FieldTags:                          {Type: field.TypeJSON, Column: campaign.FieldTags},
+			campaign.FieldSourceDefinitionID:            {Type: field.TypeString, Column: campaign.FieldSourceDefinitionID},
+			campaign.FieldSourceDefinitionVersion:       {Type: field.TypeString, Column: campaign.FieldSourceDefinitionVersion},
+			campaign.FieldSourceInstanceID:              {Type: field.TypeString, Column: campaign.FieldSourceInstanceID},
+			campaign.FieldManagedBy:                     {Type: field.TypeString, Column: campaign.FieldManagedBy},
+			campaign.FieldIntegrationRunID:              {Type: field.TypeString, Column: campaign.FieldIntegrationRunID},
+			campaign.FieldSourceKey:                     {Type: field.TypeString, Column: campaign.FieldSourceKey},
+			campaign.FieldExternalID:                    {Type: field.TypeString, Column: campaign.FieldExternalID},
 			campaign.FieldOwnerID:                       {Type: field.TypeString, Column: campaign.FieldOwnerID},
 			campaign.FieldInternalOwner:                 {Type: field.TypeString, Column: campaign.FieldInternalOwner},
 			campaign.FieldInternalOwnerUserID:           {Type: field.TypeString, Column: campaign.FieldInternalOwnerUserID},
@@ -493,6 +527,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			checkresult.FieldSourceInstanceID:        {Type: field.TypeString, Column: checkresult.FieldSourceInstanceID},
 			checkresult.FieldManagedBy:               {Type: field.TypeString, Column: checkresult.FieldManagedBy},
 			checkresult.FieldIntegrationRunID:        {Type: field.TypeString, Column: checkresult.FieldIntegrationRunID},
+			checkresult.FieldSourceKey:               {Type: field.TypeString, Column: checkresult.FieldSourceKey},
+			checkresult.FieldOwnerID:                 {Type: field.TypeString, Column: checkresult.FieldOwnerID},
 			checkresult.FieldStatus:                  {Type: field.TypeEnum, Column: checkresult.FieldStatus},
 			checkresult.FieldSource:                  {Type: field.TypeString, Column: checkresult.FieldSource},
 			checkresult.FieldLastObservedAt:          {Type: field.TypeTime, Column: checkresult.FieldLastObservedAt},
@@ -526,6 +562,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			contact.FieldSourceInstanceID:        {Type: field.TypeString, Column: contact.FieldSourceInstanceID},
 			contact.FieldManagedBy:               {Type: field.TypeString, Column: contact.FieldManagedBy},
 			contact.FieldIntegrationRunID:        {Type: field.TypeString, Column: contact.FieldIntegrationRunID},
+			contact.FieldSourceKey:               {Type: field.TypeString, Column: contact.FieldSourceKey},
+			contact.FieldExternalID:              {Type: field.TypeString, Column: contact.FieldExternalID},
 			contact.FieldOwnerID:                 {Type: field.TypeString, Column: contact.FieldOwnerID},
 			contact.FieldFullName:                {Type: field.TypeString, Column: contact.FieldFullName},
 			contact.FieldTitle:                   {Type: field.TypeString, Column: contact.FieldTitle},
@@ -534,7 +572,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 			contact.FieldPhoneNumber:             {Type: field.TypeString, Column: contact.FieldPhoneNumber},
 			contact.FieldAddress:                 {Type: field.TypeString, Column: contact.FieldAddress},
 			contact.FieldStatus:                  {Type: field.TypeEnum, Column: contact.FieldStatus},
-			contact.FieldExternalID:              {Type: field.TypeString, Column: contact.FieldExternalID},
 			contact.FieldIntegrationID:           {Type: field.TypeString, Column: contact.FieldIntegrationID},
 			contact.FieldObservedAt:              {Type: field.TypeTime, Column: contact.FieldObservedAt},
 		},
@@ -559,6 +596,13 @@ var schemaGraph = func() *sqlgraph.Schema {
 			control.FieldDeletedBy:                  {Type: field.TypeString, Column: control.FieldDeletedBy},
 			control.FieldDisplayID:                  {Type: field.TypeString, Column: control.FieldDisplayID},
 			control.FieldTags:                       {Type: field.TypeJSON, Column: control.FieldTags},
+			control.FieldSourceDefinitionID:         {Type: field.TypeString, Column: control.FieldSourceDefinitionID},
+			control.FieldSourceDefinitionVersion:    {Type: field.TypeString, Column: control.FieldSourceDefinitionVersion},
+			control.FieldSourceInstanceID:           {Type: field.TypeString, Column: control.FieldSourceInstanceID},
+			control.FieldManagedBy:                  {Type: field.TypeString, Column: control.FieldManagedBy},
+			control.FieldIntegrationRunID:           {Type: field.TypeString, Column: control.FieldIntegrationRunID},
+			control.FieldSourceKey:                  {Type: field.TypeString, Column: control.FieldSourceKey},
+			control.FieldExternalID:                 {Type: field.TypeString, Column: control.FieldExternalID},
 			control.FieldExternalUUID:               {Type: field.TypeString, Column: control.FieldExternalUUID},
 			control.FieldTitle:                      {Type: field.TypeString, Column: control.FieldTitle},
 			control.FieldDescription:                {Type: field.TypeString, Column: control.FieldDescription},
@@ -595,6 +639,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			control.FieldSystemInternalID:           {Type: field.TypeString, Column: control.FieldSystemInternalID},
 			control.FieldControlKindName:            {Type: field.TypeString, Column: control.FieldControlKindName},
 			control.FieldControlKindID:              {Type: field.TypeString, Column: control.FieldControlKindID},
+			control.FieldControlOriginName:          {Type: field.TypeString, Column: control.FieldControlOriginName},
+			control.FieldControlOriginID:            {Type: field.TypeString, Column: control.FieldControlOriginID},
 			control.FieldEnvironmentName:            {Type: field.TypeString, Column: control.FieldEnvironmentName},
 			control.FieldEnvironmentID:              {Type: field.TypeString, Column: control.FieldEnvironmentID},
 			control.FieldScopeName:                  {Type: field.TypeString, Column: control.FieldScopeName},
@@ -617,24 +663,40 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "ControlImplementation",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			controlimplementation.FieldCreatedAt:             {Type: field.TypeTime, Column: controlimplementation.FieldCreatedAt},
-			controlimplementation.FieldUpdatedAt:             {Type: field.TypeTime, Column: controlimplementation.FieldUpdatedAt},
-			controlimplementation.FieldCreatedBy:             {Type: field.TypeString, Column: controlimplementation.FieldCreatedBy},
-			controlimplementation.FieldUpdatedBy:             {Type: field.TypeString, Column: controlimplementation.FieldUpdatedBy},
-			controlimplementation.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: controlimplementation.FieldUpdatedByImpersonator},
-			controlimplementation.FieldDeletedAt:             {Type: field.TypeTime, Column: controlimplementation.FieldDeletedAt},
-			controlimplementation.FieldDeletedBy:             {Type: field.TypeString, Column: controlimplementation.FieldDeletedBy},
-			controlimplementation.FieldTags:                  {Type: field.TypeJSON, Column: controlimplementation.FieldTags},
-			controlimplementation.FieldOwnerID:               {Type: field.TypeString, Column: controlimplementation.FieldOwnerID},
-			controlimplementation.FieldSystemOwned:           {Type: field.TypeBool, Column: controlimplementation.FieldSystemOwned},
-			controlimplementation.FieldInternalNotes:         {Type: field.TypeString, Column: controlimplementation.FieldInternalNotes},
-			controlimplementation.FieldSystemInternalID:      {Type: field.TypeString, Column: controlimplementation.FieldSystemInternalID},
-			controlimplementation.FieldStatus:                {Type: field.TypeEnum, Column: controlimplementation.FieldStatus},
-			controlimplementation.FieldImplementationDate:    {Type: field.TypeTime, Column: controlimplementation.FieldImplementationDate},
-			controlimplementation.FieldVerified:              {Type: field.TypeBool, Column: controlimplementation.FieldVerified},
-			controlimplementation.FieldVerificationDate:      {Type: field.TypeTime, Column: controlimplementation.FieldVerificationDate},
-			controlimplementation.FieldDetails:               {Type: field.TypeString, Column: controlimplementation.FieldDetails},
-			controlimplementation.FieldDetailsJSON:           {Type: field.TypeJSON, Column: controlimplementation.FieldDetailsJSON},
+			controlimplementation.FieldCreatedAt:                     {Type: field.TypeTime, Column: controlimplementation.FieldCreatedAt},
+			controlimplementation.FieldUpdatedAt:                     {Type: field.TypeTime, Column: controlimplementation.FieldUpdatedAt},
+			controlimplementation.FieldCreatedBy:                     {Type: field.TypeString, Column: controlimplementation.FieldCreatedBy},
+			controlimplementation.FieldUpdatedBy:                     {Type: field.TypeString, Column: controlimplementation.FieldUpdatedBy},
+			controlimplementation.FieldUpdatedByImpersonator:         {Type: field.TypeString, Column: controlimplementation.FieldUpdatedByImpersonator},
+			controlimplementation.FieldDeletedAt:                     {Type: field.TypeTime, Column: controlimplementation.FieldDeletedAt},
+			controlimplementation.FieldDeletedBy:                     {Type: field.TypeString, Column: controlimplementation.FieldDeletedBy},
+			controlimplementation.FieldTags:                          {Type: field.TypeJSON, Column: controlimplementation.FieldTags},
+			controlimplementation.FieldSourceDefinitionID:            {Type: field.TypeString, Column: controlimplementation.FieldSourceDefinitionID},
+			controlimplementation.FieldSourceDefinitionVersion:       {Type: field.TypeString, Column: controlimplementation.FieldSourceDefinitionVersion},
+			controlimplementation.FieldSourceInstanceID:              {Type: field.TypeString, Column: controlimplementation.FieldSourceInstanceID},
+			controlimplementation.FieldManagedBy:                     {Type: field.TypeString, Column: controlimplementation.FieldManagedBy},
+			controlimplementation.FieldIntegrationRunID:              {Type: field.TypeString, Column: controlimplementation.FieldIntegrationRunID},
+			controlimplementation.FieldSourceKey:                     {Type: field.TypeString, Column: controlimplementation.FieldSourceKey},
+			controlimplementation.FieldExternalID:                    {Type: field.TypeString, Column: controlimplementation.FieldExternalID},
+			controlimplementation.FieldOwnerID:                       {Type: field.TypeString, Column: controlimplementation.FieldOwnerID},
+			controlimplementation.FieldInternalOwner:                 {Type: field.TypeString, Column: controlimplementation.FieldInternalOwner},
+			controlimplementation.FieldInternalOwnerUserID:           {Type: field.TypeString, Column: controlimplementation.FieldInternalOwnerUserID},
+			controlimplementation.FieldInternalOwnerGroupID:          {Type: field.TypeString, Column: controlimplementation.FieldInternalOwnerGroupID},
+			controlimplementation.FieldInternalOwnerIdentityHolderID: {Type: field.TypeString, Column: controlimplementation.FieldInternalOwnerIdentityHolderID},
+			controlimplementation.FieldDelegateName:                  {Type: field.TypeString, Column: controlimplementation.FieldDelegateName},
+			controlimplementation.FieldDelegateUserID:                {Type: field.TypeString, Column: controlimplementation.FieldDelegateUserID},
+			controlimplementation.FieldDelegateGroupID:               {Type: field.TypeString, Column: controlimplementation.FieldDelegateGroupID},
+			controlimplementation.FieldDelegateIdentityHolderID:      {Type: field.TypeString, Column: controlimplementation.FieldDelegateIdentityHolderID},
+			controlimplementation.FieldSystemOwned:                   {Type: field.TypeBool, Column: controlimplementation.FieldSystemOwned},
+			controlimplementation.FieldInternalNotes:                 {Type: field.TypeString, Column: controlimplementation.FieldInternalNotes},
+			controlimplementation.FieldSystemInternalID:              {Type: field.TypeString, Column: controlimplementation.FieldSystemInternalID},
+			controlimplementation.FieldTitle:                         {Type: field.TypeString, Column: controlimplementation.FieldTitle},
+			controlimplementation.FieldStatus:                        {Type: field.TypeEnum, Column: controlimplementation.FieldStatus},
+			controlimplementation.FieldImplementationDate:            {Type: field.TypeTime, Column: controlimplementation.FieldImplementationDate},
+			controlimplementation.FieldVerified:                      {Type: field.TypeBool, Column: controlimplementation.FieldVerified},
+			controlimplementation.FieldVerificationDate:              {Type: field.TypeTime, Column: controlimplementation.FieldVerificationDate},
+			controlimplementation.FieldDetails:                       {Type: field.TypeString, Column: controlimplementation.FieldDetails},
+			controlimplementation.FieldDetailsJSON:                   {Type: field.TypeJSON, Column: controlimplementation.FieldDetailsJSON},
 		},
 	}
 	graph.Nodes[12] = &sqlgraph.Node{
@@ -648,28 +710,35 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "ControlObjective",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			controlobjective.FieldCreatedAt:             {Type: field.TypeTime, Column: controlobjective.FieldCreatedAt},
-			controlobjective.FieldUpdatedAt:             {Type: field.TypeTime, Column: controlobjective.FieldUpdatedAt},
-			controlobjective.FieldCreatedBy:             {Type: field.TypeString, Column: controlobjective.FieldCreatedBy},
-			controlobjective.FieldUpdatedBy:             {Type: field.TypeString, Column: controlobjective.FieldUpdatedBy},
-			controlobjective.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: controlobjective.FieldUpdatedByImpersonator},
-			controlobjective.FieldDeletedAt:             {Type: field.TypeTime, Column: controlobjective.FieldDeletedAt},
-			controlobjective.FieldDeletedBy:             {Type: field.TypeString, Column: controlobjective.FieldDeletedBy},
-			controlobjective.FieldDisplayID:             {Type: field.TypeString, Column: controlobjective.FieldDisplayID},
-			controlobjective.FieldTags:                  {Type: field.TypeJSON, Column: controlobjective.FieldTags},
-			controlobjective.FieldRevision:              {Type: field.TypeString, Column: controlobjective.FieldRevision},
-			controlobjective.FieldOwnerID:               {Type: field.TypeString, Column: controlobjective.FieldOwnerID},
-			controlobjective.FieldSystemOwned:           {Type: field.TypeBool, Column: controlobjective.FieldSystemOwned},
-			controlobjective.FieldInternalNotes:         {Type: field.TypeString, Column: controlobjective.FieldInternalNotes},
-			controlobjective.FieldSystemInternalID:      {Type: field.TypeString, Column: controlobjective.FieldSystemInternalID},
-			controlobjective.FieldName:                  {Type: field.TypeString, Column: controlobjective.FieldName},
-			controlobjective.FieldDesiredOutcome:        {Type: field.TypeString, Column: controlobjective.FieldDesiredOutcome},
-			controlobjective.FieldDesiredOutcomeJSON:    {Type: field.TypeJSON, Column: controlobjective.FieldDesiredOutcomeJSON},
-			controlobjective.FieldStatus:                {Type: field.TypeEnum, Column: controlobjective.FieldStatus},
-			controlobjective.FieldSource:                {Type: field.TypeEnum, Column: controlobjective.FieldSource},
-			controlobjective.FieldControlObjectiveType:  {Type: field.TypeString, Column: controlobjective.FieldControlObjectiveType},
-			controlobjective.FieldCategory:              {Type: field.TypeString, Column: controlobjective.FieldCategory},
-			controlobjective.FieldSubcategory:           {Type: field.TypeString, Column: controlobjective.FieldSubcategory},
+			controlobjective.FieldCreatedAt:               {Type: field.TypeTime, Column: controlobjective.FieldCreatedAt},
+			controlobjective.FieldUpdatedAt:               {Type: field.TypeTime, Column: controlobjective.FieldUpdatedAt},
+			controlobjective.FieldCreatedBy:               {Type: field.TypeString, Column: controlobjective.FieldCreatedBy},
+			controlobjective.FieldUpdatedBy:               {Type: field.TypeString, Column: controlobjective.FieldUpdatedBy},
+			controlobjective.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: controlobjective.FieldUpdatedByImpersonator},
+			controlobjective.FieldDeletedAt:               {Type: field.TypeTime, Column: controlobjective.FieldDeletedAt},
+			controlobjective.FieldDeletedBy:               {Type: field.TypeString, Column: controlobjective.FieldDeletedBy},
+			controlobjective.FieldDisplayID:               {Type: field.TypeString, Column: controlobjective.FieldDisplayID},
+			controlobjective.FieldTags:                    {Type: field.TypeJSON, Column: controlobjective.FieldTags},
+			controlobjective.FieldRevision:                {Type: field.TypeString, Column: controlobjective.FieldRevision},
+			controlobjective.FieldSourceDefinitionID:      {Type: field.TypeString, Column: controlobjective.FieldSourceDefinitionID},
+			controlobjective.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: controlobjective.FieldSourceDefinitionVersion},
+			controlobjective.FieldSourceInstanceID:        {Type: field.TypeString, Column: controlobjective.FieldSourceInstanceID},
+			controlobjective.FieldManagedBy:               {Type: field.TypeString, Column: controlobjective.FieldManagedBy},
+			controlobjective.FieldIntegrationRunID:        {Type: field.TypeString, Column: controlobjective.FieldIntegrationRunID},
+			controlobjective.FieldSourceKey:               {Type: field.TypeString, Column: controlobjective.FieldSourceKey},
+			controlobjective.FieldExternalID:              {Type: field.TypeString, Column: controlobjective.FieldExternalID},
+			controlobjective.FieldOwnerID:                 {Type: field.TypeString, Column: controlobjective.FieldOwnerID},
+			controlobjective.FieldSystemOwned:             {Type: field.TypeBool, Column: controlobjective.FieldSystemOwned},
+			controlobjective.FieldInternalNotes:           {Type: field.TypeString, Column: controlobjective.FieldInternalNotes},
+			controlobjective.FieldSystemInternalID:        {Type: field.TypeString, Column: controlobjective.FieldSystemInternalID},
+			controlobjective.FieldName:                    {Type: field.TypeString, Column: controlobjective.FieldName},
+			controlobjective.FieldDesiredOutcome:          {Type: field.TypeString, Column: controlobjective.FieldDesiredOutcome},
+			controlobjective.FieldDesiredOutcomeJSON:      {Type: field.TypeJSON, Column: controlobjective.FieldDesiredOutcomeJSON},
+			controlobjective.FieldStatus:                  {Type: field.TypeEnum, Column: controlobjective.FieldStatus},
+			controlobjective.FieldSource:                  {Type: field.TypeEnum, Column: controlobjective.FieldSource},
+			controlobjective.FieldControlObjectiveType:    {Type: field.TypeString, Column: controlobjective.FieldControlObjectiveType},
+			controlobjective.FieldCategory:                {Type: field.TypeString, Column: controlobjective.FieldCategory},
+			controlobjective.FieldSubcategory:             {Type: field.TypeString, Column: controlobjective.FieldSubcategory},
 		},
 	}
 	graph.Nodes[13] = &sqlgraph.Node{
@@ -700,6 +769,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			customdomain.FieldDNSVerificationID:     {Type: field.TypeString, Column: customdomain.FieldDNSVerificationID},
 			customdomain.FieldTrustCenterID:         {Type: field.TypeString, Column: customdomain.FieldTrustCenterID},
 			customdomain.FieldDomainType:            {Type: field.TypeEnum, Column: customdomain.FieldDomainType},
+			customdomain.FieldPurpose:               {Type: field.TypeEnum, Column: customdomain.FieldPurpose},
 		},
 	}
 	graph.Nodes[14] = &sqlgraph.Node{
@@ -713,23 +783,30 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "CustomTypeEnum",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			customtypeenum.FieldCreatedAt:             {Type: field.TypeTime, Column: customtypeenum.FieldCreatedAt},
-			customtypeenum.FieldUpdatedAt:             {Type: field.TypeTime, Column: customtypeenum.FieldUpdatedAt},
-			customtypeenum.FieldCreatedBy:             {Type: field.TypeString, Column: customtypeenum.FieldCreatedBy},
-			customtypeenum.FieldUpdatedBy:             {Type: field.TypeString, Column: customtypeenum.FieldUpdatedBy},
-			customtypeenum.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: customtypeenum.FieldUpdatedByImpersonator},
-			customtypeenum.FieldDeletedAt:             {Type: field.TypeTime, Column: customtypeenum.FieldDeletedAt},
-			customtypeenum.FieldDeletedBy:             {Type: field.TypeString, Column: customtypeenum.FieldDeletedBy},
-			customtypeenum.FieldOwnerID:               {Type: field.TypeString, Column: customtypeenum.FieldOwnerID},
-			customtypeenum.FieldSystemOwned:           {Type: field.TypeBool, Column: customtypeenum.FieldSystemOwned},
-			customtypeenum.FieldInternalNotes:         {Type: field.TypeString, Column: customtypeenum.FieldInternalNotes},
-			customtypeenum.FieldSystemInternalID:      {Type: field.TypeString, Column: customtypeenum.FieldSystemInternalID},
-			customtypeenum.FieldObjectType:            {Type: field.TypeString, Column: customtypeenum.FieldObjectType},
-			customtypeenum.FieldField:                 {Type: field.TypeString, Column: customtypeenum.FieldField},
-			customtypeenum.FieldName:                  {Type: field.TypeString, Column: customtypeenum.FieldName},
-			customtypeenum.FieldDescription:           {Type: field.TypeString, Column: customtypeenum.FieldDescription},
-			customtypeenum.FieldColor:                 {Type: field.TypeString, Column: customtypeenum.FieldColor},
-			customtypeenum.FieldIcon:                  {Type: field.TypeString, Column: customtypeenum.FieldIcon},
+			customtypeenum.FieldCreatedAt:               {Type: field.TypeTime, Column: customtypeenum.FieldCreatedAt},
+			customtypeenum.FieldUpdatedAt:               {Type: field.TypeTime, Column: customtypeenum.FieldUpdatedAt},
+			customtypeenum.FieldCreatedBy:               {Type: field.TypeString, Column: customtypeenum.FieldCreatedBy},
+			customtypeenum.FieldUpdatedBy:               {Type: field.TypeString, Column: customtypeenum.FieldUpdatedBy},
+			customtypeenum.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: customtypeenum.FieldUpdatedByImpersonator},
+			customtypeenum.FieldDeletedAt:               {Type: field.TypeTime, Column: customtypeenum.FieldDeletedAt},
+			customtypeenum.FieldDeletedBy:               {Type: field.TypeString, Column: customtypeenum.FieldDeletedBy},
+			customtypeenum.FieldSourceDefinitionID:      {Type: field.TypeString, Column: customtypeenum.FieldSourceDefinitionID},
+			customtypeenum.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: customtypeenum.FieldSourceDefinitionVersion},
+			customtypeenum.FieldSourceInstanceID:        {Type: field.TypeString, Column: customtypeenum.FieldSourceInstanceID},
+			customtypeenum.FieldManagedBy:               {Type: field.TypeString, Column: customtypeenum.FieldManagedBy},
+			customtypeenum.FieldIntegrationRunID:        {Type: field.TypeString, Column: customtypeenum.FieldIntegrationRunID},
+			customtypeenum.FieldSourceKey:               {Type: field.TypeString, Column: customtypeenum.FieldSourceKey},
+			customtypeenum.FieldExternalID:              {Type: field.TypeString, Column: customtypeenum.FieldExternalID},
+			customtypeenum.FieldOwnerID:                 {Type: field.TypeString, Column: customtypeenum.FieldOwnerID},
+			customtypeenum.FieldSystemOwned:             {Type: field.TypeBool, Column: customtypeenum.FieldSystemOwned},
+			customtypeenum.FieldInternalNotes:           {Type: field.TypeString, Column: customtypeenum.FieldInternalNotes},
+			customtypeenum.FieldSystemInternalID:        {Type: field.TypeString, Column: customtypeenum.FieldSystemInternalID},
+			customtypeenum.FieldObjectType:              {Type: field.TypeString, Column: customtypeenum.FieldObjectType},
+			customtypeenum.FieldField:                   {Type: field.TypeString, Column: customtypeenum.FieldField},
+			customtypeenum.FieldName:                    {Type: field.TypeString, Column: customtypeenum.FieldName},
+			customtypeenum.FieldDescription:             {Type: field.TypeString, Column: customtypeenum.FieldDescription},
+			customtypeenum.FieldColor:                   {Type: field.TypeString, Column: customtypeenum.FieldColor},
+			customtypeenum.FieldIcon:                    {Type: field.TypeString, Column: customtypeenum.FieldIcon},
 		},
 	}
 	graph.Nodes[15] = &sqlgraph.Node{
@@ -786,6 +863,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			directoryaccount.FieldSourceInstanceID:        {Type: field.TypeString, Column: directoryaccount.FieldSourceInstanceID},
 			directoryaccount.FieldManagedBy:               {Type: field.TypeString, Column: directoryaccount.FieldManagedBy},
 			directoryaccount.FieldIntegrationRunID:        {Type: field.TypeString, Column: directoryaccount.FieldIntegrationRunID},
+			directoryaccount.FieldSourceKey:               {Type: field.TypeString, Column: directoryaccount.FieldSourceKey},
+			directoryaccount.FieldExternalID:              {Type: field.TypeString, Column: directoryaccount.FieldExternalID},
 			directoryaccount.FieldOwnerID:                 {Type: field.TypeString, Column: directoryaccount.FieldOwnerID},
 			directoryaccount.FieldEnvironmentName:         {Type: field.TypeString, Column: directoryaccount.FieldEnvironmentName},
 			directoryaccount.FieldEnvironmentID:           {Type: field.TypeString, Column: directoryaccount.FieldEnvironmentID},
@@ -795,7 +874,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 			directoryaccount.FieldPlatformID:              {Type: field.TypeString, Column: directoryaccount.FieldPlatformID},
 			directoryaccount.FieldIdentityHolderID:        {Type: field.TypeString, Column: directoryaccount.FieldIdentityHolderID},
 			directoryaccount.FieldDirectoryName:           {Type: field.TypeString, Column: directoryaccount.FieldDirectoryName},
-			directoryaccount.FieldExternalID:              {Type: field.TypeString, Column: directoryaccount.FieldExternalID},
 			directoryaccount.FieldSecondaryKey:            {Type: field.TypeString, Column: directoryaccount.FieldSecondaryKey},
 			directoryaccount.FieldCanonicalEmail:          {Type: field.TypeString, Column: directoryaccount.FieldCanonicalEmail},
 			directoryaccount.FieldEmailAliases:            {Type: field.TypeJSON, Column: directoryaccount.FieldEmailAliases},
@@ -846,6 +924,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			directorygroup.FieldSourceInstanceID:        {Type: field.TypeString, Column: directorygroup.FieldSourceInstanceID},
 			directorygroup.FieldManagedBy:               {Type: field.TypeString, Column: directorygroup.FieldManagedBy},
 			directorygroup.FieldIntegrationRunID:        {Type: field.TypeString, Column: directorygroup.FieldIntegrationRunID},
+			directorygroup.FieldSourceKey:               {Type: field.TypeString, Column: directorygroup.FieldSourceKey},
+			directorygroup.FieldExternalID:              {Type: field.TypeString, Column: directorygroup.FieldExternalID},
 			directorygroup.FieldOwnerID:                 {Type: field.TypeString, Column: directorygroup.FieldOwnerID},
 			directorygroup.FieldEnvironmentName:         {Type: field.TypeString, Column: directorygroup.FieldEnvironmentName},
 			directorygroup.FieldEnvironmentID:           {Type: field.TypeString, Column: directorygroup.FieldEnvironmentID},
@@ -853,7 +933,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 			directorygroup.FieldScopeID:                 {Type: field.TypeString, Column: directorygroup.FieldScopeID},
 			directorygroup.FieldIntegrationID:           {Type: field.TypeString, Column: directorygroup.FieldIntegrationID},
 			directorygroup.FieldPlatformID:              {Type: field.TypeString, Column: directorygroup.FieldPlatformID},
-			directorygroup.FieldExternalID:              {Type: field.TypeString, Column: directorygroup.FieldExternalID},
 			directorygroup.FieldEmail:                   {Type: field.TypeString, Column: directorygroup.FieldEmail},
 			directorygroup.FieldDisplayName:             {Type: field.TypeString, Column: directorygroup.FieldDisplayName},
 			directorygroup.FieldDescription:             {Type: field.TypeString, Column: directorygroup.FieldDescription},
@@ -893,6 +972,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			directorymembership.FieldSourceInstanceID:        {Type: field.TypeString, Column: directorymembership.FieldSourceInstanceID},
 			directorymembership.FieldManagedBy:               {Type: field.TypeString, Column: directorymembership.FieldManagedBy},
 			directorymembership.FieldIntegrationRunID:        {Type: field.TypeString, Column: directorymembership.FieldIntegrationRunID},
+			directorymembership.FieldSourceKey:               {Type: field.TypeString, Column: directorymembership.FieldSourceKey},
 			directorymembership.FieldOwnerID:                 {Type: field.TypeString, Column: directorymembership.FieldOwnerID},
 			directorymembership.FieldEnvironmentName:         {Type: field.TypeString, Column: directorymembership.FieldEnvironmentName},
 			directorymembership.FieldEnvironmentID:           {Type: field.TypeString, Column: directorymembership.FieldEnvironmentID},
@@ -973,38 +1053,45 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "EmailTemplate",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			emailtemplate.FieldCreatedAt:             {Type: field.TypeTime, Column: emailtemplate.FieldCreatedAt},
-			emailtemplate.FieldUpdatedAt:             {Type: field.TypeTime, Column: emailtemplate.FieldUpdatedAt},
-			emailtemplate.FieldCreatedBy:             {Type: field.TypeString, Column: emailtemplate.FieldCreatedBy},
-			emailtemplate.FieldUpdatedBy:             {Type: field.TypeString, Column: emailtemplate.FieldUpdatedBy},
-			emailtemplate.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: emailtemplate.FieldUpdatedByImpersonator},
-			emailtemplate.FieldDeletedAt:             {Type: field.TypeTime, Column: emailtemplate.FieldDeletedAt},
-			emailtemplate.FieldDeletedBy:             {Type: field.TypeString, Column: emailtemplate.FieldDeletedBy},
-			emailtemplate.FieldRevision:              {Type: field.TypeString, Column: emailtemplate.FieldRevision},
-			emailtemplate.FieldOwnerID:               {Type: field.TypeString, Column: emailtemplate.FieldOwnerID},
-			emailtemplate.FieldSystemOwned:           {Type: field.TypeBool, Column: emailtemplate.FieldSystemOwned},
-			emailtemplate.FieldInternalNotes:         {Type: field.TypeString, Column: emailtemplate.FieldInternalNotes},
-			emailtemplate.FieldSystemInternalID:      {Type: field.TypeString, Column: emailtemplate.FieldSystemInternalID},
-			emailtemplate.FieldKey:                   {Type: field.TypeString, Column: emailtemplate.FieldKey},
-			emailtemplate.FieldName:                  {Type: field.TypeString, Column: emailtemplate.FieldName},
-			emailtemplate.FieldDescription:           {Type: field.TypeString, Column: emailtemplate.FieldDescription},
-			emailtemplate.FieldFormat:                {Type: field.TypeEnum, Column: emailtemplate.FieldFormat},
-			emailtemplate.FieldLocale:                {Type: field.TypeString, Column: emailtemplate.FieldLocale},
-			emailtemplate.FieldSubjectTemplate:       {Type: field.TypeString, Column: emailtemplate.FieldSubjectTemplate},
-			emailtemplate.FieldPreheaderTemplate:     {Type: field.TypeString, Column: emailtemplate.FieldPreheaderTemplate},
-			emailtemplate.FieldBodyTemplate:          {Type: field.TypeString, Column: emailtemplate.FieldBodyTemplate},
-			emailtemplate.FieldTextTemplate:          {Type: field.TypeString, Column: emailtemplate.FieldTextTemplate},
-			emailtemplate.FieldJsonconfig:            {Type: field.TypeJSON, Column: emailtemplate.FieldJsonconfig},
-			emailtemplate.FieldUischema:              {Type: field.TypeJSON, Column: emailtemplate.FieldUischema},
-			emailtemplate.FieldMetadata:              {Type: field.TypeJSON, Column: emailtemplate.FieldMetadata},
-			emailtemplate.FieldActive:                {Type: field.TypeBool, Column: emailtemplate.FieldActive},
-			emailtemplate.FieldVersion:               {Type: field.TypeInt, Column: emailtemplate.FieldVersion},
-			emailtemplate.FieldTemplateContext:       {Type: field.TypeEnum, Column: emailtemplate.FieldTemplateContext},
-			emailtemplate.FieldDefaults:              {Type: field.TypeJSON, Column: emailtemplate.FieldDefaults},
-			emailtemplate.FieldIntegrationID:         {Type: field.TypeString, Column: emailtemplate.FieldIntegrationID},
-			emailtemplate.FieldWorkflowDefinitionID:  {Type: field.TypeString, Column: emailtemplate.FieldWorkflowDefinitionID},
-			emailtemplate.FieldWorkflowInstanceID:    {Type: field.TypeString, Column: emailtemplate.FieldWorkflowInstanceID},
-			emailtemplate.FieldTrustCenterID:         {Type: field.TypeString, Column: emailtemplate.FieldTrustCenterID},
+			emailtemplate.FieldCreatedAt:               {Type: field.TypeTime, Column: emailtemplate.FieldCreatedAt},
+			emailtemplate.FieldUpdatedAt:               {Type: field.TypeTime, Column: emailtemplate.FieldUpdatedAt},
+			emailtemplate.FieldCreatedBy:               {Type: field.TypeString, Column: emailtemplate.FieldCreatedBy},
+			emailtemplate.FieldUpdatedBy:               {Type: field.TypeString, Column: emailtemplate.FieldUpdatedBy},
+			emailtemplate.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: emailtemplate.FieldUpdatedByImpersonator},
+			emailtemplate.FieldDeletedAt:               {Type: field.TypeTime, Column: emailtemplate.FieldDeletedAt},
+			emailtemplate.FieldDeletedBy:               {Type: field.TypeString, Column: emailtemplate.FieldDeletedBy},
+			emailtemplate.FieldRevision:                {Type: field.TypeString, Column: emailtemplate.FieldRevision},
+			emailtemplate.FieldSourceDefinitionID:      {Type: field.TypeString, Column: emailtemplate.FieldSourceDefinitionID},
+			emailtemplate.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: emailtemplate.FieldSourceDefinitionVersion},
+			emailtemplate.FieldSourceInstanceID:        {Type: field.TypeString, Column: emailtemplate.FieldSourceInstanceID},
+			emailtemplate.FieldManagedBy:               {Type: field.TypeString, Column: emailtemplate.FieldManagedBy},
+			emailtemplate.FieldIntegrationRunID:        {Type: field.TypeString, Column: emailtemplate.FieldIntegrationRunID},
+			emailtemplate.FieldSourceKey:               {Type: field.TypeString, Column: emailtemplate.FieldSourceKey},
+			emailtemplate.FieldExternalID:              {Type: field.TypeString, Column: emailtemplate.FieldExternalID},
+			emailtemplate.FieldOwnerID:                 {Type: field.TypeString, Column: emailtemplate.FieldOwnerID},
+			emailtemplate.FieldSystemOwned:             {Type: field.TypeBool, Column: emailtemplate.FieldSystemOwned},
+			emailtemplate.FieldInternalNotes:           {Type: field.TypeString, Column: emailtemplate.FieldInternalNotes},
+			emailtemplate.FieldSystemInternalID:        {Type: field.TypeString, Column: emailtemplate.FieldSystemInternalID},
+			emailtemplate.FieldKey:                     {Type: field.TypeString, Column: emailtemplate.FieldKey},
+			emailtemplate.FieldName:                    {Type: field.TypeString, Column: emailtemplate.FieldName},
+			emailtemplate.FieldDescription:             {Type: field.TypeString, Column: emailtemplate.FieldDescription},
+			emailtemplate.FieldFormat:                  {Type: field.TypeEnum, Column: emailtemplate.FieldFormat},
+			emailtemplate.FieldLocale:                  {Type: field.TypeString, Column: emailtemplate.FieldLocale},
+			emailtemplate.FieldSubjectTemplate:         {Type: field.TypeString, Column: emailtemplate.FieldSubjectTemplate},
+			emailtemplate.FieldPreheaderTemplate:       {Type: field.TypeString, Column: emailtemplate.FieldPreheaderTemplate},
+			emailtemplate.FieldBodyTemplate:            {Type: field.TypeString, Column: emailtemplate.FieldBodyTemplate},
+			emailtemplate.FieldTextTemplate:            {Type: field.TypeString, Column: emailtemplate.FieldTextTemplate},
+			emailtemplate.FieldJsonconfig:              {Type: field.TypeJSON, Column: emailtemplate.FieldJsonconfig},
+			emailtemplate.FieldUischema:                {Type: field.TypeJSON, Column: emailtemplate.FieldUischema},
+			emailtemplate.FieldMetadata:                {Type: field.TypeJSON, Column: emailtemplate.FieldMetadata},
+			emailtemplate.FieldActive:                  {Type: field.TypeBool, Column: emailtemplate.FieldActive},
+			emailtemplate.FieldVersion:                 {Type: field.TypeInt, Column: emailtemplate.FieldVersion},
+			emailtemplate.FieldTemplateContext:         {Type: field.TypeEnum, Column: emailtemplate.FieldTemplateContext},
+			emailtemplate.FieldDefaults:                {Type: field.TypeJSON, Column: emailtemplate.FieldDefaults},
+			emailtemplate.FieldIntegrationID:           {Type: field.TypeString, Column: emailtemplate.FieldIntegrationID},
+			emailtemplate.FieldWorkflowDefinitionID:    {Type: field.TypeString, Column: emailtemplate.FieldWorkflowDefinitionID},
+			emailtemplate.FieldWorkflowInstanceID:      {Type: field.TypeString, Column: emailtemplate.FieldWorkflowInstanceID},
+			emailtemplate.FieldTrustCenterID:           {Type: field.TypeString, Column: emailtemplate.FieldTrustCenterID},
 		},
 	}
 	graph.Nodes[22] = &sqlgraph.Node{
@@ -1055,6 +1142,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			entity.FieldSourceInstanceID:                      {Type: field.TypeString, Column: entity.FieldSourceInstanceID},
 			entity.FieldManagedBy:                             {Type: field.TypeString, Column: entity.FieldManagedBy},
 			entity.FieldIntegrationRunID:                      {Type: field.TypeString, Column: entity.FieldIntegrationRunID},
+			entity.FieldSourceKey:                             {Type: field.TypeString, Column: entity.FieldSourceKey},
+			entity.FieldExternalID:                            {Type: field.TypeString, Column: entity.FieldExternalID},
 			entity.FieldOwnerID:                               {Type: field.TypeString, Column: entity.FieldOwnerID},
 			entity.FieldInternalOwner:                         {Type: field.TypeString, Column: entity.FieldInternalOwner},
 			entity.FieldInternalOwnerUserID:                   {Type: field.TypeString, Column: entity.FieldInternalOwnerUserID},
@@ -1068,15 +1157,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 			entity.FieldSystemOwned:                           {Type: field.TypeBool, Column: entity.FieldSystemOwned},
 			entity.FieldInternalNotes:                         {Type: field.TypeString, Column: entity.FieldInternalNotes},
 			entity.FieldSystemInternalID:                      {Type: field.TypeString, Column: entity.FieldSystemInternalID},
-			entity.FieldCatalogEntityID:                       {Type: field.TypeString, Column: entity.FieldCatalogEntityID},
+			entity.FieldCatalogID:                             {Type: field.TypeString, Column: entity.FieldCatalogID},
 			entity.FieldExternallyVisible:                     {Type: field.TypeBool, Column: entity.FieldExternallyVisible},
-			entity.FieldCatalogEntityKey:                      {Type: field.TypeString, Column: entity.FieldCatalogEntityKey},
+			entity.FieldCatalogKey:                            {Type: field.TypeString, Column: entity.FieldCatalogKey},
+			entity.FieldRawIngestPayload:                      {Type: field.TypeJSON, Column: entity.FieldRawIngestPayload},
 			entity.FieldEntityRelationshipStateName:           {Type: field.TypeString, Column: entity.FieldEntityRelationshipStateName},
 			entity.FieldEntityRelationshipStateID:             {Type: field.TypeString, Column: entity.FieldEntityRelationshipStateID},
 			entity.FieldEntitySecurityQuestionnaireStatusName: {Type: field.TypeString, Column: entity.FieldEntitySecurityQuestionnaireStatusName},
 			entity.FieldEntitySecurityQuestionnaireStatusID:   {Type: field.TypeString, Column: entity.FieldEntitySecurityQuestionnaireStatusID},
 			entity.FieldEntitySourceTypeName:                  {Type: field.TypeString, Column: entity.FieldEntitySourceTypeName},
 			entity.FieldEntitySourceTypeID:                    {Type: field.TypeString, Column: entity.FieldEntitySourceTypeID},
+			entity.FieldEntityCategoryName:                    {Type: field.TypeString, Column: entity.FieldEntityCategoryName},
+			entity.FieldEntityCategoryID:                      {Type: field.TypeString, Column: entity.FieldEntityCategoryID},
 			entity.FieldEnvironmentName:                       {Type: field.TypeString, Column: entity.FieldEnvironmentName},
 			entity.FieldEnvironmentID:                         {Type: field.TypeString, Column: entity.FieldEnvironmentID},
 			entity.FieldScopeName:                             {Type: field.TypeString, Column: entity.FieldScopeName},
@@ -1116,8 +1208,9 @@ var schemaGraph = func() *sqlgraph.Schema {
 			entity.FieldVendorMetadata:                        {Type: field.TypeJSON, Column: entity.FieldVendorMetadata},
 			entity.FieldLogoRemoteURL:                         {Type: field.TypeString, Column: entity.FieldLogoRemoteURL},
 			entity.FieldLogoFileID:                            {Type: field.TypeString, Column: entity.FieldLogoFileID},
-			entity.FieldExternalID:                            {Type: field.TypeString, Column: entity.FieldExternalID},
 			entity.FieldObservedAt:                            {Type: field.TypeTime, Column: entity.FieldObservedAt},
+			entity.FieldVatNumber:                             {Type: field.TypeString, Column: entity.FieldVatNumber},
+			entity.FieldAddress:                               {Type: field.TypeJSON, Column: entity.FieldAddress},
 		},
 	}
 	graph.Nodes[24] = &sqlgraph.Node{
@@ -1179,33 +1272,40 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "Evidence",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			evidence.FieldCreatedAt:              {Type: field.TypeTime, Column: evidence.FieldCreatedAt},
-			evidence.FieldUpdatedAt:              {Type: field.TypeTime, Column: evidence.FieldUpdatedAt},
-			evidence.FieldCreatedBy:              {Type: field.TypeString, Column: evidence.FieldCreatedBy},
-			evidence.FieldUpdatedBy:              {Type: field.TypeString, Column: evidence.FieldUpdatedBy},
-			evidence.FieldUpdatedByImpersonator:  {Type: field.TypeString, Column: evidence.FieldUpdatedByImpersonator},
-			evidence.FieldDeletedAt:              {Type: field.TypeTime, Column: evidence.FieldDeletedAt},
-			evidence.FieldDeletedBy:              {Type: field.TypeString, Column: evidence.FieldDeletedBy},
-			evidence.FieldDisplayID:              {Type: field.TypeString, Column: evidence.FieldDisplayID},
-			evidence.FieldTags:                   {Type: field.TypeJSON, Column: evidence.FieldTags},
-			evidence.FieldOwnerID:                {Type: field.TypeString, Column: evidence.FieldOwnerID},
-			evidence.FieldEnvironmentName:        {Type: field.TypeString, Column: evidence.FieldEnvironmentName},
-			evidence.FieldEnvironmentID:          {Type: field.TypeString, Column: evidence.FieldEnvironmentID},
-			evidence.FieldScopeName:              {Type: field.TypeString, Column: evidence.FieldScopeName},
-			evidence.FieldScopeID:                {Type: field.TypeString, Column: evidence.FieldScopeID},
-			evidence.FieldWorkflowEligibleMarker: {Type: field.TypeBool, Column: evidence.FieldWorkflowEligibleMarker},
-			evidence.FieldExternalUUID:           {Type: field.TypeString, Column: evidence.FieldExternalUUID},
-			evidence.FieldName:                   {Type: field.TypeString, Column: evidence.FieldName},
-			evidence.FieldDescription:            {Type: field.TypeString, Column: evidence.FieldDescription},
-			evidence.FieldCollectionProcedure:    {Type: field.TypeString, Column: evidence.FieldCollectionProcedure},
-			evidence.FieldCreationDate:           {Type: field.TypeTime, Column: evidence.FieldCreationDate},
-			evidence.FieldRenewalDate:            {Type: field.TypeTime, Column: evidence.FieldRenewalDate},
-			evidence.FieldSource:                 {Type: field.TypeString, Column: evidence.FieldSource},
-			evidence.FieldIsAutomated:            {Type: field.TypeBool, Column: evidence.FieldIsAutomated},
-			evidence.FieldURL:                    {Type: field.TypeString, Column: evidence.FieldURL},
-			evidence.FieldStatus:                 {Type: field.TypeEnum, Column: evidence.FieldStatus},
-			evidence.FieldReviewFrequency:        {Type: field.TypeEnum, Column: evidence.FieldReviewFrequency},
-			evidence.FieldAuditorReferenceID:     {Type: field.TypeString, Column: evidence.FieldAuditorReferenceID},
+			evidence.FieldCreatedAt:               {Type: field.TypeTime, Column: evidence.FieldCreatedAt},
+			evidence.FieldUpdatedAt:               {Type: field.TypeTime, Column: evidence.FieldUpdatedAt},
+			evidence.FieldCreatedBy:               {Type: field.TypeString, Column: evidence.FieldCreatedBy},
+			evidence.FieldUpdatedBy:               {Type: field.TypeString, Column: evidence.FieldUpdatedBy},
+			evidence.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: evidence.FieldUpdatedByImpersonator},
+			evidence.FieldDeletedAt:               {Type: field.TypeTime, Column: evidence.FieldDeletedAt},
+			evidence.FieldDeletedBy:               {Type: field.TypeString, Column: evidence.FieldDeletedBy},
+			evidence.FieldDisplayID:               {Type: field.TypeString, Column: evidence.FieldDisplayID},
+			evidence.FieldTags:                    {Type: field.TypeJSON, Column: evidence.FieldTags},
+			evidence.FieldSourceDefinitionID:      {Type: field.TypeString, Column: evidence.FieldSourceDefinitionID},
+			evidence.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: evidence.FieldSourceDefinitionVersion},
+			evidence.FieldSourceInstanceID:        {Type: field.TypeString, Column: evidence.FieldSourceInstanceID},
+			evidence.FieldManagedBy:               {Type: field.TypeString, Column: evidence.FieldManagedBy},
+			evidence.FieldIntegrationRunID:        {Type: field.TypeString, Column: evidence.FieldIntegrationRunID},
+			evidence.FieldSourceKey:               {Type: field.TypeString, Column: evidence.FieldSourceKey},
+			evidence.FieldExternalID:              {Type: field.TypeString, Column: evidence.FieldExternalID},
+			evidence.FieldOwnerID:                 {Type: field.TypeString, Column: evidence.FieldOwnerID},
+			evidence.FieldEnvironmentName:         {Type: field.TypeString, Column: evidence.FieldEnvironmentName},
+			evidence.FieldEnvironmentID:           {Type: field.TypeString, Column: evidence.FieldEnvironmentID},
+			evidence.FieldScopeName:               {Type: field.TypeString, Column: evidence.FieldScopeName},
+			evidence.FieldScopeID:                 {Type: field.TypeString, Column: evidence.FieldScopeID},
+			evidence.FieldWorkflowEligibleMarker:  {Type: field.TypeBool, Column: evidence.FieldWorkflowEligibleMarker},
+			evidence.FieldExternalUUID:            {Type: field.TypeString, Column: evidence.FieldExternalUUID},
+			evidence.FieldName:                    {Type: field.TypeString, Column: evidence.FieldName},
+			evidence.FieldDescription:             {Type: field.TypeString, Column: evidence.FieldDescription},
+			evidence.FieldCollectionProcedure:     {Type: field.TypeString, Column: evidence.FieldCollectionProcedure},
+			evidence.FieldCreationDate:            {Type: field.TypeTime, Column: evidence.FieldCreationDate},
+			evidence.FieldRenewalDate:             {Type: field.TypeTime, Column: evidence.FieldRenewalDate},
+			evidence.FieldSource:                  {Type: field.TypeString, Column: evidence.FieldSource},
+			evidence.FieldIsAutomated:             {Type: field.TypeBool, Column: evidence.FieldIsAutomated},
+			evidence.FieldURL:                     {Type: field.TypeString, Column: evidence.FieldURL},
+			evidence.FieldStatus:                  {Type: field.TypeEnum, Column: evidence.FieldStatus},
+			evidence.FieldReviewFrequency:         {Type: field.TypeEnum, Column: evidence.FieldReviewFrequency},
+			evidence.FieldAuditorReferenceID:      {Type: field.TypeString, Column: evidence.FieldAuditorReferenceID},
 		},
 	}
 	graph.Nodes[27] = &sqlgraph.Node{
@@ -1338,6 +1438,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			finding.FieldSourceInstanceID:              {Type: field.TypeString, Column: finding.FieldSourceInstanceID},
 			finding.FieldManagedBy:                     {Type: field.TypeString, Column: finding.FieldManagedBy},
 			finding.FieldIntegrationRunID:              {Type: field.TypeString, Column: finding.FieldIntegrationRunID},
+			finding.FieldSourceKey:                     {Type: field.TypeString, Column: finding.FieldSourceKey},
+			finding.FieldExternalID:                    {Type: field.TypeString, Column: finding.FieldExternalID},
 			finding.FieldOwnerID:                       {Type: field.TypeString, Column: finding.FieldOwnerID},
 			finding.FieldInternalOwner:                 {Type: field.TypeString, Column: finding.FieldInternalOwner},
 			finding.FieldInternalOwnerUserID:           {Type: field.TypeString, Column: finding.FieldInternalOwnerUserID},
@@ -1361,7 +1463,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 			finding.FieldFindingStatusName:             {Type: field.TypeString, Column: finding.FieldFindingStatusName},
 			finding.FieldFindingStatusID:               {Type: field.TypeString, Column: finding.FieldFindingStatusID},
 			finding.FieldWorkflowEligibleMarker:        {Type: field.TypeBool, Column: finding.FieldWorkflowEligibleMarker},
-			finding.FieldExternalID:                    {Type: field.TypeString, Column: finding.FieldExternalID},
 			finding.FieldSecurityLevel:                 {Type: field.TypeEnum, Column: finding.FieldSecurityLevel},
 			finding.FieldExternalOwnerID:               {Type: field.TypeString, Column: finding.FieldExternalOwnerID},
 			finding.FieldSource:                        {Type: field.TypeString, Column: finding.FieldSource},
@@ -1439,30 +1540,37 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "Group",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			group.FieldCreatedAt:             {Type: field.TypeTime, Column: group.FieldCreatedAt},
-			group.FieldUpdatedAt:             {Type: field.TypeTime, Column: group.FieldUpdatedAt},
-			group.FieldCreatedBy:             {Type: field.TypeString, Column: group.FieldCreatedBy},
-			group.FieldUpdatedBy:             {Type: field.TypeString, Column: group.FieldUpdatedBy},
-			group.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: group.FieldUpdatedByImpersonator},
-			group.FieldDeletedAt:             {Type: field.TypeTime, Column: group.FieldDeletedAt},
-			group.FieldDeletedBy:             {Type: field.TypeString, Column: group.FieldDeletedBy},
-			group.FieldDisplayID:             {Type: field.TypeString, Column: group.FieldDisplayID},
-			group.FieldTags:                  {Type: field.TypeJSON, Column: group.FieldTags},
-			group.FieldOwnerID:               {Type: field.TypeString, Column: group.FieldOwnerID},
-			group.FieldName:                  {Type: field.TypeString, Column: group.FieldName},
-			group.FieldDescription:           {Type: field.TypeString, Column: group.FieldDescription},
-			group.FieldIsManaged:             {Type: field.TypeBool, Column: group.FieldIsManaged},
-			group.FieldGravatarLogoURL:       {Type: field.TypeString, Column: group.FieldGravatarLogoURL},
-			group.FieldLogoURL:               {Type: field.TypeString, Column: group.FieldLogoURL},
-			group.FieldAvatarLocalFileID:     {Type: field.TypeString, Column: group.FieldAvatarLocalFileID},
-			group.FieldDisplayName:           {Type: field.TypeString, Column: group.FieldDisplayName},
-			group.FieldOscalRole:             {Type: field.TypeString, Column: group.FieldOscalRole},
-			group.FieldOscalPartyUUID:        {Type: field.TypeString, Column: group.FieldOscalPartyUUID},
-			group.FieldOscalContactUuids:     {Type: field.TypeJSON, Column: group.FieldOscalContactUuids},
-			group.FieldScimExternalID:        {Type: field.TypeString, Column: group.FieldScimExternalID},
-			group.FieldScimDisplayName:       {Type: field.TypeString, Column: group.FieldScimDisplayName},
-			group.FieldScimActive:            {Type: field.TypeBool, Column: group.FieldScimActive},
-			group.FieldScimGroupMailing:      {Type: field.TypeString, Column: group.FieldScimGroupMailing},
+			group.FieldCreatedAt:               {Type: field.TypeTime, Column: group.FieldCreatedAt},
+			group.FieldUpdatedAt:               {Type: field.TypeTime, Column: group.FieldUpdatedAt},
+			group.FieldCreatedBy:               {Type: field.TypeString, Column: group.FieldCreatedBy},
+			group.FieldUpdatedBy:               {Type: field.TypeString, Column: group.FieldUpdatedBy},
+			group.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: group.FieldUpdatedByImpersonator},
+			group.FieldDeletedAt:               {Type: field.TypeTime, Column: group.FieldDeletedAt},
+			group.FieldDeletedBy:               {Type: field.TypeString, Column: group.FieldDeletedBy},
+			group.FieldDisplayID:               {Type: field.TypeString, Column: group.FieldDisplayID},
+			group.FieldTags:                    {Type: field.TypeJSON, Column: group.FieldTags},
+			group.FieldSourceDefinitionID:      {Type: field.TypeString, Column: group.FieldSourceDefinitionID},
+			group.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: group.FieldSourceDefinitionVersion},
+			group.FieldSourceInstanceID:        {Type: field.TypeString, Column: group.FieldSourceInstanceID},
+			group.FieldManagedBy:               {Type: field.TypeString, Column: group.FieldManagedBy},
+			group.FieldIntegrationRunID:        {Type: field.TypeString, Column: group.FieldIntegrationRunID},
+			group.FieldSourceKey:               {Type: field.TypeString, Column: group.FieldSourceKey},
+			group.FieldExternalID:              {Type: field.TypeString, Column: group.FieldExternalID},
+			group.FieldOwnerID:                 {Type: field.TypeString, Column: group.FieldOwnerID},
+			group.FieldName:                    {Type: field.TypeString, Column: group.FieldName},
+			group.FieldDescription:             {Type: field.TypeString, Column: group.FieldDescription},
+			group.FieldIsManaged:               {Type: field.TypeBool, Column: group.FieldIsManaged},
+			group.FieldGravatarLogoURL:         {Type: field.TypeString, Column: group.FieldGravatarLogoURL},
+			group.FieldLogoURL:                 {Type: field.TypeString, Column: group.FieldLogoURL},
+			group.FieldAvatarLocalFileID:       {Type: field.TypeString, Column: group.FieldAvatarLocalFileID},
+			group.FieldDisplayName:             {Type: field.TypeString, Column: group.FieldDisplayName},
+			group.FieldOscalRole:               {Type: field.TypeString, Column: group.FieldOscalRole},
+			group.FieldOscalPartyUUID:          {Type: field.TypeString, Column: group.FieldOscalPartyUUID},
+			group.FieldOscalContactUuids:       {Type: field.TypeJSON, Column: group.FieldOscalContactUuids},
+			group.FieldScimExternalID:          {Type: field.TypeString, Column: group.FieldScimExternalID},
+			group.FieldScimDisplayName:         {Type: field.TypeString, Column: group.FieldScimDisplayName},
+			group.FieldScimActive:              {Type: field.TypeBool, Column: group.FieldScimActive},
+			group.FieldScimGroupMailing:        {Type: field.TypeString, Column: group.FieldScimGroupMailing},
 		},
 	}
 	graph.Nodes[33] = &sqlgraph.Node{
@@ -1564,6 +1672,13 @@ var schemaGraph = func() *sqlgraph.Schema {
 			identityholder.FieldDeletedBy:                     {Type: field.TypeString, Column: identityholder.FieldDeletedBy},
 			identityholder.FieldDisplayID:                     {Type: field.TypeString, Column: identityholder.FieldDisplayID},
 			identityholder.FieldTags:                          {Type: field.TypeJSON, Column: identityholder.FieldTags},
+			identityholder.FieldSourceDefinitionID:            {Type: field.TypeString, Column: identityholder.FieldSourceDefinitionID},
+			identityholder.FieldSourceDefinitionVersion:       {Type: field.TypeString, Column: identityholder.FieldSourceDefinitionVersion},
+			identityholder.FieldSourceInstanceID:              {Type: field.TypeString, Column: identityholder.FieldSourceInstanceID},
+			identityholder.FieldManagedBy:                     {Type: field.TypeString, Column: identityholder.FieldManagedBy},
+			identityholder.FieldIntegrationRunID:              {Type: field.TypeString, Column: identityholder.FieldIntegrationRunID},
+			identityholder.FieldSourceKey:                     {Type: field.TypeString, Column: identityholder.FieldSourceKey},
+			identityholder.FieldExternalID:                    {Type: field.TypeString, Column: identityholder.FieldExternalID},
 			identityholder.FieldOwnerID:                       {Type: field.TypeString, Column: identityholder.FieldOwnerID},
 			identityholder.FieldInternalOwner:                 {Type: field.TypeString, Column: identityholder.FieldInternalOwner},
 			identityholder.FieldInternalOwnerUserID:           {Type: field.TypeString, Column: identityholder.FieldInternalOwnerUserID},
@@ -1772,6 +1887,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			internalpolicy.FieldSourceInstanceID:                {Type: field.TypeString, Column: internalpolicy.FieldSourceInstanceID},
 			internalpolicy.FieldManagedBy:                       {Type: field.TypeString, Column: internalpolicy.FieldManagedBy},
 			internalpolicy.FieldIntegrationRunID:                {Type: field.TypeString, Column: internalpolicy.FieldIntegrationRunID},
+			internalpolicy.FieldSourceKey:                       {Type: field.TypeString, Column: internalpolicy.FieldSourceKey},
+			internalpolicy.FieldExternalID:                      {Type: field.TypeString, Column: internalpolicy.FieldExternalID},
 			internalpolicy.FieldOwnerID:                         {Type: field.TypeString, Column: internalpolicy.FieldOwnerID},
 			internalpolicy.FieldSystemOwned:                     {Type: field.TypeBool, Column: internalpolicy.FieldSystemOwned},
 			internalpolicy.FieldInternalNotes:                   {Type: field.TypeString, Column: internalpolicy.FieldInternalNotes},
@@ -1872,22 +1989,29 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "MappedControl",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			mappedcontrol.FieldCreatedAt:             {Type: field.TypeTime, Column: mappedcontrol.FieldCreatedAt},
-			mappedcontrol.FieldUpdatedAt:             {Type: field.TypeTime, Column: mappedcontrol.FieldUpdatedAt},
-			mappedcontrol.FieldCreatedBy:             {Type: field.TypeString, Column: mappedcontrol.FieldCreatedBy},
-			mappedcontrol.FieldUpdatedBy:             {Type: field.TypeString, Column: mappedcontrol.FieldUpdatedBy},
-			mappedcontrol.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: mappedcontrol.FieldUpdatedByImpersonator},
-			mappedcontrol.FieldDeletedAt:             {Type: field.TypeTime, Column: mappedcontrol.FieldDeletedAt},
-			mappedcontrol.FieldDeletedBy:             {Type: field.TypeString, Column: mappedcontrol.FieldDeletedBy},
-			mappedcontrol.FieldTags:                  {Type: field.TypeJSON, Column: mappedcontrol.FieldTags},
-			mappedcontrol.FieldSystemOwned:           {Type: field.TypeBool, Column: mappedcontrol.FieldSystemOwned},
-			mappedcontrol.FieldInternalNotes:         {Type: field.TypeString, Column: mappedcontrol.FieldInternalNotes},
-			mappedcontrol.FieldSystemInternalID:      {Type: field.TypeString, Column: mappedcontrol.FieldSystemInternalID},
-			mappedcontrol.FieldOwnerID:               {Type: field.TypeString, Column: mappedcontrol.FieldOwnerID},
-			mappedcontrol.FieldMappingType:           {Type: field.TypeEnum, Column: mappedcontrol.FieldMappingType},
-			mappedcontrol.FieldRelation:              {Type: field.TypeString, Column: mappedcontrol.FieldRelation},
-			mappedcontrol.FieldConfidence:            {Type: field.TypeInt, Column: mappedcontrol.FieldConfidence},
-			mappedcontrol.FieldSource:                {Type: field.TypeEnum, Column: mappedcontrol.FieldSource},
+			mappedcontrol.FieldCreatedAt:               {Type: field.TypeTime, Column: mappedcontrol.FieldCreatedAt},
+			mappedcontrol.FieldUpdatedAt:               {Type: field.TypeTime, Column: mappedcontrol.FieldUpdatedAt},
+			mappedcontrol.FieldCreatedBy:               {Type: field.TypeString, Column: mappedcontrol.FieldCreatedBy},
+			mappedcontrol.FieldUpdatedBy:               {Type: field.TypeString, Column: mappedcontrol.FieldUpdatedBy},
+			mappedcontrol.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: mappedcontrol.FieldUpdatedByImpersonator},
+			mappedcontrol.FieldDeletedAt:               {Type: field.TypeTime, Column: mappedcontrol.FieldDeletedAt},
+			mappedcontrol.FieldDeletedBy:               {Type: field.TypeString, Column: mappedcontrol.FieldDeletedBy},
+			mappedcontrol.FieldTags:                    {Type: field.TypeJSON, Column: mappedcontrol.FieldTags},
+			mappedcontrol.FieldSourceDefinitionID:      {Type: field.TypeString, Column: mappedcontrol.FieldSourceDefinitionID},
+			mappedcontrol.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: mappedcontrol.FieldSourceDefinitionVersion},
+			mappedcontrol.FieldSourceInstanceID:        {Type: field.TypeString, Column: mappedcontrol.FieldSourceInstanceID},
+			mappedcontrol.FieldManagedBy:               {Type: field.TypeString, Column: mappedcontrol.FieldManagedBy},
+			mappedcontrol.FieldIntegrationRunID:        {Type: field.TypeString, Column: mappedcontrol.FieldIntegrationRunID},
+			mappedcontrol.FieldSourceKey:               {Type: field.TypeString, Column: mappedcontrol.FieldSourceKey},
+			mappedcontrol.FieldExternalID:              {Type: field.TypeString, Column: mappedcontrol.FieldExternalID},
+			mappedcontrol.FieldSystemOwned:             {Type: field.TypeBool, Column: mappedcontrol.FieldSystemOwned},
+			mappedcontrol.FieldInternalNotes:           {Type: field.TypeString, Column: mappedcontrol.FieldInternalNotes},
+			mappedcontrol.FieldSystemInternalID:        {Type: field.TypeString, Column: mappedcontrol.FieldSystemInternalID},
+			mappedcontrol.FieldOwnerID:                 {Type: field.TypeString, Column: mappedcontrol.FieldOwnerID},
+			mappedcontrol.FieldMappingType:             {Type: field.TypeEnum, Column: mappedcontrol.FieldMappingType},
+			mappedcontrol.FieldRelation:                {Type: field.TypeString, Column: mappedcontrol.FieldRelation},
+			mappedcontrol.FieldConfidence:              {Type: field.TypeInt, Column: mappedcontrol.FieldConfidence},
+			mappedcontrol.FieldSource:                  {Type: field.TypeEnum, Column: mappedcontrol.FieldSource},
 		},
 	}
 	graph.Nodes[45] = &sqlgraph.Node{
@@ -1901,22 +2025,29 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "Narrative",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			narrative.FieldCreatedAt:             {Type: field.TypeTime, Column: narrative.FieldCreatedAt},
-			narrative.FieldUpdatedAt:             {Type: field.TypeTime, Column: narrative.FieldUpdatedAt},
-			narrative.FieldCreatedBy:             {Type: field.TypeString, Column: narrative.FieldCreatedBy},
-			narrative.FieldUpdatedBy:             {Type: field.TypeString, Column: narrative.FieldUpdatedBy},
-			narrative.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: narrative.FieldUpdatedByImpersonator},
-			narrative.FieldDeletedAt:             {Type: field.TypeTime, Column: narrative.FieldDeletedAt},
-			narrative.FieldDeletedBy:             {Type: field.TypeString, Column: narrative.FieldDeletedBy},
-			narrative.FieldDisplayID:             {Type: field.TypeString, Column: narrative.FieldDisplayID},
-			narrative.FieldTags:                  {Type: field.TypeJSON, Column: narrative.FieldTags},
-			narrative.FieldOwnerID:               {Type: field.TypeString, Column: narrative.FieldOwnerID},
-			narrative.FieldSystemOwned:           {Type: field.TypeBool, Column: narrative.FieldSystemOwned},
-			narrative.FieldInternalNotes:         {Type: field.TypeString, Column: narrative.FieldInternalNotes},
-			narrative.FieldSystemInternalID:      {Type: field.TypeString, Column: narrative.FieldSystemInternalID},
-			narrative.FieldName:                  {Type: field.TypeString, Column: narrative.FieldName},
-			narrative.FieldDescription:           {Type: field.TypeString, Column: narrative.FieldDescription},
-			narrative.FieldDetails:               {Type: field.TypeString, Column: narrative.FieldDetails},
+			narrative.FieldCreatedAt:               {Type: field.TypeTime, Column: narrative.FieldCreatedAt},
+			narrative.FieldUpdatedAt:               {Type: field.TypeTime, Column: narrative.FieldUpdatedAt},
+			narrative.FieldCreatedBy:               {Type: field.TypeString, Column: narrative.FieldCreatedBy},
+			narrative.FieldUpdatedBy:               {Type: field.TypeString, Column: narrative.FieldUpdatedBy},
+			narrative.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: narrative.FieldUpdatedByImpersonator},
+			narrative.FieldDeletedAt:               {Type: field.TypeTime, Column: narrative.FieldDeletedAt},
+			narrative.FieldDeletedBy:               {Type: field.TypeString, Column: narrative.FieldDeletedBy},
+			narrative.FieldDisplayID:               {Type: field.TypeString, Column: narrative.FieldDisplayID},
+			narrative.FieldTags:                    {Type: field.TypeJSON, Column: narrative.FieldTags},
+			narrative.FieldSourceDefinitionID:      {Type: field.TypeString, Column: narrative.FieldSourceDefinitionID},
+			narrative.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: narrative.FieldSourceDefinitionVersion},
+			narrative.FieldSourceInstanceID:        {Type: field.TypeString, Column: narrative.FieldSourceInstanceID},
+			narrative.FieldManagedBy:               {Type: field.TypeString, Column: narrative.FieldManagedBy},
+			narrative.FieldIntegrationRunID:        {Type: field.TypeString, Column: narrative.FieldIntegrationRunID},
+			narrative.FieldSourceKey:               {Type: field.TypeString, Column: narrative.FieldSourceKey},
+			narrative.FieldExternalID:              {Type: field.TypeString, Column: narrative.FieldExternalID},
+			narrative.FieldOwnerID:                 {Type: field.TypeString, Column: narrative.FieldOwnerID},
+			narrative.FieldSystemOwned:             {Type: field.TypeBool, Column: narrative.FieldSystemOwned},
+			narrative.FieldInternalNotes:           {Type: field.TypeString, Column: narrative.FieldInternalNotes},
+			narrative.FieldSystemInternalID:        {Type: field.TypeString, Column: narrative.FieldSystemInternalID},
+			narrative.FieldName:                    {Type: field.TypeString, Column: narrative.FieldName},
+			narrative.FieldDescription:             {Type: field.TypeString, Column: narrative.FieldDescription},
+			narrative.FieldDetails:                 {Type: field.TypeString, Column: narrative.FieldDetails},
 		},
 	}
 	graph.Nodes[46] = &sqlgraph.Node{
@@ -2089,6 +2220,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			onboarding.FieldUserDetails:    {Type: field.TypeJSON, Column: onboarding.FieldUserDetails},
 			onboarding.FieldCompliance:     {Type: field.TypeJSON, Column: onboarding.FieldCompliance},
 			onboarding.FieldDemoRequested:  {Type: field.TypeBool, Column: onboarding.FieldDemoRequested},
+			onboarding.FieldSeedDemoData:   {Type: field.TypeBool, Column: onboarding.FieldSeedDemoData},
+			onboarding.FieldDemoDataset:    {Type: field.TypeString, Column: onboarding.FieldDemoDataset},
 		},
 	}
 	graph.Nodes[51] = &sqlgraph.Node{
@@ -2268,6 +2401,34 @@ var schemaGraph = func() *sqlgraph.Schema {
 	}
 	graph.Nodes[57] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
+			Table:   organizationbrandingsetting.Table,
+			Columns: organizationbrandingsetting.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeString,
+				Column: organizationbrandingsetting.FieldID,
+			},
+		},
+		Type: "OrganizationBrandingSetting",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			organizationbrandingsetting.FieldCreatedAt:                {Type: field.TypeTime, Column: organizationbrandingsetting.FieldCreatedAt},
+			organizationbrandingsetting.FieldUpdatedAt:                {Type: field.TypeTime, Column: organizationbrandingsetting.FieldUpdatedAt},
+			organizationbrandingsetting.FieldCreatedBy:                {Type: field.TypeString, Column: organizationbrandingsetting.FieldCreatedBy},
+			organizationbrandingsetting.FieldUpdatedBy:                {Type: field.TypeString, Column: organizationbrandingsetting.FieldUpdatedBy},
+			organizationbrandingsetting.FieldUpdatedByImpersonator:    {Type: field.TypeString, Column: organizationbrandingsetting.FieldUpdatedByImpersonator},
+			organizationbrandingsetting.FieldDeletedAt:                {Type: field.TypeTime, Column: organizationbrandingsetting.FieldDeletedAt},
+			organizationbrandingsetting.FieldDeletedBy:                {Type: field.TypeString, Column: organizationbrandingsetting.FieldDeletedBy},
+			organizationbrandingsetting.FieldTags:                     {Type: field.TypeJSON, Column: organizationbrandingsetting.FieldTags},
+			organizationbrandingsetting.FieldOrganizationID:           {Type: field.TypeString, Column: organizationbrandingsetting.FieldOrganizationID},
+			organizationbrandingsetting.FieldRemoveAssessmentBranding: {Type: field.TypeBool, Column: organizationbrandingsetting.FieldRemoveAssessmentBranding},
+			organizationbrandingsetting.FieldPrimaryColor:             {Type: field.TypeString, Column: organizationbrandingsetting.FieldPrimaryColor},
+			organizationbrandingsetting.FieldSecondaryColor:           {Type: field.TypeString, Column: organizationbrandingsetting.FieldSecondaryColor},
+			organizationbrandingsetting.FieldBackgroundColor:          {Type: field.TypeString, Column: organizationbrandingsetting.FieldBackgroundColor},
+			organizationbrandingsetting.FieldTextColor:                {Type: field.TypeString, Column: organizationbrandingsetting.FieldTextColor},
+			organizationbrandingsetting.FieldFontFamily:               {Type: field.TypeString, Column: organizationbrandingsetting.FieldFontFamily},
+		},
+	}
+	graph.Nodes[58] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
 			Table:   organizationsetting.Table,
 			Columns: organizationsetting.Columns,
 			ID: &sqlgraph.FieldSpec{
@@ -2296,6 +2457,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			organizationsetting.FieldBillingNotificationsEnabled:      {Type: field.TypeBool, Column: organizationsetting.FieldBillingNotificationsEnabled},
 			organizationsetting.FieldAllowedEmailDomains:              {Type: field.TypeJSON, Column: organizationsetting.FieldAllowedEmailDomains},
 			organizationsetting.FieldAllowMatchingDomainsAutojoin:     {Type: field.TypeBool, Column: organizationsetting.FieldAllowMatchingDomainsAutojoin},
+			organizationsetting.FieldExternalSharingEnabled:           {Type: field.TypeBool, Column: organizationsetting.FieldExternalSharingEnabled},
 			organizationsetting.FieldIdentityProvider:                 {Type: field.TypeEnum, Column: organizationsetting.FieldIdentityProvider},
 			organizationsetting.FieldIdentityProviderClientID:         {Type: field.TypeString, Column: organizationsetting.FieldIdentityProviderClientID},
 			organizationsetting.FieldIdentityProviderClientSecret:     {Type: field.TypeString, Column: organizationsetting.FieldIdentityProviderClientSecret},
@@ -2312,12 +2474,11 @@ var schemaGraph = func() *sqlgraph.Schema {
 			organizationsetting.FieldMultifactorAuthEnforced:          {Type: field.TypeBool, Column: organizationsetting.FieldMultifactorAuthEnforced},
 			organizationsetting.FieldSSOExemptDomains:                 {Type: field.TypeJSON, Column: organizationsetting.FieldSSOExemptDomains},
 			organizationsetting.FieldAllowSupportAccess:               {Type: field.TypeBool, Column: organizationsetting.FieldAllowSupportAccess},
-			organizationsetting.FieldComplianceWebhookToken:           {Type: field.TypeString, Column: organizationsetting.FieldComplianceWebhookToken},
 			organizationsetting.FieldPaymentMethodAdded:               {Type: field.TypeBool, Column: organizationsetting.FieldPaymentMethodAdded},
 			organizationsetting.FieldPendingDeletionAt:                {Type: field.TypeTime, Column: organizationsetting.FieldPendingDeletionAt},
 		},
 	}
-	graph.Nodes[58] = &sqlgraph.Node{
+	graph.Nodes[59] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   passwordresettoken.Table,
 			Columns: passwordresettoken.Columns,
@@ -2341,7 +2502,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			passwordresettoken.FieldSecret:    {Type: field.TypeBytes, Column: passwordresettoken.FieldSecret},
 		},
 	}
-	graph.Nodes[59] = &sqlgraph.Node{
+	graph.Nodes[60] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   personalaccesstoken.Table,
 			Columns: personalaccesstoken.Columns,
@@ -2374,7 +2535,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			personalaccesstoken.FieldRevokedAt:             {Type: field.TypeTime, Column: personalaccesstoken.FieldRevokedAt},
 		},
 	}
-	graph.Nodes[60] = &sqlgraph.Node{
+	graph.Nodes[61] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   platform.Table,
 			Columns: platform.Columns,
@@ -2394,6 +2555,13 @@ var schemaGraph = func() *sqlgraph.Schema {
 			platform.FieldDeletedBy:                      {Type: field.TypeString, Column: platform.FieldDeletedBy},
 			platform.FieldDisplayID:                      {Type: field.TypeString, Column: platform.FieldDisplayID},
 			platform.FieldTags:                           {Type: field.TypeJSON, Column: platform.FieldTags},
+			platform.FieldSourceDefinitionID:             {Type: field.TypeString, Column: platform.FieldSourceDefinitionID},
+			platform.FieldSourceDefinitionVersion:        {Type: field.TypeString, Column: platform.FieldSourceDefinitionVersion},
+			platform.FieldSourceInstanceID:               {Type: field.TypeString, Column: platform.FieldSourceInstanceID},
+			platform.FieldManagedBy:                      {Type: field.TypeString, Column: platform.FieldManagedBy},
+			platform.FieldIntegrationRunID:               {Type: field.TypeString, Column: platform.FieldIntegrationRunID},
+			platform.FieldSourceKey:                      {Type: field.TypeString, Column: platform.FieldSourceKey},
+			platform.FieldExternalID:                     {Type: field.TypeString, Column: platform.FieldExternalID},
 			platform.FieldOwnerID:                        {Type: field.TypeString, Column: platform.FieldOwnerID},
 			platform.FieldInternalOwner:                  {Type: field.TypeString, Column: platform.FieldInternalOwner},
 			platform.FieldInternalOwnerUserID:            {Type: field.TypeString, Column: platform.FieldInternalOwnerUserID},
@@ -2449,7 +2617,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			platform.FieldMetadata:                       {Type: field.TypeJSON, Column: platform.FieldMetadata},
 		},
 	}
-	graph.Nodes[61] = &sqlgraph.Node{
+	graph.Nodes[62] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   procedure.Table,
 			Columns: procedure.Columns,
@@ -2475,6 +2643,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			procedure.FieldSourceInstanceID:                {Type: field.TypeString, Column: procedure.FieldSourceInstanceID},
 			procedure.FieldManagedBy:                       {Type: field.TypeString, Column: procedure.FieldManagedBy},
 			procedure.FieldIntegrationRunID:                {Type: field.TypeString, Column: procedure.FieldIntegrationRunID},
+			procedure.FieldSourceKey:                       {Type: field.TypeString, Column: procedure.FieldSourceKey},
+			procedure.FieldExternalID:                      {Type: field.TypeString, Column: procedure.FieldExternalID},
 			procedure.FieldOwnerID:                         {Type: field.TypeString, Column: procedure.FieldOwnerID},
 			procedure.FieldName:                            {Type: field.TypeString, Column: procedure.FieldName},
 			procedure.FieldStatus:                          {Type: field.TypeEnum, Column: procedure.FieldStatus},
@@ -2509,7 +2679,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			procedure.FieldWorkflowEligibleMarker:          {Type: field.TypeBool, Column: procedure.FieldWorkflowEligibleMarker},
 		},
 	}
-	graph.Nodes[62] = &sqlgraph.Node{
+	graph.Nodes[63] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   program.Table,
 			Columns: program.Columns,
@@ -2529,6 +2699,13 @@ var schemaGraph = func() *sqlgraph.Schema {
 			program.FieldDeletedBy:                  {Type: field.TypeString, Column: program.FieldDeletedBy},
 			program.FieldDisplayID:                  {Type: field.TypeString, Column: program.FieldDisplayID},
 			program.FieldTags:                       {Type: field.TypeJSON, Column: program.FieldTags},
+			program.FieldSourceDefinitionID:         {Type: field.TypeString, Column: program.FieldSourceDefinitionID},
+			program.FieldSourceDefinitionVersion:    {Type: field.TypeString, Column: program.FieldSourceDefinitionVersion},
+			program.FieldSourceInstanceID:           {Type: field.TypeString, Column: program.FieldSourceInstanceID},
+			program.FieldManagedBy:                  {Type: field.TypeString, Column: program.FieldManagedBy},
+			program.FieldIntegrationRunID:           {Type: field.TypeString, Column: program.FieldIntegrationRunID},
+			program.FieldSourceKey:                  {Type: field.TypeString, Column: program.FieldSourceKey},
+			program.FieldExternalID:                 {Type: field.TypeString, Column: program.FieldExternalID},
 			program.FieldOwnerID:                    {Type: field.TypeString, Column: program.FieldOwnerID},
 			program.FieldProgramKindName:            {Type: field.TypeString, Column: program.FieldProgramKindName},
 			program.FieldProgramKindID:              {Type: field.TypeString, Column: program.FieldProgramKindID},
@@ -2552,7 +2729,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			program.FieldProgramOwnerID:             {Type: field.TypeString, Column: program.FieldProgramOwnerID},
 		},
 	}
-	graph.Nodes[63] = &sqlgraph.Node{
+	graph.Nodes[64] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   programmembership.Table,
 			Columns: programmembership.Columns,
@@ -2573,7 +2750,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			programmembership.FieldUserID:                {Type: field.TypeString, Column: programmembership.FieldUserID},
 		},
 	}
-	graph.Nodes[64] = &sqlgraph.Node{
+	graph.Nodes[65] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   remediation.Table,
 			Columns: remediation.Columns,
@@ -2584,47 +2761,106 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "Remediation",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			remediation.FieldCreatedAt:              {Type: field.TypeTime, Column: remediation.FieldCreatedAt},
-			remediation.FieldUpdatedAt:              {Type: field.TypeTime, Column: remediation.FieldUpdatedAt},
-			remediation.FieldCreatedBy:              {Type: field.TypeString, Column: remediation.FieldCreatedBy},
-			remediation.FieldUpdatedBy:              {Type: field.TypeString, Column: remediation.FieldUpdatedBy},
-			remediation.FieldUpdatedByImpersonator:  {Type: field.TypeString, Column: remediation.FieldUpdatedByImpersonator},
-			remediation.FieldDeletedAt:              {Type: field.TypeTime, Column: remediation.FieldDeletedAt},
-			remediation.FieldDeletedBy:              {Type: field.TypeString, Column: remediation.FieldDeletedBy},
-			remediation.FieldDisplayID:              {Type: field.TypeString, Column: remediation.FieldDisplayID},
-			remediation.FieldTags:                   {Type: field.TypeJSON, Column: remediation.FieldTags},
-			remediation.FieldOwnerID:                {Type: field.TypeString, Column: remediation.FieldOwnerID},
-			remediation.FieldSystemOwned:            {Type: field.TypeBool, Column: remediation.FieldSystemOwned},
-			remediation.FieldInternalNotes:          {Type: field.TypeString, Column: remediation.FieldInternalNotes},
-			remediation.FieldSystemInternalID:       {Type: field.TypeString, Column: remediation.FieldSystemInternalID},
-			remediation.FieldEnvironmentName:        {Type: field.TypeString, Column: remediation.FieldEnvironmentName},
-			remediation.FieldEnvironmentID:          {Type: field.TypeString, Column: remediation.FieldEnvironmentID},
-			remediation.FieldScopeName:              {Type: field.TypeString, Column: remediation.FieldScopeName},
-			remediation.FieldScopeID:                {Type: field.TypeString, Column: remediation.FieldScopeID},
-			remediation.FieldWorkflowEligibleMarker: {Type: field.TypeBool, Column: remediation.FieldWorkflowEligibleMarker},
-			remediation.FieldExternalID:             {Type: field.TypeString, Column: remediation.FieldExternalID},
-			remediation.FieldExternalOwnerID:        {Type: field.TypeString, Column: remediation.FieldExternalOwnerID},
-			remediation.FieldTitle:                  {Type: field.TypeString, Column: remediation.FieldTitle},
-			remediation.FieldStatus:                 {Type: field.TypeEnum, Column: remediation.FieldStatus},
-			remediation.FieldState:                  {Type: field.TypeString, Column: remediation.FieldState},
-			remediation.FieldIntent:                 {Type: field.TypeString, Column: remediation.FieldIntent},
-			remediation.FieldSummary:                {Type: field.TypeString, Column: remediation.FieldSummary},
-			remediation.FieldExplanation:            {Type: field.TypeString, Column: remediation.FieldExplanation},
-			remediation.FieldInstructions:           {Type: field.TypeString, Column: remediation.FieldInstructions},
-			remediation.FieldOwnerReference:         {Type: field.TypeString, Column: remediation.FieldOwnerReference},
-			remediation.FieldRepositoryURI:          {Type: field.TypeString, Column: remediation.FieldRepositoryURI},
-			remediation.FieldPullRequestURI:         {Type: field.TypeString, Column: remediation.FieldPullRequestURI},
-			remediation.FieldTicketReference:        {Type: field.TypeString, Column: remediation.FieldTicketReference},
-			remediation.FieldDueAt:                  {Type: field.TypeTime, Column: remediation.FieldDueAt},
-			remediation.FieldCompletedAt:            {Type: field.TypeTime, Column: remediation.FieldCompletedAt},
-			remediation.FieldPrGeneratedAt:          {Type: field.TypeTime, Column: remediation.FieldPrGeneratedAt},
-			remediation.FieldError:                  {Type: field.TypeString, Column: remediation.FieldError},
-			remediation.FieldSource:                 {Type: field.TypeString, Column: remediation.FieldSource},
-			remediation.FieldExternalURI:            {Type: field.TypeString, Column: remediation.FieldExternalURI},
-			remediation.FieldMetadata:               {Type: field.TypeJSON, Column: remediation.FieldMetadata},
+			remediation.FieldCreatedAt:               {Type: field.TypeTime, Column: remediation.FieldCreatedAt},
+			remediation.FieldUpdatedAt:               {Type: field.TypeTime, Column: remediation.FieldUpdatedAt},
+			remediation.FieldCreatedBy:               {Type: field.TypeString, Column: remediation.FieldCreatedBy},
+			remediation.FieldUpdatedBy:               {Type: field.TypeString, Column: remediation.FieldUpdatedBy},
+			remediation.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: remediation.FieldUpdatedByImpersonator},
+			remediation.FieldDeletedAt:               {Type: field.TypeTime, Column: remediation.FieldDeletedAt},
+			remediation.FieldDeletedBy:               {Type: field.TypeString, Column: remediation.FieldDeletedBy},
+			remediation.FieldDisplayID:               {Type: field.TypeString, Column: remediation.FieldDisplayID},
+			remediation.FieldTags:                    {Type: field.TypeJSON, Column: remediation.FieldTags},
+			remediation.FieldSourceDefinitionID:      {Type: field.TypeString, Column: remediation.FieldSourceDefinitionID},
+			remediation.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: remediation.FieldSourceDefinitionVersion},
+			remediation.FieldSourceInstanceID:        {Type: field.TypeString, Column: remediation.FieldSourceInstanceID},
+			remediation.FieldManagedBy:               {Type: field.TypeString, Column: remediation.FieldManagedBy},
+			remediation.FieldIntegrationRunID:        {Type: field.TypeString, Column: remediation.FieldIntegrationRunID},
+			remediation.FieldSourceKey:               {Type: field.TypeString, Column: remediation.FieldSourceKey},
+			remediation.FieldExternalID:              {Type: field.TypeString, Column: remediation.FieldExternalID},
+			remediation.FieldOwnerID:                 {Type: field.TypeString, Column: remediation.FieldOwnerID},
+			remediation.FieldSystemOwned:             {Type: field.TypeBool, Column: remediation.FieldSystemOwned},
+			remediation.FieldInternalNotes:           {Type: field.TypeString, Column: remediation.FieldInternalNotes},
+			remediation.FieldSystemInternalID:        {Type: field.TypeString, Column: remediation.FieldSystemInternalID},
+			remediation.FieldEnvironmentName:         {Type: field.TypeString, Column: remediation.FieldEnvironmentName},
+			remediation.FieldEnvironmentID:           {Type: field.TypeString, Column: remediation.FieldEnvironmentID},
+			remediation.FieldScopeName:               {Type: field.TypeString, Column: remediation.FieldScopeName},
+			remediation.FieldScopeID:                 {Type: field.TypeString, Column: remediation.FieldScopeID},
+			remediation.FieldWorkflowEligibleMarker:  {Type: field.TypeBool, Column: remediation.FieldWorkflowEligibleMarker},
+			remediation.FieldExternalOwnerID:         {Type: field.TypeString, Column: remediation.FieldExternalOwnerID},
+			remediation.FieldTitle:                   {Type: field.TypeString, Column: remediation.FieldTitle},
+			remediation.FieldStatus:                  {Type: field.TypeEnum, Column: remediation.FieldStatus},
+			remediation.FieldState:                   {Type: field.TypeString, Column: remediation.FieldState},
+			remediation.FieldIntent:                  {Type: field.TypeString, Column: remediation.FieldIntent},
+			remediation.FieldSummary:                 {Type: field.TypeString, Column: remediation.FieldSummary},
+			remediation.FieldExplanation:             {Type: field.TypeString, Column: remediation.FieldExplanation},
+			remediation.FieldInstructions:            {Type: field.TypeString, Column: remediation.FieldInstructions},
+			remediation.FieldOwnerReference:          {Type: field.TypeString, Column: remediation.FieldOwnerReference},
+			remediation.FieldRepositoryURI:           {Type: field.TypeString, Column: remediation.FieldRepositoryURI},
+			remediation.FieldPullRequestURI:          {Type: field.TypeString, Column: remediation.FieldPullRequestURI},
+			remediation.FieldTicketReference:         {Type: field.TypeString, Column: remediation.FieldTicketReference},
+			remediation.FieldDueAt:                   {Type: field.TypeTime, Column: remediation.FieldDueAt},
+			remediation.FieldCompletedAt:             {Type: field.TypeTime, Column: remediation.FieldCompletedAt},
+			remediation.FieldPrGeneratedAt:           {Type: field.TypeTime, Column: remediation.FieldPrGeneratedAt},
+			remediation.FieldError:                   {Type: field.TypeString, Column: remediation.FieldError},
+			remediation.FieldSource:                  {Type: field.TypeString, Column: remediation.FieldSource},
+			remediation.FieldExternalURI:             {Type: field.TypeString, Column: remediation.FieldExternalURI},
+			remediation.FieldMetadata:                {Type: field.TypeJSON, Column: remediation.FieldMetadata},
 		},
 	}
-	graph.Nodes[65] = &sqlgraph.Node{
+	graph.Nodes[66] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   report.Table,
+			Columns: report.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeString,
+				Column: report.FieldID,
+			},
+		},
+		Type: "Report",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			report.FieldCreatedAt:             {Type: field.TypeTime, Column: report.FieldCreatedAt},
+			report.FieldUpdatedAt:             {Type: field.TypeTime, Column: report.FieldUpdatedAt},
+			report.FieldCreatedBy:             {Type: field.TypeString, Column: report.FieldCreatedBy},
+			report.FieldUpdatedBy:             {Type: field.TypeString, Column: report.FieldUpdatedBy},
+			report.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: report.FieldUpdatedByImpersonator},
+			report.FieldDeletedAt:             {Type: field.TypeTime, Column: report.FieldDeletedAt},
+			report.FieldDeletedBy:             {Type: field.TypeString, Column: report.FieldDeletedBy},
+			report.FieldDisplayID:             {Type: field.TypeString, Column: report.FieldDisplayID},
+			report.FieldTags:                  {Type: field.TypeJSON, Column: report.FieldTags},
+			report.FieldRequestorID:           {Type: field.TypeString, Column: report.FieldRequestorID},
+			report.FieldOwnerID:               {Type: field.TypeString, Column: report.FieldOwnerID},
+			report.FieldReportKindName:        {Type: field.TypeString, Column: report.FieldReportKindName},
+			report.FieldReportKindID:          {Type: field.TypeString, Column: report.FieldReportKindID},
+			report.FieldName:                  {Type: field.TypeString, Column: report.FieldName},
+			report.FieldQuery:                 {Type: field.TypeString, Column: report.FieldQuery},
+			report.FieldVariables:             {Type: field.TypeJSON, Column: report.FieldVariables},
+			report.FieldStatus:                {Type: field.TypeEnum, Column: report.FieldStatus},
+			report.FieldVisibility:            {Type: field.TypeEnum, Column: report.FieldVisibility},
+			report.FieldReportOwnerID:         {Type: field.TypeString, Column: report.FieldReportOwnerID},
+		},
+	}
+	graph.Nodes[67] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   reportmembership.Table,
+			Columns: reportmembership.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeString,
+				Column: reportmembership.FieldID,
+			},
+		},
+		Type: "ReportMembership",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			reportmembership.FieldCreatedAt:             {Type: field.TypeTime, Column: reportmembership.FieldCreatedAt},
+			reportmembership.FieldUpdatedAt:             {Type: field.TypeTime, Column: reportmembership.FieldUpdatedAt},
+			reportmembership.FieldCreatedBy:             {Type: field.TypeString, Column: reportmembership.FieldCreatedBy},
+			reportmembership.FieldUpdatedBy:             {Type: field.TypeString, Column: reportmembership.FieldUpdatedBy},
+			reportmembership.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: reportmembership.FieldUpdatedByImpersonator},
+			reportmembership.FieldRole:                  {Type: field.TypeEnum, Column: reportmembership.FieldRole},
+			reportmembership.FieldReportID:              {Type: field.TypeString, Column: reportmembership.FieldReportID},
+			reportmembership.FieldUserID:                {Type: field.TypeString, Column: reportmembership.FieldUserID},
+		},
+	}
+	graph.Nodes[68] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   review.Table,
 			Columns: review.Columns,
@@ -2635,44 +2871,68 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "Review",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			review.FieldCreatedAt:             {Type: field.TypeTime, Column: review.FieldCreatedAt},
-			review.FieldUpdatedAt:             {Type: field.TypeTime, Column: review.FieldUpdatedAt},
-			review.FieldCreatedBy:             {Type: field.TypeString, Column: review.FieldCreatedBy},
-			review.FieldUpdatedBy:             {Type: field.TypeString, Column: review.FieldUpdatedBy},
-			review.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: review.FieldUpdatedByImpersonator},
-			review.FieldDeletedAt:             {Type: field.TypeTime, Column: review.FieldDeletedAt},
-			review.FieldDeletedBy:             {Type: field.TypeString, Column: review.FieldDeletedBy},
-			review.FieldTags:                  {Type: field.TypeJSON, Column: review.FieldTags},
-			review.FieldOwnerID:               {Type: field.TypeString, Column: review.FieldOwnerID},
-			review.FieldSystemOwned:           {Type: field.TypeBool, Column: review.FieldSystemOwned},
-			review.FieldInternalNotes:         {Type: field.TypeString, Column: review.FieldInternalNotes},
-			review.FieldSystemInternalID:      {Type: field.TypeString, Column: review.FieldSystemInternalID},
-			review.FieldEnvironmentName:       {Type: field.TypeString, Column: review.FieldEnvironmentName},
-			review.FieldEnvironmentID:         {Type: field.TypeString, Column: review.FieldEnvironmentID},
-			review.FieldScopeName:             {Type: field.TypeString, Column: review.FieldScopeName},
-			review.FieldScopeID:               {Type: field.TypeString, Column: review.FieldScopeID},
-			review.FieldExternalID:            {Type: field.TypeString, Column: review.FieldExternalID},
-			review.FieldExternalOwnerID:       {Type: field.TypeString, Column: review.FieldExternalOwnerID},
-			review.FieldTitle:                 {Type: field.TypeString, Column: review.FieldTitle},
-			review.FieldState:                 {Type: field.TypeString, Column: review.FieldState},
-			review.FieldStatus:                {Type: field.TypeEnum, Column: review.FieldStatus},
-			review.FieldCategory:              {Type: field.TypeString, Column: review.FieldCategory},
-			review.FieldClassification:        {Type: field.TypeString, Column: review.FieldClassification},
-			review.FieldSummary:               {Type: field.TypeString, Column: review.FieldSummary},
-			review.FieldDetails:               {Type: field.TypeString, Column: review.FieldDetails},
-			review.FieldReporter:              {Type: field.TypeString, Column: review.FieldReporter},
-			review.FieldApproved:              {Type: field.TypeBool, Column: review.FieldApproved},
-			review.FieldReviewedAt:            {Type: field.TypeTime, Column: review.FieldReviewedAt},
-			review.FieldReportedAt:            {Type: field.TypeTime, Column: review.FieldReportedAt},
-			review.FieldApprovedAt:            {Type: field.TypeTime, Column: review.FieldApprovedAt},
-			review.FieldReviewerID:            {Type: field.TypeString, Column: review.FieldReviewerID},
-			review.FieldSource:                {Type: field.TypeString, Column: review.FieldSource},
-			review.FieldExternalURI:           {Type: field.TypeString, Column: review.FieldExternalURI},
-			review.FieldMetadata:              {Type: field.TypeJSON, Column: review.FieldMetadata},
-			review.FieldRawPayload:            {Type: field.TypeJSON, Column: review.FieldRawPayload},
+			review.FieldCreatedAt:                     {Type: field.TypeTime, Column: review.FieldCreatedAt},
+			review.FieldUpdatedAt:                     {Type: field.TypeTime, Column: review.FieldUpdatedAt},
+			review.FieldCreatedBy:                     {Type: field.TypeString, Column: review.FieldCreatedBy},
+			review.FieldUpdatedBy:                     {Type: field.TypeString, Column: review.FieldUpdatedBy},
+			review.FieldUpdatedByImpersonator:         {Type: field.TypeString, Column: review.FieldUpdatedByImpersonator},
+			review.FieldDeletedAt:                     {Type: field.TypeTime, Column: review.FieldDeletedAt},
+			review.FieldDeletedBy:                     {Type: field.TypeString, Column: review.FieldDeletedBy},
+			review.FieldTags:                          {Type: field.TypeJSON, Column: review.FieldTags},
+			review.FieldSourceDefinitionID:            {Type: field.TypeString, Column: review.FieldSourceDefinitionID},
+			review.FieldSourceDefinitionVersion:       {Type: field.TypeString, Column: review.FieldSourceDefinitionVersion},
+			review.FieldSourceInstanceID:              {Type: field.TypeString, Column: review.FieldSourceInstanceID},
+			review.FieldManagedBy:                     {Type: field.TypeString, Column: review.FieldManagedBy},
+			review.FieldIntegrationRunID:              {Type: field.TypeString, Column: review.FieldIntegrationRunID},
+			review.FieldSourceKey:                     {Type: field.TypeString, Column: review.FieldSourceKey},
+			review.FieldExternalID:                    {Type: field.TypeString, Column: review.FieldExternalID},
+			review.FieldOwnerID:                       {Type: field.TypeString, Column: review.FieldOwnerID},
+			review.FieldInternalOwner:                 {Type: field.TypeString, Column: review.FieldInternalOwner},
+			review.FieldInternalOwnerUserID:           {Type: field.TypeString, Column: review.FieldInternalOwnerUserID},
+			review.FieldInternalOwnerGroupID:          {Type: field.TypeString, Column: review.FieldInternalOwnerGroupID},
+			review.FieldInternalOwnerIdentityHolderID: {Type: field.TypeString, Column: review.FieldInternalOwnerIdentityHolderID},
+			review.FieldReviewedBy:                    {Type: field.TypeString, Column: review.FieldReviewedBy},
+			review.FieldReviewedByUserID:              {Type: field.TypeString, Column: review.FieldReviewedByUserID},
+			review.FieldReviewedByGroupID:             {Type: field.TypeString, Column: review.FieldReviewedByGroupID},
+			review.FieldReviewedByIdentityHolderID:    {Type: field.TypeString, Column: review.FieldReviewedByIdentityHolderID},
+			review.FieldDelegateName:                  {Type: field.TypeString, Column: review.FieldDelegateName},
+			review.FieldDelegateUserID:                {Type: field.TypeString, Column: review.FieldDelegateUserID},
+			review.FieldDelegateGroupID:               {Type: field.TypeString, Column: review.FieldDelegateGroupID},
+			review.FieldDelegateIdentityHolderID:      {Type: field.TypeString, Column: review.FieldDelegateIdentityHolderID},
+			review.FieldSystemOwned:                   {Type: field.TypeBool, Column: review.FieldSystemOwned},
+			review.FieldInternalNotes:                 {Type: field.TypeString, Column: review.FieldInternalNotes},
+			review.FieldSystemInternalID:              {Type: field.TypeString, Column: review.FieldSystemInternalID},
+			review.FieldReviewKindName:                {Type: field.TypeString, Column: review.FieldReviewKindName},
+			review.FieldReviewKindID:                  {Type: field.TypeString, Column: review.FieldReviewKindID},
+			review.FieldReviewClassificationName:      {Type: field.TypeString, Column: review.FieldReviewClassificationName},
+			review.FieldReviewClassificationID:        {Type: field.TypeString, Column: review.FieldReviewClassificationID},
+			review.FieldReviewStateName:               {Type: field.TypeString, Column: review.FieldReviewStateName},
+			review.FieldReviewStateID:                 {Type: field.TypeString, Column: review.FieldReviewStateID},
+			review.FieldEnvironmentName:               {Type: field.TypeString, Column: review.FieldEnvironmentName},
+			review.FieldEnvironmentID:                 {Type: field.TypeString, Column: review.FieldEnvironmentID},
+			review.FieldScopeName:                     {Type: field.TypeString, Column: review.FieldScopeName},
+			review.FieldScopeID:                       {Type: field.TypeString, Column: review.FieldScopeID},
+			review.FieldExternalOwnerID:               {Type: field.TypeString, Column: review.FieldExternalOwnerID},
+			review.FieldTitle:                         {Type: field.TypeString, Column: review.FieldTitle},
+			review.FieldState:                         {Type: field.TypeString, Column: review.FieldState},
+			review.FieldStatus:                        {Type: field.TypeEnum, Column: review.FieldStatus},
+			review.FieldCategory:                      {Type: field.TypeString, Column: review.FieldCategory},
+			review.FieldClassification:                {Type: field.TypeString, Column: review.FieldClassification},
+			review.FieldSummary:                       {Type: field.TypeString, Column: review.FieldSummary},
+			review.FieldDetails:                       {Type: field.TypeString, Column: review.FieldDetails},
+			review.FieldReporter:                      {Type: field.TypeString, Column: review.FieldReporter},
+			review.FieldApproved:                      {Type: field.TypeBool, Column: review.FieldApproved},
+			review.FieldReviewedAt:                    {Type: field.TypeTime, Column: review.FieldReviewedAt},
+			review.FieldReportedAt:                    {Type: field.TypeTime, Column: review.FieldReportedAt},
+			review.FieldApprovedAt:                    {Type: field.TypeTime, Column: review.FieldApprovedAt},
+			review.FieldReviewerID:                    {Type: field.TypeString, Column: review.FieldReviewerID},
+			review.FieldSource:                        {Type: field.TypeString, Column: review.FieldSource},
+			review.FieldExternalURI:                   {Type: field.TypeString, Column: review.FieldExternalURI},
+			review.FieldMetadata:                      {Type: field.TypeJSON, Column: review.FieldMetadata},
+			review.FieldRawPayload:                    {Type: field.TypeJSON, Column: review.FieldRawPayload},
 		},
 	}
-	graph.Nodes[66] = &sqlgraph.Node{
+	graph.Nodes[69] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   risk.Table,
 			Columns: risk.Columns,
@@ -2697,6 +2957,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			risk.FieldSourceInstanceID:            {Type: field.TypeString, Column: risk.FieldSourceInstanceID},
 			risk.FieldManagedBy:                   {Type: field.TypeString, Column: risk.FieldManagedBy},
 			risk.FieldIntegrationRunID:            {Type: field.TypeString, Column: risk.FieldIntegrationRunID},
+			risk.FieldSourceKey:                   {Type: field.TypeString, Column: risk.FieldSourceKey},
+			risk.FieldExternalID:                  {Type: field.TypeString, Column: risk.FieldExternalID},
 			risk.FieldOwnerID:                     {Type: field.TypeString, Column: risk.FieldOwnerID},
 			risk.FieldStakeholderName:             {Type: field.TypeString, Column: risk.FieldStakeholderName},
 			risk.FieldStakeholderUserID:           {Type: field.TypeString, Column: risk.FieldStakeholderUserID},
@@ -2715,7 +2977,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 			risk.FieldScopeName:                   {Type: field.TypeString, Column: risk.FieldScopeName},
 			risk.FieldScopeID:                     {Type: field.TypeString, Column: risk.FieldScopeID},
 			risk.FieldWorkflowEligibleMarker:      {Type: field.TypeBool, Column: risk.FieldWorkflowEligibleMarker},
-			risk.FieldExternalID:                  {Type: field.TypeString, Column: risk.FieldExternalID},
 			risk.FieldIntegrationID:               {Type: field.TypeString, Column: risk.FieldIntegrationID},
 			risk.FieldObservedAt:                  {Type: field.TypeTime, Column: risk.FieldObservedAt},
 			risk.FieldExternalUUID:                {Type: field.TypeString, Column: risk.FieldExternalUUID},
@@ -2723,7 +2984,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			risk.FieldStatus:                      {Type: field.TypeEnum, Column: risk.FieldStatus},
 			risk.FieldImpact:                      {Type: field.TypeEnum, Column: risk.FieldImpact},
 			risk.FieldLikelihood:                  {Type: field.TypeEnum, Column: risk.FieldLikelihood},
-			risk.FieldScore:                       {Type: field.TypeInt, Column: risk.FieldScore},
+			risk.FieldScore:                       {Type: field.TypeFloat64, Column: risk.FieldScore},
 			risk.FieldMitigation:                  {Type: field.TypeString, Column: risk.FieldMitigation},
 			risk.FieldMitigationJSON:              {Type: field.TypeJSON, Column: risk.FieldMitigationJSON},
 			risk.FieldDetails:                     {Type: field.TypeString, Column: risk.FieldDetails},
@@ -2738,11 +2999,13 @@ var schemaGraph = func() *sqlgraph.Schema {
 			risk.FieldReviewFrequency:             {Type: field.TypeEnum, Column: risk.FieldReviewFrequency},
 			risk.FieldDueDate:                     {Type: field.TypeTime, Column: risk.FieldDueDate},
 			risk.FieldNextReviewDueAt:             {Type: field.TypeTime, Column: risk.FieldNextReviewDueAt},
-			risk.FieldResidualScore:               {Type: field.TypeInt, Column: risk.FieldResidualScore},
+			risk.FieldResidualScore:               {Type: field.TypeFloat64, Column: risk.FieldResidualScore},
+			risk.FieldResidualImpact:              {Type: field.TypeEnum, Column: risk.FieldResidualImpact},
+			risk.FieldResidualLikelihood:          {Type: field.TypeEnum, Column: risk.FieldResidualLikelihood},
 			risk.FieldRiskDecision:                {Type: field.TypeEnum, Column: risk.FieldRiskDecision},
 		},
 	}
-	graph.Nodes[67] = &sqlgraph.Node{
+	graph.Nodes[70] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   sladefinition.Table,
 			Columns: sladefinition.Columns,
@@ -2767,7 +3030,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			sladefinition.FieldSecurityLevel:         {Type: field.TypeEnum, Column: sladefinition.FieldSecurityLevel},
 		},
 	}
-	graph.Nodes[68] = &sqlgraph.Node{
+	graph.Nodes[71] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   scan.Table,
 			Columns: scan.Columns,
@@ -2786,6 +3049,13 @@ var schemaGraph = func() *sqlgraph.Schema {
 			scan.FieldDeletedAt:                  {Type: field.TypeTime, Column: scan.FieldDeletedAt},
 			scan.FieldDeletedBy:                  {Type: field.TypeString, Column: scan.FieldDeletedBy},
 			scan.FieldTags:                       {Type: field.TypeJSON, Column: scan.FieldTags},
+			scan.FieldSourceDefinitionID:         {Type: field.TypeString, Column: scan.FieldSourceDefinitionID},
+			scan.FieldSourceDefinitionVersion:    {Type: field.TypeString, Column: scan.FieldSourceDefinitionVersion},
+			scan.FieldSourceInstanceID:           {Type: field.TypeString, Column: scan.FieldSourceInstanceID},
+			scan.FieldManagedBy:                  {Type: field.TypeString, Column: scan.FieldManagedBy},
+			scan.FieldIntegrationRunID:           {Type: field.TypeString, Column: scan.FieldIntegrationRunID},
+			scan.FieldSourceKey:                  {Type: field.TypeString, Column: scan.FieldSourceKey},
+			scan.FieldExternalID:                 {Type: field.TypeString, Column: scan.FieldExternalID},
 			scan.FieldOwnerID:                    {Type: field.TypeString, Column: scan.FieldOwnerID},
 			scan.FieldSystemOwned:                {Type: field.TypeBool, Column: scan.FieldSystemOwned},
 			scan.FieldInternalNotes:              {Type: field.TypeString, Column: scan.FieldInternalNotes},
@@ -2816,7 +3086,66 @@ var schemaGraph = func() *sqlgraph.Schema {
 			scan.FieldStatus:                     {Type: field.TypeEnum, Column: scan.FieldStatus},
 		},
 	}
-	graph.Nodes[69] = &sqlgraph.Node{
+	graph.Nodes[72] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   sharelink.Table,
+			Columns: sharelink.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeString,
+				Column: sharelink.FieldID,
+			},
+		},
+		Type: "ShareLink",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			sharelink.FieldCreatedAt:             {Type: field.TypeTime, Column: sharelink.FieldCreatedAt},
+			sharelink.FieldUpdatedAt:             {Type: field.TypeTime, Column: sharelink.FieldUpdatedAt},
+			sharelink.FieldCreatedBy:             {Type: field.TypeString, Column: sharelink.FieldCreatedBy},
+			sharelink.FieldUpdatedBy:             {Type: field.TypeString, Column: sharelink.FieldUpdatedBy},
+			sharelink.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: sharelink.FieldUpdatedByImpersonator},
+			sharelink.FieldDeletedAt:             {Type: field.TypeTime, Column: sharelink.FieldDeletedAt},
+			sharelink.FieldDeletedBy:             {Type: field.TypeString, Column: sharelink.FieldDeletedBy},
+			sharelink.FieldOwnerID:               {Type: field.TypeString, Column: sharelink.FieldOwnerID},
+			sharelink.FieldName:                  {Type: field.TypeString, Column: sharelink.FieldName},
+			sharelink.FieldExpiresAt:             {Type: field.TypeTime, Column: sharelink.FieldExpiresAt},
+			sharelink.FieldMaxUses:               {Type: field.TypeInt, Column: sharelink.FieldMaxUses},
+			sharelink.FieldUseCount:              {Type: field.TypeInt, Column: sharelink.FieldUseCount},
+			sharelink.FieldRecipientEmails:       {Type: field.TypeJSON, Column: sharelink.FieldRecipientEmails},
+			sharelink.FieldLandingPage:           {Type: field.TypeBool, Column: sharelink.FieldLandingPage},
+			sharelink.FieldRequireSession:        {Type: field.TypeBool, Column: sharelink.FieldRequireSession},
+			sharelink.FieldCodeHash:              {Type: field.TypeBytes, Column: sharelink.FieldCodeHash},
+			sharelink.FieldCodeExpiresAt:         {Type: field.TypeTime, Column: sharelink.FieldCodeExpiresAt},
+			sharelink.FieldCodeAttempts:          {Type: field.TypeInt, Column: sharelink.FieldCodeAttempts},
+			sharelink.FieldRevokedAt:             {Type: field.TypeTime, Column: sharelink.FieldRevokedAt},
+			sharelink.FieldToken:                 {Type: field.TypeString, Column: sharelink.FieldToken},
+			sharelink.FieldSecret:                {Type: field.TypeBytes, Column: sharelink.FieldSecret},
+		},
+	}
+	graph.Nodes[73] = &sqlgraph.Node{
+		NodeSpec: sqlgraph.NodeSpec{
+			Table:   sharelinkaccessevent.Table,
+			Columns: sharelinkaccessevent.Columns,
+			ID: &sqlgraph.FieldSpec{
+				Type:   field.TypeString,
+				Column: sharelinkaccessevent.FieldID,
+			},
+		},
+		Type: "ShareLinkAccessEvent",
+		Fields: map[string]*sqlgraph.FieldSpec{
+			sharelinkaccessevent.FieldCreatedAt:             {Type: field.TypeTime, Column: sharelinkaccessevent.FieldCreatedAt},
+			sharelinkaccessevent.FieldUpdatedAt:             {Type: field.TypeTime, Column: sharelinkaccessevent.FieldUpdatedAt},
+			sharelinkaccessevent.FieldCreatedBy:             {Type: field.TypeString, Column: sharelinkaccessevent.FieldCreatedBy},
+			sharelinkaccessevent.FieldUpdatedBy:             {Type: field.TypeString, Column: sharelinkaccessevent.FieldUpdatedBy},
+			sharelinkaccessevent.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: sharelinkaccessevent.FieldUpdatedByImpersonator},
+			sharelinkaccessevent.FieldDeletedAt:             {Type: field.TypeTime, Column: sharelinkaccessevent.FieldDeletedAt},
+			sharelinkaccessevent.FieldDeletedBy:             {Type: field.TypeString, Column: sharelinkaccessevent.FieldDeletedBy},
+			sharelinkaccessevent.FieldOwnerID:               {Type: field.TypeString, Column: sharelinkaccessevent.FieldOwnerID},
+			sharelinkaccessevent.FieldShareLinkID:           {Type: field.TypeString, Column: sharelinkaccessevent.FieldShareLinkID},
+			sharelinkaccessevent.FieldFileID:                {Type: field.TypeString, Column: sharelinkaccessevent.FieldFileID},
+			sharelinkaccessevent.FieldIPAddress:             {Type: field.TypeString, Column: sharelinkaccessevent.FieldIPAddress},
+			sharelinkaccessevent.FieldUserAgent:             {Type: field.TypeString, Column: sharelinkaccessevent.FieldUserAgent},
+		},
+	}
+	graph.Nodes[74] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   standard.Table,
 			Columns: standard.Columns,
@@ -2856,7 +3185,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			standard.FieldLogoFileID:            {Type: field.TypeString, Column: standard.FieldLogoFileID},
 		},
 	}
-	graph.Nodes[70] = &sqlgraph.Node{
+	graph.Nodes[75] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   subcontrol.Table,
 			Columns: subcontrol.Columns,
@@ -2876,6 +3205,13 @@ var schemaGraph = func() *sqlgraph.Schema {
 			subcontrol.FieldDeletedBy:                  {Type: field.TypeString, Column: subcontrol.FieldDeletedBy},
 			subcontrol.FieldDisplayID:                  {Type: field.TypeString, Column: subcontrol.FieldDisplayID},
 			subcontrol.FieldTags:                       {Type: field.TypeJSON, Column: subcontrol.FieldTags},
+			subcontrol.FieldSourceDefinitionID:         {Type: field.TypeString, Column: subcontrol.FieldSourceDefinitionID},
+			subcontrol.FieldSourceDefinitionVersion:    {Type: field.TypeString, Column: subcontrol.FieldSourceDefinitionVersion},
+			subcontrol.FieldSourceInstanceID:           {Type: field.TypeString, Column: subcontrol.FieldSourceInstanceID},
+			subcontrol.FieldManagedBy:                  {Type: field.TypeString, Column: subcontrol.FieldManagedBy},
+			subcontrol.FieldIntegrationRunID:           {Type: field.TypeString, Column: subcontrol.FieldIntegrationRunID},
+			subcontrol.FieldSourceKey:                  {Type: field.TypeString, Column: subcontrol.FieldSourceKey},
+			subcontrol.FieldExternalID:                 {Type: field.TypeString, Column: subcontrol.FieldExternalID},
 			subcontrol.FieldExternalUUID:               {Type: field.TypeString, Column: subcontrol.FieldExternalUUID},
 			subcontrol.FieldTitle:                      {Type: field.TypeString, Column: subcontrol.FieldTitle},
 			subcontrol.FieldDescription:                {Type: field.TypeString, Column: subcontrol.FieldDescription},
@@ -2912,12 +3248,14 @@ var schemaGraph = func() *sqlgraph.Schema {
 			subcontrol.FieldSystemInternalID:           {Type: field.TypeString, Column: subcontrol.FieldSystemInternalID},
 			subcontrol.FieldSubcontrolKindName:         {Type: field.TypeString, Column: subcontrol.FieldSubcontrolKindName},
 			subcontrol.FieldSubcontrolKindID:           {Type: field.TypeString, Column: subcontrol.FieldSubcontrolKindID},
+			subcontrol.FieldControlOriginName:          {Type: field.TypeString, Column: subcontrol.FieldControlOriginName},
+			subcontrol.FieldControlOriginID:            {Type: field.TypeString, Column: subcontrol.FieldControlOriginID},
 			subcontrol.FieldWorkflowEligibleMarker:     {Type: field.TypeBool, Column: subcontrol.FieldWorkflowEligibleMarker},
 			subcontrol.FieldRefCode:                    {Type: field.TypeString, Column: subcontrol.FieldRefCode},
 			subcontrol.FieldControlID:                  {Type: field.TypeString, Column: subcontrol.FieldControlID},
 		},
 	}
-	graph.Nodes[71] = &sqlgraph.Node{
+	graph.Nodes[76] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   subprocessor.Table,
 			Columns: subprocessor.Columns,
@@ -2946,7 +3284,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			subprocessor.FieldLogoFileID:            {Type: field.TypeString, Column: subprocessor.FieldLogoFileID},
 		},
 	}
-	graph.Nodes[72] = &sqlgraph.Node{
+	graph.Nodes[77] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   subscriber.Table,
 			Columns: subscriber.Columns,
@@ -2981,7 +3319,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			subscriber.FieldUserID:                {Type: field.TypeString, Column: subscriber.FieldUserID},
 		},
 	}
-	graph.Nodes[73] = &sqlgraph.Node{
+	graph.Nodes[78] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   systemdetail.Table,
 			Columns: systemdetail.Columns,
@@ -2992,27 +3330,34 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "SystemDetail",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			systemdetail.FieldCreatedAt:             {Type: field.TypeTime, Column: systemdetail.FieldCreatedAt},
-			systemdetail.FieldUpdatedAt:             {Type: field.TypeTime, Column: systemdetail.FieldUpdatedAt},
-			systemdetail.FieldCreatedBy:             {Type: field.TypeString, Column: systemdetail.FieldCreatedBy},
-			systemdetail.FieldUpdatedBy:             {Type: field.TypeString, Column: systemdetail.FieldUpdatedBy},
-			systemdetail.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: systemdetail.FieldUpdatedByImpersonator},
-			systemdetail.FieldDeletedAt:             {Type: field.TypeTime, Column: systemdetail.FieldDeletedAt},
-			systemdetail.FieldDeletedBy:             {Type: field.TypeString, Column: systemdetail.FieldDeletedBy},
-			systemdetail.FieldDisplayID:             {Type: field.TypeString, Column: systemdetail.FieldDisplayID},
-			systemdetail.FieldTags:                  {Type: field.TypeJSON, Column: systemdetail.FieldTags},
-			systemdetail.FieldOwnerID:               {Type: field.TypeString, Column: systemdetail.FieldOwnerID},
-			systemdetail.FieldSystemName:            {Type: field.TypeString, Column: systemdetail.FieldSystemName},
-			systemdetail.FieldVersion:               {Type: field.TypeString, Column: systemdetail.FieldVersion},
-			systemdetail.FieldDescription:           {Type: field.TypeString, Column: systemdetail.FieldDescription},
-			systemdetail.FieldAuthorizationBoundary: {Type: field.TypeString, Column: systemdetail.FieldAuthorizationBoundary},
-			systemdetail.FieldSensitivityLevel:      {Type: field.TypeEnum, Column: systemdetail.FieldSensitivityLevel},
-			systemdetail.FieldLastReviewed:          {Type: field.TypeTime, Column: systemdetail.FieldLastReviewed},
-			systemdetail.FieldRevisionHistory:       {Type: field.TypeJSON, Column: systemdetail.FieldRevisionHistory},
-			systemdetail.FieldOscalMetadataJSON:     {Type: field.TypeJSON, Column: systemdetail.FieldOscalMetadataJSON},
+			systemdetail.FieldCreatedAt:               {Type: field.TypeTime, Column: systemdetail.FieldCreatedAt},
+			systemdetail.FieldUpdatedAt:               {Type: field.TypeTime, Column: systemdetail.FieldUpdatedAt},
+			systemdetail.FieldCreatedBy:               {Type: field.TypeString, Column: systemdetail.FieldCreatedBy},
+			systemdetail.FieldUpdatedBy:               {Type: field.TypeString, Column: systemdetail.FieldUpdatedBy},
+			systemdetail.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: systemdetail.FieldUpdatedByImpersonator},
+			systemdetail.FieldDeletedAt:               {Type: field.TypeTime, Column: systemdetail.FieldDeletedAt},
+			systemdetail.FieldDeletedBy:               {Type: field.TypeString, Column: systemdetail.FieldDeletedBy},
+			systemdetail.FieldDisplayID:               {Type: field.TypeString, Column: systemdetail.FieldDisplayID},
+			systemdetail.FieldTags:                    {Type: field.TypeJSON, Column: systemdetail.FieldTags},
+			systemdetail.FieldSourceDefinitionID:      {Type: field.TypeString, Column: systemdetail.FieldSourceDefinitionID},
+			systemdetail.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: systemdetail.FieldSourceDefinitionVersion},
+			systemdetail.FieldSourceInstanceID:        {Type: field.TypeString, Column: systemdetail.FieldSourceInstanceID},
+			systemdetail.FieldManagedBy:               {Type: field.TypeString, Column: systemdetail.FieldManagedBy},
+			systemdetail.FieldIntegrationRunID:        {Type: field.TypeString, Column: systemdetail.FieldIntegrationRunID},
+			systemdetail.FieldSourceKey:               {Type: field.TypeString, Column: systemdetail.FieldSourceKey},
+			systemdetail.FieldExternalID:              {Type: field.TypeString, Column: systemdetail.FieldExternalID},
+			systemdetail.FieldOwnerID:                 {Type: field.TypeString, Column: systemdetail.FieldOwnerID},
+			systemdetail.FieldSystemName:              {Type: field.TypeString, Column: systemdetail.FieldSystemName},
+			systemdetail.FieldVersion:                 {Type: field.TypeString, Column: systemdetail.FieldVersion},
+			systemdetail.FieldDescription:             {Type: field.TypeString, Column: systemdetail.FieldDescription},
+			systemdetail.FieldAuthorizationBoundary:   {Type: field.TypeString, Column: systemdetail.FieldAuthorizationBoundary},
+			systemdetail.FieldSensitivityLevel:        {Type: field.TypeEnum, Column: systemdetail.FieldSensitivityLevel},
+			systemdetail.FieldLastReviewed:            {Type: field.TypeTime, Column: systemdetail.FieldLastReviewed},
+			systemdetail.FieldRevisionHistory:         {Type: field.TypeJSON, Column: systemdetail.FieldRevisionHistory},
+			systemdetail.FieldOscalMetadataJSON:       {Type: field.TypeJSON, Column: systemdetail.FieldOscalMetadataJSON},
 		},
 	}
-	graph.Nodes[74] = &sqlgraph.Node{
+	graph.Nodes[79] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   tfasetting.Table,
 			Columns: tfasetting.Columns,
@@ -3039,7 +3384,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			tfasetting.FieldTotpAllowed:           {Type: field.TypeBool, Column: tfasetting.FieldTotpAllowed},
 		},
 	}
-	graph.Nodes[75] = &sqlgraph.Node{
+	graph.Nodes[80] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   tagdefinition.Table,
 			Columns: tagdefinition.Columns,
@@ -3050,25 +3395,32 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "TagDefinition",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			tagdefinition.FieldCreatedAt:             {Type: field.TypeTime, Column: tagdefinition.FieldCreatedAt},
-			tagdefinition.FieldUpdatedAt:             {Type: field.TypeTime, Column: tagdefinition.FieldUpdatedAt},
-			tagdefinition.FieldCreatedBy:             {Type: field.TypeString, Column: tagdefinition.FieldCreatedBy},
-			tagdefinition.FieldUpdatedBy:             {Type: field.TypeString, Column: tagdefinition.FieldUpdatedBy},
-			tagdefinition.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: tagdefinition.FieldUpdatedByImpersonator},
-			tagdefinition.FieldDeletedAt:             {Type: field.TypeTime, Column: tagdefinition.FieldDeletedAt},
-			tagdefinition.FieldDeletedBy:             {Type: field.TypeString, Column: tagdefinition.FieldDeletedBy},
-			tagdefinition.FieldOwnerID:               {Type: field.TypeString, Column: tagdefinition.FieldOwnerID},
-			tagdefinition.FieldSystemOwned:           {Type: field.TypeBool, Column: tagdefinition.FieldSystemOwned},
-			tagdefinition.FieldInternalNotes:         {Type: field.TypeString, Column: tagdefinition.FieldInternalNotes},
-			tagdefinition.FieldSystemInternalID:      {Type: field.TypeString, Column: tagdefinition.FieldSystemInternalID},
-			tagdefinition.FieldName:                  {Type: field.TypeString, Column: tagdefinition.FieldName},
-			tagdefinition.FieldAliases:               {Type: field.TypeJSON, Column: tagdefinition.FieldAliases},
-			tagdefinition.FieldSlug:                  {Type: field.TypeString, Column: tagdefinition.FieldSlug},
-			tagdefinition.FieldDescription:           {Type: field.TypeString, Column: tagdefinition.FieldDescription},
-			tagdefinition.FieldColor:                 {Type: field.TypeString, Column: tagdefinition.FieldColor},
+			tagdefinition.FieldCreatedAt:               {Type: field.TypeTime, Column: tagdefinition.FieldCreatedAt},
+			tagdefinition.FieldUpdatedAt:               {Type: field.TypeTime, Column: tagdefinition.FieldUpdatedAt},
+			tagdefinition.FieldCreatedBy:               {Type: field.TypeString, Column: tagdefinition.FieldCreatedBy},
+			tagdefinition.FieldUpdatedBy:               {Type: field.TypeString, Column: tagdefinition.FieldUpdatedBy},
+			tagdefinition.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: tagdefinition.FieldUpdatedByImpersonator},
+			tagdefinition.FieldDeletedAt:               {Type: field.TypeTime, Column: tagdefinition.FieldDeletedAt},
+			tagdefinition.FieldDeletedBy:               {Type: field.TypeString, Column: tagdefinition.FieldDeletedBy},
+			tagdefinition.FieldSourceDefinitionID:      {Type: field.TypeString, Column: tagdefinition.FieldSourceDefinitionID},
+			tagdefinition.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: tagdefinition.FieldSourceDefinitionVersion},
+			tagdefinition.FieldSourceInstanceID:        {Type: field.TypeString, Column: tagdefinition.FieldSourceInstanceID},
+			tagdefinition.FieldManagedBy:               {Type: field.TypeString, Column: tagdefinition.FieldManagedBy},
+			tagdefinition.FieldIntegrationRunID:        {Type: field.TypeString, Column: tagdefinition.FieldIntegrationRunID},
+			tagdefinition.FieldSourceKey:               {Type: field.TypeString, Column: tagdefinition.FieldSourceKey},
+			tagdefinition.FieldExternalID:              {Type: field.TypeString, Column: tagdefinition.FieldExternalID},
+			tagdefinition.FieldOwnerID:                 {Type: field.TypeString, Column: tagdefinition.FieldOwnerID},
+			tagdefinition.FieldSystemOwned:             {Type: field.TypeBool, Column: tagdefinition.FieldSystemOwned},
+			tagdefinition.FieldInternalNotes:           {Type: field.TypeString, Column: tagdefinition.FieldInternalNotes},
+			tagdefinition.FieldSystemInternalID:        {Type: field.TypeString, Column: tagdefinition.FieldSystemInternalID},
+			tagdefinition.FieldName:                    {Type: field.TypeString, Column: tagdefinition.FieldName},
+			tagdefinition.FieldAliases:                 {Type: field.TypeJSON, Column: tagdefinition.FieldAliases},
+			tagdefinition.FieldSlug:                    {Type: field.TypeString, Column: tagdefinition.FieldSlug},
+			tagdefinition.FieldDescription:             {Type: field.TypeString, Column: tagdefinition.FieldDescription},
+			tagdefinition.FieldColor:                   {Type: field.TypeString, Column: tagdefinition.FieldColor},
 		},
 	}
-	graph.Nodes[76] = &sqlgraph.Node{
+	graph.Nodes[81] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   task.Table,
 			Columns: task.Columns,
@@ -3079,45 +3431,51 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "Task",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			task.FieldCreatedAt:              {Type: field.TypeTime, Column: task.FieldCreatedAt},
-			task.FieldUpdatedAt:              {Type: field.TypeTime, Column: task.FieldUpdatedAt},
-			task.FieldCreatedBy:              {Type: field.TypeString, Column: task.FieldCreatedBy},
-			task.FieldUpdatedBy:              {Type: field.TypeString, Column: task.FieldUpdatedBy},
-			task.FieldUpdatedByImpersonator:  {Type: field.TypeString, Column: task.FieldUpdatedByImpersonator},
-			task.FieldDeletedAt:              {Type: field.TypeTime, Column: task.FieldDeletedAt},
-			task.FieldDeletedBy:              {Type: field.TypeString, Column: task.FieldDeletedBy},
-			task.FieldDisplayID:              {Type: field.TypeString, Column: task.FieldDisplayID},
-			task.FieldTags:                   {Type: field.TypeJSON, Column: task.FieldTags},
-			task.FieldOwnerID:                {Type: field.TypeString, Column: task.FieldOwnerID},
-			task.FieldTaskKindName:           {Type: field.TypeString, Column: task.FieldTaskKindName},
-			task.FieldTaskKindID:             {Type: field.TypeString, Column: task.FieldTaskKindID},
-			task.FieldEnvironmentName:        {Type: field.TypeString, Column: task.FieldEnvironmentName},
-			task.FieldEnvironmentID:          {Type: field.TypeString, Column: task.FieldEnvironmentID},
-			task.FieldScopeName:              {Type: field.TypeString, Column: task.FieldScopeName},
-			task.FieldScopeID:                {Type: field.TypeString, Column: task.FieldScopeID},
-			task.FieldWorkflowEligibleMarker: {Type: field.TypeBool, Column: task.FieldWorkflowEligibleMarker},
-			task.FieldExternalUUID:           {Type: field.TypeString, Column: task.FieldExternalUUID},
-			task.FieldTitle:                  {Type: field.TypeString, Column: task.FieldTitle},
-			task.FieldDetails:                {Type: field.TypeString, Column: task.FieldDetails},
-			task.FieldDetailsJSON:            {Type: field.TypeJSON, Column: task.FieldDetailsJSON},
-			task.FieldMetadata:               {Type: field.TypeJSON, Column: task.FieldMetadata},
-			task.FieldStatus:                 {Type: field.TypeEnum, Column: task.FieldStatus},
-			task.FieldDue:                    {Type: field.TypeTime, Column: task.FieldDue},
-			task.FieldCompleted:              {Type: field.TypeTime, Column: task.FieldCompleted},
-			task.FieldAssigneeID:             {Type: field.TypeString, Column: task.FieldAssigneeID},
-			task.FieldAssignerID:             {Type: field.TypeString, Column: task.FieldAssignerID},
-			task.FieldSystemGenerated:        {Type: field.TypeBool, Column: task.FieldSystemGenerated},
-			task.FieldIsTemplate:             {Type: field.TypeBool, Column: task.FieldIsTemplate},
-			task.FieldIsSuggested:            {Type: field.TypeBool, Column: task.FieldIsSuggested},
-			task.FieldPriority:               {Type: field.TypeInt, Column: task.FieldPriority},
-			task.FieldSource:                 {Type: field.TypeString, Column: task.FieldSource},
-			task.FieldSourceKey:              {Type: field.TypeString, Column: task.FieldSourceKey},
-			task.FieldIdempotencyKey:         {Type: field.TypeString, Column: task.FieldIdempotencyKey},
-			task.FieldExternalReferenceURL:   {Type: field.TypeJSON, Column: task.FieldExternalReferenceURL},
-			task.FieldParentTaskID:           {Type: field.TypeString, Column: task.FieldParentTaskID},
+			task.FieldCreatedAt:               {Type: field.TypeTime, Column: task.FieldCreatedAt},
+			task.FieldUpdatedAt:               {Type: field.TypeTime, Column: task.FieldUpdatedAt},
+			task.FieldCreatedBy:               {Type: field.TypeString, Column: task.FieldCreatedBy},
+			task.FieldUpdatedBy:               {Type: field.TypeString, Column: task.FieldUpdatedBy},
+			task.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: task.FieldUpdatedByImpersonator},
+			task.FieldDeletedAt:               {Type: field.TypeTime, Column: task.FieldDeletedAt},
+			task.FieldDeletedBy:               {Type: field.TypeString, Column: task.FieldDeletedBy},
+			task.FieldDisplayID:               {Type: field.TypeString, Column: task.FieldDisplayID},
+			task.FieldTags:                    {Type: field.TypeJSON, Column: task.FieldTags},
+			task.FieldSourceDefinitionID:      {Type: field.TypeString, Column: task.FieldSourceDefinitionID},
+			task.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: task.FieldSourceDefinitionVersion},
+			task.FieldSourceInstanceID:        {Type: field.TypeString, Column: task.FieldSourceInstanceID},
+			task.FieldManagedBy:               {Type: field.TypeString, Column: task.FieldManagedBy},
+			task.FieldIntegrationRunID:        {Type: field.TypeString, Column: task.FieldIntegrationRunID},
+			task.FieldSourceKey:               {Type: field.TypeString, Column: task.FieldSourceKey},
+			task.FieldExternalID:              {Type: field.TypeString, Column: task.FieldExternalID},
+			task.FieldOwnerID:                 {Type: field.TypeString, Column: task.FieldOwnerID},
+			task.FieldTaskKindName:            {Type: field.TypeString, Column: task.FieldTaskKindName},
+			task.FieldTaskKindID:              {Type: field.TypeString, Column: task.FieldTaskKindID},
+			task.FieldEnvironmentName:         {Type: field.TypeString, Column: task.FieldEnvironmentName},
+			task.FieldEnvironmentID:           {Type: field.TypeString, Column: task.FieldEnvironmentID},
+			task.FieldScopeName:               {Type: field.TypeString, Column: task.FieldScopeName},
+			task.FieldScopeID:                 {Type: field.TypeString, Column: task.FieldScopeID},
+			task.FieldWorkflowEligibleMarker:  {Type: field.TypeBool, Column: task.FieldWorkflowEligibleMarker},
+			task.FieldExternalUUID:            {Type: field.TypeString, Column: task.FieldExternalUUID},
+			task.FieldTitle:                   {Type: field.TypeString, Column: task.FieldTitle},
+			task.FieldDetails:                 {Type: field.TypeString, Column: task.FieldDetails},
+			task.FieldDetailsJSON:             {Type: field.TypeJSON, Column: task.FieldDetailsJSON},
+			task.FieldMetadata:                {Type: field.TypeJSON, Column: task.FieldMetadata},
+			task.FieldStatus:                  {Type: field.TypeEnum, Column: task.FieldStatus},
+			task.FieldDue:                     {Type: field.TypeTime, Column: task.FieldDue},
+			task.FieldCompleted:               {Type: field.TypeTime, Column: task.FieldCompleted},
+			task.FieldAssigneeID:              {Type: field.TypeString, Column: task.FieldAssigneeID},
+			task.FieldAssignerID:              {Type: field.TypeString, Column: task.FieldAssignerID},
+			task.FieldSystemGenerated:         {Type: field.TypeBool, Column: task.FieldSystemGenerated},
+			task.FieldIsTemplate:              {Type: field.TypeBool, Column: task.FieldIsTemplate},
+			task.FieldIsSuggested:             {Type: field.TypeBool, Column: task.FieldIsSuggested},
+			task.FieldPriority:                {Type: field.TypeInt, Column: task.FieldPriority},
+			task.FieldSource:                  {Type: field.TypeString, Column: task.FieldSource},
+			task.FieldIdempotencyKey:          {Type: field.TypeString, Column: task.FieldIdempotencyKey},
+			task.FieldExternalReferenceURL:    {Type: field.TypeJSON, Column: task.FieldExternalReferenceURL},
+			task.FieldParentTaskID:            {Type: field.TypeString, Column: task.FieldParentTaskID},
 		},
 	}
-	graph.Nodes[77] = &sqlgraph.Node{
+	graph.Nodes[82] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   template.Table,
 			Columns: template.Columns,
@@ -3128,33 +3486,40 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "Template",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			template.FieldCreatedAt:              {Type: field.TypeTime, Column: template.FieldCreatedAt},
-			template.FieldUpdatedAt:              {Type: field.TypeTime, Column: template.FieldUpdatedAt},
-			template.FieldCreatedBy:              {Type: field.TypeString, Column: template.FieldCreatedBy},
-			template.FieldUpdatedBy:              {Type: field.TypeString, Column: template.FieldUpdatedBy},
-			template.FieldUpdatedByImpersonator:  {Type: field.TypeString, Column: template.FieldUpdatedByImpersonator},
-			template.FieldDeletedAt:              {Type: field.TypeTime, Column: template.FieldDeletedAt},
-			template.FieldDeletedBy:              {Type: field.TypeString, Column: template.FieldDeletedBy},
-			template.FieldTags:                   {Type: field.TypeJSON, Column: template.FieldTags},
-			template.FieldOwnerID:                {Type: field.TypeString, Column: template.FieldOwnerID},
-			template.FieldSystemOwned:            {Type: field.TypeBool, Column: template.FieldSystemOwned},
-			template.FieldInternalNotes:          {Type: field.TypeString, Column: template.FieldInternalNotes},
-			template.FieldSystemInternalID:       {Type: field.TypeString, Column: template.FieldSystemInternalID},
-			template.FieldEnvironmentName:        {Type: field.TypeString, Column: template.FieldEnvironmentName},
-			template.FieldEnvironmentID:          {Type: field.TypeString, Column: template.FieldEnvironmentID},
-			template.FieldScopeName:              {Type: field.TypeString, Column: template.FieldScopeName},
-			template.FieldScopeID:                {Type: field.TypeString, Column: template.FieldScopeID},
-			template.FieldName:                   {Type: field.TypeString, Column: template.FieldName},
-			template.FieldTemplateType:           {Type: field.TypeEnum, Column: template.FieldTemplateType},
-			template.FieldDescription:            {Type: field.TypeString, Column: template.FieldDescription},
-			template.FieldKind:                   {Type: field.TypeEnum, Column: template.FieldKind},
-			template.FieldJsonconfig:             {Type: field.TypeJSON, Column: template.FieldJsonconfig},
-			template.FieldUischema:               {Type: field.TypeJSON, Column: template.FieldUischema},
-			template.FieldTrustCenterID:          {Type: field.TypeString, Column: template.FieldTrustCenterID},
-			template.FieldTransformConfiguration: {Type: field.TypeJSON, Column: template.FieldTransformConfiguration},
+			template.FieldCreatedAt:               {Type: field.TypeTime, Column: template.FieldCreatedAt},
+			template.FieldUpdatedAt:               {Type: field.TypeTime, Column: template.FieldUpdatedAt},
+			template.FieldCreatedBy:               {Type: field.TypeString, Column: template.FieldCreatedBy},
+			template.FieldUpdatedBy:               {Type: field.TypeString, Column: template.FieldUpdatedBy},
+			template.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: template.FieldUpdatedByImpersonator},
+			template.FieldDeletedAt:               {Type: field.TypeTime, Column: template.FieldDeletedAt},
+			template.FieldDeletedBy:               {Type: field.TypeString, Column: template.FieldDeletedBy},
+			template.FieldTags:                    {Type: field.TypeJSON, Column: template.FieldTags},
+			template.FieldSourceDefinitionID:      {Type: field.TypeString, Column: template.FieldSourceDefinitionID},
+			template.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: template.FieldSourceDefinitionVersion},
+			template.FieldSourceInstanceID:        {Type: field.TypeString, Column: template.FieldSourceInstanceID},
+			template.FieldManagedBy:               {Type: field.TypeString, Column: template.FieldManagedBy},
+			template.FieldIntegrationRunID:        {Type: field.TypeString, Column: template.FieldIntegrationRunID},
+			template.FieldSourceKey:               {Type: field.TypeString, Column: template.FieldSourceKey},
+			template.FieldExternalID:              {Type: field.TypeString, Column: template.FieldExternalID},
+			template.FieldOwnerID:                 {Type: field.TypeString, Column: template.FieldOwnerID},
+			template.FieldSystemOwned:             {Type: field.TypeBool, Column: template.FieldSystemOwned},
+			template.FieldInternalNotes:           {Type: field.TypeString, Column: template.FieldInternalNotes},
+			template.FieldSystemInternalID:        {Type: field.TypeString, Column: template.FieldSystemInternalID},
+			template.FieldEnvironmentName:         {Type: field.TypeString, Column: template.FieldEnvironmentName},
+			template.FieldEnvironmentID:           {Type: field.TypeString, Column: template.FieldEnvironmentID},
+			template.FieldScopeName:               {Type: field.TypeString, Column: template.FieldScopeName},
+			template.FieldScopeID:                 {Type: field.TypeString, Column: template.FieldScopeID},
+			template.FieldName:                    {Type: field.TypeString, Column: template.FieldName},
+			template.FieldTemplateType:            {Type: field.TypeEnum, Column: template.FieldTemplateType},
+			template.FieldDescription:             {Type: field.TypeString, Column: template.FieldDescription},
+			template.FieldKind:                    {Type: field.TypeEnum, Column: template.FieldKind},
+			template.FieldJsonconfig:              {Type: field.TypeJSON, Column: template.FieldJsonconfig},
+			template.FieldUischema:                {Type: field.TypeJSON, Column: template.FieldUischema},
+			template.FieldTrustCenterID:           {Type: field.TypeString, Column: template.FieldTrustCenterID},
+			template.FieldTransformConfiguration:  {Type: field.TypeJSON, Column: template.FieldTransformConfiguration},
 		},
 	}
-	graph.Nodes[78] = &sqlgraph.Node{
+	graph.Nodes[83] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcenter.Table,
 			Columns: trustcenter.Columns,
@@ -3184,7 +3549,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcenter.FieldSubprocessorURL:          {Type: field.TypeString, Column: trustcenter.FieldSubprocessorURL},
 		},
 	}
-	graph.Nodes[79] = &sqlgraph.Node{
+	graph.Nodes[84] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcentercompliance.Table,
 			Columns: trustcentercompliance.Columns,
@@ -3207,7 +3572,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcentercompliance.FieldTrustCenterID:         {Type: field.TypeString, Column: trustcentercompliance.FieldTrustCenterID},
 		},
 	}
-	graph.Nodes[80] = &sqlgraph.Node{
+	graph.Nodes[85] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcenterdoc.Table,
 			Columns: trustcenterdoc.Columns,
@@ -3238,7 +3603,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcenterdoc.FieldStandardID:             {Type: field.TypeString, Column: trustcenterdoc.FieldStandardID},
 		},
 	}
-	graph.Nodes[81] = &sqlgraph.Node{
+	graph.Nodes[86] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcenterentity.Table,
 			Columns: trustcenterentity.Columns,
@@ -3263,7 +3628,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcenterentity.FieldEntityTypeID:          {Type: field.TypeString, Column: trustcenterentity.FieldEntityTypeID},
 		},
 	}
-	graph.Nodes[82] = &sqlgraph.Node{
+	graph.Nodes[87] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcenterfaq.Table,
 			Columns: trustcenterfaq.Columns,
@@ -3289,7 +3654,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcenterfaq.FieldDisplayOrder:           {Type: field.TypeInt, Column: trustcenterfaq.FieldDisplayOrder},
 		},
 	}
-	graph.Nodes[83] = &sqlgraph.Node{
+	graph.Nodes[88] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcenterndarequest.Table,
 			Columns: trustcenterndarequest.Columns,
@@ -3318,12 +3683,13 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcenterndarequest.FieldStatus:                {Type: field.TypeEnum, Column: trustcenterndarequest.FieldStatus},
 			trustcenterndarequest.FieldApprovedAt:            {Type: field.TypeTime, Column: trustcenterndarequest.FieldApprovedAt},
 			trustcenterndarequest.FieldApprovedByUserID:      {Type: field.TypeString, Column: trustcenterndarequest.FieldApprovedByUserID},
+			trustcenterndarequest.FieldAutoApproved:          {Type: field.TypeBool, Column: trustcenterndarequest.FieldAutoApproved},
 			trustcenterndarequest.FieldSignedAt:              {Type: field.TypeTime, Column: trustcenterndarequest.FieldSignedAt},
 			trustcenterndarequest.FieldDocumentDataID:        {Type: field.TypeString, Column: trustcenterndarequest.FieldDocumentDataID},
 			trustcenterndarequest.FieldFileID:                {Type: field.TypeString, Column: trustcenterndarequest.FieldFileID},
 		},
 	}
-	graph.Nodes[84] = &sqlgraph.Node{
+	graph.Nodes[89] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcentersetting.Table,
 			Columns: trustcentersetting.Columns,
@@ -3370,9 +3736,12 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcentersetting.FieldNdaApproverGroupID:                    {Type: field.TypeString, Column: trustcentersetting.FieldNdaApproverGroupID},
 			trustcentersetting.FieldStatusPageURL:                         {Type: field.TypeString, Column: trustcentersetting.FieldStatusPageURL},
 			trustcentersetting.FieldNoindexDefaultDomain:                  {Type: field.TypeBool, Column: trustcentersetting.FieldNoindexDefaultDomain},
+			trustcentersetting.FieldEnableAutoApproval:                    {Type: field.TypeBool, Column: trustcentersetting.FieldEnableAutoApproval},
+			trustcentersetting.FieldAutoApprovalRules:                     {Type: field.TypeJSON, Column: trustcentersetting.FieldAutoApprovalRules},
+			trustcentersetting.FieldDisableDefaultDomain:                  {Type: field.TypeBool, Column: trustcentersetting.FieldDisableDefaultDomain},
 		},
 	}
-	graph.Nodes[85] = &sqlgraph.Node{
+	graph.Nodes[90] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcentersubprocessor.Table,
 			Columns: trustcentersubprocessor.Columns,
@@ -3397,7 +3766,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcentersubprocessor.FieldCountries:                       {Type: field.TypeJSON, Column: trustcentersubprocessor.FieldCountries},
 		},
 	}
-	graph.Nodes[86] = &sqlgraph.Node{
+	graph.Nodes[91] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   trustcenterwatermarkconfig.Table,
 			Columns: trustcenterwatermarkconfig.Columns,
@@ -3427,7 +3796,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcenterwatermarkconfig.FieldFont:                  {Type: field.TypeEnum, Column: trustcenterwatermarkconfig.FieldFont},
 		},
 	}
-	graph.Nodes[87] = &sqlgraph.Node{
+	graph.Nodes[92] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   user.Table,
 			Columns: user.Columns,
@@ -3466,7 +3835,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			user.FieldScimLocale:            {Type: field.TypeString, Column: user.FieldScimLocale},
 		},
 	}
-	graph.Nodes[88] = &sqlgraph.Node{
+	graph.Nodes[93] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   usersetting.Table,
 			Columns: usersetting.Columns,
@@ -3499,7 +3868,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			usersetting.FieldPhoneNumber:           {Type: field.TypeString, Column: usersetting.FieldPhoneNumber},
 		},
 	}
-	graph.Nodes[89] = &sqlgraph.Node{
+	graph.Nodes[94] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   vendorriskscore.Table,
 			Columns: vendorriskscore.Columns,
@@ -3510,31 +3879,38 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "VendorRiskScore",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			vendorriskscore.FieldCreatedAt:             {Type: field.TypeTime, Column: vendorriskscore.FieldCreatedAt},
-			vendorriskscore.FieldUpdatedAt:             {Type: field.TypeTime, Column: vendorriskscore.FieldUpdatedAt},
-			vendorriskscore.FieldCreatedBy:             {Type: field.TypeString, Column: vendorriskscore.FieldCreatedBy},
-			vendorriskscore.FieldUpdatedBy:             {Type: field.TypeString, Column: vendorriskscore.FieldUpdatedBy},
-			vendorriskscore.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: vendorriskscore.FieldUpdatedByImpersonator},
-			vendorriskscore.FieldDeletedAt:             {Type: field.TypeTime, Column: vendorriskscore.FieldDeletedAt},
-			vendorriskscore.FieldDeletedBy:             {Type: field.TypeString, Column: vendorriskscore.FieldDeletedBy},
-			vendorriskscore.FieldTags:                  {Type: field.TypeJSON, Column: vendorriskscore.FieldTags},
-			vendorriskscore.FieldOwnerID:               {Type: field.TypeString, Column: vendorriskscore.FieldOwnerID},
-			vendorriskscore.FieldQuestionKey:           {Type: field.TypeString, Column: vendorriskscore.FieldQuestionKey},
-			vendorriskscore.FieldQuestionName:          {Type: field.TypeString, Column: vendorriskscore.FieldQuestionName},
-			vendorriskscore.FieldQuestionDescription:   {Type: field.TypeString, Column: vendorriskscore.FieldQuestionDescription},
-			vendorriskscore.FieldQuestionCategory:      {Type: field.TypeEnum, Column: vendorriskscore.FieldQuestionCategory},
-			vendorriskscore.FieldAnswerType:            {Type: field.TypeEnum, Column: vendorriskscore.FieldAnswerType},
-			vendorriskscore.FieldImpact:                {Type: field.TypeEnum, Column: vendorriskscore.FieldImpact},
-			vendorriskscore.FieldLikelihood:            {Type: field.TypeEnum, Column: vendorriskscore.FieldLikelihood},
-			vendorriskscore.FieldScore:                 {Type: field.TypeFloat64, Column: vendorriskscore.FieldScore},
-			vendorriskscore.FieldAnswer:                {Type: field.TypeString, Column: vendorriskscore.FieldAnswer},
-			vendorriskscore.FieldNotes:                 {Type: field.TypeString, Column: vendorriskscore.FieldNotes},
-			vendorriskscore.FieldVendorScoringConfigID: {Type: field.TypeString, Column: vendorriskscore.FieldVendorScoringConfigID},
-			vendorriskscore.FieldEntityID:              {Type: field.TypeString, Column: vendorriskscore.FieldEntityID},
-			vendorriskscore.FieldAssessmentResponseID:  {Type: field.TypeString, Column: vendorriskscore.FieldAssessmentResponseID},
+			vendorriskscore.FieldCreatedAt:               {Type: field.TypeTime, Column: vendorriskscore.FieldCreatedAt},
+			vendorriskscore.FieldUpdatedAt:               {Type: field.TypeTime, Column: vendorriskscore.FieldUpdatedAt},
+			vendorriskscore.FieldCreatedBy:               {Type: field.TypeString, Column: vendorriskscore.FieldCreatedBy},
+			vendorriskscore.FieldUpdatedBy:               {Type: field.TypeString, Column: vendorriskscore.FieldUpdatedBy},
+			vendorriskscore.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: vendorriskscore.FieldUpdatedByImpersonator},
+			vendorriskscore.FieldDeletedAt:               {Type: field.TypeTime, Column: vendorriskscore.FieldDeletedAt},
+			vendorriskscore.FieldDeletedBy:               {Type: field.TypeString, Column: vendorriskscore.FieldDeletedBy},
+			vendorriskscore.FieldTags:                    {Type: field.TypeJSON, Column: vendorriskscore.FieldTags},
+			vendorriskscore.FieldOwnerID:                 {Type: field.TypeString, Column: vendorriskscore.FieldOwnerID},
+			vendorriskscore.FieldSourceDefinitionID:      {Type: field.TypeString, Column: vendorriskscore.FieldSourceDefinitionID},
+			vendorriskscore.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: vendorriskscore.FieldSourceDefinitionVersion},
+			vendorriskscore.FieldSourceInstanceID:        {Type: field.TypeString, Column: vendorriskscore.FieldSourceInstanceID},
+			vendorriskscore.FieldManagedBy:               {Type: field.TypeString, Column: vendorriskscore.FieldManagedBy},
+			vendorriskscore.FieldIntegrationRunID:        {Type: field.TypeString, Column: vendorriskscore.FieldIntegrationRunID},
+			vendorriskscore.FieldSourceKey:               {Type: field.TypeString, Column: vendorriskscore.FieldSourceKey},
+			vendorriskscore.FieldExternalID:              {Type: field.TypeString, Column: vendorriskscore.FieldExternalID},
+			vendorriskscore.FieldQuestionKey:             {Type: field.TypeString, Column: vendorriskscore.FieldQuestionKey},
+			vendorriskscore.FieldQuestionName:            {Type: field.TypeString, Column: vendorriskscore.FieldQuestionName},
+			vendorriskscore.FieldQuestionDescription:     {Type: field.TypeString, Column: vendorriskscore.FieldQuestionDescription},
+			vendorriskscore.FieldQuestionCategory:        {Type: field.TypeEnum, Column: vendorriskscore.FieldQuestionCategory},
+			vendorriskscore.FieldAnswerType:              {Type: field.TypeEnum, Column: vendorriskscore.FieldAnswerType},
+			vendorriskscore.FieldImpact:                  {Type: field.TypeEnum, Column: vendorriskscore.FieldImpact},
+			vendorriskscore.FieldLikelihood:              {Type: field.TypeEnum, Column: vendorriskscore.FieldLikelihood},
+			vendorriskscore.FieldScore:                   {Type: field.TypeFloat64, Column: vendorriskscore.FieldScore},
+			vendorriskscore.FieldAnswer:                  {Type: field.TypeString, Column: vendorriskscore.FieldAnswer},
+			vendorriskscore.FieldNotes:                   {Type: field.TypeString, Column: vendorriskscore.FieldNotes},
+			vendorriskscore.FieldVendorScoringConfigID:   {Type: field.TypeString, Column: vendorriskscore.FieldVendorScoringConfigID},
+			vendorriskscore.FieldEntityID:                {Type: field.TypeString, Column: vendorriskscore.FieldEntityID},
+			vendorriskscore.FieldAssessmentResponseID:    {Type: field.TypeString, Column: vendorriskscore.FieldAssessmentResponseID},
 		},
 	}
-	graph.Nodes[90] = &sqlgraph.Node{
+	graph.Nodes[95] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   vendorscoringconfig.Table,
 			Columns: vendorscoringconfig.Columns,
@@ -3559,7 +3935,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			vendorscoringconfig.FieldRiskThresholds:        {Type: field.TypeJSON, Column: vendorscoringconfig.FieldRiskThresholds},
 		},
 	}
-	graph.Nodes[91] = &sqlgraph.Node{
+	graph.Nodes[96] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   vulnerability.Table,
 			Columns: vulnerability.Columns,
@@ -3584,6 +3960,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			vulnerability.FieldSourceInstanceID:              {Type: field.TypeString, Column: vulnerability.FieldSourceInstanceID},
 			vulnerability.FieldManagedBy:                     {Type: field.TypeString, Column: vulnerability.FieldManagedBy},
 			vulnerability.FieldIntegrationRunID:              {Type: field.TypeString, Column: vulnerability.FieldIntegrationRunID},
+			vulnerability.FieldSourceKey:                     {Type: field.TypeString, Column: vulnerability.FieldSourceKey},
+			vulnerability.FieldExternalID:                    {Type: field.TypeString, Column: vulnerability.FieldExternalID},
 			vulnerability.FieldOwnerID:                       {Type: field.TypeString, Column: vulnerability.FieldOwnerID},
 			vulnerability.FieldInternalOwner:                 {Type: field.TypeString, Column: vulnerability.FieldInternalOwner},
 			vulnerability.FieldInternalOwnerUserID:           {Type: field.TypeString, Column: vulnerability.FieldInternalOwnerUserID},
@@ -3609,7 +3987,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 			vulnerability.FieldWorkflowEligibleMarker:        {Type: field.TypeBool, Column: vulnerability.FieldWorkflowEligibleMarker},
 			vulnerability.FieldExternalOwnerID:               {Type: field.TypeString, Column: vulnerability.FieldExternalOwnerID},
 			vulnerability.FieldSecurityLevel:                 {Type: field.TypeEnum, Column: vulnerability.FieldSecurityLevel},
-			vulnerability.FieldExternalID:                    {Type: field.TypeString, Column: vulnerability.FieldExternalID},
 			vulnerability.FieldCveID:                         {Type: field.TypeString, Column: vulnerability.FieldCveID},
 			vulnerability.FieldSource:                        {Type: field.TypeString, Column: vulnerability.FieldSource},
 			vulnerability.FieldDisplayName:                   {Type: field.TypeString, Column: vulnerability.FieldDisplayName},
@@ -3651,7 +4028,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			vulnerability.FieldRawPayload:                    {Type: field.TypeJSON, Column: vulnerability.FieldRawPayload},
 		},
 	}
-	graph.Nodes[92] = &sqlgraph.Node{
+	graph.Nodes[97] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   webauthn.Table,
 			Columns: webauthn.Columns,
@@ -3680,7 +4057,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			webauthn.FieldUserVerified:    {Type: field.TypeBool, Column: webauthn.FieldUserVerified},
 		},
 	}
-	graph.Nodes[93] = &sqlgraph.Node{
+	graph.Nodes[98] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   workflowassignment.Table,
 			Columns: workflowassignment.Columns,
@@ -3719,7 +4096,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			workflowassignment.FieldDueAt:                 {Type: field.TypeTime, Column: workflowassignment.FieldDueAt},
 		},
 	}
-	graph.Nodes[94] = &sqlgraph.Node{
+	graph.Nodes[99] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   workflowassignmenttarget.Table,
 			Columns: workflowassignmenttarget.Columns,
@@ -3747,7 +4124,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			workflowassignmenttarget.FieldResolverKey:           {Type: field.TypeString, Column: workflowassignmenttarget.FieldResolverKey},
 		},
 	}
-	graph.Nodes[95] = &sqlgraph.Node{
+	graph.Nodes[100] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   workflowdefinition.Table,
 			Columns: workflowdefinition.Columns,
@@ -3790,7 +4167,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			workflowdefinition.FieldTrackedFields:          {Type: field.TypeJSON, Column: workflowdefinition.FieldTrackedFields},
 		},
 	}
-	graph.Nodes[96] = &sqlgraph.Node{
+	graph.Nodes[101] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   workflowevent.Table,
 			Columns: workflowevent.Columns,
@@ -3816,7 +4193,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			workflowevent.FieldPayload:               {Type: field.TypeJSON, Column: workflowevent.FieldPayload},
 		},
 	}
-	graph.Nodes[97] = &sqlgraph.Node{
+	graph.Nodes[102] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   workflowinstance.Table,
 			Columns: workflowinstance.Columns,
@@ -3864,7 +4241,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			workflowinstance.FieldVulnerabilityID:       {Type: field.TypeString, Column: workflowinstance.FieldVulnerabilityID},
 		},
 	}
-	graph.Nodes[98] = &sqlgraph.Node{
+	graph.Nodes[103] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   workflowobjectref.Table,
 			Columns: workflowobjectref.Columns,
@@ -3905,7 +4282,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			workflowobjectref.FieldRemediationID:         {Type: field.TypeString, Column: workflowobjectref.FieldRemediationID},
 		},
 	}
-	graph.Nodes[99] = &sqlgraph.Node{
+	graph.Nodes[104] = &sqlgraph.Node{
 		NodeSpec: sqlgraph.NodeSpec{
 			Table:   workflowproposal.Table,
 			Columns: workflowproposal.Columns,
@@ -4042,6 +4419,42 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"ActionPlan",
 		"CustomTypeEnum",
+	)
+	graph.MustAddE(
+		"internal_owner_user",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   actionplan.InternalOwnerUserTable,
+			Columns: []string{actionplan.InternalOwnerUserColumn},
+			Bidi:    false,
+		},
+		"ActionPlan",
+		"User",
+	)
+	graph.MustAddE(
+		"internal_owner_group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   actionplan.InternalOwnerGroupTable,
+			Columns: []string{actionplan.InternalOwnerGroupColumn},
+			Bidi:    false,
+		},
+		"ActionPlan",
+		"Group",
+	)
+	graph.MustAddE(
+		"internal_owner_identity_holder",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   actionplan.InternalOwnerIdentityHolderTable,
+			Columns: []string{actionplan.InternalOwnerIdentityHolderColumn},
+			Bidi:    false,
+		},
+		"ActionPlan",
+		"IdentityHolder",
 	)
 	graph.MustAddE(
 		"risks",
@@ -4188,6 +4601,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"WorkflowObjectRef",
 	)
 	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   assessment.IntegrationRunsTable,
+			Columns: []string{assessment.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"Assessment",
+		"IntegrationRun",
+	)
+	graph.MustAddE(
 		"owner",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -4330,6 +4755,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Assessment",
 		"AssessmentPolicy",
+	)
+	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   assessmentpolicy.IntegrationRunsTable,
+			Columns: []string{assessmentpolicy.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"AssessmentPolicy",
+		"IntegrationRun",
 	)
 	graph.MustAddE(
 		"owner",
@@ -4860,6 +5297,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Asset",
 	)
 	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   campaign.IntegrationRunsTable,
+			Columns: []string{campaign.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"Campaign",
+		"IntegrationRun",
+	)
+	graph.MustAddE(
 		"owner",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -5208,6 +5657,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"IntegrationRun",
 	)
 	graph.MustAddE(
+		"owner",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   checkresult.OwnerTable,
+			Columns: []string{checkresult.OwnerColumn},
+			Bidi:    false,
+		},
+		"CheckResult",
+		"Organization",
+	)
+	graph.MustAddE(
 		"blocked_groups",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -5362,6 +5823,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Contact",
 		"Subscriber",
+	)
+	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   control.IntegrationRunsTable,
+			Columns: []string{control.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"Control",
+		"IntegrationRun",
 	)
 	graph.MustAddE(
 		"evidence",
@@ -5604,6 +6077,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"CustomTypeEnum",
 	)
 	graph.MustAddE(
+		"control_origin",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   control.ControlOriginTable,
+			Columns: []string{control.ControlOriginColumn},
+			Bidi:    false,
+		},
+		"Control",
+		"CustomTypeEnum",
+	)
+	graph.MustAddE(
 		"environment",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -5820,6 +6305,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"FindingControl",
 	)
 	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   controlimplementation.IntegrationRunsTable,
+			Columns: []string{controlimplementation.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"IntegrationRun",
+	)
+	graph.MustAddE(
 		"owner",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -5868,6 +6365,78 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Group",
 	)
 	graph.MustAddE(
+		"internal_owner_user",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   controlimplementation.InternalOwnerUserTable,
+			Columns: []string{controlimplementation.InternalOwnerUserColumn},
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"User",
+	)
+	graph.MustAddE(
+		"internal_owner_group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   controlimplementation.InternalOwnerGroupTable,
+			Columns: []string{controlimplementation.InternalOwnerGroupColumn},
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"Group",
+	)
+	graph.MustAddE(
+		"internal_owner_identity_holder",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   controlimplementation.InternalOwnerIdentityHolderTable,
+			Columns: []string{controlimplementation.InternalOwnerIdentityHolderColumn},
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"IdentityHolder",
+	)
+	graph.MustAddE(
+		"delegate_user",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   controlimplementation.DelegateUserTable,
+			Columns: []string{controlimplementation.DelegateUserColumn},
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"User",
+	)
+	graph.MustAddE(
+		"delegate_group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   controlimplementation.DelegateGroupTable,
+			Columns: []string{controlimplementation.DelegateGroupColumn},
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"Group",
+	)
+	graph.MustAddE(
+		"delegate_identity_holder",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   controlimplementation.DelegateIdentityHolderTable,
+			Columns: []string{controlimplementation.DelegateIdentityHolderColumn},
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"IdentityHolder",
+	)
+	graph.MustAddE(
 		"controls",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2M,
@@ -5902,6 +6471,66 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"ControlImplementation",
 		"Task",
+	)
+	graph.MustAddE(
+		"evidence",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   controlimplementation.EvidenceTable,
+			Columns: controlimplementation.EvidencePrimaryKey,
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"Evidence",
+	)
+	graph.MustAddE(
+		"platforms",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   controlimplementation.PlatformsTable,
+			Columns: controlimplementation.PlatformsPrimaryKey,
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"Platform",
+	)
+	graph.MustAddE(
+		"system_details",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   controlimplementation.SystemDetailsTable,
+			Columns: controlimplementation.SystemDetailsPrimaryKey,
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"SystemDetail",
+	)
+	graph.MustAddE(
+		"comments",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   controlimplementation.CommentsTable,
+			Columns: []string{controlimplementation.CommentsColumn},
+			Bidi:    false,
+		},
+		"ControlImplementation",
+		"Note",
+	)
+	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   controlobjective.IntegrationRunsTable,
+			Columns: []string{controlobjective.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"ControlObjective",
+		"IntegrationRun",
 	)
 	graph.MustAddE(
 		"owner",
@@ -6094,6 +6723,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"CustomDomain",
 		"DNSVerification",
+	)
+	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   customtypeenum.IntegrationRunsTable,
+			Columns: []string{customtypeenum.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"CustomTypeEnum",
+		"IntegrationRun",
 	)
 	graph.MustAddE(
 		"owner",
@@ -6780,6 +7421,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"File",
 	)
 	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   emailtemplate.IntegrationRunsTable,
+			Columns: []string{emailtemplate.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"EmailTemplate",
+		"IntegrationRun",
+	)
+	graph.MustAddE(
 		"owner",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -7044,24 +7697,24 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"IdentityHolder",
 	)
 	graph.MustAddE(
-		"catalog_entity",
+		"catalog",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   entity.CatalogEntityTable,
-			Columns: []string{entity.CatalogEntityColumn},
+			Table:   entity.CatalogTable,
+			Columns: []string{entity.CatalogColumn},
 			Bidi:    false,
 		},
 		"Entity",
 		"Entity",
 	)
 	graph.MustAddE(
-		"adopted_entities",
+		"adopted",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   entity.AdoptedEntitiesTable,
-			Columns: []string{entity.AdoptedEntitiesColumn},
+			Table:   entity.AdoptedTable,
+			Columns: []string{entity.AdoptedColumn},
 			Bidi:    false,
 		},
 		"Entity",
@@ -7098,6 +7751,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 			Inverse: false,
 			Table:   entity.EntitySourceTypeTable,
 			Columns: []string{entity.EntitySourceTypeColumn},
+			Bidi:    false,
+		},
+		"Entity",
+		"CustomTypeEnum",
+	)
+	graph.MustAddE(
+		"entity_category",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entity.EntityCategoryTable,
+			Columns: []string{entity.EntityCategoryColumn},
 			Bidi:    false,
 		},
 		"Entity",
@@ -7342,6 +8007,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Entity",
 		"Finding",
+	)
+	graph.MustAddE(
+		"risks",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   entity.RisksTable,
+			Columns: entity.RisksPrimaryKey,
+			Bidi:    false,
+		},
+		"Entity",
+		"Risk",
 	)
 	graph.MustAddE(
 		"vulnerabilities",
@@ -7620,6 +8297,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"OrgSubscription",
 	)
 	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   evidence.IntegrationRunsTable,
+			Columns: []string{evidence.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"Evidence",
+		"IntegrationRun",
+	)
+	graph.MustAddE(
 		"owner",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -7694,10 +8383,10 @@ var schemaGraph = func() *sqlgraph.Schema {
 	graph.MustAddE(
 		"control_implementations",
 		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   evidence.ControlImplementationsTable,
-			Columns: []string{evidence.ControlImplementationsColumn},
+			Columns: evidence.ControlImplementationsPrimaryKey,
 			Bidi:    false,
 		},
 		"Evidence",
@@ -8076,6 +8765,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"TrustCenterEntity",
 	)
 	graph.MustAddE(
+		"share_links",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   file.ShareLinksTable,
+			Columns: file.ShareLinksPrimaryKey,
+			Bidi:    false,
+		},
+		"File",
+		"ShareLink",
+	)
+	graph.MustAddE(
 		"trust_center_doc",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -8098,6 +8799,78 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"File",
 		"TrustCenterDoc",
+	)
+	graph.MustAddE(
+		"trust_center_setting_logo",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   file.TrustCenterSettingLogoTable,
+			Columns: []string{file.TrustCenterSettingLogoColumn},
+			Bidi:    false,
+		},
+		"File",
+		"TrustCenterSetting",
+	)
+	graph.MustAddE(
+		"trust_center_setting_favicon",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   file.TrustCenterSettingFaviconTable,
+			Columns: []string{file.TrustCenterSettingFaviconColumn},
+			Bidi:    false,
+		},
+		"File",
+		"TrustCenterSetting",
+	)
+	graph.MustAddE(
+		"trust_center_setting_hero_image",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   file.TrustCenterSettingHeroImageTable,
+			Columns: []string{file.TrustCenterSettingHeroImageColumn},
+			Bidi:    false,
+		},
+		"File",
+		"TrustCenterSetting",
+	)
+	graph.MustAddE(
+		"trust_center_entity_logo",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   file.TrustCenterEntityLogoTable,
+			Columns: []string{file.TrustCenterEntityLogoColumn},
+			Bidi:    false,
+		},
+		"File",
+		"TrustCenterEntity",
+	)
+	graph.MustAddE(
+		"subprocessor_logo",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   file.SubprocessorLogoTable,
+			Columns: []string{file.SubprocessorLogoColumn},
+			Bidi:    false,
+		},
+		"File",
+		"Subprocessor",
+	)
+	graph.MustAddE(
+		"standard_logo",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   file.StandardLogoTable,
+			Columns: []string{file.StandardLogoColumn},
+			Bidi:    false,
+		},
+		"File",
+		"Standard",
 	)
 	graph.MustAddE(
 		"owner",
@@ -8592,6 +9365,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Standard",
 	)
 	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   group.IntegrationRunsTable,
+			Columns: []string{group.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"Group",
+		"IntegrationRun",
+	)
+	graph.MustAddE(
 		"owner",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -8638,6 +9423,42 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Group",
 		"Program",
+	)
+	graph.MustAddE(
+		"report_editors",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.ReportEditorsTable,
+			Columns: group.ReportEditorsPrimaryKey,
+			Bidi:    false,
+		},
+		"Group",
+		"Report",
+	)
+	graph.MustAddE(
+		"report_blocked_groups",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.ReportBlockedGroupsTable,
+			Columns: group.ReportBlockedGroupsPrimaryKey,
+			Bidi:    false,
+		},
+		"Group",
+		"Report",
+	)
+	graph.MustAddE(
+		"report_viewers",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.ReportViewersTable,
+			Columns: group.ReportViewersPrimaryKey,
+			Bidi:    false,
+		},
+		"Group",
+		"Report",
 	)
 	graph.MustAddE(
 		"risk_editors",
@@ -9346,6 +10167,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Hush",
 		"Event",
+	)
+	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   identityholder.IntegrationRunsTable,
+			Columns: []string{identityholder.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"IdentityHolder",
+		"IntegrationRun",
 	)
 	graph.MustAddE(
 		"owner",
@@ -10608,6 +11441,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"CustomDomain",
 	)
 	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   mappedcontrol.IntegrationRunsTable,
+			Columns: []string{mappedcontrol.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"MappedControl",
+		"IntegrationRun",
+	)
+	graph.MustAddE(
 		"owner",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -10690,6 +11535,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"MappedControl",
 		"Subcontrol",
+	)
+	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   narrative.IntegrationRunsTable,
+			Columns: []string{narrative.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"Narrative",
+		"IntegrationRun",
 	)
 	graph.MustAddE(
 		"owner",
@@ -10882,6 +11739,42 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Note",
 		"Review",
+	)
+	graph.MustAddE(
+		"vulnerability",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   note.VulnerabilityTable,
+			Columns: []string{note.VulnerabilityColumn},
+			Bidi:    false,
+		},
+		"Note",
+		"Vulnerability",
+	)
+	graph.MustAddE(
+		"finding",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   note.FindingTable,
+			Columns: []string{note.FindingColumn},
+			Bidi:    false,
+		},
+		"Note",
+		"Finding",
+	)
+	graph.MustAddE(
+		"control_implementation",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   note.ControlImplementationTable,
+			Columns: []string{note.ControlImplementationColumn},
+			Bidi:    false,
+		},
+		"Note",
+		"ControlImplementation",
 	)
 	graph.MustAddE(
 		"evidence",
@@ -11832,6 +12725,30 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Group",
 	)
 	graph.MustAddE(
+		"report_creators",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ReportCreatorsTable,
+			Columns: []string{organization.ReportCreatorsColumn},
+			Bidi:    false,
+		},
+		"Organization",
+		"Group",
+	)
+	graph.MustAddE(
+		"report_membership_creators",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ReportMembershipCreatorsTable,
+			Columns: []string{organization.ReportMembershipCreatorsColumn},
+			Bidi:    false,
+		},
+		"Organization",
+		"Group",
+	)
+	graph.MustAddE(
 		"review_creators",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -11862,6 +12779,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 			Inverse: false,
 			Table:   organization.ScanCreatorsTable,
 			Columns: []string{organization.ScanCreatorsColumn},
+			Bidi:    false,
+		},
+		"Organization",
+		"Group",
+	)
+	graph.MustAddE(
+		"share_link_creators",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ShareLinkCreatorsTable,
+			Columns: []string{organization.ShareLinkCreatorsColumn},
 			Bidi:    false,
 		},
 		"Organization",
@@ -12120,12 +13049,12 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Group",
 	)
 	graph.MustAddE(
-		"campaigns_manager",
+		"campaign_manager",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   organization.CampaignsManagerTable,
-			Columns: []string{organization.CampaignsManagerColumn},
+			Table:   organization.CampaignManagerTable,
+			Columns: []string{organization.CampaignManagerColumn},
 			Bidi:    false,
 		},
 		"Organization",
@@ -12156,12 +13085,24 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Group",
 	)
 	graph.MustAddE(
-		"policies_manager",
+		"integration_manager",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   organization.PoliciesManagerTable,
-			Columns: []string{organization.PoliciesManagerColumn},
+			Table:   organization.IntegrationManagerTable,
+			Columns: []string{organization.IntegrationManagerColumn},
+			Bidi:    false,
+		},
+		"Organization",
+		"Group",
+	)
+	graph.MustAddE(
+		"policy_manager",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.PolicyManagerTable,
+			Columns: []string{organization.PolicyManagerColumn},
 			Bidi:    false,
 		},
 		"Organization",
@@ -12192,6 +13133,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Group",
 	)
 	graph.MustAddE(
+		"share_link_manager",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ShareLinkManagerTable,
+			Columns: []string{organization.ShareLinkManagerColumn},
+			Bidi:    false,
+		},
+		"Organization",
+		"Group",
+	)
+	graph.MustAddE(
 		"trust_center_manager",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -12204,12 +13157,12 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Group",
 	)
 	graph.MustAddE(
-		"workflows_manager",
+		"workflow_manager",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   organization.WorkflowsManagerTable,
-			Columns: []string{organization.WorkflowsManagerColumn},
+			Table:   organization.WorkflowManagerTable,
+			Columns: []string{organization.WorkflowManagerColumn},
 			Bidi:    false,
 		},
 		"Organization",
@@ -12262,6 +13215,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Organization",
 		"PersonalAccessToken",
+	)
+	graph.MustAddE(
+		"branding_setting",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   organization.BrandingSettingTable,
+			Columns: []string{organization.BrandingSettingColumn},
+			Bidi:    false,
+		},
+		"Organization",
+		"OrganizationBrandingSetting",
 	)
 	graph.MustAddE(
 		"api_tokens",
@@ -12634,6 +13599,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Organization",
 		"Program",
+	)
+	graph.MustAddE(
+		"reports",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ReportsTable,
+			Columns: []string{organization.ReportsColumn},
+			Bidi:    false,
+		},
+		"Organization",
+		"Report",
 	)
 	graph.MustAddE(
 		"system_details",
@@ -13200,6 +14177,42 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"VendorRiskScore",
 	)
 	graph.MustAddE(
+		"check_results",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.CheckResultsTable,
+			Columns: []string{organization.CheckResultsColumn},
+			Bidi:    false,
+		},
+		"Organization",
+		"CheckResult",
+	)
+	graph.MustAddE(
+		"share_links",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ShareLinksTable,
+			Columns: []string{organization.ShareLinksColumn},
+			Bidi:    false,
+		},
+		"Organization",
+		"ShareLink",
+	)
+	graph.MustAddE(
+		"share_link_access_events",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.ShareLinkAccessEventsTable,
+			Columns: []string{organization.ShareLinkAccessEventsColumn},
+			Bidi:    false,
+		},
+		"Organization",
+		"ShareLinkAccessEvent",
+	)
+	graph.MustAddE(
 		"members",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -13210,6 +14223,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Organization",
 		"OrgMembership",
+	)
+	graph.MustAddE(
+		"organization",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: true,
+			Table:   organizationbrandingsetting.OrganizationTable,
+			Columns: []string{organizationbrandingsetting.OrganizationColumn},
+			Bidi:    false,
+		},
+		"OrganizationBrandingSetting",
+		"Organization",
 	)
 	graph.MustAddE(
 		"organization",
@@ -13282,6 +14307,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"PersonalAccessToken",
 		"Event",
+	)
+	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   platform.IntegrationRunsTable,
+			Columns: []string{platform.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"Platform",
+		"IntegrationRun",
 	)
 	graph.MustAddE(
 		"owner",
@@ -13678,6 +14715,30 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Platform",
 		"Control",
+	)
+	graph.MustAddE(
+		"control_implementations",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   platform.ControlImplementationsTable,
+			Columns: platform.ControlImplementationsPrimaryKey,
+			Bidi:    false,
+		},
+		"Platform",
+		"ControlImplementation",
+	)
+	graph.MustAddE(
+		"reviews",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   platform.ReviewsTable,
+			Columns: platform.ReviewsPrimaryKey,
+			Bidi:    false,
+		},
+		"Platform",
+		"Review",
 	)
 	graph.MustAddE(
 		"assessments",
@@ -14124,6 +15185,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"WorkflowObjectRef",
 	)
 	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   program.IntegrationRunsTable,
+			Columns: []string{program.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"Program",
+		"IntegrationRun",
+	)
+	graph.MustAddE(
 		"owner",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -14460,6 +15533,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"OrgMembership",
 	)
 	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   remediation.IntegrationRunsTable,
+			Columns: []string{remediation.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"Remediation",
+		"IntegrationRun",
+	)
+	graph.MustAddE(
 		"owner",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -14716,6 +15801,150 @@ var schemaGraph = func() *sqlgraph.Schema {
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
+			Table:   report.OwnerTable,
+			Columns: []string{report.OwnerColumn},
+			Bidi:    false,
+		},
+		"Report",
+		"Organization",
+	)
+	graph.MustAddE(
+		"blocked_groups",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   report.BlockedGroupsTable,
+			Columns: report.BlockedGroupsPrimaryKey,
+			Bidi:    false,
+		},
+		"Report",
+		"Group",
+	)
+	graph.MustAddE(
+		"editors",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   report.EditorsTable,
+			Columns: report.EditorsPrimaryKey,
+			Bidi:    false,
+		},
+		"Report",
+		"Group",
+	)
+	graph.MustAddE(
+		"viewers",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   report.ViewersTable,
+			Columns: report.ViewersPrimaryKey,
+			Bidi:    false,
+		},
+		"Report",
+		"Group",
+	)
+	graph.MustAddE(
+		"report_kind",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   report.ReportKindTable,
+			Columns: []string{report.ReportKindColumn},
+			Bidi:    false,
+		},
+		"Report",
+		"CustomTypeEnum",
+	)
+	graph.MustAddE(
+		"users",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   report.UsersTable,
+			Columns: report.UsersPrimaryKey,
+			Bidi:    false,
+		},
+		"Report",
+		"User",
+	)
+	graph.MustAddE(
+		"report_owner",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   report.ReportOwnerTable,
+			Columns: []string{report.ReportOwnerColumn},
+			Bidi:    false,
+		},
+		"Report",
+		"User",
+	)
+	graph.MustAddE(
+		"members",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   report.MembersTable,
+			Columns: []string{report.MembersColumn},
+			Bidi:    false,
+		},
+		"Report",
+		"ReportMembership",
+	)
+	graph.MustAddE(
+		"report",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   reportmembership.ReportTable,
+			Columns: []string{reportmembership.ReportColumn},
+			Bidi:    false,
+		},
+		"ReportMembership",
+		"Report",
+	)
+	graph.MustAddE(
+		"user",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   reportmembership.UserTable,
+			Columns: []string{reportmembership.UserColumn},
+			Bidi:    false,
+		},
+		"ReportMembership",
+		"User",
+	)
+	graph.MustAddE(
+		"org_membership",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   reportmembership.OrgMembershipTable,
+			Columns: []string{reportmembership.OrgMembershipColumn},
+			Bidi:    false,
+		},
+		"ReportMembership",
+		"OrgMembership",
+	)
+	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   review.IntegrationRunsTable,
+			Columns: []string{review.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"IntegrationRun",
+	)
+	graph.MustAddE(
+		"owner",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
 			Table:   review.OwnerTable,
 			Columns: []string{review.OwnerColumn},
 			Bidi:    false,
@@ -14746,6 +15975,150 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Review",
 		"Group",
+	)
+	graph.MustAddE(
+		"internal_owner_user",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.InternalOwnerUserTable,
+			Columns: []string{review.InternalOwnerUserColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"User",
+	)
+	graph.MustAddE(
+		"internal_owner_group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.InternalOwnerGroupTable,
+			Columns: []string{review.InternalOwnerGroupColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"Group",
+	)
+	graph.MustAddE(
+		"internal_owner_identity_holder",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.InternalOwnerIdentityHolderTable,
+			Columns: []string{review.InternalOwnerIdentityHolderColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"IdentityHolder",
+	)
+	graph.MustAddE(
+		"reviewed_by_user",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.ReviewedByUserTable,
+			Columns: []string{review.ReviewedByUserColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"User",
+	)
+	graph.MustAddE(
+		"reviewed_by_group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.ReviewedByGroupTable,
+			Columns: []string{review.ReviewedByGroupColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"Group",
+	)
+	graph.MustAddE(
+		"reviewed_by_identity_holder",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.ReviewedByIdentityHolderTable,
+			Columns: []string{review.ReviewedByIdentityHolderColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"IdentityHolder",
+	)
+	graph.MustAddE(
+		"delegate_user",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.DelegateUserTable,
+			Columns: []string{review.DelegateUserColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"User",
+	)
+	graph.MustAddE(
+		"delegate_group",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.DelegateGroupTable,
+			Columns: []string{review.DelegateGroupColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"Group",
+	)
+	graph.MustAddE(
+		"delegate_identity_holder",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.DelegateIdentityHolderTable,
+			Columns: []string{review.DelegateIdentityHolderColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"IdentityHolder",
+	)
+	graph.MustAddE(
+		"review_kind",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.ReviewKindTable,
+			Columns: []string{review.ReviewKindColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"CustomTypeEnum",
+	)
+	graph.MustAddE(
+		"review_classification",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.ReviewClassificationTable,
+			Columns: []string{review.ReviewClassificationColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"CustomTypeEnum",
+	)
+	graph.MustAddE(
+		"review_state",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   review.ReviewStateTable,
+			Columns: []string{review.ReviewStateColumn},
+			Bidi:    false,
+		},
+		"Review",
+		"CustomTypeEnum",
 	)
 	graph.MustAddE(
 		"environment",
@@ -14950,6 +16323,30 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Review",
 		"File",
+	)
+	graph.MustAddE(
+		"platforms",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   review.PlatformsTable,
+			Columns: review.PlatformsPrimaryKey,
+			Bidi:    false,
+		},
+		"Review",
+		"Platform",
+	)
+	graph.MustAddE(
+		"system_details",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   review.SystemDetailsTable,
+			Columns: review.SystemDetailsPrimaryKey,
+			Bidi:    false,
+		},
+		"Review",
+		"SystemDetail",
 	)
 	graph.MustAddE(
 		"internal_policies",
@@ -15254,10 +16651,22 @@ var schemaGraph = func() *sqlgraph.Schema {
 	graph.MustAddE(
 		"entities",
 		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   risk.EntitiesTable,
-			Columns: []string{risk.EntitiesColumn},
+			Columns: risk.EntitiesPrimaryKey,
+			Bidi:    false,
+		},
+		"Risk",
+		"Entity",
+	)
+	graph.MustAddE(
+		"legacy_entities",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   risk.LegacyEntitiesTable,
+			Columns: []string{risk.LegacyEntitiesColumn},
 			Bidi:    false,
 		},
 		"Risk",
@@ -15418,6 +16827,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"SLADefinition",
 		"Group",
+	)
+	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   scan.IntegrationRunsTable,
+			Columns: []string{scan.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"Scan",
+		"IntegrationRun",
 	)
 	graph.MustAddE(
 		"owner",
@@ -15736,6 +17157,66 @@ var schemaGraph = func() *sqlgraph.Schema {
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
+			Table:   sharelink.OwnerTable,
+			Columns: []string{sharelink.OwnerColumn},
+			Bidi:    false,
+		},
+		"ShareLink",
+		"Organization",
+	)
+	graph.MustAddE(
+		"files",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   sharelink.FilesTable,
+			Columns: sharelink.FilesPrimaryKey,
+			Bidi:    false,
+		},
+		"ShareLink",
+		"File",
+	)
+	graph.MustAddE(
+		"share_link_access_events",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   sharelink.ShareLinkAccessEventsTable,
+			Columns: []string{sharelink.ShareLinkAccessEventsColumn},
+			Bidi:    false,
+		},
+		"ShareLink",
+		"ShareLinkAccessEvent",
+	)
+	graph.MustAddE(
+		"owner",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   sharelinkaccessevent.OwnerTable,
+			Columns: []string{sharelinkaccessevent.OwnerColumn},
+			Bidi:    false,
+		},
+		"ShareLinkAccessEvent",
+		"Organization",
+	)
+	graph.MustAddE(
+		"share_link",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   sharelinkaccessevent.ShareLinkTable,
+			Columns: []string{sharelinkaccessevent.ShareLinkColumn},
+			Bidi:    false,
+		},
+		"ShareLinkAccessEvent",
+		"ShareLink",
+	)
+	graph.MustAddE(
+		"owner",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
 			Table:   standard.OwnerTable,
 			Columns: []string{standard.OwnerColumn},
 			Bidi:    false,
@@ -15802,6 +17283,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Standard",
 		"File",
+	)
+	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   subcontrol.IntegrationRunsTable,
+			Columns: []string{subcontrol.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"Subcontrol",
+		"IntegrationRun",
 	)
 	graph.MustAddE(
 		"evidence",
@@ -16014,6 +17507,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 			Inverse: false,
 			Table:   subcontrol.SubcontrolKindTable,
 			Columns: []string{subcontrol.SubcontrolKindColumn},
+			Bidi:    false,
+		},
+		"Subcontrol",
+		"CustomTypeEnum",
+	)
+	graph.MustAddE(
+		"control_origin",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   subcontrol.ControlOriginTable,
+			Columns: []string{subcontrol.ControlOriginColumn},
 			Bidi:    false,
 		},
 		"Subcontrol",
@@ -16260,6 +17765,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"User",
 	)
 	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   systemdetail.IntegrationRunsTable,
+			Columns: []string{systemdetail.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"SystemDetail",
+		"IntegrationRun",
+	)
+	graph.MustAddE(
 		"owner",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -16320,6 +17837,30 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Asset",
 	)
 	graph.MustAddE(
+		"control_implementations",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   systemdetail.ControlImplementationsTable,
+			Columns: systemdetail.ControlImplementationsPrimaryKey,
+			Bidi:    false,
+		},
+		"SystemDetail",
+		"ControlImplementation",
+	)
+	graph.MustAddE(
+		"reviews",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   systemdetail.ReviewsTable,
+			Columns: systemdetail.ReviewsPrimaryKey,
+			Bidi:    false,
+		},
+		"SystemDetail",
+		"Review",
+	)
+	graph.MustAddE(
 		"owner",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -16332,6 +17873,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"User",
 	)
 	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   tagdefinition.IntegrationRunsTable,
+			Columns: []string{tagdefinition.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"TagDefinition",
+		"IntegrationRun",
+	)
+	graph.MustAddE(
 		"owner",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -16342,6 +17895,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"TagDefinition",
 		"Organization",
+	)
+	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   task.IntegrationRunsTable,
+			Columns: []string{task.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"Task",
+		"IntegrationRun",
 	)
 	graph.MustAddE(
 		"owner",
@@ -16654,6 +18219,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Task",
 		"Task",
+	)
+	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   template.IntegrationRunsTable,
+			Columns: []string{template.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"Template",
+		"IntegrationRun",
 	)
 	graph.MustAddE(
 		"owner",
@@ -17760,6 +19337,30 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Program",
 	)
 	graph.MustAddE(
+		"reports",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: false,
+			Table:   user.ReportsTable,
+			Columns: user.ReportsPrimaryKey,
+			Bidi:    false,
+		},
+		"User",
+		"Report",
+	)
+	graph.MustAddE(
+		"reports_owned",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.ReportsOwnedTable,
+			Columns: []string{user.ReportsOwnedColumn},
+			Bidi:    false,
+		},
+		"User",
+		"Report",
+	)
+	graph.MustAddE(
 		"platforms_owned",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -17844,6 +19445,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"ProgramMembership",
 	)
 	graph.MustAddE(
+		"report_memberships",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.ReportMembershipsTable,
+			Columns: []string{user.ReportMembershipsColumn},
+			Bidi:    false,
+		},
+		"User",
+		"ReportMembership",
+	)
+	graph.MustAddE(
 		"user",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2O,
@@ -17878,6 +19491,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"VendorRiskScore",
 		"Organization",
+	)
+	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   vendorriskscore.IntegrationRunsTable,
+			Columns: []string{vendorriskscore.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"VendorRiskScore",
+		"IntegrationRun",
 	)
 	graph.MustAddE(
 		"vendor_scoring_config",
@@ -19484,6 +21109,16 @@ func (f *ActionPlanFilter) WhereIntegrationRunID(p entql.StringP) {
 	f.Where(p.Field(actionplan.FieldIntegrationRunID))
 }
 
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *ActionPlanFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(actionplan.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *ActionPlanFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(actionplan.FieldExternalID))
+}
+
 // WhereName applies the entql string predicate on the name field.
 func (f *ActionPlanFilter) WhereName(p entql.StringP) {
 	f.Where(p.Field(actionplan.FieldName))
@@ -19622,6 +21257,26 @@ func (f *ActionPlanFilter) WhereActionPlanKindID(p entql.StringP) {
 // WhereWorkflowEligibleMarker applies the entql bool predicate on the workflow_eligible_marker field.
 func (f *ActionPlanFilter) WhereWorkflowEligibleMarker(p entql.BoolP) {
 	f.Where(p.Field(actionplan.FieldWorkflowEligibleMarker))
+}
+
+// WhereInternalOwner applies the entql string predicate on the internal_owner field.
+func (f *ActionPlanFilter) WhereInternalOwner(p entql.StringP) {
+	f.Where(p.Field(actionplan.FieldInternalOwner))
+}
+
+// WhereInternalOwnerUserID applies the entql string predicate on the internal_owner_user_id field.
+func (f *ActionPlanFilter) WhereInternalOwnerUserID(p entql.StringP) {
+	f.Where(p.Field(actionplan.FieldInternalOwnerUserID))
+}
+
+// WhereInternalOwnerGroupID applies the entql string predicate on the internal_owner_group_id field.
+func (f *ActionPlanFilter) WhereInternalOwnerGroupID(p entql.StringP) {
+	f.Where(p.Field(actionplan.FieldInternalOwnerGroupID))
+}
+
+// WhereInternalOwnerIdentityHolderID applies the entql string predicate on the internal_owner_identity_holder_id field.
+func (f *ActionPlanFilter) WhereInternalOwnerIdentityHolderID(p entql.StringP) {
+	f.Where(p.Field(actionplan.FieldInternalOwnerIdentityHolderID))
 }
 
 // WhereTitle applies the entql string predicate on the title field.
@@ -19785,6 +21440,48 @@ func (f *ActionPlanFilter) WhereHasActionPlanKind() {
 // WhereHasActionPlanKindWith applies a predicate to check if query has an edge action_plan_kind with a given conditions (other predicates).
 func (f *ActionPlanFilter) WhereHasActionPlanKindWith(preds ...predicate.CustomTypeEnum) {
 	f.Where(entql.HasEdgeWith("action_plan_kind", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasInternalOwnerUser applies a predicate to check if query has an edge internal_owner_user.
+func (f *ActionPlanFilter) WhereHasInternalOwnerUser() {
+	f.Where(entql.HasEdge("internal_owner_user"))
+}
+
+// WhereHasInternalOwnerUserWith applies a predicate to check if query has an edge internal_owner_user with a given conditions (other predicates).
+func (f *ActionPlanFilter) WhereHasInternalOwnerUserWith(preds ...predicate.User) {
+	f.Where(entql.HasEdgeWith("internal_owner_user", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasInternalOwnerGroup applies a predicate to check if query has an edge internal_owner_group.
+func (f *ActionPlanFilter) WhereHasInternalOwnerGroup() {
+	f.Where(entql.HasEdge("internal_owner_group"))
+}
+
+// WhereHasInternalOwnerGroupWith applies a predicate to check if query has an edge internal_owner_group with a given conditions (other predicates).
+func (f *ActionPlanFilter) WhereHasInternalOwnerGroupWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("internal_owner_group", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasInternalOwnerIdentityHolder applies a predicate to check if query has an edge internal_owner_identity_holder.
+func (f *ActionPlanFilter) WhereHasInternalOwnerIdentityHolder() {
+	f.Where(entql.HasEdge("internal_owner_identity_holder"))
+}
+
+// WhereHasInternalOwnerIdentityHolderWith applies a predicate to check if query has an edge internal_owner_identity_holder with a given conditions (other predicates).
+func (f *ActionPlanFilter) WhereHasInternalOwnerIdentityHolderWith(preds ...predicate.IdentityHolder) {
+	f.Where(entql.HasEdgeWith("internal_owner_identity_holder", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -20039,6 +21736,41 @@ func (f *AssessmentFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(assessment.FieldTags))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *AssessmentFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(assessment.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *AssessmentFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(assessment.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *AssessmentFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(assessment.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *AssessmentFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(assessment.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *AssessmentFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(assessment.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *AssessmentFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(assessment.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *AssessmentFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(assessment.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *AssessmentFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(assessment.FieldOwnerID))
@@ -20092,6 +21824,20 @@ func (f *AssessmentFilter) WhereUischema(p entql.BytesP) {
 // WhereResponseDueDuration applies the entql int64 predicate on the response_due_duration field.
 func (f *AssessmentFilter) WhereResponseDueDuration(p entql.Int64P) {
 	f.Where(p.Field(assessment.FieldResponseDueDuration))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *AssessmentFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *AssessmentFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -20327,6 +22073,41 @@ func (f *AssessmentPolicyFilter) WhereUpdatedByImpersonator(p entql.StringP) {
 	f.Where(p.Field(assessmentpolicy.FieldUpdatedByImpersonator))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *AssessmentPolicyFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(assessmentpolicy.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *AssessmentPolicyFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(assessmentpolicy.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *AssessmentPolicyFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(assessmentpolicy.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *AssessmentPolicyFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(assessmentpolicy.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *AssessmentPolicyFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(assessmentpolicy.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *AssessmentPolicyFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(assessmentpolicy.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *AssessmentPolicyFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(assessmentpolicy.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *AssessmentPolicyFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(assessmentpolicy.FieldOwnerID))
@@ -20345,6 +22126,20 @@ func (f *AssessmentPolicyFilter) WhereInternalPolicyID(p entql.StringP) {
 // WherePolicyRevision applies the entql string predicate on the policy_revision field.
 func (f *AssessmentPolicyFilter) WherePolicyRevision(p entql.StringP) {
 	f.Where(p.Field(assessmentpolicy.FieldPolicyRevision))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *AssessmentPolicyFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *AssessmentPolicyFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -20799,6 +22594,16 @@ func (f *AssetFilter) WhereManagedBy(p entql.StringP) {
 // WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
 func (f *AssetFilter) WhereIntegrationRunID(p entql.StringP) {
 	f.Where(p.Field(asset.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *AssetFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(asset.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *AssetFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(asset.FieldExternalID))
 }
 
 // WhereOwnerID applies the entql string predicate on the owner_id field.
@@ -21563,6 +23368,41 @@ func (f *CampaignFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(campaign.FieldTags))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *CampaignFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(campaign.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *CampaignFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(campaign.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *CampaignFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(campaign.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *CampaignFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(campaign.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *CampaignFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(campaign.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *CampaignFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(campaign.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *CampaignFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(campaign.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *CampaignFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(campaign.FieldOwnerID))
@@ -21731,6 +23571,20 @@ func (f *CampaignFilter) WhereEmailBrandingID(p entql.StringP) {
 // WhereTrustCenterID applies the entql string predicate on the trust_center_id field.
 func (f *CampaignFilter) WhereTrustCenterID(p entql.StringP) {
 	f.Where(p.Field(campaign.FieldTrustCenterID))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *CampaignFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *CampaignFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -22370,6 +24224,16 @@ func (f *CheckResultFilter) WhereIntegrationRunID(p entql.StringP) {
 	f.Where(p.Field(checkresult.FieldIntegrationRunID))
 }
 
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *CheckResultFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(checkresult.FieldSourceKey))
+}
+
+// WhereOwnerID applies the entql string predicate on the owner_id field.
+func (f *CheckResultFilter) WhereOwnerID(p entql.StringP) {
+	f.Where(p.Field(checkresult.FieldOwnerID))
+}
+
 // WhereStatus applies the entql string predicate on the status field.
 func (f *CheckResultFilter) WhereStatus(p entql.StringP) {
 	f.Where(p.Field(checkresult.FieldStatus))
@@ -22413,6 +24277,20 @@ func (f *CheckResultFilter) WhereHasIntegrationRuns() {
 // WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
 func (f *CheckResultFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
 	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasOwner applies a predicate to check if query has an edge owner.
+func (f *CheckResultFilter) WhereHasOwner() {
+	f.Where(entql.HasEdge("owner"))
+}
+
+// WhereHasOwnerWith applies a predicate to check if query has an edge owner with a given conditions (other predicates).
+func (f *CheckResultFilter) WhereHasOwnerWith(preds ...predicate.Organization) {
+	f.Where(entql.HasEdgeWith("owner", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -22608,6 +24486,16 @@ func (f *ContactFilter) WhereIntegrationRunID(p entql.StringP) {
 	f.Where(p.Field(contact.FieldIntegrationRunID))
 }
 
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *ContactFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(contact.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *ContactFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(contact.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *ContactFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(contact.FieldOwnerID))
@@ -22646,11 +24534,6 @@ func (f *ContactFilter) WhereAddress(p entql.StringP) {
 // WhereStatus applies the entql string predicate on the status field.
 func (f *ContactFilter) WhereStatus(p entql.StringP) {
 	f.Where(p.Field(contact.FieldStatus))
-}
-
-// WhereExternalID applies the entql string predicate on the external_id field.
-func (f *ContactFilter) WhereExternalID(p entql.StringP) {
-	f.Where(p.Field(contact.FieldExternalID))
 }
 
 // WhereIntegrationID applies the entql string predicate on the integration_id field.
@@ -22846,6 +24729,41 @@ func (f *ControlFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(control.FieldTags))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *ControlFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(control.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *ControlFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(control.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *ControlFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(control.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *ControlFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(control.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *ControlFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(control.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *ControlFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(control.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *ControlFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(control.FieldExternalID))
+}
+
 // WhereExternalUUID applies the entql string predicate on the external_uuid field.
 func (f *ControlFilter) WhereExternalUUID(p entql.StringP) {
 	f.Where(p.Field(control.FieldExternalUUID))
@@ -23026,6 +24944,16 @@ func (f *ControlFilter) WhereControlKindID(p entql.StringP) {
 	f.Where(p.Field(control.FieldControlKindID))
 }
 
+// WhereControlOriginName applies the entql string predicate on the control_origin_name field.
+func (f *ControlFilter) WhereControlOriginName(p entql.StringP) {
+	f.Where(p.Field(control.FieldControlOriginName))
+}
+
+// WhereControlOriginID applies the entql string predicate on the control_origin_id field.
+func (f *ControlFilter) WhereControlOriginID(p entql.StringP) {
+	f.Where(p.Field(control.FieldControlOriginID))
+}
+
 // WhereEnvironmentName applies the entql string predicate on the environment_name field.
 func (f *ControlFilter) WhereEnvironmentName(p entql.StringP) {
 	f.Where(p.Field(control.FieldEnvironmentName))
@@ -23069,6 +24997,20 @@ func (f *ControlFilter) WhereTrustCenterVisibility(p entql.StringP) {
 // WhereIsTrustCenterControl applies the entql bool predicate on the is_trust_center_control field.
 func (f *ControlFilter) WhereIsTrustCenterControl(p entql.BoolP) {
 	f.Where(p.Field(control.FieldIsTrustCenterControl))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *ControlFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *ControlFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasEvidence applies a predicate to check if query has an edge evidence.
@@ -23345,6 +25287,20 @@ func (f *ControlFilter) WhereHasControlKind() {
 // WhereHasControlKindWith applies a predicate to check if query has an edge control_kind with a given conditions (other predicates).
 func (f *ControlFilter) WhereHasControlKindWith(preds ...predicate.CustomTypeEnum) {
 	f.Where(entql.HasEdgeWith("control_kind", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasControlOrigin applies a predicate to check if query has an edge control_origin.
+func (f *ControlFilter) WhereHasControlOrigin() {
+	f.Where(entql.HasEdge("control_origin"))
+}
+
+// WhereHasControlOriginWith applies a predicate to check if query has an edge control_origin with a given conditions (other predicates).
+func (f *ControlFilter) WhereHasControlOriginWith(preds ...predicate.CustomTypeEnum) {
+	f.Where(entql.HasEdgeWith("control_origin", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -23683,9 +25639,84 @@ func (f *ControlImplementationFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(controlimplementation.FieldTags))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *ControlImplementationFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *ControlImplementationFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *ControlImplementationFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *ControlImplementationFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *ControlImplementationFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *ControlImplementationFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *ControlImplementationFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *ControlImplementationFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(controlimplementation.FieldOwnerID))
+}
+
+// WhereInternalOwner applies the entql string predicate on the internal_owner field.
+func (f *ControlImplementationFilter) WhereInternalOwner(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldInternalOwner))
+}
+
+// WhereInternalOwnerUserID applies the entql string predicate on the internal_owner_user_id field.
+func (f *ControlImplementationFilter) WhereInternalOwnerUserID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldInternalOwnerUserID))
+}
+
+// WhereInternalOwnerGroupID applies the entql string predicate on the internal_owner_group_id field.
+func (f *ControlImplementationFilter) WhereInternalOwnerGroupID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldInternalOwnerGroupID))
+}
+
+// WhereInternalOwnerIdentityHolderID applies the entql string predicate on the internal_owner_identity_holder_id field.
+func (f *ControlImplementationFilter) WhereInternalOwnerIdentityHolderID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldInternalOwnerIdentityHolderID))
+}
+
+// WhereDelegateName applies the entql string predicate on the delegate_name field.
+func (f *ControlImplementationFilter) WhereDelegateName(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldDelegateName))
+}
+
+// WhereDelegateUserID applies the entql string predicate on the delegate_user_id field.
+func (f *ControlImplementationFilter) WhereDelegateUserID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldDelegateUserID))
+}
+
+// WhereDelegateGroupID applies the entql string predicate on the delegate_group_id field.
+func (f *ControlImplementationFilter) WhereDelegateGroupID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldDelegateGroupID))
+}
+
+// WhereDelegateIdentityHolderID applies the entql string predicate on the delegate_identity_holder_id field.
+func (f *ControlImplementationFilter) WhereDelegateIdentityHolderID(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldDelegateIdentityHolderID))
 }
 
 // WhereSystemOwned applies the entql bool predicate on the system_owned field.
@@ -23701,6 +25732,11 @@ func (f *ControlImplementationFilter) WhereInternalNotes(p entql.StringP) {
 // WhereSystemInternalID applies the entql string predicate on the system_internal_id field.
 func (f *ControlImplementationFilter) WhereSystemInternalID(p entql.StringP) {
 	f.Where(p.Field(controlimplementation.FieldSystemInternalID))
+}
+
+// WhereTitle applies the entql string predicate on the title field.
+func (f *ControlImplementationFilter) WhereTitle(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldTitle))
 }
 
 // WhereStatus applies the entql string predicate on the status field.
@@ -23731,6 +25767,20 @@ func (f *ControlImplementationFilter) WhereDetails(p entql.StringP) {
 // WhereDetailsJSON applies the entql json.RawMessage predicate on the details_json field.
 func (f *ControlImplementationFilter) WhereDetailsJSON(p entql.BytesP) {
 	f.Where(p.Field(controlimplementation.FieldDetailsJSON))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *ControlImplementationFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -23789,6 +25839,90 @@ func (f *ControlImplementationFilter) WhereHasViewersWith(preds ...predicate.Gro
 	})))
 }
 
+// WhereHasInternalOwnerUser applies a predicate to check if query has an edge internal_owner_user.
+func (f *ControlImplementationFilter) WhereHasInternalOwnerUser() {
+	f.Where(entql.HasEdge("internal_owner_user"))
+}
+
+// WhereHasInternalOwnerUserWith applies a predicate to check if query has an edge internal_owner_user with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasInternalOwnerUserWith(preds ...predicate.User) {
+	f.Where(entql.HasEdgeWith("internal_owner_user", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasInternalOwnerGroup applies a predicate to check if query has an edge internal_owner_group.
+func (f *ControlImplementationFilter) WhereHasInternalOwnerGroup() {
+	f.Where(entql.HasEdge("internal_owner_group"))
+}
+
+// WhereHasInternalOwnerGroupWith applies a predicate to check if query has an edge internal_owner_group with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasInternalOwnerGroupWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("internal_owner_group", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasInternalOwnerIdentityHolder applies a predicate to check if query has an edge internal_owner_identity_holder.
+func (f *ControlImplementationFilter) WhereHasInternalOwnerIdentityHolder() {
+	f.Where(entql.HasEdge("internal_owner_identity_holder"))
+}
+
+// WhereHasInternalOwnerIdentityHolderWith applies a predicate to check if query has an edge internal_owner_identity_holder with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasInternalOwnerIdentityHolderWith(preds ...predicate.IdentityHolder) {
+	f.Where(entql.HasEdgeWith("internal_owner_identity_holder", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasDelegateUser applies a predicate to check if query has an edge delegate_user.
+func (f *ControlImplementationFilter) WhereHasDelegateUser() {
+	f.Where(entql.HasEdge("delegate_user"))
+}
+
+// WhereHasDelegateUserWith applies a predicate to check if query has an edge delegate_user with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasDelegateUserWith(preds ...predicate.User) {
+	f.Where(entql.HasEdgeWith("delegate_user", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasDelegateGroup applies a predicate to check if query has an edge delegate_group.
+func (f *ControlImplementationFilter) WhereHasDelegateGroup() {
+	f.Where(entql.HasEdge("delegate_group"))
+}
+
+// WhereHasDelegateGroupWith applies a predicate to check if query has an edge delegate_group with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasDelegateGroupWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("delegate_group", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasDelegateIdentityHolder applies a predicate to check if query has an edge delegate_identity_holder.
+func (f *ControlImplementationFilter) WhereHasDelegateIdentityHolder() {
+	f.Where(entql.HasEdge("delegate_identity_holder"))
+}
+
+// WhereHasDelegateIdentityHolderWith applies a predicate to check if query has an edge delegate_identity_holder with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasDelegateIdentityHolderWith(preds ...predicate.IdentityHolder) {
+	f.Where(entql.HasEdgeWith("delegate_identity_holder", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasControls applies a predicate to check if query has an edge controls.
 func (f *ControlImplementationFilter) WhereHasControls() {
 	f.Where(entql.HasEdge("controls"))
@@ -23825,6 +25959,62 @@ func (f *ControlImplementationFilter) WhereHasTasks() {
 // WhereHasTasksWith applies a predicate to check if query has an edge tasks with a given conditions (other predicates).
 func (f *ControlImplementationFilter) WhereHasTasksWith(preds ...predicate.Task) {
 	f.Where(entql.HasEdgeWith("tasks", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasEvidence applies a predicate to check if query has an edge evidence.
+func (f *ControlImplementationFilter) WhereHasEvidence() {
+	f.Where(entql.HasEdge("evidence"))
+}
+
+// WhereHasEvidenceWith applies a predicate to check if query has an edge evidence with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasEvidenceWith(preds ...predicate.Evidence) {
+	f.Where(entql.HasEdgeWith("evidence", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasPlatforms applies a predicate to check if query has an edge platforms.
+func (f *ControlImplementationFilter) WhereHasPlatforms() {
+	f.Where(entql.HasEdge("platforms"))
+}
+
+// WhereHasPlatformsWith applies a predicate to check if query has an edge platforms with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasPlatformsWith(preds ...predicate.Platform) {
+	f.Where(entql.HasEdgeWith("platforms", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasSystemDetails applies a predicate to check if query has an edge system_details.
+func (f *ControlImplementationFilter) WhereHasSystemDetails() {
+	f.Where(entql.HasEdge("system_details"))
+}
+
+// WhereHasSystemDetailsWith applies a predicate to check if query has an edge system_details with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasSystemDetailsWith(preds ...predicate.SystemDetail) {
+	f.Where(entql.HasEdgeWith("system_details", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasComments applies a predicate to check if query has an edge comments.
+func (f *ControlImplementationFilter) WhereHasComments() {
+	f.Where(entql.HasEdge("comments"))
+}
+
+// WhereHasCommentsWith applies a predicate to check if query has an edge comments with a given conditions (other predicates).
+func (f *ControlImplementationFilter) WhereHasCommentsWith(preds ...predicate.Note) {
+	f.Where(entql.HasEdgeWith("comments", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -23921,6 +26111,41 @@ func (f *ControlObjectiveFilter) WhereRevision(p entql.StringP) {
 	f.Where(p.Field(controlobjective.FieldRevision))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *ControlObjectiveFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(controlobjective.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *ControlObjectiveFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(controlobjective.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *ControlObjectiveFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(controlobjective.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *ControlObjectiveFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(controlobjective.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *ControlObjectiveFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(controlobjective.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *ControlObjectiveFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(controlobjective.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *ControlObjectiveFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(controlobjective.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *ControlObjectiveFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(controlobjective.FieldOwnerID))
@@ -23979,6 +26204,20 @@ func (f *ControlObjectiveFilter) WhereCategory(p entql.StringP) {
 // WhereSubcategory applies the entql string predicate on the subcategory field.
 func (f *ControlObjectiveFilter) WhereSubcategory(p entql.StringP) {
 	f.Where(p.Field(controlobjective.FieldSubcategory))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *ControlObjectiveFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *ControlObjectiveFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -24288,6 +26527,11 @@ func (f *CustomDomainFilter) WhereDomainType(p entql.StringP) {
 	f.Where(p.Field(customdomain.FieldDomainType))
 }
 
+// WherePurpose applies the entql string predicate on the purpose field.
+func (f *CustomDomainFilter) WherePurpose(p entql.StringP) {
+	f.Where(p.Field(customdomain.FieldPurpose))
+}
+
 // WhereHasOwner applies a predicate to check if query has an edge owner.
 func (f *CustomDomainFilter) WhereHasOwner() {
 	f.Where(entql.HasEdge("owner"))
@@ -24405,6 +26649,41 @@ func (f *CustomTypeEnumFilter) WhereDeletedBy(p entql.StringP) {
 	f.Where(p.Field(customtypeenum.FieldDeletedBy))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *CustomTypeEnumFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(customtypeenum.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *CustomTypeEnumFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(customtypeenum.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *CustomTypeEnumFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(customtypeenum.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *CustomTypeEnumFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(customtypeenum.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *CustomTypeEnumFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(customtypeenum.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *CustomTypeEnumFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(customtypeenum.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *CustomTypeEnumFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(customtypeenum.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *CustomTypeEnumFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(customtypeenum.FieldOwnerID))
@@ -24453,6 +26732,20 @@ func (f *CustomTypeEnumFilter) WhereColor(p entql.StringP) {
 // WhereIcon applies the entql string predicate on the icon field.
 func (f *CustomTypeEnumFilter) WhereIcon(p entql.StringP) {
 	f.Where(p.Field(customtypeenum.FieldIcon))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *CustomTypeEnumFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *CustomTypeEnumFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -24867,6 +27160,16 @@ func (f *DirectoryAccountFilter) WhereIntegrationRunID(p entql.StringP) {
 	f.Where(p.Field(directoryaccount.FieldIntegrationRunID))
 }
 
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *DirectoryAccountFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(directoryaccount.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *DirectoryAccountFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(directoryaccount.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *DirectoryAccountFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(directoryaccount.FieldOwnerID))
@@ -24910,11 +27213,6 @@ func (f *DirectoryAccountFilter) WhereIdentityHolderID(p entql.StringP) {
 // WhereDirectoryName applies the entql string predicate on the directory_name field.
 func (f *DirectoryAccountFilter) WhereDirectoryName(p entql.StringP) {
 	f.Where(p.Field(directoryaccount.FieldDirectoryName))
-}
-
-// WhereExternalID applies the entql string predicate on the external_id field.
-func (f *DirectoryAccountFilter) WhereExternalID(p entql.StringP) {
-	f.Where(p.Field(directoryaccount.FieldExternalID))
 }
 
 // WhereSecondaryKey applies the entql string predicate on the secondary_key field.
@@ -25310,6 +27608,16 @@ func (f *DirectoryGroupFilter) WhereIntegrationRunID(p entql.StringP) {
 	f.Where(p.Field(directorygroup.FieldIntegrationRunID))
 }
 
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *DirectoryGroupFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(directorygroup.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *DirectoryGroupFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(directorygroup.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *DirectoryGroupFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(directorygroup.FieldOwnerID))
@@ -25343,11 +27651,6 @@ func (f *DirectoryGroupFilter) WhereIntegrationID(p entql.StringP) {
 // WherePlatformID applies the entql string predicate on the platform_id field.
 func (f *DirectoryGroupFilter) WherePlatformID(p entql.StringP) {
 	f.Where(p.Field(directorygroup.FieldPlatformID))
-}
-
-// WhereExternalID applies the entql string predicate on the external_id field.
-func (f *DirectoryGroupFilter) WhereExternalID(p entql.StringP) {
-	f.Where(p.Field(directorygroup.FieldExternalID))
 }
 
 // WhereEmail applies the entql string predicate on the email field.
@@ -25644,6 +27947,11 @@ func (f *DirectoryMembershipFilter) WhereManagedBy(p entql.StringP) {
 // WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
 func (f *DirectoryMembershipFilter) WhereIntegrationRunID(p entql.StringP) {
 	f.Where(p.Field(directorymembership.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *DirectoryMembershipFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(directorymembership.FieldSourceKey))
 }
 
 // WhereOwnerID applies the entql string predicate on the owner_id field.
@@ -26333,6 +28641,41 @@ func (f *EmailTemplateFilter) WhereRevision(p entql.StringP) {
 	f.Where(p.Field(emailtemplate.FieldRevision))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *EmailTemplateFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(emailtemplate.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *EmailTemplateFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(emailtemplate.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *EmailTemplateFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(emailtemplate.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *EmailTemplateFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(emailtemplate.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *EmailTemplateFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(emailtemplate.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *EmailTemplateFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(emailtemplate.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *EmailTemplateFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(emailtemplate.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *EmailTemplateFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(emailtemplate.FieldOwnerID))
@@ -26451,6 +28794,20 @@ func (f *EmailTemplateFilter) WhereWorkflowInstanceID(p entql.StringP) {
 // WhereTrustCenterID applies the entql string predicate on the trust_center_id field.
 func (f *EmailTemplateFilter) WhereTrustCenterID(p entql.StringP) {
 	f.Where(p.Field(emailtemplate.FieldTrustCenterID))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *EmailTemplateFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *EmailTemplateFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -26821,6 +29178,16 @@ func (f *EntityFilter) WhereIntegrationRunID(p entql.StringP) {
 	f.Where(p.Field(entity.FieldIntegrationRunID))
 }
 
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *EntityFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(entity.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *EntityFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(entity.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *EntityFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(entity.FieldOwnerID))
@@ -26886,9 +29253,9 @@ func (f *EntityFilter) WhereSystemInternalID(p entql.StringP) {
 	f.Where(p.Field(entity.FieldSystemInternalID))
 }
 
-// WhereCatalogEntityID applies the entql string predicate on the catalog_entity_id field.
-func (f *EntityFilter) WhereCatalogEntityID(p entql.StringP) {
-	f.Where(p.Field(entity.FieldCatalogEntityID))
+// WhereCatalogID applies the entql string predicate on the catalog_id field.
+func (f *EntityFilter) WhereCatalogID(p entql.StringP) {
+	f.Where(p.Field(entity.FieldCatalogID))
 }
 
 // WhereExternallyVisible applies the entql bool predicate on the externally_visible field.
@@ -26896,9 +29263,14 @@ func (f *EntityFilter) WhereExternallyVisible(p entql.BoolP) {
 	f.Where(p.Field(entity.FieldExternallyVisible))
 }
 
-// WhereCatalogEntityKey applies the entql string predicate on the catalog_entity_key field.
-func (f *EntityFilter) WhereCatalogEntityKey(p entql.StringP) {
-	f.Where(p.Field(entity.FieldCatalogEntityKey))
+// WhereCatalogKey applies the entql string predicate on the catalog_key field.
+func (f *EntityFilter) WhereCatalogKey(p entql.StringP) {
+	f.Where(p.Field(entity.FieldCatalogKey))
+}
+
+// WhereRawIngestPayload applies the entql json.RawMessage predicate on the raw_ingest_payload field.
+func (f *EntityFilter) WhereRawIngestPayload(p entql.BytesP) {
+	f.Where(p.Field(entity.FieldRawIngestPayload))
 }
 
 // WhereEntityRelationshipStateName applies the entql string predicate on the entity_relationship_state_name field.
@@ -26929,6 +29301,16 @@ func (f *EntityFilter) WhereEntitySourceTypeName(p entql.StringP) {
 // WhereEntitySourceTypeID applies the entql string predicate on the entity_source_type_id field.
 func (f *EntityFilter) WhereEntitySourceTypeID(p entql.StringP) {
 	f.Where(p.Field(entity.FieldEntitySourceTypeID))
+}
+
+// WhereEntityCategoryName applies the entql string predicate on the entity_category_name field.
+func (f *EntityFilter) WhereEntityCategoryName(p entql.StringP) {
+	f.Where(p.Field(entity.FieldEntityCategoryName))
+}
+
+// WhereEntityCategoryID applies the entql string predicate on the entity_category_id field.
+func (f *EntityFilter) WhereEntityCategoryID(p entql.StringP) {
+	f.Where(p.Field(entity.FieldEntityCategoryID))
 }
 
 // WhereEnvironmentName applies the entql string predicate on the environment_name field.
@@ -27126,14 +29508,19 @@ func (f *EntityFilter) WhereLogoFileID(p entql.StringP) {
 	f.Where(p.Field(entity.FieldLogoFileID))
 }
 
-// WhereExternalID applies the entql string predicate on the external_id field.
-func (f *EntityFilter) WhereExternalID(p entql.StringP) {
-	f.Where(p.Field(entity.FieldExternalID))
-}
-
 // WhereObservedAt applies the entql time.Time predicate on the observed_at field.
 func (f *EntityFilter) WhereObservedAt(p entql.TimeP) {
 	f.Where(p.Field(entity.FieldObservedAt))
+}
+
+// WhereVatNumber applies the entql string predicate on the vat_number field.
+func (f *EntityFilter) WhereVatNumber(p entql.StringP) {
+	f.Where(p.Field(entity.FieldVatNumber))
+}
+
+// WhereAddress applies the entql json.RawMessage predicate on the address field.
+func (f *EntityFilter) WhereAddress(p entql.BytesP) {
+	f.Where(p.Field(entity.FieldAddress))
 }
 
 // WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
@@ -27276,28 +29663,28 @@ func (f *EntityFilter) WhereHasReviewedByIdentityHolderWith(preds ...predicate.I
 	})))
 }
 
-// WhereHasCatalogEntity applies a predicate to check if query has an edge catalog_entity.
-func (f *EntityFilter) WhereHasCatalogEntity() {
-	f.Where(entql.HasEdge("catalog_entity"))
+// WhereHasCatalog applies a predicate to check if query has an edge catalog.
+func (f *EntityFilter) WhereHasCatalog() {
+	f.Where(entql.HasEdge("catalog"))
 }
 
-// WhereHasCatalogEntityWith applies a predicate to check if query has an edge catalog_entity with a given conditions (other predicates).
-func (f *EntityFilter) WhereHasCatalogEntityWith(preds ...predicate.Entity) {
-	f.Where(entql.HasEdgeWith("catalog_entity", sqlgraph.WrapFunc(func(s *sql.Selector) {
+// WhereHasCatalogWith applies a predicate to check if query has an edge catalog with a given conditions (other predicates).
+func (f *EntityFilter) WhereHasCatalogWith(preds ...predicate.Entity) {
+	f.Where(entql.HasEdgeWith("catalog", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
 	})))
 }
 
-// WhereHasAdoptedEntities applies a predicate to check if query has an edge adopted_entities.
-func (f *EntityFilter) WhereHasAdoptedEntities() {
-	f.Where(entql.HasEdge("adopted_entities"))
+// WhereHasAdopted applies a predicate to check if query has an edge adopted.
+func (f *EntityFilter) WhereHasAdopted() {
+	f.Where(entql.HasEdge("adopted"))
 }
 
-// WhereHasAdoptedEntitiesWith applies a predicate to check if query has an edge adopted_entities with a given conditions (other predicates).
-func (f *EntityFilter) WhereHasAdoptedEntitiesWith(preds ...predicate.Entity) {
-	f.Where(entql.HasEdgeWith("adopted_entities", sqlgraph.WrapFunc(func(s *sql.Selector) {
+// WhereHasAdoptedWith applies a predicate to check if query has an edge adopted with a given conditions (other predicates).
+func (f *EntityFilter) WhereHasAdoptedWith(preds ...predicate.Entity) {
+	f.Where(entql.HasEdgeWith("adopted", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -27340,6 +29727,20 @@ func (f *EntityFilter) WhereHasEntitySourceType() {
 // WhereHasEntitySourceTypeWith applies a predicate to check if query has an edge entity_source_type with a given conditions (other predicates).
 func (f *EntityFilter) WhereHasEntitySourceTypeWith(preds ...predicate.CustomTypeEnum) {
 	f.Where(entql.HasEdgeWith("entity_source_type", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasEntityCategory applies a predicate to check if query has an edge entity_category.
+func (f *EntityFilter) WhereHasEntityCategory() {
+	f.Where(entql.HasEdge("entity_category"))
+}
+
+// WhereHasEntityCategoryWith applies a predicate to check if query has an edge entity_category with a given conditions (other predicates).
+func (f *EntityFilter) WhereHasEntityCategoryWith(preds ...predicate.CustomTypeEnum) {
+	f.Where(entql.HasEdgeWith("entity_category", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -27620,6 +30021,20 @@ func (f *EntityFilter) WhereHasFindings() {
 // WhereHasFindingsWith applies a predicate to check if query has an edge findings with a given conditions (other predicates).
 func (f *EntityFilter) WhereHasFindingsWith(preds ...predicate.Finding) {
 	f.Where(entql.HasEdgeWith("findings", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasRisks applies a predicate to check if query has an edge risks.
+func (f *EntityFilter) WhereHasRisks() {
+	f.Where(entql.HasEdge("risks"))
+}
+
+// WhereHasRisksWith applies a predicate to check if query has an edge risks with a given conditions (other predicates).
+func (f *EntityFilter) WhereHasRisksWith(preds ...predicate.Risk) {
+	f.Where(entql.HasEdgeWith("risks", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -28223,6 +30638,41 @@ func (f *EvidenceFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(evidence.FieldTags))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *EvidenceFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(evidence.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *EvidenceFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(evidence.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *EvidenceFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(evidence.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *EvidenceFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(evidence.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *EvidenceFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(evidence.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *EvidenceFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(evidence.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *EvidenceFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(evidence.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *EvidenceFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(evidence.FieldOwnerID))
@@ -28311,6 +30761,20 @@ func (f *EvidenceFilter) WhereReviewFrequency(p entql.StringP) {
 // WhereAuditorReferenceID applies the entql string predicate on the auditor_reference_id field.
 func (f *EvidenceFilter) WhereAuditorReferenceID(p entql.StringP) {
 	f.Where(p.Field(evidence.FieldAuditorReferenceID))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *EvidenceFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *EvidenceFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -29190,6 +31654,20 @@ func (f *FileFilter) WhereHasTrustCenterEntitiesWith(preds ...predicate.TrustCen
 	})))
 }
 
+// WhereHasShareLinks applies a predicate to check if query has an edge share_links.
+func (f *FileFilter) WhereHasShareLinks() {
+	f.Where(entql.HasEdge("share_links"))
+}
+
+// WhereHasShareLinksWith applies a predicate to check if query has an edge share_links with a given conditions (other predicates).
+func (f *FileFilter) WhereHasShareLinksWith(preds ...predicate.ShareLink) {
+	f.Where(entql.HasEdgeWith("share_links", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasTrustCenterDoc applies a predicate to check if query has an edge trust_center_doc.
 func (f *FileFilter) WhereHasTrustCenterDoc() {
 	f.Where(entql.HasEdge("trust_center_doc"))
@@ -29212,6 +31690,90 @@ func (f *FileFilter) WhereHasOriginalTrustCenterDoc() {
 // WhereHasOriginalTrustCenterDocWith applies a predicate to check if query has an edge original_trust_center_doc with a given conditions (other predicates).
 func (f *FileFilter) WhereHasOriginalTrustCenterDocWith(preds ...predicate.TrustCenterDoc) {
 	f.Where(entql.HasEdgeWith("original_trust_center_doc", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasTrustCenterSettingLogo applies a predicate to check if query has an edge trust_center_setting_logo.
+func (f *FileFilter) WhereHasTrustCenterSettingLogo() {
+	f.Where(entql.HasEdge("trust_center_setting_logo"))
+}
+
+// WhereHasTrustCenterSettingLogoWith applies a predicate to check if query has an edge trust_center_setting_logo with a given conditions (other predicates).
+func (f *FileFilter) WhereHasTrustCenterSettingLogoWith(preds ...predicate.TrustCenterSetting) {
+	f.Where(entql.HasEdgeWith("trust_center_setting_logo", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasTrustCenterSettingFavicon applies a predicate to check if query has an edge trust_center_setting_favicon.
+func (f *FileFilter) WhereHasTrustCenterSettingFavicon() {
+	f.Where(entql.HasEdge("trust_center_setting_favicon"))
+}
+
+// WhereHasTrustCenterSettingFaviconWith applies a predicate to check if query has an edge trust_center_setting_favicon with a given conditions (other predicates).
+func (f *FileFilter) WhereHasTrustCenterSettingFaviconWith(preds ...predicate.TrustCenterSetting) {
+	f.Where(entql.HasEdgeWith("trust_center_setting_favicon", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasTrustCenterSettingHeroImage applies a predicate to check if query has an edge trust_center_setting_hero_image.
+func (f *FileFilter) WhereHasTrustCenterSettingHeroImage() {
+	f.Where(entql.HasEdge("trust_center_setting_hero_image"))
+}
+
+// WhereHasTrustCenterSettingHeroImageWith applies a predicate to check if query has an edge trust_center_setting_hero_image with a given conditions (other predicates).
+func (f *FileFilter) WhereHasTrustCenterSettingHeroImageWith(preds ...predicate.TrustCenterSetting) {
+	f.Where(entql.HasEdgeWith("trust_center_setting_hero_image", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasTrustCenterEntityLogo applies a predicate to check if query has an edge trust_center_entity_logo.
+func (f *FileFilter) WhereHasTrustCenterEntityLogo() {
+	f.Where(entql.HasEdge("trust_center_entity_logo"))
+}
+
+// WhereHasTrustCenterEntityLogoWith applies a predicate to check if query has an edge trust_center_entity_logo with a given conditions (other predicates).
+func (f *FileFilter) WhereHasTrustCenterEntityLogoWith(preds ...predicate.TrustCenterEntity) {
+	f.Where(entql.HasEdgeWith("trust_center_entity_logo", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasSubprocessorLogo applies a predicate to check if query has an edge subprocessor_logo.
+func (f *FileFilter) WhereHasSubprocessorLogo() {
+	f.Where(entql.HasEdge("subprocessor_logo"))
+}
+
+// WhereHasSubprocessorLogoWith applies a predicate to check if query has an edge subprocessor_logo with a given conditions (other predicates).
+func (f *FileFilter) WhereHasSubprocessorLogoWith(preds ...predicate.Subprocessor) {
+	f.Where(entql.HasEdgeWith("subprocessor_logo", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasStandardLogo applies a predicate to check if query has an edge standard_logo.
+func (f *FileFilter) WhereHasStandardLogo() {
+	f.Where(entql.HasEdge("standard_logo"))
+}
+
+// WhereHasStandardLogoWith applies a predicate to check if query has an edge standard_logo with a given conditions (other predicates).
+func (f *FileFilter) WhereHasStandardLogoWith(preds ...predicate.Standard) {
+	f.Where(entql.HasEdgeWith("standard_logo", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -29447,6 +32009,16 @@ func (f *FindingFilter) WhereIntegrationRunID(p entql.StringP) {
 	f.Where(p.Field(finding.FieldIntegrationRunID))
 }
 
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *FindingFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(finding.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *FindingFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(finding.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *FindingFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(finding.FieldOwnerID))
@@ -29560,11 +32132,6 @@ func (f *FindingFilter) WhereFindingStatusID(p entql.StringP) {
 // WhereWorkflowEligibleMarker applies the entql bool predicate on the workflow_eligible_marker field.
 func (f *FindingFilter) WhereWorkflowEligibleMarker(p entql.BoolP) {
 	f.Where(p.Field(finding.FieldWorkflowEligibleMarker))
-}
-
-// WhereExternalID applies the entql string predicate on the external_id field.
-func (f *FindingFilter) WhereExternalID(p entql.StringP) {
-	f.Where(p.Field(finding.FieldExternalID))
 }
 
 // WhereSecurityLevel applies the entql string predicate on the security_level field.
@@ -30507,6 +33074,41 @@ func (f *GroupFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(group.FieldTags))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *GroupFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(group.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *GroupFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(group.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *GroupFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(group.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *GroupFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(group.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *GroupFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(group.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *GroupFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(group.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *GroupFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(group.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *GroupFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(group.FieldOwnerID))
@@ -30582,6 +33184,20 @@ func (f *GroupFilter) WhereScimGroupMailing(p entql.StringP) {
 	f.Where(p.Field(group.FieldScimGroupMailing))
 }
 
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *GroupFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *GroupFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasOwner applies a predicate to check if query has an edge owner.
 func (f *GroupFilter) WhereHasOwner() {
 	f.Where(entql.HasEdge("owner"))
@@ -30632,6 +33248,48 @@ func (f *GroupFilter) WhereHasProgramViewers() {
 // WhereHasProgramViewersWith applies a predicate to check if query has an edge program_viewers with a given conditions (other predicates).
 func (f *GroupFilter) WhereHasProgramViewersWith(preds ...predicate.Program) {
 	f.Where(entql.HasEdgeWith("program_viewers", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReportEditors applies a predicate to check if query has an edge report_editors.
+func (f *GroupFilter) WhereHasReportEditors() {
+	f.Where(entql.HasEdge("report_editors"))
+}
+
+// WhereHasReportEditorsWith applies a predicate to check if query has an edge report_editors with a given conditions (other predicates).
+func (f *GroupFilter) WhereHasReportEditorsWith(preds ...predicate.Report) {
+	f.Where(entql.HasEdgeWith("report_editors", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReportBlockedGroups applies a predicate to check if query has an edge report_blocked_groups.
+func (f *GroupFilter) WhereHasReportBlockedGroups() {
+	f.Where(entql.HasEdge("report_blocked_groups"))
+}
+
+// WhereHasReportBlockedGroupsWith applies a predicate to check if query has an edge report_blocked_groups with a given conditions (other predicates).
+func (f *GroupFilter) WhereHasReportBlockedGroupsWith(preds ...predicate.Report) {
+	f.Where(entql.HasEdgeWith("report_blocked_groups", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReportViewers applies a predicate to check if query has an edge report_viewers.
+func (f *GroupFilter) WhereHasReportViewers() {
+	f.Where(entql.HasEdge("report_viewers"))
+}
+
+// WhereHasReportViewersWith applies a predicate to check if query has an edge report_viewers with a given conditions (other predicates).
+func (f *GroupFilter) WhereHasReportViewersWith(preds ...predicate.Report) {
+	f.Where(entql.HasEdgeWith("report_viewers", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -31869,6 +34527,41 @@ func (f *IdentityHolderFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(identityholder.FieldTags))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *IdentityHolderFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(identityholder.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *IdentityHolderFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(identityholder.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *IdentityHolderFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(identityholder.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *IdentityHolderFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(identityholder.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *IdentityHolderFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(identityholder.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *IdentityHolderFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(identityholder.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *IdentityHolderFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(identityholder.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *IdentityHolderFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(identityholder.FieldOwnerID))
@@ -32022,6 +34715,20 @@ func (f *IdentityHolderFilter) WhereMetadata(p entql.BytesP) {
 // WhereAvatarRemoteURL applies the entql string predicate on the avatar_remote_url field.
 func (f *IdentityHolderFilter) WhereAvatarRemoteURL(p entql.StringP) {
 	f.Where(p.Field(identityholder.FieldAvatarRemoteURL))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *IdentityHolderFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *IdentityHolderFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -33792,6 +36499,16 @@ func (f *InternalPolicyFilter) WhereIntegrationRunID(p entql.StringP) {
 	f.Where(p.Field(internalpolicy.FieldIntegrationRunID))
 }
 
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *InternalPolicyFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(internalpolicy.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *InternalPolicyFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(internalpolicy.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *InternalPolicyFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(internalpolicy.FieldOwnerID))
@@ -34719,6 +37436,41 @@ func (f *MappedControlFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(mappedcontrol.FieldTags))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *MappedControlFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(mappedcontrol.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *MappedControlFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(mappedcontrol.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *MappedControlFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(mappedcontrol.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *MappedControlFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(mappedcontrol.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *MappedControlFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(mappedcontrol.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *MappedControlFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(mappedcontrol.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *MappedControlFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(mappedcontrol.FieldExternalID))
+}
+
 // WhereSystemOwned applies the entql bool predicate on the system_owned field.
 func (f *MappedControlFilter) WhereSystemOwned(p entql.BoolP) {
 	f.Where(p.Field(mappedcontrol.FieldSystemOwned))
@@ -34757,6 +37509,20 @@ func (f *MappedControlFilter) WhereConfidence(p entql.IntP) {
 // WhereSource applies the entql string predicate on the source field.
 func (f *MappedControlFilter) WhereSource(p entql.StringP) {
 	f.Where(p.Field(mappedcontrol.FieldSource))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *MappedControlFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *MappedControlFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -34942,6 +37708,41 @@ func (f *NarrativeFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(narrative.FieldTags))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *NarrativeFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(narrative.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *NarrativeFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(narrative.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *NarrativeFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(narrative.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *NarrativeFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(narrative.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *NarrativeFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(narrative.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *NarrativeFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(narrative.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *NarrativeFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(narrative.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *NarrativeFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(narrative.FieldOwnerID))
@@ -34975,6 +37776,20 @@ func (f *NarrativeFilter) WhereDescription(p entql.StringP) {
 // WhereDetails applies the entql string predicate on the details field.
 func (f *NarrativeFilter) WhereDetails(p entql.StringP) {
 	f.Where(p.Field(narrative.FieldDetails))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *NarrativeFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *NarrativeFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -35325,6 +38140,48 @@ func (f *NoteFilter) WhereHasReview() {
 // WhereHasReviewWith applies a predicate to check if query has an edge review with a given conditions (other predicates).
 func (f *NoteFilter) WhereHasReviewWith(preds ...predicate.Review) {
 	f.Where(entql.HasEdgeWith("review", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasVulnerability applies a predicate to check if query has an edge vulnerability.
+func (f *NoteFilter) WhereHasVulnerability() {
+	f.Where(entql.HasEdge("vulnerability"))
+}
+
+// WhereHasVulnerabilityWith applies a predicate to check if query has an edge vulnerability with a given conditions (other predicates).
+func (f *NoteFilter) WhereHasVulnerabilityWith(preds ...predicate.Vulnerability) {
+	f.Where(entql.HasEdgeWith("vulnerability", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasFinding applies a predicate to check if query has an edge finding.
+func (f *NoteFilter) WhereHasFinding() {
+	f.Where(entql.HasEdge("finding"))
+}
+
+// WhereHasFindingWith applies a predicate to check if query has an edge finding with a given conditions (other predicates).
+func (f *NoteFilter) WhereHasFindingWith(preds ...predicate.Finding) {
+	f.Where(entql.HasEdgeWith("finding", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasControlImplementation applies a predicate to check if query has an edge control_implementation.
+func (f *NoteFilter) WhereHasControlImplementation() {
+	f.Where(entql.HasEdge("control_implementation"))
+}
+
+// WhereHasControlImplementationWith applies a predicate to check if query has an edge control_implementation with a given conditions (other predicates).
+func (f *NoteFilter) WhereHasControlImplementationWith(preds ...predicate.ControlImplementation) {
+	f.Where(entql.HasEdgeWith("control_implementation", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -36144,6 +39001,16 @@ func (f *OnboardingFilter) WhereCompliance(p entql.BytesP) {
 // WhereDemoRequested applies the entql bool predicate on the demo_requested field.
 func (f *OnboardingFilter) WhereDemoRequested(p entql.BoolP) {
 	f.Where(p.Field(onboarding.FieldDemoRequested))
+}
+
+// WhereSeedDemoData applies the entql bool predicate on the seed_demo_data field.
+func (f *OnboardingFilter) WhereSeedDemoData(p entql.BoolP) {
+	f.Where(p.Field(onboarding.FieldSeedDemoData))
+}
+
+// WhereDemoDataset applies the entql string predicate on the demo_dataset field.
+func (f *OnboardingFilter) WhereDemoDataset(p entql.StringP) {
+	f.Where(p.Field(onboarding.FieldDemoDataset))
 }
 
 // WhereHasOrganization applies a predicate to check if query has an edge organization.
@@ -37767,6 +40634,34 @@ func (f *OrganizationFilter) WhereHasRemediationCreatorsWith(preds ...predicate.
 	})))
 }
 
+// WhereHasReportCreators applies a predicate to check if query has an edge report_creators.
+func (f *OrganizationFilter) WhereHasReportCreators() {
+	f.Where(entql.HasEdge("report_creators"))
+}
+
+// WhereHasReportCreatorsWith applies a predicate to check if query has an edge report_creators with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasReportCreatorsWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("report_creators", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReportMembershipCreators applies a predicate to check if query has an edge report_membership_creators.
+func (f *OrganizationFilter) WhereHasReportMembershipCreators() {
+	f.Where(entql.HasEdge("report_membership_creators"))
+}
+
+// WhereHasReportMembershipCreatorsWith applies a predicate to check if query has an edge report_membership_creators with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasReportMembershipCreatorsWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("report_membership_creators", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasReviewCreators applies a predicate to check if query has an edge review_creators.
 func (f *OrganizationFilter) WhereHasReviewCreators() {
 	f.Where(entql.HasEdge("review_creators"))
@@ -37803,6 +40698,20 @@ func (f *OrganizationFilter) WhereHasScanCreators() {
 // WhereHasScanCreatorsWith applies a predicate to check if query has an edge scan_creators with a given conditions (other predicates).
 func (f *OrganizationFilter) WhereHasScanCreatorsWith(preds ...predicate.Group) {
 	f.Where(entql.HasEdgeWith("scan_creators", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasShareLinkCreators applies a predicate to check if query has an edge share_link_creators.
+func (f *OrganizationFilter) WhereHasShareLinkCreators() {
+	f.Where(entql.HasEdge("share_link_creators"))
+}
+
+// WhereHasShareLinkCreatorsWith applies a predicate to check if query has an edge share_link_creators with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasShareLinkCreatorsWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("share_link_creators", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -38103,14 +41012,14 @@ func (f *OrganizationFilter) WhereHasWorkflowDefinitionCreatorsWith(preds ...pre
 	})))
 }
 
-// WhereHasCampaignsManager applies a predicate to check if query has an edge campaigns_manager.
-func (f *OrganizationFilter) WhereHasCampaignsManager() {
-	f.Where(entql.HasEdge("campaigns_manager"))
+// WhereHasCampaignManager applies a predicate to check if query has an edge campaign_manager.
+func (f *OrganizationFilter) WhereHasCampaignManager() {
+	f.Where(entql.HasEdge("campaign_manager"))
 }
 
-// WhereHasCampaignsManagerWith applies a predicate to check if query has an edge campaigns_manager with a given conditions (other predicates).
-func (f *OrganizationFilter) WhereHasCampaignsManagerWith(preds ...predicate.Group) {
-	f.Where(entql.HasEdgeWith("campaigns_manager", sqlgraph.WrapFunc(func(s *sql.Selector) {
+// WhereHasCampaignManagerWith applies a predicate to check if query has an edge campaign_manager with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasCampaignManagerWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("campaign_manager", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -38145,14 +41054,28 @@ func (f *OrganizationFilter) WhereHasGroupManagerWith(preds ...predicate.Group) 
 	})))
 }
 
-// WhereHasPoliciesManager applies a predicate to check if query has an edge policies_manager.
-func (f *OrganizationFilter) WhereHasPoliciesManager() {
-	f.Where(entql.HasEdge("policies_manager"))
+// WhereHasIntegrationManager applies a predicate to check if query has an edge integration_manager.
+func (f *OrganizationFilter) WhereHasIntegrationManager() {
+	f.Where(entql.HasEdge("integration_manager"))
 }
 
-// WhereHasPoliciesManagerWith applies a predicate to check if query has an edge policies_manager with a given conditions (other predicates).
-func (f *OrganizationFilter) WhereHasPoliciesManagerWith(preds ...predicate.Group) {
-	f.Where(entql.HasEdgeWith("policies_manager", sqlgraph.WrapFunc(func(s *sql.Selector) {
+// WhereHasIntegrationManagerWith applies a predicate to check if query has an edge integration_manager with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasIntegrationManagerWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("integration_manager", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasPolicyManager applies a predicate to check if query has an edge policy_manager.
+func (f *OrganizationFilter) WhereHasPolicyManager() {
+	f.Where(entql.HasEdge("policy_manager"))
+}
+
+// WhereHasPolicyManagerWith applies a predicate to check if query has an edge policy_manager with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasPolicyManagerWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("policy_manager", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -38187,6 +41110,20 @@ func (f *OrganizationFilter) WhereHasRiskManagerWith(preds ...predicate.Group) {
 	})))
 }
 
+// WhereHasShareLinkManager applies a predicate to check if query has an edge share_link_manager.
+func (f *OrganizationFilter) WhereHasShareLinkManager() {
+	f.Where(entql.HasEdge("share_link_manager"))
+}
+
+// WhereHasShareLinkManagerWith applies a predicate to check if query has an edge share_link_manager with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasShareLinkManagerWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("share_link_manager", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasTrustCenterManager applies a predicate to check if query has an edge trust_center_manager.
 func (f *OrganizationFilter) WhereHasTrustCenterManager() {
 	f.Where(entql.HasEdge("trust_center_manager"))
@@ -38201,14 +41138,14 @@ func (f *OrganizationFilter) WhereHasTrustCenterManagerWith(preds ...predicate.G
 	})))
 }
 
-// WhereHasWorkflowsManager applies a predicate to check if query has an edge workflows_manager.
-func (f *OrganizationFilter) WhereHasWorkflowsManager() {
-	f.Where(entql.HasEdge("workflows_manager"))
+// WhereHasWorkflowManager applies a predicate to check if query has an edge workflow_manager.
+func (f *OrganizationFilter) WhereHasWorkflowManager() {
+	f.Where(entql.HasEdge("workflow_manager"))
 }
 
-// WhereHasWorkflowsManagerWith applies a predicate to check if query has an edge workflows_manager with a given conditions (other predicates).
-func (f *OrganizationFilter) WhereHasWorkflowsManagerWith(preds ...predicate.Group) {
-	f.Where(entql.HasEdgeWith("workflows_manager", sqlgraph.WrapFunc(func(s *sql.Selector) {
+// WhereHasWorkflowManagerWith applies a predicate to check if query has an edge workflow_manager with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasWorkflowManagerWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("workflow_manager", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -38265,6 +41202,20 @@ func (f *OrganizationFilter) WhereHasPersonalAccessTokens() {
 // WhereHasPersonalAccessTokensWith applies a predicate to check if query has an edge personal_access_tokens with a given conditions (other predicates).
 func (f *OrganizationFilter) WhereHasPersonalAccessTokensWith(preds ...predicate.PersonalAccessToken) {
 	f.Where(entql.HasEdgeWith("personal_access_tokens", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasBrandingSetting applies a predicate to check if query has an edge branding_setting.
+func (f *OrganizationFilter) WhereHasBrandingSetting() {
+	f.Where(entql.HasEdge("branding_setting"))
+}
+
+// WhereHasBrandingSettingWith applies a predicate to check if query has an edge branding_setting with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasBrandingSettingWith(preds ...predicate.OrganizationBrandingSetting) {
+	f.Where(entql.HasEdgeWith("branding_setting", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -38699,6 +41650,20 @@ func (f *OrganizationFilter) WhereHasPrograms() {
 // WhereHasProgramsWith applies a predicate to check if query has an edge programs with a given conditions (other predicates).
 func (f *OrganizationFilter) WhereHasProgramsWith(preds ...predicate.Program) {
 	f.Where(entql.HasEdgeWith("programs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReports applies a predicate to check if query has an edge reports.
+func (f *OrganizationFilter) WhereHasReports() {
+	f.Where(entql.HasEdge("reports"))
+}
+
+// WhereHasReportsWith applies a predicate to check if query has an edge reports with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasReportsWith(preds ...predicate.Report) {
+	f.Where(entql.HasEdgeWith("reports", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -39363,6 +42328,48 @@ func (f *OrganizationFilter) WhereHasVendorRiskScoresWith(preds ...predicate.Ven
 	})))
 }
 
+// WhereHasCheckResults applies a predicate to check if query has an edge check_results.
+func (f *OrganizationFilter) WhereHasCheckResults() {
+	f.Where(entql.HasEdge("check_results"))
+}
+
+// WhereHasCheckResultsWith applies a predicate to check if query has an edge check_results with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasCheckResultsWith(preds ...predicate.CheckResult) {
+	f.Where(entql.HasEdgeWith("check_results", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasShareLinks applies a predicate to check if query has an edge share_links.
+func (f *OrganizationFilter) WhereHasShareLinks() {
+	f.Where(entql.HasEdge("share_links"))
+}
+
+// WhereHasShareLinksWith applies a predicate to check if query has an edge share_links with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasShareLinksWith(preds ...predicate.ShareLink) {
+	f.Where(entql.HasEdgeWith("share_links", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasShareLinkAccessEvents applies a predicate to check if query has an edge share_link_access_events.
+func (f *OrganizationFilter) WhereHasShareLinkAccessEvents() {
+	f.Where(entql.HasEdge("share_link_access_events"))
+}
+
+// WhereHasShareLinkAccessEventsWith applies a predicate to check if query has an edge share_link_access_events with a given conditions (other predicates).
+func (f *OrganizationFilter) WhereHasShareLinkAccessEventsWith(preds ...predicate.ShareLinkAccessEvent) {
+	f.Where(entql.HasEdgeWith("share_link_access_events", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasMembers applies a predicate to check if query has an edge members.
 func (f *OrganizationFilter) WhereHasMembers() {
 	f.Where(entql.HasEdge("members"))
@@ -39371,6 +42378,135 @@ func (f *OrganizationFilter) WhereHasMembers() {
 // WhereHasMembersWith applies a predicate to check if query has an edge members with a given conditions (other predicates).
 func (f *OrganizationFilter) WhereHasMembersWith(preds ...predicate.OrgMembership) {
 	f.Where(entql.HasEdgeWith("members", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *OrganizationBrandingSettingQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the OrganizationBrandingSettingQuery builder.
+func (_q *OrganizationBrandingSettingQuery) Filter() *OrganizationBrandingSettingFilter {
+	return &OrganizationBrandingSettingFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *OrganizationBrandingSettingMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the OrganizationBrandingSettingMutation builder.
+func (m *OrganizationBrandingSettingMutation) Filter() *OrganizationBrandingSettingFilter {
+	return &OrganizationBrandingSettingFilter{config: m.config, predicateAdder: m}
+}
+
+// OrganizationBrandingSettingFilter provides a generic filtering capability at runtime for OrganizationBrandingSettingQuery.
+type OrganizationBrandingSettingFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *OrganizationBrandingSettingFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[57].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql string predicate on the id field.
+func (f *OrganizationBrandingSettingFilter) WhereID(p entql.StringP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *OrganizationBrandingSettingFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *OrganizationBrandingSettingFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldUpdatedAt))
+}
+
+// WhereCreatedBy applies the entql string predicate on the created_by field.
+func (f *OrganizationBrandingSettingFilter) WhereCreatedBy(p entql.StringP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldCreatedBy))
+}
+
+// WhereUpdatedBy applies the entql string predicate on the updated_by field.
+func (f *OrganizationBrandingSettingFilter) WhereUpdatedBy(p entql.StringP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldUpdatedBy))
+}
+
+// WhereUpdatedByImpersonator applies the entql string predicate on the updated_by_impersonator field.
+func (f *OrganizationBrandingSettingFilter) WhereUpdatedByImpersonator(p entql.StringP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldUpdatedByImpersonator))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *OrganizationBrandingSettingFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldDeletedAt))
+}
+
+// WhereDeletedBy applies the entql string predicate on the deleted_by field.
+func (f *OrganizationBrandingSettingFilter) WhereDeletedBy(p entql.StringP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldDeletedBy))
+}
+
+// WhereTags applies the entql json.RawMessage predicate on the tags field.
+func (f *OrganizationBrandingSettingFilter) WhereTags(p entql.BytesP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldTags))
+}
+
+// WhereOrganizationID applies the entql string predicate on the organization_id field.
+func (f *OrganizationBrandingSettingFilter) WhereOrganizationID(p entql.StringP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldOrganizationID))
+}
+
+// WhereRemoveAssessmentBranding applies the entql bool predicate on the remove_assessment_branding field.
+func (f *OrganizationBrandingSettingFilter) WhereRemoveAssessmentBranding(p entql.BoolP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldRemoveAssessmentBranding))
+}
+
+// WherePrimaryColor applies the entql string predicate on the primary_color field.
+func (f *OrganizationBrandingSettingFilter) WherePrimaryColor(p entql.StringP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldPrimaryColor))
+}
+
+// WhereSecondaryColor applies the entql string predicate on the secondary_color field.
+func (f *OrganizationBrandingSettingFilter) WhereSecondaryColor(p entql.StringP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldSecondaryColor))
+}
+
+// WhereBackgroundColor applies the entql string predicate on the background_color field.
+func (f *OrganizationBrandingSettingFilter) WhereBackgroundColor(p entql.StringP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldBackgroundColor))
+}
+
+// WhereTextColor applies the entql string predicate on the text_color field.
+func (f *OrganizationBrandingSettingFilter) WhereTextColor(p entql.StringP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldTextColor))
+}
+
+// WhereFontFamily applies the entql string predicate on the font_family field.
+func (f *OrganizationBrandingSettingFilter) WhereFontFamily(p entql.StringP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldFontFamily))
+}
+
+// WhereHasOrganization applies a predicate to check if query has an edge organization.
+func (f *OrganizationBrandingSettingFilter) WhereHasOrganization() {
+	f.Where(entql.HasEdge("organization"))
+}
+
+// WhereHasOrganizationWith applies a predicate to check if query has an edge organization with a given conditions (other predicates).
+func (f *OrganizationBrandingSettingFilter) WhereHasOrganizationWith(preds ...predicate.Organization) {
+	f.Where(entql.HasEdgeWith("organization", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -39406,7 +42542,7 @@ type OrganizationSettingFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *OrganizationSettingFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[57].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[58].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -39512,6 +42648,11 @@ func (f *OrganizationSettingFilter) WhereAllowMatchingDomainsAutojoin(p entql.Bo
 	f.Where(p.Field(organizationsetting.FieldAllowMatchingDomainsAutojoin))
 }
 
+// WhereExternalSharingEnabled applies the entql bool predicate on the external_sharing_enabled field.
+func (f *OrganizationSettingFilter) WhereExternalSharingEnabled(p entql.BoolP) {
+	f.Where(p.Field(organizationsetting.FieldExternalSharingEnabled))
+}
+
 // WhereIdentityProvider applies the entql string predicate on the identity_provider field.
 func (f *OrganizationSettingFilter) WhereIdentityProvider(p entql.StringP) {
 	f.Where(p.Field(organizationsetting.FieldIdentityProvider))
@@ -39592,11 +42733,6 @@ func (f *OrganizationSettingFilter) WhereAllowSupportAccess(p entql.BoolP) {
 	f.Where(p.Field(organizationsetting.FieldAllowSupportAccess))
 }
 
-// WhereComplianceWebhookToken applies the entql string predicate on the compliance_webhook_token field.
-func (f *OrganizationSettingFilter) WhereComplianceWebhookToken(p entql.StringP) {
-	f.Where(p.Field(organizationsetting.FieldComplianceWebhookToken))
-}
-
 // WherePaymentMethodAdded applies the entql bool predicate on the payment_method_added field.
 func (f *OrganizationSettingFilter) WherePaymentMethodAdded(p entql.BoolP) {
 	f.Where(p.Field(organizationsetting.FieldPaymentMethodAdded))
@@ -39664,7 +42800,7 @@ type PasswordResetTokenFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PasswordResetTokenFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[58].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[59].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -39773,7 +42909,7 @@ type PersonalAccessTokenFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PersonalAccessTokenFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[59].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[60].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -39955,7 +43091,7 @@ type PlatformFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *PlatformFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[60].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[61].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -40009,6 +43145,41 @@ func (f *PlatformFilter) WhereDisplayID(p entql.StringP) {
 // WhereTags applies the entql json.RawMessage predicate on the tags field.
 func (f *PlatformFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(platform.FieldTags))
+}
+
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *PlatformFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(platform.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *PlatformFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(platform.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *PlatformFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(platform.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *PlatformFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(platform.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *PlatformFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(platform.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *PlatformFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(platform.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *PlatformFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(platform.FieldExternalID))
 }
 
 // WhereOwnerID applies the entql string predicate on the owner_id field.
@@ -40274,6 +43445,20 @@ func (f *PlatformFilter) WhereExternalReferenceID(p entql.StringP) {
 // WhereMetadata applies the entql json.RawMessage predicate on the metadata field.
 func (f *PlatformFilter) WhereMetadata(p entql.BytesP) {
 	f.Where(p.Field(platform.FieldMetadata))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *PlatformFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *PlatformFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -40738,6 +43923,34 @@ func (f *PlatformFilter) WhereHasControlsWith(preds ...predicate.Control) {
 	})))
 }
 
+// WhereHasControlImplementations applies a predicate to check if query has an edge control_implementations.
+func (f *PlatformFilter) WhereHasControlImplementations() {
+	f.Where(entql.HasEdge("control_implementations"))
+}
+
+// WhereHasControlImplementationsWith applies a predicate to check if query has an edge control_implementations with a given conditions (other predicates).
+func (f *PlatformFilter) WhereHasControlImplementationsWith(preds ...predicate.ControlImplementation) {
+	f.Where(entql.HasEdgeWith("control_implementations", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviews applies a predicate to check if query has an edge reviews.
+func (f *PlatformFilter) WhereHasReviews() {
+	f.Where(entql.HasEdge("reviews"))
+}
+
+// WhereHasReviewsWith applies a predicate to check if query has an edge reviews with a given conditions (other predicates).
+func (f *PlatformFilter) WhereHasReviewsWith(preds ...predicate.Review) {
+	f.Where(entql.HasEdgeWith("reviews", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasAssessments applies a predicate to check if query has an edge assessments.
 func (f *PlatformFilter) WhereHasAssessments() {
 	f.Where(entql.HasEdge("assessments"))
@@ -41005,7 +44218,7 @@ type ProcedureFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *ProcedureFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[61].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[62].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -41089,6 +44302,16 @@ func (f *ProcedureFilter) WhereManagedBy(p entql.StringP) {
 // WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
 func (f *ProcedureFilter) WhereIntegrationRunID(p entql.StringP) {
 	f.Where(p.Field(procedure.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *ProcedureFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(procedure.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *ProcedureFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(procedure.FieldExternalID))
 }
 
 // WhereOwnerID applies the entql string predicate on the owner_id field.
@@ -41560,7 +44783,7 @@ type ProgramFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *ProgramFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[62].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[63].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -41614,6 +44837,41 @@ func (f *ProgramFilter) WhereDisplayID(p entql.StringP) {
 // WhereTags applies the entql json.RawMessage predicate on the tags field.
 func (f *ProgramFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(program.FieldTags))
+}
+
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *ProgramFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(program.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *ProgramFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(program.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *ProgramFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(program.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *ProgramFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(program.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *ProgramFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(program.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *ProgramFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(program.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *ProgramFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(program.FieldExternalID))
 }
 
 // WhereOwnerID applies the entql string predicate on the owner_id field.
@@ -41719,6 +44977,20 @@ func (f *ProgramFilter) WhereAuditorEmail(p entql.StringP) {
 // WhereProgramOwnerID applies the entql string predicate on the program_owner_id field.
 func (f *ProgramFilter) WhereProgramOwnerID(p entql.StringP) {
 	f.Where(p.Field(program.FieldProgramOwnerID))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *ProgramFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *ProgramFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -42100,7 +45372,7 @@ type ProgramMembershipFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *ProgramMembershipFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[63].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[64].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -42222,7 +45494,7 @@ type RemediationFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RemediationFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[64].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[65].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -42278,6 +45550,41 @@ func (f *RemediationFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(remediation.FieldTags))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *RemediationFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(remediation.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *RemediationFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(remediation.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *RemediationFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(remediation.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *RemediationFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(remediation.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *RemediationFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(remediation.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *RemediationFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(remediation.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *RemediationFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(remediation.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *RemediationFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(remediation.FieldOwnerID))
@@ -42321,11 +45628,6 @@ func (f *RemediationFilter) WhereScopeID(p entql.StringP) {
 // WhereWorkflowEligibleMarker applies the entql bool predicate on the workflow_eligible_marker field.
 func (f *RemediationFilter) WhereWorkflowEligibleMarker(p entql.BoolP) {
 	f.Where(p.Field(remediation.FieldWorkflowEligibleMarker))
-}
-
-// WhereExternalID applies the entql string predicate on the external_id field.
-func (f *RemediationFilter) WhereExternalID(p entql.StringP) {
-	f.Where(p.Field(remediation.FieldExternalID))
 }
 
 // WhereExternalOwnerID applies the entql string predicate on the external_owner_id field.
@@ -42421,6 +45723,20 @@ func (f *RemediationFilter) WhereExternalURI(p entql.StringP) {
 // WhereMetadata applies the entql json.RawMessage predicate on the metadata field.
 func (f *RemediationFilter) WhereMetadata(p entql.BytesP) {
 	f.Where(p.Field(remediation.FieldMetadata))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *RemediationFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *RemediationFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -42718,6 +46034,375 @@ func (f *RemediationFilter) WhereHasWorkflowObjectRefsWith(preds ...predicate.Wo
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *ReportQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the ReportQuery builder.
+func (_q *ReportQuery) Filter() *ReportFilter {
+	return &ReportFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *ReportMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the ReportMutation builder.
+func (m *ReportMutation) Filter() *ReportFilter {
+	return &ReportFilter{config: m.config, predicateAdder: m}
+}
+
+// ReportFilter provides a generic filtering capability at runtime for ReportQuery.
+type ReportFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *ReportFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[66].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql string predicate on the id field.
+func (f *ReportFilter) WhereID(p entql.StringP) {
+	f.Where(p.Field(report.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *ReportFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(report.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *ReportFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(report.FieldUpdatedAt))
+}
+
+// WhereCreatedBy applies the entql string predicate on the created_by field.
+func (f *ReportFilter) WhereCreatedBy(p entql.StringP) {
+	f.Where(p.Field(report.FieldCreatedBy))
+}
+
+// WhereUpdatedBy applies the entql string predicate on the updated_by field.
+func (f *ReportFilter) WhereUpdatedBy(p entql.StringP) {
+	f.Where(p.Field(report.FieldUpdatedBy))
+}
+
+// WhereUpdatedByImpersonator applies the entql string predicate on the updated_by_impersonator field.
+func (f *ReportFilter) WhereUpdatedByImpersonator(p entql.StringP) {
+	f.Where(p.Field(report.FieldUpdatedByImpersonator))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *ReportFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(report.FieldDeletedAt))
+}
+
+// WhereDeletedBy applies the entql string predicate on the deleted_by field.
+func (f *ReportFilter) WhereDeletedBy(p entql.StringP) {
+	f.Where(p.Field(report.FieldDeletedBy))
+}
+
+// WhereDisplayID applies the entql string predicate on the display_id field.
+func (f *ReportFilter) WhereDisplayID(p entql.StringP) {
+	f.Where(p.Field(report.FieldDisplayID))
+}
+
+// WhereTags applies the entql json.RawMessage predicate on the tags field.
+func (f *ReportFilter) WhereTags(p entql.BytesP) {
+	f.Where(p.Field(report.FieldTags))
+}
+
+// WhereRequestorID applies the entql string predicate on the requestor_id field.
+func (f *ReportFilter) WhereRequestorID(p entql.StringP) {
+	f.Where(p.Field(report.FieldRequestorID))
+}
+
+// WhereOwnerID applies the entql string predicate on the owner_id field.
+func (f *ReportFilter) WhereOwnerID(p entql.StringP) {
+	f.Where(p.Field(report.FieldOwnerID))
+}
+
+// WhereReportKindName applies the entql string predicate on the report_kind_name field.
+func (f *ReportFilter) WhereReportKindName(p entql.StringP) {
+	f.Where(p.Field(report.FieldReportKindName))
+}
+
+// WhereReportKindID applies the entql string predicate on the report_kind_id field.
+func (f *ReportFilter) WhereReportKindID(p entql.StringP) {
+	f.Where(p.Field(report.FieldReportKindID))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *ReportFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(report.FieldName))
+}
+
+// WhereQuery applies the entql string predicate on the query field.
+func (f *ReportFilter) WhereQuery(p entql.StringP) {
+	f.Where(p.Field(report.FieldQuery))
+}
+
+// WhereVariables applies the entql json.RawMessage predicate on the variables field.
+func (f *ReportFilter) WhereVariables(p entql.BytesP) {
+	f.Where(p.Field(report.FieldVariables))
+}
+
+// WhereStatus applies the entql string predicate on the status field.
+func (f *ReportFilter) WhereStatus(p entql.StringP) {
+	f.Where(p.Field(report.FieldStatus))
+}
+
+// WhereVisibility applies the entql string predicate on the visibility field.
+func (f *ReportFilter) WhereVisibility(p entql.StringP) {
+	f.Where(p.Field(report.FieldVisibility))
+}
+
+// WhereReportOwnerID applies the entql string predicate on the report_owner_id field.
+func (f *ReportFilter) WhereReportOwnerID(p entql.StringP) {
+	f.Where(p.Field(report.FieldReportOwnerID))
+}
+
+// WhereHasOwner applies a predicate to check if query has an edge owner.
+func (f *ReportFilter) WhereHasOwner() {
+	f.Where(entql.HasEdge("owner"))
+}
+
+// WhereHasOwnerWith applies a predicate to check if query has an edge owner with a given conditions (other predicates).
+func (f *ReportFilter) WhereHasOwnerWith(preds ...predicate.Organization) {
+	f.Where(entql.HasEdgeWith("owner", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasBlockedGroups applies a predicate to check if query has an edge blocked_groups.
+func (f *ReportFilter) WhereHasBlockedGroups() {
+	f.Where(entql.HasEdge("blocked_groups"))
+}
+
+// WhereHasBlockedGroupsWith applies a predicate to check if query has an edge blocked_groups with a given conditions (other predicates).
+func (f *ReportFilter) WhereHasBlockedGroupsWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("blocked_groups", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasEditors applies a predicate to check if query has an edge editors.
+func (f *ReportFilter) WhereHasEditors() {
+	f.Where(entql.HasEdge("editors"))
+}
+
+// WhereHasEditorsWith applies a predicate to check if query has an edge editors with a given conditions (other predicates).
+func (f *ReportFilter) WhereHasEditorsWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("editors", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasViewers applies a predicate to check if query has an edge viewers.
+func (f *ReportFilter) WhereHasViewers() {
+	f.Where(entql.HasEdge("viewers"))
+}
+
+// WhereHasViewersWith applies a predicate to check if query has an edge viewers with a given conditions (other predicates).
+func (f *ReportFilter) WhereHasViewersWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("viewers", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReportKind applies a predicate to check if query has an edge report_kind.
+func (f *ReportFilter) WhereHasReportKind() {
+	f.Where(entql.HasEdge("report_kind"))
+}
+
+// WhereHasReportKindWith applies a predicate to check if query has an edge report_kind with a given conditions (other predicates).
+func (f *ReportFilter) WhereHasReportKindWith(preds ...predicate.CustomTypeEnum) {
+	f.Where(entql.HasEdgeWith("report_kind", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasUsers applies a predicate to check if query has an edge users.
+func (f *ReportFilter) WhereHasUsers() {
+	f.Where(entql.HasEdge("users"))
+}
+
+// WhereHasUsersWith applies a predicate to check if query has an edge users with a given conditions (other predicates).
+func (f *ReportFilter) WhereHasUsersWith(preds ...predicate.User) {
+	f.Where(entql.HasEdgeWith("users", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReportOwner applies a predicate to check if query has an edge report_owner.
+func (f *ReportFilter) WhereHasReportOwner() {
+	f.Where(entql.HasEdge("report_owner"))
+}
+
+// WhereHasReportOwnerWith applies a predicate to check if query has an edge report_owner with a given conditions (other predicates).
+func (f *ReportFilter) WhereHasReportOwnerWith(preds ...predicate.User) {
+	f.Where(entql.HasEdgeWith("report_owner", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasMembers applies a predicate to check if query has an edge members.
+func (f *ReportFilter) WhereHasMembers() {
+	f.Where(entql.HasEdge("members"))
+}
+
+// WhereHasMembersWith applies a predicate to check if query has an edge members with a given conditions (other predicates).
+func (f *ReportFilter) WhereHasMembersWith(preds ...predicate.ReportMembership) {
+	f.Where(entql.HasEdgeWith("members", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *ReportMembershipQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the ReportMembershipQuery builder.
+func (_q *ReportMembershipQuery) Filter() *ReportMembershipFilter {
+	return &ReportMembershipFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *ReportMembershipMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the ReportMembershipMutation builder.
+func (m *ReportMembershipMutation) Filter() *ReportMembershipFilter {
+	return &ReportMembershipFilter{config: m.config, predicateAdder: m}
+}
+
+// ReportMembershipFilter provides a generic filtering capability at runtime for ReportMembershipQuery.
+type ReportMembershipFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *ReportMembershipFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[67].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql string predicate on the id field.
+func (f *ReportMembershipFilter) WhereID(p entql.StringP) {
+	f.Where(p.Field(reportmembership.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *ReportMembershipFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(reportmembership.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *ReportMembershipFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(reportmembership.FieldUpdatedAt))
+}
+
+// WhereCreatedBy applies the entql string predicate on the created_by field.
+func (f *ReportMembershipFilter) WhereCreatedBy(p entql.StringP) {
+	f.Where(p.Field(reportmembership.FieldCreatedBy))
+}
+
+// WhereUpdatedBy applies the entql string predicate on the updated_by field.
+func (f *ReportMembershipFilter) WhereUpdatedBy(p entql.StringP) {
+	f.Where(p.Field(reportmembership.FieldUpdatedBy))
+}
+
+// WhereUpdatedByImpersonator applies the entql string predicate on the updated_by_impersonator field.
+func (f *ReportMembershipFilter) WhereUpdatedByImpersonator(p entql.StringP) {
+	f.Where(p.Field(reportmembership.FieldUpdatedByImpersonator))
+}
+
+// WhereRole applies the entql string predicate on the role field.
+func (f *ReportMembershipFilter) WhereRole(p entql.StringP) {
+	f.Where(p.Field(reportmembership.FieldRole))
+}
+
+// WhereReportID applies the entql string predicate on the report_id field.
+func (f *ReportMembershipFilter) WhereReportID(p entql.StringP) {
+	f.Where(p.Field(reportmembership.FieldReportID))
+}
+
+// WhereUserID applies the entql string predicate on the user_id field.
+func (f *ReportMembershipFilter) WhereUserID(p entql.StringP) {
+	f.Where(p.Field(reportmembership.FieldUserID))
+}
+
+// WhereHasReport applies a predicate to check if query has an edge report.
+func (f *ReportMembershipFilter) WhereHasReport() {
+	f.Where(entql.HasEdge("report"))
+}
+
+// WhereHasReportWith applies a predicate to check if query has an edge report with a given conditions (other predicates).
+func (f *ReportMembershipFilter) WhereHasReportWith(preds ...predicate.Report) {
+	f.Where(entql.HasEdgeWith("report", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasUser applies a predicate to check if query has an edge user.
+func (f *ReportMembershipFilter) WhereHasUser() {
+	f.Where(entql.HasEdge("user"))
+}
+
+// WhereHasUserWith applies a predicate to check if query has an edge user with a given conditions (other predicates).
+func (f *ReportMembershipFilter) WhereHasUserWith(preds ...predicate.User) {
+	f.Where(entql.HasEdgeWith("user", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasOrgMembership applies a predicate to check if query has an edge org_membership.
+func (f *ReportMembershipFilter) WhereHasOrgMembership() {
+	f.Where(entql.HasEdge("org_membership"))
+}
+
+// WhereHasOrgMembershipWith applies a predicate to check if query has an edge org_membership with a given conditions (other predicates).
+func (f *ReportMembershipFilter) WhereHasOrgMembershipWith(preds ...predicate.OrgMembership) {
+	f.Where(entql.HasEdgeWith("org_membership", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *ReviewQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -42746,7 +46431,7 @@ type ReviewFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *ReviewFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[65].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[68].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -42797,9 +46482,104 @@ func (f *ReviewFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(review.FieldTags))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *ReviewFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(review.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *ReviewFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(review.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *ReviewFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(review.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *ReviewFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(review.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *ReviewFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(review.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *ReviewFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(review.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *ReviewFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(review.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *ReviewFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(review.FieldOwnerID))
+}
+
+// WhereInternalOwner applies the entql string predicate on the internal_owner field.
+func (f *ReviewFilter) WhereInternalOwner(p entql.StringP) {
+	f.Where(p.Field(review.FieldInternalOwner))
+}
+
+// WhereInternalOwnerUserID applies the entql string predicate on the internal_owner_user_id field.
+func (f *ReviewFilter) WhereInternalOwnerUserID(p entql.StringP) {
+	f.Where(p.Field(review.FieldInternalOwnerUserID))
+}
+
+// WhereInternalOwnerGroupID applies the entql string predicate on the internal_owner_group_id field.
+func (f *ReviewFilter) WhereInternalOwnerGroupID(p entql.StringP) {
+	f.Where(p.Field(review.FieldInternalOwnerGroupID))
+}
+
+// WhereInternalOwnerIdentityHolderID applies the entql string predicate on the internal_owner_identity_holder_id field.
+func (f *ReviewFilter) WhereInternalOwnerIdentityHolderID(p entql.StringP) {
+	f.Where(p.Field(review.FieldInternalOwnerIdentityHolderID))
+}
+
+// WhereReviewedBy applies the entql string predicate on the reviewed_by field.
+func (f *ReviewFilter) WhereReviewedBy(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewedBy))
+}
+
+// WhereReviewedByUserID applies the entql string predicate on the reviewed_by_user_id field.
+func (f *ReviewFilter) WhereReviewedByUserID(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewedByUserID))
+}
+
+// WhereReviewedByGroupID applies the entql string predicate on the reviewed_by_group_id field.
+func (f *ReviewFilter) WhereReviewedByGroupID(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewedByGroupID))
+}
+
+// WhereReviewedByIdentityHolderID applies the entql string predicate on the reviewed_by_identity_holder_id field.
+func (f *ReviewFilter) WhereReviewedByIdentityHolderID(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewedByIdentityHolderID))
+}
+
+// WhereDelegateName applies the entql string predicate on the delegate_name field.
+func (f *ReviewFilter) WhereDelegateName(p entql.StringP) {
+	f.Where(p.Field(review.FieldDelegateName))
+}
+
+// WhereDelegateUserID applies the entql string predicate on the delegate_user_id field.
+func (f *ReviewFilter) WhereDelegateUserID(p entql.StringP) {
+	f.Where(p.Field(review.FieldDelegateUserID))
+}
+
+// WhereDelegateGroupID applies the entql string predicate on the delegate_group_id field.
+func (f *ReviewFilter) WhereDelegateGroupID(p entql.StringP) {
+	f.Where(p.Field(review.FieldDelegateGroupID))
+}
+
+// WhereDelegateIdentityHolderID applies the entql string predicate on the delegate_identity_holder_id field.
+func (f *ReviewFilter) WhereDelegateIdentityHolderID(p entql.StringP) {
+	f.Where(p.Field(review.FieldDelegateIdentityHolderID))
 }
 
 // WhereSystemOwned applies the entql bool predicate on the system_owned field.
@@ -42815,6 +46595,36 @@ func (f *ReviewFilter) WhereInternalNotes(p entql.StringP) {
 // WhereSystemInternalID applies the entql string predicate on the system_internal_id field.
 func (f *ReviewFilter) WhereSystemInternalID(p entql.StringP) {
 	f.Where(p.Field(review.FieldSystemInternalID))
+}
+
+// WhereReviewKindName applies the entql string predicate on the review_kind_name field.
+func (f *ReviewFilter) WhereReviewKindName(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewKindName))
+}
+
+// WhereReviewKindID applies the entql string predicate on the review_kind_id field.
+func (f *ReviewFilter) WhereReviewKindID(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewKindID))
+}
+
+// WhereReviewClassificationName applies the entql string predicate on the review_classification_name field.
+func (f *ReviewFilter) WhereReviewClassificationName(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewClassificationName))
+}
+
+// WhereReviewClassificationID applies the entql string predicate on the review_classification_id field.
+func (f *ReviewFilter) WhereReviewClassificationID(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewClassificationID))
+}
+
+// WhereReviewStateName applies the entql string predicate on the review_state_name field.
+func (f *ReviewFilter) WhereReviewStateName(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewStateName))
+}
+
+// WhereReviewStateID applies the entql string predicate on the review_state_id field.
+func (f *ReviewFilter) WhereReviewStateID(p entql.StringP) {
+	f.Where(p.Field(review.FieldReviewStateID))
 }
 
 // WhereEnvironmentName applies the entql string predicate on the environment_name field.
@@ -42835,11 +46645,6 @@ func (f *ReviewFilter) WhereScopeName(p entql.StringP) {
 // WhereScopeID applies the entql string predicate on the scope_id field.
 func (f *ReviewFilter) WhereScopeID(p entql.StringP) {
 	f.Where(p.Field(review.FieldScopeID))
-}
-
-// WhereExternalID applies the entql string predicate on the external_id field.
-func (f *ReviewFilter) WhereExternalID(p entql.StringP) {
-	f.Where(p.Field(review.FieldExternalID))
 }
 
 // WhereExternalOwnerID applies the entql string predicate on the external_owner_id field.
@@ -42932,6 +46737,20 @@ func (f *ReviewFilter) WhereRawPayload(p entql.BytesP) {
 	f.Where(p.Field(review.FieldRawPayload))
 }
 
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *ReviewFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasOwner applies a predicate to check if query has an edge owner.
 func (f *ReviewFilter) WhereHasOwner() {
 	f.Where(entql.HasEdge("owner"))
@@ -42968,6 +46787,174 @@ func (f *ReviewFilter) WhereHasEditors() {
 // WhereHasEditorsWith applies a predicate to check if query has an edge editors with a given conditions (other predicates).
 func (f *ReviewFilter) WhereHasEditorsWith(preds ...predicate.Group) {
 	f.Where(entql.HasEdgeWith("editors", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasInternalOwnerUser applies a predicate to check if query has an edge internal_owner_user.
+func (f *ReviewFilter) WhereHasInternalOwnerUser() {
+	f.Where(entql.HasEdge("internal_owner_user"))
+}
+
+// WhereHasInternalOwnerUserWith applies a predicate to check if query has an edge internal_owner_user with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasInternalOwnerUserWith(preds ...predicate.User) {
+	f.Where(entql.HasEdgeWith("internal_owner_user", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasInternalOwnerGroup applies a predicate to check if query has an edge internal_owner_group.
+func (f *ReviewFilter) WhereHasInternalOwnerGroup() {
+	f.Where(entql.HasEdge("internal_owner_group"))
+}
+
+// WhereHasInternalOwnerGroupWith applies a predicate to check if query has an edge internal_owner_group with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasInternalOwnerGroupWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("internal_owner_group", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasInternalOwnerIdentityHolder applies a predicate to check if query has an edge internal_owner_identity_holder.
+func (f *ReviewFilter) WhereHasInternalOwnerIdentityHolder() {
+	f.Where(entql.HasEdge("internal_owner_identity_holder"))
+}
+
+// WhereHasInternalOwnerIdentityHolderWith applies a predicate to check if query has an edge internal_owner_identity_holder with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasInternalOwnerIdentityHolderWith(preds ...predicate.IdentityHolder) {
+	f.Where(entql.HasEdgeWith("internal_owner_identity_holder", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviewedByUser applies a predicate to check if query has an edge reviewed_by_user.
+func (f *ReviewFilter) WhereHasReviewedByUser() {
+	f.Where(entql.HasEdge("reviewed_by_user"))
+}
+
+// WhereHasReviewedByUserWith applies a predicate to check if query has an edge reviewed_by_user with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasReviewedByUserWith(preds ...predicate.User) {
+	f.Where(entql.HasEdgeWith("reviewed_by_user", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviewedByGroup applies a predicate to check if query has an edge reviewed_by_group.
+func (f *ReviewFilter) WhereHasReviewedByGroup() {
+	f.Where(entql.HasEdge("reviewed_by_group"))
+}
+
+// WhereHasReviewedByGroupWith applies a predicate to check if query has an edge reviewed_by_group with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasReviewedByGroupWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("reviewed_by_group", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviewedByIdentityHolder applies a predicate to check if query has an edge reviewed_by_identity_holder.
+func (f *ReviewFilter) WhereHasReviewedByIdentityHolder() {
+	f.Where(entql.HasEdge("reviewed_by_identity_holder"))
+}
+
+// WhereHasReviewedByIdentityHolderWith applies a predicate to check if query has an edge reviewed_by_identity_holder with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasReviewedByIdentityHolderWith(preds ...predicate.IdentityHolder) {
+	f.Where(entql.HasEdgeWith("reviewed_by_identity_holder", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasDelegateUser applies a predicate to check if query has an edge delegate_user.
+func (f *ReviewFilter) WhereHasDelegateUser() {
+	f.Where(entql.HasEdge("delegate_user"))
+}
+
+// WhereHasDelegateUserWith applies a predicate to check if query has an edge delegate_user with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasDelegateUserWith(preds ...predicate.User) {
+	f.Where(entql.HasEdgeWith("delegate_user", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasDelegateGroup applies a predicate to check if query has an edge delegate_group.
+func (f *ReviewFilter) WhereHasDelegateGroup() {
+	f.Where(entql.HasEdge("delegate_group"))
+}
+
+// WhereHasDelegateGroupWith applies a predicate to check if query has an edge delegate_group with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasDelegateGroupWith(preds ...predicate.Group) {
+	f.Where(entql.HasEdgeWith("delegate_group", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasDelegateIdentityHolder applies a predicate to check if query has an edge delegate_identity_holder.
+func (f *ReviewFilter) WhereHasDelegateIdentityHolder() {
+	f.Where(entql.HasEdge("delegate_identity_holder"))
+}
+
+// WhereHasDelegateIdentityHolderWith applies a predicate to check if query has an edge delegate_identity_holder with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasDelegateIdentityHolderWith(preds ...predicate.IdentityHolder) {
+	f.Where(entql.HasEdgeWith("delegate_identity_holder", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviewKind applies a predicate to check if query has an edge review_kind.
+func (f *ReviewFilter) WhereHasReviewKind() {
+	f.Where(entql.HasEdge("review_kind"))
+}
+
+// WhereHasReviewKindWith applies a predicate to check if query has an edge review_kind with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasReviewKindWith(preds ...predicate.CustomTypeEnum) {
+	f.Where(entql.HasEdgeWith("review_kind", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviewClassification applies a predicate to check if query has an edge review_classification.
+func (f *ReviewFilter) WhereHasReviewClassification() {
+	f.Where(entql.HasEdge("review_classification"))
+}
+
+// WhereHasReviewClassificationWith applies a predicate to check if query has an edge review_classification with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasReviewClassificationWith(preds ...predicate.CustomTypeEnum) {
+	f.Where(entql.HasEdgeWith("review_classification", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviewState applies a predicate to check if query has an edge review_state.
+func (f *ReviewFilter) WhereHasReviewState() {
+	f.Where(entql.HasEdge("review_state"))
+}
+
+// WhereHasReviewStateWith applies a predicate to check if query has an edge review_state with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasReviewStateWith(preds ...predicate.CustomTypeEnum) {
+	f.Where(entql.HasEdgeWith("review_state", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -43212,6 +47199,34 @@ func (f *ReviewFilter) WhereHasFilesWith(preds ...predicate.File) {
 	})))
 }
 
+// WhereHasPlatforms applies a predicate to check if query has an edge platforms.
+func (f *ReviewFilter) WhereHasPlatforms() {
+	f.Where(entql.HasEdge("platforms"))
+}
+
+// WhereHasPlatformsWith applies a predicate to check if query has an edge platforms with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasPlatformsWith(preds ...predicate.Platform) {
+	f.Where(entql.HasEdgeWith("platforms", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasSystemDetails applies a predicate to check if query has an edge system_details.
+func (f *ReviewFilter) WhereHasSystemDetails() {
+	f.Where(entql.HasEdge("system_details"))
+}
+
+// WhereHasSystemDetailsWith applies a predicate to check if query has an edge system_details with a given conditions (other predicates).
+func (f *ReviewFilter) WhereHasSystemDetailsWith(preds ...predicate.SystemDetail) {
+	f.Where(entql.HasEdgeWith("system_details", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasInternalPolicies applies a predicate to check if query has an edge internal_policies.
 func (f *ReviewFilter) WhereHasInternalPolicies() {
 	f.Where(entql.HasEdge("internal_policies"))
@@ -43255,7 +47270,7 @@ type RiskFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *RiskFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[66].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[69].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -43334,6 +47349,16 @@ func (f *RiskFilter) WhereManagedBy(p entql.StringP) {
 // WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
 func (f *RiskFilter) WhereIntegrationRunID(p entql.StringP) {
 	f.Where(p.Field(risk.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *RiskFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(risk.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *RiskFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(risk.FieldExternalID))
 }
 
 // WhereOwnerID applies the entql string predicate on the owner_id field.
@@ -43426,11 +47451,6 @@ func (f *RiskFilter) WhereWorkflowEligibleMarker(p entql.BoolP) {
 	f.Where(p.Field(risk.FieldWorkflowEligibleMarker))
 }
 
-// WhereExternalID applies the entql string predicate on the external_id field.
-func (f *RiskFilter) WhereExternalID(p entql.StringP) {
-	f.Where(p.Field(risk.FieldExternalID))
-}
-
 // WhereIntegrationID applies the entql string predicate on the integration_id field.
 func (f *RiskFilter) WhereIntegrationID(p entql.StringP) {
 	f.Where(p.Field(risk.FieldIntegrationID))
@@ -43466,8 +47486,8 @@ func (f *RiskFilter) WhereLikelihood(p entql.StringP) {
 	f.Where(p.Field(risk.FieldLikelihood))
 }
 
-// WhereScore applies the entql int predicate on the score field.
-func (f *RiskFilter) WhereScore(p entql.IntP) {
+// WhereScore applies the entql float64 predicate on the score field.
+func (f *RiskFilter) WhereScore(p entql.Float64P) {
 	f.Where(p.Field(risk.FieldScore))
 }
 
@@ -43541,9 +47561,19 @@ func (f *RiskFilter) WhereNextReviewDueAt(p entql.TimeP) {
 	f.Where(p.Field(risk.FieldNextReviewDueAt))
 }
 
-// WhereResidualScore applies the entql int predicate on the residual_score field.
-func (f *RiskFilter) WhereResidualScore(p entql.IntP) {
+// WhereResidualScore applies the entql float64 predicate on the residual_score field.
+func (f *RiskFilter) WhereResidualScore(p entql.Float64P) {
 	f.Where(p.Field(risk.FieldResidualScore))
+}
+
+// WhereResidualImpact applies the entql string predicate on the residual_impact field.
+func (f *RiskFilter) WhereResidualImpact(p entql.StringP) {
+	f.Where(p.Field(risk.FieldResidualImpact))
+}
+
+// WhereResidualLikelihood applies the entql string predicate on the residual_likelihood field.
+func (f *RiskFilter) WhereResidualLikelihood(p entql.StringP) {
+	f.Where(p.Field(risk.FieldResidualLikelihood))
 }
 
 // WhereRiskDecision applies the entql string predicate on the risk_decision field.
@@ -43901,6 +47931,20 @@ func (f *RiskFilter) WhereHasEntitiesWith(preds ...predicate.Entity) {
 	})))
 }
 
+// WhereHasLegacyEntities applies a predicate to check if query has an edge legacy_entities.
+func (f *RiskFilter) WhereHasLegacyEntities() {
+	f.Where(entql.HasEdge("legacy_entities"))
+}
+
+// WhereHasLegacyEntitiesWith applies a predicate to check if query has an edge legacy_entities with a given conditions (other predicates).
+func (f *RiskFilter) WhereHasLegacyEntitiesWith(preds ...predicate.Entity) {
+	f.Where(entql.HasEdgeWith("legacy_entities", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasScans applies a predicate to check if query has an edge scans.
 func (f *RiskFilter) WhereHasScans() {
 	f.Where(entql.HasEdge("scans"))
@@ -44070,7 +48114,7 @@ type SLADefinitionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SLADefinitionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[67].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[70].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -44212,7 +48256,7 @@ type ScanFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *ScanFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[68].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[71].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -44261,6 +48305,41 @@ func (f *ScanFilter) WhereDeletedBy(p entql.StringP) {
 // WhereTags applies the entql json.RawMessage predicate on the tags field.
 func (f *ScanFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(scan.FieldTags))
+}
+
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *ScanFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(scan.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *ScanFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(scan.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *ScanFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(scan.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *ScanFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(scan.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *ScanFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(scan.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *ScanFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(scan.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *ScanFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(scan.FieldExternalID))
 }
 
 // WhereOwnerID applies the entql string predicate on the owner_id field.
@@ -44401,6 +48480,20 @@ func (f *ScanFilter) WhereDiscoveredVulnerabilityIds(p entql.BytesP) {
 // WhereStatus applies the entql string predicate on the status field.
 func (f *ScanFilter) WhereStatus(p entql.StringP) {
 	f.Where(p.Field(scan.FieldStatus))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *ScanFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *ScanFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -44768,6 +48861,321 @@ func (f *ScanFilter) WhereHasPerformedByGroupWith(preds ...predicate.Group) {
 }
 
 // addPredicate implements the predicateAdder interface.
+func (_q *ShareLinkQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the ShareLinkQuery builder.
+func (_q *ShareLinkQuery) Filter() *ShareLinkFilter {
+	return &ShareLinkFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *ShareLinkMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the ShareLinkMutation builder.
+func (m *ShareLinkMutation) Filter() *ShareLinkFilter {
+	return &ShareLinkFilter{config: m.config, predicateAdder: m}
+}
+
+// ShareLinkFilter provides a generic filtering capability at runtime for ShareLinkQuery.
+type ShareLinkFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *ShareLinkFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[72].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql string predicate on the id field.
+func (f *ShareLinkFilter) WhereID(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *ShareLinkFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(sharelink.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *ShareLinkFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(sharelink.FieldUpdatedAt))
+}
+
+// WhereCreatedBy applies the entql string predicate on the created_by field.
+func (f *ShareLinkFilter) WhereCreatedBy(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldCreatedBy))
+}
+
+// WhereUpdatedBy applies the entql string predicate on the updated_by field.
+func (f *ShareLinkFilter) WhereUpdatedBy(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldUpdatedBy))
+}
+
+// WhereUpdatedByImpersonator applies the entql string predicate on the updated_by_impersonator field.
+func (f *ShareLinkFilter) WhereUpdatedByImpersonator(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldUpdatedByImpersonator))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *ShareLinkFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(sharelink.FieldDeletedAt))
+}
+
+// WhereDeletedBy applies the entql string predicate on the deleted_by field.
+func (f *ShareLinkFilter) WhereDeletedBy(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldDeletedBy))
+}
+
+// WhereOwnerID applies the entql string predicate on the owner_id field.
+func (f *ShareLinkFilter) WhereOwnerID(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldOwnerID))
+}
+
+// WhereName applies the entql string predicate on the name field.
+func (f *ShareLinkFilter) WhereName(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldName))
+}
+
+// WhereExpiresAt applies the entql time.Time predicate on the expires_at field.
+func (f *ShareLinkFilter) WhereExpiresAt(p entql.TimeP) {
+	f.Where(p.Field(sharelink.FieldExpiresAt))
+}
+
+// WhereMaxUses applies the entql int predicate on the max_uses field.
+func (f *ShareLinkFilter) WhereMaxUses(p entql.IntP) {
+	f.Where(p.Field(sharelink.FieldMaxUses))
+}
+
+// WhereUseCount applies the entql int predicate on the use_count field.
+func (f *ShareLinkFilter) WhereUseCount(p entql.IntP) {
+	f.Where(p.Field(sharelink.FieldUseCount))
+}
+
+// WhereRecipientEmails applies the entql json.RawMessage predicate on the recipient_emails field.
+func (f *ShareLinkFilter) WhereRecipientEmails(p entql.BytesP) {
+	f.Where(p.Field(sharelink.FieldRecipientEmails))
+}
+
+// WhereLandingPage applies the entql bool predicate on the landing_page field.
+func (f *ShareLinkFilter) WhereLandingPage(p entql.BoolP) {
+	f.Where(p.Field(sharelink.FieldLandingPage))
+}
+
+// WhereRequireSession applies the entql bool predicate on the require_session field.
+func (f *ShareLinkFilter) WhereRequireSession(p entql.BoolP) {
+	f.Where(p.Field(sharelink.FieldRequireSession))
+}
+
+// WhereCodeHash applies the entql []byte predicate on the code_hash field.
+func (f *ShareLinkFilter) WhereCodeHash(p entql.BytesP) {
+	f.Where(p.Field(sharelink.FieldCodeHash))
+}
+
+// WhereCodeExpiresAt applies the entql time.Time predicate on the code_expires_at field.
+func (f *ShareLinkFilter) WhereCodeExpiresAt(p entql.TimeP) {
+	f.Where(p.Field(sharelink.FieldCodeExpiresAt))
+}
+
+// WhereCodeAttempts applies the entql int predicate on the code_attempts field.
+func (f *ShareLinkFilter) WhereCodeAttempts(p entql.IntP) {
+	f.Where(p.Field(sharelink.FieldCodeAttempts))
+}
+
+// WhereRevokedAt applies the entql time.Time predicate on the revoked_at field.
+func (f *ShareLinkFilter) WhereRevokedAt(p entql.TimeP) {
+	f.Where(p.Field(sharelink.FieldRevokedAt))
+}
+
+// WhereToken applies the entql string predicate on the token field.
+func (f *ShareLinkFilter) WhereToken(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldToken))
+}
+
+// WhereSecret applies the entql []byte predicate on the secret field.
+func (f *ShareLinkFilter) WhereSecret(p entql.BytesP) {
+	f.Where(p.Field(sharelink.FieldSecret))
+}
+
+// WhereHasOwner applies a predicate to check if query has an edge owner.
+func (f *ShareLinkFilter) WhereHasOwner() {
+	f.Where(entql.HasEdge("owner"))
+}
+
+// WhereHasOwnerWith applies a predicate to check if query has an edge owner with a given conditions (other predicates).
+func (f *ShareLinkFilter) WhereHasOwnerWith(preds ...predicate.Organization) {
+	f.Where(entql.HasEdgeWith("owner", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasFiles applies a predicate to check if query has an edge files.
+func (f *ShareLinkFilter) WhereHasFiles() {
+	f.Where(entql.HasEdge("files"))
+}
+
+// WhereHasFilesWith applies a predicate to check if query has an edge files with a given conditions (other predicates).
+func (f *ShareLinkFilter) WhereHasFilesWith(preds ...predicate.File) {
+	f.Where(entql.HasEdgeWith("files", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasShareLinkAccessEvents applies a predicate to check if query has an edge share_link_access_events.
+func (f *ShareLinkFilter) WhereHasShareLinkAccessEvents() {
+	f.Where(entql.HasEdge("share_link_access_events"))
+}
+
+// WhereHasShareLinkAccessEventsWith applies a predicate to check if query has an edge share_link_access_events with a given conditions (other predicates).
+func (f *ShareLinkFilter) WhereHasShareLinkAccessEventsWith(preds ...predicate.ShareLinkAccessEvent) {
+	f.Where(entql.HasEdgeWith("share_link_access_events", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
+func (_q *ShareLinkAccessEventQuery) addPredicate(pred func(s *sql.Selector)) {
+	_q.predicates = append(_q.predicates, pred)
+}
+
+// Filter returns a Filter implementation to apply filters on the ShareLinkAccessEventQuery builder.
+func (_q *ShareLinkAccessEventQuery) Filter() *ShareLinkAccessEventFilter {
+	return &ShareLinkAccessEventFilter{config: _q.config, predicateAdder: _q}
+}
+
+// addPredicate implements the predicateAdder interface.
+func (m *ShareLinkAccessEventMutation) addPredicate(pred func(s *sql.Selector)) {
+	m.predicates = append(m.predicates, pred)
+}
+
+// Filter returns an entql.Where implementation to apply filters on the ShareLinkAccessEventMutation builder.
+func (m *ShareLinkAccessEventMutation) Filter() *ShareLinkAccessEventFilter {
+	return &ShareLinkAccessEventFilter{config: m.config, predicateAdder: m}
+}
+
+// ShareLinkAccessEventFilter provides a generic filtering capability at runtime for ShareLinkAccessEventQuery.
+type ShareLinkAccessEventFilter struct {
+	predicateAdder
+	config
+}
+
+// Where applies the entql predicate on the query filter.
+func (f *ShareLinkAccessEventFilter) Where(p entql.P) {
+	f.addPredicate(func(s *sql.Selector) {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[73].Type, p, s); err != nil {
+			s.AddError(err)
+		}
+	})
+}
+
+// WhereID applies the entql string predicate on the id field.
+func (f *ShareLinkAccessEventFilter) WhereID(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldID))
+}
+
+// WhereCreatedAt applies the entql time.Time predicate on the created_at field.
+func (f *ShareLinkAccessEventFilter) WhereCreatedAt(p entql.TimeP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldCreatedAt))
+}
+
+// WhereUpdatedAt applies the entql time.Time predicate on the updated_at field.
+func (f *ShareLinkAccessEventFilter) WhereUpdatedAt(p entql.TimeP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldUpdatedAt))
+}
+
+// WhereCreatedBy applies the entql string predicate on the created_by field.
+func (f *ShareLinkAccessEventFilter) WhereCreatedBy(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldCreatedBy))
+}
+
+// WhereUpdatedBy applies the entql string predicate on the updated_by field.
+func (f *ShareLinkAccessEventFilter) WhereUpdatedBy(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldUpdatedBy))
+}
+
+// WhereUpdatedByImpersonator applies the entql string predicate on the updated_by_impersonator field.
+func (f *ShareLinkAccessEventFilter) WhereUpdatedByImpersonator(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldUpdatedByImpersonator))
+}
+
+// WhereDeletedAt applies the entql time.Time predicate on the deleted_at field.
+func (f *ShareLinkAccessEventFilter) WhereDeletedAt(p entql.TimeP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldDeletedAt))
+}
+
+// WhereDeletedBy applies the entql string predicate on the deleted_by field.
+func (f *ShareLinkAccessEventFilter) WhereDeletedBy(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldDeletedBy))
+}
+
+// WhereOwnerID applies the entql string predicate on the owner_id field.
+func (f *ShareLinkAccessEventFilter) WhereOwnerID(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldOwnerID))
+}
+
+// WhereShareLinkID applies the entql string predicate on the share_link_id field.
+func (f *ShareLinkAccessEventFilter) WhereShareLinkID(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldShareLinkID))
+}
+
+// WhereFileID applies the entql string predicate on the file_id field.
+func (f *ShareLinkAccessEventFilter) WhereFileID(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldFileID))
+}
+
+// WhereIPAddress applies the entql string predicate on the ip_address field.
+func (f *ShareLinkAccessEventFilter) WhereIPAddress(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldIPAddress))
+}
+
+// WhereUserAgent applies the entql string predicate on the user_agent field.
+func (f *ShareLinkAccessEventFilter) WhereUserAgent(p entql.StringP) {
+	f.Where(p.Field(sharelinkaccessevent.FieldUserAgent))
+}
+
+// WhereHasOwner applies a predicate to check if query has an edge owner.
+func (f *ShareLinkAccessEventFilter) WhereHasOwner() {
+	f.Where(entql.HasEdge("owner"))
+}
+
+// WhereHasOwnerWith applies a predicate to check if query has an edge owner with a given conditions (other predicates).
+func (f *ShareLinkAccessEventFilter) WhereHasOwnerWith(preds ...predicate.Organization) {
+	f.Where(entql.HasEdgeWith("owner", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasShareLink applies a predicate to check if query has an edge share_link.
+func (f *ShareLinkAccessEventFilter) WhereHasShareLink() {
+	f.Where(entql.HasEdge("share_link"))
+}
+
+// WhereHasShareLinkWith applies a predicate to check if query has an edge share_link with a given conditions (other predicates).
+func (f *ShareLinkAccessEventFilter) WhereHasShareLinkWith(preds ...predicate.ShareLink) {
+	f.Where(entql.HasEdgeWith("share_link", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// addPredicate implements the predicateAdder interface.
 func (_q *StandardQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
 }
@@ -44796,7 +49204,7 @@ type StandardFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *StandardFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[69].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[74].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -45055,7 +49463,7 @@ type SubcontrolFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SubcontrolFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[70].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[75].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -45109,6 +49517,41 @@ func (f *SubcontrolFilter) WhereDisplayID(p entql.StringP) {
 // WhereTags applies the entql json.RawMessage predicate on the tags field.
 func (f *SubcontrolFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(subcontrol.FieldTags))
+}
+
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *SubcontrolFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(subcontrol.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *SubcontrolFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(subcontrol.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *SubcontrolFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(subcontrol.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *SubcontrolFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(subcontrol.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *SubcontrolFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(subcontrol.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *SubcontrolFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(subcontrol.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *SubcontrolFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(subcontrol.FieldExternalID))
 }
 
 // WhereExternalUUID applies the entql string predicate on the external_uuid field.
@@ -45291,6 +49734,16 @@ func (f *SubcontrolFilter) WhereSubcontrolKindID(p entql.StringP) {
 	f.Where(p.Field(subcontrol.FieldSubcontrolKindID))
 }
 
+// WhereControlOriginName applies the entql string predicate on the control_origin_name field.
+func (f *SubcontrolFilter) WhereControlOriginName(p entql.StringP) {
+	f.Where(p.Field(subcontrol.FieldControlOriginName))
+}
+
+// WhereControlOriginID applies the entql string predicate on the control_origin_id field.
+func (f *SubcontrolFilter) WhereControlOriginID(p entql.StringP) {
+	f.Where(p.Field(subcontrol.FieldControlOriginID))
+}
+
 // WhereWorkflowEligibleMarker applies the entql bool predicate on the workflow_eligible_marker field.
 func (f *SubcontrolFilter) WhereWorkflowEligibleMarker(p entql.BoolP) {
 	f.Where(p.Field(subcontrol.FieldWorkflowEligibleMarker))
@@ -45304,6 +49757,20 @@ func (f *SubcontrolFilter) WhereRefCode(p entql.StringP) {
 // WhereControlID applies the entql string predicate on the control_id field.
 func (f *SubcontrolFilter) WhereControlID(p entql.StringP) {
 	f.Where(p.Field(subcontrol.FieldControlID))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *SubcontrolFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *SubcontrolFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasEvidence applies a predicate to check if query has an edge evidence.
@@ -45558,6 +50025,20 @@ func (f *SubcontrolFilter) WhereHasSubcontrolKindWith(preds ...predicate.CustomT
 	})))
 }
 
+// WhereHasControlOrigin applies a predicate to check if query has an edge control_origin.
+func (f *SubcontrolFilter) WhereHasControlOrigin() {
+	f.Where(entql.HasEdge("control_origin"))
+}
+
+// WhereHasControlOriginWith applies a predicate to check if query has an edge control_origin with a given conditions (other predicates).
+func (f *SubcontrolFilter) WhereHasControlOriginWith(preds ...predicate.CustomTypeEnum) {
+	f.Where(entql.HasEdgeWith("control_origin", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasControl applies a predicate to check if query has an edge control.
 func (f *SubcontrolFilter) WhereHasControl() {
 	f.Where(entql.HasEdge("control"))
@@ -45727,7 +50208,7 @@ type SubprocessorFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SubprocessorFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[71].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[76].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -45903,7 +50384,7 @@ type SubscriberFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SubscriberFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[72].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[77].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -46137,7 +50618,7 @@ type SystemDetailFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *SystemDetailFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[73].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[78].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -46193,6 +50674,41 @@ func (f *SystemDetailFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(systemdetail.FieldTags))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *SystemDetailFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(systemdetail.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *SystemDetailFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(systemdetail.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *SystemDetailFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(systemdetail.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *SystemDetailFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(systemdetail.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *SystemDetailFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(systemdetail.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *SystemDetailFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(systemdetail.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *SystemDetailFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(systemdetail.FieldExternalID))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *SystemDetailFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(systemdetail.FieldOwnerID))
@@ -46236,6 +50752,20 @@ func (f *SystemDetailFilter) WhereRevisionHistory(p entql.BytesP) {
 // WhereOscalMetadataJSON applies the entql json.RawMessage predicate on the oscal_metadata_json field.
 func (f *SystemDetailFilter) WhereOscalMetadataJSON(p entql.BytesP) {
 	f.Where(p.Field(systemdetail.FieldOscalMetadataJSON))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *SystemDetailFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *SystemDetailFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -46308,6 +50838,34 @@ func (f *SystemDetailFilter) WhereHasAssetsWith(preds ...predicate.Asset) {
 	})))
 }
 
+// WhereHasControlImplementations applies a predicate to check if query has an edge control_implementations.
+func (f *SystemDetailFilter) WhereHasControlImplementations() {
+	f.Where(entql.HasEdge("control_implementations"))
+}
+
+// WhereHasControlImplementationsWith applies a predicate to check if query has an edge control_implementations with a given conditions (other predicates).
+func (f *SystemDetailFilter) WhereHasControlImplementationsWith(preds ...predicate.ControlImplementation) {
+	f.Where(entql.HasEdgeWith("control_implementations", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReviews applies a predicate to check if query has an edge reviews.
+func (f *SystemDetailFilter) WhereHasReviews() {
+	f.Where(entql.HasEdge("reviews"))
+}
+
+// WhereHasReviewsWith applies a predicate to check if query has an edge reviews with a given conditions (other predicates).
+func (f *SystemDetailFilter) WhereHasReviewsWith(preds ...predicate.Review) {
+	f.Where(entql.HasEdgeWith("reviews", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // addPredicate implements the predicateAdder interface.
 func (_q *TFASettingQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
@@ -46337,7 +50895,7 @@ type TFASettingFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TFASettingFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[74].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[79].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -46461,7 +51019,7 @@ type TagDefinitionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TagDefinitionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[75].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[80].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -46505,6 +51063,41 @@ func (f *TagDefinitionFilter) WhereDeletedAt(p entql.TimeP) {
 // WhereDeletedBy applies the entql string predicate on the deleted_by field.
 func (f *TagDefinitionFilter) WhereDeletedBy(p entql.StringP) {
 	f.Where(p.Field(tagdefinition.FieldDeletedBy))
+}
+
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *TagDefinitionFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(tagdefinition.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *TagDefinitionFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(tagdefinition.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *TagDefinitionFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(tagdefinition.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *TagDefinitionFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(tagdefinition.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *TagDefinitionFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(tagdefinition.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *TagDefinitionFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(tagdefinition.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *TagDefinitionFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(tagdefinition.FieldExternalID))
 }
 
 // WhereOwnerID applies the entql string predicate on the owner_id field.
@@ -46552,6 +51145,20 @@ func (f *TagDefinitionFilter) WhereColor(p entql.StringP) {
 	f.Where(p.Field(tagdefinition.FieldColor))
 }
 
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *TagDefinitionFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *TagDefinitionFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasOwner applies a predicate to check if query has an edge owner.
 func (f *TagDefinitionFilter) WhereHasOwner() {
 	f.Where(entql.HasEdge("owner"))
@@ -46595,7 +51202,7 @@ type TaskFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TaskFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[76].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[81].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -46649,6 +51256,41 @@ func (f *TaskFilter) WhereDisplayID(p entql.StringP) {
 // WhereTags applies the entql json.RawMessage predicate on the tags field.
 func (f *TaskFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(task.FieldTags))
+}
+
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *TaskFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(task.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *TaskFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(task.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *TaskFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(task.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *TaskFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(task.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *TaskFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(task.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *TaskFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(task.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *TaskFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(task.FieldExternalID))
 }
 
 // WhereOwnerID applies the entql string predicate on the owner_id field.
@@ -46766,11 +51408,6 @@ func (f *TaskFilter) WhereSource(p entql.StringP) {
 	f.Where(p.Field(task.FieldSource))
 }
 
-// WhereSourceKey applies the entql string predicate on the source_key field.
-func (f *TaskFilter) WhereSourceKey(p entql.StringP) {
-	f.Where(p.Field(task.FieldSourceKey))
-}
-
 // WhereIdempotencyKey applies the entql string predicate on the idempotency_key field.
 func (f *TaskFilter) WhereIdempotencyKey(p entql.StringP) {
 	f.Where(p.Field(task.FieldIdempotencyKey))
@@ -46784,6 +51421,20 @@ func (f *TaskFilter) WhereExternalReferenceURL(p entql.BytesP) {
 // WhereParentTaskID applies the entql string predicate on the parent_task_id field.
 func (f *TaskFilter) WhereParentTaskID(p entql.StringP) {
 	f.Where(p.Field(task.FieldParentTaskID))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *TaskFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *TaskFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -47179,7 +51830,7 @@ type TemplateFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TemplateFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[77].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[82].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -47228,6 +51879,41 @@ func (f *TemplateFilter) WhereDeletedBy(p entql.StringP) {
 // WhereTags applies the entql json.RawMessage predicate on the tags field.
 func (f *TemplateFilter) WhereTags(p entql.BytesP) {
 	f.Where(p.Field(template.FieldTags))
+}
+
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *TemplateFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(template.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *TemplateFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(template.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *TemplateFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(template.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *TemplateFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(template.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *TemplateFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(template.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *TemplateFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(template.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *TemplateFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(template.FieldExternalID))
 }
 
 // WhereOwnerID applies the entql string predicate on the owner_id field.
@@ -47308,6 +51994,20 @@ func (f *TemplateFilter) WhereTrustCenterID(p entql.StringP) {
 // WhereTransformConfiguration applies the entql json.RawMessage predicate on the transform_configuration field.
 func (f *TemplateFilter) WhereTransformConfiguration(p entql.BytesP) {
 	f.Where(p.Field(template.FieldTransformConfiguration))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *TemplateFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *TemplateFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -47465,7 +52165,7 @@ type TrustCenterFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[78].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[83].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -47856,7 +52556,7 @@ type TrustCenterComplianceFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterComplianceFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[79].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[84].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -48002,7 +52702,7 @@ type TrustCenterDocFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterDocFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[80].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[85].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -48230,7 +52930,7 @@ type TrustCenterEntityFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterEntityFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[81].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[86].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -48400,7 +53100,7 @@ type TrustCenterFAQFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterFAQFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[82].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[87].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -48575,7 +53275,7 @@ type TrustCenterNDARequestFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterNDARequestFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[83].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[88].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -48674,6 +53374,11 @@ func (f *TrustCenterNDARequestFilter) WhereApprovedAt(p entql.TimeP) {
 // WhereApprovedByUserID applies the entql string predicate on the approved_by_user_id field.
 func (f *TrustCenterNDARequestFilter) WhereApprovedByUserID(p entql.StringP) {
 	f.Where(p.Field(trustcenterndarequest.FieldApprovedByUserID))
+}
+
+// WhereAutoApproved applies the entql bool predicate on the auto_approved field.
+func (f *TrustCenterNDARequestFilter) WhereAutoApproved(p entql.BoolP) {
+	f.Where(p.Field(trustcenterndarequest.FieldAutoApproved))
 }
 
 // WhereSignedAt applies the entql time.Time predicate on the signed_at field.
@@ -48818,7 +53523,7 @@ type TrustCenterSettingFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterSettingFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[84].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[89].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -49009,6 +53714,21 @@ func (f *TrustCenterSettingFilter) WhereNoindexDefaultDomain(p entql.BoolP) {
 	f.Where(p.Field(trustcentersetting.FieldNoindexDefaultDomain))
 }
 
+// WhereEnableAutoApproval applies the entql bool predicate on the enable_auto_approval field.
+func (f *TrustCenterSettingFilter) WhereEnableAutoApproval(p entql.BoolP) {
+	f.Where(p.Field(trustcentersetting.FieldEnableAutoApproval))
+}
+
+// WhereAutoApprovalRules applies the entql json.RawMessage predicate on the auto_approval_rules field.
+func (f *TrustCenterSettingFilter) WhereAutoApprovalRules(p entql.BytesP) {
+	f.Where(p.Field(trustcentersetting.FieldAutoApprovalRules))
+}
+
+// WhereDisableDefaultDomain applies the entql bool predicate on the disable_default_domain field.
+func (f *TrustCenterSettingFilter) WhereDisableDefaultDomain(p entql.BoolP) {
+	f.Where(p.Field(trustcentersetting.FieldDisableDefaultDomain))
+}
+
 // WhereHasBlockedGroups applies a predicate to check if query has an edge blocked_groups.
 func (f *TrustCenterSettingFilter) WhereHasBlockedGroups() {
 	f.Where(entql.HasEdge("blocked_groups"))
@@ -49122,7 +53842,7 @@ type TrustCenterSubprocessorFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterSubprocessorFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[85].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[90].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -49292,7 +54012,7 @@ type TrustCenterWatermarkConfigFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *TrustCenterWatermarkConfigFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[86].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[91].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -49487,7 +54207,7 @@ type UserFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[87].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[92].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -49908,6 +54628,34 @@ func (f *UserFilter) WhereHasProgramsOwnedWith(preds ...predicate.Program) {
 	})))
 }
 
+// WhereHasReports applies a predicate to check if query has an edge reports.
+func (f *UserFilter) WhereHasReports() {
+	f.Where(entql.HasEdge("reports"))
+}
+
+// WhereHasReportsWith applies a predicate to check if query has an edge reports with a given conditions (other predicates).
+func (f *UserFilter) WhereHasReportsWith(preds ...predicate.Report) {
+	f.Where(entql.HasEdgeWith("reports", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasReportsOwned applies a predicate to check if query has an edge reports_owned.
+func (f *UserFilter) WhereHasReportsOwned() {
+	f.Where(entql.HasEdge("reports_owned"))
+}
+
+// WhereHasReportsOwnedWith applies a predicate to check if query has an edge reports_owned with a given conditions (other predicates).
+func (f *UserFilter) WhereHasReportsOwnedWith(preds ...predicate.Report) {
+	f.Where(entql.HasEdgeWith("reports_owned", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasPlatformsOwned applies a predicate to check if query has an edge platforms_owned.
 func (f *UserFilter) WhereHasPlatformsOwned() {
 	f.Where(entql.HasEdge("platforms_owned"))
@@ -50006,6 +54754,20 @@ func (f *UserFilter) WhereHasProgramMembershipsWith(preds ...predicate.ProgramMe
 	})))
 }
 
+// WhereHasReportMemberships applies a predicate to check if query has an edge report_memberships.
+func (f *UserFilter) WhereHasReportMemberships() {
+	f.Where(entql.HasEdge("report_memberships"))
+}
+
+// WhereHasReportMembershipsWith applies a predicate to check if query has an edge report_memberships with a given conditions (other predicates).
+func (f *UserFilter) WhereHasReportMembershipsWith(preds ...predicate.ReportMembership) {
+	f.Where(entql.HasEdgeWith("report_memberships", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // addPredicate implements the predicateAdder interface.
 func (_q *UserSettingQuery) addPredicate(pred func(s *sql.Selector)) {
 	_q.predicates = append(_q.predicates, pred)
@@ -50035,7 +54797,7 @@ type UserSettingFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *UserSettingFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[88].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[93].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -50203,7 +54965,7 @@ type VendorRiskScoreFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *VendorRiskScoreFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[89].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[94].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -50257,6 +55019,41 @@ func (f *VendorRiskScoreFilter) WhereTags(p entql.BytesP) {
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *VendorRiskScoreFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(vendorriskscore.FieldOwnerID))
+}
+
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *VendorRiskScoreFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(vendorriskscore.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *VendorRiskScoreFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(vendorriskscore.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *VendorRiskScoreFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(vendorriskscore.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *VendorRiskScoreFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(vendorriskscore.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *VendorRiskScoreFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(vendorriskscore.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *VendorRiskScoreFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(vendorriskscore.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *VendorRiskScoreFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(vendorriskscore.FieldExternalID))
 }
 
 // WhereQuestionKey applies the entql string predicate on the question_key field.
@@ -50338,6 +55135,20 @@ func (f *VendorRiskScoreFilter) WhereHasOwnerWith(preds ...predicate.Organizatio
 	})))
 }
 
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *VendorRiskScoreFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *VendorRiskScoreFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
 // WhereHasVendorScoringConfig applies a predicate to check if query has an edge vendor_scoring_config.
 func (f *VendorRiskScoreFilter) WhereHasVendorScoringConfig() {
 	f.Where(entql.HasEdge("vendor_scoring_config"))
@@ -50409,7 +55220,7 @@ type VendorScoringConfigFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *VendorScoringConfigFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[90].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[95].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -50537,7 +55348,7 @@ type VulnerabilityFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *VulnerabilityFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[91].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[96].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -50616,6 +55427,16 @@ func (f *VulnerabilityFilter) WhereManagedBy(p entql.StringP) {
 // WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
 func (f *VulnerabilityFilter) WhereIntegrationRunID(p entql.StringP) {
 	f.Where(p.Field(vulnerability.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *VulnerabilityFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(vulnerability.FieldSourceKey))
+}
+
+// WhereExternalID applies the entql string predicate on the external_id field.
+func (f *VulnerabilityFilter) WhereExternalID(p entql.StringP) {
+	f.Where(p.Field(vulnerability.FieldExternalID))
 }
 
 // WhereOwnerID applies the entql string predicate on the owner_id field.
@@ -50741,11 +55562,6 @@ func (f *VulnerabilityFilter) WhereExternalOwnerID(p entql.StringP) {
 // WhereSecurityLevel applies the entql string predicate on the security_level field.
 func (f *VulnerabilityFilter) WhereSecurityLevel(p entql.StringP) {
 	f.Where(p.Field(vulnerability.FieldSecurityLevel))
-}
-
-// WhereExternalID applies the entql string predicate on the external_id field.
-func (f *VulnerabilityFilter) WhereExternalID(p entql.StringP) {
-	f.Where(p.Field(vulnerability.FieldExternalID))
 }
 
 // WhereCveID applies the entql string predicate on the cve_id field.
@@ -51434,7 +56250,7 @@ type WebauthnFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WebauthnFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[92].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[97].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -51568,7 +56384,7 @@ type WorkflowAssignmentFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WorkflowAssignmentFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[93].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[98].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -51808,7 +56624,7 @@ type WorkflowAssignmentTargetFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WorkflowAssignmentTargetFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[94].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[99].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -51979,7 +56795,7 @@ type WorkflowDefinitionFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WorkflowDefinitionFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[95].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[100].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -52295,7 +57111,7 @@ type WorkflowEventFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WorkflowEventFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[96].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[101].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -52428,7 +57244,7 @@ type WorkflowInstanceFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WorkflowInstanceFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[97].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[102].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -52993,7 +57809,7 @@ type WorkflowObjectRefFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WorkflowObjectRefFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[98].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[103].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})
@@ -53495,7 +58311,7 @@ type WorkflowProposalFilter struct {
 // Where applies the entql predicate on the query filter.
 func (f *WorkflowProposalFilter) Where(p entql.P) {
 	f.addPredicate(func(s *sql.Selector) {
-		if err := schemaGraph.EvalP(schemaGraph.Nodes[99].Type, p, s); err != nil {
+		if err := schemaGraph.EvalP(schemaGraph.Nodes[104].Type, p, s); err != nil {
 			s.AddError(err)
 		}
 	})

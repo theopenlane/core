@@ -10,8 +10,13 @@ import (
 	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/samber/lo"
+	"github.com/theopenlane/utils/ulids"
 
+	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	entfinding "github.com/theopenlane/core/v2/internal/ent/generated/finding"
+	"github.com/theopenlane/core/v2/internal/ent/generated/note"
+	"github.com/theopenlane/core/v2/internal/ent/generated/vulnerability"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 )
 
@@ -177,8 +182,8 @@ func TestMutationAddNoteForControl(t *testing.T) {
 			name: "happy path, add discussion",
 			request: testclient.UpdateControlInput{
 				AddDiscussion: &testclient.CreateDiscussionInput{
-					ExternalID: lo.ToPtr("DISC-12345"),
-					IsResolved: lo.ToPtr(false),
+					ExternalID: new("DISC-12345"),
+					IsResolved: new(false),
 					AddComment: &testclient.CreateNoteInput{
 						Text: "This is a test note as part of a discussion",
 					},
@@ -264,8 +269,8 @@ func TestMutationUpdateDiscussionForControl(t *testing.T) {
 	// add initial discussion to update
 	resp, err := suite.Client.API.UpdateControl(th.SharedTestUser1.UserCtx, control.ID, testclient.UpdateControlInput{
 		AddDiscussion: &testclient.CreateDiscussionInput{
-			ExternalID: lo.ToPtr("DISC-22401"),
-			IsResolved: lo.ToPtr(false),
+			ExternalID: new("DISC-22401"),
+			IsResolved: new(false),
 			AddComment: &testclient.CreateNoteInput{
 				Text: "This is a test note as part of a discussion",
 			},
@@ -370,8 +375,8 @@ func TestMutationUpdateDiscussionForPolicy(t *testing.T) {
 	// add initial discussion to update
 	resp, err := suite.Client.API.UpdateInternalPolicy(th.SharedTestUser1.UserCtx, policy.ID, testclient.UpdateInternalPolicyInput{
 		AddDiscussion: &testclient.CreateDiscussionInput{
-			ExternalID: lo.ToPtr("DISC-22402"),
-			IsResolved: lo.ToPtr(false),
+			ExternalID: new("DISC-22402"),
+			IsResolved: new(false),
 			AddComment: &testclient.CreateNoteInput{
 				Text: "This is a test note as part of a discussion",
 			},
@@ -589,6 +594,72 @@ func TestQueryNote(t *testing.T) {
 	assert.Assert(t, len(createResp.UpdateTask.Task.Comments.Edges) != 0)
 	noteID := createResp.UpdateTask.Task.Comments.Edges[0].Node.ID
 
+	trustCenter := (&th.TrustCenterBuilder{Client: suite.Client}).MustNew(th.SharedTestUser1.UserCtx, t)
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.TrustCenterDeleteOne]{Client: suite.Client.DB.TrustCenter, ID: trustCenter.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+	})
+
+	publicControl, err := suite.Client.DB.Control.Create().
+		SetRefCode("OTS-TEST-" + ulids.New().String()).
+		SetTitle("Trust Center Public Control").
+		SetSource(enums.ControlSourceUserDefined).
+		SetIsTrustCenterControl(true).
+		SetOwnerID(th.SharedTestUser1.OrganizationID).
+		Save(th.SetInternalContext(th.SharedTestUser1.UserCtx, suite.Client.DB))
+	assert.NilError(t, err)
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.ControlDeleteOne]{Client: suite.Client.DB.Control, ID: publicControl.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+	})
+
+	controlResp, err := suite.Client.API.UpdateControl(th.SharedTestUser1.UserCtx, publicControl.ID, testclient.UpdateControlInput{
+		TrustCenterVisibility: &enums.TrustCenterControlVisibilityPubliclyVisible,
+		AddComment: &testclient.CreateNoteInput{
+			Text: "Note for querying",
+		},
+	})
+	assert.NilError(t, err)
+	assert.Assert(t, len(controlResp.UpdateControl.Control.Comments.Edges) != 0)
+	publicControlNoteID := controlResp.UpdateControl.Control.Comments.Edges[0].Node.ID
+
+	linkedTask := (&th.TaskBuilder{Client: suite.Client}).MustNew(th.SharedTestUser1.UserCtx, t)
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.TaskDeleteOne]{Client: suite.Client.DB.Task, ID: linkedTask.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+	})
+
+	linkedTaskResp, err := suite.Client.API.UpdateTask(th.SharedTestUser1.UserCtx, linkedTask.ID, testclient.UpdateTaskInput{
+		AddControlIDs: []string{publicControl.ID},
+		AddComment: &testclient.CreateNoteInput{
+			Text: "Note for querying",
+		},
+	})
+	assert.NilError(t, err)
+	assert.Assert(t, len(linkedTaskResp.UpdateTask.Task.Comments.Edges) != 0)
+	linkedTaskNoteID := linkedTaskResp.UpdateTask.Task.Comments.Edges[0].Node.ID
+
+	publicStandard := (&th.StandardBuilder{Client: suite.Client, IsPublic: true}).MustNew(th.SharedSystemAdminUser.UserCtx, t)
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.StandardDeleteOne]{Client: suite.Client.DB.Standard, ID: publicStandard.ID}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
+	})
+
+	standardControl := (&th.ControlBuilder{Client: suite.Client, StandardID: publicStandard.ID}).MustNew(th.SharedTestUser1.UserCtx, t)
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.ControlDeleteOne]{Client: suite.Client.DB.Control, ID: standardControl.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+	})
+
+	standardControlResp, err := suite.Client.API.UpdateControl(th.SharedTestUser1.UserCtx, standardControl.ID, testclient.UpdateControlInput{
+		AddComment: &testclient.CreateNoteInput{
+			Text: "Note for querying",
+		},
+	})
+	assert.NilError(t, err)
+	assert.Assert(t, len(standardControlResp.UpdateControl.Control.Comments.Edges) != 0)
+	standardControlNoteID := standardControlResp.UpdateControl.Control.Comments.Edges[0].Node.ID
+
+	anonCtx := th.CreateAnonymousTrustCenterContext(trustCenter.ID, th.SharedTestUser1.OrganizationID)
+
+	_, err = suite.Client.API.GetTrustCenterControlByID(anonCtx, publicControl.ID)
+	assert.NilError(t, err)
+
 	testCases := []struct {
 		name        string
 		noteID      string
@@ -622,6 +693,45 @@ func TestQueryNote(t *testing.T) {
 			ctx:         th.SharedTestUser2.UserCtx,
 			expectedErr: "note not found",
 		},
+		{
+			name:   "owner can view note on public trust center control",
+			noteID: publicControlNoteID,
+			client: suite.Client.API,
+			ctx:    th.SharedTestUser1.UserCtx,
+		},
+		{
+			name:   "owner can view note on task linked to public trust center control",
+			noteID: linkedTaskNoteID,
+			client: suite.Client.API,
+			ctx:    th.SharedTestUser1.UserCtx,
+		},
+		{
+			name:        "anonymous trust center user cannot view note on public trust center control",
+			noteID:      publicControlNoteID,
+			client:      suite.Client.API,
+			ctx:         anonCtx,
+			expectedErr: "note not found",
+		},
+		{
+			name:        "anonymous trust center user cannot view note on task linked to public trust center control",
+			noteID:      linkedTaskNoteID,
+			client:      suite.Client.API,
+			ctx:         anonCtx,
+			expectedErr: "note not found",
+		},
+		{
+			name:   "owner can view note on control linked to public standard",
+			noteID: standardControlNoteID,
+			client: suite.Client.API,
+			ctx:    th.SharedTestUser1.UserCtx,
+		},
+		{
+			name:        "anonymous trust center user cannot view note on control linked to public standard",
+			noteID:      standardControlNoteID,
+			client:      suite.Client.API,
+			ctx:         anonCtx,
+			expectedErr: "note not found",
+		},
 	}
 
 	for _, tc := range testCases {
@@ -641,4 +751,300 @@ func TestQueryNote(t *testing.T) {
 
 	// clean up
 	(&th.Cleanup[*generated.TaskDeleteOne]{Client: suite.Client.DB.Task, ID: task.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+}
+
+const ownerCommentText = "comment from the owner"
+
+func TestMutationCommentsForVulnerability(t *testing.T) {
+	vuln := createVulnerability(t, th.SharedTestUser1.UserCtx, "Commentable Vulnerability")
+
+	testCases := []struct {
+		name        string
+		client      *testclient.TestClient
+		ctx         context.Context
+		comment     string
+		expectedErr string
+	}{
+		{
+			name:    "org owner can comment",
+			client:  suite.Client.API,
+			ctx:     th.SharedTestUser1.UserCtx,
+			comment: ownerCommentText,
+		},
+		{
+			name:    "view only user can comment",
+			client:  suite.Client.API,
+			ctx:     th.SharedViewOnlyUser.UserCtx,
+			comment: "comment from a view only user",
+		},
+		{
+			name:    "pat can comment",
+			client:  suite.Client.APIWithPAT,
+			ctx:     context.Background(),
+			comment: "comment from a pat",
+		},
+		{
+			name:    "api token can comment",
+			client:  suite.Client.APIWithToken,
+			ctx:     context.Background(),
+			comment: "comment from an api token",
+		},
+		{
+			name:        "user in another org cannot comment",
+			client:      suite.Client.API,
+			ctx:         th.SharedTestUser2.UserCtx,
+			comment:     "comment from another org",
+			expectedErr: th.NotAuthorizedErrorMsg,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			resp, err := tc.client.UpdateVulnerability(tc.ctx, vuln.ID, testclient.UpdateVulnerabilityInput{
+				AddComment: &testclient.CreateNoteInput{Text: tc.comment},
+			})
+
+			expectedCount := 1
+			if tc.expectedErr != "" {
+				assert.ErrorContains(t, err, tc.expectedErr)
+				expectedCount = 0
+			} else {
+				assert.NilError(t, err)
+				assert.Check(t, is.Equal(vuln.ID, resp.UpdateVulnerability.Vulnerability.ID))
+			}
+
+			count, err := suite.Client.DB.Note.Query().
+				Where(note.HasVulnerabilityWith(vulnerability.ID(vuln.ID)), note.Text(tc.comment)).
+				Count(th.SharedTestUser1.UserCtx)
+			assert.NilError(t, err)
+			assert.Check(t, is.Equal(expectedCount, count))
+		})
+	}
+
+	viewerDenied := []struct {
+		name  string
+		input testclient.UpdateVulnerabilityInput
+	}{
+		{name: "set a field", input: testclient.UpdateVulnerabilityInput{DisplayName: new("renamed by viewer")}},
+		{name: "clear a field", input: testclient.UpdateVulnerabilityInput{ClearDisplayName: new(true)}},
+		{name: "clear all comments", input: testclient.UpdateVulnerabilityInput{ClearComments: new(true)}},
+		{name: "add a comment while clearing a field", input: testclient.UpdateVulnerabilityInput{
+			AddComment:       &testclient.CreateNoteInput{Text: "sneaky comment"},
+			ClearDisplayName: new(true),
+		}},
+	}
+
+	for _, tc := range viewerDenied {
+		t.Run("view only user cannot "+tc.name, func(t *testing.T) {
+			_, err := suite.Client.API.UpdateVulnerability(th.SharedViewOnlyUser.UserCtx, vuln.ID, tc.input)
+			assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
+		})
+	}
+
+	t.Run("view only user cannot delete the vulnerability", func(t *testing.T) {
+		_, err := suite.Client.API.DeleteVulnerability(th.SharedViewOnlyUser.UserCtx, vuln.ID)
+		assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
+	})
+
+	unchanged, err := suite.Client.DB.Vulnerability.Query().Where(vulnerability.ID(vuln.ID)).WithComments().Only(th.SharedTestUser1.UserCtx)
+	assert.NilError(t, err)
+	assert.Check(t, unchanged.DisplayName != "")
+	assert.Check(t, is.Len(unchanged.Edges.Comments, 4))
+
+	ownerComment, err := suite.Client.DB.Note.Query().
+		Where(note.HasVulnerabilityWith(vulnerability.ID(vuln.ID)), note.Text(ownerCommentText)).
+		Only(th.SharedTestUser1.UserCtx)
+	assert.NilError(t, err)
+
+	t.Run("view only user cannot detach another user's comment", func(t *testing.T) {
+		_, err := suite.Client.API.UpdateVulnerability(th.SharedViewOnlyUser.UserCtx, vuln.ID, testclient.UpdateVulnerabilityInput{
+			RemoveCommentIDs: []string{ownerComment.ID},
+		})
+		assert.Check(t, err != nil)
+
+		stillAttached, err := suite.Client.DB.Note.Query().Where(note.ID(ownerComment.ID), note.HasVulnerability()).Exist(th.SharedTestUser1.UserCtx)
+		assert.NilError(t, err)
+		assert.Check(t, stillAttached)
+	})
+
+	t.Run("owner can update their comment", func(t *testing.T) {
+		resp, err := suite.Client.API.UpdateVulnerabilityComment(th.SharedTestUser1.UserCtx, ownerComment.ID, testclient.UpdateNoteInput{
+			Text: new("edited comment from the owner"),
+		}, nil)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(vuln.ID, resp.UpdateVulnerabilityComment.Vulnerability.ID))
+
+		edited := lo.Filter(resp.UpdateVulnerabilityComment.Vulnerability.Comments.Edges, func(e *testclient.UpdateVulnerabilityComment_UpdateVulnerabilityComment_Vulnerability_Comments_Edges, _ int) bool {
+			return e.Node.ID == ownerComment.ID
+		})
+		assert.Assert(t, is.Len(edited, 1))
+		assert.Check(t, is.Equal("edited comment from the owner", edited[0].Node.Text))
+	})
+
+	t.Run("user in another org cannot update the comment", func(t *testing.T) {
+		_, err := suite.Client.API.UpdateVulnerabilityComment(th.SharedTestUser2.UserCtx, ownerComment.ID, testclient.UpdateNoteInput{
+			Text: new("hijacked"),
+		}, nil)
+		assert.ErrorContains(t, err, th.NotFoundErrorMsg)
+	})
+
+	t.Run("owner can delete the comment", func(t *testing.T) {
+		_, err := suite.Client.API.UpdateVulnerability(th.SharedTestUser1.UserCtx, vuln.ID, testclient.UpdateVulnerabilityInput{
+			DeleteComment: &ownerComment.ID,
+		})
+		assert.NilError(t, err)
+
+		exists, err := suite.Client.DB.Note.Query().Where(note.ID(ownerComment.ID)).Exist(th.SharedTestUser1.UserCtx)
+		assert.NilError(t, err)
+		assert.Check(t, !exists)
+	})
+
+	(&th.Cleanup[*generated.VulnerabilityDeleteOne]{Client: suite.Client.DB.Vulnerability, ID: vuln.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+}
+
+func TestMutationCommentsForFinding(t *testing.T) {
+	finding := createFinding(t, th.SharedTestUser1.UserCtx, "Commentable Finding")
+
+	testCases := []struct {
+		name        string
+		client      *testclient.TestClient
+		ctx         context.Context
+		comment     string
+		expectedErr string
+	}{
+		{
+			name:    "org owner can comment",
+			client:  suite.Client.API,
+			ctx:     th.SharedTestUser1.UserCtx,
+			comment: ownerCommentText,
+		},
+		{
+			name:    "view only user can comment",
+			client:  suite.Client.API,
+			ctx:     th.SharedViewOnlyUser.UserCtx,
+			comment: "comment from a view only user",
+		},
+		{
+			name:    "pat can comment",
+			client:  suite.Client.APIWithPAT,
+			ctx:     context.Background(),
+			comment: "comment from a pat",
+		},
+		{
+			name:    "api token can comment",
+			client:  suite.Client.APIWithToken,
+			ctx:     context.Background(),
+			comment: "comment from an api token",
+		},
+		{
+			name:        "user in another org cannot comment",
+			client:      suite.Client.API,
+			ctx:         th.SharedTestUser2.UserCtx,
+			comment:     "comment from another org",
+			expectedErr: th.NotAuthorizedErrorMsg,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			resp, err := tc.client.UpdateFinding(tc.ctx, finding.ID, testclient.UpdateFindingInput{
+				AddComment: &testclient.CreateNoteInput{Text: tc.comment},
+			})
+
+			expectedCount := 1
+			if tc.expectedErr != "" {
+				assert.ErrorContains(t, err, tc.expectedErr)
+				expectedCount = 0
+			} else {
+				assert.NilError(t, err)
+				assert.Check(t, is.Equal(finding.ID, resp.UpdateFinding.Finding.ID))
+			}
+
+			count, err := suite.Client.DB.Note.Query().
+				Where(note.HasFindingWith(entfinding.ID(finding.ID)), note.Text(tc.comment)).
+				Count(th.SharedTestUser1.UserCtx)
+			assert.NilError(t, err)
+			assert.Check(t, is.Equal(expectedCount, count))
+		})
+	}
+
+	viewerDenied := []struct {
+		name  string
+		input testclient.UpdateFindingInput
+	}{
+		{name: "set a field", input: testclient.UpdateFindingInput{DisplayName: new("renamed by viewer")}},
+		{name: "clear a field", input: testclient.UpdateFindingInput{ClearDisplayName: new(true)}},
+		{name: "clear all comments", input: testclient.UpdateFindingInput{ClearComments: new(true)}},
+		{name: "add a comment while clearing a field", input: testclient.UpdateFindingInput{
+			AddComment:       &testclient.CreateNoteInput{Text: "sneaky comment"},
+			ClearDisplayName: new(true),
+		}},
+	}
+
+	for _, tc := range viewerDenied {
+		t.Run("view only user cannot "+tc.name, func(t *testing.T) {
+			_, err := suite.Client.API.UpdateFinding(th.SharedViewOnlyUser.UserCtx, finding.ID, tc.input)
+			assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
+		})
+	}
+
+	t.Run("view only user cannot delete the finding", func(t *testing.T) {
+		_, err := suite.Client.API.DeleteFinding(th.SharedViewOnlyUser.UserCtx, finding.ID)
+		assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
+	})
+
+	unchanged, err := suite.Client.DB.Finding.Query().Where(entfinding.ID(finding.ID)).WithComments().Only(th.SharedTestUser1.UserCtx)
+	assert.NilError(t, err)
+	assert.Check(t, unchanged.DisplayName != "")
+	assert.Check(t, is.Len(unchanged.Edges.Comments, 4))
+
+	ownerComment, err := suite.Client.DB.Note.Query().
+		Where(note.HasFindingWith(entfinding.ID(finding.ID)), note.Text(ownerCommentText)).
+		Only(th.SharedTestUser1.UserCtx)
+	assert.NilError(t, err)
+
+	t.Run("view only user cannot detach another user's comment", func(t *testing.T) {
+		_, err := suite.Client.API.UpdateFinding(th.SharedViewOnlyUser.UserCtx, finding.ID, testclient.UpdateFindingInput{
+			RemoveCommentIDs: []string{ownerComment.ID},
+		})
+		assert.Check(t, err != nil)
+
+		stillAttached, err := suite.Client.DB.Note.Query().Where(note.ID(ownerComment.ID), note.HasFinding()).Exist(th.SharedTestUser1.UserCtx)
+		assert.NilError(t, err)
+		assert.Check(t, stillAttached)
+	})
+
+	t.Run("owner can update their comment", func(t *testing.T) {
+		resp, err := suite.Client.API.UpdateFindingComment(th.SharedTestUser1.UserCtx, ownerComment.ID, testclient.UpdateNoteInput{
+			Text: new("edited comment from the owner"),
+		}, nil)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(finding.ID, resp.UpdateFindingComment.Finding.ID))
+
+		edited := lo.Filter(resp.UpdateFindingComment.Finding.Comments.Edges, func(e *testclient.UpdateFindingComment_UpdateFindingComment_Finding_Comments_Edges, _ int) bool {
+			return e.Node.ID == ownerComment.ID
+		})
+		assert.Assert(t, is.Len(edited, 1))
+		assert.Check(t, is.Equal("edited comment from the owner", edited[0].Node.Text))
+	})
+
+	t.Run("user in another org cannot update the comment", func(t *testing.T) {
+		_, err := suite.Client.API.UpdateFindingComment(th.SharedTestUser2.UserCtx, ownerComment.ID, testclient.UpdateNoteInput{
+			Text: new("hijacked"),
+		}, nil)
+		assert.ErrorContains(t, err, th.NotFoundErrorMsg)
+	})
+
+	t.Run("owner can delete the comment", func(t *testing.T) {
+		_, err := suite.Client.API.UpdateFinding(th.SharedTestUser1.UserCtx, finding.ID, testclient.UpdateFindingInput{
+			DeleteComment: &ownerComment.ID,
+		})
+		assert.NilError(t, err)
+
+		exists, err := suite.Client.DB.Note.Query().Where(note.ID(ownerComment.ID)).Exist(th.SharedTestUser1.UserCtx)
+		assert.NilError(t, err)
+		assert.Check(t, !exists)
+	})
+
+	(&th.Cleanup[*generated.FindingDeleteOne]{Client: suite.Client.DB.Finding, ID: finding.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
 }

@@ -24,6 +24,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/finding"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/identityholder"
+	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
 	"github.com/theopenlane/core/v2/internal/ent/generated/internalpolicy"
 	"github.com/theopenlane/core/v2/internal/ent/generated/mappedcontrol"
 	"github.com/theopenlane/core/v2/internal/ent/generated/narrative"
@@ -154,6 +155,104 @@ func (_c *SubcontrolCreate) SetDisplayID(v string) *SubcontrolCreate {
 // SetTags sets the "tags" field.
 func (_c *SubcontrolCreate) SetTags(v []string) *SubcontrolCreate {
 	_c.mutation.SetTags(v)
+	return _c
+}
+
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (_c *SubcontrolCreate) SetSourceDefinitionID(v string) *SubcontrolCreate {
+	_c.mutation.SetSourceDefinitionID(v)
+	return _c
+}
+
+// SetNillableSourceDefinitionID sets the "source_definition_id" field if the given value is not nil.
+func (_c *SubcontrolCreate) SetNillableSourceDefinitionID(v *string) *SubcontrolCreate {
+	if v != nil {
+		_c.SetSourceDefinitionID(*v)
+	}
+	return _c
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (_c *SubcontrolCreate) SetSourceDefinitionVersion(v string) *SubcontrolCreate {
+	_c.mutation.SetSourceDefinitionVersion(v)
+	return _c
+}
+
+// SetNillableSourceDefinitionVersion sets the "source_definition_version" field if the given value is not nil.
+func (_c *SubcontrolCreate) SetNillableSourceDefinitionVersion(v *string) *SubcontrolCreate {
+	if v != nil {
+		_c.SetSourceDefinitionVersion(*v)
+	}
+	return _c
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (_c *SubcontrolCreate) SetSourceInstanceID(v string) *SubcontrolCreate {
+	_c.mutation.SetSourceInstanceID(v)
+	return _c
+}
+
+// SetNillableSourceInstanceID sets the "source_instance_id" field if the given value is not nil.
+func (_c *SubcontrolCreate) SetNillableSourceInstanceID(v *string) *SubcontrolCreate {
+	if v != nil {
+		_c.SetSourceInstanceID(*v)
+	}
+	return _c
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (_c *SubcontrolCreate) SetManagedBy(v string) *SubcontrolCreate {
+	_c.mutation.SetManagedBy(v)
+	return _c
+}
+
+// SetNillableManagedBy sets the "managed_by" field if the given value is not nil.
+func (_c *SubcontrolCreate) SetNillableManagedBy(v *string) *SubcontrolCreate {
+	if v != nil {
+		_c.SetManagedBy(*v)
+	}
+	return _c
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (_c *SubcontrolCreate) SetIntegrationRunID(v string) *SubcontrolCreate {
+	_c.mutation.SetIntegrationRunID(v)
+	return _c
+}
+
+// SetNillableIntegrationRunID sets the "integration_run_id" field if the given value is not nil.
+func (_c *SubcontrolCreate) SetNillableIntegrationRunID(v *string) *SubcontrolCreate {
+	if v != nil {
+		_c.SetIntegrationRunID(*v)
+	}
+	return _c
+}
+
+// SetSourceKey sets the "source_key" field.
+func (_c *SubcontrolCreate) SetSourceKey(v string) *SubcontrolCreate {
+	_c.mutation.SetSourceKey(v)
+	return _c
+}
+
+// SetNillableSourceKey sets the "source_key" field if the given value is not nil.
+func (_c *SubcontrolCreate) SetNillableSourceKey(v *string) *SubcontrolCreate {
+	if v != nil {
+		_c.SetSourceKey(*v)
+	}
+	return _c
+}
+
+// SetExternalID sets the "external_id" field.
+func (_c *SubcontrolCreate) SetExternalID(v string) *SubcontrolCreate {
+	_c.mutation.SetExternalID(v)
+	return _c
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_c *SubcontrolCreate) SetNillableExternalID(v *string) *SubcontrolCreate {
+	if v != nil {
+		_c.SetExternalID(*v)
+	}
 	return _c
 }
 
@@ -573,6 +672,34 @@ func (_c *SubcontrolCreate) SetNillableSubcontrolKindID(v *string) *SubcontrolCr
 	return _c
 }
 
+// SetControlOriginName sets the "control_origin_name" field.
+func (_c *SubcontrolCreate) SetControlOriginName(v string) *SubcontrolCreate {
+	_c.mutation.SetControlOriginName(v)
+	return _c
+}
+
+// SetNillableControlOriginName sets the "control_origin_name" field if the given value is not nil.
+func (_c *SubcontrolCreate) SetNillableControlOriginName(v *string) *SubcontrolCreate {
+	if v != nil {
+		_c.SetControlOriginName(*v)
+	}
+	return _c
+}
+
+// SetControlOriginID sets the "control_origin_id" field.
+func (_c *SubcontrolCreate) SetControlOriginID(v string) *SubcontrolCreate {
+	_c.mutation.SetControlOriginID(v)
+	return _c
+}
+
+// SetNillableControlOriginID sets the "control_origin_id" field if the given value is not nil.
+func (_c *SubcontrolCreate) SetNillableControlOriginID(v *string) *SubcontrolCreate {
+	if v != nil {
+		_c.SetControlOriginID(*v)
+	}
+	return _c
+}
+
 // SetWorkflowEligibleMarker sets the "workflow_eligible_marker" field.
 func (_c *SubcontrolCreate) SetWorkflowEligibleMarker(v bool) *SubcontrolCreate {
 	_c.mutation.SetWorkflowEligibleMarker(v)
@@ -611,6 +738,21 @@ func (_c *SubcontrolCreate) SetNillableID(v *string) *SubcontrolCreate {
 		_c.SetID(*v)
 	}
 	return _c
+}
+
+// AddIntegrationRunIDs adds the "integration_runs" edge to the IntegrationRun entity by IDs.
+func (_c *SubcontrolCreate) AddIntegrationRunIDs(ids ...string) *SubcontrolCreate {
+	_c.mutation.AddIntegrationRunIDs(ids...)
+	return _c
+}
+
+// AddIntegrationRuns adds the "integration_runs" edges to the IntegrationRun entity.
+func (_c *SubcontrolCreate) AddIntegrationRuns(v ...*IntegrationRun) *SubcontrolCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddIntegrationRunIDs(ids...)
 }
 
 // AddEvidenceIDs adds the "evidence" edge to the Evidence entity by IDs.
@@ -831,6 +973,11 @@ func (_c *SubcontrolCreate) SetOwner(v *Organization) *SubcontrolCreate {
 // SetSubcontrolKind sets the "subcontrol_kind" edge to the CustomTypeEnum entity.
 func (_c *SubcontrolCreate) SetSubcontrolKind(v *CustomTypeEnum) *SubcontrolCreate {
 	return _c.SetSubcontrolKindID(v.ID)
+}
+
+// SetControlOrigin sets the "control_origin" edge to the CustomTypeEnum entity.
+func (_c *SubcontrolCreate) SetControlOrigin(v *CustomTypeEnum) *SubcontrolCreate {
+	return _c.SetControlOriginID(v.ID)
 }
 
 // SetControl sets the "control" edge to the Control entity.
@@ -1183,6 +1330,34 @@ func (_c *SubcontrolCreate) createSpec() (*Subcontrol, *sqlgraph.CreateSpec) {
 		_spec.SetField(subcontrol.FieldTags, field.TypeJSON, value)
 		_node.Tags = value
 	}
+	if value, ok := _c.mutation.SourceDefinitionID(); ok {
+		_spec.SetField(subcontrol.FieldSourceDefinitionID, field.TypeString, value)
+		_node.SourceDefinitionID = value
+	}
+	if value, ok := _c.mutation.SourceDefinitionVersion(); ok {
+		_spec.SetField(subcontrol.FieldSourceDefinitionVersion, field.TypeString, value)
+		_node.SourceDefinitionVersion = value
+	}
+	if value, ok := _c.mutation.SourceInstanceID(); ok {
+		_spec.SetField(subcontrol.FieldSourceInstanceID, field.TypeString, value)
+		_node.SourceInstanceID = value
+	}
+	if value, ok := _c.mutation.ManagedBy(); ok {
+		_spec.SetField(subcontrol.FieldManagedBy, field.TypeString, value)
+		_node.ManagedBy = value
+	}
+	if value, ok := _c.mutation.IntegrationRunID(); ok {
+		_spec.SetField(subcontrol.FieldIntegrationRunID, field.TypeString, value)
+		_node.IntegrationRunID = value
+	}
+	if value, ok := _c.mutation.SourceKey(); ok {
+		_spec.SetField(subcontrol.FieldSourceKey, field.TypeString, value)
+		_node.SourceKey = value
+	}
+	if value, ok := _c.mutation.ExternalID(); ok {
+		_spec.SetField(subcontrol.FieldExternalID, field.TypeString, value)
+		_node.ExternalID = value
+	}
 	if value, ok := _c.mutation.ExternalUUID(); ok {
 		_spec.SetField(subcontrol.FieldExternalUUID, field.TypeString, value)
 		_node.ExternalUUID = &value
@@ -1307,6 +1482,10 @@ func (_c *SubcontrolCreate) createSpec() (*Subcontrol, *sqlgraph.CreateSpec) {
 		_spec.SetField(subcontrol.FieldSubcontrolKindName, field.TypeString, value)
 		_node.SubcontrolKindName = value
 	}
+	if value, ok := _c.mutation.ControlOriginName(); ok {
+		_spec.SetField(subcontrol.FieldControlOriginName, field.TypeString, value)
+		_node.ControlOriginName = value
+	}
 	if value, ok := _c.mutation.WorkflowEligibleMarker(); ok {
 		_spec.SetField(subcontrol.FieldWorkflowEligibleMarker, field.TypeBool, value)
 		_node.WorkflowEligibleMarker = value
@@ -1314,6 +1493,22 @@ func (_c *SubcontrolCreate) createSpec() (*Subcontrol, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.RefCode(); ok {
 		_spec.SetField(subcontrol.FieldRefCode, field.TypeString, value)
 		_node.RefCode = value
+	}
+	if nodes := _c.mutation.IntegrationRunsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   subcontrol.IntegrationRunsTable,
+			Columns: []string{subcontrol.IntegrationRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.EvidenceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -1606,6 +1801,23 @@ func (_c *SubcontrolCreate) createSpec() (*Subcontrol, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.SubcontrolKindID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ControlOriginIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   subcontrol.ControlOriginTable,
+			Columns: []string{subcontrol.ControlOriginColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(customtypeenum.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.ControlOriginID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.ControlIDs(); len(nodes) > 0 {

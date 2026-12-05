@@ -97,6 +97,27 @@ func (_u *ControlHistoryUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if _u.mutation.TagsCleared() {
 		_spec.ClearField(controlhistory.FieldTags, field.TypeJSON)
 	}
+	if _u.mutation.SourceDefinitionIDCleared() {
+		_spec.ClearField(controlhistory.FieldSourceDefinitionID, field.TypeString)
+	}
+	if _u.mutation.SourceDefinitionVersionCleared() {
+		_spec.ClearField(controlhistory.FieldSourceDefinitionVersion, field.TypeString)
+	}
+	if _u.mutation.SourceInstanceIDCleared() {
+		_spec.ClearField(controlhistory.FieldSourceInstanceID, field.TypeString)
+	}
+	if _u.mutation.ManagedByCleared() {
+		_spec.ClearField(controlhistory.FieldManagedBy, field.TypeString)
+	}
+	if _u.mutation.IntegrationRunIDCleared() {
+		_spec.ClearField(controlhistory.FieldIntegrationRunID, field.TypeString)
+	}
+	if _u.mutation.SourceKeyCleared() {
+		_spec.ClearField(controlhistory.FieldSourceKey, field.TypeString)
+	}
+	if _u.mutation.ExternalIDCleared() {
+		_spec.ClearField(controlhistory.FieldExternalID, field.TypeString)
+	}
 	if _u.mutation.ExternalUUIDCleared() {
 		_spec.ClearField(controlhistory.FieldExternalUUID, field.TypeString)
 	}
@@ -204,6 +225,12 @@ func (_u *ControlHistoryUpdate) sqlSave(ctx context.Context) (_node int, err err
 	}
 	if _u.mutation.ControlKindIDCleared() {
 		_spec.ClearField(controlhistory.FieldControlKindID, field.TypeString)
+	}
+	if _u.mutation.ControlOriginNameCleared() {
+		_spec.ClearField(controlhistory.FieldControlOriginName, field.TypeString)
+	}
+	if _u.mutation.ControlOriginIDCleared() {
+		_spec.ClearField(controlhistory.FieldControlOriginID, field.TypeString)
 	}
 	if _u.mutation.EnvironmentNameCleared() {
 		_spec.ClearField(controlhistory.FieldEnvironmentName, field.TypeString)
@@ -347,6 +374,27 @@ func (_u *ControlHistoryUpdateOne) sqlSave(ctx context.Context) (_node *ControlH
 	if _u.mutation.TagsCleared() {
 		_spec.ClearField(controlhistory.FieldTags, field.TypeJSON)
 	}
+	if _u.mutation.SourceDefinitionIDCleared() {
+		_spec.ClearField(controlhistory.FieldSourceDefinitionID, field.TypeString)
+	}
+	if _u.mutation.SourceDefinitionVersionCleared() {
+		_spec.ClearField(controlhistory.FieldSourceDefinitionVersion, field.TypeString)
+	}
+	if _u.mutation.SourceInstanceIDCleared() {
+		_spec.ClearField(controlhistory.FieldSourceInstanceID, field.TypeString)
+	}
+	if _u.mutation.ManagedByCleared() {
+		_spec.ClearField(controlhistory.FieldManagedBy, field.TypeString)
+	}
+	if _u.mutation.IntegrationRunIDCleared() {
+		_spec.ClearField(controlhistory.FieldIntegrationRunID, field.TypeString)
+	}
+	if _u.mutation.SourceKeyCleared() {
+		_spec.ClearField(controlhistory.FieldSourceKey, field.TypeString)
+	}
+	if _u.mutation.ExternalIDCleared() {
+		_spec.ClearField(controlhistory.FieldExternalID, field.TypeString)
+	}
 	if _u.mutation.ExternalUUIDCleared() {
 		_spec.ClearField(controlhistory.FieldExternalUUID, field.TypeString)
 	}
@@ -454,6 +502,12 @@ func (_u *ControlHistoryUpdateOne) sqlSave(ctx context.Context) (_node *ControlH
 	}
 	if _u.mutation.ControlKindIDCleared() {
 		_spec.ClearField(controlhistory.FieldControlKindID, field.TypeString)
+	}
+	if _u.mutation.ControlOriginNameCleared() {
+		_spec.ClearField(controlhistory.FieldControlOriginName, field.TypeString)
+	}
+	if _u.mutation.ControlOriginIDCleared() {
+		_spec.ClearField(controlhistory.FieldControlOriginID, field.TypeString)
 	}
 	if _u.mutation.EnvironmentNameCleared() {
 		_spec.ClearField(controlhistory.FieldEnvironmentName, field.TypeString)

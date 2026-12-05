@@ -67,7 +67,7 @@ func (t TrustCenterCompliance) Mixin() []ent.Mixin {
 		additionalMixins: []ent.Mixin{
 			newObjectOwnedMixin[generated.TrustCenterCompliance](t,
 				withParents(TrustCenter{}),
-				withAllowAnonymousTrustCenterAccess(true),
+				withAnonymousTrustCenterAccess(),
 			),
 			newGroupPermissionsMixin(withSkipViewPermissions()),
 		},
@@ -136,7 +136,7 @@ func (TrustCenterCompliance) Indexes() []ent.Index {
 // Annotations of the TrustCenterCompliance
 func (TrustCenterCompliance) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		entfga.SettingsChecks("trust_center"),
+		entfga.SettingsChecks(TrustCenter{}.Name()),
 	}
 }
 

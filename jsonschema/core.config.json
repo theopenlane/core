@@ -63,7 +63,7 @@
     },
     "azureentraid.Config": {
       "properties": {
-        "clientid": {
+        "applicationid": {
           "type": "string"
         },
         "clientsecret": {
@@ -75,8 +75,29 @@
         "defaulttenant": {
           "type": "string"
         },
+        "legacy": {
+          "$ref": "#/$defs/microsoft.AppConfig"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "azuresecuritycenter.Config": {
+      "properties": {
         "applicationid": {
           "type": "string"
+        },
+        "clientsecret": {
+          "type": "string"
+        },
+        "redirecturl": {
+          "type": "string"
+        },
+        "defaulttenant": {
+          "type": "string"
+        },
+        "lighthouse": {
+          "$ref": "#/$defs/microsoft.LighthouseConfig"
         }
       },
       "additionalProperties": false,
@@ -165,6 +186,12 @@
         "slackruntime": {
           "$ref": "#/$defs/slack.RuntimeSlackConfig"
         },
+        "objectstore": {
+          "$ref": "#/$defs/objectstore.Config"
+        },
+        "objectstoreruntime": {
+          "$ref": "#/$defs/objectstore.RuntimeConfig"
+        },
         "googledrive": {
           "$ref": "#/$defs/googledrive.Config"
         },
@@ -173,6 +200,9 @@
         },
         "azureentraid": {
           "$ref": "#/$defs/azureentraid.Config"
+        },
+        "azuresecuritycenter": {
+          "$ref": "#/$defs/azuresecuritycenter.Config"
         },
         "microsoftteams": {
           "$ref": "#/$defs/microsoftteams.Config"
@@ -194,6 +224,9 @@
         },
         "integrationlifecycle": {
           "$ref": "#/$defs/system.IntegrationLifecycleConfig"
+        },
+        "fileorphan": {
+          "$ref": "#/$defs/system.FileOrphanConfig"
         }
       },
       "additionalProperties": false,
@@ -298,6 +331,10 @@
           "type": "string",
           "description": "MetricsPort sets the port for the metrics endpoint"
         },
+        "shutdowndelay": {
+          "type": "integer",
+          "description": "ShutdownDelay sets how long the server keeps serving after a shutdown signal before draining"
+        },
         "shutdowngraceperiod": {
           "type": "integer",
           "description": "ShutdownGracePeriod sets the grace period for in flight requests before shutting down"
@@ -374,9 +411,17 @@
           "type": "string",
           "description": "TrustCenterCnameTarget is the cname target for the trust center\nUsed for mapping the vanity domains to the trust centers"
         },
+        "assessmentcnametarget": {
+          "type": "string",
+          "description": "AssessmentCnameTarget is the cname target for the assessment domains.\nUsed for mapping vanity domains for questionnaires"
+        },
         "trustcenterpreviewzoneid": {
           "type": "string",
           "description": "TrustCenterPreviewZoneID is the cloudflare zone id that holds trust center preview domain records"
+        },
+        "trustcentercacherefreshsecret": {
+          "type": "string",
+          "description": "TrustCenterCacheRefreshSecret is the shared secret sent in the X-Openlane-Cache-Refresh header on trust center\ncache refresh requests so the trust center frontend can authenticate forced-fresh renders; no header is sent when empty"
         },
         "notificationlookbackdays": {
           "type": "integer",
@@ -493,26 +538,79 @@
       "additionalProperties": false,
       "type": "object"
     },
+    "email.PostmarkConfig": {
+      "properties": {
+        "servertoken": {
+          "type": "string",
+          "description": "Postmark server API token"
+        },
+        "messagestream": {
+          "type": "string",
+          "description": "Postmark message stream ID (defaults to outbound)"
+        },
+        "trackopens": {
+          "type": "boolean",
+          "description": "Enable Postmark open tracking"
+        },
+        "tracklinks": {
+          "type": "string",
+          "enum": [
+            "None",
+            "HtmlAndText",
+            "HtmlOnly",
+            "TextOnly"
+          ],
+          "description": "Postmark link tracking mode"
+        },
+        "webhooksecret": {
+          "type": "string",
+          "description": "Postmark webhook basic auth password"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "servertoken"
+      ]
+    },
+    "email.ResendConfig": {
+      "properties": {
+        "apikey": {
+          "type": "string",
+          "description": "Resend API key"
+        },
+        "webhooksecret": {
+          "type": "string",
+          "description": "Resend webhook signing secret"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "apikey"
+      ]
+    },
     "email.RuntimeEmailConfig": {
       "properties": {
         "testdir": {
           "type": "string",
           "description": "Directory for dev-mode email output"
         },
-        "resendsecret": {
-          "type": "string",
-          "description": "Resend webhook signing secret"
-        },
-        "apikey": {
-          "type": "string",
-          "description": "Email provider API key"
-        },
         "provider": {
           "type": "string",
           "enum": [
-            "resend"
+            "resend",
+            "postmark"
           ],
           "description": "Email service provider"
+        },
+        "resend": {
+          "$ref": "#/$defs/email.ResendConfig",
+          "description": "Resend provider configuration"
+        },
+        "postmark": {
+          "$ref": "#/$defs/email.PostmarkConfig",
+          "description": "Postmark provider configuration"
         },
         "fromemail": {
           "type": "string",
@@ -638,7 +736,6 @@
       "additionalProperties": false,
       "type": "object",
       "required": [
-        "apikey",
         "provider",
         "fromemail"
       ]
@@ -1015,6 +1112,21 @@
         "redirecturl"
       ]
     },
+    "googledrive.AppConfig": {
+      "properties": {
+        "clientid": {
+          "type": "string"
+        },
+        "clientsecret": {
+          "type": "string"
+        },
+        "redirecturl": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
     "googledrive.Config": {
       "properties": {
         "clientid": {
@@ -1025,6 +1137,12 @@
         },
         "redirecturl": {
           "type": "string"
+        },
+        "pickerapikey": {
+          "type": "string"
+        },
+        "legacy": {
+          "$ref": "#/$defs/googledrive.AppConfig"
         }
       },
       "additionalProperties": false,
@@ -1173,9 +1291,9 @@
       },
       "type": "object"
     },
-    "microsoftteams.Config": {
+    "microsoft.AppConfig": {
       "properties": {
-        "clientid": {
+        "applicationid": {
           "type": "string"
         },
         "clientsecret": {
@@ -1184,7 +1302,37 @@
         "redirecturl": {
           "type": "string"
         },
+        "defaulttenant": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "microsoft.LighthouseConfig": {
+      "properties": {
+        "managingtenantid": {
+          "type": "string"
+        },
+        "principalid": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "microsoftteams.Config": {
+      "properties": {
         "applicationid": {
+          "type": "string"
+        },
+        "clientsecret": {
+          "type": "string"
+        },
+        "redirecturl": {
+          "type": "string"
+        },
+        "defaulttenant": {
           "type": "string"
         }
       },
@@ -1210,6 +1358,54 @@
       "type": "object",
       "description": "Config defines the config for Mime middleware"
     },
+    "objectstore.Config": {
+      "properties": {
+        "accesskeyid": {
+          "type": "string"
+        },
+        "secretaccesskey": {
+          "type": "string"
+        },
+        "arn": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "objectstore.ImportSpec": {
+      "properties": {
+        "prefix": {
+          "type": "string",
+          "title": "Prefix",
+          "description": "Object key prefix (directory) whose JSON files hold arrays of records"
+        },
+        "moveprocessed": {
+          "type": "boolean",
+          "title": "Move Processed",
+          "description": "Move each object into the processed directory under the prefix once its records import without failure"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "prefix"
+      ]
+    },
+    "objectstore.RuntimeConfig": {
+      "properties": {
+        "providers": {
+          "$ref": "#/$defs/storage.Providers",
+          "description": "Storage providers"
+        },
+        "import": {
+          "$ref": "#/$defs/objectstore.ImportSpec",
+          "description": "Bucket prefix and record kind the runtime import reads when the operation config leaves them empty"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
     "oidclocal.Config": {
       "properties": {
         "enabled": {
@@ -1233,7 +1429,7 @@
     },
     "onedrive.Config": {
       "properties": {
-        "clientid": {
+        "applicationid": {
           "type": "string"
         },
         "clientsecret": {
@@ -1242,11 +1438,14 @@
         "redirecturl": {
           "type": "string"
         },
+        "defaulttenant": {
+          "type": "string"
+        },
         "contentmode": {
           "type": "string"
         },
-        "applicationid": {
-          "type": "string"
+        "legacy": {
+          "$ref": "#/$defs/microsoft.AppConfig"
         }
       },
       "additionalProperties": false,
@@ -1268,6 +1467,10 @@
         "forwardedindexfrombehind": {
           "type": "integer",
           "description": "ForwardedIndexFromBehind selects which IP from X-Forwarded-For should be used.\n0 means the closest client, 1 the proxy behind it, etc."
+        },
+        "forwardersecret": {
+          "type": "string",
+          "description": "ForwarderSecret is the shared secret a trusted forwarding proxy presents in X-Openlane-Forwarder-Secret"
         },
         "includepath": {
           "type": "boolean",
@@ -1343,6 +1546,9 @@
         "FetchCooldown": {
           "type": "integer"
         },
+        "FetchOnlyKnownKinds": {
+          "type": "boolean"
+        },
         "FetchPollInterval": {
           "type": "integer"
         },
@@ -1364,6 +1570,9 @@
         },
         "Hooks": {
           "$ref": "#/$defs/[]rivertype.Hook"
+        },
+        "LeaderElectionDisabled": {
+          "type": "boolean"
         },
         "Logger": {
           "$ref": "#/$defs/slog.Logger"
@@ -1558,6 +1767,15 @@
         },
         "samesite": {
           "type": "string"
+        },
+        "absolutetimeout": {
+          "type": "integer"
+        },
+        "renewalinterval": {
+          "type": "integer"
+        },
+        "renewalgrace": {
+          "type": "integer"
         }
       },
       "additionalProperties": false,
@@ -1763,6 +1981,25 @@
       "additionalProperties": false,
       "type": "object",
       "description": "GCSConfig configures the Google Cloud Storage provider"
+    },
+    "storage.LinksConfig": {
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enabled toggles minting of signed download URLs and share links"
+        },
+        "baseurl": {
+          "type": "string",
+          "description": "BaseURL is the prefix the storage worker serves download and share URLs under (e.g., https://api.theopenlane.io/v1/storage)"
+        },
+        "forwardersecret": {
+          "type": "string",
+          "description": "ForwarderSecret is the shared secret the storage worker presents on share link callbacks"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "LinksConfig configures signed download and share link URLs served by the storage worker"
     },
     "storage.ProviderConfig": {
       "properties": {
@@ -2038,6 +2275,27 @@
       "type": "object",
       "description": "OpenAIConfig contains OpenAI specific configuration"
     },
+    "system.FileOrphanConfig": {
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the file orphan sweep is enabled",
+          "default": true
+        },
+        "dryrun": {
+          "type": "boolean",
+          "description": "If true only log file IDs that would be deleted",
+          "default": true
+        },
+        "maxperrun": {
+          "type": "integer",
+          "description": "Maximum orphaned files to delete per run",
+          "default": 500
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
     "system.IntegrationLifecycleConfig": {
       "properties": {
         "enabled": {
@@ -2229,6 +2487,12 @@
           "type": "integer"
         },
         "recoverycodelength": {
+          "type": "integer"
+        },
+        "maxfailedattempts": {
+          "type": "integer"
+        },
+        "failurewindow": {
           "type": "integer"
         }
       },
@@ -2485,6 +2749,10 @@
     "shortlinks": {
       "$ref": "#/$defs/shortlinks.Config",
       "description": "Shortlinks contains configuration for the URL shortening service"
+    },
+    "storagelinks": {
+      "$ref": "#/$defs/storage.LinksConfig",
+      "description": "StorageLinks contains configuration for signed download and share link URLs served by the storage worker"
     },
     "backfill": {
       "$ref": "#/$defs/config.Backfill",

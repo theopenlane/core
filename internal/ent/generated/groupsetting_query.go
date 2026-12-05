@@ -4,6 +4,7 @@ package generated
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math"
 
@@ -15,7 +16,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/groupsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // GroupSettingQuery is the builder for querying GroupSetting entities.
@@ -367,6 +368,12 @@ func (_q *GroupSettingQuery) prepareQuery(ctx context.Context) error {
 			return err
 		}
 		_q.sql = prev
+	}
+	if groupsetting.Policy == nil {
+		return errors.New("generated: uninitialized groupsetting.Policy (forgotten import generated/runtime?)")
+	}
+	if err := groupsetting.Policy.EvalQuery(ctx, _q); err != nil {
+		return err
 	}
 	return nil
 }

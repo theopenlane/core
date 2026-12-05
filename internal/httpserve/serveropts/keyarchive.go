@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/redis/go-redis/v9"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 const (
@@ -89,9 +89,7 @@ func (a *redisKeyArchive) Load(ctx context.Context) (map[string]crypto.PublicKey
 
 	iter := a.client.Scan(ctx, 0, archivePrefix+"*", archiveScanCount).Iterator()
 
-	for iter.Next(ctx) {
-		name := iter.Val()
-
+	for name := range iter.Vals(ctx) {
 		der, err := a.client.Get(ctx, name).Bytes()
 		if err != nil {
 			// expiry between the scan and the read is routine, not an error

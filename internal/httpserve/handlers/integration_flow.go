@@ -11,14 +11,13 @@ import (
 
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/sessions"
-	"github.com/theopenlane/utils/rout"
 
 	openapi "github.com/theopenlane/core/common/openapi"
 	"github.com/theopenlane/core/v2/internal/integrations/operations"
 	integrationsruntime "github.com/theopenlane/core/v2/internal/integrations/runtime"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
 	"github.com/theopenlane/core/v2/internal/keymaker"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // StartIntegrationAuth initiates the auth flow for an integration definition
@@ -40,13 +39,17 @@ func (h *Handler) StartIntegrationAuth(ctx echo.Context) error {
 	}
 
 	def, ok := h.IntegrationsRuntime.Registry().Definition(in.DefinitionID)
-	if !ok || !def.Active {
+	if !ok || !def.Active || !def.Visible {
 		return h.BadRequest(ctx, ErrInvalidProvider)
 	}
 
 	connection, ok := def.Connection(in.CredentialRef)
 	if !ok {
 		return h.BadRequest(ctx, ErrUnsupportedAuthType)
+	}
+
+	if connection.Retired {
+		return h.BadRequest(ctx, integrationsruntime.ErrConnectionRetired)
 	}
 
 	if connection.Auth == nil || connection.Auth.Start == nil {
@@ -110,7 +113,7 @@ func (h *Handler) StartIntegrationAuth(ctx echo.Context) error {
 	sessions.CopyCookiesFromRequest(ctx.Request(), ctx.Response().Writer, cfg, auth.AccessTokenCookie, auth.RefreshTokenCookie)
 
 	return h.Success(ctx, openapi.OAuthFlowResponse{
-		Reply:   rout.Reply{Success: true},
+		Success: true,
 		AuthURL: begin.AuthURL,
 		State:   begin.State,
 	})

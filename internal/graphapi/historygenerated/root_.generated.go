@@ -28,6 +28,7 @@ type ResolverRoot interface {
 }
 
 type DirectiveRoot struct {
+	CatalogManaged   func(ctx context.Context, obj any, next graphql.Resolver) (res any, err error)
 	ExternalReadOnly func(ctx context.Context, obj any, next graphql.Resolver, source *enums.ControlSource) (res any, err error)
 	ExternalSource   func(ctx context.Context, obj any, next graphql.Resolver, source *enums.ControlSource) (res any, err error)
 	Hidden           func(ctx context.Context, obj any, next graphql.Resolver, ifArg *bool) (res any, err error)
@@ -56,12 +57,17 @@ type ComplexityRoot struct {
 		DueDate                         func(childComplexity int) int
 		ExternalContents                func(childComplexity int) int
 		ExternalFileID                  func(childComplexity int) int
+		ExternalID                      func(childComplexity int) int
 		FileID                          func(childComplexity int) int
 		HistoryTime                     func(childComplexity int) int
 		ID                              func(childComplexity int) int
 		ImprovementSuggestions          func(childComplexity int) int
 		IntegrationRunID                func(childComplexity int) int
 		InternalNotes                   func(childComplexity int) int
+		InternalOwner                   func(childComplexity int) int
+		InternalOwnerGroupID            func(childComplexity int) int
+		InternalOwnerIdentityHolderID   func(childComplexity int) int
+		InternalOwnerUserID             func(childComplexity int) int
 		ManagedBy                       func(childComplexity int) int
 		ManagementMode                  func(childComplexity int) int
 		Metadata                        func(childComplexity int) int
@@ -79,6 +85,7 @@ type ComplexityRoot struct {
 		SourceDefinitionID              func(childComplexity int) int
 		SourceDefinitionVersion         func(childComplexity int) int
 		SourceInstanceID                func(childComplexity int) int
+		SourceKey                       func(childComplexity int) int
 		Status                          func(childComplexity int) int
 		Summary                         func(childComplexity int) int
 		SystemInternalID                func(childComplexity int) int
@@ -105,27 +112,34 @@ type ComplexityRoot struct {
 	}
 
 	AssessmentHistory struct {
-		AssessmentType         func(childComplexity int) int
-		CreatedAt              func(childComplexity int) int
-		CreatedBy              func(childComplexity int) int
-		HistoryTime            func(childComplexity int) int
-		ID                     func(childComplexity int) int
-		InternalNotes          func(childComplexity int) int
-		Jsonconfig             func(childComplexity int) int
-		Name                   func(childComplexity int) int
-		Operation              func(childComplexity int) int
-		OwnerID                func(childComplexity int) int
-		Ref                    func(childComplexity int) int
-		ResponseDueDuration    func(childComplexity int) int
-		SystemInternalID       func(childComplexity int) int
-		SystemOwned            func(childComplexity int) int
-		Tags                   func(childComplexity int) int
-		TemplateID             func(childComplexity int) int
-		Uischema               func(childComplexity int) int
-		UpdatedAt              func(childComplexity int) int
-		UpdatedBy              func(childComplexity int) int
-		UpdatedByImpersonator  func(childComplexity int) int
-		WorkflowEligibleMarker func(childComplexity int) int
+		AssessmentType          func(childComplexity int) int
+		CreatedAt               func(childComplexity int) int
+		CreatedBy               func(childComplexity int) int
+		ExternalID              func(childComplexity int) int
+		HistoryTime             func(childComplexity int) int
+		ID                      func(childComplexity int) int
+		IntegrationRunID        func(childComplexity int) int
+		InternalNotes           func(childComplexity int) int
+		Jsonconfig              func(childComplexity int) int
+		ManagedBy               func(childComplexity int) int
+		Name                    func(childComplexity int) int
+		Operation               func(childComplexity int) int
+		OwnerID                 func(childComplexity int) int
+		Ref                     func(childComplexity int) int
+		ResponseDueDuration     func(childComplexity int) int
+		SourceDefinitionID      func(childComplexity int) int
+		SourceDefinitionVersion func(childComplexity int) int
+		SourceInstanceID        func(childComplexity int) int
+		SourceKey               func(childComplexity int) int
+		SystemInternalID        func(childComplexity int) int
+		SystemOwned             func(childComplexity int) int
+		Tags                    func(childComplexity int) int
+		TemplateID              func(childComplexity int) int
+		Uischema                func(childComplexity int) int
+		UpdatedAt               func(childComplexity int) int
+		UpdatedBy               func(childComplexity int) int
+		UpdatedByImpersonator   func(childComplexity int) int
+		WorkflowEligibleMarker  func(childComplexity int) int
 	}
 
 	AssessmentHistoryConnection struct {
@@ -140,19 +154,26 @@ type ComplexityRoot struct {
 	}
 
 	AssessmentPolicyHistory struct {
-		AssessmentID          func(childComplexity int) int
-		CreatedAt             func(childComplexity int) int
-		CreatedBy             func(childComplexity int) int
-		HistoryTime           func(childComplexity int) int
-		ID                    func(childComplexity int) int
-		InternalPolicyID      func(childComplexity int) int
-		Operation             func(childComplexity int) int
-		OwnerID               func(childComplexity int) int
-		PolicyRevision        func(childComplexity int) int
-		Ref                   func(childComplexity int) int
-		UpdatedAt             func(childComplexity int) int
-		UpdatedBy             func(childComplexity int) int
-		UpdatedByImpersonator func(childComplexity int) int
+		AssessmentID            func(childComplexity int) int
+		CreatedAt               func(childComplexity int) int
+		CreatedBy               func(childComplexity int) int
+		ExternalID              func(childComplexity int) int
+		HistoryTime             func(childComplexity int) int
+		ID                      func(childComplexity int) int
+		IntegrationRunID        func(childComplexity int) int
+		InternalPolicyID        func(childComplexity int) int
+		ManagedBy               func(childComplexity int) int
+		Operation               func(childComplexity int) int
+		OwnerID                 func(childComplexity int) int
+		PolicyRevision          func(childComplexity int) int
+		Ref                     func(childComplexity int) int
+		SourceDefinitionID      func(childComplexity int) int
+		SourceDefinitionVersion func(childComplexity int) int
+		SourceInstanceID        func(childComplexity int) int
+		SourceKey               func(childComplexity int) int
+		UpdatedAt               func(childComplexity int) int
+		UpdatedBy               func(childComplexity int) int
+		UpdatedByImpersonator   func(childComplexity int) int
 	}
 
 	AssessmentPolicyHistoryConnection struct {
@@ -236,6 +257,7 @@ type ComplexityRoot struct {
 		EnvironmentID                 func(childComplexity int) int
 		EnvironmentName               func(childComplexity int) int
 		EstimatedMonthlyCost          func(childComplexity int) int
+		ExternalID                    func(childComplexity int) int
 		HistoryTime                   func(childComplexity int) int
 		ID                            func(childComplexity int) int
 		Identifier                    func(childComplexity int) int
@@ -263,6 +285,7 @@ type ComplexityRoot struct {
 		SourceDefinitionVersion       func(childComplexity int) int
 		SourceIdentifier              func(childComplexity int) int
 		SourceInstanceID              func(childComplexity int) int
+		SourceKey                     func(childComplexity int) int
 		SourcePlatformID              func(childComplexity int) int
 		SourceType                    func(childComplexity int) int
 		SystemInternalID              func(childComplexity int) int
@@ -297,9 +320,11 @@ type ComplexityRoot struct {
 		EmailBrandingID               func(childComplexity int) int
 		EmailTemplateID               func(childComplexity int) int
 		EntityID                      func(childComplexity int) int
+		ExternalID                    func(childComplexity int) int
 		HistoryTime                   func(childComplexity int) int
 		ID                            func(childComplexity int) int
 		IntegrationID                 func(childComplexity int) int
+		IntegrationRunID              func(childComplexity int) int
 		InternalOwner                 func(childComplexity int) int
 		InternalOwnerGroupID          func(childComplexity int) int
 		InternalOwnerIdentityHolderID func(childComplexity int) int
@@ -309,6 +334,7 @@ type ComplexityRoot struct {
 		LastResentAt                  func(childComplexity int) int
 		LastRunAt                     func(childComplexity int) int
 		LaunchedAt                    func(childComplexity int) int
+		ManagedBy                     func(childComplexity int) int
 		Metadata                      func(childComplexity int) int
 		Name                          func(childComplexity int) int
 		NextRunAt                     func(childComplexity int) int
@@ -323,6 +349,10 @@ type ComplexityRoot struct {
 		Ref                           func(childComplexity int) int
 		ResendCount                   func(childComplexity int) int
 		ScheduledAt                   func(childComplexity int) int
+		SourceDefinitionID            func(childComplexity int) int
+		SourceDefinitionVersion       func(childComplexity int) int
+		SourceInstanceID              func(childComplexity int) int
+		SourceKey                     func(childComplexity int) int
 		Status                        func(childComplexity int) int
 		Tags                          func(childComplexity int) int
 		TemplateID                    func(childComplexity int) int
@@ -401,6 +431,7 @@ type ComplexityRoot struct {
 		SourceDefinitionID      func(childComplexity int) int
 		SourceDefinitionVersion func(childComplexity int) int
 		SourceInstanceID        func(childComplexity int) int
+		SourceKey               func(childComplexity int) int
 		Status                  func(childComplexity int) int
 		Tags                    func(childComplexity int) int
 		Title                   func(childComplexity int) int
@@ -429,6 +460,8 @@ type ComplexityRoot struct {
 		CategoryID                 func(childComplexity int) int
 		ControlKindID              func(childComplexity int) int
 		ControlKindName            func(childComplexity int) int
+		ControlOriginID            func(childComplexity int) int
+		ControlOriginName          func(childComplexity int) int
 		ControlOwnerID             func(childComplexity int) int
 		ControlQuestions           func(childComplexity int) int
 		CreatedAt                  func(childComplexity int) int
@@ -441,14 +474,17 @@ type ComplexityRoot struct {
 		EnvironmentName            func(childComplexity int) int
 		EvidenceRequests           func(childComplexity int) int
 		ExampleEvidence            func(childComplexity int) int
+		ExternalID                 func(childComplexity int) int
 		ExternalUUID               func(childComplexity int) int
 		HistoryTime                func(childComplexity int) int
 		ID                         func(childComplexity int) int
 		ImplementationDescription  func(childComplexity int) int
 		ImplementationGuidance     func(childComplexity int) int
 		ImplementationStatus       func(childComplexity int) int
+		IntegrationRunID           func(childComplexity int) int
 		InternalNotes              func(childComplexity int) int
 		IsTrustCenterControl       func(childComplexity int) int
+		ManagedBy                  func(childComplexity int) int
 		MappedCategories           func(childComplexity int) int
 		Operation                  func(childComplexity int) int
 		OwnerID                    func(childComplexity int) int
@@ -463,6 +499,10 @@ type ComplexityRoot struct {
 		ScopeID                    func(childComplexity int) int
 		ScopeName                  func(childComplexity int) int
 		Source                     func(childComplexity int) int
+		SourceDefinitionID         func(childComplexity int) int
+		SourceDefinitionVersion    func(childComplexity int) int
+		SourceInstanceID           func(childComplexity int) int
+		SourceKey                  func(childComplexity int) int
 		SourceName                 func(childComplexity int) int
 		StandardID                 func(childComplexity int) int
 		Status                     func(childComplexity int) int
@@ -491,26 +531,42 @@ type ComplexityRoot struct {
 	}
 
 	ControlImplementationHistory struct {
-		CreatedAt             func(childComplexity int) int
-		CreatedBy             func(childComplexity int) int
-		Details               func(childComplexity int) int
-		DetailsJSON           func(childComplexity int) int
-		HistoryTime           func(childComplexity int) int
-		ID                    func(childComplexity int) int
-		ImplementationDate    func(childComplexity int) int
-		InternalNotes         func(childComplexity int) int
-		Operation             func(childComplexity int) int
-		OwnerID               func(childComplexity int) int
-		Ref                   func(childComplexity int) int
-		Status                func(childComplexity int) int
-		SystemInternalID      func(childComplexity int) int
-		SystemOwned           func(childComplexity int) int
-		Tags                  func(childComplexity int) int
-		UpdatedAt             func(childComplexity int) int
-		UpdatedBy             func(childComplexity int) int
-		UpdatedByImpersonator func(childComplexity int) int
-		VerificationDate      func(childComplexity int) int
-		Verified              func(childComplexity int) int
+		CreatedAt                     func(childComplexity int) int
+		CreatedBy                     func(childComplexity int) int
+		DelegateGroupID               func(childComplexity int) int
+		DelegateIdentityHolderID      func(childComplexity int) int
+		DelegateName                  func(childComplexity int) int
+		DelegateUserID                func(childComplexity int) int
+		Details                       func(childComplexity int) int
+		DetailsJSON                   func(childComplexity int) int
+		ExternalID                    func(childComplexity int) int
+		HistoryTime                   func(childComplexity int) int
+		ID                            func(childComplexity int) int
+		ImplementationDate            func(childComplexity int) int
+		IntegrationRunID              func(childComplexity int) int
+		InternalNotes                 func(childComplexity int) int
+		InternalOwner                 func(childComplexity int) int
+		InternalOwnerGroupID          func(childComplexity int) int
+		InternalOwnerIdentityHolderID func(childComplexity int) int
+		InternalOwnerUserID           func(childComplexity int) int
+		ManagedBy                     func(childComplexity int) int
+		Operation                     func(childComplexity int) int
+		OwnerID                       func(childComplexity int) int
+		Ref                           func(childComplexity int) int
+		SourceDefinitionID            func(childComplexity int) int
+		SourceDefinitionVersion       func(childComplexity int) int
+		SourceInstanceID              func(childComplexity int) int
+		SourceKey                     func(childComplexity int) int
+		Status                        func(childComplexity int) int
+		SystemInternalID              func(childComplexity int) int
+		SystemOwned                   func(childComplexity int) int
+		Tags                          func(childComplexity int) int
+		Title                         func(childComplexity int) int
+		UpdatedAt                     func(childComplexity int) int
+		UpdatedBy                     func(childComplexity int) int
+		UpdatedByImpersonator         func(childComplexity int) int
+		VerificationDate              func(childComplexity int) int
+		Verified                      func(childComplexity int) int
 	}
 
 	ControlImplementationHistoryConnection struct {
@@ -525,30 +581,37 @@ type ComplexityRoot struct {
 	}
 
 	ControlObjectiveHistory struct {
-		Category              func(childComplexity int) int
-		ControlObjectiveType  func(childComplexity int) int
-		CreatedAt             func(childComplexity int) int
-		CreatedBy             func(childComplexity int) int
-		DesiredOutcome        func(childComplexity int) int
-		DesiredOutcomeJSON    func(childComplexity int) int
-		DisplayID             func(childComplexity int) int
-		HistoryTime           func(childComplexity int) int
-		ID                    func(childComplexity int) int
-		InternalNotes         func(childComplexity int) int
-		Name                  func(childComplexity int) int
-		Operation             func(childComplexity int) int
-		OwnerID               func(childComplexity int) int
-		Ref                   func(childComplexity int) int
-		Revision              func(childComplexity int) int
-		Source                func(childComplexity int) int
-		Status                func(childComplexity int) int
-		Subcategory           func(childComplexity int) int
-		SystemInternalID      func(childComplexity int) int
-		SystemOwned           func(childComplexity int) int
-		Tags                  func(childComplexity int) int
-		UpdatedAt             func(childComplexity int) int
-		UpdatedBy             func(childComplexity int) int
-		UpdatedByImpersonator func(childComplexity int) int
+		Category                func(childComplexity int) int
+		ControlObjectiveType    func(childComplexity int) int
+		CreatedAt               func(childComplexity int) int
+		CreatedBy               func(childComplexity int) int
+		DesiredOutcome          func(childComplexity int) int
+		DesiredOutcomeJSON      func(childComplexity int) int
+		DisplayID               func(childComplexity int) int
+		ExternalID              func(childComplexity int) int
+		HistoryTime             func(childComplexity int) int
+		ID                      func(childComplexity int) int
+		IntegrationRunID        func(childComplexity int) int
+		InternalNotes           func(childComplexity int) int
+		ManagedBy               func(childComplexity int) int
+		Name                    func(childComplexity int) int
+		Operation               func(childComplexity int) int
+		OwnerID                 func(childComplexity int) int
+		Ref                     func(childComplexity int) int
+		Revision                func(childComplexity int) int
+		Source                  func(childComplexity int) int
+		SourceDefinitionID      func(childComplexity int) int
+		SourceDefinitionVersion func(childComplexity int) int
+		SourceInstanceID        func(childComplexity int) int
+		SourceKey               func(childComplexity int) int
+		Status                  func(childComplexity int) int
+		Subcategory             func(childComplexity int) int
+		SystemInternalID        func(childComplexity int) int
+		SystemOwned             func(childComplexity int) int
+		Tags                    func(childComplexity int) int
+		UpdatedAt               func(childComplexity int) int
+		UpdatedBy               func(childComplexity int) int
+		UpdatedByImpersonator   func(childComplexity int) int
 	}
 
 	ControlObjectiveHistoryConnection struct {
@@ -574,6 +637,7 @@ type ComplexityRoot struct {
 		MappableDomainID      func(childComplexity int) int
 		Operation             func(childComplexity int) int
 		OwnerID               func(childComplexity int) int
+		Purpose               func(childComplexity int) int
 		Ref                   func(childComplexity int) int
 		SystemInternalID      func(childComplexity int) int
 		SystemOwned           func(childComplexity int) int
@@ -653,34 +717,41 @@ type ComplexityRoot struct {
 	}
 
 	EmailTemplateHistory struct {
-		Active                func(childComplexity int) int
-		CreatedAt             func(childComplexity int) int
-		CreatedBy             func(childComplexity int) int
-		Defaults              func(childComplexity int) int
-		Description           func(childComplexity int) int
-		Format                func(childComplexity int) int
-		HistoryTime           func(childComplexity int) int
-		ID                    func(childComplexity int) int
-		IntegrationID         func(childComplexity int) int
-		InternalNotes         func(childComplexity int) int
-		Key                   func(childComplexity int) int
-		Locale                func(childComplexity int) int
-		Metadata              func(childComplexity int) int
-		Name                  func(childComplexity int) int
-		Operation             func(childComplexity int) int
-		OwnerID               func(childComplexity int) int
-		Ref                   func(childComplexity int) int
-		Revision              func(childComplexity int) int
-		SystemInternalID      func(childComplexity int) int
-		SystemOwned           func(childComplexity int) int
-		TemplateContext       func(childComplexity int) int
-		TrustCenterID         func(childComplexity int) int
-		UpdatedAt             func(childComplexity int) int
-		UpdatedBy             func(childComplexity int) int
-		UpdatedByImpersonator func(childComplexity int) int
-		Version               func(childComplexity int) int
-		WorkflowDefinitionID  func(childComplexity int) int
-		WorkflowInstanceID    func(childComplexity int) int
+		Active                  func(childComplexity int) int
+		CreatedAt               func(childComplexity int) int
+		CreatedBy               func(childComplexity int) int
+		Defaults                func(childComplexity int) int
+		Description             func(childComplexity int) int
+		ExternalID              func(childComplexity int) int
+		Format                  func(childComplexity int) int
+		HistoryTime             func(childComplexity int) int
+		ID                      func(childComplexity int) int
+		IntegrationID           func(childComplexity int) int
+		IntegrationRunID        func(childComplexity int) int
+		InternalNotes           func(childComplexity int) int
+		Key                     func(childComplexity int) int
+		Locale                  func(childComplexity int) int
+		ManagedBy               func(childComplexity int) int
+		Metadata                func(childComplexity int) int
+		Name                    func(childComplexity int) int
+		Operation               func(childComplexity int) int
+		OwnerID                 func(childComplexity int) int
+		Ref                     func(childComplexity int) int
+		Revision                func(childComplexity int) int
+		SourceDefinitionID      func(childComplexity int) int
+		SourceDefinitionVersion func(childComplexity int) int
+		SourceInstanceID        func(childComplexity int) int
+		SourceKey               func(childComplexity int) int
+		SystemInternalID        func(childComplexity int) int
+		SystemOwned             func(childComplexity int) int
+		TemplateContext         func(childComplexity int) int
+		TrustCenterID           func(childComplexity int) int
+		UpdatedAt               func(childComplexity int) int
+		UpdatedBy               func(childComplexity int) int
+		UpdatedByImpersonator   func(childComplexity int) int
+		Version                 func(childComplexity int) int
+		WorkflowDefinitionID    func(childComplexity int) int
+		WorkflowInstanceID      func(childComplexity int) int
 	}
 
 	EmailTemplateHistoryConnection struct {
@@ -695,13 +766,14 @@ type ComplexityRoot struct {
 	}
 
 	EntityHistory struct {
+		Address                               func(childComplexity int) int
 		Aliases                               func(childComplexity int) int
 		AnnualSpend                           func(childComplexity int) int
 		ApprovedForUse                        func(childComplexity int) int
 		AutoRenews                            func(childComplexity int) int
 		BillingModel                          func(childComplexity int) int
-		CatalogEntityID                       func(childComplexity int) int
-		CatalogEntityKey                      func(childComplexity int) int
+		CatalogID                             func(childComplexity int) int
+		CatalogKey                            func(childComplexity int) int
 		ContractEndDate                       func(childComplexity int) int
 		ContractRenewalAt                     func(childComplexity int) int
 		ContractStartDate                     func(childComplexity int) int
@@ -710,6 +782,8 @@ type ComplexityRoot struct {
 		Description                           func(childComplexity int) int
 		DisplayName                           func(childComplexity int) int
 		Domains                               func(childComplexity int) int
+		EntityCategoryID                      func(childComplexity int) int
+		EntityCategoryName                    func(childComplexity int) int
 		EntityRelationshipStateID             func(childComplexity int) int
 		EntityRelationshipStateName           func(childComplexity int) int
 		EntitySecurityQuestionnaireStatusID   func(childComplexity int) int
@@ -744,6 +818,7 @@ type ComplexityRoot struct {
 		Operation                             func(childComplexity int) int
 		OwnerID                               func(childComplexity int) int
 		ProvidedServices                      func(childComplexity int) int
+		RawIngestPayload                      func(childComplexity int) int
 		Ref                                   func(childComplexity int) int
 		RenewalRisk                           func(childComplexity int) int
 		ReviewFrequency                       func(childComplexity int) int
@@ -761,6 +836,7 @@ type ComplexityRoot struct {
 		SourceDefinitionID                    func(childComplexity int) int
 		SourceDefinitionVersion               func(childComplexity int) int
 		SourceInstanceID                      func(childComplexity int) int
+		SourceKey                             func(childComplexity int) int
 		SpendCurrency                         func(childComplexity int) int
 		Status                                func(childComplexity int) int
 		StatusPageURL                         func(childComplexity int) int
@@ -772,6 +848,7 @@ type ComplexityRoot struct {
 		UpdatedAt                             func(childComplexity int) int
 		UpdatedBy                             func(childComplexity int) int
 		UpdatedByImpersonator                 func(childComplexity int) int
+		VatNumber                             func(childComplexity int) int
 		VendorMetadata                        func(childComplexity int) int
 	}
 
@@ -816,35 +893,42 @@ type ComplexityRoot struct {
 	}
 
 	EvidenceHistory struct {
-		AuditorReferenceID     func(childComplexity int) int
-		CollectionProcedure    func(childComplexity int) int
-		CreatedAt              func(childComplexity int) int
-		CreatedBy              func(childComplexity int) int
-		CreationDate           func(childComplexity int) int
-		Description            func(childComplexity int) int
-		DisplayID              func(childComplexity int) int
-		EnvironmentID          func(childComplexity int) int
-		EnvironmentName        func(childComplexity int) int
-		ExternalUUID           func(childComplexity int) int
-		HistoryTime            func(childComplexity int) int
-		ID                     func(childComplexity int) int
-		IsAutomated            func(childComplexity int) int
-		Name                   func(childComplexity int) int
-		Operation              func(childComplexity int) int
-		OwnerID                func(childComplexity int) int
-		Ref                    func(childComplexity int) int
-		RenewalDate            func(childComplexity int) int
-		ReviewFrequency        func(childComplexity int) int
-		ScopeID                func(childComplexity int) int
-		ScopeName              func(childComplexity int) int
-		Source                 func(childComplexity int) int
-		Status                 func(childComplexity int) int
-		Tags                   func(childComplexity int) int
-		URL                    func(childComplexity int) int
-		UpdatedAt              func(childComplexity int) int
-		UpdatedBy              func(childComplexity int) int
-		UpdatedByImpersonator  func(childComplexity int) int
-		WorkflowEligibleMarker func(childComplexity int) int
+		AuditorReferenceID      func(childComplexity int) int
+		CollectionProcedure     func(childComplexity int) int
+		CreatedAt               func(childComplexity int) int
+		CreatedBy               func(childComplexity int) int
+		CreationDate            func(childComplexity int) int
+		Description             func(childComplexity int) int
+		DisplayID               func(childComplexity int) int
+		EnvironmentID           func(childComplexity int) int
+		EnvironmentName         func(childComplexity int) int
+		ExternalID              func(childComplexity int) int
+		ExternalUUID            func(childComplexity int) int
+		HistoryTime             func(childComplexity int) int
+		ID                      func(childComplexity int) int
+		IntegrationRunID        func(childComplexity int) int
+		IsAutomated             func(childComplexity int) int
+		ManagedBy               func(childComplexity int) int
+		Name                    func(childComplexity int) int
+		Operation               func(childComplexity int) int
+		OwnerID                 func(childComplexity int) int
+		Ref                     func(childComplexity int) int
+		RenewalDate             func(childComplexity int) int
+		ReviewFrequency         func(childComplexity int) int
+		ScopeID                 func(childComplexity int) int
+		ScopeName               func(childComplexity int) int
+		Source                  func(childComplexity int) int
+		SourceDefinitionID      func(childComplexity int) int
+		SourceDefinitionVersion func(childComplexity int) int
+		SourceInstanceID        func(childComplexity int) int
+		SourceKey               func(childComplexity int) int
+		Status                  func(childComplexity int) int
+		Tags                    func(childComplexity int) int
+		URL                     func(childComplexity int) int
+		UpdatedAt               func(childComplexity int) int
+		UpdatedBy               func(childComplexity int) int
+		UpdatedByImpersonator   func(childComplexity int) int
+		WorkflowEligibleMarker  func(childComplexity int) int
 	}
 
 	EvidenceHistoryConnection struct {
@@ -1004,6 +1088,7 @@ type ComplexityRoot struct {
 		SourceDefinitionID            func(childComplexity int) int
 		SourceDefinitionVersion       func(childComplexity int) int
 		SourceInstanceID              func(childComplexity int) int
+		SourceKey                     func(childComplexity int) int
 		SourceUpdatedAt               func(childComplexity int) int
 		State                         func(childComplexity int) int
 		StepsToReproduce              func(childComplexity int) int
@@ -1032,32 +1117,39 @@ type ComplexityRoot struct {
 	}
 
 	GroupHistory struct {
-		AvatarLocalFileID     func(childComplexity int) int
-		CreatedAt             func(childComplexity int) int
-		CreatedBy             func(childComplexity int) int
-		Description           func(childComplexity int) int
-		DisplayID             func(childComplexity int) int
-		DisplayName           func(childComplexity int) int
-		GravatarLogoURL       func(childComplexity int) int
-		HistoryTime           func(childComplexity int) int
-		ID                    func(childComplexity int) int
-		IsManaged             func(childComplexity int) int
-		LogoURL               func(childComplexity int) int
-		Name                  func(childComplexity int) int
-		Operation             func(childComplexity int) int
-		OscalContactUuids     func(childComplexity int) int
-		OscalPartyUUID        func(childComplexity int) int
-		OscalRole             func(childComplexity int) int
-		OwnerID               func(childComplexity int) int
-		Ref                   func(childComplexity int) int
-		ScimActive            func(childComplexity int) int
-		ScimDisplayName       func(childComplexity int) int
-		ScimExternalID        func(childComplexity int) int
-		ScimGroupMailing      func(childComplexity int) int
-		Tags                  func(childComplexity int) int
-		UpdatedAt             func(childComplexity int) int
-		UpdatedBy             func(childComplexity int) int
-		UpdatedByImpersonator func(childComplexity int) int
+		AvatarLocalFileID       func(childComplexity int) int
+		CreatedAt               func(childComplexity int) int
+		CreatedBy               func(childComplexity int) int
+		Description             func(childComplexity int) int
+		DisplayID               func(childComplexity int) int
+		DisplayName             func(childComplexity int) int
+		ExternalID              func(childComplexity int) int
+		GravatarLogoURL         func(childComplexity int) int
+		HistoryTime             func(childComplexity int) int
+		ID                      func(childComplexity int) int
+		IntegrationRunID        func(childComplexity int) int
+		IsManaged               func(childComplexity int) int
+		LogoURL                 func(childComplexity int) int
+		ManagedBy               func(childComplexity int) int
+		Name                    func(childComplexity int) int
+		Operation               func(childComplexity int) int
+		OscalContactUuids       func(childComplexity int) int
+		OscalPartyUUID          func(childComplexity int) int
+		OscalRole               func(childComplexity int) int
+		OwnerID                 func(childComplexity int) int
+		Ref                     func(childComplexity int) int
+		ScimActive              func(childComplexity int) int
+		ScimDisplayName         func(childComplexity int) int
+		ScimExternalID          func(childComplexity int) int
+		ScimGroupMailing        func(childComplexity int) int
+		SourceDefinitionID      func(childComplexity int) int
+		SourceDefinitionVersion func(childComplexity int) int
+		SourceInstanceID        func(childComplexity int) int
+		SourceKey               func(childComplexity int) int
+		Tags                    func(childComplexity int) int
+		UpdatedAt               func(childComplexity int) int
+		UpdatedBy               func(childComplexity int) int
+		UpdatedByImpersonator   func(childComplexity int) int
 	}
 
 	GroupHistoryConnection struct {
@@ -1128,7 +1220,6 @@ type ComplexityRoot struct {
 	HushHistory struct {
 		CreatedAt             func(childComplexity int) int
 		CreatedBy             func(childComplexity int) int
-		CredentialSet         func(childComplexity int) int
 		Description           func(childComplexity int) int
 		ExpiresAt             func(childComplexity int) int
 		HistoryTime           func(childComplexity int) int
@@ -1173,12 +1264,14 @@ type ComplexityRoot struct {
 		EndDate                       func(childComplexity int) int
 		EnvironmentID                 func(childComplexity int) int
 		EnvironmentName               func(childComplexity int) int
+		ExternalID                    func(childComplexity int) int
 		ExternalReferenceID           func(childComplexity int) int
 		ExternalUserID                func(childComplexity int) int
 		FullName                      func(childComplexity int) int
 		HistoryTime                   func(childComplexity int) int
 		ID                            func(childComplexity int) int
 		IdentityHolderType            func(childComplexity int) int
+		IntegrationRunID              func(childComplexity int) int
 		InternalOwner                 func(childComplexity int) int
 		InternalOwnerGroupID          func(childComplexity int) int
 		InternalOwnerIdentityHolderID func(childComplexity int) int
@@ -1186,6 +1279,7 @@ type ComplexityRoot struct {
 		IsActive                      func(childComplexity int) int
 		IsOpenlaneUser                func(childComplexity int) int
 		Location                      func(childComplexity int) int
+		ManagedBy                     func(childComplexity int) int
 		Metadata                      func(childComplexity int) int
 		Operation                     func(childComplexity int) int
 		OwnerID                       func(childComplexity int) int
@@ -1193,6 +1287,10 @@ type ComplexityRoot struct {
 		Ref                           func(childComplexity int) int
 		ScopeID                       func(childComplexity int) int
 		ScopeName                     func(childComplexity int) int
+		SourceDefinitionID            func(childComplexity int) int
+		SourceDefinitionVersion       func(childComplexity int) int
+		SourceInstanceID              func(childComplexity int) int
+		SourceKey                     func(childComplexity int) int
 		StartDate                     func(childComplexity int) int
 		Status                        func(childComplexity int) int
 		Tags                          func(childComplexity int) int
@@ -1233,6 +1331,7 @@ type ComplexityRoot struct {
 		EnvironmentName                 func(childComplexity int) int
 		ExternalContents                func(childComplexity int) int
 		ExternalFileID                  func(childComplexity int) int
+		ExternalID                      func(childComplexity int) int
 		ExternalUUID                    func(childComplexity int) int
 		FileID                          func(childComplexity int) int
 		HistoryTime                     func(childComplexity int) int
@@ -1256,6 +1355,7 @@ type ComplexityRoot struct {
 		SourceDefinitionID              func(childComplexity int) int
 		SourceDefinitionVersion         func(childComplexity int) int
 		SourceInstanceID                func(childComplexity int) int
+		SourceKey                       func(childComplexity int) int
 		Status                          func(childComplexity int) int
 		Summary                         func(childComplexity int) int
 		SystemInternalID                func(childComplexity int) int
@@ -1307,24 +1407,31 @@ type ComplexityRoot struct {
 	}
 
 	MappedControlHistory struct {
-		Confidence            func(childComplexity int) int
-		CreatedAt             func(childComplexity int) int
-		CreatedBy             func(childComplexity int) int
-		HistoryTime           func(childComplexity int) int
-		ID                    func(childComplexity int) int
-		InternalNotes         func(childComplexity int) int
-		MappingType           func(childComplexity int) int
-		Operation             func(childComplexity int) int
-		OwnerID               func(childComplexity int) int
-		Ref                   func(childComplexity int) int
-		Relation              func(childComplexity int) int
-		Source                func(childComplexity int) int
-		SystemInternalID      func(childComplexity int) int
-		SystemOwned           func(childComplexity int) int
-		Tags                  func(childComplexity int) int
-		UpdatedAt             func(childComplexity int) int
-		UpdatedBy             func(childComplexity int) int
-		UpdatedByImpersonator func(childComplexity int) int
+		Confidence              func(childComplexity int) int
+		CreatedAt               func(childComplexity int) int
+		CreatedBy               func(childComplexity int) int
+		ExternalID              func(childComplexity int) int
+		HistoryTime             func(childComplexity int) int
+		ID                      func(childComplexity int) int
+		IntegrationRunID        func(childComplexity int) int
+		InternalNotes           func(childComplexity int) int
+		ManagedBy               func(childComplexity int) int
+		MappingType             func(childComplexity int) int
+		Operation               func(childComplexity int) int
+		OwnerID                 func(childComplexity int) int
+		Ref                     func(childComplexity int) int
+		Relation                func(childComplexity int) int
+		Source                  func(childComplexity int) int
+		SourceDefinitionID      func(childComplexity int) int
+		SourceDefinitionVersion func(childComplexity int) int
+		SourceInstanceID        func(childComplexity int) int
+		SourceKey               func(childComplexity int) int
+		SystemInternalID        func(childComplexity int) int
+		SystemOwned             func(childComplexity int) int
+		Tags                    func(childComplexity int) int
+		UpdatedAt               func(childComplexity int) int
+		UpdatedBy               func(childComplexity int) int
+		UpdatedByImpersonator   func(childComplexity int) int
 	}
 
 	MappedControlHistoryConnection struct {
@@ -1339,24 +1446,31 @@ type ComplexityRoot struct {
 	}
 
 	NarrativeHistory struct {
-		CreatedAt             func(childComplexity int) int
-		CreatedBy             func(childComplexity int) int
-		Description           func(childComplexity int) int
-		Details               func(childComplexity int) int
-		DisplayID             func(childComplexity int) int
-		HistoryTime           func(childComplexity int) int
-		ID                    func(childComplexity int) int
-		InternalNotes         func(childComplexity int) int
-		Name                  func(childComplexity int) int
-		Operation             func(childComplexity int) int
-		OwnerID               func(childComplexity int) int
-		Ref                   func(childComplexity int) int
-		SystemInternalID      func(childComplexity int) int
-		SystemOwned           func(childComplexity int) int
-		Tags                  func(childComplexity int) int
-		UpdatedAt             func(childComplexity int) int
-		UpdatedBy             func(childComplexity int) int
-		UpdatedByImpersonator func(childComplexity int) int
+		CreatedAt               func(childComplexity int) int
+		CreatedBy               func(childComplexity int) int
+		Description             func(childComplexity int) int
+		Details                 func(childComplexity int) int
+		DisplayID               func(childComplexity int) int
+		ExternalID              func(childComplexity int) int
+		HistoryTime             func(childComplexity int) int
+		ID                      func(childComplexity int) int
+		IntegrationRunID        func(childComplexity int) int
+		InternalNotes           func(childComplexity int) int
+		ManagedBy               func(childComplexity int) int
+		Name                    func(childComplexity int) int
+		Operation               func(childComplexity int) int
+		OwnerID                 func(childComplexity int) int
+		Ref                     func(childComplexity int) int
+		SourceDefinitionID      func(childComplexity int) int
+		SourceDefinitionVersion func(childComplexity int) int
+		SourceInstanceID        func(childComplexity int) int
+		SourceKey               func(childComplexity int) int
+		SystemInternalID        func(childComplexity int) int
+		SystemOwned             func(childComplexity int) int
+		Tags                    func(childComplexity int) int
+		UpdatedAt               func(childComplexity int) int
+		UpdatedBy               func(childComplexity int) int
+		UpdatedByImpersonator   func(childComplexity int) int
 	}
 
 	NarrativeHistoryConnection struct {
@@ -1533,6 +1647,37 @@ type ComplexityRoot struct {
 		Node   func(childComplexity int) int
 	}
 
+	OrganizationBrandingSettingHistory struct {
+		BackgroundColor          func(childComplexity int) int
+		CreatedAt                func(childComplexity int) int
+		CreatedBy                func(childComplexity int) int
+		FontFamily               func(childComplexity int) int
+		HistoryTime              func(childComplexity int) int
+		ID                       func(childComplexity int) int
+		Operation                func(childComplexity int) int
+		OrganizationID           func(childComplexity int) int
+		PrimaryColor             func(childComplexity int) int
+		Ref                      func(childComplexity int) int
+		RemoveAssessmentBranding func(childComplexity int) int
+		SecondaryColor           func(childComplexity int) int
+		Tags                     func(childComplexity int) int
+		TextColor                func(childComplexity int) int
+		UpdatedAt                func(childComplexity int) int
+		UpdatedBy                func(childComplexity int) int
+		UpdatedByImpersonator    func(childComplexity int) int
+	}
+
+	OrganizationBrandingSettingHistoryConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	OrganizationBrandingSettingHistoryEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
 	OrganizationHistory struct {
 		AvatarLocalFileID     func(childComplexity int) int
 		AvatarRemoteURL       func(childComplexity int) int
@@ -1575,17 +1720,16 @@ type ComplexityRoot struct {
 		BillingEmail                     func(childComplexity int) int
 		BillingNotificationsEnabled      func(childComplexity int) int
 		BillingPhone                     func(childComplexity int) int
-		ComplianceWebhookToken           func(childComplexity int) int
 		CreatedAt                        func(childComplexity int) int
 		CreatedBy                        func(childComplexity int) int
 		Domains                          func(childComplexity int) int
+		ExternalSharingEnabled           func(childComplexity int) int
 		GeoLocation                      func(childComplexity int) int
 		HistoryTime                      func(childComplexity int) int
 		ID                               func(childComplexity int) int
 		IdentityProvider                 func(childComplexity int) int
 		IdentityProviderAuthTested       func(childComplexity int) int
 		IdentityProviderClientID         func(childComplexity int) int
-		IdentityProviderClientSecret     func(childComplexity int) int
 		IdentityProviderEntityID         func(childComplexity int) int
 		IdentityProviderJitProvisioning  func(childComplexity int) int
 		IdentityProviderLoginEnforced    func(childComplexity int) int
@@ -1649,14 +1793,17 @@ type ComplexityRoot struct {
 		EnvironmentID                  func(childComplexity int) int
 		EnvironmentName                func(childComplexity int) int
 		EstimatedMonthlyCost           func(childComplexity int) int
+		ExternalID                     func(childComplexity int) int
 		ExternalReferenceID            func(childComplexity int) int
 		ExternalUUID                   func(childComplexity int) int
 		HistoryTime                    func(childComplexity int) int
 		ID                             func(childComplexity int) int
+		IntegrationRunID               func(childComplexity int) int
 		InternalOwner                  func(childComplexity int) int
 		InternalOwnerGroupID           func(childComplexity int) int
 		InternalOwnerIdentityHolderID  func(childComplexity int) int
 		InternalOwnerUserID            func(childComplexity int) int
+		ManagedBy                      func(childComplexity int) int
 		Metadata                       func(childComplexity int) int
 		Name                           func(childComplexity int) int
 		Operation                      func(childComplexity int) int
@@ -1679,7 +1826,11 @@ type ComplexityRoot struct {
 		SecurityOwnerUserID            func(childComplexity int) int
 		SecurityTierID                 func(childComplexity int) int
 		SecurityTierName               func(childComplexity int) int
+		SourceDefinitionID             func(childComplexity int) int
+		SourceDefinitionVersion        func(childComplexity int) int
 		SourceIdentifier               func(childComplexity int) int
+		SourceInstanceID               func(childComplexity int) int
+		SourceKey                      func(childComplexity int) int
 		SourceType                     func(childComplexity int) int
 		Status                         func(childComplexity int) int
 		Tags                           func(childComplexity int) int
@@ -1722,6 +1873,7 @@ type ComplexityRoot struct {
 		EnvironmentName                 func(childComplexity int) int
 		ExternalContents                func(childComplexity int) int
 		ExternalFileID                  func(childComplexity int) int
+		ExternalID                      func(childComplexity int) int
 		FileID                          func(childComplexity int) int
 		HistoryTime                     func(childComplexity int) int
 		ID                              func(childComplexity int) int
@@ -1744,6 +1896,7 @@ type ComplexityRoot struct {
 		SourceDefinitionID              func(childComplexity int) int
 		SourceDefinitionVersion         func(childComplexity int) int
 		SourceInstanceID                func(childComplexity int) int
+		SourceKey                       func(childComplexity int) int
 		Status                          func(childComplexity int) int
 		Summary                         func(childComplexity int) int
 		SystemInternalID                func(childComplexity int) int
@@ -1780,12 +1933,15 @@ type ComplexityRoot struct {
 		Description                func(childComplexity int) int
 		DisplayID                  func(childComplexity int) int
 		EndDate                    func(childComplexity int) int
+		ExternalID                 func(childComplexity int) int
 		ExternalUUID               func(childComplexity int) int
 		FieldworkEndDate           func(childComplexity int) int
 		FieldworkStartDate         func(childComplexity int) int
 		FrameworkName              func(childComplexity int) int
 		HistoryTime                func(childComplexity int) int
 		ID                         func(childComplexity int) int
+		IntegrationRunID           func(childComplexity int) int
+		ManagedBy                  func(childComplexity int) int
 		Name                       func(childComplexity int) int
 		ObservationPeriodEndDate   func(childComplexity int) int
 		ObservationPeriodStartDate func(childComplexity int) int
@@ -1795,6 +1951,10 @@ type ComplexityRoot struct {
 		ProgramKindName            func(childComplexity int) int
 		ProgramOwnerID             func(childComplexity int) int
 		Ref                        func(childComplexity int) int
+		SourceDefinitionID         func(childComplexity int) int
+		SourceDefinitionVersion    func(childComplexity int) int
+		SourceInstanceID           func(childComplexity int) int
+		SourceKey                  func(childComplexity int) int
 		StartDate                  func(childComplexity int) int
 		Status                     func(childComplexity int) int
 		Tags                       func(childComplexity int) int
@@ -1841,118 +2001,127 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
-		ActionPlanHistories                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ActionPlanHistoryOrder, where *historygenerated.ActionPlanHistoryWhereInput) int
-		AssessmentHistories                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AssessmentHistoryOrder, where *historygenerated.AssessmentHistoryWhereInput) int
-		AssessmentPolicyHistories           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AssessmentPolicyHistoryOrder, where *historygenerated.AssessmentPolicyHistoryWhereInput) int
-		AssessmentResponseHistories         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AssessmentResponseHistoryOrder, where *historygenerated.AssessmentResponseHistoryWhereInput) int
-		AssetHistories                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AssetHistoryOrder, where *historygenerated.AssetHistoryWhereInput) int
-		CampaignHistories                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.CampaignHistoryOrder, where *historygenerated.CampaignHistoryWhereInput) int
-		CampaignTargetHistories             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.CampaignTargetHistoryOrder, where *historygenerated.CampaignTargetHistoryWhereInput) int
-		ContactHistories                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ContactHistoryOrder, where *historygenerated.ContactHistoryWhereInput) int
-		ControlHistories                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ControlHistoryOrder, where *historygenerated.ControlHistoryWhereInput) int
-		ControlImplementationHistories      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ControlImplementationHistoryOrder, where *historygenerated.ControlImplementationHistoryWhereInput) int
-		ControlObjectiveHistories           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ControlObjectiveHistoryOrder, where *historygenerated.ControlObjectiveHistoryWhereInput) int
-		CustomDomainHistories               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.CustomDomainHistoryOrder, where *historygenerated.CustomDomainHistoryWhereInput) int
-		DiscussionHistories                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.DiscussionHistoryOrder, where *historygenerated.DiscussionHistoryWhereInput) int
-		DocumentDataHistories               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.DocumentDataHistoryOrder, where *historygenerated.DocumentDataHistoryWhereInput) int
-		EmailTemplateHistories              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.EmailTemplateHistoryOrder, where *historygenerated.EmailTemplateHistoryWhereInput) int
-		EntityHistories                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.EntityHistoryOrder, where *historygenerated.EntityHistoryWhereInput) int
-		EntityTypeHistories                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.EntityTypeHistoryOrder, where *historygenerated.EntityTypeHistoryWhereInput) int
-		EvidenceHistories                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.EvidenceHistoryOrder, where *historygenerated.EvidenceHistoryWhereInput) int
-		FileHistories                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.FileHistoryOrder, where *historygenerated.FileHistoryWhereInput) int
-		FindingControlHistories             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.FindingControlHistoryOrder, where *historygenerated.FindingControlHistoryWhereInput) int
-		FindingHistories                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.FindingHistoryOrder, where *historygenerated.FindingHistoryWhereInput) int
-		GroupHistories                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.GroupHistoryOrder, where *historygenerated.GroupHistoryWhereInput) int
-		GroupMembershipHistories            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.GroupMembershipHistoryOrder, where *historygenerated.GroupMembershipHistoryWhereInput) int
-		GroupSettingHistories               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.GroupSettingHistoryOrder, where *historygenerated.GroupSettingHistoryWhereInput) int
-		HushHistories                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.HushHistoryOrder, where *historygenerated.HushHistoryWhereInput) int
-		IdentityHolderHistories             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.IdentityHolderHistoryOrder, where *historygenerated.IdentityHolderHistoryWhereInput) int
-		InternalPolicyHistories             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.InternalPolicyHistoryOrder, where *historygenerated.InternalPolicyHistoryWhereInput) int
-		MappableDomainHistories             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.MappableDomainHistoryOrder, where *historygenerated.MappableDomainHistoryWhereInput) int
-		MappedControlHistories              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.MappedControlHistoryOrder, where *historygenerated.MappedControlHistoryWhereInput) int
-		NarrativeHistories                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.NarrativeHistoryOrder, where *historygenerated.NarrativeHistoryWhereInput) int
-		Node                                func(childComplexity int, id string) int
-		Nodes                               func(childComplexity int, ids []string) int
-		NoteHistories                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.NoteHistoryOrder, where *historygenerated.NoteHistoryWhereInput) int
-		NotificationPreferenceHistories     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.NotificationPreferenceHistoryOrder, where *historygenerated.NotificationPreferenceHistoryWhereInput) int
-		NotificationTemplateHistories       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.NotificationTemplateHistoryOrder, where *historygenerated.NotificationTemplateHistoryWhereInput) int
-		OrgMembershipHistories              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.OrgMembershipHistoryOrder, where *historygenerated.OrgMembershipHistoryWhereInput) int
-		OrganizationHistories               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.OrganizationHistoryOrder, where *historygenerated.OrganizationHistoryWhereInput) int
-		OrganizationSettingHistories        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.OrganizationSettingHistoryOrder, where *historygenerated.OrganizationSettingHistoryWhereInput) int
-		PlatformHistories                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.PlatformHistoryOrder, where *historygenerated.PlatformHistoryWhereInput) int
-		ProcedureHistories                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ProcedureHistoryOrder, where *historygenerated.ProcedureHistoryWhereInput) int
-		ProgramHistories                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ProgramHistoryOrder, where *historygenerated.ProgramHistoryWhereInput) int
-		ProgramMembershipHistories          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ProgramMembershipHistoryOrder, where *historygenerated.ProgramMembershipHistoryWhereInput) int
-		RemediationHistories                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.RemediationHistoryOrder, where *historygenerated.RemediationHistoryWhereInput) int
-		ReviewHistories                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ReviewHistoryOrder, where *historygenerated.ReviewHistoryWhereInput) int
-		RiskHistories                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.RiskHistoryOrder, where *historygenerated.RiskHistoryWhereInput) int
-		SLADefinitionHistories              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.SLADefinitionHistoryOrder, where *historygenerated.SLADefinitionHistoryWhereInput) int
-		StandardHistories                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.StandardHistoryOrder, where *historygenerated.StandardHistoryWhereInput) int
-		SubcontrolHistories                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.SubcontrolHistoryOrder, where *historygenerated.SubcontrolHistoryWhereInput) int
-		SubprocessorHistories               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.SubprocessorHistoryOrder, where *historygenerated.SubprocessorHistoryWhereInput) int
-		SystemDetailHistories               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.SystemDetailHistoryOrder, where *historygenerated.SystemDetailHistoryWhereInput) int
-		TaskHistories                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TaskHistoryOrder, where *historygenerated.TaskHistoryWhereInput) int
-		TemplateHistories                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TemplateHistoryOrder, where *historygenerated.TemplateHistoryWhereInput) int
-		TrustCenterComplianceHistories      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterComplianceHistoryOrder, where *historygenerated.TrustCenterComplianceHistoryWhereInput) int
-		TrustCenterDocHistories             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterDocHistoryOrder, where *historygenerated.TrustCenterDocHistoryWhereInput) int
-		TrustCenterEntityHistories          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterEntityHistoryOrder, where *historygenerated.TrustCenterEntityHistoryWhereInput) int
-		TrustCenterFaqHistories             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterFAQHistoryOrder, where *historygenerated.TrustCenterFAQHistoryWhereInput) int
-		TrustCenterHistories                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterHistoryOrder, where *historygenerated.TrustCenterHistoryWhereInput) int
-		TrustCenterNdaRequestHistories      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterNDARequestHistoryOrder, where *historygenerated.TrustCenterNDARequestHistoryWhereInput) int
-		TrustCenterSettingHistories         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterSettingHistoryOrder, where *historygenerated.TrustCenterSettingHistoryWhereInput) int
-		TrustCenterSubprocessorHistories    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterSubprocessorHistoryOrder, where *historygenerated.TrustCenterSubprocessorHistoryWhereInput) int
-		TrustCenterWatermarkConfigHistories func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterWatermarkConfigHistoryOrder, where *historygenerated.TrustCenterWatermarkConfigHistoryWhereInput) int
-		UserHistories                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.UserHistoryOrder, where *historygenerated.UserHistoryWhereInput) int
-		UserSettingHistories                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.UserSettingHistoryOrder, where *historygenerated.UserSettingHistoryWhereInput) int
-		VendorRiskScoreHistories            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.VendorRiskScoreHistoryOrder, where *historygenerated.VendorRiskScoreHistoryWhereInput) int
-		VendorScoringConfigHistories        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.VendorScoringConfigHistoryOrder, where *historygenerated.VendorScoringConfigHistoryWhereInput) int
-		VulnerabilityHistories              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.VulnerabilityHistoryOrder, where *historygenerated.VulnerabilityHistoryWhereInput) int
-		WorkflowAssignmentHistories         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.WorkflowAssignmentHistoryOrder, where *historygenerated.WorkflowAssignmentHistoryWhereInput) int
-		WorkflowAssignmentTargetHistories   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.WorkflowAssignmentTargetHistoryOrder, where *historygenerated.WorkflowAssignmentTargetHistoryWhereInput) int
-		WorkflowDefinitionHistories         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.WorkflowDefinitionHistoryOrder, where *historygenerated.WorkflowDefinitionHistoryWhereInput) int
+		ActionPlanHistories                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ActionPlanHistoryOrder, where *historygenerated.ActionPlanHistoryWhereInput) int
+		AssessmentHistories                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AssessmentHistoryOrder, where *historygenerated.AssessmentHistoryWhereInput) int
+		AssessmentPolicyHistories            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AssessmentPolicyHistoryOrder, where *historygenerated.AssessmentPolicyHistoryWhereInput) int
+		AssessmentResponseHistories          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AssessmentResponseHistoryOrder, where *historygenerated.AssessmentResponseHistoryWhereInput) int
+		AssetHistories                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AssetHistoryOrder, where *historygenerated.AssetHistoryWhereInput) int
+		CampaignHistories                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.CampaignHistoryOrder, where *historygenerated.CampaignHistoryWhereInput) int
+		CampaignTargetHistories              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.CampaignTargetHistoryOrder, where *historygenerated.CampaignTargetHistoryWhereInput) int
+		ContactHistories                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ContactHistoryOrder, where *historygenerated.ContactHistoryWhereInput) int
+		ControlHistories                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ControlHistoryOrder, where *historygenerated.ControlHistoryWhereInput) int
+		ControlImplementationHistories       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ControlImplementationHistoryOrder, where *historygenerated.ControlImplementationHistoryWhereInput) int
+		ControlObjectiveHistories            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ControlObjectiveHistoryOrder, where *historygenerated.ControlObjectiveHistoryWhereInput) int
+		CustomDomainHistories                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.CustomDomainHistoryOrder, where *historygenerated.CustomDomainHistoryWhereInput) int
+		DiscussionHistories                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.DiscussionHistoryOrder, where *historygenerated.DiscussionHistoryWhereInput) int
+		DocumentDataHistories                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.DocumentDataHistoryOrder, where *historygenerated.DocumentDataHistoryWhereInput) int
+		EmailTemplateHistories               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.EmailTemplateHistoryOrder, where *historygenerated.EmailTemplateHistoryWhereInput) int
+		EntityHistories                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.EntityHistoryOrder, where *historygenerated.EntityHistoryWhereInput) int
+		EntityTypeHistories                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.EntityTypeHistoryOrder, where *historygenerated.EntityTypeHistoryWhereInput) int
+		EvidenceHistories                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.EvidenceHistoryOrder, where *historygenerated.EvidenceHistoryWhereInput) int
+		FileHistories                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.FileHistoryOrder, where *historygenerated.FileHistoryWhereInput) int
+		FindingControlHistories              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.FindingControlHistoryOrder, where *historygenerated.FindingControlHistoryWhereInput) int
+		FindingHistories                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.FindingHistoryOrder, where *historygenerated.FindingHistoryWhereInput) int
+		GroupHistories                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.GroupHistoryOrder, where *historygenerated.GroupHistoryWhereInput) int
+		GroupMembershipHistories             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.GroupMembershipHistoryOrder, where *historygenerated.GroupMembershipHistoryWhereInput) int
+		GroupSettingHistories                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.GroupSettingHistoryOrder, where *historygenerated.GroupSettingHistoryWhereInput) int
+		HushHistories                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.HushHistoryOrder, where *historygenerated.HushHistoryWhereInput) int
+		IdentityHolderHistories              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.IdentityHolderHistoryOrder, where *historygenerated.IdentityHolderHistoryWhereInput) int
+		InternalPolicyHistories              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.InternalPolicyHistoryOrder, where *historygenerated.InternalPolicyHistoryWhereInput) int
+		MappableDomainHistories              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.MappableDomainHistoryOrder, where *historygenerated.MappableDomainHistoryWhereInput) int
+		MappedControlHistories               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.MappedControlHistoryOrder, where *historygenerated.MappedControlHistoryWhereInput) int
+		NarrativeHistories                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.NarrativeHistoryOrder, where *historygenerated.NarrativeHistoryWhereInput) int
+		Node                                 func(childComplexity int, id string) int
+		Nodes                                func(childComplexity int, ids []string) int
+		NoteHistories                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.NoteHistoryOrder, where *historygenerated.NoteHistoryWhereInput) int
+		NotificationPreferenceHistories      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.NotificationPreferenceHistoryOrder, where *historygenerated.NotificationPreferenceHistoryWhereInput) int
+		NotificationTemplateHistories        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.NotificationTemplateHistoryOrder, where *historygenerated.NotificationTemplateHistoryWhereInput) int
+		OrgMembershipHistories               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.OrgMembershipHistoryOrder, where *historygenerated.OrgMembershipHistoryWhereInput) int
+		OrganizationBrandingSettingHistories func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.OrganizationBrandingSettingHistoryOrder, where *historygenerated.OrganizationBrandingSettingHistoryWhereInput) int
+		OrganizationHistories                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.OrganizationHistoryOrder, where *historygenerated.OrganizationHistoryWhereInput) int
+		OrganizationSettingHistories         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.OrganizationSettingHistoryOrder, where *historygenerated.OrganizationSettingHistoryWhereInput) int
+		PlatformHistories                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.PlatformHistoryOrder, where *historygenerated.PlatformHistoryWhereInput) int
+		ProcedureHistories                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ProcedureHistoryOrder, where *historygenerated.ProcedureHistoryWhereInput) int
+		ProgramHistories                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ProgramHistoryOrder, where *historygenerated.ProgramHistoryWhereInput) int
+		ProgramMembershipHistories           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ProgramMembershipHistoryOrder, where *historygenerated.ProgramMembershipHistoryWhereInput) int
+		RemediationHistories                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.RemediationHistoryOrder, where *historygenerated.RemediationHistoryWhereInput) int
+		ReportHistories                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ReportHistoryOrder, where *historygenerated.ReportHistoryWhereInput) int
+		ReportMembershipHistories            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ReportMembershipHistoryOrder, where *historygenerated.ReportMembershipHistoryWhereInput) int
+		ReviewHistories                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ReviewHistoryOrder, where *historygenerated.ReviewHistoryWhereInput) int
+		RiskHistories                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.RiskHistoryOrder, where *historygenerated.RiskHistoryWhereInput) int
+		SLADefinitionHistories               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.SLADefinitionHistoryOrder, where *historygenerated.SLADefinitionHistoryWhereInput) int
+		StandardHistories                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.StandardHistoryOrder, where *historygenerated.StandardHistoryWhereInput) int
+		SubcontrolHistories                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.SubcontrolHistoryOrder, where *historygenerated.SubcontrolHistoryWhereInput) int
+		SubprocessorHistories                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.SubprocessorHistoryOrder, where *historygenerated.SubprocessorHistoryWhereInput) int
+		SystemDetailHistories                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.SystemDetailHistoryOrder, where *historygenerated.SystemDetailHistoryWhereInput) int
+		TaskHistories                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TaskHistoryOrder, where *historygenerated.TaskHistoryWhereInput) int
+		TemplateHistories                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TemplateHistoryOrder, where *historygenerated.TemplateHistoryWhereInput) int
+		TrustCenterComplianceHistories       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterComplianceHistoryOrder, where *historygenerated.TrustCenterComplianceHistoryWhereInput) int
+		TrustCenterDocHistories              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterDocHistoryOrder, where *historygenerated.TrustCenterDocHistoryWhereInput) int
+		TrustCenterEntityHistories           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterEntityHistoryOrder, where *historygenerated.TrustCenterEntityHistoryWhereInput) int
+		TrustCenterFaqHistories              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterFAQHistoryOrder, where *historygenerated.TrustCenterFAQHistoryWhereInput) int
+		TrustCenterHistories                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterHistoryOrder, where *historygenerated.TrustCenterHistoryWhereInput) int
+		TrustCenterNdaRequestHistories       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterNDARequestHistoryOrder, where *historygenerated.TrustCenterNDARequestHistoryWhereInput) int
+		TrustCenterSettingHistories          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterSettingHistoryOrder, where *historygenerated.TrustCenterSettingHistoryWhereInput) int
+		TrustCenterSubprocessorHistories     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterSubprocessorHistoryOrder, where *historygenerated.TrustCenterSubprocessorHistoryWhereInput) int
+		TrustCenterWatermarkConfigHistories  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.TrustCenterWatermarkConfigHistoryOrder, where *historygenerated.TrustCenterWatermarkConfigHistoryWhereInput) int
+		UserHistories                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.UserHistoryOrder, where *historygenerated.UserHistoryWhereInput) int
+		UserSettingHistories                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.UserSettingHistoryOrder, where *historygenerated.UserSettingHistoryWhereInput) int
+		VendorRiskScoreHistories             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.VendorRiskScoreHistoryOrder, where *historygenerated.VendorRiskScoreHistoryWhereInput) int
+		VendorScoringConfigHistories         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.VendorScoringConfigHistoryOrder, where *historygenerated.VendorScoringConfigHistoryWhereInput) int
+		VulnerabilityHistories               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.VulnerabilityHistoryOrder, where *historygenerated.VulnerabilityHistoryWhereInput) int
+		WorkflowAssignmentHistories          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.WorkflowAssignmentHistoryOrder, where *historygenerated.WorkflowAssignmentHistoryWhereInput) int
+		WorkflowAssignmentTargetHistories    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.WorkflowAssignmentTargetHistoryOrder, where *historygenerated.WorkflowAssignmentTargetHistoryWhereInput) int
+		WorkflowDefinitionHistories          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.WorkflowDefinitionHistoryOrder, where *historygenerated.WorkflowDefinitionHistoryWhereInput) int
 	}
 
 	RemediationHistory struct {
-		CompletedAt            func(childComplexity int) int
-		CreatedAt              func(childComplexity int) int
-		CreatedBy              func(childComplexity int) int
-		DisplayID              func(childComplexity int) int
-		DueAt                  func(childComplexity int) int
-		EnvironmentID          func(childComplexity int) int
-		EnvironmentName        func(childComplexity int) int
-		Error                  func(childComplexity int) int
-		Explanation            func(childComplexity int) int
-		ExternalID             func(childComplexity int) int
-		ExternalOwnerID        func(childComplexity int) int
-		ExternalURI            func(childComplexity int) int
-		HistoryTime            func(childComplexity int) int
-		ID                     func(childComplexity int) int
-		Instructions           func(childComplexity int) int
-		Intent                 func(childComplexity int) int
-		InternalNotes          func(childComplexity int) int
-		Metadata               func(childComplexity int) int
-		Operation              func(childComplexity int) int
-		OwnerID                func(childComplexity int) int
-		OwnerReference         func(childComplexity int) int
-		PrGeneratedAt          func(childComplexity int) int
-		PullRequestURI         func(childComplexity int) int
-		Ref                    func(childComplexity int) int
-		RepositoryURI          func(childComplexity int) int
-		ScopeID                func(childComplexity int) int
-		ScopeName              func(childComplexity int) int
-		Source                 func(childComplexity int) int
-		State                  func(childComplexity int) int
-		Status                 func(childComplexity int) int
-		Summary                func(childComplexity int) int
-		SystemInternalID       func(childComplexity int) int
-		SystemOwned            func(childComplexity int) int
-		Tags                   func(childComplexity int) int
-		TicketReference        func(childComplexity int) int
-		Title                  func(childComplexity int) int
-		UpdatedAt              func(childComplexity int) int
-		UpdatedBy              func(childComplexity int) int
-		UpdatedByImpersonator  func(childComplexity int) int
-		WorkflowEligibleMarker func(childComplexity int) int
+		CompletedAt             func(childComplexity int) int
+		CreatedAt               func(childComplexity int) int
+		CreatedBy               func(childComplexity int) int
+		DisplayID               func(childComplexity int) int
+		DueAt                   func(childComplexity int) int
+		EnvironmentID           func(childComplexity int) int
+		EnvironmentName         func(childComplexity int) int
+		Error                   func(childComplexity int) int
+		Explanation             func(childComplexity int) int
+		ExternalID              func(childComplexity int) int
+		ExternalOwnerID         func(childComplexity int) int
+		ExternalURI             func(childComplexity int) int
+		HistoryTime             func(childComplexity int) int
+		ID                      func(childComplexity int) int
+		Instructions            func(childComplexity int) int
+		IntegrationRunID        func(childComplexity int) int
+		Intent                  func(childComplexity int) int
+		InternalNotes           func(childComplexity int) int
+		ManagedBy               func(childComplexity int) int
+		Metadata                func(childComplexity int) int
+		Operation               func(childComplexity int) int
+		OwnerID                 func(childComplexity int) int
+		OwnerReference          func(childComplexity int) int
+		PrGeneratedAt           func(childComplexity int) int
+		PullRequestURI          func(childComplexity int) int
+		Ref                     func(childComplexity int) int
+		RepositoryURI           func(childComplexity int) int
+		ScopeID                 func(childComplexity int) int
+		ScopeName               func(childComplexity int) int
+		Source                  func(childComplexity int) int
+		SourceDefinitionID      func(childComplexity int) int
+		SourceDefinitionVersion func(childComplexity int) int
+		SourceInstanceID        func(childComplexity int) int
+		SourceKey               func(childComplexity int) int
+		State                   func(childComplexity int) int
+		Status                  func(childComplexity int) int
+		Summary                 func(childComplexity int) int
+		SystemInternalID        func(childComplexity int) int
+		SystemOwned             func(childComplexity int) int
+		Tags                    func(childComplexity int) int
+		TicketReference         func(childComplexity int) int
+		Title                   func(childComplexity int) int
+		UpdatedAt               func(childComplexity int) int
+		UpdatedBy               func(childComplexity int) int
+		UpdatedByImpersonator   func(childComplexity int) int
+		WorkflowEligibleMarker  func(childComplexity int) int
 	}
 
 	RemediationHistoryConnection struct {
@@ -1966,44 +2135,129 @@ type ComplexityRoot struct {
 		Node   func(childComplexity int) int
 	}
 
-	ReviewHistory struct {
-		Approved              func(childComplexity int) int
-		ApprovedAt            func(childComplexity int) int
-		Category              func(childComplexity int) int
-		Classification        func(childComplexity int) int
+	ReportHistory struct {
 		CreatedAt             func(childComplexity int) int
 		CreatedBy             func(childComplexity int) int
-		Details               func(childComplexity int) int
-		EnvironmentID         func(childComplexity int) int
-		EnvironmentName       func(childComplexity int) int
-		ExternalID            func(childComplexity int) int
-		ExternalOwnerID       func(childComplexity int) int
-		ExternalURI           func(childComplexity int) int
+		DisplayID             func(childComplexity int) int
 		HistoryTime           func(childComplexity int) int
 		ID                    func(childComplexity int) int
-		InternalNotes         func(childComplexity int) int
-		Metadata              func(childComplexity int) int
+		Name                  func(childComplexity int) int
 		Operation             func(childComplexity int) int
 		OwnerID               func(childComplexity int) int
-		RawPayload            func(childComplexity int) int
+		Query                 func(childComplexity int) int
 		Ref                   func(childComplexity int) int
-		ReportedAt            func(childComplexity int) int
-		Reporter              func(childComplexity int) int
-		ReviewedAt            func(childComplexity int) int
-		ReviewerID            func(childComplexity int) int
-		ScopeID               func(childComplexity int) int
-		ScopeName             func(childComplexity int) int
-		Source                func(childComplexity int) int
-		State                 func(childComplexity int) int
+		ReportKindID          func(childComplexity int) int
+		ReportKindName        func(childComplexity int) int
+		ReportOwnerID         func(childComplexity int) int
+		RequestorID           func(childComplexity int) int
 		Status                func(childComplexity int) int
-		Summary               func(childComplexity int) int
-		SystemInternalID      func(childComplexity int) int
-		SystemOwned           func(childComplexity int) int
 		Tags                  func(childComplexity int) int
-		Title                 func(childComplexity int) int
 		UpdatedAt             func(childComplexity int) int
 		UpdatedBy             func(childComplexity int) int
 		UpdatedByImpersonator func(childComplexity int) int
+		Variables             func(childComplexity int) int
+		Visibility            func(childComplexity int) int
+	}
+
+	ReportHistoryConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	ReportHistoryEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	ReportMembershipHistory struct {
+		CreatedAt             func(childComplexity int) int
+		CreatedBy             func(childComplexity int) int
+		HistoryTime           func(childComplexity int) int
+		ID                    func(childComplexity int) int
+		Operation             func(childComplexity int) int
+		Ref                   func(childComplexity int) int
+		ReportID              func(childComplexity int) int
+		Role                  func(childComplexity int) int
+		UpdatedAt             func(childComplexity int) int
+		UpdatedBy             func(childComplexity int) int
+		UpdatedByImpersonator func(childComplexity int) int
+		UserID                func(childComplexity int) int
+	}
+
+	ReportMembershipHistoryConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	ReportMembershipHistoryEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	ReviewHistory struct {
+		Approved                      func(childComplexity int) int
+		ApprovedAt                    func(childComplexity int) int
+		Category                      func(childComplexity int) int
+		Classification                func(childComplexity int) int
+		CreatedAt                     func(childComplexity int) int
+		CreatedBy                     func(childComplexity int) int
+		DelegateGroupID               func(childComplexity int) int
+		DelegateIdentityHolderID      func(childComplexity int) int
+		DelegateName                  func(childComplexity int) int
+		DelegateUserID                func(childComplexity int) int
+		Details                       func(childComplexity int) int
+		EnvironmentID                 func(childComplexity int) int
+		EnvironmentName               func(childComplexity int) int
+		ExternalID                    func(childComplexity int) int
+		ExternalOwnerID               func(childComplexity int) int
+		ExternalURI                   func(childComplexity int) int
+		HistoryTime                   func(childComplexity int) int
+		ID                            func(childComplexity int) int
+		IntegrationRunID              func(childComplexity int) int
+		InternalNotes                 func(childComplexity int) int
+		InternalOwner                 func(childComplexity int) int
+		InternalOwnerGroupID          func(childComplexity int) int
+		InternalOwnerIdentityHolderID func(childComplexity int) int
+		InternalOwnerUserID           func(childComplexity int) int
+		ManagedBy                     func(childComplexity int) int
+		Metadata                      func(childComplexity int) int
+		Operation                     func(childComplexity int) int
+		OwnerID                       func(childComplexity int) int
+		RawPayload                    func(childComplexity int) int
+		Ref                           func(childComplexity int) int
+		ReportedAt                    func(childComplexity int) int
+		Reporter                      func(childComplexity int) int
+		ReviewClassificationID        func(childComplexity int) int
+		ReviewClassificationName      func(childComplexity int) int
+		ReviewKindID                  func(childComplexity int) int
+		ReviewKindName                func(childComplexity int) int
+		ReviewStateID                 func(childComplexity int) int
+		ReviewStateName               func(childComplexity int) int
+		ReviewedAt                    func(childComplexity int) int
+		ReviewedBy                    func(childComplexity int) int
+		ReviewedByGroupID             func(childComplexity int) int
+		ReviewedByIdentityHolderID    func(childComplexity int) int
+		ReviewedByUserID              func(childComplexity int) int
+		ReviewerID                    func(childComplexity int) int
+		ScopeID                       func(childComplexity int) int
+		ScopeName                     func(childComplexity int) int
+		Source                        func(childComplexity int) int
+		SourceDefinitionID            func(childComplexity int) int
+		SourceDefinitionVersion       func(childComplexity int) int
+		SourceInstanceID              func(childComplexity int) int
+		SourceKey                     func(childComplexity int) int
+		State                         func(childComplexity int) int
+		Status                        func(childComplexity int) int
+		Summary                       func(childComplexity int) int
+		SystemInternalID              func(childComplexity int) int
+		SystemOwned                   func(childComplexity int) int
+		Tags                          func(childComplexity int) int
+		Title                         func(childComplexity int) int
+		UpdatedAt                     func(childComplexity int) int
+		UpdatedBy                     func(childComplexity int) int
+		UpdatedByImpersonator         func(childComplexity int) int
 	}
 
 	ReviewHistoryConnection struct {
@@ -2052,6 +2306,8 @@ type ComplexityRoot struct {
 		Operation                   func(childComplexity int) int
 		OwnerID                     func(childComplexity int) int
 		Ref                         func(childComplexity int) int
+		ResidualImpact              func(childComplexity int) int
+		ResidualLikelihood          func(childComplexity int) int
 		ResidualScore               func(childComplexity int) int
 		ReviewFrequency             func(childComplexity int) int
 		ReviewRequired              func(childComplexity int) int
@@ -2066,6 +2322,7 @@ type ComplexityRoot struct {
 		SourceDefinitionID          func(childComplexity int) int
 		SourceDefinitionVersion     func(childComplexity int) int
 		SourceInstanceID            func(childComplexity int) int
+		SourceKey                   func(childComplexity int) int
 		StakeholderGroupID          func(childComplexity int) int
 		StakeholderID               func(childComplexity int) int
 		StakeholderIdentityHolderID func(childComplexity int) int
@@ -2169,6 +2426,8 @@ type ComplexityRoot struct {
 		Category                   func(childComplexity int) int
 		CategoryID                 func(childComplexity int) int
 		ControlID                  func(childComplexity int) int
+		ControlOriginID            func(childComplexity int) int
+		ControlOriginName          func(childComplexity int) int
 		ControlOwnerID             func(childComplexity int) int
 		ControlQuestions           func(childComplexity int) int
 		CreatedAt                  func(childComplexity int) int
@@ -2179,13 +2438,16 @@ type ComplexityRoot struct {
 		DisplayID                  func(childComplexity int) int
 		EvidenceRequests           func(childComplexity int) int
 		ExampleEvidence            func(childComplexity int) int
+		ExternalID                 func(childComplexity int) int
 		ExternalUUID               func(childComplexity int) int
 		HistoryTime                func(childComplexity int) int
 		ID                         func(childComplexity int) int
 		ImplementationDescription  func(childComplexity int) int
 		ImplementationGuidance     func(childComplexity int) int
 		ImplementationStatus       func(childComplexity int) int
+		IntegrationRunID           func(childComplexity int) int
 		InternalNotes              func(childComplexity int) int
+		ManagedBy                  func(childComplexity int) int
 		MappedCategories           func(childComplexity int) int
 		Operation                  func(childComplexity int) int
 		OwnerID                    func(childComplexity int) int
@@ -2198,6 +2460,10 @@ type ComplexityRoot struct {
 		References                 func(childComplexity int) int
 		ResponsiblePartyID         func(childComplexity int) int
 		Source                     func(childComplexity int) int
+		SourceDefinitionID         func(childComplexity int) int
+		SourceDefinitionVersion    func(childComplexity int) int
+		SourceInstanceID           func(childComplexity int) int
+		SourceKey                  func(childComplexity int) int
 		SourceName                 func(childComplexity int) int
 		Status                     func(childComplexity int) int
 		Subcategory                func(childComplexity int) int
@@ -2258,26 +2524,33 @@ type ComplexityRoot struct {
 	}
 
 	SystemDetailHistory struct {
-		AuthorizationBoundary func(childComplexity int) int
-		CreatedAt             func(childComplexity int) int
-		CreatedBy             func(childComplexity int) int
-		Description           func(childComplexity int) int
-		DisplayID             func(childComplexity int) int
-		HistoryTime           func(childComplexity int) int
-		ID                    func(childComplexity int) int
-		LastReviewed          func(childComplexity int) int
-		Operation             func(childComplexity int) int
-		OscalMetadataJSON     func(childComplexity int) int
-		OwnerID               func(childComplexity int) int
-		Ref                   func(childComplexity int) int
-		RevisionHistory       func(childComplexity int) int
-		SensitivityLevel      func(childComplexity int) int
-		SystemName            func(childComplexity int) int
-		Tags                  func(childComplexity int) int
-		UpdatedAt             func(childComplexity int) int
-		UpdatedBy             func(childComplexity int) int
-		UpdatedByImpersonator func(childComplexity int) int
-		Version               func(childComplexity int) int
+		AuthorizationBoundary   func(childComplexity int) int
+		CreatedAt               func(childComplexity int) int
+		CreatedBy               func(childComplexity int) int
+		Description             func(childComplexity int) int
+		DisplayID               func(childComplexity int) int
+		ExternalID              func(childComplexity int) int
+		HistoryTime             func(childComplexity int) int
+		ID                      func(childComplexity int) int
+		IntegrationRunID        func(childComplexity int) int
+		LastReviewed            func(childComplexity int) int
+		ManagedBy               func(childComplexity int) int
+		Operation               func(childComplexity int) int
+		OscalMetadataJSON       func(childComplexity int) int
+		OwnerID                 func(childComplexity int) int
+		Ref                     func(childComplexity int) int
+		RevisionHistory         func(childComplexity int) int
+		SensitivityLevel        func(childComplexity int) int
+		SourceDefinitionID      func(childComplexity int) int
+		SourceDefinitionVersion func(childComplexity int) int
+		SourceInstanceID        func(childComplexity int) int
+		SourceKey               func(childComplexity int) int
+		SystemName              func(childComplexity int) int
+		Tags                    func(childComplexity int) int
+		UpdatedAt               func(childComplexity int) int
+		UpdatedBy               func(childComplexity int) int
+		UpdatedByImpersonator   func(childComplexity int) int
+		Version                 func(childComplexity int) int
 	}
 
 	SystemDetailHistoryConnection struct {
@@ -2292,44 +2565,50 @@ type ComplexityRoot struct {
 	}
 
 	TaskHistory struct {
-		AssigneeID             func(childComplexity int) int
-		AssignerID             func(childComplexity int) int
-		Completed              func(childComplexity int) int
-		CreatedAt              func(childComplexity int) int
-		CreatedBy              func(childComplexity int) int
-		Details                func(childComplexity int) int
-		DetailsJSON            func(childComplexity int) int
-		DisplayID              func(childComplexity int) int
-		Due                    func(childComplexity int) int
-		EnvironmentID          func(childComplexity int) int
-		EnvironmentName        func(childComplexity int) int
-		ExternalReferenceURL   func(childComplexity int) int
-		ExternalUUID           func(childComplexity int) int
-		HistoryTime            func(childComplexity int) int
-		ID                     func(childComplexity int) int
-		IdempotencyKey         func(childComplexity int) int
-		IsSuggested            func(childComplexity int) int
-		IsTemplate             func(childComplexity int) int
-		Metadata               func(childComplexity int) int
-		Operation              func(childComplexity int) int
-		OwnerID                func(childComplexity int) int
-		ParentTaskID           func(childComplexity int) int
-		Priority               func(childComplexity int) int
-		Ref                    func(childComplexity int) int
-		ScopeID                func(childComplexity int) int
-		ScopeName              func(childComplexity int) int
-		Source                 func(childComplexity int) int
-		SourceKey              func(childComplexity int) int
-		Status                 func(childComplexity int) int
-		SystemGenerated        func(childComplexity int) int
-		Tags                   func(childComplexity int) int
-		TaskKindID             func(childComplexity int) int
-		TaskKindName           func(childComplexity int) int
-		Title                  func(childComplexity int) int
-		UpdatedAt              func(childComplexity int) int
-		UpdatedBy              func(childComplexity int) int
-		UpdatedByImpersonator  func(childComplexity int) int
-		WorkflowEligibleMarker func(childComplexity int) int
+		AssigneeID              func(childComplexity int) int
+		AssignerID              func(childComplexity int) int
+		Completed               func(childComplexity int) int
+		CreatedAt               func(childComplexity int) int
+		CreatedBy               func(childComplexity int) int
+		Details                 func(childComplexity int) int
+		DetailsJSON             func(childComplexity int) int
+		DisplayID               func(childComplexity int) int
+		Due                     func(childComplexity int) int
+		EnvironmentID           func(childComplexity int) int
+		EnvironmentName         func(childComplexity int) int
+		ExternalID              func(childComplexity int) int
+		ExternalReferenceURL    func(childComplexity int) int
+		ExternalUUID            func(childComplexity int) int
+		HistoryTime             func(childComplexity int) int
+		ID                      func(childComplexity int) int
+		IdempotencyKey          func(childComplexity int) int
+		IntegrationRunID        func(childComplexity int) int
+		IsSuggested             func(childComplexity int) int
+		IsTemplate              func(childComplexity int) int
+		ManagedBy               func(childComplexity int) int
+		Metadata                func(childComplexity int) int
+		Operation               func(childComplexity int) int
+		OwnerID                 func(childComplexity int) int
+		ParentTaskID            func(childComplexity int) int
+		Priority                func(childComplexity int) int
+		Ref                     func(childComplexity int) int
+		ScopeID                 func(childComplexity int) int
+		ScopeName               func(childComplexity int) int
+		Source                  func(childComplexity int) int
+		SourceDefinitionID      func(childComplexity int) int
+		SourceDefinitionVersion func(childComplexity int) int
+		SourceInstanceID        func(childComplexity int) int
+		SourceKey               func(childComplexity int) int
+		Status                  func(childComplexity int) int
+		SystemGenerated         func(childComplexity int) int
+		Tags                    func(childComplexity int) int
+		TaskKindID              func(childComplexity int) int
+		TaskKindName            func(childComplexity int) int
+		Title                   func(childComplexity int) int
+		UpdatedAt               func(childComplexity int) int
+		UpdatedBy               func(childComplexity int) int
+		UpdatedByImpersonator   func(childComplexity int) int
+		WorkflowEligibleMarker  func(childComplexity int) int
 	}
 
 	TaskHistoryConnection struct {
@@ -2344,32 +2623,39 @@ type ComplexityRoot struct {
 	}
 
 	TemplateHistory struct {
-		CreatedAt              func(childComplexity int) int
-		CreatedBy              func(childComplexity int) int
-		Description            func(childComplexity int) int
-		EnvironmentID          func(childComplexity int) int
-		EnvironmentName        func(childComplexity int) int
-		HistoryTime            func(childComplexity int) int
-		ID                     func(childComplexity int) int
-		InternalNotes          func(childComplexity int) int
-		Jsonconfig             func(childComplexity int) int
-		Kind                   func(childComplexity int) int
-		Name                   func(childComplexity int) int
-		Operation              func(childComplexity int) int
-		OwnerID                func(childComplexity int) int
-		Ref                    func(childComplexity int) int
-		ScopeID                func(childComplexity int) int
-		ScopeName              func(childComplexity int) int
-		SystemInternalID       func(childComplexity int) int
-		SystemOwned            func(childComplexity int) int
-		Tags                   func(childComplexity int) int
-		TemplateType           func(childComplexity int) int
-		TransformConfiguration func(childComplexity int) int
-		TrustCenterID          func(childComplexity int) int
-		Uischema               func(childComplexity int) int
-		UpdatedAt              func(childComplexity int) int
-		UpdatedBy              func(childComplexity int) int
-		UpdatedByImpersonator  func(childComplexity int) int
+		CreatedAt               func(childComplexity int) int
+		CreatedBy               func(childComplexity int) int
+		Description             func(childComplexity int) int
+		EnvironmentID           func(childComplexity int) int
+		EnvironmentName         func(childComplexity int) int
+		ExternalID              func(childComplexity int) int
+		HistoryTime             func(childComplexity int) int
+		ID                      func(childComplexity int) int
+		IntegrationRunID        func(childComplexity int) int
+		InternalNotes           func(childComplexity int) int
+		Jsonconfig              func(childComplexity int) int
+		Kind                    func(childComplexity int) int
+		ManagedBy               func(childComplexity int) int
+		Name                    func(childComplexity int) int
+		Operation               func(childComplexity int) int
+		OwnerID                 func(childComplexity int) int
+		Ref                     func(childComplexity int) int
+		ScopeID                 func(childComplexity int) int
+		ScopeName               func(childComplexity int) int
+		SourceDefinitionID      func(childComplexity int) int
+		SourceDefinitionVersion func(childComplexity int) int
+		SourceInstanceID        func(childComplexity int) int
+		SourceKey               func(childComplexity int) int
+		SystemInternalID        func(childComplexity int) int
+		SystemOwned             func(childComplexity int) int
+		Tags                    func(childComplexity int) int
+		TemplateType            func(childComplexity int) int
+		TransformConfiguration  func(childComplexity int) int
+		TrustCenterID           func(childComplexity int) int
+		Uischema                func(childComplexity int) int
+		UpdatedAt               func(childComplexity int) int
+		UpdatedBy               func(childComplexity int) int
+		UpdatedByImpersonator   func(childComplexity int) int
 	}
 
 	TemplateHistoryConnection struct {
@@ -2537,6 +2823,7 @@ type ComplexityRoot struct {
 		AccessLevel           func(childComplexity int) int
 		ApprovedAt            func(childComplexity int) int
 		ApprovedByUserID      func(childComplexity int) int
+		AutoApproved          func(childComplexity int) int
 		CompanyName           func(childComplexity int) int
 		CreatedAt             func(childComplexity int) int
 		CreatedBy             func(childComplexity int) int
@@ -2573,12 +2860,15 @@ type ComplexityRoot struct {
 	TrustCenterSettingHistory struct {
 		AccentColor                           func(childComplexity int) int
 		AllowSubscribers                      func(childComplexity int) int
+		AutoApprovalRules                     func(childComplexity int) int
 		BackgroundColor                       func(childComplexity int) int
 		CompanyDescription                    func(childComplexity int) int
 		CompanyDomain                         func(childComplexity int) int
 		CompanyName                           func(childComplexity int) int
 		CreatedAt                             func(childComplexity int) int
 		CreatedBy                             func(childComplexity int) int
+		DisableDefaultDomain                  func(childComplexity int) int
+		EnableAutoApproval                    func(childComplexity int) int
 		Environment                           func(childComplexity int) int
 		FaviconLocalFileID                    func(childComplexity int) int
 		FaviconRemoteURL                      func(childComplexity int) int
@@ -2760,30 +3050,37 @@ type ComplexityRoot struct {
 	}
 
 	VendorRiskScoreHistory struct {
-		Answer                func(childComplexity int) int
-		AnswerType            func(childComplexity int) int
-		AssessmentResponseID  func(childComplexity int) int
-		CreatedAt             func(childComplexity int) int
-		CreatedBy             func(childComplexity int) int
-		EntityID              func(childComplexity int) int
-		HistoryTime           func(childComplexity int) int
-		ID                    func(childComplexity int) int
-		Impact                func(childComplexity int) int
-		Likelihood            func(childComplexity int) int
-		Notes                 func(childComplexity int) int
-		Operation             func(childComplexity int) int
-		OwnerID               func(childComplexity int) int
-		QuestionCategory      func(childComplexity int) int
-		QuestionDescription   func(childComplexity int) int
-		QuestionKey           func(childComplexity int) int
-		QuestionName          func(childComplexity int) int
-		Ref                   func(childComplexity int) int
-		Score                 func(childComplexity int) int
-		Tags                  func(childComplexity int) int
-		UpdatedAt             func(childComplexity int) int
-		UpdatedBy             func(childComplexity int) int
-		UpdatedByImpersonator func(childComplexity int) int
-		VendorScoringConfigID func(childComplexity int) int
+		Answer                  func(childComplexity int) int
+		AnswerType              func(childComplexity int) int
+		AssessmentResponseID    func(childComplexity int) int
+		CreatedAt               func(childComplexity int) int
+		CreatedBy               func(childComplexity int) int
+		EntityID                func(childComplexity int) int
+		ExternalID              func(childComplexity int) int
+		HistoryTime             func(childComplexity int) int
+		ID                      func(childComplexity int) int
+		Impact                  func(childComplexity int) int
+		IntegrationRunID        func(childComplexity int) int
+		Likelihood              func(childComplexity int) int
+		ManagedBy               func(childComplexity int) int
+		Notes                   func(childComplexity int) int
+		Operation               func(childComplexity int) int
+		OwnerID                 func(childComplexity int) int
+		QuestionCategory        func(childComplexity int) int
+		QuestionDescription     func(childComplexity int) int
+		QuestionKey             func(childComplexity int) int
+		QuestionName            func(childComplexity int) int
+		Ref                     func(childComplexity int) int
+		Score                   func(childComplexity int) int
+		SourceDefinitionID      func(childComplexity int) int
+		SourceDefinitionVersion func(childComplexity int) int
+		SourceInstanceID        func(childComplexity int) int
+		SourceKey               func(childComplexity int) int
+		Tags                    func(childComplexity int) int
+		UpdatedAt               func(childComplexity int) int
+		UpdatedBy               func(childComplexity int) int
+		UpdatedByImpersonator   func(childComplexity int) int
+		VendorScoringConfigID   func(childComplexity int) int
 	}
 
 	VendorRiskScoreHistoryConnection struct {
@@ -2893,6 +3190,7 @@ type ComplexityRoot struct {
 		SourceDefinitionID            func(childComplexity int) int
 		SourceDefinitionVersion       func(childComplexity int) int
 		SourceInstanceID              func(childComplexity int) int
+		SourceKey                     func(childComplexity int) int
 		SourceUpdatedAt               func(childComplexity int) int
 		Summary                       func(childComplexity int) int
 		SystemInternalID              func(childComplexity int) int
@@ -3169,6 +3467,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ActionPlanHistory.ExternalFileID(childComplexity), true
+	case "ActionPlanHistory.externalID":
+		if e.ComplexityRoot.ActionPlanHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActionPlanHistory.ExternalID(childComplexity), true
 	case "ActionPlanHistory.fileID":
 		if e.ComplexityRoot.ActionPlanHistory.FileID == nil {
 			break
@@ -3205,6 +3509,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ActionPlanHistory.InternalNotes(childComplexity), true
+	case "ActionPlanHistory.internalOwner":
+		if e.ComplexityRoot.ActionPlanHistory.InternalOwner == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActionPlanHistory.InternalOwner(childComplexity), true
+	case "ActionPlanHistory.internalOwnerGroupID":
+		if e.ComplexityRoot.ActionPlanHistory.InternalOwnerGroupID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActionPlanHistory.InternalOwnerGroupID(childComplexity), true
+	case "ActionPlanHistory.internalOwnerIdentityHolderID":
+		if e.ComplexityRoot.ActionPlanHistory.InternalOwnerIdentityHolderID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActionPlanHistory.InternalOwnerIdentityHolderID(childComplexity), true
+	case "ActionPlanHistory.internalOwnerUserID":
+		if e.ComplexityRoot.ActionPlanHistory.InternalOwnerUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActionPlanHistory.InternalOwnerUserID(childComplexity), true
 	case "ActionPlanHistory.managedBy":
 		if e.ComplexityRoot.ActionPlanHistory.ManagedBy == nil {
 			break
@@ -3307,6 +3635,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ActionPlanHistory.SourceInstanceID(childComplexity), true
+	case "ActionPlanHistory.sourceKey":
+		if e.ComplexityRoot.ActionPlanHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ActionPlanHistory.SourceKey(childComplexity), true
 	case "ActionPlanHistory.status":
 		if e.ComplexityRoot.ActionPlanHistory.Status == nil {
 			break
@@ -3430,6 +3764,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AssessmentHistory.CreatedBy(childComplexity), true
+	case "AssessmentHistory.externalID":
+		if e.ComplexityRoot.AssessmentHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssessmentHistory.ExternalID(childComplexity), true
 	case "AssessmentHistory.historyTime":
 		if e.ComplexityRoot.AssessmentHistory.HistoryTime == nil {
 			break
@@ -3442,6 +3782,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AssessmentHistory.ID(childComplexity), true
+	case "AssessmentHistory.integrationRunID":
+		if e.ComplexityRoot.AssessmentHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssessmentHistory.IntegrationRunID(childComplexity), true
 	case "AssessmentHistory.internalNotes":
 		if e.ComplexityRoot.AssessmentHistory.InternalNotes == nil {
 			break
@@ -3454,6 +3800,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AssessmentHistory.Jsonconfig(childComplexity), true
+	case "AssessmentHistory.managedBy":
+		if e.ComplexityRoot.AssessmentHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssessmentHistory.ManagedBy(childComplexity), true
 	case "AssessmentHistory.name":
 		if e.ComplexityRoot.AssessmentHistory.Name == nil {
 			break
@@ -3484,6 +3836,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AssessmentHistory.ResponseDueDuration(childComplexity), true
+	case "AssessmentHistory.sourceDefinitionID":
+		if e.ComplexityRoot.AssessmentHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssessmentHistory.SourceDefinitionID(childComplexity), true
+	case "AssessmentHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.AssessmentHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssessmentHistory.SourceDefinitionVersion(childComplexity), true
+	case "AssessmentHistory.sourceInstanceID":
+		if e.ComplexityRoot.AssessmentHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssessmentHistory.SourceInstanceID(childComplexity), true
+	case "AssessmentHistory.sourceKey":
+		if e.ComplexityRoot.AssessmentHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssessmentHistory.SourceKey(childComplexity), true
 	case "AssessmentHistory.systemInternalID":
 		if e.ComplexityRoot.AssessmentHistory.SystemInternalID == nil {
 			break
@@ -3589,6 +3965,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AssessmentPolicyHistory.CreatedBy(childComplexity), true
+	case "AssessmentPolicyHistory.externalID":
+		if e.ComplexityRoot.AssessmentPolicyHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssessmentPolicyHistory.ExternalID(childComplexity), true
 	case "AssessmentPolicyHistory.historyTime":
 		if e.ComplexityRoot.AssessmentPolicyHistory.HistoryTime == nil {
 			break
@@ -3601,12 +3983,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AssessmentPolicyHistory.ID(childComplexity), true
+	case "AssessmentPolicyHistory.integrationRunID":
+		if e.ComplexityRoot.AssessmentPolicyHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssessmentPolicyHistory.IntegrationRunID(childComplexity), true
 	case "AssessmentPolicyHistory.internalPolicyID":
 		if e.ComplexityRoot.AssessmentPolicyHistory.InternalPolicyID == nil {
 			break
 		}
 
 		return e.ComplexityRoot.AssessmentPolicyHistory.InternalPolicyID(childComplexity), true
+	case "AssessmentPolicyHistory.managedBy":
+		if e.ComplexityRoot.AssessmentPolicyHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssessmentPolicyHistory.ManagedBy(childComplexity), true
 	case "AssessmentPolicyHistory.operation":
 		if e.ComplexityRoot.AssessmentPolicyHistory.Operation == nil {
 			break
@@ -3631,6 +4025,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AssessmentPolicyHistory.Ref(childComplexity), true
+	case "AssessmentPolicyHistory.sourceDefinitionID":
+		if e.ComplexityRoot.AssessmentPolicyHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssessmentPolicyHistory.SourceDefinitionID(childComplexity), true
+	case "AssessmentPolicyHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.AssessmentPolicyHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssessmentPolicyHistory.SourceDefinitionVersion(childComplexity), true
+	case "AssessmentPolicyHistory.sourceInstanceID":
+		if e.ComplexityRoot.AssessmentPolicyHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssessmentPolicyHistory.SourceInstanceID(childComplexity), true
+	case "AssessmentPolicyHistory.sourceKey":
+		if e.ComplexityRoot.AssessmentPolicyHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssessmentPolicyHistory.SourceKey(childComplexity), true
 	case "AssessmentPolicyHistory.updatedAt":
 		if e.ComplexityRoot.AssessmentPolicyHistory.UpdatedAt == nil {
 			break
@@ -4045,6 +4463,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AssetHistory.EstimatedMonthlyCost(childComplexity), true
+	case "AssetHistory.externalID":
+		if e.ComplexityRoot.AssetHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssetHistory.ExternalID(childComplexity), true
 	case "AssetHistory.historyTime":
 		if e.ComplexityRoot.AssetHistory.HistoryTime == nil {
 			break
@@ -4207,6 +4631,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AssetHistory.SourceInstanceID(childComplexity), true
+	case "AssetHistory.sourceKey":
+		if e.ComplexityRoot.AssetHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AssetHistory.SourceKey(childComplexity), true
 	case "AssetHistory.sourcePlatformID":
 		if e.ComplexityRoot.AssetHistory.SourcePlatformID == nil {
 			break
@@ -4360,6 +4790,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.CampaignHistory.EntityID(childComplexity), true
+	case "CampaignHistory.externalID":
+		if e.ComplexityRoot.CampaignHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CampaignHistory.ExternalID(childComplexity), true
 	case "CampaignHistory.historyTime":
 		if e.ComplexityRoot.CampaignHistory.HistoryTime == nil {
 			break
@@ -4378,6 +4814,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.CampaignHistory.IntegrationID(childComplexity), true
+	case "CampaignHistory.integrationRunID":
+		if e.ComplexityRoot.CampaignHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CampaignHistory.IntegrationRunID(childComplexity), true
 	case "CampaignHistory.internalOwner":
 		if e.ComplexityRoot.CampaignHistory.InternalOwner == nil {
 			break
@@ -4432,6 +4874,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.CampaignHistory.LaunchedAt(childComplexity), true
+	case "CampaignHistory.managedBy":
+		if e.ComplexityRoot.CampaignHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CampaignHistory.ManagedBy(childComplexity), true
 	case "CampaignHistory.metadata":
 		if e.ComplexityRoot.CampaignHistory.Metadata == nil {
 			break
@@ -4516,6 +4964,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.CampaignHistory.ScheduledAt(childComplexity), true
+	case "CampaignHistory.sourceDefinitionID":
+		if e.ComplexityRoot.CampaignHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CampaignHistory.SourceDefinitionID(childComplexity), true
+	case "CampaignHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.CampaignHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CampaignHistory.SourceDefinitionVersion(childComplexity), true
+	case "CampaignHistory.sourceInstanceID":
+		if e.ComplexityRoot.CampaignHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CampaignHistory.SourceInstanceID(childComplexity), true
+	case "CampaignHistory.sourceKey":
+		if e.ComplexityRoot.CampaignHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CampaignHistory.SourceKey(childComplexity), true
 	case "CampaignHistory.status":
 		if e.ComplexityRoot.CampaignHistory.Status == nil {
 			break
@@ -4882,6 +5354,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ContactHistory.SourceInstanceID(childComplexity), true
+	case "ContactHistory.sourceKey":
+		if e.ComplexityRoot.ContactHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ContactHistory.SourceKey(childComplexity), true
 	case "ContactHistory.status":
 		if e.ComplexityRoot.ContactHistory.Status == nil {
 			break
@@ -4999,6 +5477,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlHistory.ControlKindName(childComplexity), true
+	case "ControlHistory.controlOriginID":
+		if e.ComplexityRoot.ControlHistory.ControlOriginID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlHistory.ControlOriginID(childComplexity), true
+	case "ControlHistory.controlOriginName":
+		if e.ComplexityRoot.ControlHistory.ControlOriginName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlHistory.ControlOriginName(childComplexity), true
 	case "ControlHistory.controlOwnerID":
 		if e.ComplexityRoot.ControlHistory.ControlOwnerID == nil {
 			break
@@ -5071,6 +5561,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlHistory.ExampleEvidence(childComplexity), true
+	case "ControlHistory.externalID":
+		if e.ComplexityRoot.ControlHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlHistory.ExternalID(childComplexity), true
 	case "ControlHistory.externalUUID":
 		if e.ComplexityRoot.ControlHistory.ExternalUUID == nil {
 			break
@@ -5107,6 +5603,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlHistory.ImplementationStatus(childComplexity), true
+	case "ControlHistory.integrationRunID":
+		if e.ComplexityRoot.ControlHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlHistory.IntegrationRunID(childComplexity), true
 	case "ControlHistory.internalNotes":
 		if e.ComplexityRoot.ControlHistory.InternalNotes == nil {
 			break
@@ -5119,6 +5621,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlHistory.IsTrustCenterControl(childComplexity), true
+	case "ControlHistory.managedBy":
+		if e.ComplexityRoot.ControlHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlHistory.ManagedBy(childComplexity), true
 	case "ControlHistory.mappedCategories":
 		if e.ComplexityRoot.ControlHistory.MappedCategories == nil {
 			break
@@ -5203,6 +5711,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlHistory.Source(childComplexity), true
+	case "ControlHistory.sourceDefinitionID":
+		if e.ComplexityRoot.ControlHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlHistory.SourceDefinitionID(childComplexity), true
+	case "ControlHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.ControlHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlHistory.SourceDefinitionVersion(childComplexity), true
+	case "ControlHistory.sourceInstanceID":
+		if e.ComplexityRoot.ControlHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlHistory.SourceInstanceID(childComplexity), true
+	case "ControlHistory.sourceKey":
+		if e.ComplexityRoot.ControlHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlHistory.SourceKey(childComplexity), true
 	case "ControlHistory.sourceName":
 		if e.ComplexityRoot.ControlHistory.SourceName == nil {
 			break
@@ -5332,6 +5864,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementationHistory.CreatedBy(childComplexity), true
+	case "ControlImplementationHistory.delegateGroupID":
+		if e.ComplexityRoot.ControlImplementationHistory.DelegateGroupID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.DelegateGroupID(childComplexity), true
+	case "ControlImplementationHistory.delegateIdentityHolderID":
+		if e.ComplexityRoot.ControlImplementationHistory.DelegateIdentityHolderID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.DelegateIdentityHolderID(childComplexity), true
+	case "ControlImplementationHistory.delegateName":
+		if e.ComplexityRoot.ControlImplementationHistory.DelegateName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.DelegateName(childComplexity), true
+	case "ControlImplementationHistory.delegateUserID":
+		if e.ComplexityRoot.ControlImplementationHistory.DelegateUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.DelegateUserID(childComplexity), true
 	case "ControlImplementationHistory.details":
 		if e.ComplexityRoot.ControlImplementationHistory.Details == nil {
 			break
@@ -5344,6 +5900,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementationHistory.DetailsJSON(childComplexity), true
+	case "ControlImplementationHistory.externalID":
+		if e.ComplexityRoot.ControlImplementationHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.ExternalID(childComplexity), true
 	case "ControlImplementationHistory.historyTime":
 		if e.ComplexityRoot.ControlImplementationHistory.HistoryTime == nil {
 			break
@@ -5362,12 +5924,48 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementationHistory.ImplementationDate(childComplexity), true
+	case "ControlImplementationHistory.integrationRunID":
+		if e.ComplexityRoot.ControlImplementationHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.IntegrationRunID(childComplexity), true
 	case "ControlImplementationHistory.internalNotes":
 		if e.ComplexityRoot.ControlImplementationHistory.InternalNotes == nil {
 			break
 		}
 
 		return e.ComplexityRoot.ControlImplementationHistory.InternalNotes(childComplexity), true
+	case "ControlImplementationHistory.internalOwner":
+		if e.ComplexityRoot.ControlImplementationHistory.InternalOwner == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.InternalOwner(childComplexity), true
+	case "ControlImplementationHistory.internalOwnerGroupID":
+		if e.ComplexityRoot.ControlImplementationHistory.InternalOwnerGroupID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.InternalOwnerGroupID(childComplexity), true
+	case "ControlImplementationHistory.internalOwnerIdentityHolderID":
+		if e.ComplexityRoot.ControlImplementationHistory.InternalOwnerIdentityHolderID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.InternalOwnerIdentityHolderID(childComplexity), true
+	case "ControlImplementationHistory.internalOwnerUserID":
+		if e.ComplexityRoot.ControlImplementationHistory.InternalOwnerUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.InternalOwnerUserID(childComplexity), true
+	case "ControlImplementationHistory.managedBy":
+		if e.ComplexityRoot.ControlImplementationHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.ManagedBy(childComplexity), true
 	case "ControlImplementationHistory.operation":
 		if e.ComplexityRoot.ControlImplementationHistory.Operation == nil {
 			break
@@ -5386,6 +5984,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementationHistory.Ref(childComplexity), true
+	case "ControlImplementationHistory.sourceDefinitionID":
+		if e.ComplexityRoot.ControlImplementationHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.SourceDefinitionID(childComplexity), true
+	case "ControlImplementationHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.ControlImplementationHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.SourceDefinitionVersion(childComplexity), true
+	case "ControlImplementationHistory.sourceInstanceID":
+		if e.ComplexityRoot.ControlImplementationHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.SourceInstanceID(childComplexity), true
+	case "ControlImplementationHistory.sourceKey":
+		if e.ComplexityRoot.ControlImplementationHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.SourceKey(childComplexity), true
 	case "ControlImplementationHistory.status":
 		if e.ComplexityRoot.ControlImplementationHistory.Status == nil {
 			break
@@ -5410,6 +6032,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementationHistory.Tags(childComplexity), true
+	case "ControlImplementationHistory.title":
+		if e.ComplexityRoot.ControlImplementationHistory.Title == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.Title(childComplexity), true
 	case "ControlImplementationHistory.updatedAt":
 		if e.ComplexityRoot.ControlImplementationHistory.UpdatedAt == nil {
 			break
@@ -5515,6 +6143,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlObjectiveHistory.DisplayID(childComplexity), true
+	case "ControlObjectiveHistory.externalID":
+		if e.ComplexityRoot.ControlObjectiveHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlObjectiveHistory.ExternalID(childComplexity), true
 	case "ControlObjectiveHistory.historyTime":
 		if e.ComplexityRoot.ControlObjectiveHistory.HistoryTime == nil {
 			break
@@ -5527,12 +6161,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlObjectiveHistory.ID(childComplexity), true
+	case "ControlObjectiveHistory.integrationRunID":
+		if e.ComplexityRoot.ControlObjectiveHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlObjectiveHistory.IntegrationRunID(childComplexity), true
 	case "ControlObjectiveHistory.internalNotes":
 		if e.ComplexityRoot.ControlObjectiveHistory.InternalNotes == nil {
 			break
 		}
 
 		return e.ComplexityRoot.ControlObjectiveHistory.InternalNotes(childComplexity), true
+	case "ControlObjectiveHistory.managedBy":
+		if e.ComplexityRoot.ControlObjectiveHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlObjectiveHistory.ManagedBy(childComplexity), true
 	case "ControlObjectiveHistory.name":
 		if e.ComplexityRoot.ControlObjectiveHistory.Name == nil {
 			break
@@ -5569,6 +6215,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlObjectiveHistory.Source(childComplexity), true
+	case "ControlObjectiveHistory.sourceDefinitionID":
+		if e.ComplexityRoot.ControlObjectiveHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlObjectiveHistory.SourceDefinitionID(childComplexity), true
+	case "ControlObjectiveHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.ControlObjectiveHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlObjectiveHistory.SourceDefinitionVersion(childComplexity), true
+	case "ControlObjectiveHistory.sourceInstanceID":
+		if e.ComplexityRoot.ControlObjectiveHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlObjectiveHistory.SourceInstanceID(childComplexity), true
+	case "ControlObjectiveHistory.sourceKey":
+		if e.ComplexityRoot.ControlObjectiveHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlObjectiveHistory.SourceKey(childComplexity), true
 	case "ControlObjectiveHistory.status":
 		if e.ComplexityRoot.ControlObjectiveHistory.Status == nil {
 			break
@@ -5716,6 +6386,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.CustomDomainHistory.OwnerID(childComplexity), true
+	case "CustomDomainHistory.purpose":
+		if e.ComplexityRoot.CustomDomainHistory.Purpose == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CustomDomainHistory.Purpose(childComplexity), true
 	case "CustomDomainHistory.ref":
 		if e.ComplexityRoot.CustomDomainHistory.Ref == nil {
 			break
@@ -6067,6 +6743,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EmailTemplateHistory.Description(childComplexity), true
+	case "EmailTemplateHistory.externalID":
+		if e.ComplexityRoot.EmailTemplateHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EmailTemplateHistory.ExternalID(childComplexity), true
 	case "EmailTemplateHistory.format":
 		if e.ComplexityRoot.EmailTemplateHistory.Format == nil {
 			break
@@ -6091,6 +6773,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EmailTemplateHistory.IntegrationID(childComplexity), true
+	case "EmailTemplateHistory.integrationRunID":
+		if e.ComplexityRoot.EmailTemplateHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EmailTemplateHistory.IntegrationRunID(childComplexity), true
 	case "EmailTemplateHistory.internalNotes":
 		if e.ComplexityRoot.EmailTemplateHistory.InternalNotes == nil {
 			break
@@ -6109,6 +6797,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EmailTemplateHistory.Locale(childComplexity), true
+	case "EmailTemplateHistory.managedBy":
+		if e.ComplexityRoot.EmailTemplateHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EmailTemplateHistory.ManagedBy(childComplexity), true
 	case "EmailTemplateHistory.metadata":
 		if e.ComplexityRoot.EmailTemplateHistory.Metadata == nil {
 			break
@@ -6145,6 +6839,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EmailTemplateHistory.Revision(childComplexity), true
+	case "EmailTemplateHistory.sourceDefinitionID":
+		if e.ComplexityRoot.EmailTemplateHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EmailTemplateHistory.SourceDefinitionID(childComplexity), true
+	case "EmailTemplateHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.EmailTemplateHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EmailTemplateHistory.SourceDefinitionVersion(childComplexity), true
+	case "EmailTemplateHistory.sourceInstanceID":
+		if e.ComplexityRoot.EmailTemplateHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EmailTemplateHistory.SourceInstanceID(childComplexity), true
+	case "EmailTemplateHistory.sourceKey":
+		if e.ComplexityRoot.EmailTemplateHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EmailTemplateHistory.SourceKey(childComplexity), true
 	case "EmailTemplateHistory.systemInternalID":
 		if e.ComplexityRoot.EmailTemplateHistory.SystemInternalID == nil {
 			break
@@ -6238,6 +6956,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.EmailTemplateHistoryEdge.Node(childComplexity), true
 
+	case "EntityHistory.address":
+		if e.ComplexityRoot.EntityHistory.Address == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EntityHistory.Address(childComplexity), true
 	case "EntityHistory.aliases":
 		if e.ComplexityRoot.EntityHistory.Aliases == nil {
 			break
@@ -6268,18 +6992,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EntityHistory.BillingModel(childComplexity), true
-	case "EntityHistory.catalogEntityID":
-		if e.ComplexityRoot.EntityHistory.CatalogEntityID == nil {
+	case "EntityHistory.catalogID":
+		if e.ComplexityRoot.EntityHistory.CatalogID == nil {
 			break
 		}
 
-		return e.ComplexityRoot.EntityHistory.CatalogEntityID(childComplexity), true
-	case "EntityHistory.catalogEntityKey":
-		if e.ComplexityRoot.EntityHistory.CatalogEntityKey == nil {
+		return e.ComplexityRoot.EntityHistory.CatalogID(childComplexity), true
+	case "EntityHistory.catalogKey":
+		if e.ComplexityRoot.EntityHistory.CatalogKey == nil {
 			break
 		}
 
-		return e.ComplexityRoot.EntityHistory.CatalogEntityKey(childComplexity), true
+		return e.ComplexityRoot.EntityHistory.CatalogKey(childComplexity), true
 	case "EntityHistory.contractEndDate":
 		if e.ComplexityRoot.EntityHistory.ContractEndDate == nil {
 			break
@@ -6328,6 +7052,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EntityHistory.Domains(childComplexity), true
+	case "EntityHistory.entityCategoryID":
+		if e.ComplexityRoot.EntityHistory.EntityCategoryID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EntityHistory.EntityCategoryID(childComplexity), true
+	case "EntityHistory.entityCategoryName":
+		if e.ComplexityRoot.EntityHistory.EntityCategoryName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EntityHistory.EntityCategoryName(childComplexity), true
 	case "EntityHistory.entityRelationshipStateID":
 		if e.ComplexityRoot.EntityHistory.EntityRelationshipStateID == nil {
 			break
@@ -6532,6 +7268,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EntityHistory.ProvidedServices(childComplexity), true
+	case "EntityHistory.rawIngestPayload":
+		if e.ComplexityRoot.EntityHistory.RawIngestPayload == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EntityHistory.RawIngestPayload(childComplexity), true
 	case "EntityHistory.ref":
 		if e.ComplexityRoot.EntityHistory.Ref == nil {
 			break
@@ -6634,6 +7376,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EntityHistory.SourceInstanceID(childComplexity), true
+	case "EntityHistory.sourceKey":
+		if e.ComplexityRoot.EntityHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EntityHistory.SourceKey(childComplexity), true
 	case "EntityHistory.spendCurrency":
 		if e.ComplexityRoot.EntityHistory.SpendCurrency == nil {
 			break
@@ -6700,6 +7448,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EntityHistory.UpdatedByImpersonator(childComplexity), true
+	case "EntityHistory.vatNumber":
+		if e.ComplexityRoot.EntityHistory.VatNumber == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EntityHistory.VatNumber(childComplexity), true
 	case "EntityHistory.vendorMetadata":
 		if e.ComplexityRoot.EntityHistory.VendorMetadata == nil {
 			break
@@ -6916,6 +7670,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EvidenceHistory.EnvironmentName(childComplexity), true
+	case "EvidenceHistory.externalID":
+		if e.ComplexityRoot.EvidenceHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EvidenceHistory.ExternalID(childComplexity), true
 	case "EvidenceHistory.externalUUID":
 		if e.ComplexityRoot.EvidenceHistory.ExternalUUID == nil {
 			break
@@ -6934,12 +7694,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EvidenceHistory.ID(childComplexity), true
+	case "EvidenceHistory.integrationRunID":
+		if e.ComplexityRoot.EvidenceHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EvidenceHistory.IntegrationRunID(childComplexity), true
 	case "EvidenceHistory.isAutomated":
 		if e.ComplexityRoot.EvidenceHistory.IsAutomated == nil {
 			break
 		}
 
 		return e.ComplexityRoot.EvidenceHistory.IsAutomated(childComplexity), true
+	case "EvidenceHistory.managedBy":
+		if e.ComplexityRoot.EvidenceHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EvidenceHistory.ManagedBy(childComplexity), true
 	case "EvidenceHistory.name":
 		if e.ComplexityRoot.EvidenceHistory.Name == nil {
 			break
@@ -6994,6 +7766,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EvidenceHistory.Source(childComplexity), true
+	case "EvidenceHistory.sourceDefinitionID":
+		if e.ComplexityRoot.EvidenceHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EvidenceHistory.SourceDefinitionID(childComplexity), true
+	case "EvidenceHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.EvidenceHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EvidenceHistory.SourceDefinitionVersion(childComplexity), true
+	case "EvidenceHistory.sourceInstanceID":
+		if e.ComplexityRoot.EvidenceHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EvidenceHistory.SourceInstanceID(childComplexity), true
+	case "EvidenceHistory.sourceKey":
+		if e.ComplexityRoot.EvidenceHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EvidenceHistory.SourceKey(childComplexity), true
 	case "EvidenceHistory.status":
 		if e.ComplexityRoot.EvidenceHistory.Status == nil {
 			break
@@ -7837,6 +8633,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.FindingHistory.SourceInstanceID(childComplexity), true
+	case "FindingHistory.sourceKey":
+		if e.ComplexityRoot.FindingHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FindingHistory.SourceKey(childComplexity), true
 	case "FindingHistory.sourceUpdatedAt":
 		if e.ComplexityRoot.FindingHistory.SourceUpdatedAt == nil {
 			break
@@ -7990,6 +8792,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.GroupHistory.DisplayName(childComplexity), true
+	case "GroupHistory.externalID":
+		if e.ComplexityRoot.GroupHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GroupHistory.ExternalID(childComplexity), true
 	case "GroupHistory.gravatarLogoURL":
 		if e.ComplexityRoot.GroupHistory.GravatarLogoURL == nil {
 			break
@@ -8008,6 +8816,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.GroupHistory.ID(childComplexity), true
+	case "GroupHistory.integrationRunID":
+		if e.ComplexityRoot.GroupHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GroupHistory.IntegrationRunID(childComplexity), true
 	case "GroupHistory.isManaged":
 		if e.ComplexityRoot.GroupHistory.IsManaged == nil {
 			break
@@ -8020,6 +8834,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.GroupHistory.LogoURL(childComplexity), true
+	case "GroupHistory.managedBy":
+		if e.ComplexityRoot.GroupHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GroupHistory.ManagedBy(childComplexity), true
 	case "GroupHistory.name":
 		if e.ComplexityRoot.GroupHistory.Name == nil {
 			break
@@ -8086,6 +8906,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.GroupHistory.ScimGroupMailing(childComplexity), true
+	case "GroupHistory.sourceDefinitionID":
+		if e.ComplexityRoot.GroupHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GroupHistory.SourceDefinitionID(childComplexity), true
+	case "GroupHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.GroupHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GroupHistory.SourceDefinitionVersion(childComplexity), true
+	case "GroupHistory.sourceInstanceID":
+		if e.ComplexityRoot.GroupHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GroupHistory.SourceInstanceID(childComplexity), true
+	case "GroupHistory.sourceKey":
+		if e.ComplexityRoot.GroupHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.GroupHistory.SourceKey(childComplexity), true
 	case "GroupHistory.tags":
 		if e.ComplexityRoot.GroupHistory.Tags == nil {
 			break
@@ -8377,12 +9221,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.HushHistory.CreatedBy(childComplexity), true
-	case "HushHistory.credentialSet":
-		if e.ComplexityRoot.HushHistory.CredentialSet == nil {
-			break
-		}
-
-		return e.ComplexityRoot.HushHistory.CredentialSet(childComplexity), true
 	case "HushHistory.description":
 		if e.ComplexityRoot.HushHistory.Description == nil {
 			break
@@ -8596,6 +9434,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.IdentityHolderHistory.EnvironmentName(childComplexity), true
+	case "IdentityHolderHistory.externalID":
+		if e.ComplexityRoot.IdentityHolderHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.IdentityHolderHistory.ExternalID(childComplexity), true
 	case "IdentityHolderHistory.externalReferenceID":
 		if e.ComplexityRoot.IdentityHolderHistory.ExternalReferenceID == nil {
 			break
@@ -8632,6 +9476,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.IdentityHolderHistory.IdentityHolderType(childComplexity), true
+	case "IdentityHolderHistory.integrationRunID":
+		if e.ComplexityRoot.IdentityHolderHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.IdentityHolderHistory.IntegrationRunID(childComplexity), true
 	case "IdentityHolderHistory.internalOwner":
 		if e.ComplexityRoot.IdentityHolderHistory.InternalOwner == nil {
 			break
@@ -8674,6 +9524,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.IdentityHolderHistory.Location(childComplexity), true
+	case "IdentityHolderHistory.managedBy":
+		if e.ComplexityRoot.IdentityHolderHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.IdentityHolderHistory.ManagedBy(childComplexity), true
 	case "IdentityHolderHistory.metadata":
 		if e.ComplexityRoot.IdentityHolderHistory.Metadata == nil {
 			break
@@ -8716,6 +9572,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.IdentityHolderHistory.ScopeName(childComplexity), true
+	case "IdentityHolderHistory.sourceDefinitionID":
+		if e.ComplexityRoot.IdentityHolderHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.IdentityHolderHistory.SourceDefinitionID(childComplexity), true
+	case "IdentityHolderHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.IdentityHolderHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.IdentityHolderHistory.SourceDefinitionVersion(childComplexity), true
+	case "IdentityHolderHistory.sourceInstanceID":
+		if e.ComplexityRoot.IdentityHolderHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.IdentityHolderHistory.SourceInstanceID(childComplexity), true
+	case "IdentityHolderHistory.sourceKey":
+		if e.ComplexityRoot.IdentityHolderHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.IdentityHolderHistory.SourceKey(childComplexity), true
 	case "IdentityHolderHistory.startDate":
 		if e.ComplexityRoot.IdentityHolderHistory.StartDate == nil {
 			break
@@ -8905,6 +9785,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.InternalPolicyHistory.ExternalFileID(childComplexity), true
+	case "InternalPolicyHistory.externalID":
+		if e.ComplexityRoot.InternalPolicyHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.InternalPolicyHistory.ExternalID(childComplexity), true
 	case "InternalPolicyHistory.externalUUID":
 		if e.ComplexityRoot.InternalPolicyHistory.ExternalUUID == nil {
 			break
@@ -9043,6 +9929,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.InternalPolicyHistory.SourceInstanceID(childComplexity), true
+	case "InternalPolicyHistory.sourceKey":
+		if e.ComplexityRoot.InternalPolicyHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.InternalPolicyHistory.SourceKey(childComplexity), true
 	case "InternalPolicyHistory.status":
 		if e.ComplexityRoot.InternalPolicyHistory.Status == nil {
 			break
@@ -9265,6 +10157,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.MappedControlHistory.CreatedBy(childComplexity), true
+	case "MappedControlHistory.externalID":
+		if e.ComplexityRoot.MappedControlHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MappedControlHistory.ExternalID(childComplexity), true
 	case "MappedControlHistory.historyTime":
 		if e.ComplexityRoot.MappedControlHistory.HistoryTime == nil {
 			break
@@ -9277,12 +10175,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.MappedControlHistory.ID(childComplexity), true
+	case "MappedControlHistory.integrationRunID":
+		if e.ComplexityRoot.MappedControlHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MappedControlHistory.IntegrationRunID(childComplexity), true
 	case "MappedControlHistory.internalNotes":
 		if e.ComplexityRoot.MappedControlHistory.InternalNotes == nil {
 			break
 		}
 
 		return e.ComplexityRoot.MappedControlHistory.InternalNotes(childComplexity), true
+	case "MappedControlHistory.managedBy":
+		if e.ComplexityRoot.MappedControlHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MappedControlHistory.ManagedBy(childComplexity), true
 	case "MappedControlHistory.mappingType":
 		if e.ComplexityRoot.MappedControlHistory.MappingType == nil {
 			break
@@ -9319,6 +10229,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.MappedControlHistory.Source(childComplexity), true
+	case "MappedControlHistory.sourceDefinitionID":
+		if e.ComplexityRoot.MappedControlHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MappedControlHistory.SourceDefinitionID(childComplexity), true
+	case "MappedControlHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.MappedControlHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MappedControlHistory.SourceDefinitionVersion(childComplexity), true
+	case "MappedControlHistory.sourceInstanceID":
+		if e.ComplexityRoot.MappedControlHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MappedControlHistory.SourceInstanceID(childComplexity), true
+	case "MappedControlHistory.sourceKey":
+		if e.ComplexityRoot.MappedControlHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MappedControlHistory.SourceKey(childComplexity), true
 	case "MappedControlHistory.systemInternalID":
 		if e.ComplexityRoot.MappedControlHistory.SystemInternalID == nil {
 			break
@@ -9418,6 +10352,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.NarrativeHistory.DisplayID(childComplexity), true
+	case "NarrativeHistory.externalID":
+		if e.ComplexityRoot.NarrativeHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NarrativeHistory.ExternalID(childComplexity), true
 	case "NarrativeHistory.historyTime":
 		if e.ComplexityRoot.NarrativeHistory.HistoryTime == nil {
 			break
@@ -9430,12 +10370,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.NarrativeHistory.ID(childComplexity), true
+	case "NarrativeHistory.integrationRunID":
+		if e.ComplexityRoot.NarrativeHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NarrativeHistory.IntegrationRunID(childComplexity), true
 	case "NarrativeHistory.internalNotes":
 		if e.ComplexityRoot.NarrativeHistory.InternalNotes == nil {
 			break
 		}
 
 		return e.ComplexityRoot.NarrativeHistory.InternalNotes(childComplexity), true
+	case "NarrativeHistory.managedBy":
+		if e.ComplexityRoot.NarrativeHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NarrativeHistory.ManagedBy(childComplexity), true
 	case "NarrativeHistory.name":
 		if e.ComplexityRoot.NarrativeHistory.Name == nil {
 			break
@@ -9460,6 +10412,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.NarrativeHistory.Ref(childComplexity), true
+	case "NarrativeHistory.sourceDefinitionID":
+		if e.ComplexityRoot.NarrativeHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NarrativeHistory.SourceDefinitionID(childComplexity), true
+	case "NarrativeHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.NarrativeHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NarrativeHistory.SourceDefinitionVersion(childComplexity), true
+	case "NarrativeHistory.sourceInstanceID":
+		if e.ComplexityRoot.NarrativeHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NarrativeHistory.SourceInstanceID(childComplexity), true
+	case "NarrativeHistory.sourceKey":
+		if e.ComplexityRoot.NarrativeHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NarrativeHistory.SourceKey(childComplexity), true
 	case "NarrativeHistory.systemInternalID":
 		if e.ComplexityRoot.NarrativeHistory.SystemInternalID == nil {
 			break
@@ -10303,6 +11279,141 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.OrgMembershipHistoryEdge.Node(childComplexity), true
 
+	case "OrganizationBrandingSettingHistory.backgroundColor":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.BackgroundColor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.BackgroundColor(childComplexity), true
+	case "OrganizationBrandingSettingHistory.createdAt":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.CreatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.CreatedAt(childComplexity), true
+	case "OrganizationBrandingSettingHistory.createdBy":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.CreatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.CreatedBy(childComplexity), true
+	case "OrganizationBrandingSettingHistory.fontFamily":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.FontFamily == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.FontFamily(childComplexity), true
+	case "OrganizationBrandingSettingHistory.historyTime":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.HistoryTime == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.HistoryTime(childComplexity), true
+	case "OrganizationBrandingSettingHistory.id":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.ID(childComplexity), true
+	case "OrganizationBrandingSettingHistory.operation":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.Operation == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.Operation(childComplexity), true
+	case "OrganizationBrandingSettingHistory.organizationID":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.OrganizationID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.OrganizationID(childComplexity), true
+	case "OrganizationBrandingSettingHistory.primaryColor":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.PrimaryColor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.PrimaryColor(childComplexity), true
+	case "OrganizationBrandingSettingHistory.ref":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.Ref == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.Ref(childComplexity), true
+	case "OrganizationBrandingSettingHistory.removeAssessmentBranding":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.RemoveAssessmentBranding == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.RemoveAssessmentBranding(childComplexity), true
+	case "OrganizationBrandingSettingHistory.secondaryColor":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.SecondaryColor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.SecondaryColor(childComplexity), true
+	case "OrganizationBrandingSettingHistory.tags":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.Tags == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.Tags(childComplexity), true
+	case "OrganizationBrandingSettingHistory.textColor":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.TextColor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.TextColor(childComplexity), true
+	case "OrganizationBrandingSettingHistory.updatedAt":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.UpdatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.UpdatedAt(childComplexity), true
+	case "OrganizationBrandingSettingHistory.updatedBy":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.UpdatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.UpdatedBy(childComplexity), true
+	case "OrganizationBrandingSettingHistory.updatedByImpersonator":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.UpdatedByImpersonator == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.UpdatedByImpersonator(childComplexity), true
+
+	case "OrganizationBrandingSettingHistoryConnection.edges":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistoryConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistoryConnection.Edges(childComplexity), true
+	case "OrganizationBrandingSettingHistoryConnection.pageInfo":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistoryConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistoryConnection.PageInfo(childComplexity), true
+	case "OrganizationBrandingSettingHistoryConnection.totalCount":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistoryConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistoryConnection.TotalCount(childComplexity), true
+
+	case "OrganizationBrandingSettingHistoryEdge.cursor":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistoryEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistoryEdge.Cursor(childComplexity), true
+	case "OrganizationBrandingSettingHistoryEdge.node":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistoryEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistoryEdge.Node(childComplexity), true
+
 	case "OrganizationHistory.avatarLocalFileID":
 		if e.ComplexityRoot.OrganizationHistory.AvatarLocalFileID == nil {
 			break
@@ -10498,12 +11609,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.OrganizationSettingHistory.BillingPhone(childComplexity), true
-	case "OrganizationSettingHistory.complianceWebhookToken":
-		if e.ComplexityRoot.OrganizationSettingHistory.ComplianceWebhookToken == nil {
-			break
-		}
-
-		return e.ComplexityRoot.OrganizationSettingHistory.ComplianceWebhookToken(childComplexity), true
 	case "OrganizationSettingHistory.createdAt":
 		if e.ComplexityRoot.OrganizationSettingHistory.CreatedAt == nil {
 			break
@@ -10522,6 +11627,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.OrganizationSettingHistory.Domains(childComplexity), true
+	case "OrganizationSettingHistory.externalSharingEnabled":
+		if e.ComplexityRoot.OrganizationSettingHistory.ExternalSharingEnabled == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationSettingHistory.ExternalSharingEnabled(childComplexity), true
 	case "OrganizationSettingHistory.geoLocation":
 		if e.ComplexityRoot.OrganizationSettingHistory.GeoLocation == nil {
 			break
@@ -10558,12 +11669,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.OrganizationSettingHistory.IdentityProviderClientID(childComplexity), true
-	case "OrganizationSettingHistory.identityProviderClientSecret":
-		if e.ComplexityRoot.OrganizationSettingHistory.IdentityProviderClientSecret == nil {
-			break
-		}
-
-		return e.ComplexityRoot.OrganizationSettingHistory.IdentityProviderClientSecret(childComplexity), true
 	case "OrganizationSettingHistory.identityProviderEntityID":
 		if e.ComplexityRoot.OrganizationSettingHistory.IdentityProviderEntityID == nil {
 			break
@@ -10874,6 +11979,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.PlatformHistory.EstimatedMonthlyCost(childComplexity), true
+	case "PlatformHistory.externalID":
+		if e.ComplexityRoot.PlatformHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PlatformHistory.ExternalID(childComplexity), true
 	case "PlatformHistory.externalReferenceID":
 		if e.ComplexityRoot.PlatformHistory.ExternalReferenceID == nil {
 			break
@@ -10898,6 +12009,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.PlatformHistory.ID(childComplexity), true
+	case "PlatformHistory.integrationRunID":
+		if e.ComplexityRoot.PlatformHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PlatformHistory.IntegrationRunID(childComplexity), true
 	case "PlatformHistory.internalOwner":
 		if e.ComplexityRoot.PlatformHistory.InternalOwner == nil {
 			break
@@ -10922,6 +12039,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.PlatformHistory.InternalOwnerUserID(childComplexity), true
+	case "PlatformHistory.managedBy":
+		if e.ComplexityRoot.PlatformHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PlatformHistory.ManagedBy(childComplexity), true
 	case "PlatformHistory.metadata":
 		if e.ComplexityRoot.PlatformHistory.Metadata == nil {
 			break
@@ -11054,12 +12177,36 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.PlatformHistory.SecurityTierName(childComplexity), true
+	case "PlatformHistory.sourceDefinitionID":
+		if e.ComplexityRoot.PlatformHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PlatformHistory.SourceDefinitionID(childComplexity), true
+	case "PlatformHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.PlatformHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PlatformHistory.SourceDefinitionVersion(childComplexity), true
 	case "PlatformHistory.sourceIdentifier":
 		if e.ComplexityRoot.PlatformHistory.SourceIdentifier == nil {
 			break
 		}
 
 		return e.ComplexityRoot.PlatformHistory.SourceIdentifier(childComplexity), true
+	case "PlatformHistory.sourceInstanceID":
+		if e.ComplexityRoot.PlatformHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PlatformHistory.SourceInstanceID(childComplexity), true
+	case "PlatformHistory.sourceKey":
+		if e.ComplexityRoot.PlatformHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.PlatformHistory.SourceKey(childComplexity), true
 	case "PlatformHistory.sourceType":
 		if e.ComplexityRoot.PlatformHistory.SourceType == nil {
 			break
@@ -11261,6 +12408,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ProcedureHistory.ExternalFileID(childComplexity), true
+	case "ProcedureHistory.externalID":
+		if e.ComplexityRoot.ProcedureHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProcedureHistory.ExternalID(childComplexity), true
 	case "ProcedureHistory.fileID":
 		if e.ComplexityRoot.ProcedureHistory.FileID == nil {
 			break
@@ -11393,6 +12546,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ProcedureHistory.SourceInstanceID(childComplexity), true
+	case "ProcedureHistory.sourceKey":
+		if e.ComplexityRoot.ProcedureHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProcedureHistory.SourceKey(childComplexity), true
 	case "ProcedureHistory.status":
 		if e.ComplexityRoot.ProcedureHistory.Status == nil {
 			break
@@ -11558,6 +12717,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ProgramHistory.EndDate(childComplexity), true
+	case "ProgramHistory.externalID":
+		if e.ComplexityRoot.ProgramHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProgramHistory.ExternalID(childComplexity), true
 	case "ProgramHistory.externalUUID":
 		if e.ComplexityRoot.ProgramHistory.ExternalUUID == nil {
 			break
@@ -11594,6 +12759,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ProgramHistory.ID(childComplexity), true
+	case "ProgramHistory.integrationRunID":
+		if e.ComplexityRoot.ProgramHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProgramHistory.IntegrationRunID(childComplexity), true
+	case "ProgramHistory.managedBy":
+		if e.ComplexityRoot.ProgramHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProgramHistory.ManagedBy(childComplexity), true
 	case "ProgramHistory.name":
 		if e.ComplexityRoot.ProgramHistory.Name == nil {
 			break
@@ -11648,6 +12825,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ProgramHistory.Ref(childComplexity), true
+	case "ProgramHistory.sourceDefinitionID":
+		if e.ComplexityRoot.ProgramHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProgramHistory.SourceDefinitionID(childComplexity), true
+	case "ProgramHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.ProgramHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProgramHistory.SourceDefinitionVersion(childComplexity), true
+	case "ProgramHistory.sourceInstanceID":
+		if e.ComplexityRoot.ProgramHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProgramHistory.SourceInstanceID(childComplexity), true
+	case "ProgramHistory.sourceKey":
+		if e.ComplexityRoot.ProgramHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProgramHistory.SourceKey(childComplexity), true
 	case "ProgramHistory.startDate":
 		if e.ComplexityRoot.ProgramHistory.StartDate == nil {
 			break
@@ -12219,6 +13420,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.OrgMembershipHistories(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].(*historygenerated.OrgMembershipHistoryOrder), args["where"].(*historygenerated.OrgMembershipHistoryWhereInput)), true
+	case "Query.organizationBrandingSettingHistories":
+		if e.ComplexityRoot.Query.OrganizationBrandingSettingHistories == nil {
+			break
+		}
+
+		args, err := ec.field_Query_organizationBrandingSettingHistories_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.OrganizationBrandingSettingHistories(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].(*historygenerated.OrganizationBrandingSettingHistoryOrder), args["where"].(*historygenerated.OrganizationBrandingSettingHistoryWhereInput)), true
 	case "Query.organizationHistories":
 		if e.ComplexityRoot.Query.OrganizationHistories == nil {
 			break
@@ -12296,6 +13508,28 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.RemediationHistories(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].(*historygenerated.RemediationHistoryOrder), args["where"].(*historygenerated.RemediationHistoryWhereInput)), true
+	case "Query.reportHistories":
+		if e.ComplexityRoot.Query.ReportHistories == nil {
+			break
+		}
+
+		args, err := ec.field_Query_reportHistories_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.ReportHistories(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].(*historygenerated.ReportHistoryOrder), args["where"].(*historygenerated.ReportHistoryWhereInput)), true
+	case "Query.reportMembershipHistories":
+		if e.ComplexityRoot.Query.ReportMembershipHistories == nil {
+			break
+		}
+
+		args, err := ec.field_Query_reportMembershipHistories_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.ReportMembershipHistories(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].(*historygenerated.ReportMembershipHistoryOrder), args["where"].(*historygenerated.ReportMembershipHistoryWhereInput)), true
 	case "Query.reviewHistories":
 		if e.ComplexityRoot.Query.ReviewHistories == nil {
 			break
@@ -12673,6 +13907,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.RemediationHistory.Instructions(childComplexity), true
+	case "RemediationHistory.integrationRunID":
+		if e.ComplexityRoot.RemediationHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RemediationHistory.IntegrationRunID(childComplexity), true
 	case "RemediationHistory.intent":
 		if e.ComplexityRoot.RemediationHistory.Intent == nil {
 			break
@@ -12685,6 +13925,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.RemediationHistory.InternalNotes(childComplexity), true
+	case "RemediationHistory.managedBy":
+		if e.ComplexityRoot.RemediationHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RemediationHistory.ManagedBy(childComplexity), true
 	case "RemediationHistory.metadata":
 		if e.ComplexityRoot.RemediationHistory.Metadata == nil {
 			break
@@ -12751,6 +13997,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.RemediationHistory.Source(childComplexity), true
+	case "RemediationHistory.sourceDefinitionID":
+		if e.ComplexityRoot.RemediationHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RemediationHistory.SourceDefinitionID(childComplexity), true
+	case "RemediationHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.RemediationHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RemediationHistory.SourceDefinitionVersion(childComplexity), true
+	case "RemediationHistory.sourceInstanceID":
+		if e.ComplexityRoot.RemediationHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RemediationHistory.SourceInstanceID(childComplexity), true
+	case "RemediationHistory.sourceKey":
+		if e.ComplexityRoot.RemediationHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RemediationHistory.SourceKey(childComplexity), true
 	case "RemediationHistory.state":
 		if e.ComplexityRoot.RemediationHistory.State == nil {
 			break
@@ -12856,6 +14126,270 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.RemediationHistoryEdge.Node(childComplexity), true
 
+	case "ReportHistory.createdAt":
+		if e.ComplexityRoot.ReportHistory.CreatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.CreatedAt(childComplexity), true
+	case "ReportHistory.createdBy":
+		if e.ComplexityRoot.ReportHistory.CreatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.CreatedBy(childComplexity), true
+	case "ReportHistory.displayID":
+		if e.ComplexityRoot.ReportHistory.DisplayID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.DisplayID(childComplexity), true
+	case "ReportHistory.historyTime":
+		if e.ComplexityRoot.ReportHistory.HistoryTime == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.HistoryTime(childComplexity), true
+	case "ReportHistory.id":
+		if e.ComplexityRoot.ReportHistory.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.ID(childComplexity), true
+	case "ReportHistory.name":
+		if e.ComplexityRoot.ReportHistory.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.Name(childComplexity), true
+	case "ReportHistory.operation":
+		if e.ComplexityRoot.ReportHistory.Operation == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.Operation(childComplexity), true
+	case "ReportHistory.ownerID":
+		if e.ComplexityRoot.ReportHistory.OwnerID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.OwnerID(childComplexity), true
+	case "ReportHistory.query":
+		if e.ComplexityRoot.ReportHistory.Query == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.Query(childComplexity), true
+	case "ReportHistory.ref":
+		if e.ComplexityRoot.ReportHistory.Ref == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.Ref(childComplexity), true
+	case "ReportHistory.reportKindID":
+		if e.ComplexityRoot.ReportHistory.ReportKindID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.ReportKindID(childComplexity), true
+	case "ReportHistory.reportKindName":
+		if e.ComplexityRoot.ReportHistory.ReportKindName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.ReportKindName(childComplexity), true
+	case "ReportHistory.reportOwnerID":
+		if e.ComplexityRoot.ReportHistory.ReportOwnerID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.ReportOwnerID(childComplexity), true
+	case "ReportHistory.requestorID":
+		if e.ComplexityRoot.ReportHistory.RequestorID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.RequestorID(childComplexity), true
+	case "ReportHistory.status":
+		if e.ComplexityRoot.ReportHistory.Status == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.Status(childComplexity), true
+	case "ReportHistory.tags":
+		if e.ComplexityRoot.ReportHistory.Tags == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.Tags(childComplexity), true
+	case "ReportHistory.updatedAt":
+		if e.ComplexityRoot.ReportHistory.UpdatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.UpdatedAt(childComplexity), true
+	case "ReportHistory.updatedBy":
+		if e.ComplexityRoot.ReportHistory.UpdatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.UpdatedBy(childComplexity), true
+	case "ReportHistory.updatedByImpersonator":
+		if e.ComplexityRoot.ReportHistory.UpdatedByImpersonator == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.UpdatedByImpersonator(childComplexity), true
+	case "ReportHistory.variables":
+		if e.ComplexityRoot.ReportHistory.Variables == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.Variables(childComplexity), true
+	case "ReportHistory.visibility":
+		if e.ComplexityRoot.ReportHistory.Visibility == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistory.Visibility(childComplexity), true
+
+	case "ReportHistoryConnection.edges":
+		if e.ComplexityRoot.ReportHistoryConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistoryConnection.Edges(childComplexity), true
+	case "ReportHistoryConnection.pageInfo":
+		if e.ComplexityRoot.ReportHistoryConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistoryConnection.PageInfo(childComplexity), true
+	case "ReportHistoryConnection.totalCount":
+		if e.ComplexityRoot.ReportHistoryConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistoryConnection.TotalCount(childComplexity), true
+
+	case "ReportHistoryEdge.cursor":
+		if e.ComplexityRoot.ReportHistoryEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistoryEdge.Cursor(childComplexity), true
+	case "ReportHistoryEdge.node":
+		if e.ComplexityRoot.ReportHistoryEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportHistoryEdge.Node(childComplexity), true
+
+	case "ReportMembershipHistory.createdAt":
+		if e.ComplexityRoot.ReportMembershipHistory.CreatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistory.CreatedAt(childComplexity), true
+	case "ReportMembershipHistory.createdBy":
+		if e.ComplexityRoot.ReportMembershipHistory.CreatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistory.CreatedBy(childComplexity), true
+	case "ReportMembershipHistory.historyTime":
+		if e.ComplexityRoot.ReportMembershipHistory.HistoryTime == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistory.HistoryTime(childComplexity), true
+	case "ReportMembershipHistory.id":
+		if e.ComplexityRoot.ReportMembershipHistory.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistory.ID(childComplexity), true
+	case "ReportMembershipHistory.operation":
+		if e.ComplexityRoot.ReportMembershipHistory.Operation == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistory.Operation(childComplexity), true
+	case "ReportMembershipHistory.ref":
+		if e.ComplexityRoot.ReportMembershipHistory.Ref == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistory.Ref(childComplexity), true
+	case "ReportMembershipHistory.reportID":
+		if e.ComplexityRoot.ReportMembershipHistory.ReportID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistory.ReportID(childComplexity), true
+	case "ReportMembershipHistory.role":
+		if e.ComplexityRoot.ReportMembershipHistory.Role == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistory.Role(childComplexity), true
+	case "ReportMembershipHistory.updatedAt":
+		if e.ComplexityRoot.ReportMembershipHistory.UpdatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistory.UpdatedAt(childComplexity), true
+	case "ReportMembershipHistory.updatedBy":
+		if e.ComplexityRoot.ReportMembershipHistory.UpdatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistory.UpdatedBy(childComplexity), true
+	case "ReportMembershipHistory.updatedByImpersonator":
+		if e.ComplexityRoot.ReportMembershipHistory.UpdatedByImpersonator == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistory.UpdatedByImpersonator(childComplexity), true
+	case "ReportMembershipHistory.userID":
+		if e.ComplexityRoot.ReportMembershipHistory.UserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistory.UserID(childComplexity), true
+
+	case "ReportMembershipHistoryConnection.edges":
+		if e.ComplexityRoot.ReportMembershipHistoryConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistoryConnection.Edges(childComplexity), true
+	case "ReportMembershipHistoryConnection.pageInfo":
+		if e.ComplexityRoot.ReportMembershipHistoryConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistoryConnection.PageInfo(childComplexity), true
+	case "ReportMembershipHistoryConnection.totalCount":
+		if e.ComplexityRoot.ReportMembershipHistoryConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistoryConnection.TotalCount(childComplexity), true
+
+	case "ReportMembershipHistoryEdge.cursor":
+		if e.ComplexityRoot.ReportMembershipHistoryEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistoryEdge.Cursor(childComplexity), true
+	case "ReportMembershipHistoryEdge.node":
+		if e.ComplexityRoot.ReportMembershipHistoryEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReportMembershipHistoryEdge.Node(childComplexity), true
+
 	case "ReviewHistory.approved":
 		if e.ComplexityRoot.ReviewHistory.Approved == nil {
 			break
@@ -12892,6 +14426,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ReviewHistory.CreatedBy(childComplexity), true
+	case "ReviewHistory.delegateGroupID":
+		if e.ComplexityRoot.ReviewHistory.DelegateGroupID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.DelegateGroupID(childComplexity), true
+	case "ReviewHistory.delegateIdentityHolderID":
+		if e.ComplexityRoot.ReviewHistory.DelegateIdentityHolderID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.DelegateIdentityHolderID(childComplexity), true
+	case "ReviewHistory.delegateName":
+		if e.ComplexityRoot.ReviewHistory.DelegateName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.DelegateName(childComplexity), true
+	case "ReviewHistory.delegateUserID":
+		if e.ComplexityRoot.ReviewHistory.DelegateUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.DelegateUserID(childComplexity), true
 	case "ReviewHistory.details":
 		if e.ComplexityRoot.ReviewHistory.Details == nil {
 			break
@@ -12940,12 +14498,48 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ReviewHistory.ID(childComplexity), true
+	case "ReviewHistory.integrationRunID":
+		if e.ComplexityRoot.ReviewHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.IntegrationRunID(childComplexity), true
 	case "ReviewHistory.internalNotes":
 		if e.ComplexityRoot.ReviewHistory.InternalNotes == nil {
 			break
 		}
 
 		return e.ComplexityRoot.ReviewHistory.InternalNotes(childComplexity), true
+	case "ReviewHistory.internalOwner":
+		if e.ComplexityRoot.ReviewHistory.InternalOwner == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.InternalOwner(childComplexity), true
+	case "ReviewHistory.internalOwnerGroupID":
+		if e.ComplexityRoot.ReviewHistory.InternalOwnerGroupID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.InternalOwnerGroupID(childComplexity), true
+	case "ReviewHistory.internalOwnerIdentityHolderID":
+		if e.ComplexityRoot.ReviewHistory.InternalOwnerIdentityHolderID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.InternalOwnerIdentityHolderID(childComplexity), true
+	case "ReviewHistory.internalOwnerUserID":
+		if e.ComplexityRoot.ReviewHistory.InternalOwnerUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.InternalOwnerUserID(childComplexity), true
+	case "ReviewHistory.managedBy":
+		if e.ComplexityRoot.ReviewHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.ManagedBy(childComplexity), true
 	case "ReviewHistory.metadata":
 		if e.ComplexityRoot.ReviewHistory.Metadata == nil {
 			break
@@ -12988,12 +14582,72 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ReviewHistory.Reporter(childComplexity), true
+	case "ReviewHistory.reviewClassificationID":
+		if e.ComplexityRoot.ReviewHistory.ReviewClassificationID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.ReviewClassificationID(childComplexity), true
+	case "ReviewHistory.reviewClassificationName":
+		if e.ComplexityRoot.ReviewHistory.ReviewClassificationName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.ReviewClassificationName(childComplexity), true
+	case "ReviewHistory.reviewKindID":
+		if e.ComplexityRoot.ReviewHistory.ReviewKindID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.ReviewKindID(childComplexity), true
+	case "ReviewHistory.reviewKindName":
+		if e.ComplexityRoot.ReviewHistory.ReviewKindName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.ReviewKindName(childComplexity), true
+	case "ReviewHistory.reviewStateID":
+		if e.ComplexityRoot.ReviewHistory.ReviewStateID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.ReviewStateID(childComplexity), true
+	case "ReviewHistory.reviewStateName":
+		if e.ComplexityRoot.ReviewHistory.ReviewStateName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.ReviewStateName(childComplexity), true
 	case "ReviewHistory.reviewedAt":
 		if e.ComplexityRoot.ReviewHistory.ReviewedAt == nil {
 			break
 		}
 
 		return e.ComplexityRoot.ReviewHistory.ReviewedAt(childComplexity), true
+	case "ReviewHistory.reviewedBy":
+		if e.ComplexityRoot.ReviewHistory.ReviewedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.ReviewedBy(childComplexity), true
+	case "ReviewHistory.reviewedByGroupID":
+		if e.ComplexityRoot.ReviewHistory.ReviewedByGroupID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.ReviewedByGroupID(childComplexity), true
+	case "ReviewHistory.reviewedByIdentityHolderID":
+		if e.ComplexityRoot.ReviewHistory.ReviewedByIdentityHolderID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.ReviewedByIdentityHolderID(childComplexity), true
+	case "ReviewHistory.reviewedByUserID":
+		if e.ComplexityRoot.ReviewHistory.ReviewedByUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.ReviewedByUserID(childComplexity), true
 	case "ReviewHistory.reviewerID":
 		if e.ComplexityRoot.ReviewHistory.ReviewerID == nil {
 			break
@@ -13018,6 +14672,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ReviewHistory.Source(childComplexity), true
+	case "ReviewHistory.sourceDefinitionID":
+		if e.ComplexityRoot.ReviewHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.SourceDefinitionID(childComplexity), true
+	case "ReviewHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.ReviewHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.SourceDefinitionVersion(childComplexity), true
+	case "ReviewHistory.sourceInstanceID":
+		if e.ComplexityRoot.ReviewHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.SourceInstanceID(childComplexity), true
+	case "ReviewHistory.sourceKey":
+		if e.ComplexityRoot.ReviewHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewHistory.SourceKey(childComplexity), true
 	case "ReviewHistory.state":
 		if e.ComplexityRoot.ReviewHistory.State == nil {
 			break
@@ -13315,6 +14993,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.RiskHistory.Ref(childComplexity), true
+	case "RiskHistory.residualImpact":
+		if e.ComplexityRoot.RiskHistory.ResidualImpact == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskHistory.ResidualImpact(childComplexity), true
+	case "RiskHistory.residualLikelihood":
+		if e.ComplexityRoot.RiskHistory.ResidualLikelihood == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskHistory.ResidualLikelihood(childComplexity), true
 	case "RiskHistory.residualScore":
 		if e.ComplexityRoot.RiskHistory.ResidualScore == nil {
 			break
@@ -13399,6 +15089,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.RiskHistory.SourceInstanceID(childComplexity), true
+	case "RiskHistory.sourceKey":
+		if e.ComplexityRoot.RiskHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskHistory.SourceKey(childComplexity), true
 	case "RiskHistory.stakeholderGroupID":
 		if e.ComplexityRoot.RiskHistory.StakeholderGroupID == nil {
 			break
@@ -13864,6 +15560,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SubcontrolHistory.ControlID(childComplexity), true
+	case "SubcontrolHistory.controlOriginID":
+		if e.ComplexityRoot.SubcontrolHistory.ControlOriginID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolHistory.ControlOriginID(childComplexity), true
+	case "SubcontrolHistory.controlOriginName":
+		if e.ComplexityRoot.SubcontrolHistory.ControlOriginName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolHistory.ControlOriginName(childComplexity), true
 	case "SubcontrolHistory.controlOwnerID":
 		if e.ComplexityRoot.SubcontrolHistory.ControlOwnerID == nil {
 			break
@@ -13924,6 +15632,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SubcontrolHistory.ExampleEvidence(childComplexity), true
+	case "SubcontrolHistory.externalID":
+		if e.ComplexityRoot.SubcontrolHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolHistory.ExternalID(childComplexity), true
 	case "SubcontrolHistory.externalUUID":
 		if e.ComplexityRoot.SubcontrolHistory.ExternalUUID == nil {
 			break
@@ -13960,12 +15674,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SubcontrolHistory.ImplementationStatus(childComplexity), true
+	case "SubcontrolHistory.integrationRunID":
+		if e.ComplexityRoot.SubcontrolHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolHistory.IntegrationRunID(childComplexity), true
 	case "SubcontrolHistory.internalNotes":
 		if e.ComplexityRoot.SubcontrolHistory.InternalNotes == nil {
 			break
 		}
 
 		return e.ComplexityRoot.SubcontrolHistory.InternalNotes(childComplexity), true
+	case "SubcontrolHistory.managedBy":
+		if e.ComplexityRoot.SubcontrolHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolHistory.ManagedBy(childComplexity), true
 	case "SubcontrolHistory.mappedCategories":
 		if e.ComplexityRoot.SubcontrolHistory.MappedCategories == nil {
 			break
@@ -14038,6 +15764,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SubcontrolHistory.Source(childComplexity), true
+	case "SubcontrolHistory.sourceDefinitionID":
+		if e.ComplexityRoot.SubcontrolHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolHistory.SourceDefinitionID(childComplexity), true
+	case "SubcontrolHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.SubcontrolHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolHistory.SourceDefinitionVersion(childComplexity), true
+	case "SubcontrolHistory.sourceInstanceID":
+		if e.ComplexityRoot.SubcontrolHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolHistory.SourceInstanceID(childComplexity), true
+	case "SubcontrolHistory.sourceKey":
+		if e.ComplexityRoot.SubcontrolHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolHistory.SourceKey(childComplexity), true
 	case "SubcontrolHistory.sourceName":
 		if e.ComplexityRoot.SubcontrolHistory.SourceName == nil {
 			break
@@ -14326,6 +16076,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SystemDetailHistory.DisplayID(childComplexity), true
+	case "SystemDetailHistory.externalID":
+		if e.ComplexityRoot.SystemDetailHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SystemDetailHistory.ExternalID(childComplexity), true
 	case "SystemDetailHistory.historyTime":
 		if e.ComplexityRoot.SystemDetailHistory.HistoryTime == nil {
 			break
@@ -14338,12 +16094,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SystemDetailHistory.ID(childComplexity), true
+	case "SystemDetailHistory.integrationRunID":
+		if e.ComplexityRoot.SystemDetailHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SystemDetailHistory.IntegrationRunID(childComplexity), true
 	case "SystemDetailHistory.lastReviewed":
 		if e.ComplexityRoot.SystemDetailHistory.LastReviewed == nil {
 			break
 		}
 
 		return e.ComplexityRoot.SystemDetailHistory.LastReviewed(childComplexity), true
+	case "SystemDetailHistory.managedBy":
+		if e.ComplexityRoot.SystemDetailHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SystemDetailHistory.ManagedBy(childComplexity), true
 	case "SystemDetailHistory.operation":
 		if e.ComplexityRoot.SystemDetailHistory.Operation == nil {
 			break
@@ -14380,6 +16148,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SystemDetailHistory.SensitivityLevel(childComplexity), true
+	case "SystemDetailHistory.sourceDefinitionID":
+		if e.ComplexityRoot.SystemDetailHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SystemDetailHistory.SourceDefinitionID(childComplexity), true
+	case "SystemDetailHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.SystemDetailHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SystemDetailHistory.SourceDefinitionVersion(childComplexity), true
+	case "SystemDetailHistory.sourceInstanceID":
+		if e.ComplexityRoot.SystemDetailHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SystemDetailHistory.SourceInstanceID(childComplexity), true
+	case "SystemDetailHistory.sourceKey":
+		if e.ComplexityRoot.SystemDetailHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SystemDetailHistory.SourceKey(childComplexity), true
 	case "SystemDetailHistory.systemName":
 		if e.ComplexityRoot.SystemDetailHistory.SystemName == nil {
 			break
@@ -14515,6 +16307,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TaskHistory.EnvironmentName(childComplexity), true
+	case "TaskHistory.externalID":
+		if e.ComplexityRoot.TaskHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TaskHistory.ExternalID(childComplexity), true
 	case "TaskHistory.externalReferenceURL":
 		if e.ComplexityRoot.TaskHistory.ExternalReferenceURL == nil {
 			break
@@ -14545,6 +16343,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TaskHistory.IdempotencyKey(childComplexity), true
+	case "TaskHistory.integrationRunID":
+		if e.ComplexityRoot.TaskHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TaskHistory.IntegrationRunID(childComplexity), true
 	case "TaskHistory.isSuggested":
 		if e.ComplexityRoot.TaskHistory.IsSuggested == nil {
 			break
@@ -14557,6 +16361,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TaskHistory.IsTemplate(childComplexity), true
+	case "TaskHistory.managedBy":
+		if e.ComplexityRoot.TaskHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TaskHistory.ManagedBy(childComplexity), true
 	case "TaskHistory.metadata":
 		if e.ComplexityRoot.TaskHistory.Metadata == nil {
 			break
@@ -14611,6 +16421,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TaskHistory.Source(childComplexity), true
+	case "TaskHistory.sourceDefinitionID":
+		if e.ComplexityRoot.TaskHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TaskHistory.SourceDefinitionID(childComplexity), true
+	case "TaskHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.TaskHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TaskHistory.SourceDefinitionVersion(childComplexity), true
+	case "TaskHistory.sourceInstanceID":
+		if e.ComplexityRoot.TaskHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TaskHistory.SourceInstanceID(childComplexity), true
 	case "TaskHistory.sourceKey":
 		if e.ComplexityRoot.TaskHistory.SourceKey == nil {
 			break
@@ -14740,6 +16568,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TemplateHistory.EnvironmentName(childComplexity), true
+	case "TemplateHistory.externalID":
+		if e.ComplexityRoot.TemplateHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TemplateHistory.ExternalID(childComplexity), true
 	case "TemplateHistory.historyTime":
 		if e.ComplexityRoot.TemplateHistory.HistoryTime == nil {
 			break
@@ -14752,6 +16586,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TemplateHistory.ID(childComplexity), true
+	case "TemplateHistory.integrationRunID":
+		if e.ComplexityRoot.TemplateHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TemplateHistory.IntegrationRunID(childComplexity), true
 	case "TemplateHistory.internalNotes":
 		if e.ComplexityRoot.TemplateHistory.InternalNotes == nil {
 			break
@@ -14770,6 +16610,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TemplateHistory.Kind(childComplexity), true
+	case "TemplateHistory.managedBy":
+		if e.ComplexityRoot.TemplateHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TemplateHistory.ManagedBy(childComplexity), true
 	case "TemplateHistory.name":
 		if e.ComplexityRoot.TemplateHistory.Name == nil {
 			break
@@ -14806,6 +16652,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TemplateHistory.ScopeName(childComplexity), true
+	case "TemplateHistory.sourceDefinitionID":
+		if e.ComplexityRoot.TemplateHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TemplateHistory.SourceDefinitionID(childComplexity), true
+	case "TemplateHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.TemplateHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TemplateHistory.SourceDefinitionVersion(childComplexity), true
+	case "TemplateHistory.sourceInstanceID":
+		if e.ComplexityRoot.TemplateHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TemplateHistory.SourceInstanceID(childComplexity), true
+	case "TemplateHistory.sourceKey":
+		if e.ComplexityRoot.TemplateHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TemplateHistory.SourceKey(childComplexity), true
 	case "TemplateHistory.systemInternalID":
 		if e.ComplexityRoot.TemplateHistory.SystemInternalID == nil {
 			break
@@ -15562,6 +17432,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterNDARequestHistory.ApprovedByUserID(childComplexity), true
+	case "TrustCenterNDARequestHistory.autoApproved":
+		if e.ComplexityRoot.TrustCenterNDARequestHistory.AutoApproved == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterNDARequestHistory.AutoApproved(childComplexity), true
 	case "TrustCenterNDARequestHistory.companyName":
 		if e.ComplexityRoot.TrustCenterNDARequestHistory.CompanyName == nil {
 			break
@@ -15727,6 +17603,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSettingHistory.AllowSubscribers(childComplexity), true
+	case "TrustCenterSettingHistory.autoApprovalRules":
+		if e.ComplexityRoot.TrustCenterSettingHistory.AutoApprovalRules == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.AutoApprovalRules(childComplexity), true
 	case "TrustCenterSettingHistory.backgroundColor":
 		if e.ComplexityRoot.TrustCenterSettingHistory.BackgroundColor == nil {
 			break
@@ -15763,6 +17645,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSettingHistory.CreatedBy(childComplexity), true
+	case "TrustCenterSettingHistory.disableDefaultDomain":
+		if e.ComplexityRoot.TrustCenterSettingHistory.DisableDefaultDomain == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.DisableDefaultDomain(childComplexity), true
+	case "TrustCenterSettingHistory.enableAutoApproval":
+		if e.ComplexityRoot.TrustCenterSettingHistory.EnableAutoApproval == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.EnableAutoApproval(childComplexity), true
 	case "TrustCenterSettingHistory.environment":
 		if e.ComplexityRoot.TrustCenterSettingHistory.Environment == nil {
 			break
@@ -16630,6 +18524,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.VendorRiskScoreHistory.EntityID(childComplexity), true
+	case "VendorRiskScoreHistory.externalID":
+		if e.ComplexityRoot.VendorRiskScoreHistory.ExternalID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VendorRiskScoreHistory.ExternalID(childComplexity), true
 	case "VendorRiskScoreHistory.historyTime":
 		if e.ComplexityRoot.VendorRiskScoreHistory.HistoryTime == nil {
 			break
@@ -16648,12 +18548,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.VendorRiskScoreHistory.Impact(childComplexity), true
+	case "VendorRiskScoreHistory.integrationRunID":
+		if e.ComplexityRoot.VendorRiskScoreHistory.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VendorRiskScoreHistory.IntegrationRunID(childComplexity), true
 	case "VendorRiskScoreHistory.likelihood":
 		if e.ComplexityRoot.VendorRiskScoreHistory.Likelihood == nil {
 			break
 		}
 
 		return e.ComplexityRoot.VendorRiskScoreHistory.Likelihood(childComplexity), true
+	case "VendorRiskScoreHistory.managedBy":
+		if e.ComplexityRoot.VendorRiskScoreHistory.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VendorRiskScoreHistory.ManagedBy(childComplexity), true
 	case "VendorRiskScoreHistory.notes":
 		if e.ComplexityRoot.VendorRiskScoreHistory.Notes == nil {
 			break
@@ -16708,6 +18620,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.VendorRiskScoreHistory.Score(childComplexity), true
+	case "VendorRiskScoreHistory.sourceDefinitionID":
+		if e.ComplexityRoot.VendorRiskScoreHistory.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VendorRiskScoreHistory.SourceDefinitionID(childComplexity), true
+	case "VendorRiskScoreHistory.sourceDefinitionVersion":
+		if e.ComplexityRoot.VendorRiskScoreHistory.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VendorRiskScoreHistory.SourceDefinitionVersion(childComplexity), true
+	case "VendorRiskScoreHistory.sourceInstanceID":
+		if e.ComplexityRoot.VendorRiskScoreHistory.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VendorRiskScoreHistory.SourceInstanceID(childComplexity), true
+	case "VendorRiskScoreHistory.sourceKey":
+		if e.ComplexityRoot.VendorRiskScoreHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VendorRiskScoreHistory.SourceKey(childComplexity), true
 	case "VendorRiskScoreHistory.tags":
 		if e.ComplexityRoot.VendorRiskScoreHistory.Tags == nil {
 			break
@@ -17290,6 +19226,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.VulnerabilityHistory.SourceInstanceID(childComplexity), true
+	case "VulnerabilityHistory.sourceKey":
+		if e.ComplexityRoot.VulnerabilityHistory.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityHistory.SourceKey(childComplexity), true
 	case "VulnerabilityHistory.sourceUpdatedAt":
 		if e.ComplexityRoot.VulnerabilityHistory.SourceUpdatedAt == nil {
 			break
@@ -17945,142 +19887,150 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	opCtx := graphql.GetOperationContext(ctx)
 	ec := newExecutionContext(opCtx, e, make(chan graphql.DeferredResult))
-	inputUnmarshalMap := graphql.BuildUnmarshalerMap(
-		ec.unmarshalInputActionPlanHistoryOrder,
-		ec.unmarshalInputActionPlanHistoryWhereInput,
-		ec.unmarshalInputAssessmentHistoryOrder,
-		ec.unmarshalInputAssessmentHistoryWhereInput,
-		ec.unmarshalInputAssessmentPolicyHistoryOrder,
-		ec.unmarshalInputAssessmentPolicyHistoryWhereInput,
-		ec.unmarshalInputAssessmentResponseHistoryOrder,
-		ec.unmarshalInputAssessmentResponseHistoryWhereInput,
-		ec.unmarshalInputAssetHistoryOrder,
-		ec.unmarshalInputAssetHistoryWhereInput,
-		ec.unmarshalInputCampaignHistoryOrder,
-		ec.unmarshalInputCampaignHistoryWhereInput,
-		ec.unmarshalInputCampaignTargetHistoryOrder,
-		ec.unmarshalInputCampaignTargetHistoryWhereInput,
-		ec.unmarshalInputContactHistoryOrder,
-		ec.unmarshalInputContactHistoryWhereInput,
-		ec.unmarshalInputControlHistoryOrder,
-		ec.unmarshalInputControlHistoryWhereInput,
-		ec.unmarshalInputControlImplementationHistoryOrder,
-		ec.unmarshalInputControlImplementationHistoryWhereInput,
-		ec.unmarshalInputControlObjectiveHistoryOrder,
-		ec.unmarshalInputControlObjectiveHistoryWhereInput,
-		ec.unmarshalInputCustomDomainHistoryOrder,
-		ec.unmarshalInputCustomDomainHistoryWhereInput,
-		ec.unmarshalInputDiscussionHistoryOrder,
-		ec.unmarshalInputDiscussionHistoryWhereInput,
-		ec.unmarshalInputDocumentDataHistoryOrder,
-		ec.unmarshalInputDocumentDataHistoryWhereInput,
-		ec.unmarshalInputEmailTemplateHistoryOrder,
-		ec.unmarshalInputEmailTemplateHistoryWhereInput,
-		ec.unmarshalInputEntityHistoryOrder,
-		ec.unmarshalInputEntityHistoryWhereInput,
-		ec.unmarshalInputEntityTypeHistoryOrder,
-		ec.unmarshalInputEntityTypeHistoryWhereInput,
-		ec.unmarshalInputEvidenceHistoryOrder,
-		ec.unmarshalInputEvidenceHistoryWhereInput,
-		ec.unmarshalInputFileHistoryOrder,
-		ec.unmarshalInputFileHistoryWhereInput,
-		ec.unmarshalInputFindingControlHistoryOrder,
-		ec.unmarshalInputFindingControlHistoryWhereInput,
-		ec.unmarshalInputFindingHistoryOrder,
-		ec.unmarshalInputFindingHistoryWhereInput,
-		ec.unmarshalInputGroupHistoryOrder,
-		ec.unmarshalInputGroupHistoryWhereInput,
-		ec.unmarshalInputGroupMembershipHistoryOrder,
-		ec.unmarshalInputGroupMembershipHistoryWhereInput,
-		ec.unmarshalInputGroupSettingHistoryOrder,
-		ec.unmarshalInputGroupSettingHistoryWhereInput,
-		ec.unmarshalInputHushHistoryOrder,
-		ec.unmarshalInputHushHistoryWhereInput,
-		ec.unmarshalInputIdentityHolderHistoryOrder,
-		ec.unmarshalInputIdentityHolderHistoryWhereInput,
-		ec.unmarshalInputInternalPolicyHistoryOrder,
-		ec.unmarshalInputInternalPolicyHistoryWhereInput,
-		ec.unmarshalInputMappableDomainHistoryOrder,
-		ec.unmarshalInputMappableDomainHistoryWhereInput,
-		ec.unmarshalInputMappedControlHistoryOrder,
-		ec.unmarshalInputMappedControlHistoryWhereInput,
-		ec.unmarshalInputNarrativeHistoryOrder,
-		ec.unmarshalInputNarrativeHistoryWhereInput,
-		ec.unmarshalInputNoteHistoryOrder,
-		ec.unmarshalInputNoteHistoryWhereInput,
-		ec.unmarshalInputNotificationPreferenceHistoryOrder,
-		ec.unmarshalInputNotificationPreferenceHistoryWhereInput,
-		ec.unmarshalInputNotificationTemplateHistoryOrder,
-		ec.unmarshalInputNotificationTemplateHistoryWhereInput,
-		ec.unmarshalInputOrgMembershipHistoryOrder,
-		ec.unmarshalInputOrgMembershipHistoryWhereInput,
-		ec.unmarshalInputOrganizationHistoryOrder,
-		ec.unmarshalInputOrganizationHistoryWhereInput,
-		ec.unmarshalInputOrganizationSettingHistoryOrder,
-		ec.unmarshalInputOrganizationSettingHistoryWhereInput,
-		ec.unmarshalInputPlatformHistoryOrder,
-		ec.unmarshalInputPlatformHistoryWhereInput,
-		ec.unmarshalInputProcedureHistoryOrder,
-		ec.unmarshalInputProcedureHistoryWhereInput,
-		ec.unmarshalInputProgramHistoryOrder,
-		ec.unmarshalInputProgramHistoryWhereInput,
-		ec.unmarshalInputProgramMembershipHistoryOrder,
-		ec.unmarshalInputProgramMembershipHistoryWhereInput,
-		ec.unmarshalInputRemediationHistoryOrder,
-		ec.unmarshalInputRemediationHistoryWhereInput,
-		ec.unmarshalInputReviewHistoryOrder,
-		ec.unmarshalInputReviewHistoryWhereInput,
-		ec.unmarshalInputRiskHistoryOrder,
-		ec.unmarshalInputRiskHistoryWhereInput,
-		ec.unmarshalInputSLADefinitionHistoryOrder,
-		ec.unmarshalInputSLADefinitionHistoryWhereInput,
-		ec.unmarshalInputStandardHistoryOrder,
-		ec.unmarshalInputStandardHistoryWhereInput,
-		ec.unmarshalInputSubcontrolHistoryOrder,
-		ec.unmarshalInputSubcontrolHistoryWhereInput,
-		ec.unmarshalInputSubprocessorHistoryOrder,
-		ec.unmarshalInputSubprocessorHistoryWhereInput,
-		ec.unmarshalInputSystemDetailHistoryOrder,
-		ec.unmarshalInputSystemDetailHistoryWhereInput,
-		ec.unmarshalInputTaskHistoryOrder,
-		ec.unmarshalInputTaskHistoryWhereInput,
-		ec.unmarshalInputTemplateHistoryOrder,
-		ec.unmarshalInputTemplateHistoryWhereInput,
-		ec.unmarshalInputTrustCenterComplianceHistoryOrder,
-		ec.unmarshalInputTrustCenterComplianceHistoryWhereInput,
-		ec.unmarshalInputTrustCenterDocHistoryOrder,
-		ec.unmarshalInputTrustCenterDocHistoryWhereInput,
-		ec.unmarshalInputTrustCenterEntityHistoryOrder,
-		ec.unmarshalInputTrustCenterEntityHistoryWhereInput,
-		ec.unmarshalInputTrustCenterFAQHistoryOrder,
-		ec.unmarshalInputTrustCenterFAQHistoryWhereInput,
-		ec.unmarshalInputTrustCenterHistoryOrder,
-		ec.unmarshalInputTrustCenterHistoryWhereInput,
-		ec.unmarshalInputTrustCenterNDARequestHistoryOrder,
-		ec.unmarshalInputTrustCenterNDARequestHistoryWhereInput,
-		ec.unmarshalInputTrustCenterSettingHistoryOrder,
-		ec.unmarshalInputTrustCenterSettingHistoryWhereInput,
-		ec.unmarshalInputTrustCenterSubprocessorHistoryOrder,
-		ec.unmarshalInputTrustCenterSubprocessorHistoryWhereInput,
-		ec.unmarshalInputTrustCenterWatermarkConfigHistoryOrder,
-		ec.unmarshalInputTrustCenterWatermarkConfigHistoryWhereInput,
-		ec.unmarshalInputUserHistoryOrder,
-		ec.unmarshalInputUserHistoryWhereInput,
-		ec.unmarshalInputUserSettingHistoryOrder,
-		ec.unmarshalInputUserSettingHistoryWhereInput,
-		ec.unmarshalInputVendorRiskScoreHistoryOrder,
-		ec.unmarshalInputVendorRiskScoreHistoryWhereInput,
-		ec.unmarshalInputVendorScoringConfigHistoryOrder,
-		ec.unmarshalInputVendorScoringConfigHistoryWhereInput,
-		ec.unmarshalInputVulnerabilityHistoryOrder,
-		ec.unmarshalInputVulnerabilityHistoryWhereInput,
-		ec.unmarshalInputWorkflowAssignmentHistoryOrder,
-		ec.unmarshalInputWorkflowAssignmentHistoryWhereInput,
-		ec.unmarshalInputWorkflowAssignmentTargetHistoryOrder,
-		ec.unmarshalInputWorkflowAssignmentTargetHistoryWhereInput,
-		ec.unmarshalInputWorkflowDefinitionHistoryOrder,
-		ec.unmarshalInputWorkflowDefinitionHistoryWhereInput,
-	)
+	inputUnmarshalers := func() *graphql.InputUnmarshalerIndex {
+		return graphql.NewInputUnmarshalerIndex(
+			graphql.NewInputUnmarshaler("ActionPlanHistoryOrder", ec.unmarshalInputActionPlanHistoryOrder),
+			graphql.NewInputUnmarshaler("ActionPlanHistoryWhereInput", ec.unmarshalInputActionPlanHistoryWhereInput),
+			graphql.NewInputUnmarshaler("AssessmentHistoryOrder", ec.unmarshalInputAssessmentHistoryOrder),
+			graphql.NewInputUnmarshaler("AssessmentHistoryWhereInput", ec.unmarshalInputAssessmentHistoryWhereInput),
+			graphql.NewInputUnmarshaler("AssessmentPolicyHistoryOrder", ec.unmarshalInputAssessmentPolicyHistoryOrder),
+			graphql.NewInputUnmarshaler("AssessmentPolicyHistoryWhereInput", ec.unmarshalInputAssessmentPolicyHistoryWhereInput),
+			graphql.NewInputUnmarshaler("AssessmentResponseHistoryOrder", ec.unmarshalInputAssessmentResponseHistoryOrder),
+			graphql.NewInputUnmarshaler("AssessmentResponseHistoryWhereInput", ec.unmarshalInputAssessmentResponseHistoryWhereInput),
+			graphql.NewInputUnmarshaler("AssetHistoryOrder", ec.unmarshalInputAssetHistoryOrder),
+			graphql.NewInputUnmarshaler("AssetHistoryWhereInput", ec.unmarshalInputAssetHistoryWhereInput),
+			graphql.NewInputUnmarshaler("CampaignHistoryOrder", ec.unmarshalInputCampaignHistoryOrder),
+			graphql.NewInputUnmarshaler("CampaignHistoryWhereInput", ec.unmarshalInputCampaignHistoryWhereInput),
+			graphql.NewInputUnmarshaler("CampaignTargetHistoryOrder", ec.unmarshalInputCampaignTargetHistoryOrder),
+			graphql.NewInputUnmarshaler("CampaignTargetHistoryWhereInput", ec.unmarshalInputCampaignTargetHistoryWhereInput),
+			graphql.NewInputUnmarshaler("ContactHistoryOrder", ec.unmarshalInputContactHistoryOrder),
+			graphql.NewInputUnmarshaler("ContactHistoryWhereInput", ec.unmarshalInputContactHistoryWhereInput),
+			graphql.NewInputUnmarshaler("ControlHistoryOrder", ec.unmarshalInputControlHistoryOrder),
+			graphql.NewInputUnmarshaler("ControlHistoryWhereInput", ec.unmarshalInputControlHistoryWhereInput),
+			graphql.NewInputUnmarshaler("ControlImplementationHistoryOrder", ec.unmarshalInputControlImplementationHistoryOrder),
+			graphql.NewInputUnmarshaler("ControlImplementationHistoryWhereInput", ec.unmarshalInputControlImplementationHistoryWhereInput),
+			graphql.NewInputUnmarshaler("ControlObjectiveHistoryOrder", ec.unmarshalInputControlObjectiveHistoryOrder),
+			graphql.NewInputUnmarshaler("ControlObjectiveHistoryWhereInput", ec.unmarshalInputControlObjectiveHistoryWhereInput),
+			graphql.NewInputUnmarshaler("CustomDomainHistoryOrder", ec.unmarshalInputCustomDomainHistoryOrder),
+			graphql.NewInputUnmarshaler("CustomDomainHistoryWhereInput", ec.unmarshalInputCustomDomainHistoryWhereInput),
+			graphql.NewInputUnmarshaler("DiscussionHistoryOrder", ec.unmarshalInputDiscussionHistoryOrder),
+			graphql.NewInputUnmarshaler("DiscussionHistoryWhereInput", ec.unmarshalInputDiscussionHistoryWhereInput),
+			graphql.NewInputUnmarshaler("DocumentDataHistoryOrder", ec.unmarshalInputDocumentDataHistoryOrder),
+			graphql.NewInputUnmarshaler("DocumentDataHistoryWhereInput", ec.unmarshalInputDocumentDataHistoryWhereInput),
+			graphql.NewInputUnmarshaler("EmailTemplateHistoryOrder", ec.unmarshalInputEmailTemplateHistoryOrder),
+			graphql.NewInputUnmarshaler("EmailTemplateHistoryWhereInput", ec.unmarshalInputEmailTemplateHistoryWhereInput),
+			graphql.NewInputUnmarshaler("EntityHistoryOrder", ec.unmarshalInputEntityHistoryOrder),
+			graphql.NewInputUnmarshaler("EntityHistoryWhereInput", ec.unmarshalInputEntityHistoryWhereInput),
+			graphql.NewInputUnmarshaler("EntityTypeHistoryOrder", ec.unmarshalInputEntityTypeHistoryOrder),
+			graphql.NewInputUnmarshaler("EntityTypeHistoryWhereInput", ec.unmarshalInputEntityTypeHistoryWhereInput),
+			graphql.NewInputUnmarshaler("EvidenceHistoryOrder", ec.unmarshalInputEvidenceHistoryOrder),
+			graphql.NewInputUnmarshaler("EvidenceHistoryWhereInput", ec.unmarshalInputEvidenceHistoryWhereInput),
+			graphql.NewInputUnmarshaler("FileHistoryOrder", ec.unmarshalInputFileHistoryOrder),
+			graphql.NewInputUnmarshaler("FileHistoryWhereInput", ec.unmarshalInputFileHistoryWhereInput),
+			graphql.NewInputUnmarshaler("FindingControlHistoryOrder", ec.unmarshalInputFindingControlHistoryOrder),
+			graphql.NewInputUnmarshaler("FindingControlHistoryWhereInput", ec.unmarshalInputFindingControlHistoryWhereInput),
+			graphql.NewInputUnmarshaler("FindingHistoryOrder", ec.unmarshalInputFindingHistoryOrder),
+			graphql.NewInputUnmarshaler("FindingHistoryWhereInput", ec.unmarshalInputFindingHistoryWhereInput),
+			graphql.NewInputUnmarshaler("GroupHistoryOrder", ec.unmarshalInputGroupHistoryOrder),
+			graphql.NewInputUnmarshaler("GroupHistoryWhereInput", ec.unmarshalInputGroupHistoryWhereInput),
+			graphql.NewInputUnmarshaler("GroupMembershipHistoryOrder", ec.unmarshalInputGroupMembershipHistoryOrder),
+			graphql.NewInputUnmarshaler("GroupMembershipHistoryWhereInput", ec.unmarshalInputGroupMembershipHistoryWhereInput),
+			graphql.NewInputUnmarshaler("GroupSettingHistoryOrder", ec.unmarshalInputGroupSettingHistoryOrder),
+			graphql.NewInputUnmarshaler("GroupSettingHistoryWhereInput", ec.unmarshalInputGroupSettingHistoryWhereInput),
+			graphql.NewInputUnmarshaler("HushHistoryOrder", ec.unmarshalInputHushHistoryOrder),
+			graphql.NewInputUnmarshaler("HushHistoryWhereInput", ec.unmarshalInputHushHistoryWhereInput),
+			graphql.NewInputUnmarshaler("IdentityHolderHistoryOrder", ec.unmarshalInputIdentityHolderHistoryOrder),
+			graphql.NewInputUnmarshaler("IdentityHolderHistoryWhereInput", ec.unmarshalInputIdentityHolderHistoryWhereInput),
+			graphql.NewInputUnmarshaler("InternalPolicyHistoryOrder", ec.unmarshalInputInternalPolicyHistoryOrder),
+			graphql.NewInputUnmarshaler("InternalPolicyHistoryWhereInput", ec.unmarshalInputInternalPolicyHistoryWhereInput),
+			graphql.NewInputUnmarshaler("MappableDomainHistoryOrder", ec.unmarshalInputMappableDomainHistoryOrder),
+			graphql.NewInputUnmarshaler("MappableDomainHistoryWhereInput", ec.unmarshalInputMappableDomainHistoryWhereInput),
+			graphql.NewInputUnmarshaler("MappedControlHistoryOrder", ec.unmarshalInputMappedControlHistoryOrder),
+			graphql.NewInputUnmarshaler("MappedControlHistoryWhereInput", ec.unmarshalInputMappedControlHistoryWhereInput),
+			graphql.NewInputUnmarshaler("NarrativeHistoryOrder", ec.unmarshalInputNarrativeHistoryOrder),
+			graphql.NewInputUnmarshaler("NarrativeHistoryWhereInput", ec.unmarshalInputNarrativeHistoryWhereInput),
+			graphql.NewInputUnmarshaler("NoteHistoryOrder", ec.unmarshalInputNoteHistoryOrder),
+			graphql.NewInputUnmarshaler("NoteHistoryWhereInput", ec.unmarshalInputNoteHistoryWhereInput),
+			graphql.NewInputUnmarshaler("NotificationPreferenceHistoryOrder", ec.unmarshalInputNotificationPreferenceHistoryOrder),
+			graphql.NewInputUnmarshaler("NotificationPreferenceHistoryWhereInput", ec.unmarshalInputNotificationPreferenceHistoryWhereInput),
+			graphql.NewInputUnmarshaler("NotificationTemplateHistoryOrder", ec.unmarshalInputNotificationTemplateHistoryOrder),
+			graphql.NewInputUnmarshaler("NotificationTemplateHistoryWhereInput", ec.unmarshalInputNotificationTemplateHistoryWhereInput),
+			graphql.NewInputUnmarshaler("OrgMembershipHistoryOrder", ec.unmarshalInputOrgMembershipHistoryOrder),
+			graphql.NewInputUnmarshaler("OrgMembershipHistoryWhereInput", ec.unmarshalInputOrgMembershipHistoryWhereInput),
+			graphql.NewInputUnmarshaler("OrganizationBrandingSettingHistoryOrder", ec.unmarshalInputOrganizationBrandingSettingHistoryOrder),
+			graphql.NewInputUnmarshaler("OrganizationBrandingSettingHistoryWhereInput", ec.unmarshalInputOrganizationBrandingSettingHistoryWhereInput),
+			graphql.NewInputUnmarshaler("OrganizationHistoryOrder", ec.unmarshalInputOrganizationHistoryOrder),
+			graphql.NewInputUnmarshaler("OrganizationHistoryWhereInput", ec.unmarshalInputOrganizationHistoryWhereInput),
+			graphql.NewInputUnmarshaler("OrganizationSettingHistoryOrder", ec.unmarshalInputOrganizationSettingHistoryOrder),
+			graphql.NewInputUnmarshaler("OrganizationSettingHistoryWhereInput", ec.unmarshalInputOrganizationSettingHistoryWhereInput),
+			graphql.NewInputUnmarshaler("PlatformHistoryOrder", ec.unmarshalInputPlatformHistoryOrder),
+			graphql.NewInputUnmarshaler("PlatformHistoryWhereInput", ec.unmarshalInputPlatformHistoryWhereInput),
+			graphql.NewInputUnmarshaler("ProcedureHistoryOrder", ec.unmarshalInputProcedureHistoryOrder),
+			graphql.NewInputUnmarshaler("ProcedureHistoryWhereInput", ec.unmarshalInputProcedureHistoryWhereInput),
+			graphql.NewInputUnmarshaler("ProgramHistoryOrder", ec.unmarshalInputProgramHistoryOrder),
+			graphql.NewInputUnmarshaler("ProgramHistoryWhereInput", ec.unmarshalInputProgramHistoryWhereInput),
+			graphql.NewInputUnmarshaler("ProgramMembershipHistoryOrder", ec.unmarshalInputProgramMembershipHistoryOrder),
+			graphql.NewInputUnmarshaler("ProgramMembershipHistoryWhereInput", ec.unmarshalInputProgramMembershipHistoryWhereInput),
+			graphql.NewInputUnmarshaler("RemediationHistoryOrder", ec.unmarshalInputRemediationHistoryOrder),
+			graphql.NewInputUnmarshaler("RemediationHistoryWhereInput", ec.unmarshalInputRemediationHistoryWhereInput),
+			graphql.NewInputUnmarshaler("ReportHistoryOrder", ec.unmarshalInputReportHistoryOrder),
+			graphql.NewInputUnmarshaler("ReportHistoryWhereInput", ec.unmarshalInputReportHistoryWhereInput),
+			graphql.NewInputUnmarshaler("ReportMembershipHistoryOrder", ec.unmarshalInputReportMembershipHistoryOrder),
+			graphql.NewInputUnmarshaler("ReportMembershipHistoryWhereInput", ec.unmarshalInputReportMembershipHistoryWhereInput),
+			graphql.NewInputUnmarshaler("ReviewHistoryOrder", ec.unmarshalInputReviewHistoryOrder),
+			graphql.NewInputUnmarshaler("ReviewHistoryWhereInput", ec.unmarshalInputReviewHistoryWhereInput),
+			graphql.NewInputUnmarshaler("RiskHistoryOrder", ec.unmarshalInputRiskHistoryOrder),
+			graphql.NewInputUnmarshaler("RiskHistoryWhereInput", ec.unmarshalInputRiskHistoryWhereInput),
+			graphql.NewInputUnmarshaler("SLADefinitionHistoryOrder", ec.unmarshalInputSLADefinitionHistoryOrder),
+			graphql.NewInputUnmarshaler("SLADefinitionHistoryWhereInput", ec.unmarshalInputSLADefinitionHistoryWhereInput),
+			graphql.NewInputUnmarshaler("StandardHistoryOrder", ec.unmarshalInputStandardHistoryOrder),
+			graphql.NewInputUnmarshaler("StandardHistoryWhereInput", ec.unmarshalInputStandardHistoryWhereInput),
+			graphql.NewInputUnmarshaler("SubcontrolHistoryOrder", ec.unmarshalInputSubcontrolHistoryOrder),
+			graphql.NewInputUnmarshaler("SubcontrolHistoryWhereInput", ec.unmarshalInputSubcontrolHistoryWhereInput),
+			graphql.NewInputUnmarshaler("SubprocessorHistoryOrder", ec.unmarshalInputSubprocessorHistoryOrder),
+			graphql.NewInputUnmarshaler("SubprocessorHistoryWhereInput", ec.unmarshalInputSubprocessorHistoryWhereInput),
+			graphql.NewInputUnmarshaler("SystemDetailHistoryOrder", ec.unmarshalInputSystemDetailHistoryOrder),
+			graphql.NewInputUnmarshaler("SystemDetailHistoryWhereInput", ec.unmarshalInputSystemDetailHistoryWhereInput),
+			graphql.NewInputUnmarshaler("TaskHistoryOrder", ec.unmarshalInputTaskHistoryOrder),
+			graphql.NewInputUnmarshaler("TaskHistoryWhereInput", ec.unmarshalInputTaskHistoryWhereInput),
+			graphql.NewInputUnmarshaler("TemplateHistoryOrder", ec.unmarshalInputTemplateHistoryOrder),
+			graphql.NewInputUnmarshaler("TemplateHistoryWhereInput", ec.unmarshalInputTemplateHistoryWhereInput),
+			graphql.NewInputUnmarshaler("TrustCenterComplianceHistoryOrder", ec.unmarshalInputTrustCenterComplianceHistoryOrder),
+			graphql.NewInputUnmarshaler("TrustCenterComplianceHistoryWhereInput", ec.unmarshalInputTrustCenterComplianceHistoryWhereInput),
+			graphql.NewInputUnmarshaler("TrustCenterDocHistoryOrder", ec.unmarshalInputTrustCenterDocHistoryOrder),
+			graphql.NewInputUnmarshaler("TrustCenterDocHistoryWhereInput", ec.unmarshalInputTrustCenterDocHistoryWhereInput),
+			graphql.NewInputUnmarshaler("TrustCenterEntityHistoryOrder", ec.unmarshalInputTrustCenterEntityHistoryOrder),
+			graphql.NewInputUnmarshaler("TrustCenterEntityHistoryWhereInput", ec.unmarshalInputTrustCenterEntityHistoryWhereInput),
+			graphql.NewInputUnmarshaler("TrustCenterFAQHistoryOrder", ec.unmarshalInputTrustCenterFAQHistoryOrder),
+			graphql.NewInputUnmarshaler("TrustCenterFAQHistoryWhereInput", ec.unmarshalInputTrustCenterFAQHistoryWhereInput),
+			graphql.NewInputUnmarshaler("TrustCenterHistoryOrder", ec.unmarshalInputTrustCenterHistoryOrder),
+			graphql.NewInputUnmarshaler("TrustCenterHistoryWhereInput", ec.unmarshalInputTrustCenterHistoryWhereInput),
+			graphql.NewInputUnmarshaler("TrustCenterNDARequestHistoryOrder", ec.unmarshalInputTrustCenterNDARequestHistoryOrder),
+			graphql.NewInputUnmarshaler("TrustCenterNDARequestHistoryWhereInput", ec.unmarshalInputTrustCenterNDARequestHistoryWhereInput),
+			graphql.NewInputUnmarshaler("TrustCenterSettingHistoryOrder", ec.unmarshalInputTrustCenterSettingHistoryOrder),
+			graphql.NewInputUnmarshaler("TrustCenterSettingHistoryWhereInput", ec.unmarshalInputTrustCenterSettingHistoryWhereInput),
+			graphql.NewInputUnmarshaler("TrustCenterSubprocessorHistoryOrder", ec.unmarshalInputTrustCenterSubprocessorHistoryOrder),
+			graphql.NewInputUnmarshaler("TrustCenterSubprocessorHistoryWhereInput", ec.unmarshalInputTrustCenterSubprocessorHistoryWhereInput),
+			graphql.NewInputUnmarshaler("TrustCenterWatermarkConfigHistoryOrder", ec.unmarshalInputTrustCenterWatermarkConfigHistoryOrder),
+			graphql.NewInputUnmarshaler("TrustCenterWatermarkConfigHistoryWhereInput", ec.unmarshalInputTrustCenterWatermarkConfigHistoryWhereInput),
+			graphql.NewInputUnmarshaler("UserHistoryOrder", ec.unmarshalInputUserHistoryOrder),
+			graphql.NewInputUnmarshaler("UserHistoryWhereInput", ec.unmarshalInputUserHistoryWhereInput),
+			graphql.NewInputUnmarshaler("UserSettingHistoryOrder", ec.unmarshalInputUserSettingHistoryOrder),
+			graphql.NewInputUnmarshaler("UserSettingHistoryWhereInput", ec.unmarshalInputUserSettingHistoryWhereInput),
+			graphql.NewInputUnmarshaler("VendorRiskScoreHistoryOrder", ec.unmarshalInputVendorRiskScoreHistoryOrder),
+			graphql.NewInputUnmarshaler("VendorRiskScoreHistoryWhereInput", ec.unmarshalInputVendorRiskScoreHistoryWhereInput),
+			graphql.NewInputUnmarshaler("VendorScoringConfigHistoryOrder", ec.unmarshalInputVendorScoringConfigHistoryOrder),
+			graphql.NewInputUnmarshaler("VendorScoringConfigHistoryWhereInput", ec.unmarshalInputVendorScoringConfigHistoryWhereInput),
+			graphql.NewInputUnmarshaler("VulnerabilityHistoryOrder", ec.unmarshalInputVulnerabilityHistoryOrder),
+			graphql.NewInputUnmarshaler("VulnerabilityHistoryWhereInput", ec.unmarshalInputVulnerabilityHistoryWhereInput),
+			graphql.NewInputUnmarshaler("WorkflowAssignmentHistoryOrder", ec.unmarshalInputWorkflowAssignmentHistoryOrder),
+			graphql.NewInputUnmarshaler("WorkflowAssignmentHistoryWhereInput", ec.unmarshalInputWorkflowAssignmentHistoryWhereInput),
+			graphql.NewInputUnmarshaler("WorkflowAssignmentTargetHistoryOrder", ec.unmarshalInputWorkflowAssignmentTargetHistoryOrder),
+			graphql.NewInputUnmarshaler("WorkflowAssignmentTargetHistoryWhereInput", ec.unmarshalInputWorkflowAssignmentTargetHistoryWhereInput),
+			graphql.NewInputUnmarshaler("WorkflowDefinitionHistoryOrder", ec.unmarshalInputWorkflowDefinitionHistoryOrder),
+			graphql.NewInputUnmarshaler("WorkflowDefinitionHistoryWhereInput", ec.unmarshalInputWorkflowDefinitionHistoryWhereInput),
+		)
+	}
 	first := true
 
 	switch opCtx.Operation.Operation {
@@ -18090,7 +20040,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			var data graphql.Marshaler
 			if first {
 				first = false
-				ctx = graphql.WithUnmarshalerMap(ctx, inputUnmarshalMap)
+				ctx = graphql.WithLazyInputUnmarshalerIndex(ctx, inputUnmarshalers)
 				data = ec._Query(ctx, opCtx.Operation.SelectionSet)
 			} else {
 				if atomic.LoadInt32(&ec.PendingDeferred) > 0 {
@@ -18162,6 +20112,10 @@ Indicates that this field cannot be set on the input, and comes from an external
 This does not prevent the viewing of the field
 """
 directive @externalSource(source: ControlControlSource) on OBJECT | FIELD_DEFINITION
+"""
+Indicates the field's value is copied from the catalog row on adopt and rewritten on refresh while the row stays linked
+"""
+directive @catalogManaged on FIELD_DEFINITION
 """
 Indicates the modules an organization must have enabled to access this object,
 at least one of the listed modules is required
@@ -18309,9 +20263,15 @@ RiskThresholdsConfig holds org-custom threshold overrides for vendor risk levels
 """
 scalar RiskThresholdsConfig
 """
+RiskScoringMatrix holds the impact and likelihood weights and score bands used to calculate risk scores
+"""
+scalar RiskScoringMatrix
+"""
 The ` + "`" + `IntegrationHealth` + "`" + ` scalar type records the runtime health state of an installed integration, including the unhealthy reason, per-operation failure reasons, and the last successful health check time
 """
 scalar IntegrationHealth
+
+scalar TrustCenterNDARequestSetting
 `, BuiltIn: false},
 	{Name: "../schemahistory/ent.graphql", Input: `directive @goField(forceResolver: Boolean, name: String, omittable: Boolean) on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
 directive @goModel(model: String, models: [String!], forceGenerate: Boolean) on OBJECT | INPUT_OBJECT | SCALAR | ENUM | INTERFACE | UNION
@@ -18356,6 +20316,14 @@ type ActionPlanHistory implements Node {
   id of the integration run that last wrote this record
   """
   integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the name of the action_plan
   """
@@ -18465,6 +20433,22 @@ type ActionPlanHistory implements Node {
   internal marker field for workflow eligibility, not exposed in API
   """
   workflowEligibleMarker: Boolean
+  """
+  the internal owner for the action plan when no user, group, or identity holder is linked
+  """
+  internalOwner: String
+  """
+  the internal owner user id for the action plan
+  """
+  internalOwnerUserID: String
+  """
+  the internal owner group id for the action plan
+  """
+  internalOwnerGroupID: String
+  """
+  the internal owner identity holder id for the action plan
+  """
+  internalOwnerIdentityHolderID: String
   """
   short title describing the action plan
   """
@@ -18600,11 +20584,13 @@ enum ActionPlanHistoryOrderField {
   created_at
   updated_at
   revision
+  external_id
   name
   STATUS
   MANAGEMENT_MODE
   review_due
   REVIEW_FREQUENCY
+  internal_owner
   title
   due_date
   PRIORITY
@@ -18742,230 +20728,6 @@ input ActionPlanHistoryWhereInput {
   revisionEqualFold: String
   revisionContainsFold: String
   """
-  source_definition_id field predicates
-  """
-  sourceDefinitionID: String
-  sourceDefinitionIDNEQ: String
-  sourceDefinitionIDIn: [String!]
-  sourceDefinitionIDNotIn: [String!]
-  sourceDefinitionIDContains: String
-  sourceDefinitionIDHasPrefix: String
-  sourceDefinitionIDHasSuffix: String
-  sourceDefinitionIDIsNil: Boolean
-  sourceDefinitionIDNotNil: Boolean
-  sourceDefinitionIDEqualFold: String
-  sourceDefinitionIDContainsFold: String
-  """
-  source_definition_version field predicates
-  """
-  sourceDefinitionVersion: String
-  sourceDefinitionVersionNEQ: String
-  sourceDefinitionVersionIn: [String!]
-  sourceDefinitionVersionNotIn: [String!]
-  sourceDefinitionVersionContains: String
-  sourceDefinitionVersionHasPrefix: String
-  sourceDefinitionVersionHasSuffix: String
-  sourceDefinitionVersionIsNil: Boolean
-  sourceDefinitionVersionNotNil: Boolean
-  sourceDefinitionVersionEqualFold: String
-  sourceDefinitionVersionContainsFold: String
-  """
-  source_instance_id field predicates
-  """
-  sourceInstanceID: String
-  sourceInstanceIDNEQ: String
-  sourceInstanceIDIn: [String!]
-  sourceInstanceIDNotIn: [String!]
-  sourceInstanceIDContains: String
-  sourceInstanceIDHasPrefix: String
-  sourceInstanceIDHasSuffix: String
-  sourceInstanceIDIsNil: Boolean
-  sourceInstanceIDNotNil: Boolean
-  sourceInstanceIDEqualFold: String
-  sourceInstanceIDContainsFold: String
-  """
-  managed_by field predicates
-  """
-  managedBy: String
-  managedByNEQ: String
-  managedByIn: [String!]
-  managedByNotIn: [String!]
-  managedByContains: String
-  managedByHasPrefix: String
-  managedByHasSuffix: String
-  managedByIsNil: Boolean
-  managedByNotNil: Boolean
-  managedByEqualFold: String
-  managedByContainsFold: String
-  """
-  integration_run_id field predicates
-  """
-  integrationRunID: String
-  integrationRunIDNEQ: String
-  integrationRunIDIn: [String!]
-  integrationRunIDNotIn: [String!]
-  integrationRunIDContains: String
-  integrationRunIDHasPrefix: String
-  integrationRunIDHasSuffix: String
-  integrationRunIDIsNil: Boolean
-  integrationRunIDNotNil: Boolean
-  integrationRunIDEqualFold: String
-  integrationRunIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  status field predicates
-  """
-  status: ActionPlanHistoryDocumentStatus
-  statusNEQ: ActionPlanHistoryDocumentStatus
-  statusIn: [ActionPlanHistoryDocumentStatus!]
-  statusNotIn: [ActionPlanHistoryDocumentStatus!]
-  statusIsNil: Boolean
-  statusNotNil: Boolean
-  """
-  management_mode field predicates
-  """
-  managementMode: ActionPlanHistoryDocumentManagementMode
-  managementModeNEQ: ActionPlanHistoryDocumentManagementMode
-  managementModeIn: [ActionPlanHistoryDocumentManagementMode!]
-  managementModeNotIn: [ActionPlanHistoryDocumentManagementMode!]
-  managementModeIsNil: Boolean
-  managementModeNotNil: Boolean
-  """
-  details field predicates
-  """
-  details: String
-  detailsNEQ: String
-  detailsIn: [String!]
-  detailsNotIn: [String!]
-  detailsContains: String
-  detailsHasPrefix: String
-  detailsHasSuffix: String
-  detailsIsNil: Boolean
-  detailsNotNil: Boolean
-  detailsEqualFold: String
-  detailsContainsFold: String
-  """
-  approval_required field predicates
-  """
-  approvalRequired: Boolean
-  approvalRequiredNEQ: Boolean
-  approvalRequiredIsNil: Boolean
-  approvalRequiredNotNil: Boolean
-  """
-  review_due field predicates
-  """
-  reviewDue: Time
-  reviewDueGT: Time
-  reviewDueGTE: Time
-  reviewDueLT: Time
-  reviewDueLTE: Time
-  reviewDueIsNil: Boolean
-  reviewDueNotNil: Boolean
-  """
-  review_frequency field predicates
-  """
-  reviewFrequency: ActionPlanHistoryFrequency
-  reviewFrequencyNEQ: ActionPlanHistoryFrequency
-  reviewFrequencyIn: [ActionPlanHistoryFrequency!]
-  reviewFrequencyNotIn: [ActionPlanHistoryFrequency!]
-  reviewFrequencyIsNil: Boolean
-  reviewFrequencyNotNil: Boolean
-  """
-  approver_id field predicates
-  """
-  approverID: String
-  approverIDNEQ: String
-  approverIDIn: [String!]
-  approverIDNotIn: [String!]
-  approverIDContains: String
-  approverIDHasPrefix: String
-  approverIDHasSuffix: String
-  approverIDIsNil: Boolean
-  approverIDNotNil: Boolean
-  approverIDEqualFold: String
-  approverIDContainsFold: String
-  """
-  delegate_id field predicates
-  """
-  delegateID: String
-  delegateIDNEQ: String
-  delegateIDIn: [String!]
-  delegateIDNotIn: [String!]
-  delegateIDContains: String
-  delegateIDHasPrefix: String
-  delegateIDHasSuffix: String
-  delegateIDIsNil: Boolean
-  delegateIDNotNil: Boolean
-  delegateIDEqualFold: String
-  delegateIDContainsFold: String
-  """
-  url field predicates
-  """
-  url: String
-  urlNEQ: String
-  urlIn: [String!]
-  urlNotIn: [String!]
-  urlContains: String
-  urlHasPrefix: String
-  urlHasSuffix: String
-  urlIsNil: Boolean
-  urlNotNil: Boolean
-  urlEqualFold: String
-  urlContainsFold: String
-  """
-  file_id field predicates
-  """
-  fileID: String
-  fileIDNEQ: String
-  fileIDIn: [String!]
-  fileIDNotIn: [String!]
-  fileIDContains: String
-  fileIDHasPrefix: String
-  fileIDHasSuffix: String
-  fileIDIsNil: Boolean
-  fileIDNotNil: Boolean
-  fileIDEqualFold: String
-  fileIDContainsFold: String
-  """
-  external_file_id field predicates
-  """
-  externalFileID: String
-  externalFileIDNEQ: String
-  externalFileIDIn: [String!]
-  externalFileIDNotIn: [String!]
-  externalFileIDContains: String
-  externalFileIDHasPrefix: String
-  externalFileIDHasSuffix: String
-  externalFileIDIsNil: Boolean
-  externalFileIDNotNil: Boolean
-  externalFileIDEqualFold: String
-  externalFileIDContainsFold: String
-  """
-  external_contents field predicates
-  """
-  externalContents: String
-  externalContentsNEQ: String
-  externalContentsIn: [String!]
-  externalContentsNotIn: [String!]
-  externalContentsContains: String
-  externalContentsHasPrefix: String
-  externalContentsHasSuffix: String
-  externalContentsIsNil: Boolean
-  externalContentsNotNil: Boolean
-  externalContentsEqualFold: String
-  externalContentsContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -18979,169 +20741,6 @@ input ActionPlanHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  action_plan_kind_name field predicates
-  """
-  actionPlanKindName: String
-  actionPlanKindNameNEQ: String
-  actionPlanKindNameIn: [String!]
-  actionPlanKindNameNotIn: [String!]
-  actionPlanKindNameContains: String
-  actionPlanKindNameHasPrefix: String
-  actionPlanKindNameHasSuffix: String
-  actionPlanKindNameIsNil: Boolean
-  actionPlanKindNameNotNil: Boolean
-  actionPlanKindNameEqualFold: String
-  actionPlanKindNameContainsFold: String
-  """
-  action_plan_kind_id field predicates
-  """
-  actionPlanKindID: String
-  actionPlanKindIDNEQ: String
-  actionPlanKindIDIn: [String!]
-  actionPlanKindIDNotIn: [String!]
-  actionPlanKindIDContains: String
-  actionPlanKindIDHasPrefix: String
-  actionPlanKindIDHasSuffix: String
-  actionPlanKindIDIsNil: Boolean
-  actionPlanKindIDNotNil: Boolean
-  actionPlanKindIDEqualFold: String
-  actionPlanKindIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
-  """
-  title field predicates
-  """
-  title: String
-  titleNEQ: String
-  titleIn: [String!]
-  titleNotIn: [String!]
-  titleContains: String
-  titleHasPrefix: String
-  titleHasSuffix: String
-  titleEqualFold: String
-  titleContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  due_date field predicates
-  """
-  dueDate: Time
-  dueDateGT: Time
-  dueDateGTE: Time
-  dueDateLT: Time
-  dueDateLTE: Time
-  dueDateIsNil: Boolean
-  dueDateNotNil: Boolean
-  """
-  completed_at field predicates
-  """
-  completedAt: Time
-  completedAtGT: Time
-  completedAtGTE: Time
-  completedAtLT: Time
-  completedAtLTE: Time
-  completedAtIsNil: Boolean
-  completedAtNotNil: Boolean
-  """
-  priority field predicates
-  """
-  priority: ActionPlanHistoryPriority
-  priorityNEQ: ActionPlanHistoryPriority
-  priorityIn: [ActionPlanHistoryPriority!]
-  priorityNotIn: [ActionPlanHistoryPriority!]
-  priorityIsNil: Boolean
-  priorityNotNil: Boolean
-  """
-  requires_approval field predicates
-  """
-  requiresApproval: Boolean
-  requiresApprovalNEQ: Boolean
-  """
-  blocked field predicates
-  """
-  blocked: Boolean
-  blockedNEQ: Boolean
-  """
-  blocker_reason field predicates
-  """
-  blockerReason: String
-  blockerReasonNEQ: String
-  blockerReasonIn: [String!]
-  blockerReasonNotIn: [String!]
-  blockerReasonContains: String
-  blockerReasonHasPrefix: String
-  blockerReasonHasSuffix: String
-  blockerReasonIsNil: Boolean
-  blockerReasonNotNil: Boolean
-  blockerReasonEqualFold: String
-  blockerReasonContainsFold: String
-  """
-  source field predicates
-  """
-  source: String
-  sourceNEQ: String
-  sourceIn: [String!]
-  sourceNotIn: [String!]
-  sourceContains: String
-  sourceHasPrefix: String
-  sourceHasSuffix: String
-  sourceIsNil: Boolean
-  sourceNotNil: Boolean
-  sourceEqualFold: String
-  sourceContainsFold: String
 }
 type AssessmentHistory implements Node {
   id: ID!
@@ -19160,6 +20759,34 @@ type AssessmentHistory implements Node {
   tags associated with the object
   """
   tags: [String!]
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the ID of the organization owner of the object
   """
@@ -19267,6 +20894,7 @@ enum AssessmentHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   name
   assessment_type
   response_due_duration
@@ -19393,92 +21021,6 @@ input AssessmentHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  assessment_type field predicates
-  """
-  assessmentType: AssessmentHistoryAssessmentType
-  assessmentTypeNEQ: AssessmentHistoryAssessmentType
-  assessmentTypeIn: [AssessmentHistoryAssessmentType!]
-  assessmentTypeNotIn: [AssessmentHistoryAssessmentType!]
-  """
-  template_id field predicates
-  """
-  templateID: String
-  templateIDNEQ: String
-  templateIDIn: [String!]
-  templateIDNotIn: [String!]
-  templateIDContains: String
-  templateIDHasPrefix: String
-  templateIDHasSuffix: String
-  templateIDIsNil: Boolean
-  templateIDNotNil: Boolean
-  templateIDEqualFold: String
-  templateIDContainsFold: String
-  """
-  response_due_duration field predicates
-  """
-  responseDueDuration: Int
-  responseDueDurationNEQ: Int
-  responseDueDurationGT: Int
-  responseDueDurationGTE: Int
-  responseDueDurationLT: Int
-  responseDueDurationLTE: Int
-  responseDueDurationIsNil: Boolean
-  responseDueDurationNotNil: Boolean
 }
 type AssessmentPolicyHistory implements Node {
   id: ID!
@@ -19493,6 +21035,34 @@ type AssessmentPolicyHistory implements Node {
   the real user acting through an impersonation session when the record was last mutated, if any
   """
   updatedByImpersonator: String
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the organization id that owns the object
   """
@@ -19568,6 +21138,7 @@ enum AssessmentPolicyHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
 }
 """
 AssessmentPolicyHistoryWhereInput is used for filtering AssessmentPolicyHistory objects.
@@ -19691,44 +21262,6 @@ input AssessmentPolicyHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  assessment_id field predicates
-  """
-  assessmentID: String
-  assessmentIDNEQ: String
-  assessmentIDIn: [String!]
-  assessmentIDNotIn: [String!]
-  assessmentIDContains: String
-  assessmentIDHasPrefix: String
-  assessmentIDHasSuffix: String
-  assessmentIDEqualFold: String
-  assessmentIDContainsFold: String
-  """
-  internal_policy_id field predicates
-  """
-  internalPolicyID: String
-  internalPolicyIDNEQ: String
-  internalPolicyIDIn: [String!]
-  internalPolicyIDNotIn: [String!]
-  internalPolicyIDContains: String
-  internalPolicyIDHasPrefix: String
-  internalPolicyIDHasSuffix: String
-  internalPolicyIDEqualFold: String
-  internalPolicyIDContainsFold: String
-  """
-  policy_revision field predicates
-  """
-  policyRevision: String
-  policyRevisionNEQ: String
-  policyRevisionIn: [String!]
-  policyRevisionNotIn: [String!]
-  policyRevisionContains: String
-  policyRevisionHasPrefix: String
-  policyRevisionHasSuffix: String
-  policyRevisionIsNil: Boolean
-  policyRevisionNotNil: Boolean
-  policyRevisionEqualFold: String
-  policyRevisionContainsFold: String
 }
 type AssessmentResponseHistory implements Node {
   id: ID!
@@ -20046,219 +21579,6 @@ input AssessmentResponseHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
-  """
-  assessment_id field predicates
-  """
-  assessmentID: String
-  assessmentIDNEQ: String
-  assessmentIDIn: [String!]
-  assessmentIDNotIn: [String!]
-  assessmentIDContains: String
-  assessmentIDHasPrefix: String
-  assessmentIDHasSuffix: String
-  assessmentIDEqualFold: String
-  assessmentIDContainsFold: String
-  """
-  is_test field predicates
-  """
-  isTest: Boolean
-  isTestNEQ: Boolean
-  """
-  campaign_id field predicates
-  """
-  campaignID: String
-  campaignIDNEQ: String
-  campaignIDIn: [String!]
-  campaignIDNotIn: [String!]
-  campaignIDContains: String
-  campaignIDHasPrefix: String
-  campaignIDHasSuffix: String
-  campaignIDIsNil: Boolean
-  campaignIDNotNil: Boolean
-  campaignIDEqualFold: String
-  campaignIDContainsFold: String
-  """
-  identity_holder_id field predicates
-  """
-  identityHolderID: String
-  identityHolderIDNEQ: String
-  identityHolderIDIn: [String!]
-  identityHolderIDNotIn: [String!]
-  identityHolderIDContains: String
-  identityHolderIDHasPrefix: String
-  identityHolderIDHasSuffix: String
-  identityHolderIDIsNil: Boolean
-  identityHolderIDNotNil: Boolean
-  identityHolderIDEqualFold: String
-  identityHolderIDContainsFold: String
-  """
-  entity_id field predicates
-  """
-  entityID: String
-  entityIDNEQ: String
-  entityIDIn: [String!]
-  entityIDNotIn: [String!]
-  entityIDContains: String
-  entityIDHasPrefix: String
-  entityIDHasSuffix: String
-  entityIDIsNil: Boolean
-  entityIDNotNil: Boolean
-  entityIDEqualFold: String
-  entityIDContainsFold: String
-  """
-  display_name field predicates
-  """
-  displayName: String
-  displayNameNEQ: String
-  displayNameIn: [String!]
-  displayNameNotIn: [String!]
-  displayNameContains: String
-  displayNameHasPrefix: String
-  displayNameHasSuffix: String
-  displayNameIsNil: Boolean
-  displayNameNotNil: Boolean
-  displayNameEqualFold: String
-  displayNameContainsFold: String
-  """
-  email field predicates
-  """
-  email: String
-  emailNEQ: String
-  emailIn: [String!]
-  emailNotIn: [String!]
-  emailContains: String
-  emailHasPrefix: String
-  emailHasSuffix: String
-  emailIsNil: Boolean
-  emailNotNil: Boolean
-  emailEqualFold: String
-  emailContainsFold: String
-  """
-  send_attempts field predicates
-  """
-  sendAttempts: Int
-  sendAttemptsNEQ: Int
-  sendAttemptsGT: Int
-  sendAttemptsGTE: Int
-  sendAttemptsLT: Int
-  sendAttemptsLTE: Int
-  """
-  email_delivered_at field predicates
-  """
-  emailDeliveredAt: Time
-  emailDeliveredAtGT: Time
-  emailDeliveredAtGTE: Time
-  emailDeliveredAtLT: Time
-  emailDeliveredAtLTE: Time
-  emailDeliveredAtIsNil: Boolean
-  emailDeliveredAtNotNil: Boolean
-  """
-  email_opened_at field predicates
-  """
-  emailOpenedAt: Time
-  emailOpenedAtGT: Time
-  emailOpenedAtGTE: Time
-  emailOpenedAtLT: Time
-  emailOpenedAtLTE: Time
-  emailOpenedAtIsNil: Boolean
-  emailOpenedAtNotNil: Boolean
-  """
-  email_clicked_at field predicates
-  """
-  emailClickedAt: Time
-  emailClickedAtGT: Time
-  emailClickedAtGTE: Time
-  emailClickedAtLT: Time
-  emailClickedAtLTE: Time
-  emailClickedAtIsNil: Boolean
-  emailClickedAtNotNil: Boolean
-  """
-  email_open_count field predicates
-  """
-  emailOpenCount: Int
-  emailOpenCountNEQ: Int
-  emailOpenCountGT: Int
-  emailOpenCountGTE: Int
-  emailOpenCountLT: Int
-  emailOpenCountLTE: Int
-  emailOpenCountIsNil: Boolean
-  emailOpenCountNotNil: Boolean
-  """
-  email_click_count field predicates
-  """
-  emailClickCount: Int
-  emailClickCountNEQ: Int
-  emailClickCountGT: Int
-  emailClickCountGTE: Int
-  emailClickCountLT: Int
-  emailClickCountLTE: Int
-  emailClickCountIsNil: Boolean
-  emailClickCountNotNil: Boolean
-  """
-  last_email_event_at field predicates
-  """
-  lastEmailEventAt: Time
-  lastEmailEventAtGT: Time
-  lastEmailEventAtGTE: Time
-  lastEmailEventAtLT: Time
-  lastEmailEventAtLTE: Time
-  lastEmailEventAtIsNil: Boolean
-  lastEmailEventAtNotNil: Boolean
-  """
-  status field predicates
-  """
-  status: AssessmentResponseHistoryAssessmentResponseStatus
-  statusNEQ: AssessmentResponseHistoryAssessmentResponseStatus
-  statusIn: [AssessmentResponseHistoryAssessmentResponseStatus!]
-  statusNotIn: [AssessmentResponseHistoryAssessmentResponseStatus!]
-  """
-  assigned_at field predicates
-  """
-  assignedAt: Time
-  assignedAtGT: Time
-  assignedAtGTE: Time
-  assignedAtLT: Time
-  assignedAtLTE: Time
-  """
-  started_at field predicates
-  """
-  startedAt: Time
-  startedAtGT: Time
-  startedAtGTE: Time
-  startedAtLT: Time
-  startedAtLTE: Time
-  """
-  completed_at field predicates
-  """
-  completedAt: Time
-  completedAtGT: Time
-  completedAtGTE: Time
-  completedAtLT: Time
-  completedAtLTE: Time
-  completedAtIsNil: Boolean
-  completedAtNotNil: Boolean
-  """
-  due_date field predicates
-  """
-  dueDate: Time
-  dueDateGT: Time
-  dueDateGTE: Time
-  dueDateLT: Time
-  dueDateLTE: Time
-  dueDateIsNil: Boolean
-  dueDateNotNil: Boolean
-  """
-  is_draft field predicates
-  """
-  isDraft: Boolean
-  isDraftNEQ: Boolean
 }
 type AssetHistory implements Node {
   id: ID!
@@ -20297,6 +21617,14 @@ type AssetHistory implements Node {
   id of the integration run that last wrote this record
   """
   integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the ID of the organization owner of the object
   """
@@ -20535,6 +21863,7 @@ enum AssetHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   internal_owner
   ASSET_TYPE
   name
@@ -20667,76 +21996,6 @@ input AssetHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  source_definition_id field predicates
-  """
-  sourceDefinitionID: String
-  sourceDefinitionIDNEQ: String
-  sourceDefinitionIDIn: [String!]
-  sourceDefinitionIDNotIn: [String!]
-  sourceDefinitionIDContains: String
-  sourceDefinitionIDHasPrefix: String
-  sourceDefinitionIDHasSuffix: String
-  sourceDefinitionIDIsNil: Boolean
-  sourceDefinitionIDNotNil: Boolean
-  sourceDefinitionIDEqualFold: String
-  sourceDefinitionIDContainsFold: String
-  """
-  source_definition_version field predicates
-  """
-  sourceDefinitionVersion: String
-  sourceDefinitionVersionNEQ: String
-  sourceDefinitionVersionIn: [String!]
-  sourceDefinitionVersionNotIn: [String!]
-  sourceDefinitionVersionContains: String
-  sourceDefinitionVersionHasPrefix: String
-  sourceDefinitionVersionHasSuffix: String
-  sourceDefinitionVersionIsNil: Boolean
-  sourceDefinitionVersionNotNil: Boolean
-  sourceDefinitionVersionEqualFold: String
-  sourceDefinitionVersionContainsFold: String
-  """
-  source_instance_id field predicates
-  """
-  sourceInstanceID: String
-  sourceInstanceIDNEQ: String
-  sourceInstanceIDIn: [String!]
-  sourceInstanceIDNotIn: [String!]
-  sourceInstanceIDContains: String
-  sourceInstanceIDHasPrefix: String
-  sourceInstanceIDHasSuffix: String
-  sourceInstanceIDIsNil: Boolean
-  sourceInstanceIDNotNil: Boolean
-  sourceInstanceIDEqualFold: String
-  sourceInstanceIDContainsFold: String
-  """
-  managed_by field predicates
-  """
-  managedBy: String
-  managedByNEQ: String
-  managedByIn: [String!]
-  managedByNotIn: [String!]
-  managedByContains: String
-  managedByHasPrefix: String
-  managedByHasSuffix: String
-  managedByIsNil: Boolean
-  managedByNotNil: Boolean
-  managedByEqualFold: String
-  managedByContainsFold: String
-  """
-  integration_run_id field predicates
-  """
-  integrationRunID: String
-  integrationRunIDNEQ: String
-  integrationRunIDIn: [String!]
-  integrationRunIDNotIn: [String!]
-  integrationRunIDContains: String
-  integrationRunIDHasPrefix: String
-  integrationRunIDHasSuffix: String
-  integrationRunIDIsNil: Boolean
-  integrationRunIDNotNil: Boolean
-  integrationRunIDEqualFold: String
-  integrationRunIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -20750,527 +22009,6 @@ input AssetHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  internal_owner field predicates
-  """
-  internalOwner: String
-  internalOwnerNEQ: String
-  internalOwnerIn: [String!]
-  internalOwnerNotIn: [String!]
-  internalOwnerContains: String
-  internalOwnerHasPrefix: String
-  internalOwnerHasSuffix: String
-  internalOwnerIsNil: Boolean
-  internalOwnerNotNil: Boolean
-  internalOwnerEqualFold: String
-  internalOwnerContainsFold: String
-  """
-  internal_owner_user_id field predicates
-  """
-  internalOwnerUserID: String
-  internalOwnerUserIDNEQ: String
-  internalOwnerUserIDIn: [String!]
-  internalOwnerUserIDNotIn: [String!]
-  internalOwnerUserIDContains: String
-  internalOwnerUserIDHasPrefix: String
-  internalOwnerUserIDHasSuffix: String
-  internalOwnerUserIDIsNil: Boolean
-  internalOwnerUserIDNotNil: Boolean
-  internalOwnerUserIDEqualFold: String
-  internalOwnerUserIDContainsFold: String
-  """
-  internal_owner_group_id field predicates
-  """
-  internalOwnerGroupID: String
-  internalOwnerGroupIDNEQ: String
-  internalOwnerGroupIDIn: [String!]
-  internalOwnerGroupIDNotIn: [String!]
-  internalOwnerGroupIDContains: String
-  internalOwnerGroupIDHasPrefix: String
-  internalOwnerGroupIDHasSuffix: String
-  internalOwnerGroupIDIsNil: Boolean
-  internalOwnerGroupIDNotNil: Boolean
-  internalOwnerGroupIDEqualFold: String
-  internalOwnerGroupIDContainsFold: String
-  """
-  internal_owner_identity_holder_id field predicates
-  """
-  internalOwnerIdentityHolderID: String
-  internalOwnerIdentityHolderIDNEQ: String
-  internalOwnerIdentityHolderIDIn: [String!]
-  internalOwnerIdentityHolderIDNotIn: [String!]
-  internalOwnerIdentityHolderIDContains: String
-  internalOwnerIdentityHolderIDHasPrefix: String
-  internalOwnerIdentityHolderIDHasSuffix: String
-  internalOwnerIdentityHolderIDIsNil: Boolean
-  internalOwnerIdentityHolderIDNotNil: Boolean
-  internalOwnerIdentityHolderIDEqualFold: String
-  internalOwnerIdentityHolderIDContainsFold: String
-  """
-  asset_subtype_name field predicates
-  """
-  assetSubtypeName: String
-  assetSubtypeNameNEQ: String
-  assetSubtypeNameIn: [String!]
-  assetSubtypeNameNotIn: [String!]
-  assetSubtypeNameContains: String
-  assetSubtypeNameHasPrefix: String
-  assetSubtypeNameHasSuffix: String
-  assetSubtypeNameIsNil: Boolean
-  assetSubtypeNameNotNil: Boolean
-  assetSubtypeNameEqualFold: String
-  assetSubtypeNameContainsFold: String
-  """
-  asset_subtype_id field predicates
-  """
-  assetSubtypeID: String
-  assetSubtypeIDNEQ: String
-  assetSubtypeIDIn: [String!]
-  assetSubtypeIDNotIn: [String!]
-  assetSubtypeIDContains: String
-  assetSubtypeIDHasPrefix: String
-  assetSubtypeIDHasSuffix: String
-  assetSubtypeIDIsNil: Boolean
-  assetSubtypeIDNotNil: Boolean
-  assetSubtypeIDEqualFold: String
-  assetSubtypeIDContainsFold: String
-  """
-  asset_data_classification_name field predicates
-  """
-  assetDataClassificationName: String
-  assetDataClassificationNameNEQ: String
-  assetDataClassificationNameIn: [String!]
-  assetDataClassificationNameNotIn: [String!]
-  assetDataClassificationNameContains: String
-  assetDataClassificationNameHasPrefix: String
-  assetDataClassificationNameHasSuffix: String
-  assetDataClassificationNameIsNil: Boolean
-  assetDataClassificationNameNotNil: Boolean
-  assetDataClassificationNameEqualFold: String
-  assetDataClassificationNameContainsFold: String
-  """
-  asset_data_classification_id field predicates
-  """
-  assetDataClassificationID: String
-  assetDataClassificationIDNEQ: String
-  assetDataClassificationIDIn: [String!]
-  assetDataClassificationIDNotIn: [String!]
-  assetDataClassificationIDContains: String
-  assetDataClassificationIDHasPrefix: String
-  assetDataClassificationIDHasSuffix: String
-  assetDataClassificationIDIsNil: Boolean
-  assetDataClassificationIDNotNil: Boolean
-  assetDataClassificationIDEqualFold: String
-  assetDataClassificationIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  access_model_name field predicates
-  """
-  accessModelName: String
-  accessModelNameNEQ: String
-  accessModelNameIn: [String!]
-  accessModelNameNotIn: [String!]
-  accessModelNameContains: String
-  accessModelNameHasPrefix: String
-  accessModelNameHasSuffix: String
-  accessModelNameIsNil: Boolean
-  accessModelNameNotNil: Boolean
-  accessModelNameEqualFold: String
-  accessModelNameContainsFold: String
-  """
-  access_model_id field predicates
-  """
-  accessModelID: String
-  accessModelIDNEQ: String
-  accessModelIDIn: [String!]
-  accessModelIDNotIn: [String!]
-  accessModelIDContains: String
-  accessModelIDHasPrefix: String
-  accessModelIDHasSuffix: String
-  accessModelIDIsNil: Boolean
-  accessModelIDNotNil: Boolean
-  accessModelIDEqualFold: String
-  accessModelIDContainsFold: String
-  """
-  encryption_status_name field predicates
-  """
-  encryptionStatusName: String
-  encryptionStatusNameNEQ: String
-  encryptionStatusNameIn: [String!]
-  encryptionStatusNameNotIn: [String!]
-  encryptionStatusNameContains: String
-  encryptionStatusNameHasPrefix: String
-  encryptionStatusNameHasSuffix: String
-  encryptionStatusNameIsNil: Boolean
-  encryptionStatusNameNotNil: Boolean
-  encryptionStatusNameEqualFold: String
-  encryptionStatusNameContainsFold: String
-  """
-  encryption_status_id field predicates
-  """
-  encryptionStatusID: String
-  encryptionStatusIDNEQ: String
-  encryptionStatusIDIn: [String!]
-  encryptionStatusIDNotIn: [String!]
-  encryptionStatusIDContains: String
-  encryptionStatusIDHasPrefix: String
-  encryptionStatusIDHasSuffix: String
-  encryptionStatusIDIsNil: Boolean
-  encryptionStatusIDNotNil: Boolean
-  encryptionStatusIDEqualFold: String
-  encryptionStatusIDContainsFold: String
-  """
-  security_tier_name field predicates
-  """
-  securityTierName: String
-  securityTierNameNEQ: String
-  securityTierNameIn: [String!]
-  securityTierNameNotIn: [String!]
-  securityTierNameContains: String
-  securityTierNameHasPrefix: String
-  securityTierNameHasSuffix: String
-  securityTierNameIsNil: Boolean
-  securityTierNameNotNil: Boolean
-  securityTierNameEqualFold: String
-  securityTierNameContainsFold: String
-  """
-  security_tier_id field predicates
-  """
-  securityTierID: String
-  securityTierIDNEQ: String
-  securityTierIDIn: [String!]
-  securityTierIDNotIn: [String!]
-  securityTierIDContains: String
-  securityTierIDHasPrefix: String
-  securityTierIDHasSuffix: String
-  securityTierIDIsNil: Boolean
-  securityTierIDNotNil: Boolean
-  securityTierIDEqualFold: String
-  securityTierIDContainsFold: String
-  """
-  criticality_name field predicates
-  """
-  criticalityName: String
-  criticalityNameNEQ: String
-  criticalityNameIn: [String!]
-  criticalityNameNotIn: [String!]
-  criticalityNameContains: String
-  criticalityNameHasPrefix: String
-  criticalityNameHasSuffix: String
-  criticalityNameIsNil: Boolean
-  criticalityNameNotNil: Boolean
-  criticalityNameEqualFold: String
-  criticalityNameContainsFold: String
-  """
-  criticality_id field predicates
-  """
-  criticalityID: String
-  criticalityIDNEQ: String
-  criticalityIDIn: [String!]
-  criticalityIDNotIn: [String!]
-  criticalityIDContains: String
-  criticalityIDHasPrefix: String
-  criticalityIDHasSuffix: String
-  criticalityIDIsNil: Boolean
-  criticalityIDNotNil: Boolean
-  criticalityIDEqualFold: String
-  criticalityIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  asset_type field predicates
-  """
-  assetType: AssetHistoryAssetType
-  assetTypeNEQ: AssetHistoryAssetType
-  assetTypeIn: [AssetHistoryAssetType!]
-  assetTypeNotIn: [AssetHistoryAssetType!]
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  display_name field predicates
-  """
-  displayName: String
-  displayNameNEQ: String
-  displayNameIn: [String!]
-  displayNameNotIn: [String!]
-  displayNameContains: String
-  displayNameHasPrefix: String
-  displayNameHasSuffix: String
-  displayNameIsNil: Boolean
-  displayNameNotNil: Boolean
-  displayNameEqualFold: String
-  displayNameContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  identifier field predicates
-  """
-  identifier: String
-  identifierNEQ: String
-  identifierIn: [String!]
-  identifierNotIn: [String!]
-  identifierContains: String
-  identifierHasPrefix: String
-  identifierHasSuffix: String
-  identifierIsNil: Boolean
-  identifierNotNil: Boolean
-  identifierEqualFold: String
-  identifierContainsFold: String
-  """
-  website field predicates
-  """
-  website: String
-  websiteNEQ: String
-  websiteIn: [String!]
-  websiteNotIn: [String!]
-  websiteContains: String
-  websiteHasPrefix: String
-  websiteHasSuffix: String
-  websiteIsNil: Boolean
-  websiteNotNil: Boolean
-  websiteEqualFold: String
-  websiteContainsFold: String
-  """
-  physical_location field predicates
-  """
-  physicalLocation: String
-  physicalLocationNEQ: String
-  physicalLocationIn: [String!]
-  physicalLocationNotIn: [String!]
-  physicalLocationContains: String
-  physicalLocationHasPrefix: String
-  physicalLocationHasSuffix: String
-  physicalLocationIsNil: Boolean
-  physicalLocationNotNil: Boolean
-  physicalLocationEqualFold: String
-  physicalLocationContainsFold: String
-  """
-  region field predicates
-  """
-  region: String
-  regionNEQ: String
-  regionIn: [String!]
-  regionNotIn: [String!]
-  regionContains: String
-  regionHasPrefix: String
-  regionHasSuffix: String
-  regionIsNil: Boolean
-  regionNotNil: Boolean
-  regionEqualFold: String
-  regionContainsFold: String
-  """
-  contains_pii field predicates
-  """
-  containsPii: Boolean
-  containsPiiNEQ: Boolean
-  containsPiiIsNil: Boolean
-  containsPiiNotNil: Boolean
-  """
-  source_type field predicates
-  """
-  sourceType: AssetHistorySourceType
-  sourceTypeNEQ: AssetHistorySourceType
-  sourceTypeIn: [AssetHistorySourceType!]
-  sourceTypeNotIn: [AssetHistorySourceType!]
-  """
-  source_platform_id field predicates
-  """
-  sourcePlatformID: String
-  sourcePlatformIDNEQ: String
-  sourcePlatformIDIn: [String!]
-  sourcePlatformIDNotIn: [String!]
-  sourcePlatformIDContains: String
-  sourcePlatformIDHasPrefix: String
-  sourcePlatformIDHasSuffix: String
-  sourcePlatformIDIsNil: Boolean
-  sourcePlatformIDNotNil: Boolean
-  sourcePlatformIDEqualFold: String
-  sourcePlatformIDContainsFold: String
-  """
-  source_identifier field predicates
-  """
-  sourceIdentifier: String
-  sourceIdentifierNEQ: String
-  sourceIdentifierIn: [String!]
-  sourceIdentifierNotIn: [String!]
-  sourceIdentifierContains: String
-  sourceIdentifierHasPrefix: String
-  sourceIdentifierHasSuffix: String
-  sourceIdentifierIsNil: Boolean
-  sourceIdentifierNotNil: Boolean
-  sourceIdentifierEqualFold: String
-  sourceIdentifierContainsFold: String
-  """
-  cost_center field predicates
-  """
-  costCenter: String
-  costCenterNEQ: String
-  costCenterIn: [String!]
-  costCenterNotIn: [String!]
-  costCenterContains: String
-  costCenterHasPrefix: String
-  costCenterHasSuffix: String
-  costCenterIsNil: Boolean
-  costCenterNotNil: Boolean
-  costCenterEqualFold: String
-  costCenterContainsFold: String
-  """
-  estimated_monthly_cost field predicates
-  """
-  estimatedMonthlyCost: Float
-  estimatedMonthlyCostNEQ: Float
-  estimatedMonthlyCostIn: [Float!]
-  estimatedMonthlyCostNotIn: [Float!]
-  estimatedMonthlyCostGT: Float
-  estimatedMonthlyCostGTE: Float
-  estimatedMonthlyCostLT: Float
-  estimatedMonthlyCostLTE: Float
-  estimatedMonthlyCostIsNil: Boolean
-  estimatedMonthlyCostNotNil: Boolean
-  """
-  purchase_date field predicates
-  """
-  purchaseDate: DateTime
-  purchaseDateGT: DateTime
-  purchaseDateGTE: DateTime
-  purchaseDateLT: DateTime
-  purchaseDateLTE: DateTime
-  purchaseDateIsNil: Boolean
-  purchaseDateNotNil: Boolean
-  """
-  integration_id field predicates
-  """
-  integrationID: String
-  integrationIDNEQ: String
-  integrationIDIn: [String!]
-  integrationIDNotIn: [String!]
-  integrationIDContains: String
-  integrationIDHasPrefix: String
-  integrationIDHasSuffix: String
-  integrationIDIsNil: Boolean
-  integrationIDNotNil: Boolean
-  integrationIDEqualFold: String
-  integrationIDContainsFold: String
-  """
-  observed_at field predicates
-  """
-  observedAt: DateTime
-  observedAtGT: DateTime
-  observedAtGTE: DateTime
-  observedAtLT: DateTime
-  observedAtLTE: DateTime
-  observedAtIsNil: Boolean
-  observedAtNotNil: Boolean
 }
 type CampaignHistory implements Node {
   id: ID!
@@ -21293,6 +22031,34 @@ type CampaignHistory implements Node {
   tags associated with the object
   """
   tags: [String!]
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the ID of the organization owner of the object
   """
@@ -21521,6 +22287,7 @@ enum CampaignHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   internal_owner
   name
   CAMPAIGN_TYPE
@@ -21650,18 +22417,6 @@ input CampaignHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -21675,353 +22430,6 @@ input CampaignHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  internal_owner field predicates
-  """
-  internalOwner: String
-  internalOwnerNEQ: String
-  internalOwnerIn: [String!]
-  internalOwnerNotIn: [String!]
-  internalOwnerContains: String
-  internalOwnerHasPrefix: String
-  internalOwnerHasSuffix: String
-  internalOwnerIsNil: Boolean
-  internalOwnerNotNil: Boolean
-  internalOwnerEqualFold: String
-  internalOwnerContainsFold: String
-  """
-  internal_owner_user_id field predicates
-  """
-  internalOwnerUserID: String
-  internalOwnerUserIDNEQ: String
-  internalOwnerUserIDIn: [String!]
-  internalOwnerUserIDNotIn: [String!]
-  internalOwnerUserIDContains: String
-  internalOwnerUserIDHasPrefix: String
-  internalOwnerUserIDHasSuffix: String
-  internalOwnerUserIDIsNil: Boolean
-  internalOwnerUserIDNotNil: Boolean
-  internalOwnerUserIDEqualFold: String
-  internalOwnerUserIDContainsFold: String
-  """
-  internal_owner_group_id field predicates
-  """
-  internalOwnerGroupID: String
-  internalOwnerGroupIDNEQ: String
-  internalOwnerGroupIDIn: [String!]
-  internalOwnerGroupIDNotIn: [String!]
-  internalOwnerGroupIDContains: String
-  internalOwnerGroupIDHasPrefix: String
-  internalOwnerGroupIDHasSuffix: String
-  internalOwnerGroupIDIsNil: Boolean
-  internalOwnerGroupIDNotNil: Boolean
-  internalOwnerGroupIDEqualFold: String
-  internalOwnerGroupIDContainsFold: String
-  """
-  internal_owner_identity_holder_id field predicates
-  """
-  internalOwnerIdentityHolderID: String
-  internalOwnerIdentityHolderIDNEQ: String
-  internalOwnerIdentityHolderIDIn: [String!]
-  internalOwnerIdentityHolderIDNotIn: [String!]
-  internalOwnerIdentityHolderIDContains: String
-  internalOwnerIdentityHolderIDHasPrefix: String
-  internalOwnerIdentityHolderIDHasSuffix: String
-  internalOwnerIdentityHolderIDIsNil: Boolean
-  internalOwnerIdentityHolderIDNotNil: Boolean
-  internalOwnerIdentityHolderIDEqualFold: String
-  internalOwnerIdentityHolderIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  campaign_type field predicates
-  """
-  campaignType: CampaignHistoryCampaignType
-  campaignTypeNEQ: CampaignHistoryCampaignType
-  campaignTypeIn: [CampaignHistoryCampaignType!]
-  campaignTypeNotIn: [CampaignHistoryCampaignType!]
-  """
-  status field predicates
-  """
-  status: CampaignHistoryCampaignStatus
-  statusNEQ: CampaignHistoryCampaignStatus
-  statusIn: [CampaignHistoryCampaignStatus!]
-  statusNotIn: [CampaignHistoryCampaignStatus!]
-  """
-  is_active field predicates
-  """
-  isActive: Boolean
-  isActiveNEQ: Boolean
-  """
-  scheduled_at field predicates
-  """
-  scheduledAt: DateTime
-  scheduledAtGT: DateTime
-  scheduledAtGTE: DateTime
-  scheduledAtLT: DateTime
-  scheduledAtLTE: DateTime
-  scheduledAtIsNil: Boolean
-  scheduledAtNotNil: Boolean
-  """
-  launched_at field predicates
-  """
-  launchedAt: DateTime
-  launchedAtGT: DateTime
-  launchedAtGTE: DateTime
-  launchedAtLT: DateTime
-  launchedAtLTE: DateTime
-  launchedAtIsNil: Boolean
-  launchedAtNotNil: Boolean
-  """
-  completed_at field predicates
-  """
-  completedAt: DateTime
-  completedAtGT: DateTime
-  completedAtGTE: DateTime
-  completedAtLT: DateTime
-  completedAtLTE: DateTime
-  completedAtIsNil: Boolean
-  completedAtNotNil: Boolean
-  """
-  due_date field predicates
-  """
-  dueDate: DateTime
-  dueDateGT: DateTime
-  dueDateGTE: DateTime
-  dueDateLT: DateTime
-  dueDateLTE: DateTime
-  dueDateIsNil: Boolean
-  dueDateNotNil: Boolean
-  """
-  is_recurring field predicates
-  """
-  isRecurring: Boolean
-  isRecurringNEQ: Boolean
-  """
-  recurrence_frequency field predicates
-  """
-  recurrenceFrequency: CampaignHistoryFrequency
-  recurrenceFrequencyNEQ: CampaignHistoryFrequency
-  recurrenceFrequencyIn: [CampaignHistoryFrequency!]
-  recurrenceFrequencyNotIn: [CampaignHistoryFrequency!]
-  recurrenceFrequencyIsNil: Boolean
-  recurrenceFrequencyNotNil: Boolean
-  """
-  recurrence_interval field predicates
-  """
-  recurrenceInterval: Int
-  recurrenceIntervalNEQ: Int
-  recurrenceIntervalGT: Int
-  recurrenceIntervalGTE: Int
-  recurrenceIntervalLT: Int
-  recurrenceIntervalLTE: Int
-  recurrenceIntervalIsNil: Boolean
-  recurrenceIntervalNotNil: Boolean
-  """
-  recurrence_timezone field predicates
-  """
-  recurrenceTimezone: String
-  recurrenceTimezoneNEQ: String
-  recurrenceTimezoneIn: [String!]
-  recurrenceTimezoneNotIn: [String!]
-  recurrenceTimezoneContains: String
-  recurrenceTimezoneHasPrefix: String
-  recurrenceTimezoneHasSuffix: String
-  recurrenceTimezoneIsNil: Boolean
-  recurrenceTimezoneNotNil: Boolean
-  recurrenceTimezoneEqualFold: String
-  recurrenceTimezoneContainsFold: String
-  """
-  last_run_at field predicates
-  """
-  lastRunAt: DateTime
-  lastRunAtGT: DateTime
-  lastRunAtGTE: DateTime
-  lastRunAtLT: DateTime
-  lastRunAtLTE: DateTime
-  lastRunAtIsNil: Boolean
-  lastRunAtNotNil: Boolean
-  """
-  next_run_at field predicates
-  """
-  nextRunAt: DateTime
-  nextRunAtGT: DateTime
-  nextRunAtGTE: DateTime
-  nextRunAtLT: DateTime
-  nextRunAtLTE: DateTime
-  nextRunAtIsNil: Boolean
-  nextRunAtNotNil: Boolean
-  """
-  recurrence_end_at field predicates
-  """
-  recurrenceEndAt: DateTime
-  recurrenceEndAtGT: DateTime
-  recurrenceEndAtGTE: DateTime
-  recurrenceEndAtLT: DateTime
-  recurrenceEndAtLTE: DateTime
-  recurrenceEndAtIsNil: Boolean
-  recurrenceEndAtNotNil: Boolean
-  """
-  recipient_count field predicates
-  """
-  recipientCount: Int
-  recipientCountNEQ: Int
-  recipientCountGT: Int
-  recipientCountGTE: Int
-  recipientCountLT: Int
-  recipientCountLTE: Int
-  recipientCountIsNil: Boolean
-  recipientCountNotNil: Boolean
-  """
-  resend_count field predicates
-  """
-  resendCount: Int
-  resendCountNEQ: Int
-  resendCountGT: Int
-  resendCountGTE: Int
-  resendCountLT: Int
-  resendCountLTE: Int
-  resendCountIsNil: Boolean
-  resendCountNotNil: Boolean
-  """
-  last_resent_at field predicates
-  """
-  lastResentAt: DateTime
-  lastResentAtGT: DateTime
-  lastResentAtGTE: DateTime
-  lastResentAtLT: DateTime
-  lastResentAtLTE: DateTime
-  lastResentAtIsNil: Boolean
-  lastResentAtNotNil: Boolean
-  """
-  entity_id field predicates
-  """
-  entityID: String
-  entityIDNEQ: String
-  entityIDIn: [String!]
-  entityIDNotIn: [String!]
-  entityIDContains: String
-  entityIDHasPrefix: String
-  entityIDHasSuffix: String
-  entityIDIsNil: Boolean
-  entityIDNotNil: Boolean
-  entityIDEqualFold: String
-  entityIDContainsFold: String
-  """
-  template_id field predicates
-  """
-  templateID: String
-  templateIDNEQ: String
-  templateIDIn: [String!]
-  templateIDNotIn: [String!]
-  templateIDContains: String
-  templateIDHasPrefix: String
-  templateIDHasSuffix: String
-  templateIDIsNil: Boolean
-  templateIDNotNil: Boolean
-  templateIDEqualFold: String
-  templateIDContainsFold: String
-  """
-  assessment_id field predicates
-  """
-  assessmentID: String
-  assessmentIDNEQ: String
-  assessmentIDIn: [String!]
-  assessmentIDNotIn: [String!]
-  assessmentIDContains: String
-  assessmentIDHasPrefix: String
-  assessmentIDHasSuffix: String
-  assessmentIDIsNil: Boolean
-  assessmentIDNotNil: Boolean
-  assessmentIDEqualFold: String
-  assessmentIDContainsFold: String
-  """
-  email_template_id field predicates
-  """
-  emailTemplateID: String
-  emailTemplateIDNEQ: String
-  emailTemplateIDIn: [String!]
-  emailTemplateIDNotIn: [String!]
-  emailTemplateIDContains: String
-  emailTemplateIDHasPrefix: String
-  emailTemplateIDHasSuffix: String
-  emailTemplateIDIsNil: Boolean
-  emailTemplateIDNotNil: Boolean
-  emailTemplateIDEqualFold: String
-  emailTemplateIDContainsFold: String
-  """
-  integration_id field predicates
-  """
-  integrationID: String
-  integrationIDNEQ: String
-  integrationIDIn: [String!]
-  integrationIDNotIn: [String!]
-  integrationIDContains: String
-  integrationIDHasPrefix: String
-  integrationIDHasSuffix: String
-  integrationIDIsNil: Boolean
-  integrationIDNotNil: Boolean
-  integrationIDEqualFold: String
-  integrationIDContainsFold: String
-  """
-  email_branding_id field predicates
-  """
-  emailBrandingID: String
-  emailBrandingIDNEQ: String
-  emailBrandingIDIn: [String!]
-  emailBrandingIDNotIn: [String!]
-  emailBrandingIDContains: String
-  emailBrandingIDHasPrefix: String
-  emailBrandingIDHasSuffix: String
-  emailBrandingIDIsNil: Boolean
-  emailBrandingIDNotNil: Boolean
-  emailBrandingIDEqualFold: String
-  emailBrandingIDContainsFold: String
-  """
-  trust_center_id field predicates
-  """
-  trustCenterID: String
-  trustCenterIDNEQ: String
-  trustCenterIDIn: [String!]
-  trustCenterIDNotIn: [String!]
-  trustCenterIDContains: String
-  trustCenterIDHasPrefix: String
-  trustCenterIDHasSuffix: String
-  trustCenterIDIsNil: Boolean
-  trustCenterIDNotNil: Boolean
-  trustCenterIDEqualFold: String
-  trustCenterIDContainsFold: String
 }
 type CampaignTargetHistory implements Node {
   id: ID!
@@ -22285,136 +22693,6 @@ input CampaignTargetHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
-  """
-  campaign_id field predicates
-  """
-  campaignID: String
-  campaignIDNEQ: String
-  campaignIDIn: [String!]
-  campaignIDNotIn: [String!]
-  campaignIDContains: String
-  campaignIDHasPrefix: String
-  campaignIDHasSuffix: String
-  campaignIDIsNil: Boolean
-  campaignIDNotNil: Boolean
-  campaignIDEqualFold: String
-  campaignIDContainsFold: String
-  """
-  contact_id field predicates
-  """
-  contactID: String
-  contactIDNEQ: String
-  contactIDIn: [String!]
-  contactIDNotIn: [String!]
-  contactIDContains: String
-  contactIDHasPrefix: String
-  contactIDHasSuffix: String
-  contactIDIsNil: Boolean
-  contactIDNotNil: Boolean
-  contactIDEqualFold: String
-  contactIDContainsFold: String
-  """
-  user_id field predicates
-  """
-  userID: String
-  userIDNEQ: String
-  userIDIn: [String!]
-  userIDNotIn: [String!]
-  userIDContains: String
-  userIDHasPrefix: String
-  userIDHasSuffix: String
-  userIDIsNil: Boolean
-  userIDNotNil: Boolean
-  userIDEqualFold: String
-  userIDContainsFold: String
-  """
-  group_id field predicates
-  """
-  groupID: String
-  groupIDNEQ: String
-  groupIDIn: [String!]
-  groupIDNotIn: [String!]
-  groupIDContains: String
-  groupIDHasPrefix: String
-  groupIDHasSuffix: String
-  groupIDIsNil: Boolean
-  groupIDNotNil: Boolean
-  groupIDEqualFold: String
-  groupIDContainsFold: String
-  """
-  subscriber_id field predicates
-  """
-  subscriberID: String
-  subscriberIDNEQ: String
-  subscriberIDIn: [String!]
-  subscriberIDNotIn: [String!]
-  subscriberIDContains: String
-  subscriberIDHasPrefix: String
-  subscriberIDHasSuffix: String
-  subscriberIDIsNil: Boolean
-  subscriberIDNotNil: Boolean
-  subscriberIDEqualFold: String
-  subscriberIDContainsFold: String
-  """
-  email field predicates
-  """
-  email: String
-  emailNEQ: String
-  emailIn: [String!]
-  emailNotIn: [String!]
-  emailContains: String
-  emailHasPrefix: String
-  emailHasSuffix: String
-  emailEqualFold: String
-  emailContainsFold: String
-  """
-  full_name field predicates
-  """
-  fullName: String
-  fullNameNEQ: String
-  fullNameIn: [String!]
-  fullNameNotIn: [String!]
-  fullNameContains: String
-  fullNameHasPrefix: String
-  fullNameHasSuffix: String
-  fullNameIsNil: Boolean
-  fullNameNotNil: Boolean
-  fullNameEqualFold: String
-  fullNameContainsFold: String
-  """
-  status field predicates
-  """
-  status: CampaignTargetHistoryAssessmentResponseStatus
-  statusNEQ: CampaignTargetHistoryAssessmentResponseStatus
-  statusIn: [CampaignTargetHistoryAssessmentResponseStatus!]
-  statusNotIn: [CampaignTargetHistoryAssessmentResponseStatus!]
-  """
-  sent_at field predicates
-  """
-  sentAt: DateTime
-  sentAtGT: DateTime
-  sentAtGTE: DateTime
-  sentAtLT: DateTime
-  sentAtLTE: DateTime
-  sentAtIsNil: Boolean
-  sentAtNotNil: Boolean
-  """
-  completed_at field predicates
-  """
-  completedAt: DateTime
-  completedAtGT: DateTime
-  completedAtGTE: DateTime
-  completedAtLT: DateTime
-  completedAtLTE: DateTime
-  completedAtIsNil: Boolean
-  completedAtNotNil: Boolean
 }
 type ContactHistory implements Node {
   id: ID!
@@ -22454,6 +22732,14 @@ type ContactHistory implements Node {
   """
   integrationRunID: String
   """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
+  """
   the organization id that owns the object
   """
   ownerID: String
@@ -22485,10 +22771,6 @@ type ContactHistory implements Node {
   status of the contact
   """
   status: ContactHistoryUserStatus!
-  """
-  stable identifier assigned by the source system, used for integration ingest deduplication
-  """
-  externalID: String
   """
   integration that sourced this contact, when populated via integration ingest
   """
@@ -22556,12 +22838,12 @@ enum ContactHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   full_name
   title
   company
   email
   STATUS
-  external_id
   observed_at
 }
 """
@@ -22684,76 +22966,6 @@ input ContactHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  source_definition_id field predicates
-  """
-  sourceDefinitionID: String
-  sourceDefinitionIDNEQ: String
-  sourceDefinitionIDIn: [String!]
-  sourceDefinitionIDNotIn: [String!]
-  sourceDefinitionIDContains: String
-  sourceDefinitionIDHasPrefix: String
-  sourceDefinitionIDHasSuffix: String
-  sourceDefinitionIDIsNil: Boolean
-  sourceDefinitionIDNotNil: Boolean
-  sourceDefinitionIDEqualFold: String
-  sourceDefinitionIDContainsFold: String
-  """
-  source_definition_version field predicates
-  """
-  sourceDefinitionVersion: String
-  sourceDefinitionVersionNEQ: String
-  sourceDefinitionVersionIn: [String!]
-  sourceDefinitionVersionNotIn: [String!]
-  sourceDefinitionVersionContains: String
-  sourceDefinitionVersionHasPrefix: String
-  sourceDefinitionVersionHasSuffix: String
-  sourceDefinitionVersionIsNil: Boolean
-  sourceDefinitionVersionNotNil: Boolean
-  sourceDefinitionVersionEqualFold: String
-  sourceDefinitionVersionContainsFold: String
-  """
-  source_instance_id field predicates
-  """
-  sourceInstanceID: String
-  sourceInstanceIDNEQ: String
-  sourceInstanceIDIn: [String!]
-  sourceInstanceIDNotIn: [String!]
-  sourceInstanceIDContains: String
-  sourceInstanceIDHasPrefix: String
-  sourceInstanceIDHasSuffix: String
-  sourceInstanceIDIsNil: Boolean
-  sourceInstanceIDNotNil: Boolean
-  sourceInstanceIDEqualFold: String
-  sourceInstanceIDContainsFold: String
-  """
-  managed_by field predicates
-  """
-  managedBy: String
-  managedByNEQ: String
-  managedByIn: [String!]
-  managedByNotIn: [String!]
-  managedByContains: String
-  managedByHasPrefix: String
-  managedByHasSuffix: String
-  managedByIsNil: Boolean
-  managedByNotNil: Boolean
-  managedByEqualFold: String
-  managedByContainsFold: String
-  """
-  integration_run_id field predicates
-  """
-  integrationRunID: String
-  integrationRunIDNEQ: String
-  integrationRunIDIn: [String!]
-  integrationRunIDNotIn: [String!]
-  integrationRunIDContains: String
-  integrationRunIDHasPrefix: String
-  integrationRunIDHasSuffix: String
-  integrationRunIDIsNil: Boolean
-  integrationRunIDNotNil: Boolean
-  integrationRunIDEqualFold: String
-  integrationRunIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -22767,135 +22979,6 @@ input ContactHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  full_name field predicates
-  """
-  fullName: String
-  fullNameNEQ: String
-  fullNameIn: [String!]
-  fullNameNotIn: [String!]
-  fullNameContains: String
-  fullNameHasPrefix: String
-  fullNameHasSuffix: String
-  fullNameIsNil: Boolean
-  fullNameNotNil: Boolean
-  fullNameEqualFold: String
-  fullNameContainsFold: String
-  """
-  title field predicates
-  """
-  title: String
-  titleNEQ: String
-  titleIn: [String!]
-  titleNotIn: [String!]
-  titleContains: String
-  titleHasPrefix: String
-  titleHasSuffix: String
-  titleIsNil: Boolean
-  titleNotNil: Boolean
-  titleEqualFold: String
-  titleContainsFold: String
-  """
-  company field predicates
-  """
-  company: String
-  companyNEQ: String
-  companyIn: [String!]
-  companyNotIn: [String!]
-  companyContains: String
-  companyHasPrefix: String
-  companyHasSuffix: String
-  companyIsNil: Boolean
-  companyNotNil: Boolean
-  companyEqualFold: String
-  companyContainsFold: String
-  """
-  email field predicates
-  """
-  email: String
-  emailNEQ: String
-  emailIn: [String!]
-  emailNotIn: [String!]
-  emailContains: String
-  emailHasPrefix: String
-  emailHasSuffix: String
-  emailIsNil: Boolean
-  emailNotNil: Boolean
-  emailEqualFold: String
-  emailContainsFold: String
-  """
-  phone_number field predicates
-  """
-  phoneNumber: String
-  phoneNumberNEQ: String
-  phoneNumberIn: [String!]
-  phoneNumberNotIn: [String!]
-  phoneNumberContains: String
-  phoneNumberHasPrefix: String
-  phoneNumberHasSuffix: String
-  phoneNumberIsNil: Boolean
-  phoneNumberNotNil: Boolean
-  phoneNumberEqualFold: String
-  phoneNumberContainsFold: String
-  """
-  address field predicates
-  """
-  address: String
-  addressNEQ: String
-  addressIn: [String!]
-  addressNotIn: [String!]
-  addressContains: String
-  addressHasPrefix: String
-  addressHasSuffix: String
-  addressIsNil: Boolean
-  addressNotNil: Boolean
-  addressEqualFold: String
-  addressContainsFold: String
-  """
-  status field predicates
-  """
-  status: ContactHistoryUserStatus
-  statusNEQ: ContactHistoryUserStatus
-  statusIn: [ContactHistoryUserStatus!]
-  statusNotIn: [ContactHistoryUserStatus!]
-  """
-  external_id field predicates
-  """
-  externalID: String
-  externalIDNEQ: String
-  externalIDIn: [String!]
-  externalIDNotIn: [String!]
-  externalIDContains: String
-  externalIDHasPrefix: String
-  externalIDHasSuffix: String
-  externalIDIsNil: Boolean
-  externalIDNotNil: Boolean
-  externalIDEqualFold: String
-  externalIDContainsFold: String
-  """
-  integration_id field predicates
-  """
-  integrationID: String
-  integrationIDNEQ: String
-  integrationIDIn: [String!]
-  integrationIDNotIn: [String!]
-  integrationIDContains: String
-  integrationIDHasPrefix: String
-  integrationIDHasSuffix: String
-  integrationIDIsNil: Boolean
-  integrationIDNotNil: Boolean
-  integrationIDEqualFold: String
-  integrationIDContainsFold: String
-  """
-  observed_at field predicates
-  """
-  observedAt: DateTime
-  observedAtGT: DateTime
-  observedAtGTE: DateTime
-  observedAtLT: DateTime
-  observedAtLTE: DateTime
-  observedAtIsNil: Boolean
-  observedAtNotNil: Boolean
 }
 type ControlHistory implements Node {
   id: ID!
@@ -22918,6 +23001,34 @@ type ControlHistory implements Node {
   tags associated with the object
   """
   tags: [String!]
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   stable external UUID for deterministic OSCAL export and round-tripping
   """
@@ -22973,7 +23084,7 @@ type ControlHistory implements Node {
   """
   name of the source of the controls if not directly from a standard
   """
-  sourceName: String
+  sourceName: String @deprecated(reason: "use control_origin_name instead")
   """
   the reference framework for the control if it came from a standard, empty if not associated with a standard
   """
@@ -23062,6 +23173,14 @@ type ControlHistory implements Node {
   the kind of the control
   """
   controlKindID: String
+  """
+  the control_origin of the control
+  """
+  controlOriginName: String
+  """
+  the control_origin of the control
+  """
+  controlOriginID: String
   """
   the environment of the control
   """
@@ -23189,6 +23308,7 @@ enum ControlHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   title
   STATUS
   SOURCE
@@ -23313,269 +23433,6 @@ input ControlHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
-  external_uuid field predicates
-  """
-  externalUUID: String
-  externalUUIDNEQ: String
-  externalUUIDIn: [String!]
-  externalUUIDNotIn: [String!]
-  externalUUIDContains: String
-  externalUUIDHasPrefix: String
-  externalUUIDHasSuffix: String
-  externalUUIDIsNil: Boolean
-  externalUUIDNotNil: Boolean
-  externalUUIDEqualFold: String
-  externalUUIDContainsFold: String
-  """
-  title field predicates
-  """
-  title: String
-  titleNEQ: String
-  titleIn: [String!]
-  titleNotIn: [String!]
-  titleContains: String
-  titleHasPrefix: String
-  titleHasSuffix: String
-  titleIsNil: Boolean
-  titleNotNil: Boolean
-  titleEqualFold: String
-  titleContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  reference_id field predicates
-  """
-  referenceID: String
-  referenceIDNEQ: String
-  referenceIDIn: [String!]
-  referenceIDNotIn: [String!]
-  referenceIDContains: String
-  referenceIDHasPrefix: String
-  referenceIDHasSuffix: String
-  referenceIDIsNil: Boolean
-  referenceIDNotNil: Boolean
-  referenceIDEqualFold: String
-  referenceIDContainsFold: String
-  """
-  auditor_reference_id field predicates
-  """
-  auditorReferenceID: String
-  auditorReferenceIDNEQ: String
-  auditorReferenceIDIn: [String!]
-  auditorReferenceIDNotIn: [String!]
-  auditorReferenceIDContains: String
-  auditorReferenceIDHasPrefix: String
-  auditorReferenceIDHasSuffix: String
-  auditorReferenceIDIsNil: Boolean
-  auditorReferenceIDNotNil: Boolean
-  auditorReferenceIDEqualFold: String
-  auditorReferenceIDContainsFold: String
-  """
-  responsible_party_id field predicates
-  """
-  responsiblePartyID: String
-  responsiblePartyIDNEQ: String
-  responsiblePartyIDIn: [String!]
-  responsiblePartyIDNotIn: [String!]
-  responsiblePartyIDContains: String
-  responsiblePartyIDHasPrefix: String
-  responsiblePartyIDHasSuffix: String
-  responsiblePartyIDIsNil: Boolean
-  responsiblePartyIDNotNil: Boolean
-  responsiblePartyIDEqualFold: String
-  responsiblePartyIDContainsFold: String
-  """
-  status field predicates
-  """
-  status: ControlHistoryControlStatus
-  statusNEQ: ControlHistoryControlStatus
-  statusIn: [ControlHistoryControlStatus!]
-  statusNotIn: [ControlHistoryControlStatus!]
-  statusIsNil: Boolean
-  statusNotNil: Boolean
-  """
-  implementation_status field predicates
-  """
-  implementationStatus: ControlHistoryControlImplementationStatus
-  implementationStatusNEQ: ControlHistoryControlImplementationStatus
-  implementationStatusIn: [ControlHistoryControlImplementationStatus!]
-  implementationStatusNotIn: [ControlHistoryControlImplementationStatus!]
-  implementationStatusIsNil: Boolean
-  implementationStatusNotNil: Boolean
-  """
-  implementation_description field predicates
-  """
-  implementationDescription: String
-  implementationDescriptionNEQ: String
-  implementationDescriptionIn: [String!]
-  implementationDescriptionNotIn: [String!]
-  implementationDescriptionContains: String
-  implementationDescriptionHasPrefix: String
-  implementationDescriptionHasSuffix: String
-  implementationDescriptionIsNil: Boolean
-  implementationDescriptionNotNil: Boolean
-  implementationDescriptionEqualFold: String
-  implementationDescriptionContainsFold: String
-  """
-  public_representation field predicates
-  """
-  publicRepresentation: String
-  publicRepresentationNEQ: String
-  publicRepresentationIn: [String!]
-  publicRepresentationNotIn: [String!]
-  publicRepresentationContains: String
-  publicRepresentationHasPrefix: String
-  publicRepresentationHasSuffix: String
-  publicRepresentationIsNil: Boolean
-  publicRepresentationNotNil: Boolean
-  publicRepresentationEqualFold: String
-  publicRepresentationContainsFold: String
-  """
-  source field predicates
-  """
-  source: ControlHistoryControlSource
-  sourceNEQ: ControlHistoryControlSource
-  sourceIn: [ControlHistoryControlSource!]
-  sourceNotIn: [ControlHistoryControlSource!]
-  sourceIsNil: Boolean
-  sourceNotNil: Boolean
-  """
-  source_name field predicates
-  """
-  sourceName: String
-  sourceNameNEQ: String
-  sourceNameIn: [String!]
-  sourceNameNotIn: [String!]
-  sourceNameContains: String
-  sourceNameHasPrefix: String
-  sourceNameHasSuffix: String
-  sourceNameIsNil: Boolean
-  sourceNameNotNil: Boolean
-  sourceNameEqualFold: String
-  sourceNameContainsFold: String
-  """
-  reference_framework field predicates
-  """
-  referenceFramework: String
-  referenceFrameworkNEQ: String
-  referenceFrameworkIn: [String!]
-  referenceFrameworkNotIn: [String!]
-  referenceFrameworkContains: String
-  referenceFrameworkHasPrefix: String
-  referenceFrameworkHasSuffix: String
-  referenceFrameworkIsNil: Boolean
-  referenceFrameworkNotNil: Boolean
-  referenceFrameworkEqualFold: String
-  referenceFrameworkContainsFold: String
-  """
-  reference_framework_revision field predicates
-  """
-  referenceFrameworkRevision: String
-  referenceFrameworkRevisionNEQ: String
-  referenceFrameworkRevisionIn: [String!]
-  referenceFrameworkRevisionNotIn: [String!]
-  referenceFrameworkRevisionContains: String
-  referenceFrameworkRevisionHasPrefix: String
-  referenceFrameworkRevisionHasSuffix: String
-  referenceFrameworkRevisionIsNil: Boolean
-  referenceFrameworkRevisionNotNil: Boolean
-  referenceFrameworkRevisionEqualFold: String
-  referenceFrameworkRevisionContainsFold: String
-  """
-  category field predicates
-  """
-  category: String
-  categoryNEQ: String
-  categoryIn: [String!]
-  categoryNotIn: [String!]
-  categoryContains: String
-  categoryHasPrefix: String
-  categoryHasSuffix: String
-  categoryIsNil: Boolean
-  categoryNotNil: Boolean
-  categoryEqualFold: String
-  categoryContainsFold: String
-  """
-  category_id field predicates
-  """
-  categoryID: String
-  categoryIDNEQ: String
-  categoryIDIn: [String!]
-  categoryIDNotIn: [String!]
-  categoryIDContains: String
-  categoryIDHasPrefix: String
-  categoryIDHasSuffix: String
-  categoryIDIsNil: Boolean
-  categoryIDNotNil: Boolean
-  categoryIDEqualFold: String
-  categoryIDContainsFold: String
-  """
-  subcategory field predicates
-  """
-  subcategory: String
-  subcategoryNEQ: String
-  subcategoryIn: [String!]
-  subcategoryNotIn: [String!]
-  subcategoryContains: String
-  subcategoryHasPrefix: String
-  subcategoryHasSuffix: String
-  subcategoryIsNil: Boolean
-  subcategoryNotNil: Boolean
-  subcategoryEqualFold: String
-  subcategoryContainsFold: String
-  """
-  control_owner_id field predicates
-  """
-  controlOwnerID: String
-  controlOwnerIDNEQ: String
-  controlOwnerIDIn: [String!]
-  controlOwnerIDNotIn: [String!]
-  controlOwnerIDContains: String
-  controlOwnerIDHasPrefix: String
-  controlOwnerIDHasSuffix: String
-  controlOwnerIDIsNil: Boolean
-  controlOwnerIDNotNil: Boolean
-  controlOwnerIDEqualFold: String
-  controlOwnerIDContainsFold: String
-  """
-  delegate_id field predicates
-  """
-  delegateID: String
-  delegateIDNEQ: String
-  delegateIDIn: [String!]
-  delegateIDNotIn: [String!]
-  delegateIDContains: String
-  delegateIDHasPrefix: String
-  delegateIDHasSuffix: String
-  delegateIDIsNil: Boolean
-  delegateIDNotNil: Boolean
-  delegateIDEqualFold: String
-  delegateIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -23589,174 +23446,6 @@ input ControlHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  control_kind_name field predicates
-  """
-  controlKindName: String
-  controlKindNameNEQ: String
-  controlKindNameIn: [String!]
-  controlKindNameNotIn: [String!]
-  controlKindNameContains: String
-  controlKindNameHasPrefix: String
-  controlKindNameHasSuffix: String
-  controlKindNameIsNil: Boolean
-  controlKindNameNotNil: Boolean
-  controlKindNameEqualFold: String
-  controlKindNameContainsFold: String
-  """
-  control_kind_id field predicates
-  """
-  controlKindID: String
-  controlKindIDNEQ: String
-  controlKindIDIn: [String!]
-  controlKindIDNotIn: [String!]
-  controlKindIDContains: String
-  controlKindIDHasPrefix: String
-  controlKindIDHasSuffix: String
-  controlKindIDIsNil: Boolean
-  controlKindIDNotNil: Boolean
-  controlKindIDEqualFold: String
-  controlKindIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
-  """
-  ref_code field predicates
-  """
-  refCode: String
-  refCodeNEQ: String
-  refCodeIn: [String!]
-  refCodeNotIn: [String!]
-  refCodeContains: String
-  refCodeHasPrefix: String
-  refCodeHasSuffix: String
-  refCodeEqualFold: String
-  refCodeContainsFold: String
-  """
-  standard_id field predicates
-  """
-  standardID: String
-  standardIDNEQ: String
-  standardIDIn: [String!]
-  standardIDNotIn: [String!]
-  standardIDContains: String
-  standardIDHasPrefix: String
-  standardIDHasSuffix: String
-  standardIDIsNil: Boolean
-  standardIDNotNil: Boolean
-  standardIDEqualFold: String
-  standardIDContainsFold: String
-  """
-  trust_center_visibility field predicates
-  """
-  trustCenterVisibility: ControlHistoryTrustCenterControlVisibility
-  trustCenterVisibilityNEQ: ControlHistoryTrustCenterControlVisibility
-  trustCenterVisibilityIn: [ControlHistoryTrustCenterControlVisibility!]
-  trustCenterVisibilityNotIn: [ControlHistoryTrustCenterControlVisibility!]
-  trustCenterVisibilityIsNil: Boolean
-  trustCenterVisibilityNotNil: Boolean
-  """
-  is_trust_center_control field predicates
-  """
-  isTrustCenterControl: Boolean
-  isTrustCenterControlNEQ: Boolean
-  isTrustCenterControlIsNil: Boolean
-  isTrustCenterControlNotNil: Boolean
 }
 type ControlImplementationHistory implements Node {
   id: ID!
@@ -23776,9 +23465,69 @@ type ControlImplementationHistory implements Node {
   """
   tags: [String!]
   """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
+  """
   the ID of the organization owner of the object
   """
   ownerID: String
+  """
+  the internal owner for the control implementation when no user, group, or identity holder is linked
+  """
+  internalOwner: String
+  """
+  the internal owner user id for the control implementation
+  """
+  internalOwnerUserID: String
+  """
+  the internal owner group id for the control implementation
+  """
+  internalOwnerGroupID: String
+  """
+  the internal owner identity holder id for the control implementation
+  """
+  internalOwnerIdentityHolderID: String
+  """
+  the delegate for the control implementation when no user, group, or identity holder is linked
+  """
+  delegateName: String
+  """
+  the delegate user id for the control implementation
+  """
+  delegateUserID: String
+  """
+  the delegate group id for the control implementation
+  """
+  delegateGroupID: String
+  """
+  the delegate identity holder id for the control implementation
+  """
+  delegateIdentityHolderID: String
   """
   indicates if the record is owned by the the openlane system and not by an organization
   """
@@ -23791,6 +23540,10 @@ type ControlImplementationHistory implements Node {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @hidden(if: true)
+  """
+  the title of the implementation
+  """
+  title: String
   """
   status of the %s, e.g. draft, published, archived, etc.
   """
@@ -23885,6 +23638,10 @@ enum ControlImplementationHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
+  internal_owner
+  delegate_name
+  title
   STATUS
   implementation_date
   verified
@@ -24012,91 +23769,6 @@ input ControlImplementationHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  status field predicates
-  """
-  status: ControlImplementationHistoryDocumentStatus
-  statusNEQ: ControlImplementationHistoryDocumentStatus
-  statusIn: [ControlImplementationHistoryDocumentStatus!]
-  statusNotIn: [ControlImplementationHistoryDocumentStatus!]
-  statusIsNil: Boolean
-  statusNotNil: Boolean
-  """
-  implementation_date field predicates
-  """
-  implementationDate: Time
-  implementationDateGT: Time
-  implementationDateGTE: Time
-  implementationDateLT: Time
-  implementationDateLTE: Time
-  implementationDateIsNil: Boolean
-  implementationDateNotNil: Boolean
-  """
-  verified field predicates
-  """
-  verified: Boolean
-  verifiedNEQ: Boolean
-  verifiedIsNil: Boolean
-  verifiedNotNil: Boolean
-  """
-  verification_date field predicates
-  """
-  verificationDate: Time
-  verificationDateGT: Time
-  verificationDateGTE: Time
-  verificationDateLT: Time
-  verificationDateLTE: Time
-  verificationDateIsNil: Boolean
-  verificationDateNotNil: Boolean
-  """
-  details field predicates
-  """
-  details: String
-  detailsNEQ: String
-  detailsIn: [String!]
-  detailsNotIn: [String!]
-  detailsContains: String
-  detailsHasPrefix: String
-  detailsHasSuffix: String
-  detailsIsNil: Boolean
-  detailsNotNil: Boolean
-  detailsEqualFold: String
-  detailsContainsFold: String
 }
 type ControlObjectiveHistory implements Node {
   id: ID!
@@ -24123,6 +23795,34 @@ type ControlObjectiveHistory implements Node {
   revision of the object as a semver (e.g. v1.0.0), by default any update will bump the patch version, unless the revision_bump field is set
   """
   revision: String
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the ID of the organization owner of the object
   """
@@ -24248,6 +23948,7 @@ enum ControlObjectiveHistoryOrderField {
   created_at
   updated_at
   revision
+  external_id
   name
   status
   SOURCE
@@ -24364,18 +24065,6 @@ input ControlObjectiveHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   revision field predicates
   """
   revision: String
@@ -24403,127 +24092,6 @@ input ControlObjectiveHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  desired_outcome field predicates
-  """
-  desiredOutcome: String
-  desiredOutcomeNEQ: String
-  desiredOutcomeIn: [String!]
-  desiredOutcomeNotIn: [String!]
-  desiredOutcomeContains: String
-  desiredOutcomeHasPrefix: String
-  desiredOutcomeHasSuffix: String
-  desiredOutcomeIsNil: Boolean
-  desiredOutcomeNotNil: Boolean
-  desiredOutcomeEqualFold: String
-  desiredOutcomeContainsFold: String
-  """
-  status field predicates
-  """
-  status: ControlObjectiveHistoryObjectiveStatus
-  statusNEQ: ControlObjectiveHistoryObjectiveStatus
-  statusIn: [ControlObjectiveHistoryObjectiveStatus!]
-  statusNotIn: [ControlObjectiveHistoryObjectiveStatus!]
-  statusIsNil: Boolean
-  statusNotNil: Boolean
-  """
-  source field predicates
-  """
-  source: ControlObjectiveHistoryControlSource
-  sourceNEQ: ControlObjectiveHistoryControlSource
-  sourceIn: [ControlObjectiveHistoryControlSource!]
-  sourceNotIn: [ControlObjectiveHistoryControlSource!]
-  sourceIsNil: Boolean
-  sourceNotNil: Boolean
-  """
-  control_objective_type field predicates
-  """
-  controlObjectiveType: String
-  controlObjectiveTypeNEQ: String
-  controlObjectiveTypeIn: [String!]
-  controlObjectiveTypeNotIn: [String!]
-  controlObjectiveTypeContains: String
-  controlObjectiveTypeHasPrefix: String
-  controlObjectiveTypeHasSuffix: String
-  controlObjectiveTypeIsNil: Boolean
-  controlObjectiveTypeNotNil: Boolean
-  controlObjectiveTypeEqualFold: String
-  controlObjectiveTypeContainsFold: String
-  """
-  category field predicates
-  """
-  category: String
-  categoryNEQ: String
-  categoryIn: [String!]
-  categoryNotIn: [String!]
-  categoryContains: String
-  categoryHasPrefix: String
-  categoryHasSuffix: String
-  categoryIsNil: Boolean
-  categoryNotNil: Boolean
-  categoryEqualFold: String
-  categoryContainsFold: String
-  """
-  subcategory field predicates
-  """
-  subcategory: String
-  subcategoryNEQ: String
-  subcategoryIn: [String!]
-  subcategoryNotIn: [String!]
-  subcategoryContains: String
-  subcategoryHasPrefix: String
-  subcategoryHasSuffix: String
-  subcategoryIsNil: Boolean
-  subcategoryNotNil: Boolean
-  subcategoryEqualFold: String
-  subcategoryContainsFold: String
 }
 """
 Define a Relay Cursor type:
@@ -24583,6 +24151,10 @@ type CustomDomainHistory implements Node {
   the type of this custom domain
   """
   domainType: CustomDomainHistoryCustomDomainType!
+  """
+  what this domain is used for
+  """
+  purpose: CustomDomainHistoryDomainPurpose
 }
 """
 A connection to a list of items.
@@ -24608,6 +24180,13 @@ enum CustomDomainHistoryCustomDomainType @goModel(model: "github.com/theopenlane
   PREVIEW
   EXTERNAL
   UNKNOWN
+}
+"""
+CustomDomainHistoryDomainPurpose is enum for the field purpose
+"""
+enum CustomDomainHistoryDomainPurpose @goModel(model: "github.com/theopenlane/core/common/enums.DomainPurpose") {
+  TRUSTCENTER
+  ASSESSMENT
 }
 """
 An edge in a connection.
@@ -24774,100 +24353,6 @@ input CustomDomainHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  cname_record field predicates
-  """
-  cnameRecord: String
-  cnameRecordNEQ: String
-  cnameRecordIn: [String!]
-  cnameRecordNotIn: [String!]
-  cnameRecordContains: String
-  cnameRecordHasPrefix: String
-  cnameRecordHasSuffix: String
-  cnameRecordEqualFold: String
-  cnameRecordContainsFold: String
-  """
-  mappable_domain_id field predicates
-  """
-  mappableDomainID: String
-  mappableDomainIDNEQ: String
-  mappableDomainIDIn: [String!]
-  mappableDomainIDNotIn: [String!]
-  mappableDomainIDContains: String
-  mappableDomainIDHasPrefix: String
-  mappableDomainIDHasSuffix: String
-  mappableDomainIDEqualFold: String
-  mappableDomainIDContainsFold: String
-  """
-  dns_verification_id field predicates
-  """
-  dnsVerificationID: String
-  dnsVerificationIDNEQ: String
-  dnsVerificationIDIn: [String!]
-  dnsVerificationIDNotIn: [String!]
-  dnsVerificationIDContains: String
-  dnsVerificationIDHasPrefix: String
-  dnsVerificationIDHasSuffix: String
-  dnsVerificationIDIsNil: Boolean
-  dnsVerificationIDNotNil: Boolean
-  dnsVerificationIDEqualFold: String
-  dnsVerificationIDContainsFold: String
-  """
-  trust_center_id field predicates
-  """
-  trustCenterID: String
-  trustCenterIDNEQ: String
-  trustCenterIDIn: [String!]
-  trustCenterIDNotIn: [String!]
-  trustCenterIDContains: String
-  trustCenterIDHasPrefix: String
-  trustCenterIDHasSuffix: String
-  trustCenterIDIsNil: Boolean
-  trustCenterIDNotNil: Boolean
-  trustCenterIDEqualFold: String
-  trustCenterIDContainsFold: String
-  """
-  domain_type field predicates
-  """
-  domainType: CustomDomainHistoryCustomDomainType
-  domainTypeNEQ: CustomDomainHistoryCustomDomainType
-  domainTypeIn: [CustomDomainHistoryCustomDomainType!]
-  domainTypeNotIn: [CustomDomainHistoryCustomDomainType!]
 }
 type DiscussionHistory implements Node {
   id: ID!
@@ -25076,25 +24561,6 @@ input DiscussionHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  external_id field predicates
-  """
-  externalID: String
-  externalIDNEQ: String
-  externalIDIn: [String!]
-  externalIDNotIn: [String!]
-  externalIDContains: String
-  externalIDHasPrefix: String
-  externalIDHasSuffix: String
-  externalIDIsNil: Boolean
-  externalIDNotNil: Boolean
-  externalIDEqualFold: String
-  externalIDContainsFold: String
-  """
-  is_resolved field predicates
-  """
-  isResolved: Boolean
-  isResolvedNEQ: Boolean
 }
 type DocumentDataHistory implements Node {
   id: ID!
@@ -25323,76 +24789,6 @@ input DocumentDataHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  template_id field predicates
-  """
-  templateID: String
-  templateIDNEQ: String
-  templateIDIn: [String!]
-  templateIDNotIn: [String!]
-  templateIDContains: String
-  templateIDHasPrefix: String
-  templateIDHasSuffix: String
-  templateIDIsNil: Boolean
-  templateIDNotNil: Boolean
-  templateIDEqualFold: String
-  templateIDContainsFold: String
 }
 type EmailTemplateHistory implements Node {
   id: ID!
@@ -25411,6 +24807,34 @@ type EmailTemplateHistory implements Node {
   revision of the object as a semver (e.g. v1.0.0), by default any update will bump the patch version, unless the revision_bump field is set
   """
   revision: String
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the ID of the organization owner of the object
   """
@@ -25552,6 +24976,7 @@ enum EmailTemplateHistoryOrderField {
   created_at
   updated_at
   revision
+  external_id
   KEY
   NAME
   FORMAT
@@ -25704,235 +25129,6 @@ input EmailTemplateHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  key field predicates
-  """
-  key: String
-  keyNEQ: String
-  keyIn: [String!]
-  keyNotIn: [String!]
-  keyContains: String
-  keyHasPrefix: String
-  keyHasSuffix: String
-  keyEqualFold: String
-  keyContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  format field predicates
-  """
-  format: EmailTemplateHistoryNotificationTemplateFormat
-  formatNEQ: EmailTemplateHistoryNotificationTemplateFormat
-  formatIn: [EmailTemplateHistoryNotificationTemplateFormat!]
-  formatNotIn: [EmailTemplateHistoryNotificationTemplateFormat!]
-  formatIsNil: Boolean
-  formatNotNil: Boolean
-  """
-  locale field predicates
-  """
-  locale: String
-  localeNEQ: String
-  localeIn: [String!]
-  localeNotIn: [String!]
-  localeContains: String
-  localeHasPrefix: String
-  localeHasSuffix: String
-  localeEqualFold: String
-  localeContainsFold: String
-  """
-  subject_template field predicates
-  """
-  subjectTemplate: String
-  subjectTemplateNEQ: String
-  subjectTemplateIn: [String!]
-  subjectTemplateNotIn: [String!]
-  subjectTemplateContains: String
-  subjectTemplateHasPrefix: String
-  subjectTemplateHasSuffix: String
-  subjectTemplateIsNil: Boolean
-  subjectTemplateNotNil: Boolean
-  subjectTemplateEqualFold: String
-  subjectTemplateContainsFold: String
-  """
-  preheader_template field predicates
-  """
-  preheaderTemplate: String
-  preheaderTemplateNEQ: String
-  preheaderTemplateIn: [String!]
-  preheaderTemplateNotIn: [String!]
-  preheaderTemplateContains: String
-  preheaderTemplateHasPrefix: String
-  preheaderTemplateHasSuffix: String
-  preheaderTemplateIsNil: Boolean
-  preheaderTemplateNotNil: Boolean
-  preheaderTemplateEqualFold: String
-  preheaderTemplateContainsFold: String
-  """
-  body_template field predicates
-  """
-  bodyTemplate: String
-  bodyTemplateNEQ: String
-  bodyTemplateIn: [String!]
-  bodyTemplateNotIn: [String!]
-  bodyTemplateContains: String
-  bodyTemplateHasPrefix: String
-  bodyTemplateHasSuffix: String
-  bodyTemplateIsNil: Boolean
-  bodyTemplateNotNil: Boolean
-  bodyTemplateEqualFold: String
-  bodyTemplateContainsFold: String
-  """
-  text_template field predicates
-  """
-  textTemplate: String
-  textTemplateNEQ: String
-  textTemplateIn: [String!]
-  textTemplateNotIn: [String!]
-  textTemplateContains: String
-  textTemplateHasPrefix: String
-  textTemplateHasSuffix: String
-  textTemplateIsNil: Boolean
-  textTemplateNotNil: Boolean
-  textTemplateEqualFold: String
-  textTemplateContainsFold: String
-  """
-  active field predicates
-  """
-  active: Boolean
-  activeNEQ: Boolean
-  """
-  version field predicates
-  """
-  version: Int
-  versionNEQ: Int
-  versionGT: Int
-  versionGTE: Int
-  versionLT: Int
-  versionLTE: Int
-  """
-  template_context field predicates
-  """
-  templateContext: EmailTemplateHistoryTemplateContext
-  templateContextNEQ: EmailTemplateHistoryTemplateContext
-  templateContextIn: [EmailTemplateHistoryTemplateContext!]
-  templateContextNotIn: [EmailTemplateHistoryTemplateContext!]
-  templateContextIsNil: Boolean
-  templateContextNotNil: Boolean
-  """
-  integration_id field predicates
-  """
-  integrationID: String
-  integrationIDNEQ: String
-  integrationIDIn: [String!]
-  integrationIDNotIn: [String!]
-  integrationIDContains: String
-  integrationIDHasPrefix: String
-  integrationIDHasSuffix: String
-  integrationIDIsNil: Boolean
-  integrationIDNotNil: Boolean
-  integrationIDEqualFold: String
-  integrationIDContainsFold: String
-  """
-  workflow_definition_id field predicates
-  """
-  workflowDefinitionID: String
-  workflowDefinitionIDNEQ: String
-  workflowDefinitionIDIn: [String!]
-  workflowDefinitionIDNotIn: [String!]
-  workflowDefinitionIDContains: String
-  workflowDefinitionIDHasPrefix: String
-  workflowDefinitionIDHasSuffix: String
-  workflowDefinitionIDIsNil: Boolean
-  workflowDefinitionIDNotNil: Boolean
-  workflowDefinitionIDEqualFold: String
-  workflowDefinitionIDContainsFold: String
-  """
-  workflow_instance_id field predicates
-  """
-  workflowInstanceID: String
-  workflowInstanceIDNEQ: String
-  workflowInstanceIDIn: [String!]
-  workflowInstanceIDNotIn: [String!]
-  workflowInstanceIDContains: String
-  workflowInstanceIDHasPrefix: String
-  workflowInstanceIDHasSuffix: String
-  workflowInstanceIDIsNil: Boolean
-  workflowInstanceIDNotNil: Boolean
-  workflowInstanceIDEqualFold: String
-  workflowInstanceIDContainsFold: String
-  """
-  trust_center_id field predicates
-  """
-  trustCenterID: String
-  trustCenterIDNEQ: String
-  trustCenterIDIn: [String!]
-  trustCenterIDNotIn: [String!]
-  trustCenterIDContains: String
-  trustCenterIDHasPrefix: String
-  trustCenterIDHasSuffix: String
-  trustCenterIDIsNil: Boolean
-  trustCenterIDNotNil: Boolean
-  trustCenterIDEqualFold: String
-  trustCenterIDContainsFold: String
 }
 type EntityHistory implements Node {
   id: ID!
@@ -25971,6 +25167,14 @@ type EntityHistory implements Node {
   id of the integration run that last wrote this record
   """
   integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the ID of the organization owner of the object
   """
@@ -26024,17 +25228,21 @@ type EntityHistory implements Node {
   """
   systemInternalID: String @hidden(if: true)
   """
-  the system-owned catalog entity this entity was adopted from
+  the system-owned catalog row this row was adopted from
   """
-  catalogEntityID: String
+  catalogID: String
   """
   whether this system-owned row is published for organizations to adopt
   """
   externallyVisible: Boolean
   """
-  the lookup key of the catalog entity this entity was adopted from
+  the lookup key of the catalog row this row was adopted from
   """
-  catalogEntityKey: String
+  catalogKey: String
+  """
+  raw payload received from the integration for auditing and troubleshooting
+  """
+  rawIngestPayload: Map
   """
   the relationship_state of the entity
   """
@@ -26060,6 +25268,14 @@ type EntityHistory implements Node {
   """
   entitySourceTypeID: String
   """
+  the category of the entity
+  """
+  entityCategoryName: String
+  """
+  the category of the entity
+  """
+  entityCategoryID: String
+  """
   the environment of the entity
   """
   environmentName: String
@@ -26082,19 +25298,19 @@ type EntityHistory implements Node {
   """
   The entity's displayed 'friendly' name
   """
-  displayName: String
+  displayName: String @catalogManaged
   """
   An optional description of the entity
   """
-  description: String
+  description: String @catalogManaged
   """
   domains associated with the entity
   """
-  domains: [String!]
+  domains: [String!] @catalogManaged
   """
   common matching names that should match with the entity
   """
-  aliases: [String!]
+  aliases: [String!] @catalogManaged
   """
   The type of the entity
   """
@@ -26166,15 +25382,15 @@ type EntityHistory implements Node {
   """
   status page URL for the entity
   """
-  statusPageURL: String
+  statusPageURL: String @catalogManaged
   """
   services provided by the entity
   """
-  providedServices: [String!]
+  providedServices: [String!] @catalogManaged
   """
   external links associated with the entity
   """
-  links: [String!]
+  links: [String!] @catalogManaged
   """
   the risk rating label for the entity
   """
@@ -26210,19 +25426,23 @@ type EntityHistory implements Node {
   """
   URL of the logo for the entity
   """
-  logoRemoteURL: String
+  logoRemoteURL: String @catalogManaged
   """
   The logo file id for the entity
   """
   logoFileID: String
   """
-  stable identifier assigned by the source system, used for integration ingest deduplication
-  """
-  externalID: String
-  """
   time when this entity was last observed by the source integration
   """
   observedAt: DateTime
+  """
+  VAT registration number for the entity
+  """
+  vatNumber: String
+  """
+  address of the entity
+  """
+  address: Address
 }
 """
 A connection to a list of items.
@@ -26308,6 +25528,7 @@ enum EntityHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   internal_owner
   reviewed_by
   last_reviewed_at
@@ -26336,8 +25557,8 @@ enum EntityHistoryOrderField {
   REVIEW_FREQUENCY
   next_review_at
   contract_renewal_at
-  external_id
   observed_at
+  vat_number
 }
 """
 EntityHistoryVendorTier is enum for the field tier
@@ -26457,76 +25678,6 @@ input EntityHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  source_definition_id field predicates
-  """
-  sourceDefinitionID: String
-  sourceDefinitionIDNEQ: String
-  sourceDefinitionIDIn: [String!]
-  sourceDefinitionIDNotIn: [String!]
-  sourceDefinitionIDContains: String
-  sourceDefinitionIDHasPrefix: String
-  sourceDefinitionIDHasSuffix: String
-  sourceDefinitionIDIsNil: Boolean
-  sourceDefinitionIDNotNil: Boolean
-  sourceDefinitionIDEqualFold: String
-  sourceDefinitionIDContainsFold: String
-  """
-  source_definition_version field predicates
-  """
-  sourceDefinitionVersion: String
-  sourceDefinitionVersionNEQ: String
-  sourceDefinitionVersionIn: [String!]
-  sourceDefinitionVersionNotIn: [String!]
-  sourceDefinitionVersionContains: String
-  sourceDefinitionVersionHasPrefix: String
-  sourceDefinitionVersionHasSuffix: String
-  sourceDefinitionVersionIsNil: Boolean
-  sourceDefinitionVersionNotNil: Boolean
-  sourceDefinitionVersionEqualFold: String
-  sourceDefinitionVersionContainsFold: String
-  """
-  source_instance_id field predicates
-  """
-  sourceInstanceID: String
-  sourceInstanceIDNEQ: String
-  sourceInstanceIDIn: [String!]
-  sourceInstanceIDNotIn: [String!]
-  sourceInstanceIDContains: String
-  sourceInstanceIDHasPrefix: String
-  sourceInstanceIDHasSuffix: String
-  sourceInstanceIDIsNil: Boolean
-  sourceInstanceIDNotNil: Boolean
-  sourceInstanceIDEqualFold: String
-  sourceInstanceIDContainsFold: String
-  """
-  managed_by field predicates
-  """
-  managedBy: String
-  managedByNEQ: String
-  managedByIn: [String!]
-  managedByNotIn: [String!]
-  managedByContains: String
-  managedByHasPrefix: String
-  managedByHasSuffix: String
-  managedByIsNil: Boolean
-  managedByNotNil: Boolean
-  managedByEqualFold: String
-  managedByContainsFold: String
-  """
-  integration_run_id field predicates
-  """
-  integrationRunID: String
-  integrationRunIDNEQ: String
-  integrationRunIDIn: [String!]
-  integrationRunIDNotIn: [String!]
-  integrationRunIDContains: String
-  integrationRunIDHasPrefix: String
-  integrationRunIDHasSuffix: String
-  integrationRunIDIsNil: Boolean
-  integrationRunIDNotNil: Boolean
-  integrationRunIDEqualFold: String
-  integrationRunIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -26540,681 +25691,6 @@ input EntityHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  internal_owner field predicates
-  """
-  internalOwner: String
-  internalOwnerNEQ: String
-  internalOwnerIn: [String!]
-  internalOwnerNotIn: [String!]
-  internalOwnerContains: String
-  internalOwnerHasPrefix: String
-  internalOwnerHasSuffix: String
-  internalOwnerIsNil: Boolean
-  internalOwnerNotNil: Boolean
-  internalOwnerEqualFold: String
-  internalOwnerContainsFold: String
-  """
-  internal_owner_user_id field predicates
-  """
-  internalOwnerUserID: String
-  internalOwnerUserIDNEQ: String
-  internalOwnerUserIDIn: [String!]
-  internalOwnerUserIDNotIn: [String!]
-  internalOwnerUserIDContains: String
-  internalOwnerUserIDHasPrefix: String
-  internalOwnerUserIDHasSuffix: String
-  internalOwnerUserIDIsNil: Boolean
-  internalOwnerUserIDNotNil: Boolean
-  internalOwnerUserIDEqualFold: String
-  internalOwnerUserIDContainsFold: String
-  """
-  internal_owner_group_id field predicates
-  """
-  internalOwnerGroupID: String
-  internalOwnerGroupIDNEQ: String
-  internalOwnerGroupIDIn: [String!]
-  internalOwnerGroupIDNotIn: [String!]
-  internalOwnerGroupIDContains: String
-  internalOwnerGroupIDHasPrefix: String
-  internalOwnerGroupIDHasSuffix: String
-  internalOwnerGroupIDIsNil: Boolean
-  internalOwnerGroupIDNotNil: Boolean
-  internalOwnerGroupIDEqualFold: String
-  internalOwnerGroupIDContainsFold: String
-  """
-  internal_owner_identity_holder_id field predicates
-  """
-  internalOwnerIdentityHolderID: String
-  internalOwnerIdentityHolderIDNEQ: String
-  internalOwnerIdentityHolderIDIn: [String!]
-  internalOwnerIdentityHolderIDNotIn: [String!]
-  internalOwnerIdentityHolderIDContains: String
-  internalOwnerIdentityHolderIDHasPrefix: String
-  internalOwnerIdentityHolderIDHasSuffix: String
-  internalOwnerIdentityHolderIDIsNil: Boolean
-  internalOwnerIdentityHolderIDNotNil: Boolean
-  internalOwnerIdentityHolderIDEqualFold: String
-  internalOwnerIdentityHolderIDContainsFold: String
-  """
-  reviewed_by field predicates
-  """
-  reviewedBy: String
-  reviewedByNEQ: String
-  reviewedByIn: [String!]
-  reviewedByNotIn: [String!]
-  reviewedByContains: String
-  reviewedByHasPrefix: String
-  reviewedByHasSuffix: String
-  reviewedByIsNil: Boolean
-  reviewedByNotNil: Boolean
-  reviewedByEqualFold: String
-  reviewedByContainsFold: String
-  """
-  reviewed_by_user_id field predicates
-  """
-  reviewedByUserID: String
-  reviewedByUserIDNEQ: String
-  reviewedByUserIDIn: [String!]
-  reviewedByUserIDNotIn: [String!]
-  reviewedByUserIDContains: String
-  reviewedByUserIDHasPrefix: String
-  reviewedByUserIDHasSuffix: String
-  reviewedByUserIDIsNil: Boolean
-  reviewedByUserIDNotNil: Boolean
-  reviewedByUserIDEqualFold: String
-  reviewedByUserIDContainsFold: String
-  """
-  reviewed_by_group_id field predicates
-  """
-  reviewedByGroupID: String
-  reviewedByGroupIDNEQ: String
-  reviewedByGroupIDIn: [String!]
-  reviewedByGroupIDNotIn: [String!]
-  reviewedByGroupIDContains: String
-  reviewedByGroupIDHasPrefix: String
-  reviewedByGroupIDHasSuffix: String
-  reviewedByGroupIDIsNil: Boolean
-  reviewedByGroupIDNotNil: Boolean
-  reviewedByGroupIDEqualFold: String
-  reviewedByGroupIDContainsFold: String
-  """
-  reviewed_by_identity_holder_id field predicates
-  """
-  reviewedByIdentityHolderID: String
-  reviewedByIdentityHolderIDNEQ: String
-  reviewedByIdentityHolderIDIn: [String!]
-  reviewedByIdentityHolderIDNotIn: [String!]
-  reviewedByIdentityHolderIDContains: String
-  reviewedByIdentityHolderIDHasPrefix: String
-  reviewedByIdentityHolderIDHasSuffix: String
-  reviewedByIdentityHolderIDIsNil: Boolean
-  reviewedByIdentityHolderIDNotNil: Boolean
-  reviewedByIdentityHolderIDEqualFold: String
-  reviewedByIdentityHolderIDContainsFold: String
-  """
-  last_reviewed_at field predicates
-  """
-  lastReviewedAt: DateTime
-  lastReviewedAtGT: DateTime
-  lastReviewedAtGTE: DateTime
-  lastReviewedAtLT: DateTime
-  lastReviewedAtLTE: DateTime
-  lastReviewedAtIsNil: Boolean
-  lastReviewedAtNotNil: Boolean
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  catalog_entity_id field predicates
-  """
-  catalogEntityID: String
-  catalogEntityIDNEQ: String
-  catalogEntityIDIn: [String!]
-  catalogEntityIDNotIn: [String!]
-  catalogEntityIDContains: String
-  catalogEntityIDHasPrefix: String
-  catalogEntityIDHasSuffix: String
-  catalogEntityIDIsNil: Boolean
-  catalogEntityIDNotNil: Boolean
-  catalogEntityIDEqualFold: String
-  catalogEntityIDContainsFold: String
-  """
-  externally_visible field predicates
-  """
-  externallyVisible: Boolean
-  externallyVisibleNEQ: Boolean
-  externallyVisibleIsNil: Boolean
-  externallyVisibleNotNil: Boolean
-  """
-  catalog_entity_key field predicates
-  """
-  catalogEntityKey: String
-  catalogEntityKeyNEQ: String
-  catalogEntityKeyIn: [String!]
-  catalogEntityKeyNotIn: [String!]
-  catalogEntityKeyContains: String
-  catalogEntityKeyHasPrefix: String
-  catalogEntityKeyHasSuffix: String
-  catalogEntityKeyIsNil: Boolean
-  catalogEntityKeyNotNil: Boolean
-  catalogEntityKeyEqualFold: String
-  catalogEntityKeyContainsFold: String
-  """
-  entity_relationship_state_name field predicates
-  """
-  entityRelationshipStateName: String
-  entityRelationshipStateNameNEQ: String
-  entityRelationshipStateNameIn: [String!]
-  entityRelationshipStateNameNotIn: [String!]
-  entityRelationshipStateNameContains: String
-  entityRelationshipStateNameHasPrefix: String
-  entityRelationshipStateNameHasSuffix: String
-  entityRelationshipStateNameIsNil: Boolean
-  entityRelationshipStateNameNotNil: Boolean
-  entityRelationshipStateNameEqualFold: String
-  entityRelationshipStateNameContainsFold: String
-  """
-  entity_relationship_state_id field predicates
-  """
-  entityRelationshipStateID: String
-  entityRelationshipStateIDNEQ: String
-  entityRelationshipStateIDIn: [String!]
-  entityRelationshipStateIDNotIn: [String!]
-  entityRelationshipStateIDContains: String
-  entityRelationshipStateIDHasPrefix: String
-  entityRelationshipStateIDHasSuffix: String
-  entityRelationshipStateIDIsNil: Boolean
-  entityRelationshipStateIDNotNil: Boolean
-  entityRelationshipStateIDEqualFold: String
-  entityRelationshipStateIDContainsFold: String
-  """
-  entity_security_questionnaire_status_name field predicates
-  """
-  entitySecurityQuestionnaireStatusName: String
-  entitySecurityQuestionnaireStatusNameNEQ: String
-  entitySecurityQuestionnaireStatusNameIn: [String!]
-  entitySecurityQuestionnaireStatusNameNotIn: [String!]
-  entitySecurityQuestionnaireStatusNameContains: String
-  entitySecurityQuestionnaireStatusNameHasPrefix: String
-  entitySecurityQuestionnaireStatusNameHasSuffix: String
-  entitySecurityQuestionnaireStatusNameIsNil: Boolean
-  entitySecurityQuestionnaireStatusNameNotNil: Boolean
-  entitySecurityQuestionnaireStatusNameEqualFold: String
-  entitySecurityQuestionnaireStatusNameContainsFold: String
-  """
-  entity_security_questionnaire_status_id field predicates
-  """
-  entitySecurityQuestionnaireStatusID: String
-  entitySecurityQuestionnaireStatusIDNEQ: String
-  entitySecurityQuestionnaireStatusIDIn: [String!]
-  entitySecurityQuestionnaireStatusIDNotIn: [String!]
-  entitySecurityQuestionnaireStatusIDContains: String
-  entitySecurityQuestionnaireStatusIDHasPrefix: String
-  entitySecurityQuestionnaireStatusIDHasSuffix: String
-  entitySecurityQuestionnaireStatusIDIsNil: Boolean
-  entitySecurityQuestionnaireStatusIDNotNil: Boolean
-  entitySecurityQuestionnaireStatusIDEqualFold: String
-  entitySecurityQuestionnaireStatusIDContainsFold: String
-  """
-  entity_source_type_name field predicates
-  """
-  entitySourceTypeName: String
-  entitySourceTypeNameNEQ: String
-  entitySourceTypeNameIn: [String!]
-  entitySourceTypeNameNotIn: [String!]
-  entitySourceTypeNameContains: String
-  entitySourceTypeNameHasPrefix: String
-  entitySourceTypeNameHasSuffix: String
-  entitySourceTypeNameIsNil: Boolean
-  entitySourceTypeNameNotNil: Boolean
-  entitySourceTypeNameEqualFold: String
-  entitySourceTypeNameContainsFold: String
-  """
-  entity_source_type_id field predicates
-  """
-  entitySourceTypeID: String
-  entitySourceTypeIDNEQ: String
-  entitySourceTypeIDIn: [String!]
-  entitySourceTypeIDNotIn: [String!]
-  entitySourceTypeIDContains: String
-  entitySourceTypeIDHasPrefix: String
-  entitySourceTypeIDHasSuffix: String
-  entitySourceTypeIDIsNil: Boolean
-  entitySourceTypeIDNotNil: Boolean
-  entitySourceTypeIDEqualFold: String
-  entitySourceTypeIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameIsNil: Boolean
-  nameNotNil: Boolean
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  display_name field predicates
-  """
-  displayName: String
-  displayNameNEQ: String
-  displayNameIn: [String!]
-  displayNameNotIn: [String!]
-  displayNameContains: String
-  displayNameHasPrefix: String
-  displayNameHasSuffix: String
-  displayNameIsNil: Boolean
-  displayNameNotNil: Boolean
-  displayNameEqualFold: String
-  displayNameContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  entity_type_id field predicates
-  """
-  entityTypeID: String
-  entityTypeIDNEQ: String
-  entityTypeIDIn: [String!]
-  entityTypeIDNotIn: [String!]
-  entityTypeIDContains: String
-  entityTypeIDHasPrefix: String
-  entityTypeIDHasSuffix: String
-  entityTypeIDIsNil: Boolean
-  entityTypeIDNotNil: Boolean
-  entityTypeIDEqualFold: String
-  entityTypeIDContainsFold: String
-  """
-  status field predicates
-  """
-  status: EntityHistoryEntityStatus
-  statusNEQ: EntityHistoryEntityStatus
-  statusIn: [EntityHistoryEntityStatus!]
-  statusNotIn: [EntityHistoryEntityStatus!]
-  statusIsNil: Boolean
-  statusNotNil: Boolean
-  """
-  approved_for_use field predicates
-  """
-  approvedForUse: Boolean
-  approvedForUseNEQ: Boolean
-  approvedForUseIsNil: Boolean
-  approvedForUseNotNil: Boolean
-  """
-  has_soc2 field predicates
-  """
-  hasSoc2: Boolean
-  hasSoc2NEQ: Boolean
-  hasSoc2IsNil: Boolean
-  hasSoc2NotNil: Boolean
-  """
-  soc2_period_end field predicates
-  """
-  soc2PeriodEnd: DateTime
-  soc2PeriodEndGT: DateTime
-  soc2PeriodEndGTE: DateTime
-  soc2PeriodEndLT: DateTime
-  soc2PeriodEndLTE: DateTime
-  soc2PeriodEndIsNil: Boolean
-  soc2PeriodEndNotNil: Boolean
-  """
-  contract_start_date field predicates
-  """
-  contractStartDate: DateTime
-  contractStartDateGT: DateTime
-  contractStartDateGTE: DateTime
-  contractStartDateLT: DateTime
-  contractStartDateLTE: DateTime
-  contractStartDateIsNil: Boolean
-  contractStartDateNotNil: Boolean
-  """
-  contract_end_date field predicates
-  """
-  contractEndDate: DateTime
-  contractEndDateGT: DateTime
-  contractEndDateGTE: DateTime
-  contractEndDateLT: DateTime
-  contractEndDateLTE: DateTime
-  contractEndDateIsNil: Boolean
-  contractEndDateNotNil: Boolean
-  """
-  auto_renews field predicates
-  """
-  autoRenews: Boolean
-  autoRenewsNEQ: Boolean
-  autoRenewsIsNil: Boolean
-  autoRenewsNotNil: Boolean
-  """
-  termination_notice_days field predicates
-  """
-  terminationNoticeDays: Int
-  terminationNoticeDaysNEQ: Int
-  terminationNoticeDaysGT: Int
-  terminationNoticeDaysGTE: Int
-  terminationNoticeDaysLT: Int
-  terminationNoticeDaysLTE: Int
-  terminationNoticeDaysIsNil: Boolean
-  terminationNoticeDaysNotNil: Boolean
-  """
-  annual_spend field predicates
-  """
-  annualSpend: Float
-  annualSpendNEQ: Float
-  annualSpendIn: [Float!]
-  annualSpendNotIn: [Float!]
-  annualSpendGT: Float
-  annualSpendGTE: Float
-  annualSpendLT: Float
-  annualSpendLTE: Float
-  annualSpendIsNil: Boolean
-  annualSpendNotNil: Boolean
-  """
-  spend_currency field predicates
-  """
-  spendCurrency: String
-  spendCurrencyNEQ: String
-  spendCurrencyIn: [String!]
-  spendCurrencyNotIn: [String!]
-  spendCurrencyContains: String
-  spendCurrencyHasPrefix: String
-  spendCurrencyHasSuffix: String
-  spendCurrencyIsNil: Boolean
-  spendCurrencyNotNil: Boolean
-  spendCurrencyEqualFold: String
-  spendCurrencyContainsFold: String
-  """
-  billing_model field predicates
-  """
-  billingModel: String
-  billingModelNEQ: String
-  billingModelIn: [String!]
-  billingModelNotIn: [String!]
-  billingModelContains: String
-  billingModelHasPrefix: String
-  billingModelHasSuffix: String
-  billingModelIsNil: Boolean
-  billingModelNotNil: Boolean
-  billingModelEqualFold: String
-  billingModelContainsFold: String
-  """
-  renewal_risk field predicates
-  """
-  renewalRisk: String
-  renewalRiskNEQ: String
-  renewalRiskIn: [String!]
-  renewalRiskNotIn: [String!]
-  renewalRiskContains: String
-  renewalRiskHasPrefix: String
-  renewalRiskHasSuffix: String
-  renewalRiskIsNil: Boolean
-  renewalRiskNotNil: Boolean
-  renewalRiskEqualFold: String
-  renewalRiskContainsFold: String
-  """
-  sso_enforced field predicates
-  """
-  ssoEnforced: Boolean
-  ssoEnforcedNEQ: Boolean
-  ssoEnforcedIsNil: Boolean
-  ssoEnforcedNotNil: Boolean
-  """
-  mfa_supported field predicates
-  """
-  mfaSupported: Boolean
-  mfaSupportedNEQ: Boolean
-  mfaSupportedIsNil: Boolean
-  mfaSupportedNotNil: Boolean
-  """
-  mfa_enforced field predicates
-  """
-  mfaEnforced: Boolean
-  mfaEnforcedNEQ: Boolean
-  mfaEnforcedIsNil: Boolean
-  mfaEnforcedNotNil: Boolean
-  """
-  status_page_url field predicates
-  """
-  statusPageURL: String
-  statusPageURLNEQ: String
-  statusPageURLIn: [String!]
-  statusPageURLNotIn: [String!]
-  statusPageURLContains: String
-  statusPageURLHasPrefix: String
-  statusPageURLHasSuffix: String
-  statusPageURLIsNil: Boolean
-  statusPageURLNotNil: Boolean
-  statusPageURLEqualFold: String
-  statusPageURLContainsFold: String
-  """
-  risk_rating field predicates
-  """
-  riskRating: String
-  riskRatingNEQ: String
-  riskRatingIn: [String!]
-  riskRatingNotIn: [String!]
-  riskRatingContains: String
-  riskRatingHasPrefix: String
-  riskRatingHasSuffix: String
-  riskRatingIsNil: Boolean
-  riskRatingNotNil: Boolean
-  riskRatingEqualFold: String
-  riskRatingContainsFold: String
-  """
-  risk_score field predicates
-  """
-  riskScore: Int
-  riskScoreNEQ: Int
-  riskScoreGT: Int
-  riskScoreGTE: Int
-  riskScoreLT: Int
-  riskScoreLTE: Int
-  riskScoreIsNil: Boolean
-  riskScoreNotNil: Boolean
-  """
-  risk_score_coverage field predicates
-  """
-  riskScoreCoverage: Int
-  riskScoreCoverageNEQ: Int
-  riskScoreCoverageGT: Int
-  riskScoreCoverageGTE: Int
-  riskScoreCoverageLT: Int
-  riskScoreCoverageLTE: Int
-  riskScoreCoverageIsNil: Boolean
-  riskScoreCoverageNotNil: Boolean
-  """
-  tier field predicates
-  """
-  tier: EntityHistoryVendorTier
-  tierNEQ: EntityHistoryVendorTier
-  tierIn: [EntityHistoryVendorTier!]
-  tierNotIn: [EntityHistoryVendorTier!]
-  tierIsNil: Boolean
-  tierNotNil: Boolean
-  """
-  review_frequency field predicates
-  """
-  reviewFrequency: EntityHistoryFrequency
-  reviewFrequencyNEQ: EntityHistoryFrequency
-  reviewFrequencyIn: [EntityHistoryFrequency!]
-  reviewFrequencyNotIn: [EntityHistoryFrequency!]
-  reviewFrequencyIsNil: Boolean
-  reviewFrequencyNotNil: Boolean
-  """
-  next_review_at field predicates
-  """
-  nextReviewAt: DateTime
-  nextReviewAtGT: DateTime
-  nextReviewAtGTE: DateTime
-  nextReviewAtLT: DateTime
-  nextReviewAtLTE: DateTime
-  nextReviewAtIsNil: Boolean
-  nextReviewAtNotNil: Boolean
-  """
-  contract_renewal_at field predicates
-  """
-  contractRenewalAt: DateTime
-  contractRenewalAtGT: DateTime
-  contractRenewalAtGTE: DateTime
-  contractRenewalAtLT: DateTime
-  contractRenewalAtLTE: DateTime
-  contractRenewalAtIsNil: Boolean
-  contractRenewalAtNotNil: Boolean
-  """
-  logo_remote_url field predicates
-  """
-  logoRemoteURL: String
-  logoRemoteURLNEQ: String
-  logoRemoteURLIn: [String!]
-  logoRemoteURLNotIn: [String!]
-  logoRemoteURLContains: String
-  logoRemoteURLHasPrefix: String
-  logoRemoteURLHasSuffix: String
-  logoRemoteURLIsNil: Boolean
-  logoRemoteURLNotNil: Boolean
-  logoRemoteURLEqualFold: String
-  logoRemoteURLContainsFold: String
-  """
-  logo_file_id field predicates
-  """
-  logoFileID: String
-  logoFileIDNEQ: String
-  logoFileIDIn: [String!]
-  logoFileIDNotIn: [String!]
-  logoFileIDContains: String
-  logoFileIDHasPrefix: String
-  logoFileIDHasSuffix: String
-  logoFileIDIsNil: Boolean
-  logoFileIDNotNil: Boolean
-  logoFileIDEqualFold: String
-  logoFileIDContainsFold: String
-  """
-  external_id field predicates
-  """
-  externalID: String
-  externalIDNEQ: String
-  externalIDIn: [String!]
-  externalIDNotIn: [String!]
-  externalIDContains: String
-  externalIDHasPrefix: String
-  externalIDHasSuffix: String
-  externalIDIsNil: Boolean
-  externalIDNotNil: Boolean
-  externalIDEqualFold: String
-  externalIDContainsFold: String
-  """
-  observed_at field predicates
-  """
-  observedAt: DateTime
-  observedAtGT: DateTime
-  observedAtGTE: DateTime
-  observedAtLT: DateTime
-  observedAtLTE: DateTime
-  observedAtIsNil: Boolean
-  observedAtNotNil: Boolean
 }
 type EntityTypeHistory implements Node {
   id: ID!
@@ -27436,53 +25912,6 @@ input EntityTypeHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
 }
 type EvidenceHistory implements Node {
   id: ID!
@@ -27505,6 +25934,34 @@ type EvidenceHistory implements Node {
   tags associated with the object
   """
   tags: [String!]
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the ID of the organization owner of the object
   """
@@ -27662,6 +26119,7 @@ enum EvidenceHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   name
   creation_date
   renewal_date
@@ -27777,18 +26235,6 @@ input EvidenceHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -27802,208 +26248,6 @@ input EvidenceHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
-  """
-  external_uuid field predicates
-  """
-  externalUUID: String
-  externalUUIDNEQ: String
-  externalUUIDIn: [String!]
-  externalUUIDNotIn: [String!]
-  externalUUIDContains: String
-  externalUUIDHasPrefix: String
-  externalUUIDHasSuffix: String
-  externalUUIDIsNil: Boolean
-  externalUUIDNotNil: Boolean
-  externalUUIDEqualFold: String
-  externalUUIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  collection_procedure field predicates
-  """
-  collectionProcedure: String
-  collectionProcedureNEQ: String
-  collectionProcedureIn: [String!]
-  collectionProcedureNotIn: [String!]
-  collectionProcedureContains: String
-  collectionProcedureHasPrefix: String
-  collectionProcedureHasSuffix: String
-  collectionProcedureIsNil: Boolean
-  collectionProcedureNotNil: Boolean
-  collectionProcedureEqualFold: String
-  collectionProcedureContainsFold: String
-  """
-  creation_date field predicates
-  """
-  creationDate: DateTime
-  creationDateGT: DateTime
-  creationDateGTE: DateTime
-  creationDateLT: DateTime
-  creationDateLTE: DateTime
-  """
-  renewal_date field predicates
-  """
-  renewalDate: DateTime
-  renewalDateGT: DateTime
-  renewalDateGTE: DateTime
-  renewalDateLT: DateTime
-  renewalDateLTE: DateTime
-  renewalDateIsNil: Boolean
-  renewalDateNotNil: Boolean
-  """
-  source field predicates
-  """
-  source: String
-  sourceNEQ: String
-  sourceIn: [String!]
-  sourceNotIn: [String!]
-  sourceContains: String
-  sourceHasPrefix: String
-  sourceHasSuffix: String
-  sourceIsNil: Boolean
-  sourceNotNil: Boolean
-  sourceEqualFold: String
-  sourceContainsFold: String
-  """
-  is_automated field predicates
-  """
-  isAutomated: Boolean
-  isAutomatedNEQ: Boolean
-  isAutomatedIsNil: Boolean
-  isAutomatedNotNil: Boolean
-  """
-  url field predicates
-  """
-  url: String
-  urlNEQ: String
-  urlIn: [String!]
-  urlNotIn: [String!]
-  urlContains: String
-  urlHasPrefix: String
-  urlHasSuffix: String
-  urlIsNil: Boolean
-  urlNotNil: Boolean
-  urlEqualFold: String
-  urlContainsFold: String
-  """
-  status field predicates
-  """
-  status: EvidenceHistoryEvidenceStatus
-  statusNEQ: EvidenceHistoryEvidenceStatus
-  statusIn: [EvidenceHistoryEvidenceStatus!]
-  statusNotIn: [EvidenceHistoryEvidenceStatus!]
-  statusIsNil: Boolean
-  statusNotNil: Boolean
-  """
-  review_frequency field predicates
-  """
-  reviewFrequency: EvidenceHistoryFrequency
-  reviewFrequencyNEQ: EvidenceHistoryFrequency
-  reviewFrequencyIn: [EvidenceHistoryFrequency!]
-  reviewFrequencyNotIn: [EvidenceHistoryFrequency!]
-  reviewFrequencyIsNil: Boolean
-  reviewFrequencyNotNil: Boolean
-  """
-  auditor_reference_id field predicates
-  """
-  auditorReferenceID: String
-  auditorReferenceIDNEQ: String
-  auditorReferenceIDIn: [String!]
-  auditorReferenceIDNotIn: [String!]
-  auditorReferenceIDContains: String
-  auditorReferenceIDHasPrefix: String
-  auditorReferenceIDHasSuffix: String
-  auditorReferenceIDIsNil: Boolean
-  auditorReferenceIDNotNil: Boolean
-  auditorReferenceIDEqualFold: String
-  auditorReferenceIDContainsFold: String
 }
 type FileHistory implements Node {
   id: ID!
@@ -28289,333 +26533,6 @@ input FileHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  category_name field predicates
-  """
-  categoryName: String
-  categoryNameNEQ: String
-  categoryNameIn: [String!]
-  categoryNameNotIn: [String!]
-  categoryNameContains: String
-  categoryNameHasPrefix: String
-  categoryNameHasSuffix: String
-  categoryNameIsNil: Boolean
-  categoryNameNotNil: Boolean
-  categoryNameEqualFold: String
-  categoryNameContainsFold: String
-  """
-  category_id field predicates
-  """
-  categoryID: String
-  categoryIDNEQ: String
-  categoryIDIn: [String!]
-  categoryIDNotIn: [String!]
-  categoryIDContains: String
-  categoryIDHasPrefix: String
-  categoryIDHasSuffix: String
-  categoryIDIsNil: Boolean
-  categoryIDNotNil: Boolean
-  categoryIDEqualFold: String
-  categoryIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameIsNil: Boolean
-  nameNotNil: Boolean
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  provided_file_name field predicates
-  """
-  providedFileName: String
-  providedFileNameNEQ: String
-  providedFileNameIn: [String!]
-  providedFileNameNotIn: [String!]
-  providedFileNameContains: String
-  providedFileNameHasPrefix: String
-  providedFileNameHasSuffix: String
-  providedFileNameEqualFold: String
-  providedFileNameContainsFold: String
-  """
-  provided_file_extension field predicates
-  """
-  providedFileExtension: String
-  providedFileExtensionNEQ: String
-  providedFileExtensionIn: [String!]
-  providedFileExtensionNotIn: [String!]
-  providedFileExtensionContains: String
-  providedFileExtensionHasPrefix: String
-  providedFileExtensionHasSuffix: String
-  providedFileExtensionEqualFold: String
-  providedFileExtensionContainsFold: String
-  """
-  provided_file_size field predicates
-  """
-  providedFileSize: Int
-  providedFileSizeNEQ: Int
-  providedFileSizeGT: Int
-  providedFileSizeGTE: Int
-  providedFileSizeLT: Int
-  providedFileSizeLTE: Int
-  providedFileSizeIsNil: Boolean
-  providedFileSizeNotNil: Boolean
-  """
-  persisted_file_size field predicates
-  """
-  persistedFileSize: Int
-  persistedFileSizeNEQ: Int
-  persistedFileSizeGT: Int
-  persistedFileSizeGTE: Int
-  persistedFileSizeLT: Int
-  persistedFileSizeLTE: Int
-  persistedFileSizeIsNil: Boolean
-  persistedFileSizeNotNil: Boolean
-  """
-  detected_mime_type field predicates
-  """
-  detectedMimeType: String
-  detectedMimeTypeNEQ: String
-  detectedMimeTypeIn: [String!]
-  detectedMimeTypeNotIn: [String!]
-  detectedMimeTypeContains: String
-  detectedMimeTypeHasPrefix: String
-  detectedMimeTypeHasSuffix: String
-  detectedMimeTypeIsNil: Boolean
-  detectedMimeTypeNotNil: Boolean
-  detectedMimeTypeEqualFold: String
-  detectedMimeTypeContainsFold: String
-  """
-  md5_hash field predicates
-  """
-  md5Hash: String
-  md5HashNEQ: String
-  md5HashIn: [String!]
-  md5HashNotIn: [String!]
-  md5HashContains: String
-  md5HashHasPrefix: String
-  md5HashHasSuffix: String
-  md5HashIsNil: Boolean
-  md5HashNotNil: Boolean
-  md5HashEqualFold: String
-  md5HashContainsFold: String
-  """
-  detected_content_type field predicates
-  """
-  detectedContentType: String
-  detectedContentTypeNEQ: String
-  detectedContentTypeIn: [String!]
-  detectedContentTypeNotIn: [String!]
-  detectedContentTypeContains: String
-  detectedContentTypeHasPrefix: String
-  detectedContentTypeHasSuffix: String
-  detectedContentTypeEqualFold: String
-  detectedContentTypeContainsFold: String
-  """
-  store_key field predicates
-  """
-  storeKey: String
-  storeKeyNEQ: String
-  storeKeyIn: [String!]
-  storeKeyNotIn: [String!]
-  storeKeyContains: String
-  storeKeyHasPrefix: String
-  storeKeyHasSuffix: String
-  storeKeyIsNil: Boolean
-  storeKeyNotNil: Boolean
-  storeKeyEqualFold: String
-  storeKeyContainsFold: String
-  """
-  uri field predicates
-  """
-  uri: String
-  uriNEQ: String
-  uriIn: [String!]
-  uriNotIn: [String!]
-  uriContains: String
-  uriHasPrefix: String
-  uriHasSuffix: String
-  uriIsNil: Boolean
-  uriNotNil: Boolean
-  uriEqualFold: String
-  uriContainsFold: String
-  """
-  storage_scheme field predicates
-  """
-  storageScheme: String
-  storageSchemeNEQ: String
-  storageSchemeIn: [String!]
-  storageSchemeNotIn: [String!]
-  storageSchemeContains: String
-  storageSchemeHasPrefix: String
-  storageSchemeHasSuffix: String
-  storageSchemeIsNil: Boolean
-  storageSchemeNotNil: Boolean
-  storageSchemeEqualFold: String
-  storageSchemeContainsFold: String
-  """
-  storage_volume field predicates
-  """
-  storageVolume: String
-  storageVolumeNEQ: String
-  storageVolumeIn: [String!]
-  storageVolumeNotIn: [String!]
-  storageVolumeContains: String
-  storageVolumeHasPrefix: String
-  storageVolumeHasSuffix: String
-  storageVolumeIsNil: Boolean
-  storageVolumeNotNil: Boolean
-  storageVolumeEqualFold: String
-  storageVolumeContainsFold: String
-  """
-  storage_path field predicates
-  """
-  storagePath: String
-  storagePathNEQ: String
-  storagePathIn: [String!]
-  storagePathNotIn: [String!]
-  storagePathContains: String
-  storagePathHasPrefix: String
-  storagePathHasSuffix: String
-  storagePathIsNil: Boolean
-  storagePathNotNil: Boolean
-  storagePathEqualFold: String
-  storagePathContainsFold: String
-  """
-  storage_region field predicates
-  """
-  storageRegion: String
-  storageRegionNEQ: String
-  storageRegionIn: [String!]
-  storageRegionNotIn: [String!]
-  storageRegionContains: String
-  storageRegionHasPrefix: String
-  storageRegionHasSuffix: String
-  storageRegionIsNil: Boolean
-  storageRegionNotNil: Boolean
-  storageRegionEqualFold: String
-  storageRegionContainsFold: String
-  """
-  storage_provider field predicates
-  """
-  storageProvider: String
-  storageProviderNEQ: String
-  storageProviderIn: [String!]
-  storageProviderNotIn: [String!]
-  storageProviderContains: String
-  storageProviderHasPrefix: String
-  storageProviderHasSuffix: String
-  storageProviderIsNil: Boolean
-  storageProviderNotNil: Boolean
-  storageProviderEqualFold: String
-  storageProviderContainsFold: String
-  """
-  last_accessed_at field predicates
-  """
-  lastAccessedAt: Time
-  lastAccessedAtGT: Time
-  lastAccessedAtGTE: Time
-  lastAccessedAtLT: Time
-  lastAccessedAtLTE: Time
-  lastAccessedAtIsNil: Boolean
-  lastAccessedAtNotNil: Boolean
 }
 type FindingControlHistory implements Node {
   id: ID!
@@ -28852,110 +26769,6 @@ input FindingControlHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  finding_id field predicates
-  """
-  findingID: String
-  findingIDNEQ: String
-  findingIDIn: [String!]
-  findingIDNotIn: [String!]
-  findingIDContains: String
-  findingIDHasPrefix: String
-  findingIDHasSuffix: String
-  findingIDEqualFold: String
-  findingIDContainsFold: String
-  """
-  control_id field predicates
-  """
-  controlID: String
-  controlIDNEQ: String
-  controlIDIn: [String!]
-  controlIDNotIn: [String!]
-  controlIDContains: String
-  controlIDHasPrefix: String
-  controlIDHasSuffix: String
-  controlIDEqualFold: String
-  controlIDContainsFold: String
-  """
-  standard_id field predicates
-  """
-  standardID: String
-  standardIDNEQ: String
-  standardIDIn: [String!]
-  standardIDNotIn: [String!]
-  standardIDContains: String
-  standardIDHasPrefix: String
-  standardIDHasSuffix: String
-  standardIDIsNil: Boolean
-  standardIDNotNil: Boolean
-  standardIDEqualFold: String
-  standardIDContainsFold: String
-  """
-  external_standard field predicates
-  """
-  externalStandard: String
-  externalStandardNEQ: String
-  externalStandardIn: [String!]
-  externalStandardNotIn: [String!]
-  externalStandardContains: String
-  externalStandardHasPrefix: String
-  externalStandardHasSuffix: String
-  externalStandardIsNil: Boolean
-  externalStandardNotNil: Boolean
-  externalStandardEqualFold: String
-  externalStandardContainsFold: String
-  """
-  external_standard_version field predicates
-  """
-  externalStandardVersion: String
-  externalStandardVersionNEQ: String
-  externalStandardVersionIn: [String!]
-  externalStandardVersionNotIn: [String!]
-  externalStandardVersionContains: String
-  externalStandardVersionHasPrefix: String
-  externalStandardVersionHasSuffix: String
-  externalStandardVersionIsNil: Boolean
-  externalStandardVersionNotNil: Boolean
-  externalStandardVersionEqualFold: String
-  externalStandardVersionContainsFold: String
-  """
-  external_control_id field predicates
-  """
-  externalControlID: String
-  externalControlIDNEQ: String
-  externalControlIDIn: [String!]
-  externalControlIDNotIn: [String!]
-  externalControlIDContains: String
-  externalControlIDHasPrefix: String
-  externalControlIDHasSuffix: String
-  externalControlIDIsNil: Boolean
-  externalControlIDNotNil: Boolean
-  externalControlIDEqualFold: String
-  externalControlIDContainsFold: String
-  """
-  source field predicates
-  """
-  source: String
-  sourceNEQ: String
-  sourceIn: [String!]
-  sourceNotIn: [String!]
-  sourceContains: String
-  sourceHasPrefix: String
-  sourceHasSuffix: String
-  sourceIsNil: Boolean
-  sourceNotNil: Boolean
-  sourceEqualFold: String
-  sourceContainsFold: String
-  """
-  discovered_at field predicates
-  """
-  discoveredAt: DateTime
-  discoveredAtGT: DateTime
-  discoveredAtGTE: DateTime
-  discoveredAtLT: DateTime
-  discoveredAtLTE: DateTime
-  discoveredAtIsNil: Boolean
-  discoveredAtNotNil: Boolean
 }
 type FindingHistory implements Node {
   id: ID!
@@ -28998,6 +26811,14 @@ type FindingHistory implements Node {
   id of the integration run that last wrote this record
   """
   integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the ID of the organization owner of the object
   """
@@ -29090,10 +26911,6 @@ type FindingHistory implements Node {
   internal marker field for workflow eligibility, not exposed in API
   """
   workflowEligibleMarker: Boolean
-  """
-  external identifier from the integration source for the finding
-  """
-  externalID: String
   """
   incoming source severity
   """
@@ -29297,8 +27114,8 @@ enum FindingHistoryOrderField {
   history_time
   created_at
   updated_at
-  internal_owner
   external_id
+  internal_owner
   security_level
   external_owner_id
   category
@@ -29425,88 +27242,6 @@ input FindingHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
-  source_definition_id field predicates
-  """
-  sourceDefinitionID: String
-  sourceDefinitionIDNEQ: String
-  sourceDefinitionIDIn: [String!]
-  sourceDefinitionIDNotIn: [String!]
-  sourceDefinitionIDContains: String
-  sourceDefinitionIDHasPrefix: String
-  sourceDefinitionIDHasSuffix: String
-  sourceDefinitionIDIsNil: Boolean
-  sourceDefinitionIDNotNil: Boolean
-  sourceDefinitionIDEqualFold: String
-  sourceDefinitionIDContainsFold: String
-  """
-  source_definition_version field predicates
-  """
-  sourceDefinitionVersion: String
-  sourceDefinitionVersionNEQ: String
-  sourceDefinitionVersionIn: [String!]
-  sourceDefinitionVersionNotIn: [String!]
-  sourceDefinitionVersionContains: String
-  sourceDefinitionVersionHasPrefix: String
-  sourceDefinitionVersionHasSuffix: String
-  sourceDefinitionVersionIsNil: Boolean
-  sourceDefinitionVersionNotNil: Boolean
-  sourceDefinitionVersionEqualFold: String
-  sourceDefinitionVersionContainsFold: String
-  """
-  source_instance_id field predicates
-  """
-  sourceInstanceID: String
-  sourceInstanceIDNEQ: String
-  sourceInstanceIDIn: [String!]
-  sourceInstanceIDNotIn: [String!]
-  sourceInstanceIDContains: String
-  sourceInstanceIDHasPrefix: String
-  sourceInstanceIDHasSuffix: String
-  sourceInstanceIDIsNil: Boolean
-  sourceInstanceIDNotNil: Boolean
-  sourceInstanceIDEqualFold: String
-  sourceInstanceIDContainsFold: String
-  """
-  managed_by field predicates
-  """
-  managedBy: String
-  managedByNEQ: String
-  managedByIn: [String!]
-  managedByNotIn: [String!]
-  managedByContains: String
-  managedByHasPrefix: String
-  managedByHasSuffix: String
-  managedByIsNil: Boolean
-  managedByNotNil: Boolean
-  managedByEqualFold: String
-  managedByContainsFold: String
-  """
-  integration_run_id field predicates
-  """
-  integrationRunID: String
-  integrationRunIDNEQ: String
-  integrationRunIDIn: [String!]
-  integrationRunIDNotIn: [String!]
-  integrationRunIDContains: String
-  integrationRunIDHasPrefix: String
-  integrationRunIDHasSuffix: String
-  integrationRunIDIsNil: Boolean
-  integrationRunIDNotNil: Boolean
-  integrationRunIDEqualFold: String
-  integrationRunIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -29520,661 +27255,6 @@ input FindingHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  internal_owner field predicates
-  """
-  internalOwner: String
-  internalOwnerNEQ: String
-  internalOwnerIn: [String!]
-  internalOwnerNotIn: [String!]
-  internalOwnerContains: String
-  internalOwnerHasPrefix: String
-  internalOwnerHasSuffix: String
-  internalOwnerIsNil: Boolean
-  internalOwnerNotNil: Boolean
-  internalOwnerEqualFold: String
-  internalOwnerContainsFold: String
-  """
-  internal_owner_user_id field predicates
-  """
-  internalOwnerUserID: String
-  internalOwnerUserIDNEQ: String
-  internalOwnerUserIDIn: [String!]
-  internalOwnerUserIDNotIn: [String!]
-  internalOwnerUserIDContains: String
-  internalOwnerUserIDHasPrefix: String
-  internalOwnerUserIDHasSuffix: String
-  internalOwnerUserIDIsNil: Boolean
-  internalOwnerUserIDNotNil: Boolean
-  internalOwnerUserIDEqualFold: String
-  internalOwnerUserIDContainsFold: String
-  """
-  internal_owner_group_id field predicates
-  """
-  internalOwnerGroupID: String
-  internalOwnerGroupIDNEQ: String
-  internalOwnerGroupIDIn: [String!]
-  internalOwnerGroupIDNotIn: [String!]
-  internalOwnerGroupIDContains: String
-  internalOwnerGroupIDHasPrefix: String
-  internalOwnerGroupIDHasSuffix: String
-  internalOwnerGroupIDIsNil: Boolean
-  internalOwnerGroupIDNotNil: Boolean
-  internalOwnerGroupIDEqualFold: String
-  internalOwnerGroupIDContainsFold: String
-  """
-  internal_owner_identity_holder_id field predicates
-  """
-  internalOwnerIdentityHolderID: String
-  internalOwnerIdentityHolderIDNEQ: String
-  internalOwnerIdentityHolderIDIn: [String!]
-  internalOwnerIdentityHolderIDNotIn: [String!]
-  internalOwnerIdentityHolderIDContains: String
-  internalOwnerIdentityHolderIDHasPrefix: String
-  internalOwnerIdentityHolderIDHasSuffix: String
-  internalOwnerIdentityHolderIDIsNil: Boolean
-  internalOwnerIdentityHolderIDNotNil: Boolean
-  internalOwnerIdentityHolderIDEqualFold: String
-  internalOwnerIdentityHolderIDContainsFold: String
-  """
-  reviewed_by field predicates
-  """
-  reviewedBy: String
-  reviewedByNEQ: String
-  reviewedByIn: [String!]
-  reviewedByNotIn: [String!]
-  reviewedByContains: String
-  reviewedByHasPrefix: String
-  reviewedByHasSuffix: String
-  reviewedByIsNil: Boolean
-  reviewedByNotNil: Boolean
-  reviewedByEqualFold: String
-  reviewedByContainsFold: String
-  """
-  reviewed_by_user_id field predicates
-  """
-  reviewedByUserID: String
-  reviewedByUserIDNEQ: String
-  reviewedByUserIDIn: [String!]
-  reviewedByUserIDNotIn: [String!]
-  reviewedByUserIDContains: String
-  reviewedByUserIDHasPrefix: String
-  reviewedByUserIDHasSuffix: String
-  reviewedByUserIDIsNil: Boolean
-  reviewedByUserIDNotNil: Boolean
-  reviewedByUserIDEqualFold: String
-  reviewedByUserIDContainsFold: String
-  """
-  reviewed_by_group_id field predicates
-  """
-  reviewedByGroupID: String
-  reviewedByGroupIDNEQ: String
-  reviewedByGroupIDIn: [String!]
-  reviewedByGroupIDNotIn: [String!]
-  reviewedByGroupIDContains: String
-  reviewedByGroupIDHasPrefix: String
-  reviewedByGroupIDHasSuffix: String
-  reviewedByGroupIDIsNil: Boolean
-  reviewedByGroupIDNotNil: Boolean
-  reviewedByGroupIDEqualFold: String
-  reviewedByGroupIDContainsFold: String
-  """
-  reviewed_by_identity_holder_id field predicates
-  """
-  reviewedByIdentityHolderID: String
-  reviewedByIdentityHolderIDNEQ: String
-  reviewedByIdentityHolderIDIn: [String!]
-  reviewedByIdentityHolderIDNotIn: [String!]
-  reviewedByIdentityHolderIDContains: String
-  reviewedByIdentityHolderIDHasPrefix: String
-  reviewedByIdentityHolderIDHasSuffix: String
-  reviewedByIdentityHolderIDIsNil: Boolean
-  reviewedByIdentityHolderIDNotNil: Boolean
-  reviewedByIdentityHolderIDEqualFold: String
-  reviewedByIdentityHolderIDContainsFold: String
-  """
-  assigned_to field predicates
-  """
-  assignedTo: String
-  assignedToNEQ: String
-  assignedToIn: [String!]
-  assignedToNotIn: [String!]
-  assignedToContains: String
-  assignedToHasPrefix: String
-  assignedToHasSuffix: String
-  assignedToIsNil: Boolean
-  assignedToNotNil: Boolean
-  assignedToEqualFold: String
-  assignedToContainsFold: String
-  """
-  assigned_to_user_id field predicates
-  """
-  assignedToUserID: String
-  assignedToUserIDNEQ: String
-  assignedToUserIDIn: [String!]
-  assignedToUserIDNotIn: [String!]
-  assignedToUserIDContains: String
-  assignedToUserIDHasPrefix: String
-  assignedToUserIDHasSuffix: String
-  assignedToUserIDIsNil: Boolean
-  assignedToUserIDNotNil: Boolean
-  assignedToUserIDEqualFold: String
-  assignedToUserIDContainsFold: String
-  """
-  assigned_to_group_id field predicates
-  """
-  assignedToGroupID: String
-  assignedToGroupIDNEQ: String
-  assignedToGroupIDIn: [String!]
-  assignedToGroupIDNotIn: [String!]
-  assignedToGroupIDContains: String
-  assignedToGroupIDHasPrefix: String
-  assignedToGroupIDHasSuffix: String
-  assignedToGroupIDIsNil: Boolean
-  assignedToGroupIDNotNil: Boolean
-  assignedToGroupIDEqualFold: String
-  assignedToGroupIDContainsFold: String
-  """
-  assigned_to_identity_holder_id field predicates
-  """
-  assignedToIdentityHolderID: String
-  assignedToIdentityHolderIDNEQ: String
-  assignedToIdentityHolderIDIn: [String!]
-  assignedToIdentityHolderIDNotIn: [String!]
-  assignedToIdentityHolderIDContains: String
-  assignedToIdentityHolderIDHasPrefix: String
-  assignedToIdentityHolderIDHasSuffix: String
-  assignedToIdentityHolderIDIsNil: Boolean
-  assignedToIdentityHolderIDNotNil: Boolean
-  assignedToIdentityHolderIDEqualFold: String
-  assignedToIdentityHolderIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  finding_status_name field predicates
-  """
-  findingStatusName: String
-  findingStatusNameNEQ: String
-  findingStatusNameIn: [String!]
-  findingStatusNameNotIn: [String!]
-  findingStatusNameContains: String
-  findingStatusNameHasPrefix: String
-  findingStatusNameHasSuffix: String
-  findingStatusNameIsNil: Boolean
-  findingStatusNameNotNil: Boolean
-  findingStatusNameEqualFold: String
-  findingStatusNameContainsFold: String
-  """
-  finding_status_id field predicates
-  """
-  findingStatusID: String
-  findingStatusIDNEQ: String
-  findingStatusIDIn: [String!]
-  findingStatusIDNotIn: [String!]
-  findingStatusIDContains: String
-  findingStatusIDHasPrefix: String
-  findingStatusIDHasSuffix: String
-  findingStatusIDIsNil: Boolean
-  findingStatusIDNotNil: Boolean
-  findingStatusIDEqualFold: String
-  findingStatusIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
-  """
-  external_id field predicates
-  """
-  externalID: String
-  externalIDNEQ: String
-  externalIDIn: [String!]
-  externalIDNotIn: [String!]
-  externalIDContains: String
-  externalIDHasPrefix: String
-  externalIDHasSuffix: String
-  externalIDIsNil: Boolean
-  externalIDNotNil: Boolean
-  externalIDEqualFold: String
-  externalIDContainsFold: String
-  """
-  security_level field predicates
-  """
-  securityLevel: FindingHistorySecurityLevel
-  securityLevelNEQ: FindingHistorySecurityLevel
-  securityLevelIn: [FindingHistorySecurityLevel!]
-  securityLevelNotIn: [FindingHistorySecurityLevel!]
-  securityLevelIsNil: Boolean
-  securityLevelNotNil: Boolean
-  """
-  external_owner_id field predicates
-  """
-  externalOwnerID: String
-  externalOwnerIDNEQ: String
-  externalOwnerIDIn: [String!]
-  externalOwnerIDNotIn: [String!]
-  externalOwnerIDContains: String
-  externalOwnerIDHasPrefix: String
-  externalOwnerIDHasSuffix: String
-  externalOwnerIDIsNil: Boolean
-  externalOwnerIDNotNil: Boolean
-  externalOwnerIDEqualFold: String
-  externalOwnerIDContainsFold: String
-  """
-  source field predicates
-  """
-  source: String
-  sourceNEQ: String
-  sourceIn: [String!]
-  sourceNotIn: [String!]
-  sourceContains: String
-  sourceHasPrefix: String
-  sourceHasSuffix: String
-  sourceIsNil: Boolean
-  sourceNotNil: Boolean
-  sourceEqualFold: String
-  sourceContainsFold: String
-  """
-  resource_name field predicates
-  """
-  resourceName: String
-  resourceNameNEQ: String
-  resourceNameIn: [String!]
-  resourceNameNotIn: [String!]
-  resourceNameContains: String
-  resourceNameHasPrefix: String
-  resourceNameHasSuffix: String
-  resourceNameIsNil: Boolean
-  resourceNameNotNil: Boolean
-  resourceNameEqualFold: String
-  resourceNameContainsFold: String
-  """
-  display_name field predicates
-  """
-  displayName: String
-  displayNameNEQ: String
-  displayNameIn: [String!]
-  displayNameNotIn: [String!]
-  displayNameContains: String
-  displayNameHasPrefix: String
-  displayNameHasSuffix: String
-  displayNameIsNil: Boolean
-  displayNameNotNil: Boolean
-  displayNameEqualFold: String
-  displayNameContainsFold: String
-  """
-  state field predicates
-  """
-  state: String
-  stateNEQ: String
-  stateIn: [String!]
-  stateNotIn: [String!]
-  stateContains: String
-  stateHasPrefix: String
-  stateHasSuffix: String
-  stateIsNil: Boolean
-  stateNotNil: Boolean
-  stateEqualFold: String
-  stateContainsFold: String
-  """
-  category field predicates
-  """
-  category: String
-  categoryNEQ: String
-  categoryIn: [String!]
-  categoryNotIn: [String!]
-  categoryContains: String
-  categoryHasPrefix: String
-  categoryHasSuffix: String
-  categoryIsNil: Boolean
-  categoryNotNil: Boolean
-  categoryEqualFold: String
-  categoryContainsFold: String
-  """
-  finding_class field predicates
-  """
-  findingClass: String
-  findingClassNEQ: String
-  findingClassIn: [String!]
-  findingClassNotIn: [String!]
-  findingClassContains: String
-  findingClassHasPrefix: String
-  findingClassHasSuffix: String
-  findingClassIsNil: Boolean
-  findingClassNotNil: Boolean
-  findingClassEqualFold: String
-  findingClassContainsFold: String
-  """
-  severity field predicates
-  """
-  severity: String
-  severityNEQ: String
-  severityIn: [String!]
-  severityNotIn: [String!]
-  severityContains: String
-  severityHasPrefix: String
-  severityHasSuffix: String
-  severityIsNil: Boolean
-  severityNotNil: Boolean
-  severityEqualFold: String
-  severityContainsFold: String
-  """
-  numeric_severity field predicates
-  """
-  numericSeverity: Float
-  numericSeverityNEQ: Float
-  numericSeverityIn: [Float!]
-  numericSeverityNotIn: [Float!]
-  numericSeverityGT: Float
-  numericSeverityGTE: Float
-  numericSeverityLT: Float
-  numericSeverityLTE: Float
-  numericSeverityIsNil: Boolean
-  numericSeverityNotNil: Boolean
-  """
-  score field predicates
-  """
-  score: Float
-  scoreNEQ: Float
-  scoreIn: [Float!]
-  scoreNotIn: [Float!]
-  scoreGT: Float
-  scoreGTE: Float
-  scoreLT: Float
-  scoreLTE: Float
-  scoreIsNil: Boolean
-  scoreNotNil: Boolean
-  """
-  impact field predicates
-  """
-  impact: Float
-  impactNEQ: Float
-  impactIn: [Float!]
-  impactNotIn: [Float!]
-  impactGT: Float
-  impactGTE: Float
-  impactLT: Float
-  impactLTE: Float
-  impactIsNil: Boolean
-  impactNotNil: Boolean
-  """
-  exploitability field predicates
-  """
-  exploitability: Float
-  exploitabilityNEQ: Float
-  exploitabilityIn: [Float!]
-  exploitabilityNotIn: [Float!]
-  exploitabilityGT: Float
-  exploitabilityGTE: Float
-  exploitabilityLT: Float
-  exploitabilityLTE: Float
-  exploitabilityIsNil: Boolean
-  exploitabilityNotNil: Boolean
-  """
-  priority field predicates
-  """
-  priority: String
-  priorityNEQ: String
-  priorityIn: [String!]
-  priorityNotIn: [String!]
-  priorityContains: String
-  priorityHasPrefix: String
-  priorityHasSuffix: String
-  priorityIsNil: Boolean
-  priorityNotNil: Boolean
-  priorityEqualFold: String
-  priorityContainsFold: String
-  """
-  open field predicates
-  """
-  open: Boolean
-  openNEQ: Boolean
-  openIsNil: Boolean
-  openNotNil: Boolean
-  """
-  blocks_production field predicates
-  """
-  blocksProduction: Boolean
-  blocksProductionNEQ: Boolean
-  blocksProductionIsNil: Boolean
-  blocksProductionNotNil: Boolean
-  """
-  production field predicates
-  """
-  production: Boolean
-  productionNEQ: Boolean
-  productionIsNil: Boolean
-  productionNotNil: Boolean
-  """
-  public field predicates
-  """
-  public: Boolean
-  publicNEQ: Boolean
-  publicIsNil: Boolean
-  publicNotNil: Boolean
-  """
-  validated field predicates
-  """
-  validated: Boolean
-  validatedNEQ: Boolean
-  validatedIsNil: Boolean
-  validatedNotNil: Boolean
-  """
-  assessment_id field predicates
-  """
-  assessmentID: String
-  assessmentIDNEQ: String
-  assessmentIDIn: [String!]
-  assessmentIDNotIn: [String!]
-  assessmentIDContains: String
-  assessmentIDHasPrefix: String
-  assessmentIDHasSuffix: String
-  assessmentIDIsNil: Boolean
-  assessmentIDNotNil: Boolean
-  assessmentIDEqualFold: String
-  assessmentIDContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  recommendation field predicates
-  """
-  recommendation: String
-  recommendationNEQ: String
-  recommendationIn: [String!]
-  recommendationNotIn: [String!]
-  recommendationContains: String
-  recommendationHasPrefix: String
-  recommendationHasSuffix: String
-  recommendationIsNil: Boolean
-  recommendationNotNil: Boolean
-  recommendationEqualFold: String
-  recommendationContainsFold: String
-  """
-  recommended_actions field predicates
-  """
-  recommendedActions: String
-  recommendedActionsNEQ: String
-  recommendedActionsIn: [String!]
-  recommendedActionsNotIn: [String!]
-  recommendedActionsContains: String
-  recommendedActionsHasPrefix: String
-  recommendedActionsHasSuffix: String
-  recommendedActionsIsNil: Boolean
-  recommendedActionsNotNil: Boolean
-  recommendedActionsEqualFold: String
-  recommendedActionsContainsFold: String
-  """
-  vector field predicates
-  """
-  vector: String
-  vectorNEQ: String
-  vectorIn: [String!]
-  vectorNotIn: [String!]
-  vectorContains: String
-  vectorHasPrefix: String
-  vectorHasSuffix: String
-  vectorIsNil: Boolean
-  vectorNotNil: Boolean
-  vectorEqualFold: String
-  vectorContainsFold: String
-  """
-  remediation_sla field predicates
-  """
-  remediationSLA: Int
-  remediationSLANEQ: Int
-  remediationSLAGT: Int
-  remediationSLAGTE: Int
-  remediationSLALT: Int
-  remediationSLALTE: Int
-  remediationSLAIsNil: Boolean
-  remediationSLANotNil: Boolean
-  """
-  event_time field predicates
-  """
-  eventTime: DateTime
-  eventTimeGT: DateTime
-  eventTimeGTE: DateTime
-  eventTimeLT: DateTime
-  eventTimeLTE: DateTime
-  eventTimeIsNil: Boolean
-  eventTimeNotNil: Boolean
-  """
-  reported_at field predicates
-  """
-  reportedAt: DateTime
-  reportedAtGT: DateTime
-  reportedAtGTE: DateTime
-  reportedAtLT: DateTime
-  reportedAtLTE: DateTime
-  reportedAtIsNil: Boolean
-  reportedAtNotNil: Boolean
-  """
-  source_updated_at field predicates
-  """
-  sourceUpdatedAt: DateTime
-  sourceUpdatedAtGT: DateTime
-  sourceUpdatedAtGTE: DateTime
-  sourceUpdatedAtLT: DateTime
-  sourceUpdatedAtLTE: DateTime
-  sourceUpdatedAtIsNil: Boolean
-  sourceUpdatedAtNotNil: Boolean
-  """
-  external_uri field predicates
-  """
-  externalURI: String
-  externalURINEQ: String
-  externalURIIn: [String!]
-  externalURINotIn: [String!]
-  externalURIContains: String
-  externalURIHasPrefix: String
-  externalURIHasSuffix: String
-  externalURIIsNil: Boolean
-  externalURINotNil: Boolean
-  externalURIEqualFold: String
-  externalURIContainsFold: String
 }
 type GroupHistory implements Node {
   id: ID!
@@ -30197,6 +27277,34 @@ type GroupHistory implements Node {
   tags associated with the object
   """
   tags: [String!]
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the organization id that owns the object
   """
@@ -30316,6 +27424,7 @@ enum GroupHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   name
   display_name
 }
@@ -30428,18 +27537,6 @@ input GroupHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -30453,128 +27550,6 @@ input GroupHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  is_managed field predicates
-  """
-  isManaged: Boolean
-  isManagedNEQ: Boolean
-  isManagedIsNil: Boolean
-  isManagedNotNil: Boolean
-  """
-  avatar_local_file_id field predicates
-  """
-  avatarLocalFileID: String
-  avatarLocalFileIDNEQ: String
-  avatarLocalFileIDIn: [String!]
-  avatarLocalFileIDNotIn: [String!]
-  avatarLocalFileIDContains: String
-  avatarLocalFileIDHasPrefix: String
-  avatarLocalFileIDHasSuffix: String
-  avatarLocalFileIDIsNil: Boolean
-  avatarLocalFileIDNotNil: Boolean
-  avatarLocalFileIDEqualFold: String
-  avatarLocalFileIDContainsFold: String
-  """
-  display_name field predicates
-  """
-  displayName: String
-  displayNameNEQ: String
-  displayNameIn: [String!]
-  displayNameNotIn: [String!]
-  displayNameContains: String
-  displayNameHasPrefix: String
-  displayNameHasSuffix: String
-  displayNameEqualFold: String
-  displayNameContainsFold: String
-  """
-  oscal_role field predicates
-  """
-  oscalRole: String
-  oscalRoleNEQ: String
-  oscalRoleIn: [String!]
-  oscalRoleNotIn: [String!]
-  oscalRoleContains: String
-  oscalRoleHasPrefix: String
-  oscalRoleHasSuffix: String
-  oscalRoleIsNil: Boolean
-  oscalRoleNotNil: Boolean
-  oscalRoleEqualFold: String
-  oscalRoleContainsFold: String
-  """
-  oscal_party_uuid field predicates
-  """
-  oscalPartyUUID: String
-  oscalPartyUUIDNEQ: String
-  oscalPartyUUIDIn: [String!]
-  oscalPartyUUIDNotIn: [String!]
-  oscalPartyUUIDContains: String
-  oscalPartyUUIDHasPrefix: String
-  oscalPartyUUIDHasSuffix: String
-  oscalPartyUUIDIsNil: Boolean
-  oscalPartyUUIDNotNil: Boolean
-  oscalPartyUUIDEqualFold: String
-  oscalPartyUUIDContainsFold: String
-  """
-  scim_external_id field predicates
-  """
-  scimExternalID: String
-  scimExternalIDNEQ: String
-  scimExternalIDIn: [String!]
-  scimExternalIDNotIn: [String!]
-  scimExternalIDContains: String
-  scimExternalIDHasPrefix: String
-  scimExternalIDHasSuffix: String
-  scimExternalIDIsNil: Boolean
-  scimExternalIDNotNil: Boolean
-  scimExternalIDEqualFold: String
-  scimExternalIDContainsFold: String
-  """
-  scim_display_name field predicates
-  """
-  scimDisplayName: String
-  scimDisplayNameNEQ: String
-  scimDisplayNameIn: [String!]
-  scimDisplayNameNotIn: [String!]
-  scimDisplayNameContains: String
-  scimDisplayNameHasPrefix: String
-  scimDisplayNameHasSuffix: String
-  scimDisplayNameIsNil: Boolean
-  scimDisplayNameNotNil: Boolean
-  scimDisplayNameEqualFold: String
-  scimDisplayNameContainsFold: String
-  """
-  scim_active field predicates
-  """
-  scimActive: Boolean
-  scimActiveNEQ: Boolean
-  scimActiveIsNil: Boolean
-  scimActiveNotNil: Boolean
-  """
-  scim_group_mailing field predicates
-  """
-  scimGroupMailing: String
-  scimGroupMailingNEQ: String
-  scimGroupMailingIn: [String!]
-  scimGroupMailingNotIn: [String!]
-  scimGroupMailingContains: String
-  scimGroupMailingHasPrefix: String
-  scimGroupMailingHasSuffix: String
-  scimGroupMailingIsNil: Boolean
-  scimGroupMailingNotNil: Boolean
-  scimGroupMailingEqualFold: String
-  scimGroupMailingContainsFold: String
 }
 type GroupMembershipHistory implements Node {
   id: ID!
@@ -30768,37 +27743,6 @@ input GroupMembershipHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
-  """
-  role field predicates
-  """
-  role: GroupMembershipHistoryRole
-  roleNEQ: GroupMembershipHistoryRole
-  roleIn: [GroupMembershipHistoryRole!]
-  roleNotIn: [GroupMembershipHistoryRole!]
-  """
-  group_id field predicates
-  """
-  groupID: String
-  groupIDNEQ: String
-  groupIDIn: [String!]
-  groupIDNotIn: [String!]
-  groupIDContains: String
-  groupIDHasPrefix: String
-  groupIDHasSuffix: String
-  groupIDEqualFold: String
-  groupIDContainsFold: String
-  """
-  user_id field predicates
-  """
-  userID: String
-  userIDNEQ: String
-  userIDIn: [String!]
-  userIDNotIn: [String!]
-  userIDContains: String
-  userIDHasPrefix: String
-  userIDHasSuffix: String
-  userIDEqualFold: String
-  userIDContainsFold: String
 }
 type GroupSettingHistory implements Node {
   id: ID!
@@ -31017,48 +27961,6 @@ input GroupSettingHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
-  """
-  visibility field predicates
-  """
-  visibility: GroupSettingHistoryVisibility
-  visibilityNEQ: GroupSettingHistoryVisibility
-  visibilityIn: [GroupSettingHistoryVisibility!]
-  visibilityNotIn: [GroupSettingHistoryVisibility!]
-  """
-  join_policy field predicates
-  """
-  joinPolicy: GroupSettingHistoryJoinPolicy
-  joinPolicyNEQ: GroupSettingHistoryJoinPolicy
-  joinPolicyIn: [GroupSettingHistoryJoinPolicy!]
-  joinPolicyNotIn: [GroupSettingHistoryJoinPolicy!]
-  """
-  sync_to_slack field predicates
-  """
-  syncToSlack: Boolean
-  syncToSlackNEQ: Boolean
-  syncToSlackIsNil: Boolean
-  syncToSlackNotNil: Boolean
-  """
-  sync_to_github field predicates
-  """
-  syncToGithub: Boolean
-  syncToGithubNEQ: Boolean
-  syncToGithubIsNil: Boolean
-  syncToGithubNotNil: Boolean
-  """
-  group_id field predicates
-  """
-  groupID: String
-  groupIDNEQ: String
-  groupIDIn: [String!]
-  groupIDNotIn: [String!]
-  groupIDContains: String
-  groupIDHasPrefix: String
-  groupIDHasSuffix: String
-  groupIDIsNil: Boolean
-  groupIDNotNil: Boolean
-  groupIDEqualFold: String
-  groupIDContainsFold: String
 }
 type HushHistory implements Node {
   id: ID!
@@ -31105,10 +28007,6 @@ type HushHistory implements Node {
   the generic name of a secret associated with the organization
   """
   secretName: String
-  """
-  a credential set, typically where you have multiple tokens or keys that compose one credential such as when accessing s3 and using access key ID, secret key, etc.
-  """
-  credentialSet: CredentialSet
   """
   additional metadata about the credential
   """
@@ -31304,101 +28202,6 @@ input HushHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  kind field predicates
-  """
-  kind: String
-  kindNEQ: String
-  kindIn: [String!]
-  kindNotIn: [String!]
-  kindContains: String
-  kindHasPrefix: String
-  kindHasSuffix: String
-  kindIsNil: Boolean
-  kindNotNil: Boolean
-  kindEqualFold: String
-  kindContainsFold: String
-  """
-  secret_name field predicates
-  """
-  secretName: String
-  secretNameNEQ: String
-  secretNameIn: [String!]
-  secretNameNotIn: [String!]
-  secretNameContains: String
-  secretNameHasPrefix: String
-  secretNameHasSuffix: String
-  secretNameIsNil: Boolean
-  secretNameNotNil: Boolean
-  secretNameEqualFold: String
-  secretNameContainsFold: String
-  """
-  last_used_at field predicates
-  """
-  lastUsedAt: Time
-  lastUsedAtGT: Time
-  lastUsedAtGTE: Time
-  lastUsedAtLT: Time
-  lastUsedAtLTE: Time
-  lastUsedAtIsNil: Boolean
-  lastUsedAtNotNil: Boolean
-  """
-  expires_at field predicates
-  """
-  expiresAt: Time
-  expiresAtGT: Time
-  expiresAtGTE: Time
-  expiresAtLT: Time
-  expiresAtLTE: Time
-  expiresAtIsNil: Boolean
-  expiresAtNotNil: Boolean
 }
 type IdentityHolderHistory implements Node {
   id: ID!
@@ -31421,6 +28224,34 @@ type IdentityHolderHistory implements Node {
   tags associated with the object
   """
   tags: [String!]
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the ID of the organization owner of the object
   """
@@ -31615,6 +28446,7 @@ enum IdentityHolderHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   internal_owner
   full_name
   email
@@ -31752,18 +28584,6 @@ input IdentityHolderHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -31777,349 +28597,6 @@ input IdentityHolderHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  internal_owner field predicates
-  """
-  internalOwner: String
-  internalOwnerNEQ: String
-  internalOwnerIn: [String!]
-  internalOwnerNotIn: [String!]
-  internalOwnerContains: String
-  internalOwnerHasPrefix: String
-  internalOwnerHasSuffix: String
-  internalOwnerIsNil: Boolean
-  internalOwnerNotNil: Boolean
-  internalOwnerEqualFold: String
-  internalOwnerContainsFold: String
-  """
-  internal_owner_user_id field predicates
-  """
-  internalOwnerUserID: String
-  internalOwnerUserIDNEQ: String
-  internalOwnerUserIDIn: [String!]
-  internalOwnerUserIDNotIn: [String!]
-  internalOwnerUserIDContains: String
-  internalOwnerUserIDHasPrefix: String
-  internalOwnerUserIDHasSuffix: String
-  internalOwnerUserIDIsNil: Boolean
-  internalOwnerUserIDNotNil: Boolean
-  internalOwnerUserIDEqualFold: String
-  internalOwnerUserIDContainsFold: String
-  """
-  internal_owner_group_id field predicates
-  """
-  internalOwnerGroupID: String
-  internalOwnerGroupIDNEQ: String
-  internalOwnerGroupIDIn: [String!]
-  internalOwnerGroupIDNotIn: [String!]
-  internalOwnerGroupIDContains: String
-  internalOwnerGroupIDHasPrefix: String
-  internalOwnerGroupIDHasSuffix: String
-  internalOwnerGroupIDIsNil: Boolean
-  internalOwnerGroupIDNotNil: Boolean
-  internalOwnerGroupIDEqualFold: String
-  internalOwnerGroupIDContainsFold: String
-  """
-  internal_owner_identity_holder_id field predicates
-  """
-  internalOwnerIdentityHolderID: String
-  internalOwnerIdentityHolderIDNEQ: String
-  internalOwnerIdentityHolderIDIn: [String!]
-  internalOwnerIdentityHolderIDNotIn: [String!]
-  internalOwnerIdentityHolderIDContains: String
-  internalOwnerIdentityHolderIDHasPrefix: String
-  internalOwnerIdentityHolderIDHasSuffix: String
-  internalOwnerIdentityHolderIDIsNil: Boolean
-  internalOwnerIdentityHolderIDNotNil: Boolean
-  internalOwnerIdentityHolderIDEqualFold: String
-  internalOwnerIdentityHolderIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
-  """
-  full_name field predicates
-  """
-  fullName: String
-  fullNameNEQ: String
-  fullNameIn: [String!]
-  fullNameNotIn: [String!]
-  fullNameContains: String
-  fullNameHasPrefix: String
-  fullNameHasSuffix: String
-  fullNameEqualFold: String
-  fullNameContainsFold: String
-  """
-  email field predicates
-  """
-  email: String
-  emailNEQ: String
-  emailIn: [String!]
-  emailNotIn: [String!]
-  emailContains: String
-  emailHasPrefix: String
-  emailHasSuffix: String
-  emailEqualFold: String
-  emailContainsFold: String
-  """
-  alternate_email field predicates
-  """
-  alternateEmail: String
-  alternateEmailNEQ: String
-  alternateEmailIn: [String!]
-  alternateEmailNotIn: [String!]
-  alternateEmailContains: String
-  alternateEmailHasPrefix: String
-  alternateEmailHasSuffix: String
-  alternateEmailIsNil: Boolean
-  alternateEmailNotNil: Boolean
-  alternateEmailEqualFold: String
-  alternateEmailContainsFold: String
-  """
-  phone_number field predicates
-  """
-  phoneNumber: String
-  phoneNumberNEQ: String
-  phoneNumberIn: [String!]
-  phoneNumberNotIn: [String!]
-  phoneNumberContains: String
-  phoneNumberHasPrefix: String
-  phoneNumberHasSuffix: String
-  phoneNumberIsNil: Boolean
-  phoneNumberNotNil: Boolean
-  phoneNumberEqualFold: String
-  phoneNumberContainsFold: String
-  """
-  is_openlane_user field predicates
-  """
-  isOpenlaneUser: Boolean
-  isOpenlaneUserNEQ: Boolean
-  isOpenlaneUserIsNil: Boolean
-  isOpenlaneUserNotNil: Boolean
-  """
-  user_id field predicates
-  """
-  userID: String
-  userIDNEQ: String
-  userIDIn: [String!]
-  userIDNotIn: [String!]
-  userIDContains: String
-  userIDHasPrefix: String
-  userIDHasSuffix: String
-  userIDIsNil: Boolean
-  userIDNotNil: Boolean
-  userIDEqualFold: String
-  userIDContainsFold: String
-  """
-  identity_holder_type field predicates
-  """
-  identityHolderType: IdentityHolderHistoryIdentityHolderType
-  identityHolderTypeNEQ: IdentityHolderHistoryIdentityHolderType
-  identityHolderTypeIn: [IdentityHolderHistoryIdentityHolderType!]
-  identityHolderTypeNotIn: [IdentityHolderHistoryIdentityHolderType!]
-  """
-  status field predicates
-  """
-  status: IdentityHolderHistoryUserStatus
-  statusNEQ: IdentityHolderHistoryUserStatus
-  statusIn: [IdentityHolderHistoryUserStatus!]
-  statusNotIn: [IdentityHolderHistoryUserStatus!]
-  """
-  is_active field predicates
-  """
-  isActive: Boolean
-  isActiveNEQ: Boolean
-  """
-  title field predicates
-  """
-  title: String
-  titleNEQ: String
-  titleIn: [String!]
-  titleNotIn: [String!]
-  titleContains: String
-  titleHasPrefix: String
-  titleHasSuffix: String
-  titleIsNil: Boolean
-  titleNotNil: Boolean
-  titleEqualFold: String
-  titleContainsFold: String
-  """
-  department field predicates
-  """
-  department: String
-  departmentNEQ: String
-  departmentIn: [String!]
-  departmentNotIn: [String!]
-  departmentContains: String
-  departmentHasPrefix: String
-  departmentHasSuffix: String
-  departmentIsNil: Boolean
-  departmentNotNil: Boolean
-  departmentEqualFold: String
-  departmentContainsFold: String
-  """
-  team field predicates
-  """
-  team: String
-  teamNEQ: String
-  teamIn: [String!]
-  teamNotIn: [String!]
-  teamContains: String
-  teamHasPrefix: String
-  teamHasSuffix: String
-  teamIsNil: Boolean
-  teamNotNil: Boolean
-  teamEqualFold: String
-  teamContainsFold: String
-  """
-  location field predicates
-  """
-  location: String
-  locationNEQ: String
-  locationIn: [String!]
-  locationNotIn: [String!]
-  locationContains: String
-  locationHasPrefix: String
-  locationHasSuffix: String
-  locationIsNil: Boolean
-  locationNotNil: Boolean
-  locationEqualFold: String
-  locationContainsFold: String
-  """
-  start_date field predicates
-  """
-  startDate: DateTime
-  startDateGT: DateTime
-  startDateGTE: DateTime
-  startDateLT: DateTime
-  startDateLTE: DateTime
-  startDateIsNil: Boolean
-  startDateNotNil: Boolean
-  """
-  end_date field predicates
-  """
-  endDate: DateTime
-  endDateGT: DateTime
-  endDateGTE: DateTime
-  endDateLT: DateTime
-  endDateLTE: DateTime
-  endDateIsNil: Boolean
-  endDateNotNil: Boolean
-  """
-  employer_entity_id field predicates
-  """
-  employerEntityID: String
-  employerEntityIDNEQ: String
-  employerEntityIDIn: [String!]
-  employerEntityIDNotIn: [String!]
-  employerEntityIDContains: String
-  employerEntityIDHasPrefix: String
-  employerEntityIDHasSuffix: String
-  employerEntityIDIsNil: Boolean
-  employerEntityIDNotNil: Boolean
-  employerEntityIDEqualFold: String
-  employerEntityIDContainsFold: String
-  """
-  external_user_id field predicates
-  """
-  externalUserID: String
-  externalUserIDNEQ: String
-  externalUserIDIn: [String!]
-  externalUserIDNotIn: [String!]
-  externalUserIDContains: String
-  externalUserIDHasPrefix: String
-  externalUserIDHasSuffix: String
-  externalUserIDIsNil: Boolean
-  externalUserIDNotNil: Boolean
-  externalUserIDEqualFold: String
-  externalUserIDContainsFold: String
-  """
-  external_reference_id field predicates
-  """
-  externalReferenceID: String
-  externalReferenceIDNEQ: String
-  externalReferenceIDIn: [String!]
-  externalReferenceIDNotIn: [String!]
-  externalReferenceIDContains: String
-  externalReferenceIDHasPrefix: String
-  externalReferenceIDHasSuffix: String
-  externalReferenceIDIsNil: Boolean
-  externalReferenceIDNotNil: Boolean
-  externalReferenceIDEqualFold: String
-  externalReferenceIDContainsFold: String
-  """
-  avatar_remote_url field predicates
-  """
-  avatarRemoteURL: String
-  avatarRemoteURLNEQ: String
-  avatarRemoteURLIn: [String!]
-  avatarRemoteURLNotIn: [String!]
-  avatarRemoteURLContains: String
-  avatarRemoteURLHasPrefix: String
-  avatarRemoteURLHasSuffix: String
-  avatarRemoteURLIsNil: Boolean
-  avatarRemoteURLNotNil: Boolean
-  avatarRemoteURLEqualFold: String
-  avatarRemoteURLContainsFold: String
 }
 type InternalPolicyHistory implements Node {
   id: ID!
@@ -32166,6 +28643,14 @@ type InternalPolicyHistory implements Node {
   id of the integration run that last wrote this record
   """
   integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the organization id that owns the object
   """
@@ -32386,6 +28871,7 @@ enum InternalPolicyHistoryOrderField {
   created_at
   updated_at
   revision
+  external_id
   name
   STATUS
   MANAGEMENT_MODE
@@ -32501,18 +28987,6 @@ input InternalPolicyHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   revision field predicates
   """
   revision: String
@@ -32527,76 +29001,6 @@ input InternalPolicyHistoryWhereInput {
   revisionEqualFold: String
   revisionContainsFold: String
   """
-  source_definition_id field predicates
-  """
-  sourceDefinitionID: String
-  sourceDefinitionIDNEQ: String
-  sourceDefinitionIDIn: [String!]
-  sourceDefinitionIDNotIn: [String!]
-  sourceDefinitionIDContains: String
-  sourceDefinitionIDHasPrefix: String
-  sourceDefinitionIDHasSuffix: String
-  sourceDefinitionIDIsNil: Boolean
-  sourceDefinitionIDNotNil: Boolean
-  sourceDefinitionIDEqualFold: String
-  sourceDefinitionIDContainsFold: String
-  """
-  source_definition_version field predicates
-  """
-  sourceDefinitionVersion: String
-  sourceDefinitionVersionNEQ: String
-  sourceDefinitionVersionIn: [String!]
-  sourceDefinitionVersionNotIn: [String!]
-  sourceDefinitionVersionContains: String
-  sourceDefinitionVersionHasPrefix: String
-  sourceDefinitionVersionHasSuffix: String
-  sourceDefinitionVersionIsNil: Boolean
-  sourceDefinitionVersionNotNil: Boolean
-  sourceDefinitionVersionEqualFold: String
-  sourceDefinitionVersionContainsFold: String
-  """
-  source_instance_id field predicates
-  """
-  sourceInstanceID: String
-  sourceInstanceIDNEQ: String
-  sourceInstanceIDIn: [String!]
-  sourceInstanceIDNotIn: [String!]
-  sourceInstanceIDContains: String
-  sourceInstanceIDHasPrefix: String
-  sourceInstanceIDHasSuffix: String
-  sourceInstanceIDIsNil: Boolean
-  sourceInstanceIDNotNil: Boolean
-  sourceInstanceIDEqualFold: String
-  sourceInstanceIDContainsFold: String
-  """
-  managed_by field predicates
-  """
-  managedBy: String
-  managedByNEQ: String
-  managedByIn: [String!]
-  managedByNotIn: [String!]
-  managedByContains: String
-  managedByHasPrefix: String
-  managedByHasSuffix: String
-  managedByIsNil: Boolean
-  managedByNotNil: Boolean
-  managedByEqualFold: String
-  managedByContainsFold: String
-  """
-  integration_run_id field predicates
-  """
-  integrationRunID: String
-  integrationRunIDNEQ: String
-  integrationRunIDIn: [String!]
-  integrationRunIDNotIn: [String!]
-  integrationRunIDContains: String
-  integrationRunIDHasPrefix: String
-  integrationRunIDHasSuffix: String
-  integrationRunIDIsNil: Boolean
-  integrationRunIDNotNil: Boolean
-  integrationRunIDEqualFold: String
-  integrationRunIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -32610,300 +29014,6 @@ input InternalPolicyHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  status field predicates
-  """
-  status: InternalPolicyHistoryDocumentStatus
-  statusNEQ: InternalPolicyHistoryDocumentStatus
-  statusIn: [InternalPolicyHistoryDocumentStatus!]
-  statusNotIn: [InternalPolicyHistoryDocumentStatus!]
-  statusIsNil: Boolean
-  statusNotNil: Boolean
-  """
-  management_mode field predicates
-  """
-  managementMode: InternalPolicyHistoryDocumentManagementMode
-  managementModeNEQ: InternalPolicyHistoryDocumentManagementMode
-  managementModeIn: [InternalPolicyHistoryDocumentManagementMode!]
-  managementModeNotIn: [InternalPolicyHistoryDocumentManagementMode!]
-  managementModeIsNil: Boolean
-  managementModeNotNil: Boolean
-  """
-  details field predicates
-  """
-  details: String
-  detailsNEQ: String
-  detailsIn: [String!]
-  detailsNotIn: [String!]
-  detailsContains: String
-  detailsHasPrefix: String
-  detailsHasSuffix: String
-  detailsIsNil: Boolean
-  detailsNotNil: Boolean
-  detailsEqualFold: String
-  detailsContainsFold: String
-  """
-  approval_required field predicates
-  """
-  approvalRequired: Boolean
-  approvalRequiredNEQ: Boolean
-  approvalRequiredIsNil: Boolean
-  approvalRequiredNotNil: Boolean
-  """
-  review_due field predicates
-  """
-  reviewDue: Time
-  reviewDueGT: Time
-  reviewDueGTE: Time
-  reviewDueLT: Time
-  reviewDueLTE: Time
-  reviewDueIsNil: Boolean
-  reviewDueNotNil: Boolean
-  """
-  review_frequency field predicates
-  """
-  reviewFrequency: InternalPolicyHistoryFrequency
-  reviewFrequencyNEQ: InternalPolicyHistoryFrequency
-  reviewFrequencyIn: [InternalPolicyHistoryFrequency!]
-  reviewFrequencyNotIn: [InternalPolicyHistoryFrequency!]
-  reviewFrequencyIsNil: Boolean
-  reviewFrequencyNotNil: Boolean
-  """
-  approver_id field predicates
-  """
-  approverID: String
-  approverIDNEQ: String
-  approverIDIn: [String!]
-  approverIDNotIn: [String!]
-  approverIDContains: String
-  approverIDHasPrefix: String
-  approverIDHasSuffix: String
-  approverIDIsNil: Boolean
-  approverIDNotNil: Boolean
-  approverIDEqualFold: String
-  approverIDContainsFold: String
-  """
-  delegate_id field predicates
-  """
-  delegateID: String
-  delegateIDNEQ: String
-  delegateIDIn: [String!]
-  delegateIDNotIn: [String!]
-  delegateIDContains: String
-  delegateIDHasPrefix: String
-  delegateIDHasSuffix: String
-  delegateIDIsNil: Boolean
-  delegateIDNotNil: Boolean
-  delegateIDEqualFold: String
-  delegateIDContainsFold: String
-  """
-  url field predicates
-  """
-  url: String
-  urlNEQ: String
-  urlIn: [String!]
-  urlNotIn: [String!]
-  urlContains: String
-  urlHasPrefix: String
-  urlHasSuffix: String
-  urlIsNil: Boolean
-  urlNotNil: Boolean
-  urlEqualFold: String
-  urlContainsFold: String
-  """
-  file_id field predicates
-  """
-  fileID: String
-  fileIDNEQ: String
-  fileIDIn: [String!]
-  fileIDNotIn: [String!]
-  fileIDContains: String
-  fileIDHasPrefix: String
-  fileIDHasSuffix: String
-  fileIDIsNil: Boolean
-  fileIDNotNil: Boolean
-  fileIDEqualFold: String
-  fileIDContainsFold: String
-  """
-  external_file_id field predicates
-  """
-  externalFileID: String
-  externalFileIDNEQ: String
-  externalFileIDIn: [String!]
-  externalFileIDNotIn: [String!]
-  externalFileIDContains: String
-  externalFileIDHasPrefix: String
-  externalFileIDHasSuffix: String
-  externalFileIDIsNil: Boolean
-  externalFileIDNotNil: Boolean
-  externalFileIDEqualFold: String
-  externalFileIDContainsFold: String
-  """
-  external_contents field predicates
-  """
-  externalContents: String
-  externalContentsNEQ: String
-  externalContentsIn: [String!]
-  externalContentsNotIn: [String!]
-  externalContentsContains: String
-  externalContentsHasPrefix: String
-  externalContentsHasSuffix: String
-  externalContentsIsNil: Boolean
-  externalContentsNotNil: Boolean
-  externalContentsEqualFold: String
-  externalContentsContainsFold: String
-  """
-  internal_policy_kind_name field predicates
-  """
-  internalPolicyKindName: String
-  internalPolicyKindNameNEQ: String
-  internalPolicyKindNameIn: [String!]
-  internalPolicyKindNameNotIn: [String!]
-  internalPolicyKindNameContains: String
-  internalPolicyKindNameHasPrefix: String
-  internalPolicyKindNameHasSuffix: String
-  internalPolicyKindNameIsNil: Boolean
-  internalPolicyKindNameNotNil: Boolean
-  internalPolicyKindNameEqualFold: String
-  internalPolicyKindNameContainsFold: String
-  """
-  internal_policy_kind_id field predicates
-  """
-  internalPolicyKindID: String
-  internalPolicyKindIDNEQ: String
-  internalPolicyKindIDIn: [String!]
-  internalPolicyKindIDNotIn: [String!]
-  internalPolicyKindIDContains: String
-  internalPolicyKindIDHasPrefix: String
-  internalPolicyKindIDHasSuffix: String
-  internalPolicyKindIDIsNil: Boolean
-  internalPolicyKindIDNotNil: Boolean
-  internalPolicyKindIDEqualFold: String
-  internalPolicyKindIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
-  """
-  external_uuid field predicates
-  """
-  externalUUID: String
-  externalUUIDNEQ: String
-  externalUUIDIn: [String!]
-  externalUUIDNotIn: [String!]
-  externalUUIDContains: String
-  externalUUIDHasPrefix: String
-  externalUUIDHasSuffix: String
-  externalUUIDIsNil: Boolean
-  externalUUIDNotNil: Boolean
-  externalUUIDEqualFold: String
-  externalUUIDContainsFold: String
 }
 """
 The builtin Map type
@@ -33103,30 +29213,6 @@ input MappableDomainHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  zone_id field predicates
-  """
-  zoneID: String
-  zoneIDNEQ: String
-  zoneIDIn: [String!]
-  zoneIDNotIn: [String!]
-  zoneIDContains: String
-  zoneIDHasPrefix: String
-  zoneIDHasSuffix: String
-  zoneIDEqualFold: String
-  zoneIDContainsFold: String
 }
 type MappedControlHistory implements Node {
   id: ID!
@@ -33145,6 +29231,34 @@ type MappedControlHistory implements Node {
   tags associated with the object
   """
   tags: [String!]
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   indicates if the record is owned by the the openlane system and not by an organization
   """
@@ -33254,6 +29368,7 @@ enum MappedControlHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   MAPPING_TYPE
   SOURCE
 }
@@ -33366,41 +29481,6 @@ input MappedControlHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -33414,47 +29494,6 @@ input MappedControlHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  mapping_type field predicates
-  """
-  mappingType: MappedControlHistoryMappingType
-  mappingTypeNEQ: MappedControlHistoryMappingType
-  mappingTypeIn: [MappedControlHistoryMappingType!]
-  mappingTypeNotIn: [MappedControlHistoryMappingType!]
-  """
-  relation field predicates
-  """
-  relation: String
-  relationNEQ: String
-  relationIn: [String!]
-  relationNotIn: [String!]
-  relationContains: String
-  relationHasPrefix: String
-  relationHasSuffix: String
-  relationIsNil: Boolean
-  relationNotNil: Boolean
-  relationEqualFold: String
-  relationContainsFold: String
-  """
-  confidence field predicates
-  """
-  confidence: Int
-  confidenceNEQ: Int
-  confidenceGT: Int
-  confidenceGTE: Int
-  confidenceLT: Int
-  confidenceLTE: Int
-  confidenceIsNil: Boolean
-  confidenceNotNil: Boolean
-  """
-  source field predicates
-  """
-  source: MappedControlHistoryMappingSource
-  sourceNEQ: MappedControlHistoryMappingSource
-  sourceIn: [MappedControlHistoryMappingSource!]
-  sourceNotIn: [MappedControlHistoryMappingSource!]
-  sourceIsNil: Boolean
-  sourceNotNil: Boolean
 }
 type NarrativeHistory implements Node {
   id: ID!
@@ -33477,6 +29516,34 @@ type NarrativeHistory implements Node {
   tags associated with the object
   """
   tags: [String!]
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the ID of the organization owner of the object
   """
@@ -33564,6 +29631,7 @@ enum NarrativeHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   name
 }
 """
@@ -33675,18 +29743,6 @@ input NarrativeHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -33700,81 +29756,6 @@ input NarrativeHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  details field predicates
-  """
-  details: String
-  detailsNEQ: String
-  detailsIn: [String!]
-  detailsNotIn: [String!]
-  detailsContains: String
-  detailsHasPrefix: String
-  detailsHasSuffix: String
-  detailsIsNil: Boolean
-  detailsNotNil: Boolean
-  detailsEqualFold: String
-  detailsContainsFold: String
 }
 """
 An object with an ID.
@@ -34012,18 +29993,6 @@ input NoteHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -34037,96 +30006,6 @@ input NoteHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  title field predicates
-  """
-  title: String
-  titleNEQ: String
-  titleIn: [String!]
-  titleNotIn: [String!]
-  titleContains: String
-  titleHasPrefix: String
-  titleHasSuffix: String
-  titleIsNil: Boolean
-  titleNotNil: Boolean
-  titleEqualFold: String
-  titleContainsFold: String
-  """
-  text field predicates
-  """
-  text: String
-  textNEQ: String
-  textIn: [String!]
-  textNotIn: [String!]
-  textContains: String
-  textHasPrefix: String
-  textHasSuffix: String
-  textEqualFold: String
-  textContainsFold: String
-  """
-  note_ref field predicates
-  """
-  noteRef: String
-  noteRefNEQ: String
-  noteRefIn: [String!]
-  noteRefNotIn: [String!]
-  noteRefContains: String
-  noteRefHasPrefix: String
-  noteRefHasSuffix: String
-  noteRefIsNil: Boolean
-  noteRefNotNil: Boolean
-  noteRefEqualFold: String
-  noteRefContainsFold: String
-  """
-  discussion_id field predicates
-  """
-  discussionID: String
-  discussionIDNEQ: String
-  discussionIDIn: [String!]
-  discussionIDNotIn: [String!]
-  discussionIDContains: String
-  discussionIDHasPrefix: String
-  discussionIDHasSuffix: String
-  discussionIDIsNil: Boolean
-  discussionIDNotNil: Boolean
-  discussionIDEqualFold: String
-  discussionIDContainsFold: String
-  """
-  is_edited field predicates
-  """
-  isEdited: Boolean
-  isEditedNEQ: Boolean
-  """
-  trust_center_id field predicates
-  """
-  trustCenterID: String
-  trustCenterIDNEQ: String
-  trustCenterIDIn: [String!]
-  trustCenterIDNotIn: [String!]
-  trustCenterIDContains: String
-  trustCenterIDHasPrefix: String
-  trustCenterIDHasSuffix: String
-  trustCenterIDIsNil: Boolean
-  trustCenterIDNotNil: Boolean
-  trustCenterIDEqualFold: String
-  trustCenterIDContainsFold: String
-  """
-  notify_subscribers field predicates
-  """
-  notifySubscribers: Boolean
-  notifySubscribersNEQ: Boolean
-  notifySubscribersIsNil: Boolean
-  notifySubscribersNotNil: Boolean
-  """
-  notified_at field predicates
-  """
-  notifiedAt: Time
-  notifiedAtGT: Time
-  notifiedAtGTE: Time
-  notifiedAtLT: Time
-  notifiedAtLTE: Time
-  notifiedAtIsNil: Boolean
-  notifiedAtNotNil: Boolean
 }
 type NotificationPreferenceHistory implements Node {
   id: ID!
@@ -34452,186 +30331,6 @@ input NotificationPreferenceHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  user_id field predicates
-  """
-  userID: String
-  userIDNEQ: String
-  userIDIn: [String!]
-  userIDNotIn: [String!]
-  userIDContains: String
-  userIDHasPrefix: String
-  userIDHasSuffix: String
-  userIDEqualFold: String
-  userIDContainsFold: String
-  """
-  channel field predicates
-  """
-  channel: NotificationPreferenceHistoryChannel
-  channelNEQ: NotificationPreferenceHistoryChannel
-  channelIn: [NotificationPreferenceHistoryChannel!]
-  channelNotIn: [NotificationPreferenceHistoryChannel!]
-  """
-  status field predicates
-  """
-  status: NotificationPreferenceHistoryNotificationChannelStatus
-  statusNEQ: NotificationPreferenceHistoryNotificationChannelStatus
-  statusIn: [NotificationPreferenceHistoryNotificationChannelStatus!]
-  statusNotIn: [NotificationPreferenceHistoryNotificationChannelStatus!]
-  """
-  provider field predicates
-  """
-  provider: String
-  providerNEQ: String
-  providerIn: [String!]
-  providerNotIn: [String!]
-  providerContains: String
-  providerHasPrefix: String
-  providerHasSuffix: String
-  providerIsNil: Boolean
-  providerNotNil: Boolean
-  providerEqualFold: String
-  providerContainsFold: String
-  """
-  destination field predicates
-  """
-  destination: String
-  destinationNEQ: String
-  destinationIn: [String!]
-  destinationNotIn: [String!]
-  destinationContains: String
-  destinationHasPrefix: String
-  destinationHasSuffix: String
-  destinationIsNil: Boolean
-  destinationNotNil: Boolean
-  destinationEqualFold: String
-  destinationContainsFold: String
-  """
-  enabled field predicates
-  """
-  enabled: Boolean
-  enabledNEQ: Boolean
-  """
-  cadence field predicates
-  """
-  cadence: NotificationPreferenceHistoryNotificationCadence
-  cadenceNEQ: NotificationPreferenceHistoryNotificationCadence
-  cadenceIn: [NotificationPreferenceHistoryNotificationCadence!]
-  cadenceNotIn: [NotificationPreferenceHistoryNotificationCadence!]
-  """
-  priority field predicates
-  """
-  priority: NotificationPreferenceHistoryPriority
-  priorityNEQ: NotificationPreferenceHistoryPriority
-  priorityIn: [NotificationPreferenceHistoryPriority!]
-  priorityNotIn: [NotificationPreferenceHistoryPriority!]
-  priorityIsNil: Boolean
-  priorityNotNil: Boolean
-  """
-  template_id field predicates
-  """
-  templateID: String
-  templateIDNEQ: String
-  templateIDIn: [String!]
-  templateIDNotIn: [String!]
-  templateIDContains: String
-  templateIDHasPrefix: String
-  templateIDHasSuffix: String
-  templateIDIsNil: Boolean
-  templateIDNotNil: Boolean
-  templateIDEqualFold: String
-  templateIDContainsFold: String
-  """
-  mute_until field predicates
-  """
-  muteUntil: Time
-  muteUntilGT: Time
-  muteUntilGTE: Time
-  muteUntilLT: Time
-  muteUntilLTE: Time
-  muteUntilIsNil: Boolean
-  muteUntilNotNil: Boolean
-  """
-  quiet_hours_start field predicates
-  """
-  quietHoursStart: String
-  quietHoursStartNEQ: String
-  quietHoursStartIn: [String!]
-  quietHoursStartNotIn: [String!]
-  quietHoursStartContains: String
-  quietHoursStartHasPrefix: String
-  quietHoursStartHasSuffix: String
-  quietHoursStartIsNil: Boolean
-  quietHoursStartNotNil: Boolean
-  quietHoursStartEqualFold: String
-  quietHoursStartContainsFold: String
-  """
-  quiet_hours_end field predicates
-  """
-  quietHoursEnd: String
-  quietHoursEndNEQ: String
-  quietHoursEndIn: [String!]
-  quietHoursEndNotIn: [String!]
-  quietHoursEndContains: String
-  quietHoursEndHasPrefix: String
-  quietHoursEndHasSuffix: String
-  quietHoursEndIsNil: Boolean
-  quietHoursEndNotNil: Boolean
-  quietHoursEndEqualFold: String
-  quietHoursEndContainsFold: String
-  """
-  timezone field predicates
-  """
-  timezone: String
-  timezoneNEQ: String
-  timezoneIn: [String!]
-  timezoneNotIn: [String!]
-  timezoneContains: String
-  timezoneHasPrefix: String
-  timezoneHasSuffix: String
-  timezoneIsNil: Boolean
-  timezoneNotNil: Boolean
-  timezoneEqualFold: String
-  timezoneContainsFold: String
-  """
-  is_default field predicates
-  """
-  isDefault: Boolean
-  isDefaultNEQ: Boolean
-  """
-  verified_at field predicates
-  """
-  verifiedAt: Time
-  verifiedAtGT: Time
-  verifiedAtGTE: Time
-  verifiedAtLT: Time
-  verifiedAtLTE: Time
-  verifiedAtIsNil: Boolean
-  verifiedAtNotNil: Boolean
-  """
-  last_used_at field predicates
-  """
-  lastUsedAt: Time
-  lastUsedAtGT: Time
-  lastUsedAtGTE: Time
-  lastUsedAtLT: Time
-  lastUsedAtLTE: Time
-  lastUsedAtIsNil: Boolean
-  lastUsedAtNotNil: Boolean
-  """
-  last_error field predicates
-  """
-  lastError: String
-  lastErrorNEQ: String
-  lastErrorIn: [String!]
-  lastErrorNotIn: [String!]
-  lastErrorContains: String
-  lastErrorHasPrefix: String
-  lastErrorHasSuffix: String
-  lastErrorIsNil: Boolean
-  lastErrorNotNil: Boolean
-  lastErrorEqualFold: String
-  lastErrorContainsFold: String
 }
 type NotificationTemplateHistory implements Node {
   id: ID!
@@ -34986,226 +30685,6 @@ input NotificationTemplateHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  key field predicates
-  """
-  key: String
-  keyNEQ: String
-  keyIn: [String!]
-  keyNotIn: [String!]
-  keyContains: String
-  keyHasPrefix: String
-  keyHasSuffix: String
-  keyEqualFold: String
-  keyContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  channel field predicates
-  """
-  channel: NotificationTemplateHistoryChannel
-  channelNEQ: NotificationTemplateHistoryChannel
-  channelIn: [NotificationTemplateHistoryChannel!]
-  channelNotIn: [NotificationTemplateHistoryChannel!]
-  channelIsNil: Boolean
-  channelNotNil: Boolean
-  """
-  format field predicates
-  """
-  format: NotificationTemplateHistoryNotificationTemplateFormat
-  formatNEQ: NotificationTemplateHistoryNotificationTemplateFormat
-  formatIn: [NotificationTemplateHistoryNotificationTemplateFormat!]
-  formatNotIn: [NotificationTemplateHistoryNotificationTemplateFormat!]
-  """
-  locale field predicates
-  """
-  locale: String
-  localeNEQ: String
-  localeIn: [String!]
-  localeNotIn: [String!]
-  localeContains: String
-  localeHasPrefix: String
-  localeHasSuffix: String
-  localeEqualFold: String
-  localeContainsFold: String
-  """
-  topic_pattern field predicates
-  """
-  topicPattern: String
-  topicPatternNEQ: String
-  topicPatternIn: [String!]
-  topicPatternNotIn: [String!]
-  topicPatternContains: String
-  topicPatternHasPrefix: String
-  topicPatternHasSuffix: String
-  topicPatternEqualFold: String
-  topicPatternContainsFold: String
-  """
-  integration_id field predicates
-  """
-  integrationID: String
-  integrationIDNEQ: String
-  integrationIDIn: [String!]
-  integrationIDNotIn: [String!]
-  integrationIDContains: String
-  integrationIDHasPrefix: String
-  integrationIDHasSuffix: String
-  integrationIDIsNil: Boolean
-  integrationIDNotNil: Boolean
-  integrationIDEqualFold: String
-  integrationIDContainsFold: String
-  """
-  workflow_definition_id field predicates
-  """
-  workflowDefinitionID: String
-  workflowDefinitionIDNEQ: String
-  workflowDefinitionIDIn: [String!]
-  workflowDefinitionIDNotIn: [String!]
-  workflowDefinitionIDContains: String
-  workflowDefinitionIDHasPrefix: String
-  workflowDefinitionIDHasSuffix: String
-  workflowDefinitionIDIsNil: Boolean
-  workflowDefinitionIDNotNil: Boolean
-  workflowDefinitionIDEqualFold: String
-  workflowDefinitionIDContainsFold: String
-  """
-  email_template_id field predicates
-  """
-  emailTemplateID: String
-  emailTemplateIDNEQ: String
-  emailTemplateIDIn: [String!]
-  emailTemplateIDNotIn: [String!]
-  emailTemplateIDContains: String
-  emailTemplateIDHasPrefix: String
-  emailTemplateIDHasSuffix: String
-  emailTemplateIDIsNil: Boolean
-  emailTemplateIDNotNil: Boolean
-  emailTemplateIDEqualFold: String
-  emailTemplateIDContainsFold: String
-  """
-  title_template field predicates
-  """
-  titleTemplate: String
-  titleTemplateNEQ: String
-  titleTemplateIn: [String!]
-  titleTemplateNotIn: [String!]
-  titleTemplateContains: String
-  titleTemplateHasPrefix: String
-  titleTemplateHasSuffix: String
-  titleTemplateIsNil: Boolean
-  titleTemplateNotNil: Boolean
-  titleTemplateEqualFold: String
-  titleTemplateContainsFold: String
-  """
-  subject_template field predicates
-  """
-  subjectTemplate: String
-  subjectTemplateNEQ: String
-  subjectTemplateIn: [String!]
-  subjectTemplateNotIn: [String!]
-  subjectTemplateContains: String
-  subjectTemplateHasPrefix: String
-  subjectTemplateHasSuffix: String
-  subjectTemplateIsNil: Boolean
-  subjectTemplateNotNil: Boolean
-  subjectTemplateEqualFold: String
-  subjectTemplateContainsFold: String
-  """
-  body_template field predicates
-  """
-  bodyTemplate: String
-  bodyTemplateNEQ: String
-  bodyTemplateIn: [String!]
-  bodyTemplateNotIn: [String!]
-  bodyTemplateContains: String
-  bodyTemplateHasPrefix: String
-  bodyTemplateHasSuffix: String
-  bodyTemplateIsNil: Boolean
-  bodyTemplateNotNil: Boolean
-  bodyTemplateEqualFold: String
-  bodyTemplateContainsFold: String
-  """
-  active field predicates
-  """
-  active: Boolean
-  activeNEQ: Boolean
-  """
-  version field predicates
-  """
-  version: Int
-  versionNEQ: Int
-  versionGT: Int
-  versionGTE: Int
-  versionLT: Int
-  versionLTE: Int
-  """
-  template_context field predicates
-  """
-  templateContext: NotificationTemplateHistoryTemplateContext
-  templateContextNEQ: NotificationTemplateHistoryTemplateContext
-  templateContextIn: [NotificationTemplateHistoryTemplateContext!]
-  templateContextNotIn: [NotificationTemplateHistoryTemplateContext!]
-  templateContextIsNil: Boolean
-  templateContextNotNil: Boolean
 }
 """
 Possible directions in which to order a list of items when provided an ` + "`" + `orderBy` + "`" + ` argument.
@@ -35447,127 +30926,220 @@ input OrgMembershipHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
+}
+type OrganizationBrandingSettingHistory implements Node {
+  id: ID!
+  historyTime: Time!
+  ref: String
+  operation: OrganizationBrandingSettingHistoryOpType!
+  createdAt: Time
+  updatedAt: Time
+  createdBy: String
+  updatedBy: String
   """
-  role field predicates
+  the real user acting through an impersonation session when the record was last mutated, if any
   """
-  role: OrgMembershipHistoryRole
-  roleNEQ: OrgMembershipHistoryRole
-  roleIn: [OrgMembershipHistoryRole!]
-  roleNotIn: [OrgMembershipHistoryRole!]
+  updatedByImpersonator: String
   """
-  organization_id field predicates
+  tags associated with the object
+  """
+  tags: [String!]
+  """
+  the ID of the organization the settings belong to
   """
   organizationID: String
-  organizationIDNEQ: String
-  organizationIDIn: [String!]
-  organizationIDNotIn: [String!]
-  organizationIDContains: String
-  organizationIDHasPrefix: String
-  organizationIDHasSuffix: String
-  organizationIDEqualFold: String
-  organizationIDContainsFold: String
   """
-  user_id field predicates
+  whether to hide the Openlane branding on the Organization's assessments
   """
-  userID: String
-  userIDNEQ: String
-  userIDIn: [String!]
-  userIDNotIn: [String!]
-  userIDContains: String
-  userIDHasPrefix: String
-  userIDHasSuffix: String
-  userIDEqualFold: String
-  userIDContainsFold: String
+  removeAssessmentBranding: Boolean
   """
-  sso_exempt field predicates
+  the primary brand color of the Organization
   """
-  ssoExempt: Boolean
-  ssoExemptNEQ: Boolean
-  ssoExemptIsNil: Boolean
-  ssoExemptNotNil: Boolean
+  primaryColor: String
   """
-  sso_exempt_reason field predicates
+  the secondary brand color of the Organization
   """
-  ssoExemptReason: String
-  ssoExemptReasonNEQ: String
-  ssoExemptReasonIn: [String!]
-  ssoExemptReasonNotIn: [String!]
-  ssoExemptReasonContains: String
-  ssoExemptReasonHasPrefix: String
-  ssoExemptReasonHasSuffix: String
-  ssoExemptReasonIsNil: Boolean
-  ssoExemptReasonNotNil: Boolean
-  ssoExemptReasonEqualFold: String
-  ssoExemptReasonContainsFold: String
+  secondaryColor: String
   """
-  sso_exempt_granted_by field predicates
+  the background color of the Organization
   """
-  ssoExemptGrantedBy: String
-  ssoExemptGrantedByNEQ: String
-  ssoExemptGrantedByIn: [String!]
-  ssoExemptGrantedByNotIn: [String!]
-  ssoExemptGrantedByContains: String
-  ssoExemptGrantedByHasPrefix: String
-  ssoExemptGrantedByHasSuffix: String
-  ssoExemptGrantedByIsNil: Boolean
-  ssoExemptGrantedByNotNil: Boolean
-  ssoExemptGrantedByEqualFold: String
-  ssoExemptGrantedByContainsFold: String
+  backgroundColor: String
   """
-  sso_exempt_granted_at field predicates
+  the text color of the Organization
   """
-  ssoExemptGrantedAt: DateTime
-  ssoExemptGrantedAtGT: DateTime
-  ssoExemptGrantedAtGTE: DateTime
-  ssoExemptGrantedAtLT: DateTime
-  ssoExemptGrantedAtLTE: DateTime
-  ssoExemptGrantedAtIsNil: Boolean
-  ssoExemptGrantedAtNotNil: Boolean
+  textColor: String
   """
-  tfa_enforced field predicates
+  the font family of the Organization
   """
-  tfaEnforced: Boolean
-  tfaEnforcedNEQ: Boolean
-  tfaEnforcedIsNil: Boolean
-  tfaEnforcedNotNil: Boolean
+  fontFamily: String
+}
+"""
+A connection to a list of items.
+"""
+type OrganizationBrandingSettingHistoryConnection {
   """
-  tfa_enforced_reason field predicates
+  A list of edges.
   """
-  tfaEnforcedReason: String
-  tfaEnforcedReasonNEQ: String
-  tfaEnforcedReasonIn: [String!]
-  tfaEnforcedReasonNotIn: [String!]
-  tfaEnforcedReasonContains: String
-  tfaEnforcedReasonHasPrefix: String
-  tfaEnforcedReasonHasSuffix: String
-  tfaEnforcedReasonIsNil: Boolean
-  tfaEnforcedReasonNotNil: Boolean
-  tfaEnforcedReasonEqualFold: String
-  tfaEnforcedReasonContainsFold: String
+  edges: [OrganizationBrandingSettingHistoryEdge]
   """
-  tfa_enforced_by field predicates
+  Information to aid in pagination.
   """
-  tfaEnforcedBy: String
-  tfaEnforcedByNEQ: String
-  tfaEnforcedByIn: [String!]
-  tfaEnforcedByNotIn: [String!]
-  tfaEnforcedByContains: String
-  tfaEnforcedByHasPrefix: String
-  tfaEnforcedByHasSuffix: String
-  tfaEnforcedByIsNil: Boolean
-  tfaEnforcedByNotNil: Boolean
-  tfaEnforcedByEqualFold: String
-  tfaEnforcedByContainsFold: String
+  pageInfo: PageInfo!
   """
-  tfa_enforced_at field predicates
+  Identifies the total count of items in the connection.
   """
-  tfaEnforcedAt: DateTime
-  tfaEnforcedAtGT: DateTime
-  tfaEnforcedAtGTE: DateTime
-  tfaEnforcedAtLT: DateTime
-  tfaEnforcedAtLTE: DateTime
-  tfaEnforcedAtIsNil: Boolean
-  tfaEnforcedAtNotNil: Boolean
+  totalCount: Int!
+}
+"""
+An edge in a connection.
+"""
+type OrganizationBrandingSettingHistoryEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: OrganizationBrandingSettingHistory
+  """
+  A cursor for use in pagination.
+  """
+  cursor: Cursor!
+}
+"""
+OrganizationBrandingSettingHistoryOpType is enum for the field operation
+"""
+enum OrganizationBrandingSettingHistoryOpType @goModel(model: "github.com/theopenlane/entx/history.OpType") {
+  INSERT
+  UPDATE
+  DELETE
+}
+"""
+Ordering options for OrganizationBrandingSettingHistory connections
+"""
+input OrganizationBrandingSettingHistoryOrder {
+  """
+  The ordering direction.
+  """
+  direction: OrderDirection! = ASC
+  """
+  The field by which to order OrganizationBrandingSettingHistories.
+  """
+  field: OrganizationBrandingSettingHistoryOrderField!
+}
+"""
+Properties by which OrganizationBrandingSettingHistory connections can be ordered.
+"""
+enum OrganizationBrandingSettingHistoryOrderField {
+  history_time
+  created_at
+  updated_at
+}
+"""
+OrganizationBrandingSettingHistoryWhereInput is used for filtering OrganizationBrandingSettingHistory objects.
+Input was generated by ent.
+"""
+input OrganizationBrandingSettingHistoryWhereInput {
+  not: OrganizationBrandingSettingHistoryWhereInput
+  and: [OrganizationBrandingSettingHistoryWhereInput!]
+  or: [OrganizationBrandingSettingHistoryWhereInput!]
+  """
+  id field predicates
+  """
+  id: ID
+  idNEQ: ID
+  idIn: [ID!]
+  idNotIn: [ID!]
+  idEqualFold: ID
+  idContainsFold: ID
+  """
+  history_time field predicates
+  """
+  historyTime: Time
+  historyTimeGT: Time
+  historyTimeGTE: Time
+  historyTimeLT: Time
+  historyTimeLTE: Time
+  """
+  ref field predicates
+  """
+  ref: String
+  refNEQ: String
+  refIn: [String!]
+  refNotIn: [String!]
+  refContains: String
+  refHasPrefix: String
+  refHasSuffix: String
+  refIsNil: Boolean
+  refNotNil: Boolean
+  refEqualFold: String
+  refContainsFold: String
+  """
+  operation field predicates
+  """
+  operation: OrganizationBrandingSettingHistoryOpType
+  operationNEQ: OrganizationBrandingSettingHistoryOpType
+  operationIn: [OrganizationBrandingSettingHistoryOpType!]
+  operationNotIn: [OrganizationBrandingSettingHistoryOpType!]
+  """
+  created_at field predicates
+  """
+  createdAt: Time
+  createdAtGT: Time
+  createdAtGTE: Time
+  createdAtLT: Time
+  createdAtLTE: Time
+  createdAtIsNil: Boolean
+  createdAtNotNil: Boolean
+  """
+  updated_at field predicates
+  """
+  updatedAt: Time
+  updatedAtGT: Time
+  updatedAtGTE: Time
+  updatedAtLT: Time
+  updatedAtLTE: Time
+  updatedAtIsNil: Boolean
+  updatedAtNotNil: Boolean
+  """
+  created_by field predicates
+  """
+  createdBy: String
+  createdByNEQ: String
+  createdByIn: [String!]
+  createdByNotIn: [String!]
+  createdByContains: String
+  createdByHasPrefix: String
+  createdByHasSuffix: String
+  createdByIsNil: Boolean
+  createdByNotNil: Boolean
+  createdByEqualFold: String
+  createdByContainsFold: String
+  """
+  updated_by field predicates
+  """
+  updatedBy: String
+  updatedByNEQ: String
+  updatedByIn: [String!]
+  updatedByNotIn: [String!]
+  updatedByContains: String
+  updatedByHasPrefix: String
+  updatedByHasSuffix: String
+  updatedByIsNil: Boolean
+  updatedByNotNil: Boolean
+  updatedByEqualFold: String
+  updatedByContainsFold: String
+  """
+  updated_by_impersonator field predicates
+  """
+  updatedByImpersonator: String
+  updatedByImpersonatorNEQ: String
+  updatedByImpersonatorIn: [String!]
+  updatedByImpersonatorNotIn: [String!]
+  updatedByImpersonatorContains: String
+  updatedByImpersonatorHasPrefix: String
+  updatedByImpersonatorHasSuffix: String
+  updatedByImpersonatorIsNil: Boolean
+  updatedByImpersonatorNotNil: Boolean
+  updatedByImpersonatorEqualFold: String
+  updatedByImpersonatorContainsFold: String
 }
 type OrganizationHistory implements Node {
   id: ID!
@@ -35792,91 +31364,6 @@ input OrganizationHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
-  """
-  display_name field predicates
-  """
-  displayName: String
-  displayNameNEQ: String
-  displayNameIn: [String!]
-  displayNameNotIn: [String!]
-  displayNameContains: String
-  displayNameHasPrefix: String
-  displayNameHasSuffix: String
-  displayNameEqualFold: String
-  displayNameContainsFold: String
-  """
-  parent_organization_id field predicates
-  """
-  parentOrganizationID: ID
-  parentOrganizationIDNEQ: ID
-  parentOrganizationIDIn: [ID!]
-  parentOrganizationIDNotIn: [ID!]
-  parentOrganizationIDContains: ID
-  parentOrganizationIDHasPrefix: ID
-  parentOrganizationIDHasSuffix: ID
-  parentOrganizationIDIsNil: Boolean
-  parentOrganizationIDNotNil: Boolean
-  parentOrganizationIDEqualFold: ID
-  parentOrganizationIDContainsFold: ID
-  """
-  personal_org field predicates
-  """
-  personalOrg: Boolean
-  personalOrgNEQ: Boolean
-  personalOrgIsNil: Boolean
-  personalOrgNotNil: Boolean
-  """
-  avatar_remote_url field predicates
-  """
-  avatarRemoteURL: String
-  avatarRemoteURLNEQ: String
-  avatarRemoteURLIn: [String!]
-  avatarRemoteURLNotIn: [String!]
-  avatarRemoteURLContains: String
-  avatarRemoteURLHasPrefix: String
-  avatarRemoteURLHasSuffix: String
-  avatarRemoteURLIsNil: Boolean
-  avatarRemoteURLNotNil: Boolean
-  avatarRemoteURLEqualFold: String
-  avatarRemoteURLContainsFold: String
-  """
-  avatar_local_file_id field predicates
-  """
-  avatarLocalFileID: String
-  avatarLocalFileIDNEQ: String
-  avatarLocalFileIDIn: [String!]
-  avatarLocalFileIDNotIn: [String!]
-  avatarLocalFileIDContains: String
-  avatarLocalFileIDHasPrefix: String
-  avatarLocalFileIDHasSuffix: String
-  avatarLocalFileIDIsNil: Boolean
-  avatarLocalFileIDNotNil: Boolean
-  avatarLocalFileIDEqualFold: String
-  avatarLocalFileIDContainsFold: String
-  """
-  avatar_updated_at field predicates
-  """
-  avatarUpdatedAt: Time
-  avatarUpdatedAtGT: Time
-  avatarUpdatedAtGTE: Time
-  avatarUpdatedAtLT: Time
-  avatarUpdatedAtLTE: Time
-  avatarUpdatedAtIsNil: Boolean
-  avatarUpdatedAtNotNil: Boolean
-  """
-  slug_name field predicates
-  """
-  slugName: String
-  slugNameNEQ: String
-  slugNameIn: [String!]
-  slugNameNotIn: [String!]
-  slugNameContains: String
-  slugNameHasPrefix: String
-  slugNameHasSuffix: String
-  slugNameIsNil: Boolean
-  slugNameNotNil: Boolean
-  slugNameEqualFold: String
-  slugNameContainsFold: String
 }
 type OrganizationSettingHistory implements Node {
   id: ID!
@@ -35940,6 +31427,10 @@ type OrganizationSettingHistory implements Node {
   """
   allowMatchingDomainsAutojoin: Boolean
   """
+  allow members to create share links that grant people outside the organization downloads of files
+  """
+  externalSharingEnabled: Boolean
+  """
   SSO provider type for the organization
   """
   identityProvider: OrganizationSettingHistorySSOProvider
@@ -35947,10 +31438,6 @@ type OrganizationSettingHistory implements Node {
   client ID for SSO integration
   """
   identityProviderClientID: String
-  """
-  client secret for SSO integration
-  """
-  identityProviderClientSecret: String
   """
   metadata URL for the SSO provider
   """
@@ -36003,10 +31490,6 @@ type OrganizationSettingHistory implements Node {
   allow Openlane support to access this organization without a directory account
   """
   allowSupportAccess: Boolean
-  """
-  unique token used to receive compliance webhook events
-  """
-  complianceWebhookToken: String
   """
   whether or not a payment method has been added to the account
   """
@@ -36204,276 +31687,6 @@ input OrganizationSettingHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
-  """
-  billing_contact field predicates
-  """
-  billingContact: String
-  billingContactNEQ: String
-  billingContactIn: [String!]
-  billingContactNotIn: [String!]
-  billingContactContains: String
-  billingContactHasPrefix: String
-  billingContactHasSuffix: String
-  billingContactIsNil: Boolean
-  billingContactNotNil: Boolean
-  billingContactEqualFold: String
-  billingContactContainsFold: String
-  """
-  billing_email field predicates
-  """
-  billingEmail: String
-  billingEmailNEQ: String
-  billingEmailIn: [String!]
-  billingEmailNotIn: [String!]
-  billingEmailContains: String
-  billingEmailHasPrefix: String
-  billingEmailHasSuffix: String
-  billingEmailIsNil: Boolean
-  billingEmailNotNil: Boolean
-  billingEmailEqualFold: String
-  billingEmailContainsFold: String
-  """
-  billing_phone field predicates
-  """
-  billingPhone: String
-  billingPhoneNEQ: String
-  billingPhoneIn: [String!]
-  billingPhoneNotIn: [String!]
-  billingPhoneContains: String
-  billingPhoneHasPrefix: String
-  billingPhoneHasSuffix: String
-  billingPhoneIsNil: Boolean
-  billingPhoneNotNil: Boolean
-  billingPhoneEqualFold: String
-  billingPhoneContainsFold: String
-  """
-  tax_identifier field predicates
-  """
-  taxIdentifier: String
-  taxIdentifierNEQ: String
-  taxIdentifierIn: [String!]
-  taxIdentifierNotIn: [String!]
-  taxIdentifierContains: String
-  taxIdentifierHasPrefix: String
-  taxIdentifierHasSuffix: String
-  taxIdentifierIsNil: Boolean
-  taxIdentifierNotNil: Boolean
-  taxIdentifierEqualFold: String
-  taxIdentifierContainsFold: String
-  """
-  geo_location field predicates
-  """
-  geoLocation: OrganizationSettingHistoryRegion
-  geoLocationNEQ: OrganizationSettingHistoryRegion
-  geoLocationIn: [OrganizationSettingHistoryRegion!]
-  geoLocationNotIn: [OrganizationSettingHistoryRegion!]
-  geoLocationIsNil: Boolean
-  geoLocationNotNil: Boolean
-  """
-  organization_id field predicates
-  """
-  organizationID: String
-  organizationIDNEQ: String
-  organizationIDIn: [String!]
-  organizationIDNotIn: [String!]
-  organizationIDContains: String
-  organizationIDHasPrefix: String
-  organizationIDHasSuffix: String
-  organizationIDIsNil: Boolean
-  organizationIDNotNil: Boolean
-  organizationIDEqualFold: String
-  organizationIDContainsFold: String
-  """
-  billing_notifications_enabled field predicates
-  """
-  billingNotificationsEnabled: Boolean
-  billingNotificationsEnabledNEQ: Boolean
-  """
-  allow_matching_domains_autojoin field predicates
-  """
-  allowMatchingDomainsAutojoin: Boolean
-  allowMatchingDomainsAutojoinNEQ: Boolean
-  allowMatchingDomainsAutojoinIsNil: Boolean
-  allowMatchingDomainsAutojoinNotNil: Boolean
-  """
-  identity_provider field predicates
-  """
-  identityProvider: OrganizationSettingHistorySSOProvider
-  identityProviderNEQ: OrganizationSettingHistorySSOProvider
-  identityProviderIn: [OrganizationSettingHistorySSOProvider!]
-  identityProviderNotIn: [OrganizationSettingHistorySSOProvider!]
-  identityProviderIsNil: Boolean
-  identityProviderNotNil: Boolean
-  """
-  identity_provider_client_id field predicates
-  """
-  identityProviderClientID: String
-  identityProviderClientIDNEQ: String
-  identityProviderClientIDIn: [String!]
-  identityProviderClientIDNotIn: [String!]
-  identityProviderClientIDContains: String
-  identityProviderClientIDHasPrefix: String
-  identityProviderClientIDHasSuffix: String
-  identityProviderClientIDIsNil: Boolean
-  identityProviderClientIDNotNil: Boolean
-  identityProviderClientIDEqualFold: String
-  identityProviderClientIDContainsFold: String
-  """
-  identity_provider_client_secret field predicates
-  """
-  identityProviderClientSecret: String
-  identityProviderClientSecretNEQ: String
-  identityProviderClientSecretIn: [String!]
-  identityProviderClientSecretNotIn: [String!]
-  identityProviderClientSecretContains: String
-  identityProviderClientSecretHasPrefix: String
-  identityProviderClientSecretHasSuffix: String
-  identityProviderClientSecretIsNil: Boolean
-  identityProviderClientSecretNotNil: Boolean
-  identityProviderClientSecretEqualFold: String
-  identityProviderClientSecretContainsFold: String
-  """
-  identity_provider_metadata_endpoint field predicates
-  """
-  identityProviderMetadataEndpoint: String
-  identityProviderMetadataEndpointNEQ: String
-  identityProviderMetadataEndpointIn: [String!]
-  identityProviderMetadataEndpointNotIn: [String!]
-  identityProviderMetadataEndpointContains: String
-  identityProviderMetadataEndpointHasPrefix: String
-  identityProviderMetadataEndpointHasSuffix: String
-  identityProviderMetadataEndpointIsNil: Boolean
-  identityProviderMetadataEndpointNotNil: Boolean
-  identityProviderMetadataEndpointEqualFold: String
-  identityProviderMetadataEndpointContainsFold: String
-  """
-  identity_provider_auth_tested field predicates
-  """
-  identityProviderAuthTested: Boolean
-  identityProviderAuthTestedNEQ: Boolean
-  """
-  identity_provider_entity_id field predicates
-  """
-  identityProviderEntityID: String
-  identityProviderEntityIDNEQ: String
-  identityProviderEntityIDIn: [String!]
-  identityProviderEntityIDNotIn: [String!]
-  identityProviderEntityIDContains: String
-  identityProviderEntityIDHasPrefix: String
-  identityProviderEntityIDHasSuffix: String
-  identityProviderEntityIDIsNil: Boolean
-  identityProviderEntityIDNotNil: Boolean
-  identityProviderEntityIDEqualFold: String
-  identityProviderEntityIDContainsFold: String
-  """
-  oidc_discovery_endpoint field predicates
-  """
-  oidcDiscoveryEndpoint: String
-  oidcDiscoveryEndpointNEQ: String
-  oidcDiscoveryEndpointIn: [String!]
-  oidcDiscoveryEndpointNotIn: [String!]
-  oidcDiscoveryEndpointContains: String
-  oidcDiscoveryEndpointHasPrefix: String
-  oidcDiscoveryEndpointHasSuffix: String
-  oidcDiscoveryEndpointIsNil: Boolean
-  oidcDiscoveryEndpointNotNil: Boolean
-  oidcDiscoveryEndpointEqualFold: String
-  oidcDiscoveryEndpointContainsFold: String
-  """
-  saml_signin_url field predicates
-  """
-  samlSigninURL: String
-  samlSigninURLNEQ: String
-  samlSigninURLIn: [String!]
-  samlSigninURLNotIn: [String!]
-  samlSigninURLContains: String
-  samlSigninURLHasPrefix: String
-  samlSigninURLHasSuffix: String
-  samlSigninURLIsNil: Boolean
-  samlSigninURLNotNil: Boolean
-  samlSigninURLEqualFold: String
-  samlSigninURLContainsFold: String
-  """
-  saml_issuer field predicates
-  """
-  samlIssuer: String
-  samlIssuerNEQ: String
-  samlIssuerIn: [String!]
-  samlIssuerNotIn: [String!]
-  samlIssuerContains: String
-  samlIssuerHasPrefix: String
-  samlIssuerHasSuffix: String
-  samlIssuerIsNil: Boolean
-  samlIssuerNotNil: Boolean
-  samlIssuerEqualFold: String
-  samlIssuerContainsFold: String
-  """
-  saml_cert field predicates
-  """
-  samlCert: String
-  samlCertNEQ: String
-  samlCertIn: [String!]
-  samlCertNotIn: [String!]
-  samlCertContains: String
-  samlCertHasPrefix: String
-  samlCertHasSuffix: String
-  samlCertIsNil: Boolean
-  samlCertNotNil: Boolean
-  samlCertEqualFold: String
-  samlCertContainsFold: String
-  """
-  identity_provider_login_enforced field predicates
-  """
-  identityProviderLoginEnforced: Boolean
-  identityProviderLoginEnforcedNEQ: Boolean
-  """
-  identity_provider_jit_provisioning field predicates
-  """
-  identityProviderJitProvisioning: Boolean
-  identityProviderJitProvisioningNEQ: Boolean
-  """
-  multifactor_auth_enforced field predicates
-  """
-  multifactorAuthEnforced: Boolean
-  multifactorAuthEnforcedNEQ: Boolean
-  multifactorAuthEnforcedIsNil: Boolean
-  multifactorAuthEnforcedNotNil: Boolean
-  """
-  allow_support_access field predicates
-  """
-  allowSupportAccess: Boolean
-  allowSupportAccessNEQ: Boolean
-  allowSupportAccessIsNil: Boolean
-  allowSupportAccessNotNil: Boolean
-  """
-  compliance_webhook_token field predicates
-  """
-  complianceWebhookToken: String
-  complianceWebhookTokenNEQ: String
-  complianceWebhookTokenIn: [String!]
-  complianceWebhookTokenNotIn: [String!]
-  complianceWebhookTokenContains: String
-  complianceWebhookTokenHasPrefix: String
-  complianceWebhookTokenHasSuffix: String
-  complianceWebhookTokenIsNil: Boolean
-  complianceWebhookTokenNotNil: Boolean
-  complianceWebhookTokenEqualFold: String
-  complianceWebhookTokenContainsFold: String
-  """
-  payment_method_added field predicates
-  """
-  paymentMethodAdded: Boolean
-  paymentMethodAddedNEQ: Boolean
-  """
-  pending_deletion_at field predicates
-  """
-  pendingDeletionAt: DateTime
-  pendingDeletionAtGT: DateTime
-  pendingDeletionAtGTE: DateTime
-  pendingDeletionAtLT: DateTime
-  pendingDeletionAtLTE: DateTime
-  pendingDeletionAtIsNil: Boolean
-  pendingDeletionAtNotNil: Boolean
 }
 """
 Information about pagination in a connection.
@@ -36518,6 +31731,34 @@ type PlatformHistory implements Node {
   tags associated with the object
   """
   tags: [String!]
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the ID of the organization owner of the object
   """
@@ -36789,6 +32030,7 @@ enum PlatformHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   internal_owner
   business_owner
   technical_owner
@@ -36932,18 +32174,6 @@ input PlatformHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -36957,643 +32187,6 @@ input PlatformHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  internal_owner field predicates
-  """
-  internalOwner: String
-  internalOwnerNEQ: String
-  internalOwnerIn: [String!]
-  internalOwnerNotIn: [String!]
-  internalOwnerContains: String
-  internalOwnerHasPrefix: String
-  internalOwnerHasSuffix: String
-  internalOwnerIsNil: Boolean
-  internalOwnerNotNil: Boolean
-  internalOwnerEqualFold: String
-  internalOwnerContainsFold: String
-  """
-  internal_owner_user_id field predicates
-  """
-  internalOwnerUserID: String
-  internalOwnerUserIDNEQ: String
-  internalOwnerUserIDIn: [String!]
-  internalOwnerUserIDNotIn: [String!]
-  internalOwnerUserIDContains: String
-  internalOwnerUserIDHasPrefix: String
-  internalOwnerUserIDHasSuffix: String
-  internalOwnerUserIDIsNil: Boolean
-  internalOwnerUserIDNotNil: Boolean
-  internalOwnerUserIDEqualFold: String
-  internalOwnerUserIDContainsFold: String
-  """
-  internal_owner_group_id field predicates
-  """
-  internalOwnerGroupID: String
-  internalOwnerGroupIDNEQ: String
-  internalOwnerGroupIDIn: [String!]
-  internalOwnerGroupIDNotIn: [String!]
-  internalOwnerGroupIDContains: String
-  internalOwnerGroupIDHasPrefix: String
-  internalOwnerGroupIDHasSuffix: String
-  internalOwnerGroupIDIsNil: Boolean
-  internalOwnerGroupIDNotNil: Boolean
-  internalOwnerGroupIDEqualFold: String
-  internalOwnerGroupIDContainsFold: String
-  """
-  internal_owner_identity_holder_id field predicates
-  """
-  internalOwnerIdentityHolderID: String
-  internalOwnerIdentityHolderIDNEQ: String
-  internalOwnerIdentityHolderIDIn: [String!]
-  internalOwnerIdentityHolderIDNotIn: [String!]
-  internalOwnerIdentityHolderIDContains: String
-  internalOwnerIdentityHolderIDHasPrefix: String
-  internalOwnerIdentityHolderIDHasSuffix: String
-  internalOwnerIdentityHolderIDIsNil: Boolean
-  internalOwnerIdentityHolderIDNotNil: Boolean
-  internalOwnerIdentityHolderIDEqualFold: String
-  internalOwnerIdentityHolderIDContainsFold: String
-  """
-  business_owner field predicates
-  """
-  businessOwner: String
-  businessOwnerNEQ: String
-  businessOwnerIn: [String!]
-  businessOwnerNotIn: [String!]
-  businessOwnerContains: String
-  businessOwnerHasPrefix: String
-  businessOwnerHasSuffix: String
-  businessOwnerIsNil: Boolean
-  businessOwnerNotNil: Boolean
-  businessOwnerEqualFold: String
-  businessOwnerContainsFold: String
-  """
-  business_owner_user_id field predicates
-  """
-  businessOwnerUserID: String
-  businessOwnerUserIDNEQ: String
-  businessOwnerUserIDIn: [String!]
-  businessOwnerUserIDNotIn: [String!]
-  businessOwnerUserIDContains: String
-  businessOwnerUserIDHasPrefix: String
-  businessOwnerUserIDHasSuffix: String
-  businessOwnerUserIDIsNil: Boolean
-  businessOwnerUserIDNotNil: Boolean
-  businessOwnerUserIDEqualFold: String
-  businessOwnerUserIDContainsFold: String
-  """
-  business_owner_group_id field predicates
-  """
-  businessOwnerGroupID: String
-  businessOwnerGroupIDNEQ: String
-  businessOwnerGroupIDIn: [String!]
-  businessOwnerGroupIDNotIn: [String!]
-  businessOwnerGroupIDContains: String
-  businessOwnerGroupIDHasPrefix: String
-  businessOwnerGroupIDHasSuffix: String
-  businessOwnerGroupIDIsNil: Boolean
-  businessOwnerGroupIDNotNil: Boolean
-  businessOwnerGroupIDEqualFold: String
-  businessOwnerGroupIDContainsFold: String
-  """
-  business_owner_identity_holder_id field predicates
-  """
-  businessOwnerIdentityHolderID: String
-  businessOwnerIdentityHolderIDNEQ: String
-  businessOwnerIdentityHolderIDIn: [String!]
-  businessOwnerIdentityHolderIDNotIn: [String!]
-  businessOwnerIdentityHolderIDContains: String
-  businessOwnerIdentityHolderIDHasPrefix: String
-  businessOwnerIdentityHolderIDHasSuffix: String
-  businessOwnerIdentityHolderIDIsNil: Boolean
-  businessOwnerIdentityHolderIDNotNil: Boolean
-  businessOwnerIdentityHolderIDEqualFold: String
-  businessOwnerIdentityHolderIDContainsFold: String
-  """
-  technical_owner field predicates
-  """
-  technicalOwner: String
-  technicalOwnerNEQ: String
-  technicalOwnerIn: [String!]
-  technicalOwnerNotIn: [String!]
-  technicalOwnerContains: String
-  technicalOwnerHasPrefix: String
-  technicalOwnerHasSuffix: String
-  technicalOwnerIsNil: Boolean
-  technicalOwnerNotNil: Boolean
-  technicalOwnerEqualFold: String
-  technicalOwnerContainsFold: String
-  """
-  technical_owner_user_id field predicates
-  """
-  technicalOwnerUserID: String
-  technicalOwnerUserIDNEQ: String
-  technicalOwnerUserIDIn: [String!]
-  technicalOwnerUserIDNotIn: [String!]
-  technicalOwnerUserIDContains: String
-  technicalOwnerUserIDHasPrefix: String
-  technicalOwnerUserIDHasSuffix: String
-  technicalOwnerUserIDIsNil: Boolean
-  technicalOwnerUserIDNotNil: Boolean
-  technicalOwnerUserIDEqualFold: String
-  technicalOwnerUserIDContainsFold: String
-  """
-  technical_owner_group_id field predicates
-  """
-  technicalOwnerGroupID: String
-  technicalOwnerGroupIDNEQ: String
-  technicalOwnerGroupIDIn: [String!]
-  technicalOwnerGroupIDNotIn: [String!]
-  technicalOwnerGroupIDContains: String
-  technicalOwnerGroupIDHasPrefix: String
-  technicalOwnerGroupIDHasSuffix: String
-  technicalOwnerGroupIDIsNil: Boolean
-  technicalOwnerGroupIDNotNil: Boolean
-  technicalOwnerGroupIDEqualFold: String
-  technicalOwnerGroupIDContainsFold: String
-  """
-  technical_owner_identity_holder_id field predicates
-  """
-  technicalOwnerIdentityHolderID: String
-  technicalOwnerIdentityHolderIDNEQ: String
-  technicalOwnerIdentityHolderIDIn: [String!]
-  technicalOwnerIdentityHolderIDNotIn: [String!]
-  technicalOwnerIdentityHolderIDContains: String
-  technicalOwnerIdentityHolderIDHasPrefix: String
-  technicalOwnerIdentityHolderIDHasSuffix: String
-  technicalOwnerIdentityHolderIDIsNil: Boolean
-  technicalOwnerIdentityHolderIDNotNil: Boolean
-  technicalOwnerIdentityHolderIDEqualFold: String
-  technicalOwnerIdentityHolderIDContainsFold: String
-  """
-  security_owner field predicates
-  """
-  securityOwner: String
-  securityOwnerNEQ: String
-  securityOwnerIn: [String!]
-  securityOwnerNotIn: [String!]
-  securityOwnerContains: String
-  securityOwnerHasPrefix: String
-  securityOwnerHasSuffix: String
-  securityOwnerIsNil: Boolean
-  securityOwnerNotNil: Boolean
-  securityOwnerEqualFold: String
-  securityOwnerContainsFold: String
-  """
-  security_owner_user_id field predicates
-  """
-  securityOwnerUserID: String
-  securityOwnerUserIDNEQ: String
-  securityOwnerUserIDIn: [String!]
-  securityOwnerUserIDNotIn: [String!]
-  securityOwnerUserIDContains: String
-  securityOwnerUserIDHasPrefix: String
-  securityOwnerUserIDHasSuffix: String
-  securityOwnerUserIDIsNil: Boolean
-  securityOwnerUserIDNotNil: Boolean
-  securityOwnerUserIDEqualFold: String
-  securityOwnerUserIDContainsFold: String
-  """
-  security_owner_group_id field predicates
-  """
-  securityOwnerGroupID: String
-  securityOwnerGroupIDNEQ: String
-  securityOwnerGroupIDIn: [String!]
-  securityOwnerGroupIDNotIn: [String!]
-  securityOwnerGroupIDContains: String
-  securityOwnerGroupIDHasPrefix: String
-  securityOwnerGroupIDHasSuffix: String
-  securityOwnerGroupIDIsNil: Boolean
-  securityOwnerGroupIDNotNil: Boolean
-  securityOwnerGroupIDEqualFold: String
-  securityOwnerGroupIDContainsFold: String
-  """
-  security_owner_identity_holder_id field predicates
-  """
-  securityOwnerIdentityHolderID: String
-  securityOwnerIdentityHolderIDNEQ: String
-  securityOwnerIdentityHolderIDIn: [String!]
-  securityOwnerIdentityHolderIDNotIn: [String!]
-  securityOwnerIdentityHolderIDContains: String
-  securityOwnerIdentityHolderIDHasPrefix: String
-  securityOwnerIdentityHolderIDHasSuffix: String
-  securityOwnerIdentityHolderIDIsNil: Boolean
-  securityOwnerIdentityHolderIDNotNil: Boolean
-  securityOwnerIdentityHolderIDEqualFold: String
-  securityOwnerIdentityHolderIDContainsFold: String
-  """
-  platform_kind_name field predicates
-  """
-  platformKindName: String
-  platformKindNameNEQ: String
-  platformKindNameIn: [String!]
-  platformKindNameNotIn: [String!]
-  platformKindNameContains: String
-  platformKindNameHasPrefix: String
-  platformKindNameHasSuffix: String
-  platformKindNameIsNil: Boolean
-  platformKindNameNotNil: Boolean
-  platformKindNameEqualFold: String
-  platformKindNameContainsFold: String
-  """
-  platform_kind_id field predicates
-  """
-  platformKindID: String
-  platformKindIDNEQ: String
-  platformKindIDIn: [String!]
-  platformKindIDNotIn: [String!]
-  platformKindIDContains: String
-  platformKindIDHasPrefix: String
-  platformKindIDHasSuffix: String
-  platformKindIDIsNil: Boolean
-  platformKindIDNotNil: Boolean
-  platformKindIDEqualFold: String
-  platformKindIDContainsFold: String
-  """
-  platform_data_classification_name field predicates
-  """
-  platformDataClassificationName: String
-  platformDataClassificationNameNEQ: String
-  platformDataClassificationNameIn: [String!]
-  platformDataClassificationNameNotIn: [String!]
-  platformDataClassificationNameContains: String
-  platformDataClassificationNameHasPrefix: String
-  platformDataClassificationNameHasSuffix: String
-  platformDataClassificationNameIsNil: Boolean
-  platformDataClassificationNameNotNil: Boolean
-  platformDataClassificationNameEqualFold: String
-  platformDataClassificationNameContainsFold: String
-  """
-  platform_data_classification_id field predicates
-  """
-  platformDataClassificationID: String
-  platformDataClassificationIDNEQ: String
-  platformDataClassificationIDIn: [String!]
-  platformDataClassificationIDNotIn: [String!]
-  platformDataClassificationIDContains: String
-  platformDataClassificationIDHasPrefix: String
-  platformDataClassificationIDHasSuffix: String
-  platformDataClassificationIDIsNil: Boolean
-  platformDataClassificationIDNotNil: Boolean
-  platformDataClassificationIDEqualFold: String
-  platformDataClassificationIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  access_model_name field predicates
-  """
-  accessModelName: String
-  accessModelNameNEQ: String
-  accessModelNameIn: [String!]
-  accessModelNameNotIn: [String!]
-  accessModelNameContains: String
-  accessModelNameHasPrefix: String
-  accessModelNameHasSuffix: String
-  accessModelNameIsNil: Boolean
-  accessModelNameNotNil: Boolean
-  accessModelNameEqualFold: String
-  accessModelNameContainsFold: String
-  """
-  access_model_id field predicates
-  """
-  accessModelID: String
-  accessModelIDNEQ: String
-  accessModelIDIn: [String!]
-  accessModelIDNotIn: [String!]
-  accessModelIDContains: String
-  accessModelIDHasPrefix: String
-  accessModelIDHasSuffix: String
-  accessModelIDIsNil: Boolean
-  accessModelIDNotNil: Boolean
-  accessModelIDEqualFold: String
-  accessModelIDContainsFold: String
-  """
-  encryption_status_name field predicates
-  """
-  encryptionStatusName: String
-  encryptionStatusNameNEQ: String
-  encryptionStatusNameIn: [String!]
-  encryptionStatusNameNotIn: [String!]
-  encryptionStatusNameContains: String
-  encryptionStatusNameHasPrefix: String
-  encryptionStatusNameHasSuffix: String
-  encryptionStatusNameIsNil: Boolean
-  encryptionStatusNameNotNil: Boolean
-  encryptionStatusNameEqualFold: String
-  encryptionStatusNameContainsFold: String
-  """
-  encryption_status_id field predicates
-  """
-  encryptionStatusID: String
-  encryptionStatusIDNEQ: String
-  encryptionStatusIDIn: [String!]
-  encryptionStatusIDNotIn: [String!]
-  encryptionStatusIDContains: String
-  encryptionStatusIDHasPrefix: String
-  encryptionStatusIDHasSuffix: String
-  encryptionStatusIDIsNil: Boolean
-  encryptionStatusIDNotNil: Boolean
-  encryptionStatusIDEqualFold: String
-  encryptionStatusIDContainsFold: String
-  """
-  security_tier_name field predicates
-  """
-  securityTierName: String
-  securityTierNameNEQ: String
-  securityTierNameIn: [String!]
-  securityTierNameNotIn: [String!]
-  securityTierNameContains: String
-  securityTierNameHasPrefix: String
-  securityTierNameHasSuffix: String
-  securityTierNameIsNil: Boolean
-  securityTierNameNotNil: Boolean
-  securityTierNameEqualFold: String
-  securityTierNameContainsFold: String
-  """
-  security_tier_id field predicates
-  """
-  securityTierID: String
-  securityTierIDNEQ: String
-  securityTierIDIn: [String!]
-  securityTierIDNotIn: [String!]
-  securityTierIDContains: String
-  securityTierIDHasPrefix: String
-  securityTierIDHasSuffix: String
-  securityTierIDIsNil: Boolean
-  securityTierIDNotNil: Boolean
-  securityTierIDEqualFold: String
-  securityTierIDContainsFold: String
-  """
-  criticality_name field predicates
-  """
-  criticalityName: String
-  criticalityNameNEQ: String
-  criticalityNameIn: [String!]
-  criticalityNameNotIn: [String!]
-  criticalityNameContains: String
-  criticalityNameHasPrefix: String
-  criticalityNameHasSuffix: String
-  criticalityNameIsNil: Boolean
-  criticalityNameNotNil: Boolean
-  criticalityNameEqualFold: String
-  criticalityNameContainsFold: String
-  """
-  criticality_id field predicates
-  """
-  criticalityID: String
-  criticalityIDNEQ: String
-  criticalityIDIn: [String!]
-  criticalityIDNotIn: [String!]
-  criticalityIDContains: String
-  criticalityIDHasPrefix: String
-  criticalityIDHasSuffix: String
-  criticalityIDIsNil: Boolean
-  criticalityIDNotNil: Boolean
-  criticalityIDEqualFold: String
-  criticalityIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
-  """
-  external_uuid field predicates
-  """
-  externalUUID: String
-  externalUUIDNEQ: String
-  externalUUIDIn: [String!]
-  externalUUIDNotIn: [String!]
-  externalUUIDContains: String
-  externalUUIDHasPrefix: String
-  externalUUIDHasSuffix: String
-  externalUUIDIsNil: Boolean
-  externalUUIDNotNil: Boolean
-  externalUUIDEqualFold: String
-  externalUUIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  business_purpose field predicates
-  """
-  businessPurpose: String
-  businessPurposeNEQ: String
-  businessPurposeIn: [String!]
-  businessPurposeNotIn: [String!]
-  businessPurposeContains: String
-  businessPurposeHasPrefix: String
-  businessPurposeHasSuffix: String
-  businessPurposeIsNil: Boolean
-  businessPurposeNotNil: Boolean
-  businessPurposeEqualFold: String
-  businessPurposeContainsFold: String
-  """
-  status field predicates
-  """
-  status: PlatformHistoryPlatformStatus
-  statusNEQ: PlatformHistoryPlatformStatus
-  statusIn: [PlatformHistoryPlatformStatus!]
-  statusNotIn: [PlatformHistoryPlatformStatus!]
-  """
-  physical_location field predicates
-  """
-  physicalLocation: String
-  physicalLocationNEQ: String
-  physicalLocationIn: [String!]
-  physicalLocationNotIn: [String!]
-  physicalLocationContains: String
-  physicalLocationHasPrefix: String
-  physicalLocationHasSuffix: String
-  physicalLocationIsNil: Boolean
-  physicalLocationNotNil: Boolean
-  physicalLocationEqualFold: String
-  physicalLocationContainsFold: String
-  """
-  region field predicates
-  """
-  region: String
-  regionNEQ: String
-  regionIn: [String!]
-  regionNotIn: [String!]
-  regionContains: String
-  regionHasPrefix: String
-  regionHasSuffix: String
-  regionIsNil: Boolean
-  regionNotNil: Boolean
-  regionEqualFold: String
-  regionContainsFold: String
-  """
-  contains_pii field predicates
-  """
-  containsPii: Boolean
-  containsPiiNEQ: Boolean
-  containsPiiIsNil: Boolean
-  containsPiiNotNil: Boolean
-  """
-  source_type field predicates
-  """
-  sourceType: PlatformHistorySourceType
-  sourceTypeNEQ: PlatformHistorySourceType
-  sourceTypeIn: [PlatformHistorySourceType!]
-  sourceTypeNotIn: [PlatformHistorySourceType!]
-  """
-  source_identifier field predicates
-  """
-  sourceIdentifier: String
-  sourceIdentifierNEQ: String
-  sourceIdentifierIn: [String!]
-  sourceIdentifierNotIn: [String!]
-  sourceIdentifierContains: String
-  sourceIdentifierHasPrefix: String
-  sourceIdentifierHasSuffix: String
-  sourceIdentifierIsNil: Boolean
-  sourceIdentifierNotNil: Boolean
-  sourceIdentifierEqualFold: String
-  sourceIdentifierContainsFold: String
-  """
-  cost_center field predicates
-  """
-  costCenter: String
-  costCenterNEQ: String
-  costCenterIn: [String!]
-  costCenterNotIn: [String!]
-  costCenterContains: String
-  costCenterHasPrefix: String
-  costCenterHasSuffix: String
-  costCenterIsNil: Boolean
-  costCenterNotNil: Boolean
-  costCenterEqualFold: String
-  costCenterContainsFold: String
-  """
-  estimated_monthly_cost field predicates
-  """
-  estimatedMonthlyCost: Float
-  estimatedMonthlyCostNEQ: Float
-  estimatedMonthlyCostIn: [Float!]
-  estimatedMonthlyCostNotIn: [Float!]
-  estimatedMonthlyCostGT: Float
-  estimatedMonthlyCostGTE: Float
-  estimatedMonthlyCostLT: Float
-  estimatedMonthlyCostLTE: Float
-  estimatedMonthlyCostIsNil: Boolean
-  estimatedMonthlyCostNotNil: Boolean
-  """
-  purchase_date field predicates
-  """
-  purchaseDate: DateTime
-  purchaseDateGT: DateTime
-  purchaseDateGTE: DateTime
-  purchaseDateLT: DateTime
-  purchaseDateLTE: DateTime
-  purchaseDateIsNil: Boolean
-  purchaseDateNotNil: Boolean
-  """
-  platform_owner_id field predicates
-  """
-  platformOwnerID: String
-  platformOwnerIDNEQ: String
-  platformOwnerIDIn: [String!]
-  platformOwnerIDNotIn: [String!]
-  platformOwnerIDContains: String
-  platformOwnerIDHasPrefix: String
-  platformOwnerIDHasSuffix: String
-  platformOwnerIDIsNil: Boolean
-  platformOwnerIDNotNil: Boolean
-  platformOwnerIDEqualFold: String
-  platformOwnerIDContainsFold: String
-  """
-  external_reference_id field predicates
-  """
-  externalReferenceID: String
-  externalReferenceIDNEQ: String
-  externalReferenceIDIn: [String!]
-  externalReferenceIDNotIn: [String!]
-  externalReferenceIDContains: String
-  externalReferenceIDHasPrefix: String
-  externalReferenceIDHasSuffix: String
-  externalReferenceIDIsNil: Boolean
-  externalReferenceIDNotNil: Boolean
-  externalReferenceIDEqualFold: String
-  externalReferenceIDContainsFold: String
 }
 type ProcedureHistory implements Node {
   id: ID!
@@ -37640,6 +32233,14 @@ type ProcedureHistory implements Node {
   id of the integration run that last wrote this record
   """
   integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the organization id that owns the object
   """
@@ -37856,6 +32457,7 @@ enum ProcedureHistoryOrderField {
   created_at
   updated_at
   revision
+  external_id
   name
   STATUS
   MANAGEMENT_MODE
@@ -37971,18 +32573,6 @@ input ProcedureHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   revision field predicates
   """
   revision: String
@@ -37997,76 +32587,6 @@ input ProcedureHistoryWhereInput {
   revisionEqualFold: String
   revisionContainsFold: String
   """
-  source_definition_id field predicates
-  """
-  sourceDefinitionID: String
-  sourceDefinitionIDNEQ: String
-  sourceDefinitionIDIn: [String!]
-  sourceDefinitionIDNotIn: [String!]
-  sourceDefinitionIDContains: String
-  sourceDefinitionIDHasPrefix: String
-  sourceDefinitionIDHasSuffix: String
-  sourceDefinitionIDIsNil: Boolean
-  sourceDefinitionIDNotNil: Boolean
-  sourceDefinitionIDEqualFold: String
-  sourceDefinitionIDContainsFold: String
-  """
-  source_definition_version field predicates
-  """
-  sourceDefinitionVersion: String
-  sourceDefinitionVersionNEQ: String
-  sourceDefinitionVersionIn: [String!]
-  sourceDefinitionVersionNotIn: [String!]
-  sourceDefinitionVersionContains: String
-  sourceDefinitionVersionHasPrefix: String
-  sourceDefinitionVersionHasSuffix: String
-  sourceDefinitionVersionIsNil: Boolean
-  sourceDefinitionVersionNotNil: Boolean
-  sourceDefinitionVersionEqualFold: String
-  sourceDefinitionVersionContainsFold: String
-  """
-  source_instance_id field predicates
-  """
-  sourceInstanceID: String
-  sourceInstanceIDNEQ: String
-  sourceInstanceIDIn: [String!]
-  sourceInstanceIDNotIn: [String!]
-  sourceInstanceIDContains: String
-  sourceInstanceIDHasPrefix: String
-  sourceInstanceIDHasSuffix: String
-  sourceInstanceIDIsNil: Boolean
-  sourceInstanceIDNotNil: Boolean
-  sourceInstanceIDEqualFold: String
-  sourceInstanceIDContainsFold: String
-  """
-  managed_by field predicates
-  """
-  managedBy: String
-  managedByNEQ: String
-  managedByIn: [String!]
-  managedByNotIn: [String!]
-  managedByContains: String
-  managedByHasPrefix: String
-  managedByHasSuffix: String
-  managedByIsNil: Boolean
-  managedByNotNil: Boolean
-  managedByEqualFold: String
-  managedByContainsFold: String
-  """
-  integration_run_id field predicates
-  """
-  integrationRunID: String
-  integrationRunIDNEQ: String
-  integrationRunIDIn: [String!]
-  integrationRunIDNotIn: [String!]
-  integrationRunIDContains: String
-  integrationRunIDHasPrefix: String
-  integrationRunIDHasSuffix: String
-  integrationRunIDIsNil: Boolean
-  integrationRunIDNotNil: Boolean
-  integrationRunIDEqualFold: String
-  integrationRunIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -38080,286 +32600,6 @@ input ProcedureHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  status field predicates
-  """
-  status: ProcedureHistoryDocumentStatus
-  statusNEQ: ProcedureHistoryDocumentStatus
-  statusIn: [ProcedureHistoryDocumentStatus!]
-  statusNotIn: [ProcedureHistoryDocumentStatus!]
-  statusIsNil: Boolean
-  statusNotNil: Boolean
-  """
-  management_mode field predicates
-  """
-  managementMode: ProcedureHistoryDocumentManagementMode
-  managementModeNEQ: ProcedureHistoryDocumentManagementMode
-  managementModeIn: [ProcedureHistoryDocumentManagementMode!]
-  managementModeNotIn: [ProcedureHistoryDocumentManagementMode!]
-  managementModeIsNil: Boolean
-  managementModeNotNil: Boolean
-  """
-  details field predicates
-  """
-  details: String
-  detailsNEQ: String
-  detailsIn: [String!]
-  detailsNotIn: [String!]
-  detailsContains: String
-  detailsHasPrefix: String
-  detailsHasSuffix: String
-  detailsIsNil: Boolean
-  detailsNotNil: Boolean
-  detailsEqualFold: String
-  detailsContainsFold: String
-  """
-  approval_required field predicates
-  """
-  approvalRequired: Boolean
-  approvalRequiredNEQ: Boolean
-  approvalRequiredIsNil: Boolean
-  approvalRequiredNotNil: Boolean
-  """
-  review_due field predicates
-  """
-  reviewDue: Time
-  reviewDueGT: Time
-  reviewDueGTE: Time
-  reviewDueLT: Time
-  reviewDueLTE: Time
-  reviewDueIsNil: Boolean
-  reviewDueNotNil: Boolean
-  """
-  review_frequency field predicates
-  """
-  reviewFrequency: ProcedureHistoryFrequency
-  reviewFrequencyNEQ: ProcedureHistoryFrequency
-  reviewFrequencyIn: [ProcedureHistoryFrequency!]
-  reviewFrequencyNotIn: [ProcedureHistoryFrequency!]
-  reviewFrequencyIsNil: Boolean
-  reviewFrequencyNotNil: Boolean
-  """
-  approver_id field predicates
-  """
-  approverID: String
-  approverIDNEQ: String
-  approverIDIn: [String!]
-  approverIDNotIn: [String!]
-  approverIDContains: String
-  approverIDHasPrefix: String
-  approverIDHasSuffix: String
-  approverIDIsNil: Boolean
-  approverIDNotNil: Boolean
-  approverIDEqualFold: String
-  approverIDContainsFold: String
-  """
-  delegate_id field predicates
-  """
-  delegateID: String
-  delegateIDNEQ: String
-  delegateIDIn: [String!]
-  delegateIDNotIn: [String!]
-  delegateIDContains: String
-  delegateIDHasPrefix: String
-  delegateIDHasSuffix: String
-  delegateIDIsNil: Boolean
-  delegateIDNotNil: Boolean
-  delegateIDEqualFold: String
-  delegateIDContainsFold: String
-  """
-  url field predicates
-  """
-  url: String
-  urlNEQ: String
-  urlIn: [String!]
-  urlNotIn: [String!]
-  urlContains: String
-  urlHasPrefix: String
-  urlHasSuffix: String
-  urlIsNil: Boolean
-  urlNotNil: Boolean
-  urlEqualFold: String
-  urlContainsFold: String
-  """
-  file_id field predicates
-  """
-  fileID: String
-  fileIDNEQ: String
-  fileIDIn: [String!]
-  fileIDNotIn: [String!]
-  fileIDContains: String
-  fileIDHasPrefix: String
-  fileIDHasSuffix: String
-  fileIDIsNil: Boolean
-  fileIDNotNil: Boolean
-  fileIDEqualFold: String
-  fileIDContainsFold: String
-  """
-  external_file_id field predicates
-  """
-  externalFileID: String
-  externalFileIDNEQ: String
-  externalFileIDIn: [String!]
-  externalFileIDNotIn: [String!]
-  externalFileIDContains: String
-  externalFileIDHasPrefix: String
-  externalFileIDHasSuffix: String
-  externalFileIDIsNil: Boolean
-  externalFileIDNotNil: Boolean
-  externalFileIDEqualFold: String
-  externalFileIDContainsFold: String
-  """
-  external_contents field predicates
-  """
-  externalContents: String
-  externalContentsNEQ: String
-  externalContentsIn: [String!]
-  externalContentsNotIn: [String!]
-  externalContentsContains: String
-  externalContentsHasPrefix: String
-  externalContentsHasSuffix: String
-  externalContentsIsNil: Boolean
-  externalContentsNotNil: Boolean
-  externalContentsEqualFold: String
-  externalContentsContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  procedure_kind_name field predicates
-  """
-  procedureKindName: String
-  procedureKindNameNEQ: String
-  procedureKindNameIn: [String!]
-  procedureKindNameNotIn: [String!]
-  procedureKindNameContains: String
-  procedureKindNameHasPrefix: String
-  procedureKindNameHasSuffix: String
-  procedureKindNameIsNil: Boolean
-  procedureKindNameNotNil: Boolean
-  procedureKindNameEqualFold: String
-  procedureKindNameContainsFold: String
-  """
-  procedure_kind_id field predicates
-  """
-  procedureKindID: String
-  procedureKindIDNEQ: String
-  procedureKindIDIn: [String!]
-  procedureKindIDNotIn: [String!]
-  procedureKindIDContains: String
-  procedureKindIDHasPrefix: String
-  procedureKindIDHasSuffix: String
-  procedureKindIDIsNil: Boolean
-  procedureKindIDNotNil: Boolean
-  procedureKindIDEqualFold: String
-  procedureKindIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
 }
 type ProgramHistory implements Node {
   id: ID!
@@ -38382,6 +32622,34 @@ type ProgramHistory implements Node {
   tags associated with the object
   """
   tags: [String!]
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the organization id that owns the object
   """
@@ -38525,6 +32793,7 @@ enum ProgramHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   name
   STATUS
   framework
@@ -38655,18 +32924,6 @@ input ProgramHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -38680,226 +32937,6 @@ input ProgramHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  program_kind_name field predicates
-  """
-  programKindName: String
-  programKindNameNEQ: String
-  programKindNameIn: [String!]
-  programKindNameNotIn: [String!]
-  programKindNameContains: String
-  programKindNameHasPrefix: String
-  programKindNameHasSuffix: String
-  programKindNameIsNil: Boolean
-  programKindNameNotNil: Boolean
-  programKindNameEqualFold: String
-  programKindNameContainsFold: String
-  """
-  program_kind_id field predicates
-  """
-  programKindID: String
-  programKindIDNEQ: String
-  programKindIDIn: [String!]
-  programKindIDNotIn: [String!]
-  programKindIDContains: String
-  programKindIDHasPrefix: String
-  programKindIDHasSuffix: String
-  programKindIDIsNil: Boolean
-  programKindIDNotNil: Boolean
-  programKindIDEqualFold: String
-  programKindIDContainsFold: String
-  """
-  external_uuid field predicates
-  """
-  externalUUID: String
-  externalUUIDNEQ: String
-  externalUUIDIn: [String!]
-  externalUUIDNotIn: [String!]
-  externalUUIDContains: String
-  externalUUIDHasPrefix: String
-  externalUUIDHasSuffix: String
-  externalUUIDIsNil: Boolean
-  externalUUIDNotNil: Boolean
-  externalUUIDEqualFold: String
-  externalUUIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  status field predicates
-  """
-  status: ProgramHistoryProgramStatus
-  statusNEQ: ProgramHistoryProgramStatus
-  statusIn: [ProgramHistoryProgramStatus!]
-  statusNotIn: [ProgramHistoryProgramStatus!]
-  """
-  framework_name field predicates
-  """
-  frameworkName: String
-  frameworkNameNEQ: String
-  frameworkNameIn: [String!]
-  frameworkNameNotIn: [String!]
-  frameworkNameContains: String
-  frameworkNameHasPrefix: String
-  frameworkNameHasSuffix: String
-  frameworkNameIsNil: Boolean
-  frameworkNameNotNil: Boolean
-  frameworkNameEqualFold: String
-  frameworkNameContainsFold: String
-  """
-  start_date field predicates
-  """
-  startDate: Time
-  startDateGT: Time
-  startDateGTE: Time
-  startDateLT: Time
-  startDateLTE: Time
-  startDateIsNil: Boolean
-  startDateNotNil: Boolean
-  """
-  end_date field predicates
-  """
-  endDate: Time
-  endDateGT: Time
-  endDateGTE: Time
-  endDateLT: Time
-  endDateLTE: Time
-  endDateIsNil: Boolean
-  endDateNotNil: Boolean
-  """
-  observation_period_start_date field predicates
-  """
-  observationPeriodStartDate: Time
-  observationPeriodStartDateGT: Time
-  observationPeriodStartDateGTE: Time
-  observationPeriodStartDateLT: Time
-  observationPeriodStartDateLTE: Time
-  observationPeriodStartDateIsNil: Boolean
-  observationPeriodStartDateNotNil: Boolean
-  """
-  observation_period_end_date field predicates
-  """
-  observationPeriodEndDate: Time
-  observationPeriodEndDateGT: Time
-  observationPeriodEndDateGTE: Time
-  observationPeriodEndDateLT: Time
-  observationPeriodEndDateLTE: Time
-  observationPeriodEndDateIsNil: Boolean
-  observationPeriodEndDateNotNil: Boolean
-  """
-  fieldwork_start_date field predicates
-  """
-  fieldworkStartDate: Time
-  fieldworkStartDateGT: Time
-  fieldworkStartDateGTE: Time
-  fieldworkStartDateLT: Time
-  fieldworkStartDateLTE: Time
-  fieldworkStartDateIsNil: Boolean
-  fieldworkStartDateNotNil: Boolean
-  """
-  fieldwork_end_date field predicates
-  """
-  fieldworkEndDate: Time
-  fieldworkEndDateGT: Time
-  fieldworkEndDateGTE: Time
-  fieldworkEndDateLT: Time
-  fieldworkEndDateLTE: Time
-  fieldworkEndDateIsNil: Boolean
-  fieldworkEndDateNotNil: Boolean
-  """
-  auditor_ready field predicates
-  """
-  auditorReady: Boolean
-  auditorReadyNEQ: Boolean
-  """
-  auditor_write_comments field predicates
-  """
-  auditorWriteComments: Boolean
-  auditorWriteCommentsNEQ: Boolean
-  """
-  auditor_read_comments field predicates
-  """
-  auditorReadComments: Boolean
-  auditorReadCommentsNEQ: Boolean
-  """
-  audit_firm field predicates
-  """
-  auditFirm: String
-  auditFirmNEQ: String
-  auditFirmIn: [String!]
-  auditFirmNotIn: [String!]
-  auditFirmContains: String
-  auditFirmHasPrefix: String
-  auditFirmHasSuffix: String
-  auditFirmIsNil: Boolean
-  auditFirmNotNil: Boolean
-  auditFirmEqualFold: String
-  auditFirmContainsFold: String
-  """
-  auditor field predicates
-  """
-  auditor: String
-  auditorNEQ: String
-  auditorIn: [String!]
-  auditorNotIn: [String!]
-  auditorContains: String
-  auditorHasPrefix: String
-  auditorHasSuffix: String
-  auditorIsNil: Boolean
-  auditorNotNil: Boolean
-  auditorEqualFold: String
-  auditorContainsFold: String
-  """
-  auditor_email field predicates
-  """
-  auditorEmail: String
-  auditorEmailNEQ: String
-  auditorEmailIn: [String!]
-  auditorEmailNotIn: [String!]
-  auditorEmailContains: String
-  auditorEmailHasPrefix: String
-  auditorEmailHasSuffix: String
-  auditorEmailIsNil: Boolean
-  auditorEmailNotNil: Boolean
-  auditorEmailEqualFold: String
-  auditorEmailContainsFold: String
-  """
-  program_owner_id field predicates
-  """
-  programOwnerID: String
-  programOwnerIDNEQ: String
-  programOwnerIDIn: [String!]
-  programOwnerIDNotIn: [String!]
-  programOwnerIDContains: String
-  programOwnerIDHasPrefix: String
-  programOwnerIDHasSuffix: String
-  programOwnerIDIsNil: Boolean
-  programOwnerIDNotNil: Boolean
-  programOwnerIDEqualFold: String
-  programOwnerIDContainsFold: String
 }
 type ProgramMembershipHistory implements Node {
   id: ID!
@@ -39094,37 +33131,6 @@ input ProgramMembershipHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
-  """
-  role field predicates
-  """
-  role: ProgramMembershipHistoryRole
-  roleNEQ: ProgramMembershipHistoryRole
-  roleIn: [ProgramMembershipHistoryRole!]
-  roleNotIn: [ProgramMembershipHistoryRole!]
-  """
-  program_id field predicates
-  """
-  programID: String
-  programIDNEQ: String
-  programIDIn: [String!]
-  programIDNotIn: [String!]
-  programIDContains: String
-  programIDHasPrefix: String
-  programIDHasSuffix: String
-  programIDEqualFold: String
-  programIDContainsFold: String
-  """
-  user_id field predicates
-  """
-  userID: String
-  userIDNEQ: String
-  userIDIn: [String!]
-  userIDNotIn: [String!]
-  userIDContains: String
-  userIDHasPrefix: String
-  userIDHasSuffix: String
-  userIDEqualFold: String
-  userIDContainsFold: String
 }
 type Query {
   """
@@ -40199,6 +34205,37 @@ type Query {
     """
     where: OrgMembershipHistoryWhereInput
   ): OrgMembershipHistoryConnection!
+  organizationBrandingSettingHistories(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for OrganizationBrandingSettingHistories returned from the connection.
+    """
+    orderBy: OrganizationBrandingSettingHistoryOrder
+
+    """
+    Filtering options for OrganizationBrandingSettingHistories returned from the connection.
+    """
+    where: OrganizationBrandingSettingHistoryWhereInput
+  ): OrganizationBrandingSettingHistoryConnection!
   organizationHistories(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -40416,6 +34453,68 @@ type Query {
     """
     where: RemediationHistoryWhereInput
   ): RemediationHistoryConnection!
+  reportHistories(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for ReportHistories returned from the connection.
+    """
+    orderBy: ReportHistoryOrder
+
+    """
+    Filtering options for ReportHistories returned from the connection.
+    """
+    where: ReportHistoryWhereInput
+  ): ReportHistoryConnection!
+  reportMembershipHistories(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for ReportMembershipHistories returned from the connection.
+    """
+    orderBy: ReportMembershipHistoryOrder
+
+    """
+    Filtering options for ReportMembershipHistories returned from the connection.
+    """
+    where: ReportMembershipHistoryWhereInput
+  ): ReportMembershipHistoryConnection!
   reviewHistories(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -41245,6 +35344,34 @@ type RemediationHistory implements Node {
   """
   tags: [String!]
   """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
+  """
   the ID of the organization owner of the object
   """
   ownerID: String
@@ -41280,10 +35407,6 @@ type RemediationHistory implements Node {
   internal marker field for workflow eligibility, not exposed in API
   """
   workflowEligibleMarker: Boolean
-  """
-  external identifier from the integration source for the remediation
-  """
-  externalID: String
   """
   external identifier from the integration source for the remediation
   """
@@ -41544,17 +35667,261 @@ input RemediationHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
+  owner_id field predicates
   """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
+  ownerID: String
+  ownerIDNEQ: String
+  ownerIDIn: [String!]
+  ownerIDNotIn: [String!]
+  ownerIDContains: String
+  ownerIDHasPrefix: String
+  ownerIDHasSuffix: String
+  ownerIDIsNil: Boolean
+  ownerIDNotNil: Boolean
+  ownerIDEqualFold: String
+  ownerIDContainsFold: String
+}
+type ReportHistory implements Node {
+  id: ID!
+  historyTime: Time!
+  ref: String
+  operation: ReportHistoryOpType!
+  createdAt: Time
+  updatedAt: Time
+  createdBy: String
+  updatedBy: String
+  """
+  the real user acting through an impersonation session when the record was last mutated, if any
+  """
+  updatedByImpersonator: String
+  """
+  a shortened prefixed id field to use as a human readable identifier
+  """
+  displayID: String!
+  """
+  tags associated with the object
+  """
+  tags: [String!]
+  """
+  the user who initiated the request
+  """
+  requestorID: String
+  """
+  the organization id that owns the object
+  """
+  ownerID: String
+  """
+  the kind of the report
+  """
+  reportKindName: String
+  """
+  the kind of the report
+  """
+  reportKindID: String
+  """
+  Name of this report
+  """
+  name: String!
+  """
+  the saved query to be re-executed or shared
+  """
+  query: String!
+  """
+  the variables that would be needed to completely execute the query
+  """
+  variables: Map
+  status: ReportHistoryReportStatus!
+  visibility: ReportHistoryReportVisibility
+  """
+  the id of the user who is responsible for this report
+  """
+  reportOwnerID: String
+}
+"""
+A connection to a list of items.
+"""
+type ReportHistoryConnection {
+  """
+  A list of edges.
+  """
+  edges: [ReportHistoryEdge]
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  Identifies the total count of items in the connection.
+  """
+  totalCount: Int!
+}
+"""
+An edge in a connection.
+"""
+type ReportHistoryEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: ReportHistory
+  """
+  A cursor for use in pagination.
+  """
+  cursor: Cursor!
+}
+"""
+ReportHistoryOpType is enum for the field operation
+"""
+enum ReportHistoryOpType @goModel(model: "github.com/theopenlane/entx/history.OpType") {
+  INSERT
+  UPDATE
+  DELETE
+}
+"""
+Ordering options for ReportHistory connections
+"""
+input ReportHistoryOrder {
+  """
+  The ordering direction.
+  """
+  direction: OrderDirection! = ASC
+  """
+  The field by which to order ReportHistories.
+  """
+  field: ReportHistoryOrderField!
+}
+"""
+Properties by which ReportHistory connections can be ordered.
+"""
+enum ReportHistoryOrderField {
+  history_time
+  created_at
+  updated_at
+  name
+  STATUS
+  VISIBILITY
+}
+"""
+ReportHistoryReportStatus is enum for the field status
+"""
+enum ReportHistoryReportStatus @goModel(model: "github.com/theopenlane/core/common/enums.ReportStatus") {
+  DRAFT
+  SAVED
+}
+"""
+ReportHistoryReportVisibility is enum for the field visibility
+"""
+enum ReportHistoryReportVisibility @goModel(model: "github.com/theopenlane/core/common/enums.ReportVisibility") {
+  PRIVATE
+  RESTRICTED
+  ORGANIZATION
+}
+"""
+ReportHistoryWhereInput is used for filtering ReportHistory objects.
+Input was generated by ent.
+"""
+input ReportHistoryWhereInput {
+  not: ReportHistoryWhereInput
+  and: [ReportHistoryWhereInput!]
+  or: [ReportHistoryWhereInput!]
+  """
+  id field predicates
+  """
+  id: ID
+  idNEQ: ID
+  idIn: [ID!]
+  idNotIn: [ID!]
+  idEqualFold: ID
+  idContainsFold: ID
+  """
+  history_time field predicates
+  """
+  historyTime: Time
+  historyTimeGT: Time
+  historyTimeGTE: Time
+  historyTimeLT: Time
+  historyTimeLTE: Time
+  """
+  ref field predicates
+  """
+  ref: String
+  refNEQ: String
+  refIn: [String!]
+  refNotIn: [String!]
+  refContains: String
+  refHasPrefix: String
+  refHasSuffix: String
+  refIsNil: Boolean
+  refNotNil: Boolean
+  refEqualFold: String
+  refContainsFold: String
+  """
+  operation field predicates
+  """
+  operation: ReportHistoryOpType
+  operationNEQ: ReportHistoryOpType
+  operationIn: [ReportHistoryOpType!]
+  operationNotIn: [ReportHistoryOpType!]
+  """
+  created_at field predicates
+  """
+  createdAt: Time
+  createdAtGT: Time
+  createdAtGTE: Time
+  createdAtLT: Time
+  createdAtLTE: Time
+  createdAtIsNil: Boolean
+  createdAtNotNil: Boolean
+  """
+  updated_at field predicates
+  """
+  updatedAt: Time
+  updatedAtGT: Time
+  updatedAtGTE: Time
+  updatedAtLT: Time
+  updatedAtLTE: Time
+  updatedAtIsNil: Boolean
+  updatedAtNotNil: Boolean
+  """
+  created_by field predicates
+  """
+  createdBy: String
+  createdByNEQ: String
+  createdByIn: [String!]
+  createdByNotIn: [String!]
+  createdByContains: String
+  createdByHasPrefix: String
+  createdByHasSuffix: String
+  createdByIsNil: Boolean
+  createdByNotNil: Boolean
+  createdByEqualFold: String
+  createdByContainsFold: String
+  """
+  updated_by field predicates
+  """
+  updatedBy: String
+  updatedByNEQ: String
+  updatedByIn: [String!]
+  updatedByNotIn: [String!]
+  updatedByContains: String
+  updatedByHasPrefix: String
+  updatedByHasSuffix: String
+  updatedByIsNil: Boolean
+  updatedByNotNil: Boolean
+  updatedByEqualFold: String
+  updatedByContainsFold: String
+  """
+  updated_by_impersonator field predicates
+  """
+  updatedByImpersonator: String
+  updatedByImpersonatorNEQ: String
+  updatedByImpersonatorIn: [String!]
+  updatedByImpersonatorNotIn: [String!]
+  updatedByImpersonatorContains: String
+  updatedByImpersonatorHasPrefix: String
+  updatedByImpersonatorHasSuffix: String
+  updatedByImpersonatorIsNil: Boolean
+  updatedByImpersonatorNotNil: Boolean
+  updatedByImpersonatorEqualFold: String
+  updatedByImpersonatorContainsFold: String
   """
   owner_id field predicates
   """
@@ -41569,353 +35936,200 @@ input RemediationHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
+}
+type ReportMembershipHistory implements Node {
+  id: ID!
+  historyTime: Time!
+  ref: String
+  operation: ReportMembershipHistoryOpType!
+  createdAt: Time
+  updatedAt: Time
+  createdBy: String
+  updatedBy: String
   """
-  system_owned field predicates
+  the real user acting through an impersonation session when the record was last mutated, if any
   """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
+  updatedByImpersonator: String
+  role: ReportMembershipHistoryRole!
+  reportID: String!
+  userID: String!
+}
+"""
+A connection to a list of items.
+"""
+type ReportMembershipHistoryConnection {
   """
-  internal_notes field predicates
+  A list of edges.
   """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
+  edges: [ReportMembershipHistoryEdge]
   """
-  system_internal_id field predicates
+  Information to aid in pagination.
   """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
+  pageInfo: PageInfo!
   """
-  environment_name field predicates
+  Identifies the total count of items in the connection.
   """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
+  totalCount: Int!
+}
+"""
+An edge in a connection.
+"""
+type ReportMembershipHistoryEdge {
   """
-  environment_id field predicates
+  The item at the end of the edge.
   """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
+  node: ReportMembershipHistory
   """
-  scope_name field predicates
+  A cursor for use in pagination.
   """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
+  cursor: Cursor!
+}
+"""
+ReportMembershipHistoryOpType is enum for the field operation
+"""
+enum ReportMembershipHistoryOpType @goModel(model: "github.com/theopenlane/entx/history.OpType") {
+  INSERT
+  UPDATE
+  DELETE
+}
+"""
+Ordering options for ReportMembershipHistory connections
+"""
+input ReportMembershipHistoryOrder {
   """
-  scope_id field predicates
+  The ordering direction.
   """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
+  direction: OrderDirection! = ASC
   """
-  workflow_eligible_marker field predicates
+  The field by which to order ReportMembershipHistories.
   """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
+  field: ReportMembershipHistoryOrderField!
+}
+"""
+Properties by which ReportMembershipHistory connections can be ordered.
+"""
+enum ReportMembershipHistoryOrderField {
+  history_time
+  created_at
+  updated_at
+  ROLE
+}
+"""
+ReportMembershipHistoryRole is enum for the field role
+"""
+enum ReportMembershipHistoryRole @goModel(model: "github.com/theopenlane/core/common/enums.Role") {
+  ADMIN
+  MEMBER
+  OWNER
+}
+"""
+ReportMembershipHistoryWhereInput is used for filtering ReportMembershipHistory objects.
+Input was generated by ent.
+"""
+input ReportMembershipHistoryWhereInput {
+  not: ReportMembershipHistoryWhereInput
+  and: [ReportMembershipHistoryWhereInput!]
+  or: [ReportMembershipHistoryWhereInput!]
   """
-  external_id field predicates
+  id field predicates
   """
-  externalID: String
-  externalIDNEQ: String
-  externalIDIn: [String!]
-  externalIDNotIn: [String!]
-  externalIDContains: String
-  externalIDHasPrefix: String
-  externalIDHasSuffix: String
-  externalIDIsNil: Boolean
-  externalIDNotNil: Boolean
-  externalIDEqualFold: String
-  externalIDContainsFold: String
+  id: ID
+  idNEQ: ID
+  idIn: [ID!]
+  idNotIn: [ID!]
+  idEqualFold: ID
+  idContainsFold: ID
   """
-  external_owner_id field predicates
+  history_time field predicates
   """
-  externalOwnerID: String
-  externalOwnerIDNEQ: String
-  externalOwnerIDIn: [String!]
-  externalOwnerIDNotIn: [String!]
-  externalOwnerIDContains: String
-  externalOwnerIDHasPrefix: String
-  externalOwnerIDHasSuffix: String
-  externalOwnerIDIsNil: Boolean
-  externalOwnerIDNotNil: Boolean
-  externalOwnerIDEqualFold: String
-  externalOwnerIDContainsFold: String
+  historyTime: Time
+  historyTimeGT: Time
+  historyTimeGTE: Time
+  historyTimeLT: Time
+  historyTimeLTE: Time
   """
-  title field predicates
+  ref field predicates
   """
-  title: String
-  titleNEQ: String
-  titleIn: [String!]
-  titleNotIn: [String!]
-  titleContains: String
-  titleHasPrefix: String
-  titleHasSuffix: String
-  titleIsNil: Boolean
-  titleNotNil: Boolean
-  titleEqualFold: String
-  titleContainsFold: String
+  ref: String
+  refNEQ: String
+  refIn: [String!]
+  refNotIn: [String!]
+  refContains: String
+  refHasPrefix: String
+  refHasSuffix: String
+  refIsNil: Boolean
+  refNotNil: Boolean
+  refEqualFold: String
+  refContainsFold: String
   """
-  status field predicates
+  operation field predicates
   """
-  status: RemediationHistoryRemediationStatus
-  statusNEQ: RemediationHistoryRemediationStatus
-  statusIn: [RemediationHistoryRemediationStatus!]
-  statusNotIn: [RemediationHistoryRemediationStatus!]
-  statusIsNil: Boolean
-  statusNotNil: Boolean
+  operation: ReportMembershipHistoryOpType
+  operationNEQ: ReportMembershipHistoryOpType
+  operationIn: [ReportMembershipHistoryOpType!]
+  operationNotIn: [ReportMembershipHistoryOpType!]
   """
-  state field predicates
+  created_at field predicates
   """
-  state: String
-  stateNEQ: String
-  stateIn: [String!]
-  stateNotIn: [String!]
-  stateContains: String
-  stateHasPrefix: String
-  stateHasSuffix: String
-  stateIsNil: Boolean
-  stateNotNil: Boolean
-  stateEqualFold: String
-  stateContainsFold: String
+  createdAt: Time
+  createdAtGT: Time
+  createdAtGTE: Time
+  createdAtLT: Time
+  createdAtLTE: Time
+  createdAtIsNil: Boolean
+  createdAtNotNil: Boolean
   """
-  intent field predicates
+  updated_at field predicates
   """
-  intent: String
-  intentNEQ: String
-  intentIn: [String!]
-  intentNotIn: [String!]
-  intentContains: String
-  intentHasPrefix: String
-  intentHasSuffix: String
-  intentIsNil: Boolean
-  intentNotNil: Boolean
-  intentEqualFold: String
-  intentContainsFold: String
+  updatedAt: Time
+  updatedAtGT: Time
+  updatedAtGTE: Time
+  updatedAtLT: Time
+  updatedAtLTE: Time
+  updatedAtIsNil: Boolean
+  updatedAtNotNil: Boolean
   """
-  summary field predicates
+  created_by field predicates
   """
-  summary: String
-  summaryNEQ: String
-  summaryIn: [String!]
-  summaryNotIn: [String!]
-  summaryContains: String
-  summaryHasPrefix: String
-  summaryHasSuffix: String
-  summaryIsNil: Boolean
-  summaryNotNil: Boolean
-  summaryEqualFold: String
-  summaryContainsFold: String
+  createdBy: String
+  createdByNEQ: String
+  createdByIn: [String!]
+  createdByNotIn: [String!]
+  createdByContains: String
+  createdByHasPrefix: String
+  createdByHasSuffix: String
+  createdByIsNil: Boolean
+  createdByNotNil: Boolean
+  createdByEqualFold: String
+  createdByContainsFold: String
   """
-  explanation field predicates
+  updated_by field predicates
   """
-  explanation: String
-  explanationNEQ: String
-  explanationIn: [String!]
-  explanationNotIn: [String!]
-  explanationContains: String
-  explanationHasPrefix: String
-  explanationHasSuffix: String
-  explanationIsNil: Boolean
-  explanationNotNil: Boolean
-  explanationEqualFold: String
-  explanationContainsFold: String
+  updatedBy: String
+  updatedByNEQ: String
+  updatedByIn: [String!]
+  updatedByNotIn: [String!]
+  updatedByContains: String
+  updatedByHasPrefix: String
+  updatedByHasSuffix: String
+  updatedByIsNil: Boolean
+  updatedByNotNil: Boolean
+  updatedByEqualFold: String
+  updatedByContainsFold: String
   """
-  instructions field predicates
+  updated_by_impersonator field predicates
   """
-  instructions: String
-  instructionsNEQ: String
-  instructionsIn: [String!]
-  instructionsNotIn: [String!]
-  instructionsContains: String
-  instructionsHasPrefix: String
-  instructionsHasSuffix: String
-  instructionsIsNil: Boolean
-  instructionsNotNil: Boolean
-  instructionsEqualFold: String
-  instructionsContainsFold: String
-  """
-  owner_reference field predicates
-  """
-  ownerReference: String
-  ownerReferenceNEQ: String
-  ownerReferenceIn: [String!]
-  ownerReferenceNotIn: [String!]
-  ownerReferenceContains: String
-  ownerReferenceHasPrefix: String
-  ownerReferenceHasSuffix: String
-  ownerReferenceIsNil: Boolean
-  ownerReferenceNotNil: Boolean
-  ownerReferenceEqualFold: String
-  ownerReferenceContainsFold: String
-  """
-  repository_uri field predicates
-  """
-  repositoryURI: String
-  repositoryURINEQ: String
-  repositoryURIIn: [String!]
-  repositoryURINotIn: [String!]
-  repositoryURIContains: String
-  repositoryURIHasPrefix: String
-  repositoryURIHasSuffix: String
-  repositoryURIIsNil: Boolean
-  repositoryURINotNil: Boolean
-  repositoryURIEqualFold: String
-  repositoryURIContainsFold: String
-  """
-  pull_request_uri field predicates
-  """
-  pullRequestURI: String
-  pullRequestURINEQ: String
-  pullRequestURIIn: [String!]
-  pullRequestURINotIn: [String!]
-  pullRequestURIContains: String
-  pullRequestURIHasPrefix: String
-  pullRequestURIHasSuffix: String
-  pullRequestURIIsNil: Boolean
-  pullRequestURINotNil: Boolean
-  pullRequestURIEqualFold: String
-  pullRequestURIContainsFold: String
-  """
-  ticket_reference field predicates
-  """
-  ticketReference: String
-  ticketReferenceNEQ: String
-  ticketReferenceIn: [String!]
-  ticketReferenceNotIn: [String!]
-  ticketReferenceContains: String
-  ticketReferenceHasPrefix: String
-  ticketReferenceHasSuffix: String
-  ticketReferenceIsNil: Boolean
-  ticketReferenceNotNil: Boolean
-  ticketReferenceEqualFold: String
-  ticketReferenceContainsFold: String
-  """
-  due_at field predicates
-  """
-  dueAt: DateTime
-  dueAtGT: DateTime
-  dueAtGTE: DateTime
-  dueAtLT: DateTime
-  dueAtLTE: DateTime
-  dueAtIsNil: Boolean
-  dueAtNotNil: Boolean
-  """
-  completed_at field predicates
-  """
-  completedAt: DateTime
-  completedAtGT: DateTime
-  completedAtGTE: DateTime
-  completedAtLT: DateTime
-  completedAtLTE: DateTime
-  completedAtIsNil: Boolean
-  completedAtNotNil: Boolean
-  """
-  pr_generated_at field predicates
-  """
-  prGeneratedAt: DateTime
-  prGeneratedAtGT: DateTime
-  prGeneratedAtGTE: DateTime
-  prGeneratedAtLT: DateTime
-  prGeneratedAtLTE: DateTime
-  prGeneratedAtIsNil: Boolean
-  prGeneratedAtNotNil: Boolean
-  """
-  error field predicates
-  """
-  error: String
-  errorNEQ: String
-  errorIn: [String!]
-  errorNotIn: [String!]
-  errorContains: String
-  errorHasPrefix: String
-  errorHasSuffix: String
-  errorIsNil: Boolean
-  errorNotNil: Boolean
-  errorEqualFold: String
-  errorContainsFold: String
-  """
-  source field predicates
-  """
-  source: String
-  sourceNEQ: String
-  sourceIn: [String!]
-  sourceNotIn: [String!]
-  sourceContains: String
-  sourceHasPrefix: String
-  sourceHasSuffix: String
-  sourceIsNil: Boolean
-  sourceNotNil: Boolean
-  sourceEqualFold: String
-  sourceContainsFold: String
-  """
-  external_uri field predicates
-  """
-  externalURI: String
-  externalURINEQ: String
-  externalURIIn: [String!]
-  externalURINotIn: [String!]
-  externalURIContains: String
-  externalURIHasPrefix: String
-  externalURIHasSuffix: String
-  externalURIIsNil: Boolean
-  externalURINotNil: Boolean
-  externalURIEqualFold: String
-  externalURIContainsFold: String
+  updatedByImpersonator: String
+  updatedByImpersonatorNEQ: String
+  updatedByImpersonatorIn: [String!]
+  updatedByImpersonatorNotIn: [String!]
+  updatedByImpersonatorContains: String
+  updatedByImpersonatorHasPrefix: String
+  updatedByImpersonatorHasSuffix: String
+  updatedByImpersonatorIsNil: Boolean
+  updatedByImpersonatorNotNil: Boolean
+  updatedByImpersonatorEqualFold: String
+  updatedByImpersonatorContainsFold: String
 }
 type ReviewHistory implements Node {
   id: ID!
@@ -41935,9 +36149,85 @@ type ReviewHistory implements Node {
   """
   tags: [String!]
   """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
+  """
   the ID of the organization owner of the object
   """
   ownerID: String
+  """
+  the internal owner for the review when no user, group, or identity holder is linked
+  """
+  internalOwner: String
+  """
+  the internal owner user id for the review
+  """
+  internalOwnerUserID: String
+  """
+  the internal owner group id for the review
+  """
+  internalOwnerGroupID: String
+  """
+  the internal owner identity holder id for the review
+  """
+  internalOwnerIdentityHolderID: String
+  """
+  who reviewed the review when no user, group, or identity holder is linked
+  """
+  reviewedBy: String
+  """
+  the user id that reviewed the review
+  """
+  reviewedByUserID: String
+  """
+  the group id that reviewed the review
+  """
+  reviewedByGroupID: String
+  """
+  the identity holder id that reviewed the review
+  """
+  reviewedByIdentityHolderID: String
+  """
+  the delegate for the review when no user, group, or identity holder is linked
+  """
+  delegateName: String
+  """
+  the delegate user id for the review
+  """
+  delegateUserID: String
+  """
+  the delegate group id for the review
+  """
+  delegateGroupID: String
+  """
+  the delegate identity holder id for the review
+  """
+  delegateIdentityHolderID: String
   """
   indicates if the record is owned by the the openlane system and not by an organization
   """
@@ -41950,6 +36240,30 @@ type ReviewHistory implements Node {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @hidden(if: true)
+  """
+  the kind of the review
+  """
+  reviewKindName: String
+  """
+  the kind of the review
+  """
+  reviewKindID: String
+  """
+  the classification of the review
+  """
+  reviewClassificationName: String
+  """
+  the classification of the review
+  """
+  reviewClassificationID: String
+  """
+  the state of the review
+  """
+  reviewStateName: String
+  """
+  the state of the review
+  """
+  reviewStateID: String
   """
   the environment of the review
   """
@@ -41969,10 +36283,6 @@ type ReviewHistory implements Node {
   """
   external identifier from the integration source for the review
   """
-  externalID: String
-  """
-  external identifier from the integration source for the review
-  """
   externalOwnerID: String
   """
   title of the review
@@ -41981,7 +36291,7 @@ type ReviewHistory implements Node {
   """
   state of the review
   """
-  state: String
+  state: String @deprecated(reason: "use review_state_name instead")
   """
   status of the review
   """
@@ -41989,11 +36299,11 @@ type ReviewHistory implements Node {
   """
   category for the review record
   """
-  category: String
+  category: String @deprecated(reason: "use review_kind_name instead")
   """
   classification or sensitivity of the review record
   """
-  classification: String
+  classification: String @deprecated(reason: "use review_classification_name instead")
   """
   summary text for the review
   """
@@ -42005,7 +36315,7 @@ type ReviewHistory implements Node {
   """
   person or system that created the review
   """
-  reporter: String
+  reporter: String @deprecated(reason: "use created_by or responsibility fields instead")
   """
   true when the review has been approved
   """
@@ -42025,7 +36335,7 @@ type ReviewHistory implements Node {
   """
   identifier for the user primarily responsible for the review
   """
-  reviewerID: String
+  reviewerID: String @deprecated(reason: "use reviewed_by_user_id instead")
   """
   system that produced the review record
   """
@@ -42102,6 +36412,8 @@ enum ReviewHistoryOrderField {
   created_at
   updated_at
   external_id
+  internal_owner
+  delegate_name
   external_owner_id
   title
   state
@@ -42238,309 +36550,6 @@ input ReviewHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  external_id field predicates
-  """
-  externalID: String
-  externalIDNEQ: String
-  externalIDIn: [String!]
-  externalIDNotIn: [String!]
-  externalIDContains: String
-  externalIDHasPrefix: String
-  externalIDHasSuffix: String
-  externalIDIsNil: Boolean
-  externalIDNotNil: Boolean
-  externalIDEqualFold: String
-  externalIDContainsFold: String
-  """
-  external_owner_id field predicates
-  """
-  externalOwnerID: String
-  externalOwnerIDNEQ: String
-  externalOwnerIDIn: [String!]
-  externalOwnerIDNotIn: [String!]
-  externalOwnerIDContains: String
-  externalOwnerIDHasPrefix: String
-  externalOwnerIDHasSuffix: String
-  externalOwnerIDIsNil: Boolean
-  externalOwnerIDNotNil: Boolean
-  externalOwnerIDEqualFold: String
-  externalOwnerIDContainsFold: String
-  """
-  title field predicates
-  """
-  title: String
-  titleNEQ: String
-  titleIn: [String!]
-  titleNotIn: [String!]
-  titleContains: String
-  titleHasPrefix: String
-  titleHasSuffix: String
-  titleEqualFold: String
-  titleContainsFold: String
-  """
-  state field predicates
-  """
-  state: String
-  stateNEQ: String
-  stateIn: [String!]
-  stateNotIn: [String!]
-  stateContains: String
-  stateHasPrefix: String
-  stateHasSuffix: String
-  stateIsNil: Boolean
-  stateNotNil: Boolean
-  stateEqualFold: String
-  stateContainsFold: String
-  """
-  status field predicates
-  """
-  status: ReviewHistoryReviewStatus
-  statusNEQ: ReviewHistoryReviewStatus
-  statusIn: [ReviewHistoryReviewStatus!]
-  statusNotIn: [ReviewHistoryReviewStatus!]
-  statusIsNil: Boolean
-  statusNotNil: Boolean
-  """
-  category field predicates
-  """
-  category: String
-  categoryNEQ: String
-  categoryIn: [String!]
-  categoryNotIn: [String!]
-  categoryContains: String
-  categoryHasPrefix: String
-  categoryHasSuffix: String
-  categoryIsNil: Boolean
-  categoryNotNil: Boolean
-  categoryEqualFold: String
-  categoryContainsFold: String
-  """
-  classification field predicates
-  """
-  classification: String
-  classificationNEQ: String
-  classificationIn: [String!]
-  classificationNotIn: [String!]
-  classificationContains: String
-  classificationHasPrefix: String
-  classificationHasSuffix: String
-  classificationIsNil: Boolean
-  classificationNotNil: Boolean
-  classificationEqualFold: String
-  classificationContainsFold: String
-  """
-  summary field predicates
-  """
-  summary: String
-  summaryNEQ: String
-  summaryIn: [String!]
-  summaryNotIn: [String!]
-  summaryContains: String
-  summaryHasPrefix: String
-  summaryHasSuffix: String
-  summaryIsNil: Boolean
-  summaryNotNil: Boolean
-  summaryEqualFold: String
-  summaryContainsFold: String
-  """
-  details field predicates
-  """
-  details: String
-  detailsNEQ: String
-  detailsIn: [String!]
-  detailsNotIn: [String!]
-  detailsContains: String
-  detailsHasPrefix: String
-  detailsHasSuffix: String
-  detailsIsNil: Boolean
-  detailsNotNil: Boolean
-  detailsEqualFold: String
-  detailsContainsFold: String
-  """
-  reporter field predicates
-  """
-  reporter: String
-  reporterNEQ: String
-  reporterIn: [String!]
-  reporterNotIn: [String!]
-  reporterContains: String
-  reporterHasPrefix: String
-  reporterHasSuffix: String
-  reporterIsNil: Boolean
-  reporterNotNil: Boolean
-  reporterEqualFold: String
-  reporterContainsFold: String
-  """
-  approved field predicates
-  """
-  approved: Boolean
-  approvedNEQ: Boolean
-  approvedIsNil: Boolean
-  approvedNotNil: Boolean
-  """
-  reviewed_at field predicates
-  """
-  reviewedAt: DateTime
-  reviewedAtGT: DateTime
-  reviewedAtGTE: DateTime
-  reviewedAtLT: DateTime
-  reviewedAtLTE: DateTime
-  reviewedAtIsNil: Boolean
-  reviewedAtNotNil: Boolean
-  """
-  reported_at field predicates
-  """
-  reportedAt: DateTime
-  reportedAtGT: DateTime
-  reportedAtGTE: DateTime
-  reportedAtLT: DateTime
-  reportedAtLTE: DateTime
-  reportedAtIsNil: Boolean
-  reportedAtNotNil: Boolean
-  """
-  approved_at field predicates
-  """
-  approvedAt: DateTime
-  approvedAtGT: DateTime
-  approvedAtGTE: DateTime
-  approvedAtLT: DateTime
-  approvedAtLTE: DateTime
-  approvedAtIsNil: Boolean
-  approvedAtNotNil: Boolean
-  """
-  reviewer_id field predicates
-  """
-  reviewerID: String
-  reviewerIDNEQ: String
-  reviewerIDIn: [String!]
-  reviewerIDNotIn: [String!]
-  reviewerIDContains: String
-  reviewerIDHasPrefix: String
-  reviewerIDHasSuffix: String
-  reviewerIDIsNil: Boolean
-  reviewerIDNotNil: Boolean
-  reviewerIDEqualFold: String
-  reviewerIDContainsFold: String
-  """
-  source field predicates
-  """
-  source: String
-  sourceNEQ: String
-  sourceIn: [String!]
-  sourceNotIn: [String!]
-  sourceContains: String
-  sourceHasPrefix: String
-  sourceHasSuffix: String
-  sourceIsNil: Boolean
-  sourceNotNil: Boolean
-  sourceEqualFold: String
-  sourceContainsFold: String
-  """
-  external_uri field predicates
-  """
-  externalURI: String
-  externalURINEQ: String
-  externalURIIn: [String!]
-  externalURINotIn: [String!]
-  externalURIContains: String
-  externalURIHasPrefix: String
-  externalURIHasSuffix: String
-  externalURIIsNil: Boolean
-  externalURINotNil: Boolean
-  externalURIEqualFold: String
-  externalURIContainsFold: String
 }
 type RiskHistory implements Node {
   id: ID!
@@ -42583,6 +36592,14 @@ type RiskHistory implements Node {
   id of the integration run that last wrote this record
   """
   integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the ID of the organization owner of the object
   """
@@ -42656,10 +36673,6 @@ type RiskHistory implements Node {
   """
   workflowEligibleMarker: Boolean
   """
-  stable identifier assigned by the source system, used for integration ingest deduplication
-  """
-  externalID: String
-  """
   integration that surfaced this risk, when sourced via integration ingest
   """
   integrationID: String
@@ -42688,9 +36701,9 @@ type RiskHistory implements Node {
   """
   likelihood: RiskHistoryRiskLikelihood
   """
-  score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
   """
-  score: Int
+  score: Float
   """
   mitigation for the risk
   """
@@ -42745,9 +36758,17 @@ type RiskHistory implements Node {
   """
   nextReviewDueAt: DateTime
   """
-  score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
   """
-  residualScore: Int
+  residualScore: Float
+  """
+  impact of the risk after mitigation
+  """
+  residualImpact: RiskHistoryRiskImpact
+  """
+  likelihood of the risk occurring after mitigation
+  """
+  residualLikelihood: RiskHistoryRiskLikelihood
   """
   the decision made for the risk - accept, transfer, avoid, mitigate, or none
   """
@@ -42823,9 +36844,9 @@ enum RiskHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   stakeholder_name
   delegate_name
-  external_id
   observed_at
   name
   STATUS
@@ -42840,6 +36861,8 @@ enum RiskHistoryOrderField {
   due_date
   next_review_due_at
   residual_score
+  residual_impact
+  residual_likelihood
   risk_decision
 }
 """
@@ -42865,9 +36888,11 @@ enum RiskHistoryRiskImpact @goModel(model: "github.com/theopenlane/core/common/e
 RiskHistoryRiskLikelihood is enum for the field likelihood
 """
 enum RiskHistoryRiskLikelihood @goModel(model: "github.com/theopenlane/core/common/enums.RiskLikelihood") {
+  RARE
   UNLIKELY
   LIKELY
   HIGHLY_LIKELY
+  ALMOST_CERTAIN
 }
 """
 RiskHistoryRiskStatus is enum for the field status
@@ -42992,88 +37017,6 @@ input RiskHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
-  source_definition_id field predicates
-  """
-  sourceDefinitionID: String
-  sourceDefinitionIDNEQ: String
-  sourceDefinitionIDIn: [String!]
-  sourceDefinitionIDNotIn: [String!]
-  sourceDefinitionIDContains: String
-  sourceDefinitionIDHasPrefix: String
-  sourceDefinitionIDHasSuffix: String
-  sourceDefinitionIDIsNil: Boolean
-  sourceDefinitionIDNotNil: Boolean
-  sourceDefinitionIDEqualFold: String
-  sourceDefinitionIDContainsFold: String
-  """
-  source_definition_version field predicates
-  """
-  sourceDefinitionVersion: String
-  sourceDefinitionVersionNEQ: String
-  sourceDefinitionVersionIn: [String!]
-  sourceDefinitionVersionNotIn: [String!]
-  sourceDefinitionVersionContains: String
-  sourceDefinitionVersionHasPrefix: String
-  sourceDefinitionVersionHasSuffix: String
-  sourceDefinitionVersionIsNil: Boolean
-  sourceDefinitionVersionNotNil: Boolean
-  sourceDefinitionVersionEqualFold: String
-  sourceDefinitionVersionContainsFold: String
-  """
-  source_instance_id field predicates
-  """
-  sourceInstanceID: String
-  sourceInstanceIDNEQ: String
-  sourceInstanceIDIn: [String!]
-  sourceInstanceIDNotIn: [String!]
-  sourceInstanceIDContains: String
-  sourceInstanceIDHasPrefix: String
-  sourceInstanceIDHasSuffix: String
-  sourceInstanceIDIsNil: Boolean
-  sourceInstanceIDNotNil: Boolean
-  sourceInstanceIDEqualFold: String
-  sourceInstanceIDContainsFold: String
-  """
-  managed_by field predicates
-  """
-  managedBy: String
-  managedByNEQ: String
-  managedByIn: [String!]
-  managedByNotIn: [String!]
-  managedByContains: String
-  managedByHasPrefix: String
-  managedByHasSuffix: String
-  managedByIsNil: Boolean
-  managedByNotNil: Boolean
-  managedByEqualFold: String
-  managedByContainsFold: String
-  """
-  integration_run_id field predicates
-  """
-  integrationRunID: String
-  integrationRunIDNEQ: String
-  integrationRunIDIn: [String!]
-  integrationRunIDNotIn: [String!]
-  integrationRunIDContains: String
-  integrationRunIDHasPrefix: String
-  integrationRunIDHasSuffix: String
-  integrationRunIDIsNil: Boolean
-  integrationRunIDNotNil: Boolean
-  integrationRunIDEqualFold: String
-  integrationRunIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -43087,485 +37030,6 @@ input RiskHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  stakeholder_name field predicates
-  """
-  stakeholderName: String
-  stakeholderNameNEQ: String
-  stakeholderNameIn: [String!]
-  stakeholderNameNotIn: [String!]
-  stakeholderNameContains: String
-  stakeholderNameHasPrefix: String
-  stakeholderNameHasSuffix: String
-  stakeholderNameIsNil: Boolean
-  stakeholderNameNotNil: Boolean
-  stakeholderNameEqualFold: String
-  stakeholderNameContainsFold: String
-  """
-  stakeholder_user_id field predicates
-  """
-  stakeholderUserID: String
-  stakeholderUserIDNEQ: String
-  stakeholderUserIDIn: [String!]
-  stakeholderUserIDNotIn: [String!]
-  stakeholderUserIDContains: String
-  stakeholderUserIDHasPrefix: String
-  stakeholderUserIDHasSuffix: String
-  stakeholderUserIDIsNil: Boolean
-  stakeholderUserIDNotNil: Boolean
-  stakeholderUserIDEqualFold: String
-  stakeholderUserIDContainsFold: String
-  """
-  stakeholder_group_id field predicates
-  """
-  stakeholderGroupID: String
-  stakeholderGroupIDNEQ: String
-  stakeholderGroupIDIn: [String!]
-  stakeholderGroupIDNotIn: [String!]
-  stakeholderGroupIDContains: String
-  stakeholderGroupIDHasPrefix: String
-  stakeholderGroupIDHasSuffix: String
-  stakeholderGroupIDIsNil: Boolean
-  stakeholderGroupIDNotNil: Boolean
-  stakeholderGroupIDEqualFold: String
-  stakeholderGroupIDContainsFold: String
-  """
-  stakeholder_identity_holder_id field predicates
-  """
-  stakeholderIdentityHolderID: String
-  stakeholderIdentityHolderIDNEQ: String
-  stakeholderIdentityHolderIDIn: [String!]
-  stakeholderIdentityHolderIDNotIn: [String!]
-  stakeholderIdentityHolderIDContains: String
-  stakeholderIdentityHolderIDHasPrefix: String
-  stakeholderIdentityHolderIDHasSuffix: String
-  stakeholderIdentityHolderIDIsNil: Boolean
-  stakeholderIdentityHolderIDNotNil: Boolean
-  stakeholderIdentityHolderIDEqualFold: String
-  stakeholderIdentityHolderIDContainsFold: String
-  """
-  delegate_name field predicates
-  """
-  delegateName: String
-  delegateNameNEQ: String
-  delegateNameIn: [String!]
-  delegateNameNotIn: [String!]
-  delegateNameContains: String
-  delegateNameHasPrefix: String
-  delegateNameHasSuffix: String
-  delegateNameIsNil: Boolean
-  delegateNameNotNil: Boolean
-  delegateNameEqualFold: String
-  delegateNameContainsFold: String
-  """
-  delegate_user_id field predicates
-  """
-  delegateUserID: String
-  delegateUserIDNEQ: String
-  delegateUserIDIn: [String!]
-  delegateUserIDNotIn: [String!]
-  delegateUserIDContains: String
-  delegateUserIDHasPrefix: String
-  delegateUserIDHasSuffix: String
-  delegateUserIDIsNil: Boolean
-  delegateUserIDNotNil: Boolean
-  delegateUserIDEqualFold: String
-  delegateUserIDContainsFold: String
-  """
-  delegate_group_id field predicates
-  """
-  delegateGroupID: String
-  delegateGroupIDNEQ: String
-  delegateGroupIDIn: [String!]
-  delegateGroupIDNotIn: [String!]
-  delegateGroupIDContains: String
-  delegateGroupIDHasPrefix: String
-  delegateGroupIDHasSuffix: String
-  delegateGroupIDIsNil: Boolean
-  delegateGroupIDNotNil: Boolean
-  delegateGroupIDEqualFold: String
-  delegateGroupIDContainsFold: String
-  """
-  delegate_identity_holder_id field predicates
-  """
-  delegateIdentityHolderID: String
-  delegateIdentityHolderIDNEQ: String
-  delegateIdentityHolderIDIn: [String!]
-  delegateIdentityHolderIDNotIn: [String!]
-  delegateIdentityHolderIDContains: String
-  delegateIdentityHolderIDHasPrefix: String
-  delegateIdentityHolderIDHasSuffix: String
-  delegateIdentityHolderIDIsNil: Boolean
-  delegateIdentityHolderIDNotNil: Boolean
-  delegateIdentityHolderIDEqualFold: String
-  delegateIdentityHolderIDContainsFold: String
-  """
-  risk_kind_name field predicates
-  """
-  riskKindName: String
-  riskKindNameNEQ: String
-  riskKindNameIn: [String!]
-  riskKindNameNotIn: [String!]
-  riskKindNameContains: String
-  riskKindNameHasPrefix: String
-  riskKindNameHasSuffix: String
-  riskKindNameIsNil: Boolean
-  riskKindNameNotNil: Boolean
-  riskKindNameEqualFold: String
-  riskKindNameContainsFold: String
-  """
-  risk_kind_id field predicates
-  """
-  riskKindID: String
-  riskKindIDNEQ: String
-  riskKindIDIn: [String!]
-  riskKindIDNotIn: [String!]
-  riskKindIDContains: String
-  riskKindIDHasPrefix: String
-  riskKindIDHasSuffix: String
-  riskKindIDIsNil: Boolean
-  riskKindIDNotNil: Boolean
-  riskKindIDEqualFold: String
-  riskKindIDContainsFold: String
-  """
-  risk_category_name field predicates
-  """
-  riskCategoryName: String
-  riskCategoryNameNEQ: String
-  riskCategoryNameIn: [String!]
-  riskCategoryNameNotIn: [String!]
-  riskCategoryNameContains: String
-  riskCategoryNameHasPrefix: String
-  riskCategoryNameHasSuffix: String
-  riskCategoryNameIsNil: Boolean
-  riskCategoryNameNotNil: Boolean
-  riskCategoryNameEqualFold: String
-  riskCategoryNameContainsFold: String
-  """
-  risk_category_id field predicates
-  """
-  riskCategoryID: String
-  riskCategoryIDNEQ: String
-  riskCategoryIDIn: [String!]
-  riskCategoryIDNotIn: [String!]
-  riskCategoryIDContains: String
-  riskCategoryIDHasPrefix: String
-  riskCategoryIDHasSuffix: String
-  riskCategoryIDIsNil: Boolean
-  riskCategoryIDNotNil: Boolean
-  riskCategoryIDEqualFold: String
-  riskCategoryIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
-  """
-  external_id field predicates
-  """
-  externalID: String
-  externalIDNEQ: String
-  externalIDIn: [String!]
-  externalIDNotIn: [String!]
-  externalIDContains: String
-  externalIDHasPrefix: String
-  externalIDHasSuffix: String
-  externalIDIsNil: Boolean
-  externalIDNotNil: Boolean
-  externalIDEqualFold: String
-  externalIDContainsFold: String
-  """
-  integration_id field predicates
-  """
-  integrationID: String
-  integrationIDNEQ: String
-  integrationIDIn: [String!]
-  integrationIDNotIn: [String!]
-  integrationIDContains: String
-  integrationIDHasPrefix: String
-  integrationIDHasSuffix: String
-  integrationIDIsNil: Boolean
-  integrationIDNotNil: Boolean
-  integrationIDEqualFold: String
-  integrationIDContainsFold: String
-  """
-  observed_at field predicates
-  """
-  observedAt: DateTime
-  observedAtGT: DateTime
-  observedAtGTE: DateTime
-  observedAtLT: DateTime
-  observedAtLTE: DateTime
-  observedAtIsNil: Boolean
-  observedAtNotNil: Boolean
-  """
-  external_uuid field predicates
-  """
-  externalUUID: String
-  externalUUIDNEQ: String
-  externalUUIDIn: [String!]
-  externalUUIDNotIn: [String!]
-  externalUUIDContains: String
-  externalUUIDHasPrefix: String
-  externalUUIDHasSuffix: String
-  externalUUIDIsNil: Boolean
-  externalUUIDNotNil: Boolean
-  externalUUIDEqualFold: String
-  externalUUIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  status field predicates
-  """
-  status: RiskHistoryRiskStatus
-  statusNEQ: RiskHistoryRiskStatus
-  statusIn: [RiskHistoryRiskStatus!]
-  statusNotIn: [RiskHistoryRiskStatus!]
-  statusIsNil: Boolean
-  statusNotNil: Boolean
-  """
-  impact field predicates
-  """
-  impact: RiskHistoryRiskImpact
-  impactNEQ: RiskHistoryRiskImpact
-  impactIn: [RiskHistoryRiskImpact!]
-  impactNotIn: [RiskHistoryRiskImpact!]
-  impactIsNil: Boolean
-  impactNotNil: Boolean
-  """
-  likelihood field predicates
-  """
-  likelihood: RiskHistoryRiskLikelihood
-  likelihoodNEQ: RiskHistoryRiskLikelihood
-  likelihoodIn: [RiskHistoryRiskLikelihood!]
-  likelihoodNotIn: [RiskHistoryRiskLikelihood!]
-  likelihoodIsNil: Boolean
-  likelihoodNotNil: Boolean
-  """
-  score field predicates
-  """
-  score: Int
-  scoreNEQ: Int
-  scoreGT: Int
-  scoreGTE: Int
-  scoreLT: Int
-  scoreLTE: Int
-  scoreIsNil: Boolean
-  scoreNotNil: Boolean
-  """
-  mitigation field predicates
-  """
-  mitigation: String
-  mitigationNEQ: String
-  mitigationIn: [String!]
-  mitigationNotIn: [String!]
-  mitigationContains: String
-  mitigationHasPrefix: String
-  mitigationHasSuffix: String
-  mitigationIsNil: Boolean
-  mitigationNotNil: Boolean
-  mitigationEqualFold: String
-  mitigationContainsFold: String
-  """
-  details field predicates
-  """
-  details: String
-  detailsNEQ: String
-  detailsIn: [String!]
-  detailsNotIn: [String!]
-  detailsContains: String
-  detailsHasPrefix: String
-  detailsHasSuffix: String
-  detailsIsNil: Boolean
-  detailsNotNil: Boolean
-  detailsEqualFold: String
-  detailsContainsFold: String
-  """
-  business_costs field predicates
-  """
-  businessCosts: String
-  businessCostsNEQ: String
-  businessCostsIn: [String!]
-  businessCostsNotIn: [String!]
-  businessCostsContains: String
-  businessCostsHasPrefix: String
-  businessCostsHasSuffix: String
-  businessCostsIsNil: Boolean
-  businessCostsNotNil: Boolean
-  businessCostsEqualFold: String
-  businessCostsContainsFold: String
-  """
-  stakeholder_id field predicates
-  """
-  stakeholderID: String
-  stakeholderIDNEQ: String
-  stakeholderIDIn: [String!]
-  stakeholderIDNotIn: [String!]
-  stakeholderIDContains: String
-  stakeholderIDHasPrefix: String
-  stakeholderIDHasSuffix: String
-  stakeholderIDIsNil: Boolean
-  stakeholderIDNotNil: Boolean
-  stakeholderIDEqualFold: String
-  stakeholderIDContainsFold: String
-  """
-  delegate_id field predicates
-  """
-  delegateID: String
-  delegateIDNEQ: String
-  delegateIDIn: [String!]
-  delegateIDNotIn: [String!]
-  delegateIDContains: String
-  delegateIDHasPrefix: String
-  delegateIDHasSuffix: String
-  delegateIDIsNil: Boolean
-  delegateIDNotNil: Boolean
-  delegateIDEqualFold: String
-  delegateIDContainsFold: String
-  """
-  mitigated_at field predicates
-  """
-  mitigatedAt: DateTime
-  mitigatedAtGT: DateTime
-  mitigatedAtGTE: DateTime
-  mitigatedAtLT: DateTime
-  mitigatedAtLTE: DateTime
-  mitigatedAtIsNil: Boolean
-  mitigatedAtNotNil: Boolean
-  """
-  review_required field predicates
-  """
-  reviewRequired: Boolean
-  reviewRequiredNEQ: Boolean
-  reviewRequiredIsNil: Boolean
-  reviewRequiredNotNil: Boolean
-  """
-  last_reviewed_at field predicates
-  """
-  lastReviewedAt: DateTime
-  lastReviewedAtGT: DateTime
-  lastReviewedAtGTE: DateTime
-  lastReviewedAtLT: DateTime
-  lastReviewedAtLTE: DateTime
-  lastReviewedAtIsNil: Boolean
-  lastReviewedAtNotNil: Boolean
-  """
-  review_frequency field predicates
-  """
-  reviewFrequency: RiskHistoryFrequency
-  reviewFrequencyNEQ: RiskHistoryFrequency
-  reviewFrequencyIn: [RiskHistoryFrequency!]
-  reviewFrequencyNotIn: [RiskHistoryFrequency!]
-  reviewFrequencyIsNil: Boolean
-  reviewFrequencyNotNil: Boolean
-  """
-  due_date field predicates
-  """
-  dueDate: DateTime
-  dueDateGT: DateTime
-  dueDateGTE: DateTime
-  dueDateLT: DateTime
-  dueDateLTE: DateTime
-  dueDateIsNil: Boolean
-  dueDateNotNil: Boolean
-  """
-  next_review_due_at field predicates
-  """
-  nextReviewDueAt: DateTime
-  nextReviewDueAtGT: DateTime
-  nextReviewDueAtGTE: DateTime
-  nextReviewDueAtLT: DateTime
-  nextReviewDueAtLTE: DateTime
-  nextReviewDueAtIsNil: Boolean
-  nextReviewDueAtNotNil: Boolean
-  """
-  residual_score field predicates
-  """
-  residualScore: Int
-  residualScoreNEQ: Int
-  residualScoreGT: Int
-  residualScoreGTE: Int
-  residualScoreLT: Int
-  residualScoreLTE: Int
-  residualScoreIsNil: Boolean
-  residualScoreNotNil: Boolean
-  """
-  risk_decision field predicates
-  """
-  riskDecision: RiskHistoryRiskDecision
-  riskDecisionNEQ: RiskHistoryRiskDecision
-  riskDecisionIn: [RiskHistoryRiskDecision!]
-  riskDecisionNotIn: [RiskHistoryRiskDecision!]
-  riskDecisionIsNil: Boolean
-  riskDecisionNotNil: Boolean
 }
 type SLADefinitionHistory implements Node {
   id: ID!
@@ -43781,18 +37245,6 @@ input SLADefinitionHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -43806,22 +37258,6 @@ input SLADefinitionHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  sla_days field predicates
-  """
-  slaDays: Int
-  slaDaysNEQ: Int
-  slaDaysGT: Int
-  slaDaysGTE: Int
-  slaDaysLT: Int
-  slaDaysLTE: Int
-  """
-  security_level field predicates
-  """
-  securityLevel: SLADefinitionHistorySecurityLevel
-  securityLevelNEQ: SLADefinitionHistorySecurityLevel
-  securityLevelIn: [SLADefinitionHistorySecurityLevel!]
-  securityLevelNotIn: [SLADefinitionHistorySecurityLevel!]
 }
 type StandardHistory implements Node {
   id: ID!
@@ -44127,202 +37563,6 @@ input StandardHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  short_name field predicates
-  """
-  shortName: String
-  shortNameNEQ: String
-  shortNameIn: [String!]
-  shortNameNotIn: [String!]
-  shortNameContains: String
-  shortNameHasPrefix: String
-  shortNameHasSuffix: String
-  shortNameIsNil: Boolean
-  shortNameNotNil: Boolean
-  shortNameEqualFold: String
-  shortNameContainsFold: String
-  """
-  framework field predicates
-  """
-  framework: String
-  frameworkNEQ: String
-  frameworkIn: [String!]
-  frameworkNotIn: [String!]
-  frameworkContains: String
-  frameworkHasPrefix: String
-  frameworkHasSuffix: String
-  frameworkIsNil: Boolean
-  frameworkNotNil: Boolean
-  frameworkEqualFold: String
-  frameworkContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  governing_body_logo_url field predicates
-  """
-  governingBodyLogoURL: String
-  governingBodyLogoURLNEQ: String
-  governingBodyLogoURLIn: [String!]
-  governingBodyLogoURLNotIn: [String!]
-  governingBodyLogoURLContains: String
-  governingBodyLogoURLHasPrefix: String
-  governingBodyLogoURLHasSuffix: String
-  governingBodyLogoURLIsNil: Boolean
-  governingBodyLogoURLNotNil: Boolean
-  governingBodyLogoURLEqualFold: String
-  governingBodyLogoURLContainsFold: String
-  """
-  governing_body field predicates
-  """
-  governingBody: String
-  governingBodyNEQ: String
-  governingBodyIn: [String!]
-  governingBodyNotIn: [String!]
-  governingBodyContains: String
-  governingBodyHasPrefix: String
-  governingBodyHasSuffix: String
-  governingBodyIsNil: Boolean
-  governingBodyNotNil: Boolean
-  governingBodyEqualFold: String
-  governingBodyContainsFold: String
-  """
-  link field predicates
-  """
-  link: String
-  linkNEQ: String
-  linkIn: [String!]
-  linkNotIn: [String!]
-  linkContains: String
-  linkHasPrefix: String
-  linkHasSuffix: String
-  linkIsNil: Boolean
-  linkNotNil: Boolean
-  linkEqualFold: String
-  linkContainsFold: String
-  """
-  status field predicates
-  """
-  status: StandardHistoryStandardStatus
-  statusNEQ: StandardHistoryStandardStatus
-  statusIn: [StandardHistoryStandardStatus!]
-  statusNotIn: [StandardHistoryStandardStatus!]
-  statusIsNil: Boolean
-  statusNotNil: Boolean
-  """
-  is_public field predicates
-  """
-  isPublic: Boolean
-  isPublicNEQ: Boolean
-  isPublicIsNil: Boolean
-  isPublicNotNil: Boolean
-  """
-  free_to_use field predicates
-  """
-  freeToUse: Boolean
-  freeToUseNEQ: Boolean
-  freeToUseIsNil: Boolean
-  freeToUseNotNil: Boolean
-  """
-  standard_type field predicates
-  """
-  standardType: String
-  standardTypeNEQ: String
-  standardTypeIn: [String!]
-  standardTypeNotIn: [String!]
-  standardTypeContains: String
-  standardTypeHasPrefix: String
-  standardTypeHasSuffix: String
-  standardTypeIsNil: Boolean
-  standardTypeNotNil: Boolean
-  standardTypeEqualFold: String
-  standardTypeContainsFold: String
-  """
-  version field predicates
-  """
-  version: String
-  versionNEQ: String
-  versionIn: [String!]
-  versionNotIn: [String!]
-  versionContains: String
-  versionHasPrefix: String
-  versionHasSuffix: String
-  versionIsNil: Boolean
-  versionNotNil: Boolean
-  versionEqualFold: String
-  versionContainsFold: String
-  """
-  logo_file_id field predicates
-  """
-  logoFileID: String
-  logoFileIDNEQ: String
-  logoFileIDIn: [String!]
-  logoFileIDNotIn: [String!]
-  logoFileIDContains: String
-  logoFileIDHasPrefix: String
-  logoFileIDHasSuffix: String
-  logoFileIDIsNil: Boolean
-  logoFileIDNotNil: Boolean
-  logoFileIDEqualFold: String
-  logoFileIDContainsFold: String
 }
 type SubcontrolHistory implements Node {
   id: ID!
@@ -44345,6 +37585,34 @@ type SubcontrolHistory implements Node {
   tags associated with the object
   """
   tags: [String!]
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   stable external UUID for deterministic OSCAL export and round-tripping
   """
@@ -44400,7 +37668,7 @@ type SubcontrolHistory implements Node {
   """
   name of the source of the controls if not directly from a standard
   """
-  sourceName: String
+  sourceName: String @deprecated(reason: "use control_origin_name instead")
   """
   the reference framework for the control if it came from a standard, empty if not associated with a standard
   """
@@ -44489,6 +37757,14 @@ type SubcontrolHistory implements Node {
   the kind of the subcontrol
   """
   subcontrolKindID: String
+  """
+  the control_origin of the subcontrol
+  """
+  controlOriginName: String
+  """
+  the control_origin of the subcontrol
+  """
+  controlOriginID: String
   """
   internal marker field for workflow eligibility, not exposed in API
   """
@@ -44592,6 +37868,7 @@ enum SubcontrolHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   title
   STATUS
   SOURCE
@@ -44709,269 +37986,6 @@ input SubcontrolHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
-  external_uuid field predicates
-  """
-  externalUUID: String
-  externalUUIDNEQ: String
-  externalUUIDIn: [String!]
-  externalUUIDNotIn: [String!]
-  externalUUIDContains: String
-  externalUUIDHasPrefix: String
-  externalUUIDHasSuffix: String
-  externalUUIDIsNil: Boolean
-  externalUUIDNotNil: Boolean
-  externalUUIDEqualFold: String
-  externalUUIDContainsFold: String
-  """
-  title field predicates
-  """
-  title: String
-  titleNEQ: String
-  titleIn: [String!]
-  titleNotIn: [String!]
-  titleContains: String
-  titleHasPrefix: String
-  titleHasSuffix: String
-  titleIsNil: Boolean
-  titleNotNil: Boolean
-  titleEqualFold: String
-  titleContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  reference_id field predicates
-  """
-  referenceID: String
-  referenceIDNEQ: String
-  referenceIDIn: [String!]
-  referenceIDNotIn: [String!]
-  referenceIDContains: String
-  referenceIDHasPrefix: String
-  referenceIDHasSuffix: String
-  referenceIDIsNil: Boolean
-  referenceIDNotNil: Boolean
-  referenceIDEqualFold: String
-  referenceIDContainsFold: String
-  """
-  auditor_reference_id field predicates
-  """
-  auditorReferenceID: String
-  auditorReferenceIDNEQ: String
-  auditorReferenceIDIn: [String!]
-  auditorReferenceIDNotIn: [String!]
-  auditorReferenceIDContains: String
-  auditorReferenceIDHasPrefix: String
-  auditorReferenceIDHasSuffix: String
-  auditorReferenceIDIsNil: Boolean
-  auditorReferenceIDNotNil: Boolean
-  auditorReferenceIDEqualFold: String
-  auditorReferenceIDContainsFold: String
-  """
-  responsible_party_id field predicates
-  """
-  responsiblePartyID: String
-  responsiblePartyIDNEQ: String
-  responsiblePartyIDIn: [String!]
-  responsiblePartyIDNotIn: [String!]
-  responsiblePartyIDContains: String
-  responsiblePartyIDHasPrefix: String
-  responsiblePartyIDHasSuffix: String
-  responsiblePartyIDIsNil: Boolean
-  responsiblePartyIDNotNil: Boolean
-  responsiblePartyIDEqualFold: String
-  responsiblePartyIDContainsFold: String
-  """
-  status field predicates
-  """
-  status: SubcontrolHistoryControlStatus
-  statusNEQ: SubcontrolHistoryControlStatus
-  statusIn: [SubcontrolHistoryControlStatus!]
-  statusNotIn: [SubcontrolHistoryControlStatus!]
-  statusIsNil: Boolean
-  statusNotNil: Boolean
-  """
-  implementation_status field predicates
-  """
-  implementationStatus: SubcontrolHistoryControlImplementationStatus
-  implementationStatusNEQ: SubcontrolHistoryControlImplementationStatus
-  implementationStatusIn: [SubcontrolHistoryControlImplementationStatus!]
-  implementationStatusNotIn: [SubcontrolHistoryControlImplementationStatus!]
-  implementationStatusIsNil: Boolean
-  implementationStatusNotNil: Boolean
-  """
-  implementation_description field predicates
-  """
-  implementationDescription: String
-  implementationDescriptionNEQ: String
-  implementationDescriptionIn: [String!]
-  implementationDescriptionNotIn: [String!]
-  implementationDescriptionContains: String
-  implementationDescriptionHasPrefix: String
-  implementationDescriptionHasSuffix: String
-  implementationDescriptionIsNil: Boolean
-  implementationDescriptionNotNil: Boolean
-  implementationDescriptionEqualFold: String
-  implementationDescriptionContainsFold: String
-  """
-  public_representation field predicates
-  """
-  publicRepresentation: String
-  publicRepresentationNEQ: String
-  publicRepresentationIn: [String!]
-  publicRepresentationNotIn: [String!]
-  publicRepresentationContains: String
-  publicRepresentationHasPrefix: String
-  publicRepresentationHasSuffix: String
-  publicRepresentationIsNil: Boolean
-  publicRepresentationNotNil: Boolean
-  publicRepresentationEqualFold: String
-  publicRepresentationContainsFold: String
-  """
-  source field predicates
-  """
-  source: SubcontrolHistoryControlSource
-  sourceNEQ: SubcontrolHistoryControlSource
-  sourceIn: [SubcontrolHistoryControlSource!]
-  sourceNotIn: [SubcontrolHistoryControlSource!]
-  sourceIsNil: Boolean
-  sourceNotNil: Boolean
-  """
-  source_name field predicates
-  """
-  sourceName: String
-  sourceNameNEQ: String
-  sourceNameIn: [String!]
-  sourceNameNotIn: [String!]
-  sourceNameContains: String
-  sourceNameHasPrefix: String
-  sourceNameHasSuffix: String
-  sourceNameIsNil: Boolean
-  sourceNameNotNil: Boolean
-  sourceNameEqualFold: String
-  sourceNameContainsFold: String
-  """
-  reference_framework field predicates
-  """
-  referenceFramework: String
-  referenceFrameworkNEQ: String
-  referenceFrameworkIn: [String!]
-  referenceFrameworkNotIn: [String!]
-  referenceFrameworkContains: String
-  referenceFrameworkHasPrefix: String
-  referenceFrameworkHasSuffix: String
-  referenceFrameworkIsNil: Boolean
-  referenceFrameworkNotNil: Boolean
-  referenceFrameworkEqualFold: String
-  referenceFrameworkContainsFold: String
-  """
-  reference_framework_revision field predicates
-  """
-  referenceFrameworkRevision: String
-  referenceFrameworkRevisionNEQ: String
-  referenceFrameworkRevisionIn: [String!]
-  referenceFrameworkRevisionNotIn: [String!]
-  referenceFrameworkRevisionContains: String
-  referenceFrameworkRevisionHasPrefix: String
-  referenceFrameworkRevisionHasSuffix: String
-  referenceFrameworkRevisionIsNil: Boolean
-  referenceFrameworkRevisionNotNil: Boolean
-  referenceFrameworkRevisionEqualFold: String
-  referenceFrameworkRevisionContainsFold: String
-  """
-  category field predicates
-  """
-  category: String
-  categoryNEQ: String
-  categoryIn: [String!]
-  categoryNotIn: [String!]
-  categoryContains: String
-  categoryHasPrefix: String
-  categoryHasSuffix: String
-  categoryIsNil: Boolean
-  categoryNotNil: Boolean
-  categoryEqualFold: String
-  categoryContainsFold: String
-  """
-  category_id field predicates
-  """
-  categoryID: String
-  categoryIDNEQ: String
-  categoryIDIn: [String!]
-  categoryIDNotIn: [String!]
-  categoryIDContains: String
-  categoryIDHasPrefix: String
-  categoryIDHasSuffix: String
-  categoryIDIsNil: Boolean
-  categoryIDNotNil: Boolean
-  categoryIDEqualFold: String
-  categoryIDContainsFold: String
-  """
-  subcategory field predicates
-  """
-  subcategory: String
-  subcategoryNEQ: String
-  subcategoryIn: [String!]
-  subcategoryNotIn: [String!]
-  subcategoryContains: String
-  subcategoryHasPrefix: String
-  subcategoryHasSuffix: String
-  subcategoryIsNil: Boolean
-  subcategoryNotNil: Boolean
-  subcategoryEqualFold: String
-  subcategoryContainsFold: String
-  """
-  control_owner_id field predicates
-  """
-  controlOwnerID: String
-  controlOwnerIDNEQ: String
-  controlOwnerIDIn: [String!]
-  controlOwnerIDNotIn: [String!]
-  controlOwnerIDContains: String
-  controlOwnerIDHasPrefix: String
-  controlOwnerIDHasSuffix: String
-  controlOwnerIDIsNil: Boolean
-  controlOwnerIDNotNil: Boolean
-  controlOwnerIDEqualFold: String
-  controlOwnerIDContainsFold: String
-  """
-  delegate_id field predicates
-  """
-  delegateID: String
-  delegateIDNEQ: String
-  delegateIDIn: [String!]
-  delegateIDNotIn: [String!]
-  delegateIDContains: String
-  delegateIDHasPrefix: String
-  delegateIDHasSuffix: String
-  delegateIDIsNil: Boolean
-  delegateIDNotNil: Boolean
-  delegateIDEqualFold: String
-  delegateIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -44985,100 +37999,6 @@ input SubcontrolHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  subcontrol_kind_name field predicates
-  """
-  subcontrolKindName: String
-  subcontrolKindNameNEQ: String
-  subcontrolKindNameIn: [String!]
-  subcontrolKindNameNotIn: [String!]
-  subcontrolKindNameContains: String
-  subcontrolKindNameHasPrefix: String
-  subcontrolKindNameHasSuffix: String
-  subcontrolKindNameIsNil: Boolean
-  subcontrolKindNameNotNil: Boolean
-  subcontrolKindNameEqualFold: String
-  subcontrolKindNameContainsFold: String
-  """
-  subcontrol_kind_id field predicates
-  """
-  subcontrolKindID: String
-  subcontrolKindIDNEQ: String
-  subcontrolKindIDIn: [String!]
-  subcontrolKindIDNotIn: [String!]
-  subcontrolKindIDContains: String
-  subcontrolKindIDHasPrefix: String
-  subcontrolKindIDHasSuffix: String
-  subcontrolKindIDIsNil: Boolean
-  subcontrolKindIDNotNil: Boolean
-  subcontrolKindIDEqualFold: String
-  subcontrolKindIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
-  """
-  ref_code field predicates
-  """
-  refCode: String
-  refCodeNEQ: String
-  refCodeIn: [String!]
-  refCodeNotIn: [String!]
-  refCodeContains: String
-  refCodeHasPrefix: String
-  refCodeHasSuffix: String
-  refCodeEqualFold: String
-  refCodeContainsFold: String
-  """
-  control_id field predicates
-  """
-  controlID: String
-  controlIDNEQ: String
-  controlIDIn: [String!]
-  controlIDNotIn: [String!]
-  controlIDContains: String
-  controlIDHasPrefix: String
-  controlIDHasSuffix: String
-  controlIDEqualFold: String
-  controlIDContainsFold: String
 }
 type SubprocessorHistory implements Node {
   id: ID!
@@ -45312,95 +38232,6 @@ input SubprocessorHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  logo_remote_url field predicates
-  """
-  logoRemoteURL: String
-  logoRemoteURLNEQ: String
-  logoRemoteURLIn: [String!]
-  logoRemoteURLNotIn: [String!]
-  logoRemoteURLContains: String
-  logoRemoteURLHasPrefix: String
-  logoRemoteURLHasSuffix: String
-  logoRemoteURLIsNil: Boolean
-  logoRemoteURLNotNil: Boolean
-  logoRemoteURLEqualFold: String
-  logoRemoteURLContainsFold: String
-  """
-  logo_file_id field predicates
-  """
-  logoFileID: String
-  logoFileIDNEQ: String
-  logoFileIDIn: [String!]
-  logoFileIDNotIn: [String!]
-  logoFileIDContains: String
-  logoFileIDHasPrefix: String
-  logoFileIDHasSuffix: String
-  logoFileIDIsNil: Boolean
-  logoFileIDNotNil: Boolean
-  logoFileIDEqualFold: String
-  logoFileIDContainsFold: String
 }
 type SystemDetailHistory implements Node {
   id: ID!
@@ -45423,6 +38254,34 @@ type SystemDetailHistory implements Node {
   tags associated with the object
   """
   tags: [String!]
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the ID of the organization owner of the object
   """
@@ -45518,6 +38377,7 @@ enum SystemDetailHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   system_name
 }
 """
@@ -45638,18 +38498,6 @@ input SystemDetailHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -45663,79 +38511,6 @@ input SystemDetailHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_name field predicates
-  """
-  systemName: String
-  systemNameNEQ: String
-  systemNameIn: [String!]
-  systemNameNotIn: [String!]
-  systemNameContains: String
-  systemNameHasPrefix: String
-  systemNameHasSuffix: String
-  systemNameEqualFold: String
-  systemNameContainsFold: String
-  """
-  version field predicates
-  """
-  version: String
-  versionNEQ: String
-  versionIn: [String!]
-  versionNotIn: [String!]
-  versionContains: String
-  versionHasPrefix: String
-  versionHasSuffix: String
-  versionIsNil: Boolean
-  versionNotNil: Boolean
-  versionEqualFold: String
-  versionContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  authorization_boundary field predicates
-  """
-  authorizationBoundary: String
-  authorizationBoundaryNEQ: String
-  authorizationBoundaryIn: [String!]
-  authorizationBoundaryNotIn: [String!]
-  authorizationBoundaryContains: String
-  authorizationBoundaryHasPrefix: String
-  authorizationBoundaryHasSuffix: String
-  authorizationBoundaryIsNil: Boolean
-  authorizationBoundaryNotNil: Boolean
-  authorizationBoundaryEqualFold: String
-  authorizationBoundaryContainsFold: String
-  """
-  sensitivity_level field predicates
-  """
-  sensitivityLevel: SystemDetailHistorySystemSensitivityLevel
-  sensitivityLevelNEQ: SystemDetailHistorySystemSensitivityLevel
-  sensitivityLevelIn: [SystemDetailHistorySystemSensitivityLevel!]
-  sensitivityLevelNotIn: [SystemDetailHistorySystemSensitivityLevel!]
-  sensitivityLevelIsNil: Boolean
-  sensitivityLevelNotNil: Boolean
-  """
-  last_reviewed field predicates
-  """
-  lastReviewed: DateTime
-  lastReviewedGT: DateTime
-  lastReviewedGTE: DateTime
-  lastReviewedLT: DateTime
-  lastReviewedLTE: DateTime
-  lastReviewedIsNil: Boolean
-  lastReviewedNotNil: Boolean
 }
 type TaskHistory implements Node {
   id: ID!
@@ -45758,6 +38533,34 @@ type TaskHistory implements Node {
   tags associated with the object
   """
   tags: [String!]
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the ID of the organization owner of the object
   """
@@ -45851,10 +38654,6 @@ type TaskHistory implements Node {
   """
   source: String
   """
-  stable source-specific key for the task
-  """
-  sourceKey: String
-  """
   key to prevent duplicates for auto-generated task based on rules
   """
   idempotencyKey: String
@@ -45925,6 +38724,7 @@ enum TaskHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   title
   STATUS
   due
@@ -46052,18 +38852,6 @@ input TaskHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -46077,272 +38865,6 @@ input TaskHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  task_kind_name field predicates
-  """
-  taskKindName: String
-  taskKindNameNEQ: String
-  taskKindNameIn: [String!]
-  taskKindNameNotIn: [String!]
-  taskKindNameContains: String
-  taskKindNameHasPrefix: String
-  taskKindNameHasSuffix: String
-  taskKindNameIsNil: Boolean
-  taskKindNameNotNil: Boolean
-  taskKindNameEqualFold: String
-  taskKindNameContainsFold: String
-  """
-  task_kind_id field predicates
-  """
-  taskKindID: String
-  taskKindIDNEQ: String
-  taskKindIDIn: [String!]
-  taskKindIDNotIn: [String!]
-  taskKindIDContains: String
-  taskKindIDHasPrefix: String
-  taskKindIDHasSuffix: String
-  taskKindIDIsNil: Boolean
-  taskKindIDNotNil: Boolean
-  taskKindIDEqualFold: String
-  taskKindIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
-  """
-  external_uuid field predicates
-  """
-  externalUUID: String
-  externalUUIDNEQ: String
-  externalUUIDIn: [String!]
-  externalUUIDNotIn: [String!]
-  externalUUIDContains: String
-  externalUUIDHasPrefix: String
-  externalUUIDHasSuffix: String
-  externalUUIDIsNil: Boolean
-  externalUUIDNotNil: Boolean
-  externalUUIDEqualFold: String
-  externalUUIDContainsFold: String
-  """
-  title field predicates
-  """
-  title: String
-  titleNEQ: String
-  titleIn: [String!]
-  titleNotIn: [String!]
-  titleContains: String
-  titleHasPrefix: String
-  titleHasSuffix: String
-  titleEqualFold: String
-  titleContainsFold: String
-  """
-  details field predicates
-  """
-  details: String
-  detailsNEQ: String
-  detailsIn: [String!]
-  detailsNotIn: [String!]
-  detailsContains: String
-  detailsHasPrefix: String
-  detailsHasSuffix: String
-  detailsIsNil: Boolean
-  detailsNotNil: Boolean
-  detailsEqualFold: String
-  detailsContainsFold: String
-  """
-  status field predicates
-  """
-  status: TaskHistoryTaskStatus
-  statusNEQ: TaskHistoryTaskStatus
-  statusIn: [TaskHistoryTaskStatus!]
-  statusNotIn: [TaskHistoryTaskStatus!]
-  """
-  due field predicates
-  """
-  due: DateTime
-  dueGT: DateTime
-  dueGTE: DateTime
-  dueLT: DateTime
-  dueLTE: DateTime
-  dueIsNil: Boolean
-  dueNotNil: Boolean
-  """
-  completed field predicates
-  """
-  completed: DateTime
-  completedGT: DateTime
-  completedGTE: DateTime
-  completedLT: DateTime
-  completedLTE: DateTime
-  completedIsNil: Boolean
-  completedNotNil: Boolean
-  """
-  assignee_id field predicates
-  """
-  assigneeID: String
-  assigneeIDNEQ: String
-  assigneeIDIn: [String!]
-  assigneeIDNotIn: [String!]
-  assigneeIDContains: String
-  assigneeIDHasPrefix: String
-  assigneeIDHasSuffix: String
-  assigneeIDIsNil: Boolean
-  assigneeIDNotNil: Boolean
-  assigneeIDEqualFold: String
-  assigneeIDContainsFold: String
-  """
-  assigner_id field predicates
-  """
-  assignerID: String
-  assignerIDNEQ: String
-  assignerIDIn: [String!]
-  assignerIDNotIn: [String!]
-  assignerIDContains: String
-  assignerIDHasPrefix: String
-  assignerIDHasSuffix: String
-  assignerIDIsNil: Boolean
-  assignerIDNotNil: Boolean
-  assignerIDEqualFold: String
-  assignerIDContainsFold: String
-  """
-  system_generated field predicates
-  """
-  systemGenerated: Boolean
-  systemGeneratedNEQ: Boolean
-  """
-  is_template field predicates
-  """
-  isTemplate: Boolean
-  isTemplateNEQ: Boolean
-  """
-  is_suggested field predicates
-  """
-  isSuggested: Boolean
-  isSuggestedNEQ: Boolean
-  """
-  priority field predicates
-  """
-  priority: Int
-  priorityNEQ: Int
-  priorityGT: Int
-  priorityGTE: Int
-  priorityLT: Int
-  priorityLTE: Int
-  """
-  source field predicates
-  """
-  source: String
-  sourceNEQ: String
-  sourceIn: [String!]
-  sourceNotIn: [String!]
-  sourceContains: String
-  sourceHasPrefix: String
-  sourceHasSuffix: String
-  sourceIsNil: Boolean
-  sourceNotNil: Boolean
-  sourceEqualFold: String
-  sourceContainsFold: String
-  """
-  source_key field predicates
-  """
-  sourceKey: String
-  sourceKeyNEQ: String
-  sourceKeyIn: [String!]
-  sourceKeyNotIn: [String!]
-  sourceKeyContains: String
-  sourceKeyHasPrefix: String
-  sourceKeyHasSuffix: String
-  sourceKeyIsNil: Boolean
-  sourceKeyNotNil: Boolean
-  sourceKeyEqualFold: String
-  sourceKeyContainsFold: String
-  """
-  idempotency_key field predicates
-  """
-  idempotencyKey: String
-  idempotencyKeyNEQ: String
-  idempotencyKeyIn: [String!]
-  idempotencyKeyNotIn: [String!]
-  idempotencyKeyContains: String
-  idempotencyKeyHasPrefix: String
-  idempotencyKeyHasSuffix: String
-  idempotencyKeyIsNil: Boolean
-  idempotencyKeyNotNil: Boolean
-  idempotencyKeyEqualFold: String
-  idempotencyKeyContainsFold: String
-  """
-  parent_task_id field predicates
-  """
-  parentTaskID: String
-  parentTaskIDNEQ: String
-  parentTaskIDIn: [String!]
-  parentTaskIDNotIn: [String!]
-  parentTaskIDContains: String
-  parentTaskIDHasPrefix: String
-  parentTaskIDHasSuffix: String
-  parentTaskIDIsNil: Boolean
-  parentTaskIDNotNil: Boolean
-  parentTaskIDEqualFold: String
-  parentTaskIDContainsFold: String
 }
 type TemplateHistory implements Node {
   id: ID!
@@ -46361,6 +38883,34 @@ type TemplateHistory implements Node {
   tags associated with the object
   """
   tags: [String!]
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   the ID of the organization owner of the object
   """
@@ -46491,6 +39041,7 @@ enum TemplateHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   name
   TEMPLATE_TYPE
   KIND
@@ -46625,153 +39176,6 @@ input TemplateHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  template_type field predicates
-  """
-  templateType: TemplateHistoryDocumentType
-  templateTypeNEQ: TemplateHistoryDocumentType
-  templateTypeIn: [TemplateHistoryDocumentType!]
-  templateTypeNotIn: [TemplateHistoryDocumentType!]
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  kind field predicates
-  """
-  kind: TemplateHistoryTemplateKind
-  kindNEQ: TemplateHistoryTemplateKind
-  kindIn: [TemplateHistoryTemplateKind!]
-  kindNotIn: [TemplateHistoryTemplateKind!]
-  kindIsNil: Boolean
-  kindNotNil: Boolean
-  """
-  trust_center_id field predicates
-  """
-  trustCenterID: String
-  trustCenterIDNEQ: String
-  trustCenterIDIn: [String!]
-  trustCenterIDNotIn: [String!]
-  trustCenterIDContains: String
-  trustCenterIDHasPrefix: String
-  trustCenterIDHasSuffix: String
-  trustCenterIDIsNil: Boolean
-  trustCenterIDNotNil: Boolean
-  trustCenterIDEqualFold: String
-  trustCenterIDContainsFold: String
 }
 """
 The builtin Time type
@@ -46970,32 +39374,6 @@ input TrustCenterComplianceHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
-  """
-  standard_id field predicates
-  """
-  standardID: String
-  standardIDNEQ: String
-  standardIDIn: [String!]
-  standardIDNotIn: [String!]
-  standardIDContains: String
-  standardIDHasPrefix: String
-  standardIDHasSuffix: String
-  standardIDEqualFold: String
-  standardIDContainsFold: String
-  """
-  trust_center_id field predicates
-  """
-  trustCenterID: String
-  trustCenterIDNEQ: String
-  trustCenterIDIn: [String!]
-  trustCenterIDNotIn: [String!]
-  trustCenterIDContains: String
-  trustCenterIDHasPrefix: String
-  trustCenterIDHasSuffix: String
-  trustCenterIDIsNil: Boolean
-  trustCenterIDNotNil: Boolean
-  trustCenterIDEqualFold: String
-  trustCenterIDContainsFold: String
 }
 type TrustCenterDocHistory implements Node {
   id: ID!
@@ -47240,127 +39618,6 @@ input TrustCenterDocHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
-  """
-  trust_center_doc_kind_name field predicates
-  """
-  trustCenterDocKindName: String
-  trustCenterDocKindNameNEQ: String
-  trustCenterDocKindNameIn: [String!]
-  trustCenterDocKindNameNotIn: [String!]
-  trustCenterDocKindNameContains: String
-  trustCenterDocKindNameHasPrefix: String
-  trustCenterDocKindNameHasSuffix: String
-  trustCenterDocKindNameIsNil: Boolean
-  trustCenterDocKindNameNotNil: Boolean
-  trustCenterDocKindNameEqualFold: String
-  trustCenterDocKindNameContainsFold: String
-  """
-  trust_center_doc_kind_id field predicates
-  """
-  trustCenterDocKindID: String
-  trustCenterDocKindIDNEQ: String
-  trustCenterDocKindIDIn: [String!]
-  trustCenterDocKindIDNotIn: [String!]
-  trustCenterDocKindIDContains: String
-  trustCenterDocKindIDHasPrefix: String
-  trustCenterDocKindIDHasSuffix: String
-  trustCenterDocKindIDIsNil: Boolean
-  trustCenterDocKindIDNotNil: Boolean
-  trustCenterDocKindIDEqualFold: String
-  trustCenterDocKindIDContainsFold: String
-  """
-  trust_center_id field predicates
-  """
-  trustCenterID: String
-  trustCenterIDNEQ: String
-  trustCenterIDIn: [String!]
-  trustCenterIDNotIn: [String!]
-  trustCenterIDContains: String
-  trustCenterIDHasPrefix: String
-  trustCenterIDHasSuffix: String
-  trustCenterIDIsNil: Boolean
-  trustCenterIDNotNil: Boolean
-  trustCenterIDEqualFold: String
-  trustCenterIDContainsFold: String
-  """
-  title field predicates
-  """
-  title: String
-  titleNEQ: String
-  titleIn: [String!]
-  titleNotIn: [String!]
-  titleContains: String
-  titleHasPrefix: String
-  titleHasSuffix: String
-  titleEqualFold: String
-  titleContainsFold: String
-  """
-  file_id field predicates
-  """
-  fileID: String
-  fileIDNEQ: String
-  fileIDIn: [String!]
-  fileIDNotIn: [String!]
-  fileIDContains: String
-  fileIDHasPrefix: String
-  fileIDHasSuffix: String
-  fileIDIsNil: Boolean
-  fileIDNotNil: Boolean
-  fileIDEqualFold: String
-  fileIDContainsFold: String
-  """
-  original_file_id field predicates
-  """
-  originalFileID: String
-  originalFileIDNEQ: String
-  originalFileIDIn: [String!]
-  originalFileIDNotIn: [String!]
-  originalFileIDContains: String
-  originalFileIDHasPrefix: String
-  originalFileIDHasSuffix: String
-  originalFileIDIsNil: Boolean
-  originalFileIDNotNil: Boolean
-  originalFileIDEqualFold: String
-  originalFileIDContainsFold: String
-  """
-  watermarking_enabled field predicates
-  """
-  watermarkingEnabled: Boolean
-  watermarkingEnabledNEQ: Boolean
-  watermarkingEnabledIsNil: Boolean
-  watermarkingEnabledNotNil: Boolean
-  """
-  watermark_status field predicates
-  """
-  watermarkStatus: TrustCenterDocHistoryWatermarkStatus
-  watermarkStatusNEQ: TrustCenterDocHistoryWatermarkStatus
-  watermarkStatusIn: [TrustCenterDocHistoryWatermarkStatus!]
-  watermarkStatusNotIn: [TrustCenterDocHistoryWatermarkStatus!]
-  watermarkStatusIsNil: Boolean
-  watermarkStatusNotNil: Boolean
-  """
-  visibility field predicates
-  """
-  visibility: TrustCenterDocHistoryTrustCenterDocumentVisibility
-  visibilityNEQ: TrustCenterDocHistoryTrustCenterDocumentVisibility
-  visibilityIn: [TrustCenterDocHistoryTrustCenterDocumentVisibility!]
-  visibilityNotIn: [TrustCenterDocHistoryTrustCenterDocumentVisibility!]
-  visibilityIsNil: Boolean
-  visibilityNotNil: Boolean
-  """
-  standard_id field predicates
-  """
-  standardID: String
-  standardIDNEQ: String
-  standardIDIn: [String!]
-  standardIDNotIn: [String!]
-  standardIDContains: String
-  standardIDHasPrefix: String
-  standardIDHasSuffix: String
-  standardIDIsNil: Boolean
-  standardIDNotNil: Boolean
-  standardIDEqualFold: String
-  standardIDContainsFold: String
 }
 type TrustCenterEntityHistory implements Node {
   id: ID!
@@ -47564,60 +39821,6 @@ input TrustCenterEntityHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
-  """
-  logo_file_id field predicates
-  """
-  logoFileID: String
-  logoFileIDNEQ: String
-  logoFileIDIn: [String!]
-  logoFileIDNotIn: [String!]
-  logoFileIDContains: String
-  logoFileIDHasPrefix: String
-  logoFileIDHasSuffix: String
-  logoFileIDIsNil: Boolean
-  logoFileIDNotNil: Boolean
-  logoFileIDEqualFold: String
-  logoFileIDContainsFold: String
-  """
-  url field predicates
-  """
-  url: String
-  urlNEQ: String
-  urlIn: [String!]
-  urlNotIn: [String!]
-  urlContains: String
-  urlHasPrefix: String
-  urlHasSuffix: String
-  urlIsNil: Boolean
-  urlNotNil: Boolean
-  urlEqualFold: String
-  urlContainsFold: String
-  """
-  trust_center_id field predicates
-  """
-  trustCenterID: String
-  trustCenterIDNEQ: String
-  trustCenterIDIn: [String!]
-  trustCenterIDNotIn: [String!]
-  trustCenterIDContains: String
-  trustCenterIDHasPrefix: String
-  trustCenterIDHasSuffix: String
-  trustCenterIDIsNil: Boolean
-  trustCenterIDNotNil: Boolean
-  trustCenterIDEqualFold: String
-  trustCenterIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
 }
 type TrustCenterFAQHistory implements Node {
   id: ID!
@@ -47825,85 +40028,6 @@ input TrustCenterFAQHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
-  """
-  trust_center_faq_kind_name field predicates
-  """
-  trustCenterFaqKindName: String
-  trustCenterFaqKindNameNEQ: String
-  trustCenterFaqKindNameIn: [String!]
-  trustCenterFaqKindNameNotIn: [String!]
-  trustCenterFaqKindNameContains: String
-  trustCenterFaqKindNameHasPrefix: String
-  trustCenterFaqKindNameHasSuffix: String
-  trustCenterFaqKindNameIsNil: Boolean
-  trustCenterFaqKindNameNotNil: Boolean
-  trustCenterFaqKindNameEqualFold: String
-  trustCenterFaqKindNameContainsFold: String
-  """
-  trust_center_faq_kind_id field predicates
-  """
-  trustCenterFaqKindID: String
-  trustCenterFaqKindIDNEQ: String
-  trustCenterFaqKindIDIn: [String!]
-  trustCenterFaqKindIDNotIn: [String!]
-  trustCenterFaqKindIDContains: String
-  trustCenterFaqKindIDHasPrefix: String
-  trustCenterFaqKindIDHasSuffix: String
-  trustCenterFaqKindIDIsNil: Boolean
-  trustCenterFaqKindIDNotNil: Boolean
-  trustCenterFaqKindIDEqualFold: String
-  trustCenterFaqKindIDContainsFold: String
-  """
-  note_id field predicates
-  """
-  noteID: String
-  noteIDNEQ: String
-  noteIDIn: [String!]
-  noteIDNotIn: [String!]
-  noteIDContains: String
-  noteIDHasPrefix: String
-  noteIDHasSuffix: String
-  noteIDEqualFold: String
-  noteIDContainsFold: String
-  """
-  trust_center_id field predicates
-  """
-  trustCenterID: String
-  trustCenterIDNEQ: String
-  trustCenterIDIn: [String!]
-  trustCenterIDNotIn: [String!]
-  trustCenterIDContains: String
-  trustCenterIDHasPrefix: String
-  trustCenterIDHasSuffix: String
-  trustCenterIDIsNil: Boolean
-  trustCenterIDNotNil: Boolean
-  trustCenterIDEqualFold: String
-  trustCenterIDContainsFold: String
-  """
-  reference_link field predicates
-  """
-  referenceLink: String
-  referenceLinkNEQ: String
-  referenceLinkIn: [String!]
-  referenceLinkNotIn: [String!]
-  referenceLinkContains: String
-  referenceLinkHasPrefix: String
-  referenceLinkHasSuffix: String
-  referenceLinkIsNil: Boolean
-  referenceLinkNotNil: Boolean
-  referenceLinkEqualFold: String
-  referenceLinkContainsFold: String
-  """
-  display_order field predicates
-  """
-  displayOrder: Int
-  displayOrderNEQ: Int
-  displayOrderGT: Int
-  displayOrderGTE: Int
-  displayOrderLT: Int
-  displayOrderLTE: Int
-  displayOrderIsNil: Boolean
-  displayOrderNotNil: Boolean
 }
 type TrustCenterHistory implements Node {
   id: ID!
@@ -47941,15 +40065,15 @@ type TrustCenterHistory implements Node {
   """
   Pirsch domain ID
   """
-  pirschDomainID: String
+  pirschDomainID: String @hidden(if: false)
   """
   Pirsch ID code
   """
-  pirschIdentificationCode: String
+  pirschIdentificationCode: String @hidden(if: false)
   """
   Pirsch access link
   """
-  pirschAccessLink: String
+  pirschAccessLink: String @hidden(if: false)
   """
   preview status of the trust center
   """
@@ -48150,113 +40274,6 @@ input TrustCenterHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  slug field predicates
-  """
-  slug: String
-  slugNEQ: String
-  slugIn: [String!]
-  slugNotIn: [String!]
-  slugContains: String
-  slugHasPrefix: String
-  slugHasSuffix: String
-  slugIsNil: Boolean
-  slugNotNil: Boolean
-  slugEqualFold: String
-  slugContainsFold: String
-  """
-  custom_domain_id field predicates
-  """
-  customDomainID: String
-  customDomainIDNEQ: String
-  customDomainIDIn: [String!]
-  customDomainIDNotIn: [String!]
-  customDomainIDContains: String
-  customDomainIDHasPrefix: String
-  customDomainIDHasSuffix: String
-  customDomainIDIsNil: Boolean
-  customDomainIDNotNil: Boolean
-  customDomainIDEqualFold: String
-  customDomainIDContainsFold: String
-  """
-  preview_domain_id field predicates
-  """
-  previewDomainID: String
-  previewDomainIDNEQ: String
-  previewDomainIDIn: [String!]
-  previewDomainIDNotIn: [String!]
-  previewDomainIDContains: String
-  previewDomainIDHasPrefix: String
-  previewDomainIDHasSuffix: String
-  previewDomainIDIsNil: Boolean
-  previewDomainIDNotNil: Boolean
-  previewDomainIDEqualFold: String
-  previewDomainIDContainsFold: String
-  """
-  pirsch_domain_id field predicates
-  """
-  pirschDomainID: String
-  pirschDomainIDNEQ: String
-  pirschDomainIDIn: [String!]
-  pirschDomainIDNotIn: [String!]
-  pirschDomainIDContains: String
-  pirschDomainIDHasPrefix: String
-  pirschDomainIDHasSuffix: String
-  pirschDomainIDIsNil: Boolean
-  pirschDomainIDNotNil: Boolean
-  pirschDomainIDEqualFold: String
-  pirschDomainIDContainsFold: String
-  """
-  pirsch_identification_code field predicates
-  """
-  pirschIdentificationCode: String
-  pirschIdentificationCodeNEQ: String
-  pirschIdentificationCodeIn: [String!]
-  pirschIdentificationCodeNotIn: [String!]
-  pirschIdentificationCodeContains: String
-  pirschIdentificationCodeHasPrefix: String
-  pirschIdentificationCodeHasSuffix: String
-  pirschIdentificationCodeIsNil: Boolean
-  pirschIdentificationCodeNotNil: Boolean
-  pirschIdentificationCodeEqualFold: String
-  pirschIdentificationCodeContainsFold: String
-  """
-  pirsch_access_link field predicates
-  """
-  pirschAccessLink: String
-  pirschAccessLinkNEQ: String
-  pirschAccessLinkIn: [String!]
-  pirschAccessLinkNotIn: [String!]
-  pirschAccessLinkContains: String
-  pirschAccessLinkHasPrefix: String
-  pirschAccessLinkHasSuffix: String
-  pirschAccessLinkIsNil: Boolean
-  pirschAccessLinkNotNil: Boolean
-  pirschAccessLinkEqualFold: String
-  pirschAccessLinkContainsFold: String
-  """
-  preview_status field predicates
-  """
-  previewStatus: TrustCenterHistoryTrustCenterPreviewStatus
-  previewStatusNEQ: TrustCenterHistoryTrustCenterPreviewStatus
-  previewStatusIn: [TrustCenterHistoryTrustCenterPreviewStatus!]
-  previewStatusNotIn: [TrustCenterHistoryTrustCenterPreviewStatus!]
-  previewStatusIsNil: Boolean
-  previewStatusNotNil: Boolean
-  """
-  subprocessor_url field predicates
-  """
-  subprocessorURL: String
-  subprocessorURLNEQ: String
-  subprocessorURLIn: [String!]
-  subprocessorURLNotIn: [String!]
-  subprocessorURLContains: String
-  subprocessorURLHasPrefix: String
-  subprocessorURLHasSuffix: String
-  subprocessorURLIsNil: Boolean
-  subprocessorURLNotNil: Boolean
-  subprocessorURLEqualFold: String
-  subprocessorURLContainsFold: String
 }
 type TrustCenterNDARequestHistory implements Node {
   id: ID!
@@ -48315,6 +40332,7 @@ type TrustCenterNDARequestHistory implements Node {
   ID of the user who approved the request
   """
   approvedByUserID: String
+  autoApproved: Boolean
   """
   timestamp when the NDA was signed
   """
@@ -48512,164 +40530,6 @@ input TrustCenterNDARequestHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
-  """
-  trust_center_id field predicates
-  """
-  trustCenterID: String
-  trustCenterIDNEQ: String
-  trustCenterIDIn: [String!]
-  trustCenterIDNotIn: [String!]
-  trustCenterIDContains: String
-  trustCenterIDHasPrefix: String
-  trustCenterIDHasSuffix: String
-  trustCenterIDIsNil: Boolean
-  trustCenterIDNotNil: Boolean
-  trustCenterIDEqualFold: String
-  trustCenterIDContainsFold: String
-  """
-  first_name field predicates
-  """
-  firstName: String
-  firstNameNEQ: String
-  firstNameIn: [String!]
-  firstNameNotIn: [String!]
-  firstNameContains: String
-  firstNameHasPrefix: String
-  firstNameHasSuffix: String
-  firstNameEqualFold: String
-  firstNameContainsFold: String
-  """
-  last_name field predicates
-  """
-  lastName: String
-  lastNameNEQ: String
-  lastNameIn: [String!]
-  lastNameNotIn: [String!]
-  lastNameContains: String
-  lastNameHasPrefix: String
-  lastNameHasSuffix: String
-  lastNameEqualFold: String
-  lastNameContainsFold: String
-  """
-  email field predicates
-  """
-  email: String
-  emailNEQ: String
-  emailIn: [String!]
-  emailNotIn: [String!]
-  emailContains: String
-  emailHasPrefix: String
-  emailHasSuffix: String
-  emailEqualFold: String
-  emailContainsFold: String
-  """
-  company_name field predicates
-  """
-  companyName: String
-  companyNameNEQ: String
-  companyNameIn: [String!]
-  companyNameNotIn: [String!]
-  companyNameContains: String
-  companyNameHasPrefix: String
-  companyNameHasSuffix: String
-  companyNameIsNil: Boolean
-  companyNameNotNil: Boolean
-  companyNameEqualFold: String
-  companyNameContainsFold: String
-  """
-  reason field predicates
-  """
-  reason: String
-  reasonNEQ: String
-  reasonIn: [String!]
-  reasonNotIn: [String!]
-  reasonContains: String
-  reasonHasPrefix: String
-  reasonHasSuffix: String
-  reasonIsNil: Boolean
-  reasonNotNil: Boolean
-  reasonEqualFold: String
-  reasonContainsFold: String
-  """
-  access_level field predicates
-  """
-  accessLevel: TrustCenterNDARequestHistoryTrustCenterNDARequestAccessLevel
-  accessLevelNEQ: TrustCenterNDARequestHistoryTrustCenterNDARequestAccessLevel
-  accessLevelIn: [TrustCenterNDARequestHistoryTrustCenterNDARequestAccessLevel!]
-  accessLevelNotIn: [TrustCenterNDARequestHistoryTrustCenterNDARequestAccessLevel!]
-  accessLevelIsNil: Boolean
-  accessLevelNotNil: Boolean
-  """
-  status field predicates
-  """
-  status: TrustCenterNDARequestHistoryTrustCenterNDARequestStatus
-  statusNEQ: TrustCenterNDARequestHistoryTrustCenterNDARequestStatus
-  statusIn: [TrustCenterNDARequestHistoryTrustCenterNDARequestStatus!]
-  statusNotIn: [TrustCenterNDARequestHistoryTrustCenterNDARequestStatus!]
-  statusIsNil: Boolean
-  statusNotNil: Boolean
-  """
-  approved_at field predicates
-  """
-  approvedAt: DateTime
-  approvedAtGT: DateTime
-  approvedAtGTE: DateTime
-  approvedAtLT: DateTime
-  approvedAtLTE: DateTime
-  approvedAtIsNil: Boolean
-  approvedAtNotNil: Boolean
-  """
-  approved_by_user_id field predicates
-  """
-  approvedByUserID: String
-  approvedByUserIDNEQ: String
-  approvedByUserIDIn: [String!]
-  approvedByUserIDNotIn: [String!]
-  approvedByUserIDContains: String
-  approvedByUserIDHasPrefix: String
-  approvedByUserIDHasSuffix: String
-  approvedByUserIDIsNil: Boolean
-  approvedByUserIDNotNil: Boolean
-  approvedByUserIDEqualFold: String
-  approvedByUserIDContainsFold: String
-  """
-  signed_at field predicates
-  """
-  signedAt: DateTime
-  signedAtGT: DateTime
-  signedAtGTE: DateTime
-  signedAtLT: DateTime
-  signedAtLTE: DateTime
-  signedAtIsNil: Boolean
-  signedAtNotNil: Boolean
-  """
-  document_data_id field predicates
-  """
-  documentDataID: String
-  documentDataIDNEQ: String
-  documentDataIDIn: [String!]
-  documentDataIDNotIn: [String!]
-  documentDataIDContains: String
-  documentDataIDHasPrefix: String
-  documentDataIDHasSuffix: String
-  documentDataIDIsNil: Boolean
-  documentDataIDNotNil: Boolean
-  documentDataIDEqualFold: String
-  documentDataIDContainsFold: String
-  """
-  file_id field predicates
-  """
-  fileID: String
-  fileIDNEQ: String
-  fileIDIn: [String!]
-  fileIDNotIn: [String!]
-  fileIDContains: String
-  fileIDHasPrefix: String
-  fileIDHasSuffix: String
-  fileIDIsNil: Boolean
-  fileIDNotNil: Boolean
-  fileIDEqualFold: String
-  fileIDContainsFold: String
 }
 type TrustCenterSettingHistory implements Node {
   id: ID!
@@ -48800,6 +40660,18 @@ type TrustCenterSettingHistory implements Node {
   allow trustcenter to be indexed on google
   """
   noindexDefaultDomain: Boolean
+  """
+  enable auto approval rules provides configurable settings to skip manual approvals
+  """
+  enableAutoApproval: Boolean
+  """
+  rules for approving trust center NDA requests
+  """
+  autoApprovalRules: TrustCenterNDARequestSetting
+  """
+  if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing
+  """
+  disableDefaultDomain: Boolean
 }
 """
 A connection to a list of items.
@@ -48982,363 +40854,6 @@ input TrustCenterSettingHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
-  """
-  trust_center_id field predicates
-  """
-  trustCenterID: String
-  trustCenterIDNEQ: String
-  trustCenterIDIn: [String!]
-  trustCenterIDNotIn: [String!]
-  trustCenterIDContains: String
-  trustCenterIDHasPrefix: String
-  trustCenterIDHasSuffix: String
-  trustCenterIDIsNil: Boolean
-  trustCenterIDNotNil: Boolean
-  trustCenterIDEqualFold: String
-  trustCenterIDContainsFold: String
-  """
-  title field predicates
-  """
-  title: String
-  titleNEQ: String
-  titleIn: [String!]
-  titleNotIn: [String!]
-  titleContains: String
-  titleHasPrefix: String
-  titleHasSuffix: String
-  titleIsNil: Boolean
-  titleNotNil: Boolean
-  titleEqualFold: String
-  titleContainsFold: String
-  """
-  company_name field predicates
-  """
-  companyName: String
-  companyNameNEQ: String
-  companyNameIn: [String!]
-  companyNameNotIn: [String!]
-  companyNameContains: String
-  companyNameHasPrefix: String
-  companyNameHasSuffix: String
-  companyNameIsNil: Boolean
-  companyNameNotNil: Boolean
-  companyNameEqualFold: String
-  companyNameContainsFold: String
-  """
-  company_description field predicates
-  """
-  companyDescription: String
-  companyDescriptionNEQ: String
-  companyDescriptionIn: [String!]
-  companyDescriptionNotIn: [String!]
-  companyDescriptionContains: String
-  companyDescriptionHasPrefix: String
-  companyDescriptionHasSuffix: String
-  companyDescriptionIsNil: Boolean
-  companyDescriptionNotNil: Boolean
-  companyDescriptionEqualFold: String
-  companyDescriptionContainsFold: String
-  """
-  overview field predicates
-  """
-  overview: String
-  overviewNEQ: String
-  overviewIn: [String!]
-  overviewNotIn: [String!]
-  overviewContains: String
-  overviewHasPrefix: String
-  overviewHasSuffix: String
-  overviewIsNil: Boolean
-  overviewNotNil: Boolean
-  overviewEqualFold: String
-  overviewContainsFold: String
-  """
-  logo_remote_url field predicates
-  """
-  logoRemoteURL: String
-  logoRemoteURLNEQ: String
-  logoRemoteURLIn: [String!]
-  logoRemoteURLNotIn: [String!]
-  logoRemoteURLContains: String
-  logoRemoteURLHasPrefix: String
-  logoRemoteURLHasSuffix: String
-  logoRemoteURLIsNil: Boolean
-  logoRemoteURLNotNil: Boolean
-  logoRemoteURLEqualFold: String
-  logoRemoteURLContainsFold: String
-  """
-  logo_local_file_id field predicates
-  """
-  logoLocalFileID: String
-  logoLocalFileIDNEQ: String
-  logoLocalFileIDIn: [String!]
-  logoLocalFileIDNotIn: [String!]
-  logoLocalFileIDContains: String
-  logoLocalFileIDHasPrefix: String
-  logoLocalFileIDHasSuffix: String
-  logoLocalFileIDIsNil: Boolean
-  logoLocalFileIDNotNil: Boolean
-  logoLocalFileIDEqualFold: String
-  logoLocalFileIDContainsFold: String
-  """
-  favicon_remote_url field predicates
-  """
-  faviconRemoteURL: String
-  faviconRemoteURLNEQ: String
-  faviconRemoteURLIn: [String!]
-  faviconRemoteURLNotIn: [String!]
-  faviconRemoteURLContains: String
-  faviconRemoteURLHasPrefix: String
-  faviconRemoteURLHasSuffix: String
-  faviconRemoteURLIsNil: Boolean
-  faviconRemoteURLNotNil: Boolean
-  faviconRemoteURLEqualFold: String
-  faviconRemoteURLContainsFold: String
-  """
-  favicon_local_file_id field predicates
-  """
-  faviconLocalFileID: String
-  faviconLocalFileIDNEQ: String
-  faviconLocalFileIDIn: [String!]
-  faviconLocalFileIDNotIn: [String!]
-  faviconLocalFileIDContains: String
-  faviconLocalFileIDHasPrefix: String
-  faviconLocalFileIDHasSuffix: String
-  faviconLocalFileIDIsNil: Boolean
-  faviconLocalFileIDNotNil: Boolean
-  faviconLocalFileIDEqualFold: String
-  faviconLocalFileIDContainsFold: String
-  """
-  hero_image_local_file_id field predicates
-  """
-  heroImageLocalFileID: String
-  heroImageLocalFileIDNEQ: String
-  heroImageLocalFileIDIn: [String!]
-  heroImageLocalFileIDNotIn: [String!]
-  heroImageLocalFileIDContains: String
-  heroImageLocalFileIDHasPrefix: String
-  heroImageLocalFileIDHasSuffix: String
-  heroImageLocalFileIDIsNil: Boolean
-  heroImageLocalFileIDNotNil: Boolean
-  heroImageLocalFileIDEqualFold: String
-  heroImageLocalFileIDContainsFold: String
-  """
-  theme_mode field predicates
-  """
-  themeMode: TrustCenterSettingHistoryTrustCenterThemeMode
-  themeModeNEQ: TrustCenterSettingHistoryTrustCenterThemeMode
-  themeModeIn: [TrustCenterSettingHistoryTrustCenterThemeMode!]
-  themeModeNotIn: [TrustCenterSettingHistoryTrustCenterThemeMode!]
-  themeModeIsNil: Boolean
-  themeModeNotNil: Boolean
-  """
-  primary_color field predicates
-  """
-  primaryColor: String
-  primaryColorNEQ: String
-  primaryColorIn: [String!]
-  primaryColorNotIn: [String!]
-  primaryColorContains: String
-  primaryColorHasPrefix: String
-  primaryColorHasSuffix: String
-  primaryColorIsNil: Boolean
-  primaryColorNotNil: Boolean
-  primaryColorEqualFold: String
-  primaryColorContainsFold: String
-  """
-  font field predicates
-  """
-  font: String
-  fontNEQ: String
-  fontIn: [String!]
-  fontNotIn: [String!]
-  fontContains: String
-  fontHasPrefix: String
-  fontHasSuffix: String
-  fontIsNil: Boolean
-  fontNotNil: Boolean
-  fontEqualFold: String
-  fontContainsFold: String
-  """
-  foreground_color field predicates
-  """
-  foregroundColor: String
-  foregroundColorNEQ: String
-  foregroundColorIn: [String!]
-  foregroundColorNotIn: [String!]
-  foregroundColorContains: String
-  foregroundColorHasPrefix: String
-  foregroundColorHasSuffix: String
-  foregroundColorIsNil: Boolean
-  foregroundColorNotNil: Boolean
-  foregroundColorEqualFold: String
-  foregroundColorContainsFold: String
-  """
-  background_color field predicates
-  """
-  backgroundColor: String
-  backgroundColorNEQ: String
-  backgroundColorIn: [String!]
-  backgroundColorNotIn: [String!]
-  backgroundColorContains: String
-  backgroundColorHasPrefix: String
-  backgroundColorHasSuffix: String
-  backgroundColorIsNil: Boolean
-  backgroundColorNotNil: Boolean
-  backgroundColorEqualFold: String
-  backgroundColorContainsFold: String
-  """
-  accent_color field predicates
-  """
-  accentColor: String
-  accentColorNEQ: String
-  accentColorIn: [String!]
-  accentColorNotIn: [String!]
-  accentColorContains: String
-  accentColorHasPrefix: String
-  accentColorHasSuffix: String
-  accentColorIsNil: Boolean
-  accentColorNotNil: Boolean
-  accentColorEqualFold: String
-  accentColorContainsFold: String
-  """
-  secondary_background_color field predicates
-  """
-  secondaryBackgroundColor: String
-  secondaryBackgroundColorNEQ: String
-  secondaryBackgroundColorIn: [String!]
-  secondaryBackgroundColorNotIn: [String!]
-  secondaryBackgroundColorContains: String
-  secondaryBackgroundColorHasPrefix: String
-  secondaryBackgroundColorHasSuffix: String
-  secondaryBackgroundColorIsNil: Boolean
-  secondaryBackgroundColorNotNil: Boolean
-  secondaryBackgroundColorEqualFold: String
-  secondaryBackgroundColorContainsFold: String
-  """
-  secondary_foreground_color field predicates
-  """
-  secondaryForegroundColor: String
-  secondaryForegroundColorNEQ: String
-  secondaryForegroundColorIn: [String!]
-  secondaryForegroundColorNotIn: [String!]
-  secondaryForegroundColorContains: String
-  secondaryForegroundColorHasPrefix: String
-  secondaryForegroundColorHasSuffix: String
-  secondaryForegroundColorIsNil: Boolean
-  secondaryForegroundColorNotNil: Boolean
-  secondaryForegroundColorEqualFold: String
-  secondaryForegroundColorContainsFold: String
-  """
-  environment field predicates
-  """
-  environment: TrustCenterSettingHistoryTrustCenterEnvironment
-  environmentNEQ: TrustCenterSettingHistoryTrustCenterEnvironment
-  environmentIn: [TrustCenterSettingHistoryTrustCenterEnvironment!]
-  environmentNotIn: [TrustCenterSettingHistoryTrustCenterEnvironment!]
-  environmentIsNil: Boolean
-  environmentNotNil: Boolean
-  """
-  remove_branding field predicates
-  """
-  removeBranding: Boolean
-  removeBrandingNEQ: Boolean
-  removeBrandingIsNil: Boolean
-  removeBrandingNotNil: Boolean
-  """
-  company_domain field predicates
-  """
-  companyDomain: String
-  companyDomainNEQ: String
-  companyDomainIn: [String!]
-  companyDomainNotIn: [String!]
-  companyDomainContains: String
-  companyDomainHasPrefix: String
-  companyDomainHasSuffix: String
-  companyDomainIsNil: Boolean
-  companyDomainNotNil: Boolean
-  companyDomainEqualFold: String
-  companyDomainContainsFold: String
-  """
-  security_contact field predicates
-  """
-  securityContact: String
-  securityContactNEQ: String
-  securityContactIn: [String!]
-  securityContactNotIn: [String!]
-  securityContactContains: String
-  securityContactHasPrefix: String
-  securityContactHasSuffix: String
-  securityContactIsNil: Boolean
-  securityContactNotNil: Boolean
-  securityContactEqualFold: String
-  securityContactContainsFold: String
-  """
-  nda_approval_required field predicates
-  """
-  ndaApprovalRequired: Boolean
-  ndaApprovalRequiredNEQ: Boolean
-  ndaApprovalRequiredIsNil: Boolean
-  ndaApprovalRequiredNotNil: Boolean
-  """
-  allow_subscribers field predicates
-  """
-  allowSubscribers: Boolean
-  allowSubscribersNEQ: Boolean
-  allowSubscribersIsNil: Boolean
-  allowSubscribersNotNil: Boolean
-  """
-  notify_subscribers_on_subprocessor_change field predicates
-  """
-  notifySubscribersOnSubprocessorChange: Boolean
-  notifySubscribersOnSubprocessorChangeNEQ: Boolean
-  notifySubscribersOnSubprocessorChangeIsNil: Boolean
-  notifySubscribersOnSubprocessorChangeNotNil: Boolean
-  """
-  subprocessors_notified_at field predicates
-  """
-  subprocessorsNotifiedAt: Time
-  subprocessorsNotifiedAtGT: Time
-  subprocessorsNotifiedAtGTE: Time
-  subprocessorsNotifiedAtLT: Time
-  subprocessorsNotifiedAtLTE: Time
-  subprocessorsNotifiedAtIsNil: Boolean
-  subprocessorsNotifiedAtNotNil: Boolean
-  """
-  nda_approver_group_id field predicates
-  """
-  ndaApproverGroupID: String
-  ndaApproverGroupIDNEQ: String
-  ndaApproverGroupIDIn: [String!]
-  ndaApproverGroupIDNotIn: [String!]
-  ndaApproverGroupIDContains: String
-  ndaApproverGroupIDHasPrefix: String
-  ndaApproverGroupIDHasSuffix: String
-  ndaApproverGroupIDIsNil: Boolean
-  ndaApproverGroupIDNotNil: Boolean
-  ndaApproverGroupIDEqualFold: String
-  ndaApproverGroupIDContainsFold: String
-  """
-  status_page_url field predicates
-  """
-  statusPageURL: String
-  statusPageURLNEQ: String
-  statusPageURLIn: [String!]
-  statusPageURLNotIn: [String!]
-  statusPageURLContains: String
-  statusPageURLHasPrefix: String
-  statusPageURLHasSuffix: String
-  statusPageURLIsNil: Boolean
-  statusPageURLNotNil: Boolean
-  statusPageURLEqualFold: String
-  statusPageURLContainsFold: String
-  """
-  noindex_default_domain field predicates
-  """
-  noindexDefaultDomain: Boolean
-  noindexDefaultDomainNEQ: Boolean
-  noindexDefaultDomainIsNil: Boolean
-  noindexDefaultDomainNotNil: Boolean
 }
 type TrustCenterSubprocessorHistory implements Node {
   id: ID!
@@ -49541,60 +41056,6 @@ input TrustCenterSubprocessorHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
-  """
-  trust_center_subprocessor_kind_name field predicates
-  """
-  trustCenterSubprocessorKindName: String
-  trustCenterSubprocessorKindNameNEQ: String
-  trustCenterSubprocessorKindNameIn: [String!]
-  trustCenterSubprocessorKindNameNotIn: [String!]
-  trustCenterSubprocessorKindNameContains: String
-  trustCenterSubprocessorKindNameHasPrefix: String
-  trustCenterSubprocessorKindNameHasSuffix: String
-  trustCenterSubprocessorKindNameIsNil: Boolean
-  trustCenterSubprocessorKindNameNotNil: Boolean
-  trustCenterSubprocessorKindNameEqualFold: String
-  trustCenterSubprocessorKindNameContainsFold: String
-  """
-  trust_center_subprocessor_kind_id field predicates
-  """
-  trustCenterSubprocessorKindID: String
-  trustCenterSubprocessorKindIDNEQ: String
-  trustCenterSubprocessorKindIDIn: [String!]
-  trustCenterSubprocessorKindIDNotIn: [String!]
-  trustCenterSubprocessorKindIDContains: String
-  trustCenterSubprocessorKindIDHasPrefix: String
-  trustCenterSubprocessorKindIDHasSuffix: String
-  trustCenterSubprocessorKindIDIsNil: Boolean
-  trustCenterSubprocessorKindIDNotNil: Boolean
-  trustCenterSubprocessorKindIDEqualFold: String
-  trustCenterSubprocessorKindIDContainsFold: String
-  """
-  subprocessor_id field predicates
-  """
-  subprocessorID: String
-  subprocessorIDNEQ: String
-  subprocessorIDIn: [String!]
-  subprocessorIDNotIn: [String!]
-  subprocessorIDContains: String
-  subprocessorIDHasPrefix: String
-  subprocessorIDHasSuffix: String
-  subprocessorIDEqualFold: String
-  subprocessorIDContainsFold: String
-  """
-  trust_center_id field predicates
-  """
-  trustCenterID: String
-  trustCenterIDNEQ: String
-  trustCenterIDIn: [String!]
-  trustCenterIDNotIn: [String!]
-  trustCenterIDContains: String
-  trustCenterIDHasPrefix: String
-  trustCenterIDHasSuffix: String
-  trustCenterIDIsNil: Boolean
-  trustCenterIDNotNil: Boolean
-  trustCenterIDEqualFold: String
-  trustCenterIDContainsFold: String
 }
 type TrustCenterWatermarkConfigHistory implements Node {
   id: ID!
@@ -49849,117 +41310,6 @@ input TrustCenterWatermarkConfigHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  trust_center_id field predicates
-  """
-  trustCenterID: String
-  trustCenterIDNEQ: String
-  trustCenterIDIn: [String!]
-  trustCenterIDNotIn: [String!]
-  trustCenterIDContains: String
-  trustCenterIDHasPrefix: String
-  trustCenterIDHasSuffix: String
-  trustCenterIDIsNil: Boolean
-  trustCenterIDNotNil: Boolean
-  trustCenterIDEqualFold: String
-  trustCenterIDContainsFold: String
-  """
-  is_enabled field predicates
-  """
-  isEnabled: Boolean
-  isEnabledNEQ: Boolean
-  isEnabledIsNil: Boolean
-  isEnabledNotNil: Boolean
-  """
-  logo_id field predicates
-  """
-  logoID: String
-  logoIDNEQ: String
-  logoIDIn: [String!]
-  logoIDNotIn: [String!]
-  logoIDContains: String
-  logoIDHasPrefix: String
-  logoIDHasSuffix: String
-  logoIDIsNil: Boolean
-  logoIDNotNil: Boolean
-  logoIDEqualFold: String
-  logoIDContainsFold: String
-  """
-  text field predicates
-  """
-  text: String
-  textNEQ: String
-  textIn: [String!]
-  textNotIn: [String!]
-  textContains: String
-  textHasPrefix: String
-  textHasSuffix: String
-  textIsNil: Boolean
-  textNotNil: Boolean
-  textEqualFold: String
-  textContainsFold: String
-  """
-  font_size field predicates
-  """
-  fontSize: Float
-  fontSizeNEQ: Float
-  fontSizeIn: [Float!]
-  fontSizeNotIn: [Float!]
-  fontSizeGT: Float
-  fontSizeGTE: Float
-  fontSizeLT: Float
-  fontSizeLTE: Float
-  fontSizeIsNil: Boolean
-  fontSizeNotNil: Boolean
-  """
-  opacity field predicates
-  """
-  opacity: Float
-  opacityNEQ: Float
-  opacityIn: [Float!]
-  opacityNotIn: [Float!]
-  opacityGT: Float
-  opacityGTE: Float
-  opacityLT: Float
-  opacityLTE: Float
-  opacityIsNil: Boolean
-  opacityNotNil: Boolean
-  """
-  rotation field predicates
-  """
-  rotation: Float
-  rotationNEQ: Float
-  rotationIn: [Float!]
-  rotationNotIn: [Float!]
-  rotationGT: Float
-  rotationGTE: Float
-  rotationLT: Float
-  rotationLTE: Float
-  rotationIsNil: Boolean
-  rotationNotNil: Boolean
-  """
-  color field predicates
-  """
-  color: String
-  colorNEQ: String
-  colorIn: [String!]
-  colorNotIn: [String!]
-  colorContains: String
-  colorHasPrefix: String
-  colorHasSuffix: String
-  colorIsNil: Boolean
-  colorNotNil: Boolean
-  colorEqualFold: String
-  colorContainsFold: String
-  """
-  font field predicates
-  """
-  font: TrustCenterWatermarkConfigHistoryFont
-  fontNEQ: TrustCenterWatermarkConfigHistoryFont
-  fontIn: [TrustCenterWatermarkConfigHistoryFont!]
-  fontNotIn: [TrustCenterWatermarkConfigHistoryFont!]
-  fontIsNil: Boolean
-  fontNotNil: Boolean
 }
 type UserHistory implements Node {
   id: ID!
@@ -50212,220 +41562,6 @@ input UserHistoryWhereInput {
   updatedByNotNil: Boolean
   updatedByEqualFold: String
   updatedByContainsFold: String
-  """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
-  email field predicates
-  """
-  email: String
-  emailNEQ: String
-  emailIn: [String!]
-  emailNotIn: [String!]
-  emailContains: String
-  emailHasPrefix: String
-  emailHasSuffix: String
-  emailEqualFold: String
-  emailContainsFold: String
-  """
-  first_name field predicates
-  """
-  firstName: String
-  firstNameNEQ: String
-  firstNameIn: [String!]
-  firstNameNotIn: [String!]
-  firstNameContains: String
-  firstNameHasPrefix: String
-  firstNameHasSuffix: String
-  firstNameIsNil: Boolean
-  firstNameNotNil: Boolean
-  firstNameEqualFold: String
-  firstNameContainsFold: String
-  """
-  last_name field predicates
-  """
-  lastName: String
-  lastNameNEQ: String
-  lastNameIn: [String!]
-  lastNameNotIn: [String!]
-  lastNameContains: String
-  lastNameHasPrefix: String
-  lastNameHasSuffix: String
-  lastNameIsNil: Boolean
-  lastNameNotNil: Boolean
-  lastNameEqualFold: String
-  lastNameContainsFold: String
-  """
-  display_name field predicates
-  """
-  displayName: String
-  displayNameNEQ: String
-  displayNameIn: [String!]
-  displayNameNotIn: [String!]
-  displayNameContains: String
-  displayNameHasPrefix: String
-  displayNameHasSuffix: String
-  displayNameEqualFold: String
-  displayNameContainsFold: String
-  """
-  avatar_remote_url field predicates
-  """
-  avatarRemoteURL: String
-  avatarRemoteURLNEQ: String
-  avatarRemoteURLIn: [String!]
-  avatarRemoteURLNotIn: [String!]
-  avatarRemoteURLContains: String
-  avatarRemoteURLHasPrefix: String
-  avatarRemoteURLHasSuffix: String
-  avatarRemoteURLIsNil: Boolean
-  avatarRemoteURLNotNil: Boolean
-  avatarRemoteURLEqualFold: String
-  avatarRemoteURLContainsFold: String
-  """
-  avatar_local_file_id field predicates
-  """
-  avatarLocalFileID: String
-  avatarLocalFileIDNEQ: String
-  avatarLocalFileIDIn: [String!]
-  avatarLocalFileIDNotIn: [String!]
-  avatarLocalFileIDContains: String
-  avatarLocalFileIDHasPrefix: String
-  avatarLocalFileIDHasSuffix: String
-  avatarLocalFileIDIsNil: Boolean
-  avatarLocalFileIDNotNil: Boolean
-  avatarLocalFileIDEqualFold: String
-  avatarLocalFileIDContainsFold: String
-  """
-  avatar_updated_at field predicates
-  """
-  avatarUpdatedAt: Time
-  avatarUpdatedAtGT: Time
-  avatarUpdatedAtGTE: Time
-  avatarUpdatedAtLT: Time
-  avatarUpdatedAtLTE: Time
-  avatarUpdatedAtIsNil: Boolean
-  avatarUpdatedAtNotNil: Boolean
-  """
-  last_seen field predicates
-  """
-  lastSeen: Time
-  lastSeenGT: Time
-  lastSeenGTE: Time
-  lastSeenLT: Time
-  lastSeenLTE: Time
-  lastSeenIsNil: Boolean
-  lastSeenNotNil: Boolean
-  """
-  last_login_provider field predicates
-  """
-  lastLoginProvider: UserHistoryAuthProvider
-  lastLoginProviderNEQ: UserHistoryAuthProvider
-  lastLoginProviderIn: [UserHistoryAuthProvider!]
-  lastLoginProviderNotIn: [UserHistoryAuthProvider!]
-  lastLoginProviderIsNil: Boolean
-  lastLoginProviderNotNil: Boolean
-  """
-  sub field predicates
-  """
-  sub: String
-  subNEQ: String
-  subIn: [String!]
-  subNotIn: [String!]
-  subContains: String
-  subHasPrefix: String
-  subHasSuffix: String
-  subIsNil: Boolean
-  subNotNil: Boolean
-  subEqualFold: String
-  subContainsFold: String
-  """
-  auth_provider field predicates
-  """
-  authProvider: UserHistoryAuthProvider
-  authProviderNEQ: UserHistoryAuthProvider
-  authProviderIn: [UserHistoryAuthProvider!]
-  authProviderNotIn: [UserHistoryAuthProvider!]
-  """
-  role field predicates
-  """
-  role: UserHistoryRole
-  roleNEQ: UserHistoryRole
-  roleIn: [UserHistoryRole!]
-  roleNotIn: [UserHistoryRole!]
-  roleIsNil: Boolean
-  roleNotNil: Boolean
-  """
-  scim_external_id field predicates
-  """
-  scimExternalID: String
-  scimExternalIDNEQ: String
-  scimExternalIDIn: [String!]
-  scimExternalIDNotIn: [String!]
-  scimExternalIDContains: String
-  scimExternalIDHasPrefix: String
-  scimExternalIDHasSuffix: String
-  scimExternalIDIsNil: Boolean
-  scimExternalIDNotNil: Boolean
-  scimExternalIDEqualFold: String
-  scimExternalIDContainsFold: String
-  """
-  scim_username field predicates
-  """
-  scimUsername: String
-  scimUsernameNEQ: String
-  scimUsernameIn: [String!]
-  scimUsernameNotIn: [String!]
-  scimUsernameContains: String
-  scimUsernameHasPrefix: String
-  scimUsernameHasSuffix: String
-  scimUsernameIsNil: Boolean
-  scimUsernameNotNil: Boolean
-  scimUsernameEqualFold: String
-  scimUsernameContainsFold: String
-  """
-  scim_active field predicates
-  """
-  scimActive: Boolean
-  scimActiveNEQ: Boolean
-  scimActiveIsNil: Boolean
-  scimActiveNotNil: Boolean
-  """
-  scim_preferred_language field predicates
-  """
-  scimPreferredLanguage: String
-  scimPreferredLanguageNEQ: String
-  scimPreferredLanguageIn: [String!]
-  scimPreferredLanguageNotIn: [String!]
-  scimPreferredLanguageContains: String
-  scimPreferredLanguageHasPrefix: String
-  scimPreferredLanguageHasSuffix: String
-  scimPreferredLanguageIsNil: Boolean
-  scimPreferredLanguageNotNil: Boolean
-  scimPreferredLanguageEqualFold: String
-  scimPreferredLanguageContainsFold: String
-  """
-  scim_locale field predicates
-  """
-  scimLocale: String
-  scimLocaleNEQ: String
-  scimLocaleIn: [String!]
-  scimLocaleNotIn: [String!]
-  scimLocaleContains: String
-  scimLocaleHasPrefix: String
-  scimLocaleHasSuffix: String
-  scimLocaleIsNil: Boolean
-  scimLocaleNotNil: Boolean
-  scimLocaleEqualFold: String
-  scimLocaleContainsFold: String
 }
 type UserSettingHistory implements Node {
   id: ID!
@@ -50664,98 +41800,6 @@ input UserSettingHistoryWhereInput {
   updatedByImpersonatorNotNil: Boolean
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
-  """
-  user_id field predicates
-  """
-  userID: String
-  userIDNEQ: String
-  userIDIn: [String!]
-  userIDNotIn: [String!]
-  userIDContains: String
-  userIDHasPrefix: String
-  userIDHasSuffix: String
-  userIDIsNil: Boolean
-  userIDNotNil: Boolean
-  userIDEqualFold: String
-  userIDContainsFold: String
-  """
-  delegate_user_id field predicates
-  """
-  delegateUserID: String
-  delegateUserIDNEQ: String
-  delegateUserIDIn: [String!]
-  delegateUserIDNotIn: [String!]
-  delegateUserIDContains: String
-  delegateUserIDHasPrefix: String
-  delegateUserIDHasSuffix: String
-  delegateUserIDIsNil: Boolean
-  delegateUserIDNotNil: Boolean
-  delegateUserIDEqualFold: String
-  delegateUserIDContainsFold: String
-  """
-  delegate_start_at field predicates
-  """
-  delegateStartAt: Time
-  delegateStartAtGT: Time
-  delegateStartAtGTE: Time
-  delegateStartAtLT: Time
-  delegateStartAtLTE: Time
-  delegateStartAtIsNil: Boolean
-  delegateStartAtNotNil: Boolean
-  """
-  delegate_end_at field predicates
-  """
-  delegateEndAt: Time
-  delegateEndAtGT: Time
-  delegateEndAtGTE: Time
-  delegateEndAtLT: Time
-  delegateEndAtLTE: Time
-  delegateEndAtIsNil: Boolean
-  delegateEndAtNotNil: Boolean
-  """
-  locked field predicates
-  """
-  locked: Boolean
-  lockedNEQ: Boolean
-  """
-  silenced_at field predicates
-  """
-  silencedAt: Time
-  silencedAtGT: Time
-  silencedAtGTE: Time
-  silencedAtLT: Time
-  silencedAtLTE: Time
-  silencedAtIsNil: Boolean
-  silencedAtNotNil: Boolean
-  """
-  suspended_at field predicates
-  """
-  suspendedAt: Time
-  suspendedAtGT: Time
-  suspendedAtGTE: Time
-  suspendedAtLT: Time
-  suspendedAtLTE: Time
-  suspendedAtIsNil: Boolean
-  suspendedAtNotNil: Boolean
-  """
-  status field predicates
-  """
-  status: UserSettingHistoryUserStatus
-  statusNEQ: UserSettingHistoryUserStatus
-  statusIn: [UserSettingHistoryUserStatus!]
-  statusNotIn: [UserSettingHistoryUserStatus!]
-  """
-  email_confirmed field predicates
-  """
-  emailConfirmed: Boolean
-  emailConfirmedNEQ: Boolean
-  """
-  is_tfa_enabled field predicates
-  """
-  isTfaEnabled: Boolean
-  isTfaEnabledNEQ: Boolean
-  isTfaEnabledIsNil: Boolean
-  isTfaEnabledNotNil: Boolean
 }
 type VendorRiskScoreHistory implements Node {
   id: ID!
@@ -50778,6 +41822,34 @@ type VendorRiskScoreHistory implements Node {
   the ID of the organization owner of the object
   """
   ownerID: String
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String
   """
   stable key referencing a VendorScoringQuestionDef; used for grouping across vendors and resolving the current question definition
   """
@@ -50889,6 +41961,7 @@ enum VendorRiskScoreHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   question_key
   question_category
   impact
@@ -51060,151 +42133,6 @@ input VendorRiskScoreHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  question_key field predicates
-  """
-  questionKey: String
-  questionKeyNEQ: String
-  questionKeyIn: [String!]
-  questionKeyNotIn: [String!]
-  questionKeyContains: String
-  questionKeyHasPrefix: String
-  questionKeyHasSuffix: String
-  questionKeyEqualFold: String
-  questionKeyContainsFold: String
-  """
-  question_name field predicates
-  """
-  questionName: String
-  questionNameNEQ: String
-  questionNameIn: [String!]
-  questionNameNotIn: [String!]
-  questionNameContains: String
-  questionNameHasPrefix: String
-  questionNameHasSuffix: String
-  questionNameEqualFold: String
-  questionNameContainsFold: String
-  """
-  question_description field predicates
-  """
-  questionDescription: String
-  questionDescriptionNEQ: String
-  questionDescriptionIn: [String!]
-  questionDescriptionNotIn: [String!]
-  questionDescriptionContains: String
-  questionDescriptionHasPrefix: String
-  questionDescriptionHasSuffix: String
-  questionDescriptionIsNil: Boolean
-  questionDescriptionNotNil: Boolean
-  questionDescriptionEqualFold: String
-  questionDescriptionContainsFold: String
-  """
-  question_category field predicates
-  """
-  questionCategory: VendorRiskScoreHistoryVendorScoringCategory
-  questionCategoryNEQ: VendorRiskScoreHistoryVendorScoringCategory
-  questionCategoryIn: [VendorRiskScoreHistoryVendorScoringCategory!]
-  questionCategoryNotIn: [VendorRiskScoreHistoryVendorScoringCategory!]
-  """
-  answer_type field predicates
-  """
-  answerType: VendorRiskScoreHistoryVendorScoringAnswerType
-  answerTypeNEQ: VendorRiskScoreHistoryVendorScoringAnswerType
-  answerTypeIn: [VendorRiskScoreHistoryVendorScoringAnswerType!]
-  answerTypeNotIn: [VendorRiskScoreHistoryVendorScoringAnswerType!]
-  """
-  impact field predicates
-  """
-  impact: VendorRiskScoreHistoryVendorRiskImpact
-  impactNEQ: VendorRiskScoreHistoryVendorRiskImpact
-  impactIn: [VendorRiskScoreHistoryVendorRiskImpact!]
-  impactNotIn: [VendorRiskScoreHistoryVendorRiskImpact!]
-  """
-  likelihood field predicates
-  """
-  likelihood: VendorRiskScoreHistoryVendorRiskLikelihood
-  likelihoodNEQ: VendorRiskScoreHistoryVendorRiskLikelihood
-  likelihoodIn: [VendorRiskScoreHistoryVendorRiskLikelihood!]
-  likelihoodNotIn: [VendorRiskScoreHistoryVendorRiskLikelihood!]
-  """
-  score field predicates
-  """
-  score: Float
-  scoreNEQ: Float
-  scoreIn: [Float!]
-  scoreNotIn: [Float!]
-  scoreGT: Float
-  scoreGTE: Float
-  scoreLT: Float
-  scoreLTE: Float
-  """
-  answer field predicates
-  """
-  answer: String
-  answerNEQ: String
-  answerIn: [String!]
-  answerNotIn: [String!]
-  answerContains: String
-  answerHasPrefix: String
-  answerHasSuffix: String
-  answerIsNil: Boolean
-  answerNotNil: Boolean
-  answerEqualFold: String
-  answerContainsFold: String
-  """
-  notes field predicates
-  """
-  notes: String
-  notesNEQ: String
-  notesIn: [String!]
-  notesNotIn: [String!]
-  notesContains: String
-  notesHasPrefix: String
-  notesHasSuffix: String
-  notesIsNil: Boolean
-  notesNotNil: Boolean
-  notesEqualFold: String
-  notesContainsFold: String
-  """
-  vendor_scoring_config_id field predicates
-  """
-  vendorScoringConfigID: String
-  vendorScoringConfigIDNEQ: String
-  vendorScoringConfigIDIn: [String!]
-  vendorScoringConfigIDNotIn: [String!]
-  vendorScoringConfigIDContains: String
-  vendorScoringConfigIDHasPrefix: String
-  vendorScoringConfigIDHasSuffix: String
-  vendorScoringConfigIDIsNil: Boolean
-  vendorScoringConfigIDNotNil: Boolean
-  vendorScoringConfigIDEqualFold: String
-  vendorScoringConfigIDContainsFold: String
-  """
-  entity_id field predicates
-  """
-  entityID: String
-  entityIDNEQ: String
-  entityIDIn: [String!]
-  entityIDNotIn: [String!]
-  entityIDContains: String
-  entityIDHasPrefix: String
-  entityIDHasSuffix: String
-  entityIDEqualFold: String
-  entityIDContainsFold: String
-  """
-  assessment_response_id field predicates
-  """
-  assessmentResponseID: String
-  assessmentResponseIDNEQ: String
-  assessmentResponseIDIn: [String!]
-  assessmentResponseIDNotIn: [String!]
-  assessmentResponseIDContains: String
-  assessmentResponseIDHasPrefix: String
-  assessmentResponseIDHasSuffix: String
-  assessmentResponseIDIsNil: Boolean
-  assessmentResponseIDNotNil: Boolean
-  assessmentResponseIDEqualFold: String
-  assessmentResponseIDContainsFold: String
 }
 type VendorScoringConfigHistory implements Node {
   id: ID!
@@ -51430,13 +42358,6 @@ input VendorScoringConfigHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  scoring_mode field predicates
-  """
-  scoringMode: VendorScoringConfigHistoryVendorScoringMode
-  scoringModeNEQ: VendorScoringConfigHistoryVendorScoringMode
-  scoringModeIn: [VendorScoringConfigHistoryVendorScoringMode!]
-  scoringModeNotIn: [VendorScoringConfigHistoryVendorScoringMode!]
 }
 type VulnerabilityHistory implements Node {
   id: ID!
@@ -51479,6 +42400,14 @@ type VulnerabilityHistory implements Node {
   id of the integration run that last wrote this record
   """
   integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  identifier of the record in an external system
+  """
+  externalID: String!
   """
   the ID of the organization owner of the object
   """
@@ -51579,10 +42508,6 @@ type VulnerabilityHistory implements Node {
   security level of the vulnerability
   """
   securityLevel: VulnerabilityHistorySecurityLevel
-  """
-  external identifier from the integration source for the vulnerability
-  """
-  externalID: String!
   """
   CVE identifier for the vulnerability when applicable
   """
@@ -51798,10 +42723,10 @@ enum VulnerabilityHistoryOrderField {
   history_time
   created_at
   updated_at
+  external_id
   internal_owner
   external_owner_id
   security_level
-  external_id
   cve_id
   category
   severity
@@ -51926,88 +42851,6 @@ input VulnerabilityHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
-  source_definition_id field predicates
-  """
-  sourceDefinitionID: String
-  sourceDefinitionIDNEQ: String
-  sourceDefinitionIDIn: [String!]
-  sourceDefinitionIDNotIn: [String!]
-  sourceDefinitionIDContains: String
-  sourceDefinitionIDHasPrefix: String
-  sourceDefinitionIDHasSuffix: String
-  sourceDefinitionIDIsNil: Boolean
-  sourceDefinitionIDNotNil: Boolean
-  sourceDefinitionIDEqualFold: String
-  sourceDefinitionIDContainsFold: String
-  """
-  source_definition_version field predicates
-  """
-  sourceDefinitionVersion: String
-  sourceDefinitionVersionNEQ: String
-  sourceDefinitionVersionIn: [String!]
-  sourceDefinitionVersionNotIn: [String!]
-  sourceDefinitionVersionContains: String
-  sourceDefinitionVersionHasPrefix: String
-  sourceDefinitionVersionHasSuffix: String
-  sourceDefinitionVersionIsNil: Boolean
-  sourceDefinitionVersionNotNil: Boolean
-  sourceDefinitionVersionEqualFold: String
-  sourceDefinitionVersionContainsFold: String
-  """
-  source_instance_id field predicates
-  """
-  sourceInstanceID: String
-  sourceInstanceIDNEQ: String
-  sourceInstanceIDIn: [String!]
-  sourceInstanceIDNotIn: [String!]
-  sourceInstanceIDContains: String
-  sourceInstanceIDHasPrefix: String
-  sourceInstanceIDHasSuffix: String
-  sourceInstanceIDIsNil: Boolean
-  sourceInstanceIDNotNil: Boolean
-  sourceInstanceIDEqualFold: String
-  sourceInstanceIDContainsFold: String
-  """
-  managed_by field predicates
-  """
-  managedBy: String
-  managedByNEQ: String
-  managedByIn: [String!]
-  managedByNotIn: [String!]
-  managedByContains: String
-  managedByHasPrefix: String
-  managedByHasSuffix: String
-  managedByIsNil: Boolean
-  managedByNotNil: Boolean
-  managedByEqualFold: String
-  managedByContainsFold: String
-  """
-  integration_run_id field predicates
-  """
-  integrationRunID: String
-  integrationRunIDNEQ: String
-  integrationRunIDIn: [String!]
-  integrationRunIDNotIn: [String!]
-  integrationRunIDContains: String
-  integrationRunIDHasPrefix: String
-  integrationRunIDHasSuffix: String
-  integrationRunIDIsNil: Boolean
-  integrationRunIDNotNil: Boolean
-  integrationRunIDEqualFold: String
-  integrationRunIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -52021,739 +42864,6 @@ input VulnerabilityHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  internal_owner field predicates
-  """
-  internalOwner: String
-  internalOwnerNEQ: String
-  internalOwnerIn: [String!]
-  internalOwnerNotIn: [String!]
-  internalOwnerContains: String
-  internalOwnerHasPrefix: String
-  internalOwnerHasSuffix: String
-  internalOwnerIsNil: Boolean
-  internalOwnerNotNil: Boolean
-  internalOwnerEqualFold: String
-  internalOwnerContainsFold: String
-  """
-  internal_owner_user_id field predicates
-  """
-  internalOwnerUserID: String
-  internalOwnerUserIDNEQ: String
-  internalOwnerUserIDIn: [String!]
-  internalOwnerUserIDNotIn: [String!]
-  internalOwnerUserIDContains: String
-  internalOwnerUserIDHasPrefix: String
-  internalOwnerUserIDHasSuffix: String
-  internalOwnerUserIDIsNil: Boolean
-  internalOwnerUserIDNotNil: Boolean
-  internalOwnerUserIDEqualFold: String
-  internalOwnerUserIDContainsFold: String
-  """
-  internal_owner_group_id field predicates
-  """
-  internalOwnerGroupID: String
-  internalOwnerGroupIDNEQ: String
-  internalOwnerGroupIDIn: [String!]
-  internalOwnerGroupIDNotIn: [String!]
-  internalOwnerGroupIDContains: String
-  internalOwnerGroupIDHasPrefix: String
-  internalOwnerGroupIDHasSuffix: String
-  internalOwnerGroupIDIsNil: Boolean
-  internalOwnerGroupIDNotNil: Boolean
-  internalOwnerGroupIDEqualFold: String
-  internalOwnerGroupIDContainsFold: String
-  """
-  internal_owner_identity_holder_id field predicates
-  """
-  internalOwnerIdentityHolderID: String
-  internalOwnerIdentityHolderIDNEQ: String
-  internalOwnerIdentityHolderIDIn: [String!]
-  internalOwnerIdentityHolderIDNotIn: [String!]
-  internalOwnerIdentityHolderIDContains: String
-  internalOwnerIdentityHolderIDHasPrefix: String
-  internalOwnerIdentityHolderIDHasSuffix: String
-  internalOwnerIdentityHolderIDIsNil: Boolean
-  internalOwnerIdentityHolderIDNotNil: Boolean
-  internalOwnerIdentityHolderIDEqualFold: String
-  internalOwnerIdentityHolderIDContainsFold: String
-  """
-  reviewed_by field predicates
-  """
-  reviewedBy: String
-  reviewedByNEQ: String
-  reviewedByIn: [String!]
-  reviewedByNotIn: [String!]
-  reviewedByContains: String
-  reviewedByHasPrefix: String
-  reviewedByHasSuffix: String
-  reviewedByIsNil: Boolean
-  reviewedByNotNil: Boolean
-  reviewedByEqualFold: String
-  reviewedByContainsFold: String
-  """
-  reviewed_by_user_id field predicates
-  """
-  reviewedByUserID: String
-  reviewedByUserIDNEQ: String
-  reviewedByUserIDIn: [String!]
-  reviewedByUserIDNotIn: [String!]
-  reviewedByUserIDContains: String
-  reviewedByUserIDHasPrefix: String
-  reviewedByUserIDHasSuffix: String
-  reviewedByUserIDIsNil: Boolean
-  reviewedByUserIDNotNil: Boolean
-  reviewedByUserIDEqualFold: String
-  reviewedByUserIDContainsFold: String
-  """
-  reviewed_by_group_id field predicates
-  """
-  reviewedByGroupID: String
-  reviewedByGroupIDNEQ: String
-  reviewedByGroupIDIn: [String!]
-  reviewedByGroupIDNotIn: [String!]
-  reviewedByGroupIDContains: String
-  reviewedByGroupIDHasPrefix: String
-  reviewedByGroupIDHasSuffix: String
-  reviewedByGroupIDIsNil: Boolean
-  reviewedByGroupIDNotNil: Boolean
-  reviewedByGroupIDEqualFold: String
-  reviewedByGroupIDContainsFold: String
-  """
-  reviewed_by_identity_holder_id field predicates
-  """
-  reviewedByIdentityHolderID: String
-  reviewedByIdentityHolderIDNEQ: String
-  reviewedByIdentityHolderIDIn: [String!]
-  reviewedByIdentityHolderIDNotIn: [String!]
-  reviewedByIdentityHolderIDContains: String
-  reviewedByIdentityHolderIDHasPrefix: String
-  reviewedByIdentityHolderIDHasSuffix: String
-  reviewedByIdentityHolderIDIsNil: Boolean
-  reviewedByIdentityHolderIDNotNil: Boolean
-  reviewedByIdentityHolderIDEqualFold: String
-  reviewedByIdentityHolderIDContainsFold: String
-  """
-  assigned_to field predicates
-  """
-  assignedTo: String
-  assignedToNEQ: String
-  assignedToIn: [String!]
-  assignedToNotIn: [String!]
-  assignedToContains: String
-  assignedToHasPrefix: String
-  assignedToHasSuffix: String
-  assignedToIsNil: Boolean
-  assignedToNotNil: Boolean
-  assignedToEqualFold: String
-  assignedToContainsFold: String
-  """
-  assigned_to_user_id field predicates
-  """
-  assignedToUserID: String
-  assignedToUserIDNEQ: String
-  assignedToUserIDIn: [String!]
-  assignedToUserIDNotIn: [String!]
-  assignedToUserIDContains: String
-  assignedToUserIDHasPrefix: String
-  assignedToUserIDHasSuffix: String
-  assignedToUserIDIsNil: Boolean
-  assignedToUserIDNotNil: Boolean
-  assignedToUserIDEqualFold: String
-  assignedToUserIDContainsFold: String
-  """
-  assigned_to_group_id field predicates
-  """
-  assignedToGroupID: String
-  assignedToGroupIDNEQ: String
-  assignedToGroupIDIn: [String!]
-  assignedToGroupIDNotIn: [String!]
-  assignedToGroupIDContains: String
-  assignedToGroupIDHasPrefix: String
-  assignedToGroupIDHasSuffix: String
-  assignedToGroupIDIsNil: Boolean
-  assignedToGroupIDNotNil: Boolean
-  assignedToGroupIDEqualFold: String
-  assignedToGroupIDContainsFold: String
-  """
-  assigned_to_identity_holder_id field predicates
-  """
-  assignedToIdentityHolderID: String
-  assignedToIdentityHolderIDNEQ: String
-  assignedToIdentityHolderIDIn: [String!]
-  assignedToIdentityHolderIDNotIn: [String!]
-  assignedToIdentityHolderIDContains: String
-  assignedToIdentityHolderIDHasPrefix: String
-  assignedToIdentityHolderIDHasSuffix: String
-  assignedToIdentityHolderIDIsNil: Boolean
-  assignedToIdentityHolderIDNotNil: Boolean
-  assignedToIdentityHolderIDEqualFold: String
-  assignedToIdentityHolderIDContainsFold: String
-  """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  environment_name field predicates
-  """
-  environmentName: String
-  environmentNameNEQ: String
-  environmentNameIn: [String!]
-  environmentNameNotIn: [String!]
-  environmentNameContains: String
-  environmentNameHasPrefix: String
-  environmentNameHasSuffix: String
-  environmentNameIsNil: Boolean
-  environmentNameNotNil: Boolean
-  environmentNameEqualFold: String
-  environmentNameContainsFold: String
-  """
-  environment_id field predicates
-  """
-  environmentID: String
-  environmentIDNEQ: String
-  environmentIDIn: [String!]
-  environmentIDNotIn: [String!]
-  environmentIDContains: String
-  environmentIDHasPrefix: String
-  environmentIDHasSuffix: String
-  environmentIDIsNil: Boolean
-  environmentIDNotNil: Boolean
-  environmentIDEqualFold: String
-  environmentIDContainsFold: String
-  """
-  scope_name field predicates
-  """
-  scopeName: String
-  scopeNameNEQ: String
-  scopeNameIn: [String!]
-  scopeNameNotIn: [String!]
-  scopeNameContains: String
-  scopeNameHasPrefix: String
-  scopeNameHasSuffix: String
-  scopeNameIsNil: Boolean
-  scopeNameNotNil: Boolean
-  scopeNameEqualFold: String
-  scopeNameContainsFold: String
-  """
-  scope_id field predicates
-  """
-  scopeID: String
-  scopeIDNEQ: String
-  scopeIDIn: [String!]
-  scopeIDNotIn: [String!]
-  scopeIDContains: String
-  scopeIDHasPrefix: String
-  scopeIDHasSuffix: String
-  scopeIDIsNil: Boolean
-  scopeIDNotNil: Boolean
-  scopeIDEqualFold: String
-  scopeIDContainsFold: String
-  """
-  vulnerability_status_name field predicates
-  """
-  vulnerabilityStatusName: String
-  vulnerabilityStatusNameNEQ: String
-  vulnerabilityStatusNameIn: [String!]
-  vulnerabilityStatusNameNotIn: [String!]
-  vulnerabilityStatusNameContains: String
-  vulnerabilityStatusNameHasPrefix: String
-  vulnerabilityStatusNameHasSuffix: String
-  vulnerabilityStatusNameIsNil: Boolean
-  vulnerabilityStatusNameNotNil: Boolean
-  vulnerabilityStatusNameEqualFold: String
-  vulnerabilityStatusNameContainsFold: String
-  """
-  vulnerability_status_id field predicates
-  """
-  vulnerabilityStatusID: String
-  vulnerabilityStatusIDNEQ: String
-  vulnerabilityStatusIDIn: [String!]
-  vulnerabilityStatusIDNotIn: [String!]
-  vulnerabilityStatusIDContains: String
-  vulnerabilityStatusIDHasPrefix: String
-  vulnerabilityStatusIDHasSuffix: String
-  vulnerabilityStatusIDIsNil: Boolean
-  vulnerabilityStatusIDNotNil: Boolean
-  vulnerabilityStatusIDEqualFold: String
-  vulnerabilityStatusIDContainsFold: String
-  """
-  workflow_eligible_marker field predicates
-  """
-  workflowEligibleMarker: Boolean
-  workflowEligibleMarkerNEQ: Boolean
-  workflowEligibleMarkerIsNil: Boolean
-  workflowEligibleMarkerNotNil: Boolean
-  """
-  external_owner_id field predicates
-  """
-  externalOwnerID: String
-  externalOwnerIDNEQ: String
-  externalOwnerIDIn: [String!]
-  externalOwnerIDNotIn: [String!]
-  externalOwnerIDContains: String
-  externalOwnerIDHasPrefix: String
-  externalOwnerIDHasSuffix: String
-  externalOwnerIDIsNil: Boolean
-  externalOwnerIDNotNil: Boolean
-  externalOwnerIDEqualFold: String
-  externalOwnerIDContainsFold: String
-  """
-  security_level field predicates
-  """
-  securityLevel: VulnerabilityHistorySecurityLevel
-  securityLevelNEQ: VulnerabilityHistorySecurityLevel
-  securityLevelIn: [VulnerabilityHistorySecurityLevel!]
-  securityLevelNotIn: [VulnerabilityHistorySecurityLevel!]
-  securityLevelIsNil: Boolean
-  securityLevelNotNil: Boolean
-  """
-  external_id field predicates
-  """
-  externalID: String
-  externalIDNEQ: String
-  externalIDIn: [String!]
-  externalIDNotIn: [String!]
-  externalIDContains: String
-  externalIDHasPrefix: String
-  externalIDHasSuffix: String
-  externalIDEqualFold: String
-  externalIDContainsFold: String
-  """
-  cve_id field predicates
-  """
-  cveID: String
-  cveIDNEQ: String
-  cveIDIn: [String!]
-  cveIDNotIn: [String!]
-  cveIDContains: String
-  cveIDHasPrefix: String
-  cveIDHasSuffix: String
-  cveIDIsNil: Boolean
-  cveIDNotNil: Boolean
-  cveIDEqualFold: String
-  cveIDContainsFold: String
-  """
-  source field predicates
-  """
-  source: String
-  sourceNEQ: String
-  sourceIn: [String!]
-  sourceNotIn: [String!]
-  sourceContains: String
-  sourceHasPrefix: String
-  sourceHasSuffix: String
-  sourceIsNil: Boolean
-  sourceNotNil: Boolean
-  sourceEqualFold: String
-  sourceContainsFold: String
-  """
-  display_name field predicates
-  """
-  displayName: String
-  displayNameNEQ: String
-  displayNameIn: [String!]
-  displayNameNotIn: [String!]
-  displayNameContains: String
-  displayNameHasPrefix: String
-  displayNameHasSuffix: String
-  displayNameIsNil: Boolean
-  displayNameNotNil: Boolean
-  displayNameEqualFold: String
-  displayNameContainsFold: String
-  """
-  category field predicates
-  """
-  category: String
-  categoryNEQ: String
-  categoryIn: [String!]
-  categoryNotIn: [String!]
-  categoryContains: String
-  categoryHasPrefix: String
-  categoryHasSuffix: String
-  categoryIsNil: Boolean
-  categoryNotNil: Boolean
-  categoryEqualFold: String
-  categoryContainsFold: String
-  """
-  severity field predicates
-  """
-  severity: String
-  severityNEQ: String
-  severityIn: [String!]
-  severityNotIn: [String!]
-  severityContains: String
-  severityHasPrefix: String
-  severityHasSuffix: String
-  severityIsNil: Boolean
-  severityNotNil: Boolean
-  severityEqualFold: String
-  severityContainsFold: String
-  """
-  score field predicates
-  """
-  score: Float
-  scoreNEQ: Float
-  scoreIn: [Float!]
-  scoreNotIn: [Float!]
-  scoreGT: Float
-  scoreGTE: Float
-  scoreLT: Float
-  scoreLTE: Float
-  scoreIsNil: Boolean
-  scoreNotNil: Boolean
-  """
-  impact field predicates
-  """
-  impact: Float
-  impactNEQ: Float
-  impactIn: [Float!]
-  impactNotIn: [Float!]
-  impactGT: Float
-  impactGTE: Float
-  impactLT: Float
-  impactLTE: Float
-  impactIsNil: Boolean
-  impactNotNil: Boolean
-  """
-  exploitability field predicates
-  """
-  exploitability: Float
-  exploitabilityNEQ: Float
-  exploitabilityIn: [Float!]
-  exploitabilityNotIn: [Float!]
-  exploitabilityGT: Float
-  exploitabilityGTE: Float
-  exploitabilityLT: Float
-  exploitabilityLTE: Float
-  exploitabilityIsNil: Boolean
-  exploitabilityNotNil: Boolean
-  """
-  priority field predicates
-  """
-  priority: String
-  priorityNEQ: String
-  priorityIn: [String!]
-  priorityNotIn: [String!]
-  priorityContains: String
-  priorityHasPrefix: String
-  priorityHasSuffix: String
-  priorityIsNil: Boolean
-  priorityNotNil: Boolean
-  priorityEqualFold: String
-  priorityContainsFold: String
-  """
-  summary field predicates
-  """
-  summary: String
-  summaryNEQ: String
-  summaryIn: [String!]
-  summaryNotIn: [String!]
-  summaryContains: String
-  summaryHasPrefix: String
-  summaryHasSuffix: String
-  summaryIsNil: Boolean
-  summaryNotNil: Boolean
-  summaryEqualFold: String
-  summaryContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  vector field predicates
-  """
-  vector: String
-  vectorNEQ: String
-  vectorIn: [String!]
-  vectorNotIn: [String!]
-  vectorContains: String
-  vectorHasPrefix: String
-  vectorHasSuffix: String
-  vectorIsNil: Boolean
-  vectorNotNil: Boolean
-  vectorEqualFold: String
-  vectorContainsFold: String
-  """
-  remediation_sla field predicates
-  """
-  remediationSLA: Int
-  remediationSLANEQ: Int
-  remediationSLAGT: Int
-  remediationSLAGTE: Int
-  remediationSLALT: Int
-  remediationSLALTE: Int
-  remediationSLAIsNil: Boolean
-  remediationSLANotNil: Boolean
-  """
-  open field predicates
-  """
-  open: Boolean
-  openNEQ: Boolean
-  openIsNil: Boolean
-  openNotNil: Boolean
-  """
-  blocking field predicates
-  """
-  blocking: Boolean
-  blockingNEQ: Boolean
-  blockingIsNil: Boolean
-  blockingNotNil: Boolean
-  """
-  production field predicates
-  """
-  production: Boolean
-  productionNEQ: Boolean
-  productionIsNil: Boolean
-  productionNotNil: Boolean
-  """
-  public field predicates
-  """
-  public: Boolean
-  publicNEQ: Boolean
-  publicIsNil: Boolean
-  publicNotNil: Boolean
-  """
-  validated field predicates
-  """
-  validated: Boolean
-  validatedNEQ: Boolean
-  validatedIsNil: Boolean
-  validatedNotNil: Boolean
-  """
-  vulnerable_version_range field predicates
-  """
-  vulnerableVersionRange: String
-  vulnerableVersionRangeNEQ: String
-  vulnerableVersionRangeIn: [String!]
-  vulnerableVersionRangeNotIn: [String!]
-  vulnerableVersionRangeContains: String
-  vulnerableVersionRangeHasPrefix: String
-  vulnerableVersionRangeHasSuffix: String
-  vulnerableVersionRangeIsNil: Boolean
-  vulnerableVersionRangeNotNil: Boolean
-  vulnerableVersionRangeEqualFold: String
-  vulnerableVersionRangeContainsFold: String
-  """
-  first_patched_version field predicates
-  """
-  firstPatchedVersion: String
-  firstPatchedVersionNEQ: String
-  firstPatchedVersionIn: [String!]
-  firstPatchedVersionNotIn: [String!]
-  firstPatchedVersionContains: String
-  firstPatchedVersionHasPrefix: String
-  firstPatchedVersionHasSuffix: String
-  firstPatchedVersionIsNil: Boolean
-  firstPatchedVersionNotNil: Boolean
-  firstPatchedVersionEqualFold: String
-  firstPatchedVersionContainsFold: String
-  """
-  fix_available field predicates
-  """
-  fixAvailable: Boolean
-  fixAvailableNEQ: Boolean
-  fixAvailableIsNil: Boolean
-  fixAvailableNotNil: Boolean
-  """
-  package_name field predicates
-  """
-  packageName: String
-  packageNameNEQ: String
-  packageNameIn: [String!]
-  packageNameNotIn: [String!]
-  packageNameContains: String
-  packageNameHasPrefix: String
-  packageNameHasSuffix: String
-  packageNameIsNil: Boolean
-  packageNameNotNil: Boolean
-  packageNameEqualFold: String
-  packageNameContainsFold: String
-  """
-  package_ecosystem field predicates
-  """
-  packageEcosystem: String
-  packageEcosystemNEQ: String
-  packageEcosystemIn: [String!]
-  packageEcosystemNotIn: [String!]
-  packageEcosystemContains: String
-  packageEcosystemHasPrefix: String
-  packageEcosystemHasSuffix: String
-  packageEcosystemIsNil: Boolean
-  packageEcosystemNotNil: Boolean
-  packageEcosystemEqualFold: String
-  packageEcosystemContainsFold: String
-  """
-  manifest_path field predicates
-  """
-  manifestPath: String
-  manifestPathNEQ: String
-  manifestPathIn: [String!]
-  manifestPathNotIn: [String!]
-  manifestPathContains: String
-  manifestPathHasPrefix: String
-  manifestPathHasSuffix: String
-  manifestPathIsNil: Boolean
-  manifestPathNotNil: Boolean
-  manifestPathEqualFold: String
-  manifestPathContainsFold: String
-  """
-  dependency_scope field predicates
-  """
-  dependencyScope: String
-  dependencyScopeNEQ: String
-  dependencyScopeIn: [String!]
-  dependencyScopeNotIn: [String!]
-  dependencyScopeContains: String
-  dependencyScopeHasPrefix: String
-  dependencyScopeHasSuffix: String
-  dependencyScopeIsNil: Boolean
-  dependencyScopeNotNil: Boolean
-  dependencyScopeEqualFold: String
-  dependencyScopeContainsFold: String
-  """
-  published_at field predicates
-  """
-  publishedAt: DateTime
-  publishedAtGT: DateTime
-  publishedAtGTE: DateTime
-  publishedAtLT: DateTime
-  publishedAtLTE: DateTime
-  publishedAtIsNil: Boolean
-  publishedAtNotNil: Boolean
-  """
-  discovered_at field predicates
-  """
-  discoveredAt: DateTime
-  discoveredAtGT: DateTime
-  discoveredAtGTE: DateTime
-  discoveredAtLT: DateTime
-  discoveredAtLTE: DateTime
-  discoveredAtIsNil: Boolean
-  discoveredAtNotNil: Boolean
-  """
-  source_updated_at field predicates
-  """
-  sourceUpdatedAt: DateTime
-  sourceUpdatedAtGT: DateTime
-  sourceUpdatedAtGTE: DateTime
-  sourceUpdatedAtLT: DateTime
-  sourceUpdatedAtLTE: DateTime
-  sourceUpdatedAtIsNil: Boolean
-  sourceUpdatedAtNotNil: Boolean
-  """
-  dismissed_at field predicates
-  """
-  dismissedAt: DateTime
-  dismissedAtGT: DateTime
-  dismissedAtGTE: DateTime
-  dismissedAtLT: DateTime
-  dismissedAtLTE: DateTime
-  dismissedAtIsNil: Boolean
-  dismissedAtNotNil: Boolean
-  """
-  dismissed_reason field predicates
-  """
-  dismissedReason: String
-  dismissedReasonNEQ: String
-  dismissedReasonIn: [String!]
-  dismissedReasonNotIn: [String!]
-  dismissedReasonContains: String
-  dismissedReasonHasPrefix: String
-  dismissedReasonHasSuffix: String
-  dismissedReasonIsNil: Boolean
-  dismissedReasonNotNil: Boolean
-  dismissedReasonEqualFold: String
-  dismissedReasonContainsFold: String
-  """
-  dismissed_comment field predicates
-  """
-  dismissedComment: String
-  dismissedCommentNEQ: String
-  dismissedCommentIn: [String!]
-  dismissedCommentNotIn: [String!]
-  dismissedCommentContains: String
-  dismissedCommentHasPrefix: String
-  dismissedCommentHasSuffix: String
-  dismissedCommentIsNil: Boolean
-  dismissedCommentNotNil: Boolean
-  dismissedCommentEqualFold: String
-  dismissedCommentContainsFold: String
-  """
-  fixed_at field predicates
-  """
-  fixedAt: DateTime
-  fixedAtGT: DateTime
-  fixedAtGTE: DateTime
-  fixedAtLT: DateTime
-  fixedAtLTE: DateTime
-  fixedAtIsNil: Boolean
-  fixedAtNotNil: Boolean
-  """
-  auto_dismissed_at field predicates
-  """
-  autoDismissedAt: DateTime
-  autoDismissedAtGT: DateTime
-  autoDismissedAtGTE: DateTime
-  autoDismissedAtLT: DateTime
-  autoDismissedAtLTE: DateTime
-  autoDismissedAtIsNil: Boolean
-  autoDismissedAtNotNil: Boolean
-  """
-  external_uri field predicates
-  """
-  externalURI: String
-  externalURINEQ: String
-  externalURIIn: [String!]
-  externalURINotIn: [String!]
-  externalURIContains: String
-  externalURIHasPrefix: String
-  externalURIHasSuffix: String
-  externalURIIsNil: Boolean
-  externalURINotNil: Boolean
-  externalURIEqualFold: String
-  externalURIContainsFold: String
 }
 type WorkflowAssignmentHistory implements Node {
   id: ID!
@@ -53013,18 +43123,6 @@ input WorkflowAssignmentHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -53038,130 +43136,6 @@ input WorkflowAssignmentHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  workflow_instance_id field predicates
-  """
-  workflowInstanceID: String
-  workflowInstanceIDNEQ: String
-  workflowInstanceIDIn: [String!]
-  workflowInstanceIDNotIn: [String!]
-  workflowInstanceIDContains: String
-  workflowInstanceIDHasPrefix: String
-  workflowInstanceIDHasSuffix: String
-  workflowInstanceIDEqualFold: String
-  workflowInstanceIDContainsFold: String
-  """
-  assignment_key field predicates
-  """
-  assignmentKey: String
-  assignmentKeyNEQ: String
-  assignmentKeyIn: [String!]
-  assignmentKeyNotIn: [String!]
-  assignmentKeyContains: String
-  assignmentKeyHasPrefix: String
-  assignmentKeyHasSuffix: String
-  assignmentKeyEqualFold: String
-  assignmentKeyContainsFold: String
-  """
-  role field predicates
-  """
-  role: String
-  roleNEQ: String
-  roleIn: [String!]
-  roleNotIn: [String!]
-  roleContains: String
-  roleHasPrefix: String
-  roleHasSuffix: String
-  roleEqualFold: String
-  roleContainsFold: String
-  """
-  label field predicates
-  """
-  label: String
-  labelNEQ: String
-  labelIn: [String!]
-  labelNotIn: [String!]
-  labelContains: String
-  labelHasPrefix: String
-  labelHasSuffix: String
-  labelIsNil: Boolean
-  labelNotNil: Boolean
-  labelEqualFold: String
-  labelContainsFold: String
-  """
-  required field predicates
-  """
-  required: Boolean
-  requiredNEQ: Boolean
-  """
-  status field predicates
-  """
-  status: WorkflowAssignmentHistoryWorkflowAssignmentStatus
-  statusNEQ: WorkflowAssignmentHistoryWorkflowAssignmentStatus
-  statusIn: [WorkflowAssignmentHistoryWorkflowAssignmentStatus!]
-  statusNotIn: [WorkflowAssignmentHistoryWorkflowAssignmentStatus!]
-  """
-  decided_at field predicates
-  """
-  decidedAt: Time
-  decidedAtGT: Time
-  decidedAtGTE: Time
-  decidedAtLT: Time
-  decidedAtLTE: Time
-  decidedAtIsNil: Boolean
-  decidedAtNotNil: Boolean
-  """
-  actor_user_id field predicates
-  """
-  actorUserID: String
-  actorUserIDNEQ: String
-  actorUserIDIn: [String!]
-  actorUserIDNotIn: [String!]
-  actorUserIDContains: String
-  actorUserIDHasPrefix: String
-  actorUserIDHasSuffix: String
-  actorUserIDIsNil: Boolean
-  actorUserIDNotNil: Boolean
-  actorUserIDEqualFold: String
-  actorUserIDContainsFold: String
-  """
-  actor_group_id field predicates
-  """
-  actorGroupID: String
-  actorGroupIDNEQ: String
-  actorGroupIDIn: [String!]
-  actorGroupIDNotIn: [String!]
-  actorGroupIDContains: String
-  actorGroupIDHasPrefix: String
-  actorGroupIDHasSuffix: String
-  actorGroupIDIsNil: Boolean
-  actorGroupIDNotNil: Boolean
-  actorGroupIDEqualFold: String
-  actorGroupIDContainsFold: String
-  """
-  notes field predicates
-  """
-  notes: String
-  notesNEQ: String
-  notesIn: [String!]
-  notesNotIn: [String!]
-  notesContains: String
-  notesHasPrefix: String
-  notesHasSuffix: String
-  notesIsNil: Boolean
-  notesNotNil: Boolean
-  notesEqualFold: String
-  notesContainsFold: String
-  """
-  due_at field predicates
-  """
-  dueAt: Time
-  dueAtGT: Time
-  dueAtGTE: Time
-  dueAtLT: Time
-  dueAtLTE: Time
-  dueAtIsNil: Boolean
-  dueAtNotNil: Boolean
 }
 """
 WorkflowAssignmentHistoryWorkflowAssignmentStatus is enum for the field status
@@ -53386,18 +43360,6 @@ input WorkflowAssignmentTargetHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -53411,67 +43373,6 @@ input WorkflowAssignmentTargetHistoryWhereInput {
   ownerIDNotNil: Boolean
   ownerIDEqualFold: String
   ownerIDContainsFold: String
-  """
-  workflow_assignment_id field predicates
-  """
-  workflowAssignmentID: String
-  workflowAssignmentIDNEQ: String
-  workflowAssignmentIDIn: [String!]
-  workflowAssignmentIDNotIn: [String!]
-  workflowAssignmentIDContains: String
-  workflowAssignmentIDHasPrefix: String
-  workflowAssignmentIDHasSuffix: String
-  workflowAssignmentIDEqualFold: String
-  workflowAssignmentIDContainsFold: String
-  """
-  target_type field predicates
-  """
-  targetType: WorkflowAssignmentTargetHistoryWorkflowTargetType
-  targetTypeNEQ: WorkflowAssignmentTargetHistoryWorkflowTargetType
-  targetTypeIn: [WorkflowAssignmentTargetHistoryWorkflowTargetType!]
-  targetTypeNotIn: [WorkflowAssignmentTargetHistoryWorkflowTargetType!]
-  """
-  target_user_id field predicates
-  """
-  targetUserID: String
-  targetUserIDNEQ: String
-  targetUserIDIn: [String!]
-  targetUserIDNotIn: [String!]
-  targetUserIDContains: String
-  targetUserIDHasPrefix: String
-  targetUserIDHasSuffix: String
-  targetUserIDIsNil: Boolean
-  targetUserIDNotNil: Boolean
-  targetUserIDEqualFold: String
-  targetUserIDContainsFold: String
-  """
-  target_group_id field predicates
-  """
-  targetGroupID: String
-  targetGroupIDNEQ: String
-  targetGroupIDIn: [String!]
-  targetGroupIDNotIn: [String!]
-  targetGroupIDContains: String
-  targetGroupIDHasPrefix: String
-  targetGroupIDHasSuffix: String
-  targetGroupIDIsNil: Boolean
-  targetGroupIDNotNil: Boolean
-  targetGroupIDEqualFold: String
-  targetGroupIDContainsFold: String
-  """
-  resolver_key field predicates
-  """
-  resolverKey: String
-  resolverKeyNEQ: String
-  resolverKeyIn: [String!]
-  resolverKeyNotIn: [String!]
-  resolverKeyContains: String
-  resolverKeyHasPrefix: String
-  resolverKeyHasSuffix: String
-  resolverKeyIsNil: Boolean
-  resolverKeyNotNil: Boolean
-  resolverKeyEqualFold: String
-  resolverKeyContainsFold: String
 }
 """
 WorkflowAssignmentTargetHistoryWorkflowTargetType is enum for the field target_type
@@ -53737,18 +43638,6 @@ input WorkflowDefinitionHistoryWhereInput {
   updatedByImpersonatorEqualFold: String
   updatedByImpersonatorContainsFold: String
   """
-  display_id field predicates
-  """
-  displayID: String
-  displayIDNEQ: String
-  displayIDIn: [String!]
-  displayIDNotIn: [String!]
-  displayIDContains: String
-  displayIDHasPrefix: String
-  displayIDHasSuffix: String
-  displayIDEqualFold: String
-  displayIDContainsFold: String
-  """
   owner_id field predicates
   """
   ownerID: String
@@ -53763,86 +43652,6 @@ input WorkflowDefinitionHistoryWhereInput {
   ownerIDEqualFold: String
   ownerIDContainsFold: String
   """
-  system_owned field predicates
-  """
-  systemOwned: Boolean
-  systemOwnedNEQ: Boolean
-  systemOwnedIsNil: Boolean
-  systemOwnedNotNil: Boolean
-  """
-  internal_notes field predicates
-  """
-  internalNotes: String
-  internalNotesNEQ: String
-  internalNotesIn: [String!]
-  internalNotesNotIn: [String!]
-  internalNotesContains: String
-  internalNotesHasPrefix: String
-  internalNotesHasSuffix: String
-  internalNotesIsNil: Boolean
-  internalNotesNotNil: Boolean
-  internalNotesEqualFold: String
-  internalNotesContainsFold: String
-  """
-  system_internal_id field predicates
-  """
-  systemInternalID: String
-  systemInternalIDNEQ: String
-  systemInternalIDIn: [String!]
-  systemInternalIDNotIn: [String!]
-  systemInternalIDContains: String
-  systemInternalIDHasPrefix: String
-  systemInternalIDHasSuffix: String
-  systemInternalIDIsNil: Boolean
-  systemInternalIDNotNil: Boolean
-  systemInternalIDEqualFold: String
-  systemInternalIDContainsFold: String
-  """
-  name field predicates
-  """
-  name: String
-  nameNEQ: String
-  nameIn: [String!]
-  nameNotIn: [String!]
-  nameContains: String
-  nameHasPrefix: String
-  nameHasSuffix: String
-  nameEqualFold: String
-  nameContainsFold: String
-  """
-  description field predicates
-  """
-  description: String
-  descriptionNEQ: String
-  descriptionIn: [String!]
-  descriptionNotIn: [String!]
-  descriptionContains: String
-  descriptionHasPrefix: String
-  descriptionHasSuffix: String
-  descriptionIsNil: Boolean
-  descriptionNotNil: Boolean
-  descriptionEqualFold: String
-  descriptionContainsFold: String
-  """
-  workflow_kind field predicates
-  """
-  workflowKind: WorkflowDefinitionHistoryWorkflowKind
-  workflowKindNEQ: WorkflowDefinitionHistoryWorkflowKind
-  workflowKindIn: [WorkflowDefinitionHistoryWorkflowKind!]
-  workflowKindNotIn: [WorkflowDefinitionHistoryWorkflowKind!]
-  """
-  schema_type field predicates
-  """
-  schemaType: String
-  schemaTypeNEQ: String
-  schemaTypeIn: [String!]
-  schemaTypeNotIn: [String!]
-  schemaTypeContains: String
-  schemaTypeHasPrefix: String
-  schemaTypeHasSuffix: String
-  schemaTypeEqualFold: String
-  schemaTypeContainsFold: String
-  """
   revision field predicates
   """
   revision: Int
@@ -53851,40 +43660,6 @@ input WorkflowDefinitionHistoryWhereInput {
   revisionGTE: Int
   revisionLT: Int
   revisionLTE: Int
-  """
-  draft field predicates
-  """
-  draft: Boolean
-  draftNEQ: Boolean
-  """
-  published_at field predicates
-  """
-  publishedAt: Time
-  publishedAtGT: Time
-  publishedAtGTE: Time
-  publishedAtLT: Time
-  publishedAtLTE: Time
-  publishedAtIsNil: Boolean
-  publishedAtNotNil: Boolean
-  """
-  cooldown_seconds field predicates
-  """
-  cooldownSeconds: Int
-  cooldownSecondsNEQ: Int
-  cooldownSecondsGT: Int
-  cooldownSecondsGTE: Int
-  cooldownSecondsLT: Int
-  cooldownSecondsLTE: Int
-  """
-  is_default field predicates
-  """
-  isDefault: Boolean
-  isDefaultNEQ: Boolean
-  """
-  active field predicates
-  """
-  active: Boolean
-  activeNEQ: Boolean
 }
 """
 WorkflowDefinitionHistoryWorkflowKind is enum for the field workflow_kind
@@ -53945,6 +43720,10 @@ func (ec *executionContext) childFields_ActionPlanHistory(ctx context.Context, f
 		return ec.fieldContext_ActionPlanHistory_managedBy(ctx, field)
 	case "integrationRunID":
 		return ec.fieldContext_ActionPlanHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_ActionPlanHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_ActionPlanHistory_externalID(ctx, field)
 	case "name":
 		return ec.fieldContext_ActionPlanHistory_name(ctx, field)
 	case "status":
@@ -54001,6 +43780,14 @@ func (ec *executionContext) childFields_ActionPlanHistory(ctx context.Context, f
 		return ec.fieldContext_ActionPlanHistory_actionPlanKindID(ctx, field)
 	case "workflowEligibleMarker":
 		return ec.fieldContext_ActionPlanHistory_workflowEligibleMarker(ctx, field)
+	case "internalOwner":
+		return ec.fieldContext_ActionPlanHistory_internalOwner(ctx, field)
+	case "internalOwnerUserID":
+		return ec.fieldContext_ActionPlanHistory_internalOwnerUserID(ctx, field)
+	case "internalOwnerGroupID":
+		return ec.fieldContext_ActionPlanHistory_internalOwnerGroupID(ctx, field)
+	case "internalOwnerIdentityHolderID":
+		return ec.fieldContext_ActionPlanHistory_internalOwnerIdentityHolderID(ctx, field)
 	case "title":
 		return ec.fieldContext_ActionPlanHistory_title(ctx, field)
 	case "description":
@@ -54071,6 +43858,20 @@ func (ec *executionContext) childFields_AssessmentHistory(ctx context.Context, f
 		return ec.fieldContext_AssessmentHistory_updatedByImpersonator(ctx, field)
 	case "tags":
 		return ec.fieldContext_AssessmentHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_AssessmentHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_AssessmentHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_AssessmentHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_AssessmentHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_AssessmentHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_AssessmentHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_AssessmentHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_AssessmentHistory_ownerID(ctx, field)
 	case "systemOwned":
@@ -54139,6 +43940,20 @@ func (ec *executionContext) childFields_AssessmentPolicyHistory(ctx context.Cont
 		return ec.fieldContext_AssessmentPolicyHistory_updatedBy(ctx, field)
 	case "updatedByImpersonator":
 		return ec.fieldContext_AssessmentPolicyHistory_updatedByImpersonator(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_AssessmentPolicyHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_AssessmentPolicyHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_AssessmentPolicyHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_AssessmentPolicyHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_AssessmentPolicyHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_AssessmentPolicyHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_AssessmentPolicyHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_AssessmentPolicyHistory_ownerID(ctx, field)
 	case "assessmentID":
@@ -54299,6 +44114,10 @@ func (ec *executionContext) childFields_AssetHistory(ctx context.Context, field 
 		return ec.fieldContext_AssetHistory_managedBy(ctx, field)
 	case "integrationRunID":
 		return ec.fieldContext_AssetHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_AssetHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_AssetHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_AssetHistory_ownerID(ctx, field)
 	case "internalOwner":
@@ -54435,6 +44254,20 @@ func (ec *executionContext) childFields_CampaignHistory(ctx context.Context, fie
 		return ec.fieldContext_CampaignHistory_displayID(ctx, field)
 	case "tags":
 		return ec.fieldContext_CampaignHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_CampaignHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_CampaignHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_CampaignHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_CampaignHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_CampaignHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_CampaignHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_CampaignHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_CampaignHistory_ownerID(ctx, field)
 	case "internalOwner":
@@ -54633,6 +44466,10 @@ func (ec *executionContext) childFields_ContactHistory(ctx context.Context, fiel
 		return ec.fieldContext_ContactHistory_managedBy(ctx, field)
 	case "integrationRunID":
 		return ec.fieldContext_ContactHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_ContactHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_ContactHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_ContactHistory_ownerID(ctx, field)
 	case "fullName":
@@ -54649,8 +44486,6 @@ func (ec *executionContext) childFields_ContactHistory(ctx context.Context, fiel
 		return ec.fieldContext_ContactHistory_address(ctx, field)
 	case "status":
 		return ec.fieldContext_ContactHistory_status(ctx, field)
-	case "externalID":
-		return ec.fieldContext_ContactHistory_externalID(ctx, field)
 	case "integrationID":
 		return ec.fieldContext_ContactHistory_integrationID(ctx, field)
 	case "observedAt":
@@ -54705,6 +44540,20 @@ func (ec *executionContext) childFields_ControlHistory(ctx context.Context, fiel
 		return ec.fieldContext_ControlHistory_displayID(ctx, field)
 	case "tags":
 		return ec.fieldContext_ControlHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_ControlHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_ControlHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_ControlHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_ControlHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_ControlHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_ControlHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_ControlHistory_externalID(ctx, field)
 	case "externalUUID":
 		return ec.fieldContext_ControlHistory_externalUUID(ctx, field)
 	case "title":
@@ -54777,6 +44626,10 @@ func (ec *executionContext) childFields_ControlHistory(ctx context.Context, fiel
 		return ec.fieldContext_ControlHistory_controlKindName(ctx, field)
 	case "controlKindID":
 		return ec.fieldContext_ControlHistory_controlKindID(ctx, field)
+	case "controlOriginName":
+		return ec.fieldContext_ControlHistory_controlOriginName(ctx, field)
+	case "controlOriginID":
+		return ec.fieldContext_ControlHistory_controlOriginID(ctx, field)
 	case "environmentName":
 		return ec.fieldContext_ControlHistory_environmentName(ctx, field)
 	case "environmentID":
@@ -54843,14 +44696,46 @@ func (ec *executionContext) childFields_ControlImplementationHistory(ctx context
 		return ec.fieldContext_ControlImplementationHistory_updatedByImpersonator(ctx, field)
 	case "tags":
 		return ec.fieldContext_ControlImplementationHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_ControlImplementationHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_ControlImplementationHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_ControlImplementationHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_ControlImplementationHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_ControlImplementationHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_ControlImplementationHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_ControlImplementationHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_ControlImplementationHistory_ownerID(ctx, field)
+	case "internalOwner":
+		return ec.fieldContext_ControlImplementationHistory_internalOwner(ctx, field)
+	case "internalOwnerUserID":
+		return ec.fieldContext_ControlImplementationHistory_internalOwnerUserID(ctx, field)
+	case "internalOwnerGroupID":
+		return ec.fieldContext_ControlImplementationHistory_internalOwnerGroupID(ctx, field)
+	case "internalOwnerIdentityHolderID":
+		return ec.fieldContext_ControlImplementationHistory_internalOwnerIdentityHolderID(ctx, field)
+	case "delegateName":
+		return ec.fieldContext_ControlImplementationHistory_delegateName(ctx, field)
+	case "delegateUserID":
+		return ec.fieldContext_ControlImplementationHistory_delegateUserID(ctx, field)
+	case "delegateGroupID":
+		return ec.fieldContext_ControlImplementationHistory_delegateGroupID(ctx, field)
+	case "delegateIdentityHolderID":
+		return ec.fieldContext_ControlImplementationHistory_delegateIdentityHolderID(ctx, field)
 	case "systemOwned":
 		return ec.fieldContext_ControlImplementationHistory_systemOwned(ctx, field)
 	case "internalNotes":
 		return ec.fieldContext_ControlImplementationHistory_internalNotes(ctx, field)
 	case "systemInternalID":
 		return ec.fieldContext_ControlImplementationHistory_systemInternalID(ctx, field)
+	case "title":
+		return ec.fieldContext_ControlImplementationHistory_title(ctx, field)
 	case "status":
 		return ec.fieldContext_ControlImplementationHistory_status(ctx, field)
 	case "implementationDate":
@@ -54915,6 +44800,20 @@ func (ec *executionContext) childFields_ControlObjectiveHistory(ctx context.Cont
 		return ec.fieldContext_ControlObjectiveHistory_tags(ctx, field)
 	case "revision":
 		return ec.fieldContext_ControlObjectiveHistory_revision(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_ControlObjectiveHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_ControlObjectiveHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_ControlObjectiveHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_ControlObjectiveHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_ControlObjectiveHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_ControlObjectiveHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_ControlObjectiveHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_ControlObjectiveHistory_ownerID(ctx, field)
 	case "systemOwned":
@@ -55005,6 +44904,8 @@ func (ec *executionContext) childFields_CustomDomainHistory(ctx context.Context,
 		return ec.fieldContext_CustomDomainHistory_trustCenterID(ctx, field)
 	case "domainType":
 		return ec.fieldContext_CustomDomainHistory_domainType(ctx, field)
+	case "purpose":
+		return ec.fieldContext_CustomDomainHistory_purpose(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type CustomDomainHistory", field.Name)
 }
@@ -55167,6 +45068,20 @@ func (ec *executionContext) childFields_EmailTemplateHistory(ctx context.Context
 		return ec.fieldContext_EmailTemplateHistory_updatedByImpersonator(ctx, field)
 	case "revision":
 		return ec.fieldContext_EmailTemplateHistory_revision(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_EmailTemplateHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_EmailTemplateHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_EmailTemplateHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_EmailTemplateHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_EmailTemplateHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_EmailTemplateHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_EmailTemplateHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_EmailTemplateHistory_ownerID(ctx, field)
 	case "systemOwned":
@@ -55261,6 +45176,10 @@ func (ec *executionContext) childFields_EntityHistory(ctx context.Context, field
 		return ec.fieldContext_EntityHistory_managedBy(ctx, field)
 	case "integrationRunID":
 		return ec.fieldContext_EntityHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_EntityHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_EntityHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_EntityHistory_ownerID(ctx, field)
 	case "internalOwner":
@@ -55287,12 +45206,14 @@ func (ec *executionContext) childFields_EntityHistory(ctx context.Context, field
 		return ec.fieldContext_EntityHistory_internalNotes(ctx, field)
 	case "systemInternalID":
 		return ec.fieldContext_EntityHistory_systemInternalID(ctx, field)
-	case "catalogEntityID":
-		return ec.fieldContext_EntityHistory_catalogEntityID(ctx, field)
+	case "catalogID":
+		return ec.fieldContext_EntityHistory_catalogID(ctx, field)
 	case "externallyVisible":
 		return ec.fieldContext_EntityHistory_externallyVisible(ctx, field)
-	case "catalogEntityKey":
-		return ec.fieldContext_EntityHistory_catalogEntityKey(ctx, field)
+	case "catalogKey":
+		return ec.fieldContext_EntityHistory_catalogKey(ctx, field)
+	case "rawIngestPayload":
+		return ec.fieldContext_EntityHistory_rawIngestPayload(ctx, field)
 	case "entityRelationshipStateName":
 		return ec.fieldContext_EntityHistory_entityRelationshipStateName(ctx, field)
 	case "entityRelationshipStateID":
@@ -55305,6 +45226,10 @@ func (ec *executionContext) childFields_EntityHistory(ctx context.Context, field
 		return ec.fieldContext_EntityHistory_entitySourceTypeName(ctx, field)
 	case "entitySourceTypeID":
 		return ec.fieldContext_EntityHistory_entitySourceTypeID(ctx, field)
+	case "entityCategoryName":
+		return ec.fieldContext_EntityHistory_entityCategoryName(ctx, field)
+	case "entityCategoryID":
+		return ec.fieldContext_EntityHistory_entityCategoryID(ctx, field)
 	case "environmentName":
 		return ec.fieldContext_EntityHistory_environmentName(ctx, field)
 	case "environmentID":
@@ -55383,10 +45308,12 @@ func (ec *executionContext) childFields_EntityHistory(ctx context.Context, field
 		return ec.fieldContext_EntityHistory_logoRemoteURL(ctx, field)
 	case "logoFileID":
 		return ec.fieldContext_EntityHistory_logoFileID(ctx, field)
-	case "externalID":
-		return ec.fieldContext_EntityHistory_externalID(ctx, field)
 	case "observedAt":
 		return ec.fieldContext_EntityHistory_observedAt(ctx, field)
+	case "vatNumber":
+		return ec.fieldContext_EntityHistory_vatNumber(ctx, field)
+	case "address":
+		return ec.fieldContext_EntityHistory_address(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type EntityHistory", field.Name)
 }
@@ -55495,6 +45422,20 @@ func (ec *executionContext) childFields_EvidenceHistory(ctx context.Context, fie
 		return ec.fieldContext_EvidenceHistory_displayID(ctx, field)
 	case "tags":
 		return ec.fieldContext_EvidenceHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_EvidenceHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_EvidenceHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_EvidenceHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_EvidenceHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_EvidenceHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_EvidenceHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_EvidenceHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_EvidenceHistory_ownerID(ctx, field)
 	case "environmentName":
@@ -55757,6 +45698,10 @@ func (ec *executionContext) childFields_FindingHistory(ctx context.Context, fiel
 		return ec.fieldContext_FindingHistory_managedBy(ctx, field)
 	case "integrationRunID":
 		return ec.fieldContext_FindingHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_FindingHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_FindingHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_FindingHistory_ownerID(ctx, field)
 	case "internalOwner":
@@ -55803,8 +45748,6 @@ func (ec *executionContext) childFields_FindingHistory(ctx context.Context, fiel
 		return ec.fieldContext_FindingHistory_findingStatusID(ctx, field)
 	case "workflowEligibleMarker":
 		return ec.fieldContext_FindingHistory_workflowEligibleMarker(ctx, field)
-	case "externalID":
-		return ec.fieldContext_FindingHistory_externalID(ctx, field)
 	case "securityLevel":
 		return ec.fieldContext_FindingHistory_securityLevel(ctx, field)
 	case "externalOwnerID":
@@ -55927,6 +45870,20 @@ func (ec *executionContext) childFields_GroupHistory(ctx context.Context, field 
 		return ec.fieldContext_GroupHistory_displayID(ctx, field)
 	case "tags":
 		return ec.fieldContext_GroupHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_GroupHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_GroupHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_GroupHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_GroupHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_GroupHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_GroupHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_GroupHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_GroupHistory_ownerID(ctx, field)
 	case "name":
@@ -56127,8 +46084,6 @@ func (ec *executionContext) childFields_HushHistory(ctx context.Context, field g
 		return ec.fieldContext_HushHistory_kind(ctx, field)
 	case "secretName":
 		return ec.fieldContext_HushHistory_secretName(ctx, field)
-	case "credentialSet":
-		return ec.fieldContext_HushHistory_credentialSet(ctx, field)
 	case "metadata":
 		return ec.fieldContext_HushHistory_metadata(ctx, field)
 	case "lastUsedAt":
@@ -56185,6 +46140,20 @@ func (ec *executionContext) childFields_IdentityHolderHistory(ctx context.Contex
 		return ec.fieldContext_IdentityHolderHistory_displayID(ctx, field)
 	case "tags":
 		return ec.fieldContext_IdentityHolderHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_IdentityHolderHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_IdentityHolderHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_IdentityHolderHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_IdentityHolderHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_IdentityHolderHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_IdentityHolderHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_IdentityHolderHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_IdentityHolderHistory_ownerID(ctx, field)
 	case "internalOwner":
@@ -56309,6 +46278,10 @@ func (ec *executionContext) childFields_InternalPolicyHistory(ctx context.Contex
 		return ec.fieldContext_InternalPolicyHistory_managedBy(ctx, field)
 	case "integrationRunID":
 		return ec.fieldContext_InternalPolicyHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_InternalPolicyHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_InternalPolicyHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_InternalPolicyHistory_ownerID(ctx, field)
 	case "systemOwned":
@@ -56475,6 +46448,20 @@ func (ec *executionContext) childFields_MappedControlHistory(ctx context.Context
 		return ec.fieldContext_MappedControlHistory_updatedByImpersonator(ctx, field)
 	case "tags":
 		return ec.fieldContext_MappedControlHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_MappedControlHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_MappedControlHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_MappedControlHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_MappedControlHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_MappedControlHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_MappedControlHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_MappedControlHistory_externalID(ctx, field)
 	case "systemOwned":
 		return ec.fieldContext_MappedControlHistory_systemOwned(ctx, field)
 	case "internalNotes":
@@ -56541,6 +46528,20 @@ func (ec *executionContext) childFields_NarrativeHistory(ctx context.Context, fi
 		return ec.fieldContext_NarrativeHistory_displayID(ctx, field)
 	case "tags":
 		return ec.fieldContext_NarrativeHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_NarrativeHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_NarrativeHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_NarrativeHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_NarrativeHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_NarrativeHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_NarrativeHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_NarrativeHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_NarrativeHistory_ownerID(ctx, field)
 	case "systemOwned":
@@ -56907,6 +46908,68 @@ func (ec *executionContext) childFields_OrgMembershipHistoryEdge(ctx context.Con
 	return nil, fmt.Errorf("no field named %q was found under type OrgMembershipHistoryEdge", field.Name)
 }
 
+func (ec *executionContext) childFields_OrganizationBrandingSettingHistory(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_id(ctx, field)
+	case "historyTime":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_historyTime(ctx, field)
+	case "ref":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_ref(ctx, field)
+	case "operation":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_operation(ctx, field)
+	case "createdAt":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_createdAt(ctx, field)
+	case "updatedAt":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_updatedAt(ctx, field)
+	case "createdBy":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_createdBy(ctx, field)
+	case "updatedBy":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_updatedBy(ctx, field)
+	case "updatedByImpersonator":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_updatedByImpersonator(ctx, field)
+	case "tags":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_tags(ctx, field)
+	case "organizationID":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_organizationID(ctx, field)
+	case "removeAssessmentBranding":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_removeAssessmentBranding(ctx, field)
+	case "primaryColor":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_primaryColor(ctx, field)
+	case "secondaryColor":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_secondaryColor(ctx, field)
+	case "backgroundColor":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_backgroundColor(ctx, field)
+	case "textColor":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_textColor(ctx, field)
+	case "fontFamily":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_fontFamily(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type OrganizationBrandingSettingHistory", field.Name)
+}
+
+func (ec *executionContext) childFields_OrganizationBrandingSettingHistoryConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_OrganizationBrandingSettingHistoryConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_OrganizationBrandingSettingHistoryConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_OrganizationBrandingSettingHistoryConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type OrganizationBrandingSettingHistoryConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_OrganizationBrandingSettingHistoryEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_OrganizationBrandingSettingHistoryEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_OrganizationBrandingSettingHistoryEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type OrganizationBrandingSettingHistoryEdge", field.Name)
+}
+
 func (ec *executionContext) childFields_OrganizationHistory(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "id":
@@ -57017,12 +47080,12 @@ func (ec *executionContext) childFields_OrganizationSettingHistory(ctx context.C
 		return ec.fieldContext_OrganizationSettingHistory_allowedEmailDomains(ctx, field)
 	case "allowMatchingDomainsAutojoin":
 		return ec.fieldContext_OrganizationSettingHistory_allowMatchingDomainsAutojoin(ctx, field)
+	case "externalSharingEnabled":
+		return ec.fieldContext_OrganizationSettingHistory_externalSharingEnabled(ctx, field)
 	case "identityProvider":
 		return ec.fieldContext_OrganizationSettingHistory_identityProvider(ctx, field)
 	case "identityProviderClientID":
 		return ec.fieldContext_OrganizationSettingHistory_identityProviderClientID(ctx, field)
-	case "identityProviderClientSecret":
-		return ec.fieldContext_OrganizationSettingHistory_identityProviderClientSecret(ctx, field)
 	case "identityProviderMetadataEndpoint":
 		return ec.fieldContext_OrganizationSettingHistory_identityProviderMetadataEndpoint(ctx, field)
 	case "identityProviderAuthTested":
@@ -57049,8 +47112,6 @@ func (ec *executionContext) childFields_OrganizationSettingHistory(ctx context.C
 		return ec.fieldContext_OrganizationSettingHistory_ssoExemptDomains(ctx, field)
 	case "allowSupportAccess":
 		return ec.fieldContext_OrganizationSettingHistory_allowSupportAccess(ctx, field)
-	case "complianceWebhookToken":
-		return ec.fieldContext_OrganizationSettingHistory_complianceWebhookToken(ctx, field)
 	case "paymentMethodAdded":
 		return ec.fieldContext_OrganizationSettingHistory_paymentMethodAdded(ctx, field)
 	case "pendingDeletionAt":
@@ -57119,6 +47180,20 @@ func (ec *executionContext) childFields_PlatformHistory(ctx context.Context, fie
 		return ec.fieldContext_PlatformHistory_displayID(ctx, field)
 	case "tags":
 		return ec.fieldContext_PlatformHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_PlatformHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_PlatformHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_PlatformHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_PlatformHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_PlatformHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_PlatformHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_PlatformHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_PlatformHistory_ownerID(ctx, field)
 	case "internalOwner":
@@ -57287,6 +47362,10 @@ func (ec *executionContext) childFields_ProcedureHistory(ctx context.Context, fi
 		return ec.fieldContext_ProcedureHistory_managedBy(ctx, field)
 	case "integrationRunID":
 		return ec.fieldContext_ProcedureHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_ProcedureHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_ProcedureHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_ProcedureHistory_ownerID(ctx, field)
 	case "name":
@@ -57401,6 +47480,20 @@ func (ec *executionContext) childFields_ProgramHistory(ctx context.Context, fiel
 		return ec.fieldContext_ProgramHistory_displayID(ctx, field)
 	case "tags":
 		return ec.fieldContext_ProgramHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_ProgramHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_ProgramHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_ProgramHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_ProgramHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_ProgramHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_ProgramHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_ProgramHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_ProgramHistory_ownerID(ctx, field)
 	case "programKindName":
@@ -57545,6 +47638,20 @@ func (ec *executionContext) childFields_RemediationHistory(ctx context.Context, 
 		return ec.fieldContext_RemediationHistory_displayID(ctx, field)
 	case "tags":
 		return ec.fieldContext_RemediationHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_RemediationHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_RemediationHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_RemediationHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_RemediationHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_RemediationHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_RemediationHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_RemediationHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_RemediationHistory_ownerID(ctx, field)
 	case "systemOwned":
@@ -57563,8 +47670,6 @@ func (ec *executionContext) childFields_RemediationHistory(ctx context.Context, 
 		return ec.fieldContext_RemediationHistory_scopeID(ctx, field)
 	case "workflowEligibleMarker":
 		return ec.fieldContext_RemediationHistory_workflowEligibleMarker(ctx, field)
-	case "externalID":
-		return ec.fieldContext_RemediationHistory_externalID(ctx, field)
 	case "externalOwnerID":
 		return ec.fieldContext_RemediationHistory_externalOwnerID(ctx, field)
 	case "title":
@@ -57629,6 +47734,128 @@ func (ec *executionContext) childFields_RemediationHistoryEdge(ctx context.Conte
 	return nil, fmt.Errorf("no field named %q was found under type RemediationHistoryEdge", field.Name)
 }
 
+func (ec *executionContext) childFields_ReportHistory(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_ReportHistory_id(ctx, field)
+	case "historyTime":
+		return ec.fieldContext_ReportHistory_historyTime(ctx, field)
+	case "ref":
+		return ec.fieldContext_ReportHistory_ref(ctx, field)
+	case "operation":
+		return ec.fieldContext_ReportHistory_operation(ctx, field)
+	case "createdAt":
+		return ec.fieldContext_ReportHistory_createdAt(ctx, field)
+	case "updatedAt":
+		return ec.fieldContext_ReportHistory_updatedAt(ctx, field)
+	case "createdBy":
+		return ec.fieldContext_ReportHistory_createdBy(ctx, field)
+	case "updatedBy":
+		return ec.fieldContext_ReportHistory_updatedBy(ctx, field)
+	case "updatedByImpersonator":
+		return ec.fieldContext_ReportHistory_updatedByImpersonator(ctx, field)
+	case "displayID":
+		return ec.fieldContext_ReportHistory_displayID(ctx, field)
+	case "tags":
+		return ec.fieldContext_ReportHistory_tags(ctx, field)
+	case "requestorID":
+		return ec.fieldContext_ReportHistory_requestorID(ctx, field)
+	case "ownerID":
+		return ec.fieldContext_ReportHistory_ownerID(ctx, field)
+	case "reportKindName":
+		return ec.fieldContext_ReportHistory_reportKindName(ctx, field)
+	case "reportKindID":
+		return ec.fieldContext_ReportHistory_reportKindID(ctx, field)
+	case "name":
+		return ec.fieldContext_ReportHistory_name(ctx, field)
+	case "query":
+		return ec.fieldContext_ReportHistory_query(ctx, field)
+	case "variables":
+		return ec.fieldContext_ReportHistory_variables(ctx, field)
+	case "status":
+		return ec.fieldContext_ReportHistory_status(ctx, field)
+	case "visibility":
+		return ec.fieldContext_ReportHistory_visibility(ctx, field)
+	case "reportOwnerID":
+		return ec.fieldContext_ReportHistory_reportOwnerID(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReportHistory", field.Name)
+}
+
+func (ec *executionContext) childFields_ReportHistoryConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_ReportHistoryConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_ReportHistoryConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_ReportHistoryConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReportHistoryConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_ReportHistoryEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_ReportHistoryEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_ReportHistoryEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReportHistoryEdge", field.Name)
+}
+
+func (ec *executionContext) childFields_ReportMembershipHistory(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_ReportMembershipHistory_id(ctx, field)
+	case "historyTime":
+		return ec.fieldContext_ReportMembershipHistory_historyTime(ctx, field)
+	case "ref":
+		return ec.fieldContext_ReportMembershipHistory_ref(ctx, field)
+	case "operation":
+		return ec.fieldContext_ReportMembershipHistory_operation(ctx, field)
+	case "createdAt":
+		return ec.fieldContext_ReportMembershipHistory_createdAt(ctx, field)
+	case "updatedAt":
+		return ec.fieldContext_ReportMembershipHistory_updatedAt(ctx, field)
+	case "createdBy":
+		return ec.fieldContext_ReportMembershipHistory_createdBy(ctx, field)
+	case "updatedBy":
+		return ec.fieldContext_ReportMembershipHistory_updatedBy(ctx, field)
+	case "updatedByImpersonator":
+		return ec.fieldContext_ReportMembershipHistory_updatedByImpersonator(ctx, field)
+	case "role":
+		return ec.fieldContext_ReportMembershipHistory_role(ctx, field)
+	case "reportID":
+		return ec.fieldContext_ReportMembershipHistory_reportID(ctx, field)
+	case "userID":
+		return ec.fieldContext_ReportMembershipHistory_userID(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReportMembershipHistory", field.Name)
+}
+
+func (ec *executionContext) childFields_ReportMembershipHistoryConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_ReportMembershipHistoryConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_ReportMembershipHistoryConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_ReportMembershipHistoryConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReportMembershipHistoryConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_ReportMembershipHistoryEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_ReportMembershipHistoryEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_ReportMembershipHistoryEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReportMembershipHistoryEdge", field.Name)
+}
+
 func (ec *executionContext) childFields_ReviewHistory(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "id":
@@ -57651,14 +47878,64 @@ func (ec *executionContext) childFields_ReviewHistory(ctx context.Context, field
 		return ec.fieldContext_ReviewHistory_updatedByImpersonator(ctx, field)
 	case "tags":
 		return ec.fieldContext_ReviewHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_ReviewHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_ReviewHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_ReviewHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_ReviewHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_ReviewHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_ReviewHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_ReviewHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_ReviewHistory_ownerID(ctx, field)
+	case "internalOwner":
+		return ec.fieldContext_ReviewHistory_internalOwner(ctx, field)
+	case "internalOwnerUserID":
+		return ec.fieldContext_ReviewHistory_internalOwnerUserID(ctx, field)
+	case "internalOwnerGroupID":
+		return ec.fieldContext_ReviewHistory_internalOwnerGroupID(ctx, field)
+	case "internalOwnerIdentityHolderID":
+		return ec.fieldContext_ReviewHistory_internalOwnerIdentityHolderID(ctx, field)
+	case "reviewedBy":
+		return ec.fieldContext_ReviewHistory_reviewedBy(ctx, field)
+	case "reviewedByUserID":
+		return ec.fieldContext_ReviewHistory_reviewedByUserID(ctx, field)
+	case "reviewedByGroupID":
+		return ec.fieldContext_ReviewHistory_reviewedByGroupID(ctx, field)
+	case "reviewedByIdentityHolderID":
+		return ec.fieldContext_ReviewHistory_reviewedByIdentityHolderID(ctx, field)
+	case "delegateName":
+		return ec.fieldContext_ReviewHistory_delegateName(ctx, field)
+	case "delegateUserID":
+		return ec.fieldContext_ReviewHistory_delegateUserID(ctx, field)
+	case "delegateGroupID":
+		return ec.fieldContext_ReviewHistory_delegateGroupID(ctx, field)
+	case "delegateIdentityHolderID":
+		return ec.fieldContext_ReviewHistory_delegateIdentityHolderID(ctx, field)
 	case "systemOwned":
 		return ec.fieldContext_ReviewHistory_systemOwned(ctx, field)
 	case "internalNotes":
 		return ec.fieldContext_ReviewHistory_internalNotes(ctx, field)
 	case "systemInternalID":
 		return ec.fieldContext_ReviewHistory_systemInternalID(ctx, field)
+	case "reviewKindName":
+		return ec.fieldContext_ReviewHistory_reviewKindName(ctx, field)
+	case "reviewKindID":
+		return ec.fieldContext_ReviewHistory_reviewKindID(ctx, field)
+	case "reviewClassificationName":
+		return ec.fieldContext_ReviewHistory_reviewClassificationName(ctx, field)
+	case "reviewClassificationID":
+		return ec.fieldContext_ReviewHistory_reviewClassificationID(ctx, field)
+	case "reviewStateName":
+		return ec.fieldContext_ReviewHistory_reviewStateName(ctx, field)
+	case "reviewStateID":
+		return ec.fieldContext_ReviewHistory_reviewStateID(ctx, field)
 	case "environmentName":
 		return ec.fieldContext_ReviewHistory_environmentName(ctx, field)
 	case "environmentID":
@@ -57667,8 +47944,6 @@ func (ec *executionContext) childFields_ReviewHistory(ctx context.Context, field
 		return ec.fieldContext_ReviewHistory_scopeName(ctx, field)
 	case "scopeID":
 		return ec.fieldContext_ReviewHistory_scopeID(ctx, field)
-	case "externalID":
-		return ec.fieldContext_ReviewHistory_externalID(ctx, field)
 	case "externalOwnerID":
 		return ec.fieldContext_ReviewHistory_externalOwnerID(ctx, field)
 	case "title":
@@ -57765,6 +48040,10 @@ func (ec *executionContext) childFields_RiskHistory(ctx context.Context, field g
 		return ec.fieldContext_RiskHistory_managedBy(ctx, field)
 	case "integrationRunID":
 		return ec.fieldContext_RiskHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_RiskHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_RiskHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_RiskHistory_ownerID(ctx, field)
 	case "stakeholderName":
@@ -57801,8 +48080,6 @@ func (ec *executionContext) childFields_RiskHistory(ctx context.Context, field g
 		return ec.fieldContext_RiskHistory_scopeID(ctx, field)
 	case "workflowEligibleMarker":
 		return ec.fieldContext_RiskHistory_workflowEligibleMarker(ctx, field)
-	case "externalID":
-		return ec.fieldContext_RiskHistory_externalID(ctx, field)
 	case "integrationID":
 		return ec.fieldContext_RiskHistory_integrationID(ctx, field)
 	case "observedAt":
@@ -57849,6 +48126,10 @@ func (ec *executionContext) childFields_RiskHistory(ctx context.Context, field g
 		return ec.fieldContext_RiskHistory_nextReviewDueAt(ctx, field)
 	case "residualScore":
 		return ec.fieldContext_RiskHistory_residualScore(ctx, field)
+	case "residualImpact":
+		return ec.fieldContext_RiskHistory_residualImpact(ctx, field)
+	case "residualLikelihood":
+		return ec.fieldContext_RiskHistory_residualLikelihood(ctx, field)
 	case "riskDecision":
 		return ec.fieldContext_RiskHistory_riskDecision(ctx, field)
 	}
@@ -58043,6 +48324,20 @@ func (ec *executionContext) childFields_SubcontrolHistory(ctx context.Context, f
 		return ec.fieldContext_SubcontrolHistory_displayID(ctx, field)
 	case "tags":
 		return ec.fieldContext_SubcontrolHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_SubcontrolHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_SubcontrolHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_SubcontrolHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_SubcontrolHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_SubcontrolHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_SubcontrolHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_SubcontrolHistory_externalID(ctx, field)
 	case "externalUUID":
 		return ec.fieldContext_SubcontrolHistory_externalUUID(ctx, field)
 	case "title":
@@ -58115,6 +48410,10 @@ func (ec *executionContext) childFields_SubcontrolHistory(ctx context.Context, f
 		return ec.fieldContext_SubcontrolHistory_subcontrolKindName(ctx, field)
 	case "subcontrolKindID":
 		return ec.fieldContext_SubcontrolHistory_subcontrolKindID(ctx, field)
+	case "controlOriginName":
+		return ec.fieldContext_SubcontrolHistory_controlOriginName(ctx, field)
+	case "controlOriginID":
+		return ec.fieldContext_SubcontrolHistory_controlOriginID(ctx, field)
 	case "workflowEligibleMarker":
 		return ec.fieldContext_SubcontrolHistory_workflowEligibleMarker(ctx, field)
 	case "refCode":
@@ -58235,6 +48534,20 @@ func (ec *executionContext) childFields_SystemDetailHistory(ctx context.Context,
 		return ec.fieldContext_SystemDetailHistory_displayID(ctx, field)
 	case "tags":
 		return ec.fieldContext_SystemDetailHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_SystemDetailHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_SystemDetailHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_SystemDetailHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_SystemDetailHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_SystemDetailHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_SystemDetailHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_SystemDetailHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_SystemDetailHistory_ownerID(ctx, field)
 	case "systemName":
@@ -58303,6 +48616,20 @@ func (ec *executionContext) childFields_TaskHistory(ctx context.Context, field g
 		return ec.fieldContext_TaskHistory_displayID(ctx, field)
 	case "tags":
 		return ec.fieldContext_TaskHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_TaskHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_TaskHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_TaskHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_TaskHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_TaskHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_TaskHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_TaskHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_TaskHistory_ownerID(ctx, field)
 	case "taskKindName":
@@ -58349,8 +48676,6 @@ func (ec *executionContext) childFields_TaskHistory(ctx context.Context, field g
 		return ec.fieldContext_TaskHistory_priority(ctx, field)
 	case "source":
 		return ec.fieldContext_TaskHistory_source(ctx, field)
-	case "sourceKey":
-		return ec.fieldContext_TaskHistory_sourceKey(ctx, field)
 	case "idempotencyKey":
 		return ec.fieldContext_TaskHistory_idempotencyKey(ctx, field)
 	case "externalReferenceURL":
@@ -58405,6 +48730,20 @@ func (ec *executionContext) childFields_TemplateHistory(ctx context.Context, fie
 		return ec.fieldContext_TemplateHistory_updatedByImpersonator(ctx, field)
 	case "tags":
 		return ec.fieldContext_TemplateHistory_tags(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_TemplateHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_TemplateHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_TemplateHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_TemplateHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_TemplateHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_TemplateHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_TemplateHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_TemplateHistory_ownerID(ctx, field)
 	case "systemOwned":
@@ -58805,6 +49144,8 @@ func (ec *executionContext) childFields_TrustCenterNDARequestHistory(ctx context
 		return ec.fieldContext_TrustCenterNDARequestHistory_approvedAt(ctx, field)
 	case "approvedByUserID":
 		return ec.fieldContext_TrustCenterNDARequestHistory_approvedByUserID(ctx, field)
+	case "autoApproved":
+		return ec.fieldContext_TrustCenterNDARequestHistory_autoApproved(ctx, field)
 	case "signedAt":
 		return ec.fieldContext_TrustCenterNDARequestHistory_signedAt(ctx, field)
 	case "documentDataID":
@@ -58915,6 +49256,12 @@ func (ec *executionContext) childFields_TrustCenterSettingHistory(ctx context.Co
 		return ec.fieldContext_TrustCenterSettingHistory_statusPageURL(ctx, field)
 	case "noindexDefaultDomain":
 		return ec.fieldContext_TrustCenterSettingHistory_noindexDefaultDomain(ctx, field)
+	case "enableAutoApproval":
+		return ec.fieldContext_TrustCenterSettingHistory_enableAutoApproval(ctx, field)
+	case "autoApprovalRules":
+		return ec.fieldContext_TrustCenterSettingHistory_autoApprovalRules(ctx, field)
+	case "disableDefaultDomain":
+		return ec.fieldContext_TrustCenterSettingHistory_disableDefaultDomain(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type TrustCenterSettingHistory", field.Name)
 }
@@ -59239,6 +49586,20 @@ func (ec *executionContext) childFields_VendorRiskScoreHistory(ctx context.Conte
 		return ec.fieldContext_VendorRiskScoreHistory_tags(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_VendorRiskScoreHistory_ownerID(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_VendorRiskScoreHistory_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_VendorRiskScoreHistory_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_VendorRiskScoreHistory_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_VendorRiskScoreHistory_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_VendorRiskScoreHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_VendorRiskScoreHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_VendorRiskScoreHistory_externalID(ctx, field)
 	case "questionKey":
 		return ec.fieldContext_VendorRiskScoreHistory_questionKey(ctx, field)
 	case "questionName":
@@ -59381,6 +49742,10 @@ func (ec *executionContext) childFields_VulnerabilityHistory(ctx context.Context
 		return ec.fieldContext_VulnerabilityHistory_managedBy(ctx, field)
 	case "integrationRunID":
 		return ec.fieldContext_VulnerabilityHistory_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_VulnerabilityHistory_sourceKey(ctx, field)
+	case "externalID":
+		return ec.fieldContext_VulnerabilityHistory_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_VulnerabilityHistory_ownerID(ctx, field)
 	case "internalOwner":
@@ -59431,8 +49796,6 @@ func (ec *executionContext) childFields_VulnerabilityHistory(ctx context.Context
 		return ec.fieldContext_VulnerabilityHistory_externalOwnerID(ctx, field)
 	case "securityLevel":
 		return ec.fieldContext_VulnerabilityHistory_securityLevel(ctx, field)
-	case "externalID":
-		return ec.fieldContext_VulnerabilityHistory_externalID(ctx, field)
 	case "cveID":
 		return ec.fieldContext_VulnerabilityHistory_cveID(ctx, field)
 	case "source":

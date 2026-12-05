@@ -57,6 +57,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/onboarding"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
+	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgsubscription"
@@ -66,9 +67,13 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/program"
 	"github.com/theopenlane/core/v2/internal/ent/generated/programmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/remediation"
+	"github.com/theopenlane/core/v2/internal/ent/generated/report"
+	"github.com/theopenlane/core/v2/internal/ent/generated/reportmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
 	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelink"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelinkaccessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sladefinition"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
@@ -358,6 +363,11 @@ var organizationImplementors = []string{"Organization", "Node"}
 // IsNode implements the Node interface check for GQLGen.
 func (*Organization) IsNode() {}
 
+var organizationbrandingsettingImplementors = []string{"OrganizationBrandingSetting", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*OrganizationBrandingSetting) IsNode() {}
+
 var organizationsettingImplementors = []string{"OrganizationSetting", "Node"}
 
 // IsNode implements the Node interface check for GQLGen.
@@ -393,6 +403,16 @@ var remediationImplementors = []string{"Remediation", "Node"}
 // IsNode implements the Node interface check for GQLGen.
 func (*Remediation) IsNode() {}
 
+var reportImplementors = []string{"Report", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*Report) IsNode() {}
+
+var reportmembershipImplementors = []string{"ReportMembership", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*ReportMembership) IsNode() {}
+
 var reviewImplementors = []string{"Review", "Node"}
 
 // IsNode implements the Node interface check for GQLGen.
@@ -412,6 +432,16 @@ var scanImplementors = []string{"Scan", "Node"}
 
 // IsNode implements the Node interface check for GQLGen.
 func (*Scan) IsNode() {}
+
+var sharelinkImplementors = []string{"ShareLink", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*ShareLink) IsNode() {}
+
+var sharelinkaccesseventImplementors = []string{"ShareLinkAccessEvent", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*ShareLinkAccessEvent) IsNode() {}
 
 var standardImplementors = []string{"Standard", "Node"}
 
@@ -1076,6 +1106,15 @@ func (c *Client) noder(ctx context.Context, table string, id string) (Noder, err
 			}
 		}
 		return query.Only(ctx)
+	case organizationbrandingsetting.Table:
+		query := c.OrganizationBrandingSetting.Query().
+			Where(organizationbrandingsetting.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, organizationbrandingsettingImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
 	case organizationsetting.Table:
 		query := c.OrganizationSetting.Query().
 			Where(organizationsetting.ID(id))
@@ -1139,6 +1178,24 @@ func (c *Client) noder(ctx context.Context, table string, id string) (Noder, err
 			}
 		}
 		return query.Only(ctx)
+	case report.Table:
+		query := c.Report.Query().
+			Where(report.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, reportImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
+	case reportmembership.Table:
+		query := c.ReportMembership.Query().
+			Where(reportmembership.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, reportmembershipImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
 	case review.Table:
 		query := c.Review.Query().
 			Where(review.ID(id))
@@ -1171,6 +1228,24 @@ func (c *Client) noder(ctx context.Context, table string, id string) (Noder, err
 			Where(scan.ID(id))
 		if fc := graphql.GetFieldContext(ctx); fc != nil {
 			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, scanImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
+	case sharelink.Table:
+		query := c.ShareLink.Query().
+			Where(sharelink.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, sharelinkImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
+	case sharelinkaccessevent.Table:
+		query := c.ShareLinkAccessEvent.Query().
+			Where(sharelinkaccessevent.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, sharelinkaccesseventImplementors...); err != nil {
 				return nil, err
 			}
 		}
@@ -2327,6 +2402,22 @@ func (c *Client) noders(ctx context.Context, table string, ids []string) ([]Node
 				*noder = node
 			}
 		}
+	case organizationbrandingsetting.Table:
+		query := c.OrganizationBrandingSetting.Query().
+			Where(organizationbrandingsetting.IDIn(ids...))
+		query, err := query.CollectFields(ctx, organizationbrandingsettingImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
 	case organizationsetting.Table:
 		query := c.OrganizationSetting.Query().
 			Where(organizationsetting.IDIn(ids...))
@@ -2439,6 +2530,38 @@ func (c *Client) noders(ctx context.Context, table string, ids []string) ([]Node
 				*noder = node
 			}
 		}
+	case report.Table:
+		query := c.Report.Query().
+			Where(report.IDIn(ids...))
+		query, err := query.CollectFields(ctx, reportImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
+	case reportmembership.Table:
+		query := c.ReportMembership.Query().
+			Where(reportmembership.IDIn(ids...))
+		query, err := query.CollectFields(ctx, reportmembershipImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
 	case review.Table:
 		query := c.Review.Query().
 			Where(review.IDIn(ids...))
@@ -2491,6 +2614,38 @@ func (c *Client) noders(ctx context.Context, table string, ids []string) ([]Node
 		query := c.Scan.Query().
 			Where(scan.IDIn(ids...))
 		query, err := query.CollectFields(ctx, scanImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
+	case sharelink.Table:
+		query := c.ShareLink.Query().
+			Where(sharelink.IDIn(ids...))
+		query, err := query.CollectFields(ctx, sharelinkImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
+	case sharelinkaccessevent.Table:
+		query := c.ShareLinkAccessEvent.Query().
+			Where(sharelinkaccessevent.IDIn(ids...))
+		query, err := query.CollectFields(ctx, sharelinkaccesseventImplementors...)
 		if err != nil {
 			return nil, err
 		}

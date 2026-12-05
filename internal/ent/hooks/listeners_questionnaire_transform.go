@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/mail"
 	"strings"
 
 	"github.com/samber/lo"
@@ -22,9 +21,9 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/note"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/pkg/gala"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
-	"github.com/theopenlane/core/v2/pkg/logx"
-	"github.com/theopenlane/core/v2/pkg/mapx"
+	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/jsonx"
+	"github.com/theopenlane/utils/mapx"
 )
 
 // init registers the questionnaire transform listeners so gala setup picks them up automatically
@@ -276,8 +275,8 @@ func applyInternalOwner(ctx context.Context, client *entgen.Client, organization
 		return nil
 	}
 
-	if _, err := mail.ParseAddress(ownerValue); err == nil {
-		userID, err := orgUserIDByEmail(ctx, client, organizationID, ownerValue)
+	if email, ok := parseEmail(ownerValue); ok {
+		userID, err := orgUserIDByEmail(ctx, client, organizationID, email)
 		if err != nil {
 			return err
 		}

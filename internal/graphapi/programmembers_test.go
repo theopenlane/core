@@ -7,11 +7,35 @@ import (
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 
 	"github.com/theopenlane/core/common/enums"
-	"github.com/theopenlane/core/v2/internal/ent/generated"
-	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
+	"github.com/theopenlane/iam/fgax"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
+
+	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 )
+
+func TestMutationCreateBulkProgramMembership(t *testing.T) {
+	program := (&th.ProgramBuilder{Client: suite.Client}).MustNew(th.SharedTestUser1.UserCtx, t)
+
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.ProgramDeleteOne]{Client: suite.Client.DB.Program, ID: program.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+	})
+
+	orgMember1 := (&th.OrgMemberBuilder{Client: suite.Client}).MustNew(th.SharedTestUser1.UserCtx, t)
+	orgMember2 := (&th.OrgMemberBuilder{Client: suite.Client}).MustNew(th.SharedTestUser1.UserCtx, t)
+
+	resp, err := suite.Client.API.CreateBulkProgramMembership(th.SharedTestUser1.UserCtx, []*testclient.CreateProgramMembershipInput{
+		{ProgramID: program.ID, UserID: orgMember1.UserID},
+		{ProgramID: program.ID, UserID: orgMember2.UserID},
+	})
+	assert.NilError(t, err)
+	assert.Assert(t, resp != nil)
+	assert.Check(t, is.Len(resp.CreateBulkProgramMembership.ProgramMemberships, 2))
+
+	assertObjectAccess(t, orgMember1.UserID, fgax.MemberRelation, generated.TypeProgram, []string{program.ID})
+	assertObjectAccess(t, orgMember2.UserID, fgax.MemberRelation, generated.TypeProgram, []string{program.ID})
+}
 
 func TestMutationCreateProgramMembers(t *testing.T) {
 	program := (&th.ProgramBuilder{Client: suite.Client}).MustNew(th.SharedTestUser1.UserCtx, t)
@@ -240,4 +264,44 @@ func TestMutationUpdateProgramMembers(t *testing.T) {
 	(&th.Cleanup[*generated.ProgramDeleteOne]{Client: suite.Client.DB.Program, ID: pm.ProgramID}).MustDelete(th.SharedTestUser1.UserCtx, t)
 	// cleanup org members
 	(&th.Cleanup[*generated.OrgMembershipDeleteOne]{Client: suite.Client.DB.OrgMembership, IDs: []string{pm.Edges.OrgMembership.ID}}).MustDelete(th.SharedTestUser1.UserCtx, t)
+}
+
+func TestMutationRemove_ProgramMember(t *testing.T) {
+	t.Parallel()
+
+	orgUser := suite.SeedFreshMinimalOrgUsers(t, false)
+	program := (&th.ProgramBuilder{Client: suite.Client}).MustNew(orgUser.Owner.UserCtx, t)
+	var memberID string
+
+	t.Run("add a new member", func(t *testing.T) {
+		role := enums.RoleMember
+		resp, err := suite.Client.API.AddUserToProgramWithRole(orgUser.Owner.UserCtx, testclient.CreateProgramMembershipInput{
+			UserID:    orgUser.Member.ID,
+			ProgramID: program.ID,
+			Role:      &role,
+		})
+		assert.NilError(t, err)
+		memberID = resp.CreateProgramMembership.ProgramMembership.ID
+
+		members, err := suite.Client.API.GetProgramMembersByProgramID(orgUser.Owner.UserCtx, &testclient.ProgramMembershipWhereInput{
+			ProgramID: &program.ID,
+		})
+		assert.NilError(t, err)
+
+		assert.Assert(t, is.Len(members.ProgramMemberships.Edges, 2))
+
+		respProgram, err := suite.Client.API.GetProgramByID(orgUser.Member.UserCtx, program.ID)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(respProgram.Program.ID, program.ID))
+	})
+
+	t.Run("remove member", func(t *testing.T) {
+		_, err := suite.Client.API.DeleteProgramMembership(orgUser.Owner.UserCtx, memberID)
+		assert.NilError(t, err)
+
+		_, err = suite.Client.API.GetProgramByID(orgUser.Member.UserCtx, program.ID)
+		assert.Assert(t, err != nil)
+	})
+
+	th.CleanupOrganizationDataWithContext(orgUser.Owner.UserCtx, t)
 }

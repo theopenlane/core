@@ -14,8 +14,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/subscriber"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
 )
 
@@ -103,19 +103,14 @@ func (r *mutationResolver) CreateBulkCSVSubscriber(ctx context.Context, input gr
 		return nil, err
 	}
 
-	inputs := make([]*generated.CreateSubscriberInput, 0, len(data))
-	for i := range data {
-		inputs = append(inputs, &data[i].Input)
-	}
-
-	return r.bulkCreateSubscriber(ctx, inputs)
+	return r.bulkCreateCSVSubscriber(ctx, data)
 }
 
 // UpdateSubscriber is the resolver for the updateSubscriber field.
 func (r *mutationResolver) UpdateSubscriber(ctx context.Context, email string, input generated.UpdateSubscriberInput) (*model.SubscriberUpdatePayload, error) {
 	res, err := withTransactionalMutation(ctx).Subscriber.Query().
 		Where(
-			subscriber.EmailEQ(email),
+			subscriber.EmailEqualFold(email),
 		).Only(ctx)
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "subscriber"})

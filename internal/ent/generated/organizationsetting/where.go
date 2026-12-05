@@ -137,6 +137,11 @@ func AllowMatchingDomainsAutojoin(v bool) predicate.OrganizationSetting {
 	return predicate.OrganizationSetting(sql.FieldEQ(FieldAllowMatchingDomainsAutojoin, v))
 }
 
+// ExternalSharingEnabled applies equality check predicate on the "external_sharing_enabled" field. It's identical to ExternalSharingEnabledEQ.
+func ExternalSharingEnabled(v bool) predicate.OrganizationSetting {
+	return predicate.OrganizationSetting(sql.FieldEQ(FieldExternalSharingEnabled, v))
+}
+
 // IdentityProviderClientID applies equality check predicate on the "identity_provider_client_id" field. It's identical to IdentityProviderClientIDEQ.
 func IdentityProviderClientID(v string) predicate.OrganizationSetting {
 	return predicate.OrganizationSetting(sql.FieldEQ(FieldIdentityProviderClientID, v))
@@ -200,11 +205,6 @@ func MultifactorAuthEnforced(v bool) predicate.OrganizationSetting {
 // AllowSupportAccess applies equality check predicate on the "allow_support_access" field. It's identical to AllowSupportAccessEQ.
 func AllowSupportAccess(v bool) predicate.OrganizationSetting {
 	return predicate.OrganizationSetting(sql.FieldEQ(FieldAllowSupportAccess, v))
-}
-
-// ComplianceWebhookToken applies equality check predicate on the "compliance_webhook_token" field. It's identical to ComplianceWebhookTokenEQ.
-func ComplianceWebhookToken(v string) predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldEQ(FieldComplianceWebhookToken, v))
 }
 
 // PaymentMethodAdded applies equality check predicate on the "payment_method_added" field. It's identical to PaymentMethodAddedEQ.
@@ -1152,6 +1152,26 @@ func AllowMatchingDomainsAutojoinNotNil() predicate.OrganizationSetting {
 	return predicate.OrganizationSetting(sql.FieldNotNull(FieldAllowMatchingDomainsAutojoin))
 }
 
+// ExternalSharingEnabledEQ applies the EQ predicate on the "external_sharing_enabled" field.
+func ExternalSharingEnabledEQ(v bool) predicate.OrganizationSetting {
+	return predicate.OrganizationSetting(sql.FieldEQ(FieldExternalSharingEnabled, v))
+}
+
+// ExternalSharingEnabledNEQ applies the NEQ predicate on the "external_sharing_enabled" field.
+func ExternalSharingEnabledNEQ(v bool) predicate.OrganizationSetting {
+	return predicate.OrganizationSetting(sql.FieldNEQ(FieldExternalSharingEnabled, v))
+}
+
+// ExternalSharingEnabledIsNil applies the IsNil predicate on the "external_sharing_enabled" field.
+func ExternalSharingEnabledIsNil() predicate.OrganizationSetting {
+	return predicate.OrganizationSetting(sql.FieldIsNull(FieldExternalSharingEnabled))
+}
+
+// ExternalSharingEnabledNotNil applies the NotNil predicate on the "external_sharing_enabled" field.
+func ExternalSharingEnabledNotNil() predicate.OrganizationSetting {
+	return predicate.OrganizationSetting(sql.FieldNotNull(FieldExternalSharingEnabled))
+}
+
 // IdentityProviderEQ applies the EQ predicate on the "identity_provider" field.
 func IdentityProviderEQ(v enums.SSOProvider) predicate.OrganizationSetting {
 	vc := v
@@ -1880,81 +1900,6 @@ func AllowSupportAccessIsNil() predicate.OrganizationSetting {
 // AllowSupportAccessNotNil applies the NotNil predicate on the "allow_support_access" field.
 func AllowSupportAccessNotNil() predicate.OrganizationSetting {
 	return predicate.OrganizationSetting(sql.FieldNotNull(FieldAllowSupportAccess))
-}
-
-// ComplianceWebhookTokenEQ applies the EQ predicate on the "compliance_webhook_token" field.
-func ComplianceWebhookTokenEQ(v string) predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldEQ(FieldComplianceWebhookToken, v))
-}
-
-// ComplianceWebhookTokenNEQ applies the NEQ predicate on the "compliance_webhook_token" field.
-func ComplianceWebhookTokenNEQ(v string) predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldNEQ(FieldComplianceWebhookToken, v))
-}
-
-// ComplianceWebhookTokenIn applies the In predicate on the "compliance_webhook_token" field.
-func ComplianceWebhookTokenIn(vs ...string) predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldIn(FieldComplianceWebhookToken, vs...))
-}
-
-// ComplianceWebhookTokenNotIn applies the NotIn predicate on the "compliance_webhook_token" field.
-func ComplianceWebhookTokenNotIn(vs ...string) predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldNotIn(FieldComplianceWebhookToken, vs...))
-}
-
-// ComplianceWebhookTokenGT applies the GT predicate on the "compliance_webhook_token" field.
-func ComplianceWebhookTokenGT(v string) predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldGT(FieldComplianceWebhookToken, v))
-}
-
-// ComplianceWebhookTokenGTE applies the GTE predicate on the "compliance_webhook_token" field.
-func ComplianceWebhookTokenGTE(v string) predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldGTE(FieldComplianceWebhookToken, v))
-}
-
-// ComplianceWebhookTokenLT applies the LT predicate on the "compliance_webhook_token" field.
-func ComplianceWebhookTokenLT(v string) predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldLT(FieldComplianceWebhookToken, v))
-}
-
-// ComplianceWebhookTokenLTE applies the LTE predicate on the "compliance_webhook_token" field.
-func ComplianceWebhookTokenLTE(v string) predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldLTE(FieldComplianceWebhookToken, v))
-}
-
-// ComplianceWebhookTokenContains applies the Contains predicate on the "compliance_webhook_token" field.
-func ComplianceWebhookTokenContains(v string) predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldContains(FieldComplianceWebhookToken, v))
-}
-
-// ComplianceWebhookTokenHasPrefix applies the HasPrefix predicate on the "compliance_webhook_token" field.
-func ComplianceWebhookTokenHasPrefix(v string) predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldHasPrefix(FieldComplianceWebhookToken, v))
-}
-
-// ComplianceWebhookTokenHasSuffix applies the HasSuffix predicate on the "compliance_webhook_token" field.
-func ComplianceWebhookTokenHasSuffix(v string) predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldHasSuffix(FieldComplianceWebhookToken, v))
-}
-
-// ComplianceWebhookTokenIsNil applies the IsNil predicate on the "compliance_webhook_token" field.
-func ComplianceWebhookTokenIsNil() predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldIsNull(FieldComplianceWebhookToken))
-}
-
-// ComplianceWebhookTokenNotNil applies the NotNil predicate on the "compliance_webhook_token" field.
-func ComplianceWebhookTokenNotNil() predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldNotNull(FieldComplianceWebhookToken))
-}
-
-// ComplianceWebhookTokenEqualFold applies the EqualFold predicate on the "compliance_webhook_token" field.
-func ComplianceWebhookTokenEqualFold(v string) predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldEqualFold(FieldComplianceWebhookToken, v))
-}
-
-// ComplianceWebhookTokenContainsFold applies the ContainsFold predicate on the "compliance_webhook_token" field.
-func ComplianceWebhookTokenContainsFold(v string) predicate.OrganizationSetting {
-	return predicate.OrganizationSetting(sql.FieldContainsFold(FieldComplianceWebhookToken, v))
 }
 
 // PaymentMethodAddedEQ applies the EQ predicate on the "payment_method_added" field.

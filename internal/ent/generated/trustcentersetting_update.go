@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
@@ -121,26 +122,6 @@ func (_u *TrustCenterSettingUpdate) SetNillableDeletedBy(v *string) *TrustCenter
 // ClearDeletedBy clears the value of the "deleted_by" field.
 func (_u *TrustCenterSettingUpdate) ClearDeletedBy() *TrustCenterSettingUpdate {
 	_u.mutation.ClearDeletedBy()
-	return _u
-}
-
-// SetTrustCenterID sets the "trust_center_id" field.
-func (_u *TrustCenterSettingUpdate) SetTrustCenterID(v string) *TrustCenterSettingUpdate {
-	_u.mutation.SetTrustCenterID(v)
-	return _u
-}
-
-// SetNillableTrustCenterID sets the "trust_center_id" field if the given value is not nil.
-func (_u *TrustCenterSettingUpdate) SetNillableTrustCenterID(v *string) *TrustCenterSettingUpdate {
-	if v != nil {
-		_u.SetTrustCenterID(*v)
-	}
-	return _u
-}
-
-// ClearTrustCenterID clears the value of the "trust_center_id" field.
-func (_u *TrustCenterSettingUpdate) ClearTrustCenterID() *TrustCenterSettingUpdate {
-	_u.mutation.ClearTrustCenterID()
 	return _u
 }
 
@@ -684,6 +665,66 @@ func (_u *TrustCenterSettingUpdate) ClearNoindexDefaultDomain() *TrustCenterSett
 	return _u
 }
 
+// SetEnableAutoApproval sets the "enable_auto_approval" field.
+func (_u *TrustCenterSettingUpdate) SetEnableAutoApproval(v bool) *TrustCenterSettingUpdate {
+	_u.mutation.SetEnableAutoApproval(v)
+	return _u
+}
+
+// SetNillableEnableAutoApproval sets the "enable_auto_approval" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableEnableAutoApproval(v *bool) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetEnableAutoApproval(*v)
+	}
+	return _u
+}
+
+// ClearEnableAutoApproval clears the value of the "enable_auto_approval" field.
+func (_u *TrustCenterSettingUpdate) ClearEnableAutoApproval() *TrustCenterSettingUpdate {
+	_u.mutation.ClearEnableAutoApproval()
+	return _u
+}
+
+// SetAutoApprovalRules sets the "auto_approval_rules" field.
+func (_u *TrustCenterSettingUpdate) SetAutoApprovalRules(v models.TrustCenterNDARequestSetting) *TrustCenterSettingUpdate {
+	_u.mutation.SetAutoApprovalRules(v)
+	return _u
+}
+
+// SetNillableAutoApprovalRules sets the "auto_approval_rules" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableAutoApprovalRules(v *models.TrustCenterNDARequestSetting) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetAutoApprovalRules(*v)
+	}
+	return _u
+}
+
+// ClearAutoApprovalRules clears the value of the "auto_approval_rules" field.
+func (_u *TrustCenterSettingUpdate) ClearAutoApprovalRules() *TrustCenterSettingUpdate {
+	_u.mutation.ClearAutoApprovalRules()
+	return _u
+}
+
+// SetDisableDefaultDomain sets the "disable_default_domain" field.
+func (_u *TrustCenterSettingUpdate) SetDisableDefaultDomain(v bool) *TrustCenterSettingUpdate {
+	_u.mutation.SetDisableDefaultDomain(v)
+	return _u
+}
+
+// SetNillableDisableDefaultDomain sets the "disable_default_domain" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableDisableDefaultDomain(v *bool) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetDisableDefaultDomain(*v)
+	}
+	return _u
+}
+
+// ClearDisableDefaultDomain clears the value of the "disable_default_domain" field.
+func (_u *TrustCenterSettingUpdate) ClearDisableDefaultDomain() *TrustCenterSettingUpdate {
+	_u.mutation.ClearDisableDefaultDomain()
+	return _u
+}
+
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *TrustCenterSettingUpdate) AddBlockedGroupIDs(ids ...string) *TrustCenterSettingUpdate {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -891,11 +932,6 @@ func (_u *TrustCenterSettingUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *TrustCenterSettingUpdate) check() error {
-	if v, ok := _u.mutation.TrustCenterID(); ok {
-		if err := trustcentersetting.TrustCenterIDValidator(v); err != nil {
-			return &ValidationError{Name: "trust_center_id", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.trust_center_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Title(); ok {
 		if err := trustcentersetting.TitleValidator(v); err != nil {
 			return &ValidationError{Name: "title", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.title": %w`, err)}
@@ -1027,9 +1063,6 @@ func (_u *TrustCenterSettingUpdate) sqlSave(ctx context.Context) (_node int, err
 	}
 	if _u.mutation.DeletedByCleared() {
 		_spec.ClearField(trustcentersetting.FieldDeletedBy, field.TypeString)
-	}
-	if value, ok := _u.mutation.TrustCenterID(); ok {
-		_spec.SetField(trustcentersetting.FieldTrustCenterID, field.TypeString, value)
 	}
 	if _u.mutation.TrustCenterIDCleared() {
 		_spec.ClearField(trustcentersetting.FieldTrustCenterID, field.TypeString)
@@ -1174,6 +1207,24 @@ func (_u *TrustCenterSettingUpdate) sqlSave(ctx context.Context) (_node int, err
 	}
 	if _u.mutation.NoindexDefaultDomainCleared() {
 		_spec.ClearField(trustcentersetting.FieldNoindexDefaultDomain, field.TypeBool)
+	}
+	if value, ok := _u.mutation.EnableAutoApproval(); ok {
+		_spec.SetField(trustcentersetting.FieldEnableAutoApproval, field.TypeBool, value)
+	}
+	if _u.mutation.EnableAutoApprovalCleared() {
+		_spec.ClearField(trustcentersetting.FieldEnableAutoApproval, field.TypeBool)
+	}
+	if value, ok := _u.mutation.AutoApprovalRules(); ok {
+		_spec.SetField(trustcentersetting.FieldAutoApprovalRules, field.TypeJSON, value)
+	}
+	if _u.mutation.AutoApprovalRulesCleared() {
+		_spec.ClearField(trustcentersetting.FieldAutoApprovalRules, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.DisableDefaultDomain(); ok {
+		_spec.SetField(trustcentersetting.FieldDisableDefaultDomain, field.TypeBool, value)
+	}
+	if _u.mutation.DisableDefaultDomainCleared() {
+		_spec.ClearField(trustcentersetting.FieldDisableDefaultDomain, field.TypeBool)
 	}
 	if _u.mutation.BlockedGroupsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1492,26 +1543,6 @@ func (_u *TrustCenterSettingUpdateOne) SetNillableDeletedBy(v *string) *TrustCen
 // ClearDeletedBy clears the value of the "deleted_by" field.
 func (_u *TrustCenterSettingUpdateOne) ClearDeletedBy() *TrustCenterSettingUpdateOne {
 	_u.mutation.ClearDeletedBy()
-	return _u
-}
-
-// SetTrustCenterID sets the "trust_center_id" field.
-func (_u *TrustCenterSettingUpdateOne) SetTrustCenterID(v string) *TrustCenterSettingUpdateOne {
-	_u.mutation.SetTrustCenterID(v)
-	return _u
-}
-
-// SetNillableTrustCenterID sets the "trust_center_id" field if the given value is not nil.
-func (_u *TrustCenterSettingUpdateOne) SetNillableTrustCenterID(v *string) *TrustCenterSettingUpdateOne {
-	if v != nil {
-		_u.SetTrustCenterID(*v)
-	}
-	return _u
-}
-
-// ClearTrustCenterID clears the value of the "trust_center_id" field.
-func (_u *TrustCenterSettingUpdateOne) ClearTrustCenterID() *TrustCenterSettingUpdateOne {
-	_u.mutation.ClearTrustCenterID()
 	return _u
 }
 
@@ -2055,6 +2086,66 @@ func (_u *TrustCenterSettingUpdateOne) ClearNoindexDefaultDomain() *TrustCenterS
 	return _u
 }
 
+// SetEnableAutoApproval sets the "enable_auto_approval" field.
+func (_u *TrustCenterSettingUpdateOne) SetEnableAutoApproval(v bool) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetEnableAutoApproval(v)
+	return _u
+}
+
+// SetNillableEnableAutoApproval sets the "enable_auto_approval" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableEnableAutoApproval(v *bool) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetEnableAutoApproval(*v)
+	}
+	return _u
+}
+
+// ClearEnableAutoApproval clears the value of the "enable_auto_approval" field.
+func (_u *TrustCenterSettingUpdateOne) ClearEnableAutoApproval() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearEnableAutoApproval()
+	return _u
+}
+
+// SetAutoApprovalRules sets the "auto_approval_rules" field.
+func (_u *TrustCenterSettingUpdateOne) SetAutoApprovalRules(v models.TrustCenterNDARequestSetting) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetAutoApprovalRules(v)
+	return _u
+}
+
+// SetNillableAutoApprovalRules sets the "auto_approval_rules" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableAutoApprovalRules(v *models.TrustCenterNDARequestSetting) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetAutoApprovalRules(*v)
+	}
+	return _u
+}
+
+// ClearAutoApprovalRules clears the value of the "auto_approval_rules" field.
+func (_u *TrustCenterSettingUpdateOne) ClearAutoApprovalRules() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearAutoApprovalRules()
+	return _u
+}
+
+// SetDisableDefaultDomain sets the "disable_default_domain" field.
+func (_u *TrustCenterSettingUpdateOne) SetDisableDefaultDomain(v bool) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetDisableDefaultDomain(v)
+	return _u
+}
+
+// SetNillableDisableDefaultDomain sets the "disable_default_domain" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableDisableDefaultDomain(v *bool) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetDisableDefaultDomain(*v)
+	}
+	return _u
+}
+
+// ClearDisableDefaultDomain clears the value of the "disable_default_domain" field.
+func (_u *TrustCenterSettingUpdateOne) ClearDisableDefaultDomain() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearDisableDefaultDomain()
+	return _u
+}
+
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *TrustCenterSettingUpdateOne) AddBlockedGroupIDs(ids ...string) *TrustCenterSettingUpdateOne {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -2275,11 +2366,6 @@ func (_u *TrustCenterSettingUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *TrustCenterSettingUpdateOne) check() error {
-	if v, ok := _u.mutation.TrustCenterID(); ok {
-		if err := trustcentersetting.TrustCenterIDValidator(v); err != nil {
-			return &ValidationError{Name: "trust_center_id", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.trust_center_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Title(); ok {
 		if err := trustcentersetting.TitleValidator(v); err != nil {
 			return &ValidationError{Name: "title", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.title": %w`, err)}
@@ -2429,9 +2515,6 @@ func (_u *TrustCenterSettingUpdateOne) sqlSave(ctx context.Context) (_node *Trus
 	if _u.mutation.DeletedByCleared() {
 		_spec.ClearField(trustcentersetting.FieldDeletedBy, field.TypeString)
 	}
-	if value, ok := _u.mutation.TrustCenterID(); ok {
-		_spec.SetField(trustcentersetting.FieldTrustCenterID, field.TypeString, value)
-	}
 	if _u.mutation.TrustCenterIDCleared() {
 		_spec.ClearField(trustcentersetting.FieldTrustCenterID, field.TypeString)
 	}
@@ -2575,6 +2658,24 @@ func (_u *TrustCenterSettingUpdateOne) sqlSave(ctx context.Context) (_node *Trus
 	}
 	if _u.mutation.NoindexDefaultDomainCleared() {
 		_spec.ClearField(trustcentersetting.FieldNoindexDefaultDomain, field.TypeBool)
+	}
+	if value, ok := _u.mutation.EnableAutoApproval(); ok {
+		_spec.SetField(trustcentersetting.FieldEnableAutoApproval, field.TypeBool, value)
+	}
+	if _u.mutation.EnableAutoApprovalCleared() {
+		_spec.ClearField(trustcentersetting.FieldEnableAutoApproval, field.TypeBool)
+	}
+	if value, ok := _u.mutation.AutoApprovalRules(); ok {
+		_spec.SetField(trustcentersetting.FieldAutoApprovalRules, field.TypeJSON, value)
+	}
+	if _u.mutation.AutoApprovalRulesCleared() {
+		_spec.ClearField(trustcentersetting.FieldAutoApprovalRules, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.DisableDefaultDomain(); ok {
+		_spec.SetField(trustcentersetting.FieldDisableDefaultDomain, field.TypeBool, value)
+	}
+	if _u.mutation.DisableDefaultDomainCleared() {
+		_spec.ClearField(trustcentersetting.FieldDisableDefaultDomain, field.TypeBool)
 	}
 	if _u.mutation.BlockedGroupsCleared() {
 		edge := &sqlgraph.EdgeSpec{

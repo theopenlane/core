@@ -6,6 +6,69 @@ import models "github.com/theopenlane/core/common/models"
 
 var DefaultSandboxCatalog = models.Catalog{
 	Addons: map[string]models.Feature{
+		string(models.CatalogAssessmentCustomDomainAddon): models.Feature{
+			Audience: "private",
+			Billing: models.Billing{Prices: []models.ItemPrice{models.ItemPrice{
+				Interval:   "month",
+				LookupKey:  "price_assessment_custom_domain_monthly",
+				Nickname:   "price_questionnaire_custom_domain_monthly",
+				PriceID:    "price_1UQvl2JIzM4Pa2ZcAdAEbinC",
+				UnitAmount: int64(2500),
+			}, models.ItemPrice{
+				Interval:   "year",
+				LookupKey:  "price_assessment_custom_domain_yearly",
+				Nickname:   "price_questionnaire_custom_domain_yearly",
+				PriceID:    "price_1UQvl2JIzM4Pa2Zcy9JuYGrz",
+				UnitAmount: int64(27000),
+			}}},
+			Description:          "Questionnaire custom domain",
+			DisplayName:          "Questionnaire custom domain",
+			LookupKey:            "assessment_custom_domain_addon",
+			MarketingDescription: "Use a custom domain for your hosted questionnaires",
+			ProductID:            "prod_VRKVWuKkT9FOGT",
+		},
+		string(models.CatalogBrandingAssessmentAddon): models.Feature{
+			Audience: "public",
+			Billing: models.Billing{Prices: []models.ItemPrice{models.ItemPrice{
+				Interval:   "month",
+				LookupKey:  "price_branding_assessment_monthly",
+				Nickname:   "price_assessment_branding_monthly",
+				PriceID:    "price_1UUviHJIzM4Pa2ZcrMIuRkBA",
+				UnitAmount: int64(2500),
+			}, models.ItemPrice{
+				Interval:   "year",
+				LookupKey:  "price_branding_assessment_yearly",
+				Nickname:   "price_assessment_branding_annually",
+				PriceID:    "price_1UUviIJIzM4Pa2ZctSKiPEBP",
+				UnitAmount: int64(27000),
+			}}},
+			Description:          "Assessment Branding",
+			DisplayName:          "Assessment Branding",
+			LookupKey:            "branding_assessment_addon",
+			MarketingDescription: "Customization option to remove the Openlane branding on your assessments",
+			ProductID:            "prod_VVxdpnZhQfO5lM",
+		},
+		string(models.CatalogBrandingTrustcenterAddon): models.Feature{
+			Audience: "public",
+			Billing: models.Billing{Prices: []models.ItemPrice{models.ItemPrice{
+				Interval:   "month",
+				LookupKey:  "price_branding_trustcenter_monthly",
+				Nickname:   "price_trustcenter_branding_monthly",
+				PriceID:    "price_1UQvl5JIzM4Pa2ZcohBfcn2z",
+				UnitAmount: int64(2500),
+			}, models.ItemPrice{
+				Interval:   "year",
+				LookupKey:  "price_branding_trustcenter_yearly",
+				Nickname:   "price_trustcenter_branding_annually",
+				PriceID:    "price_1UQvl6JIzM4Pa2ZcSzpwqgEA",
+				UnitAmount: int64(27000),
+			}}},
+			Description:          "Trustcenter Branding",
+			DisplayName:          "Trustcenter Branding",
+			LookupKey:            "branding_trustcenter_addon",
+			MarketingDescription: "Customization option to remove the Openlane branding on your Trustcenter",
+			ProductID:            "prod_VRKVprEOFUrczE",
+		},
 		string(models.CatalogDomainScanningAddon): models.Feature{
 			Audience: "private",
 			Billing: models.Billing{Prices: []models.ItemPrice{models.ItemPrice{
@@ -28,7 +91,7 @@ var DefaultSandboxCatalog = models.Catalog{
 			ProductID:            "prod_SzqDWb1fSmvyXC",
 		},
 		string(models.CatalogExtraEvidenceStorageAddon): models.Feature{
-			Audience: "public",
+			Audience: "private",
 			Billing: models.Billing{Prices: []models.ItemPrice{models.ItemPrice{
 				Interval:   "month",
 				LookupKey:  "extra_evidence_storage_100gb",
@@ -84,6 +147,28 @@ var DefaultSandboxCatalog = models.Catalog{
 			LookupKey:            "risk_management_addon",
 			MarketingDescription: "Comprehensive risk assessment and monitoring solution. Make data-driven decisions about your security posture.",
 			ProductID:            "prod_SzqDvmryWdfvr7",
+		},
+		string(models.CatalogWorkflowAddon): models.Feature{
+			Audience: "private",
+			Billing: models.Billing{Prices: []models.ItemPrice{models.ItemPrice{
+				Interval:   "month",
+				LookupKey:  "price_workflow_monthly",
+				Nickname:   "price_workflow_monthly",
+				PriceID:    "price_1UQBQwJIzM4Pa2ZcEH0cTcCK",
+				UnitAmount: int64(5000),
+			}, models.ItemPrice{
+				Interval:   "year",
+				LookupKey:  "price_workflow_annually",
+				Nickname:   "price_workflow_annually",
+				PriceID:    "price_1UQCbUJIzM4Pa2Zceo2OxN0l",
+				UnitAmount: int64(54000),
+			}}},
+			Description:          "Workflow Automation",
+			DisplayName:          "Workflow Automation",
+			IncludeWithTrial:     true,
+			LookupKey:            "workflow_addon",
+			MarketingDescription: "",
+			ProductID:            "prod_VR3Yf3aDYWFdDm",
 		},
 	},
 	Modules: map[string]models.Feature{
@@ -155,7 +240,7 @@ var DefaultSandboxCatalog = models.Catalog{
 			ProductID:            "prod_SzqDiFERRVzRmP",
 		},
 		string(models.CatalogRegistryModule): models.Feature{
-			Audience: "public",
+			Audience: "private",
 			Billing: models.Billing{Prices: []models.ItemPrice{models.ItemPrice{
 				Interval:   "month",
 				LookupKey:  "price_registry_monthly",
@@ -219,6 +304,6 @@ var DefaultSandboxCatalog = models.Catalog{
 			ProductID:            "prod_SzpzB3d9rAjrb3",
 		},
 	},
-	SHA:     "e8fd713c4b3b614220b734973cbb016d1bbfea582f135ca74f3b973d54efd093",
-	Version: "v0.0.15",
+	SHA:     "9c67c9d7716b4a449bc73e093f71b932d06bffc6b760a0615607ebd32f284adf",
+	Version: "v0.0.18",
 }

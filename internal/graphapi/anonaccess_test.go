@@ -11,12 +11,15 @@ import (
 	"github.com/samber/lo"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
+	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	"github.com/theopenlane/utils/ulids"
 	"gotest.tools/v3/assert"
 )
 
 func TestTemplateAnonymousTrustCenterAccess(t *testing.T) {
+	t.Parallel()
+
 	// two orgs each with a trust center and NDA template
 	tcOrg1 := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())
 	tcOrg2 := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())
@@ -149,6 +152,8 @@ func TestTemplateAnonymousTrustCenterAccess(t *testing.T) {
 }
 
 func TestSubscriberAnonymousTrustCenterAccess(t *testing.T) {
+	t.Parallel()
+
 	tcOrg := th.CreateFreshOrgWithTrustCenter(t)
 	trustCenter := tcOrg.TrustCenter
 
@@ -210,9 +215,9 @@ func TestSubscriberAnonymousTrustCenterOnlyAcceptsEmail(t *testing.T) {
 		name  string
 		input testclient.CreateSubscriberInput
 	}{
-		{name: "verified email", input: testclient.CreateSubscriberInput{VerifiedEmail: lo.ToPtr(true)}},
-		{name: "verified phone", input: testclient.CreateSubscriberInput{VerifiedPhone: lo.ToPtr(true)}},
-		{name: "phone number", input: testclient.CreateSubscriberInput{PhoneNumber: lo.ToPtr("+12025550123")}},
+		{name: "verified email", input: testclient.CreateSubscriberInput{VerifiedEmail: new(true)}},
+		{name: "verified phone", input: testclient.CreateSubscriberInput{VerifiedPhone: new(true)}},
+		{name: "phone number", input: testclient.CreateSubscriberInput{PhoneNumber: new("+12025550123")}},
 		{name: "tags", input: testclient.CreateSubscriberInput{Tags: []string{"injected"}}},
 		{name: "user", input: testclient.CreateSubscriberInput{UserID: &th.SharedTestUser1.ID}},
 		{name: "owner", input: testclient.CreateSubscriberInput{OwnerID: &th.SharedTestUser1.OrganizationID}},
@@ -249,6 +254,8 @@ func TestSubscriberAnonymousTrustCenterOnlyAcceptsEmail(t *testing.T) {
 }
 
 func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
+	t.Parallel()
+
 	tcOrg := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())
 	trustCenter := tcOrg.TrustCenter
 
@@ -259,10 +266,10 @@ func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
 		FirstName:     gofakeit.FirstName(),
 		LastName:      gofakeit.LastName(),
 		Email:         anonEmail,
-		CompanyName:   lo.ToPtr(gofakeit.Company()),
-		Reason:        lo.ToPtr("audit"),
+		CompanyName:   new(gofakeit.Company()),
+		Reason:        new("audit"),
 		TrustCenterID: &trustCenter.ID,
-		AccessLevel:   lo.ToPtr(enums.TrustCenterNDARequestAccessLevelLimited),
+		AccessLevel:   new(enums.TrustCenterNDARequestAccessLevelLimited),
 	})
 	assert.NilError(t, err)
 
@@ -287,7 +294,7 @@ func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
 			FirstName:     gofakeit.FirstName(),
 			LastName:      gofakeit.LastName(),
 			Email:         gofakeit.Email(),
-			TrustCenterID: lo.ToPtr(ulids.New().String()),
+			TrustCenterID: new(ulids.New().String()),
 		})
 		assert.ErrorContains(t, err, "not authorized")
 	})
@@ -298,7 +305,7 @@ func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
 		name  string
 		input testclient.CreateTrustCenterNDARequestInput
 	}{
-		{name: "status", input: testclient.CreateTrustCenterNDARequestInput{Status: lo.ToPtr(enums.TrustCenterNDARequestStatusRequested)}},
+		{name: "status", input: testclient.CreateTrustCenterNDARequestInput{Status: new(enums.TrustCenterNDARequestStatusRequested)}},
 		{name: "approved at", input: testclient.CreateTrustCenterNDARequestInput{ApprovedAt: &now}},
 		{name: "signed at", input: testclient.CreateTrustCenterNDARequestInput{SignedAt: &now}},
 		{name: "approved by user", input: testclient.CreateTrustCenterNDARequestInput{ApprovedByUserID: &tcOrg.Owner.ID}},
@@ -349,6 +356,8 @@ func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
 }
 
 func TestTrustCenterNDARequestAnonymousDataIsolation(t *testing.T) {
+	t.Parallel()
+
 	tcOrg1 := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())
 	tcOrg2 := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())
 
@@ -428,6 +437,8 @@ func TestTrustCenterNDARequestAnonymousDataIsolation(t *testing.T) {
 }
 
 func TestControlAnonymousTrustCenterAccess(t *testing.T) {
+	t.Parallel()
+
 	tcOrg1 := th.CreateFreshOrgWithTrustCenter(t)
 	tcOrg2 := th.CreateFreshOrgWithTrustCenter(t)
 
@@ -445,7 +456,7 @@ func TestControlAnonymousTrustCenterAccess(t *testing.T) {
 	assert.NilError(t, err)
 
 	_, err = suite.Client.API.UpdateControl(tcOrg1.Owner.UserCtx, tcControl1.ID, testclient.UpdateControlInput{
-		TrustCenterVisibility: lo.ToPtr(enums.TrustCenterControlVisibilityPubliclyVisible),
+		TrustCenterVisibility: new(enums.TrustCenterControlVisibilityPubliclyVisible),
 	})
 	assert.NilError(t, err)
 
@@ -470,7 +481,7 @@ func TestControlAnonymousTrustCenterAccess(t *testing.T) {
 	assert.NilError(t, err)
 
 	_, err = suite.Client.API.UpdateControl(tcOrg2.Owner.UserCtx, tcControl2.ID, testclient.UpdateControlInput{
-		TrustCenterVisibility: lo.ToPtr(enums.TrustCenterControlVisibilityPubliclyVisible),
+		TrustCenterVisibility: new(enums.TrustCenterControlVisibilityPubliclyVisible),
 	})
 	assert.NilError(t, err)
 
@@ -482,6 +493,20 @@ func TestControlAnonymousTrustCenterAccess(t *testing.T) {
 		SetOwnerID(tcOrg1.OrganizationID).
 		Save(org1DBCtx)
 	assert.NilError(t, err)
+
+	systemControl, err := suite.Client.DB.Control.Create().
+		SetRefCode("SYS-TC-" + ulids.New().String()).
+		SetTitle("System Owned Public TC Control").
+		SetSource(enums.ControlSourceUserDefined).
+		SetIsTrustCenterControl(true).
+		SetSystemOwned(true).
+		SetTrustCenterVisibility(enums.TrustCenterControlVisibilityPubliclyVisible).
+		Save(th.SharedSystemAdminUser.UserCtx)
+	assert.NilError(t, err)
+	assert.Check(t, systemControl.OwnerID == "")
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.ControlDeleteOne]{Client: suite.Client.DB.Control, ID: systemControl.ID}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
+	})
 
 	anonCtxOrg1 := th.CreateAnonymousTrustCenterContext(tcOrg1.TrustCenter.ID, tcOrg1.OrganizationID)
 	anonCtxOrg2 := th.CreateAnonymousTrustCenterContext(tcOrg2.TrustCenter.ID, tcOrg2.OrganizationID)
@@ -532,6 +557,12 @@ func TestControlAnonymousTrustCenterAccess(t *testing.T) {
 			ctx:     tcOrg1.Owner.UserCtx,
 			queryID: regularControl.ID,
 		},
+		{
+			name:        "anon TC user (org1) cannot see system owned public TC control via TC query",
+			ctx:         anonCtxOrg1,
+			queryID:     systemControl.ID,
+			expectedErr: th.NotFoundErrorMsg,
+		},
 	}
 
 	for _, tc := range tcControlTestCases {
@@ -567,6 +598,7 @@ func TestControlAnonymousTrustCenterAccess(t *testing.T) {
 		assert.Check(t, !lo.Contains(ids, tcControlPrivate.ID), "anon TC user should not see private TC control")
 		assert.Check(t, !lo.Contains(ids, tcControl2.ID), "anon TC user should not see org2 TC controls")
 		assert.Check(t, !lo.Contains(ids, regularControl.ID), "anon TC user should not see non-TC compliance controls")
+		assert.Check(t, !lo.Contains(ids, systemControl.ID), "anon TC user should not see system owned TC controls")
 	})
 
 	t.Run("anon TC user (org2) list controls only includes org2 public TC controls", func(t *testing.T) {
@@ -585,4 +617,41 @@ func TestControlAnonymousTrustCenterAccess(t *testing.T) {
 
 	th.CleanupOrganizationDataWithContext(tcOrg1.Owner.UserCtx, t)
 	th.CleanupOrganizationDataWithContext(tcOrg2.Owner.UserCtx, t)
+}
+
+func TestAnonymousTrustCenterDeniedWithoutScope(t *testing.T) {
+	tcOrg := th.CreateFreshOrgWithTrustCenter(t)
+
+	anonCtx := generated.NewContext(th.CreateAnonymousTrustCenterContext(tcOrg.TrustCenter.ID, tcOrg.OrganizationID), suite.Client.DB)
+
+	testCases := []struct {
+		name string
+		ids  func(context.Context) ([]string, error)
+	}{
+		{
+			name: "program",
+			ids:  suite.Client.DB.Program.Query().IDs,
+		},
+		{
+			name: "evidence",
+			ids:  suite.Client.DB.Evidence.Query().IDs,
+		},
+		{
+			name: "risk",
+			ids:  suite.Client.DB.Risk.Query().IDs,
+		},
+		{
+			name: "trust center watermark config",
+			ids:  suite.Client.DB.TrustCenterWatermarkConfig.Query().IDs,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := tc.ids(anonCtx)
+			assert.ErrorContains(t, err, "anonymous trust center access not allowed")
+		})
+	}
+
+	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
 }

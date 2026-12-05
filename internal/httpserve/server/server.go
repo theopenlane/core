@@ -2,8 +2,10 @@ package server
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/getkin/kin-openapi/openapi3gen"
 	"github.com/rs/zerolog/log"
@@ -12,15 +14,20 @@ import (
 
 	echo_log "github.com/labstack/gommon/log"
 
+	"github.com/theopenlane/core/v2/internal/entdb"
 	"github.com/theopenlane/core/v2/internal/httpserve/config"
 	"github.com/theopenlane/core/v2/internal/httpserve/route"
 	"github.com/theopenlane/core/v2/internal/httpserve/specs"
 	"github.com/theopenlane/core/v2/internal/objects"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/core/v2/pkg/metrics"
+	"github.com/theopenlane/core/v2/pkg/middleware/clientip"
 	echodebug "github.com/theopenlane/core/v2/pkg/middleware/debug"
 	"github.com/theopenlane/core/v2/pkg/objects/storage"
+	"github.com/theopenlane/logx"
 )
+
+// connectionClose is the Connection header value that disables connection reuse
+const connectionClose = "close"
 
 // Server is a struct that holds the configuration for the server
 type Server struct {
@@ -38,12 +45,16 @@ type LogConfig struct {
 	PrettyLog bool
 	// LogLevel sets the log level for the server, defaults to INFO
 	LogLevel echo_log.Lvl
+	// ClientIP configures how the request's real IP is resolved; it mirrors the rate limiter's settings so
+	// request logs, audit records, and limiter keys agree
+	ClientIP clientip.Options
 }
 
 // ConfigureEcho sets up the echo server with the default middleware and logging
 func ConfigureEcho(c LogConfig) *echo.Echo {
 	e := echo.New()
 	e.HTTPErrorHandler = CustomHTTPErrorHandler
+	e.IPExtractor = clientip.Extractor(c.ClientIP)
 
 	zLvl, _ := logx.MatchEchoLevel(c.LogLevel)
 	loggers := logx.Configure(logx.LoggerConfig{
@@ -123,6 +134,11 @@ func (s *Server) AddHandler(r handler) {
 func NewServer(c config.Config) (*Server, error) {
 	logConfig := LogConfig{
 		PrettyLog: c.Settings.Server.Pretty,
+		ClientIP: clientip.Options{
+			ForwarderSecret:          c.Settings.Ratelimit.ForwarderSecret,
+			Headers:                  c.Settings.Ratelimit.Headers,
+			ForwardedIndexFromBehind: c.Settings.Ratelimit.ForwardedIndexFromBehind,
+		},
 	}
 
 	if c.Settings.Server.Debug {
@@ -161,12 +177,13 @@ func localFileRoot(config storage.ProviderConfig) string {
 
 // StartEchoServer creates and starts the echo server with configured middleware and handlers
 func (s *Server) StartEchoServer(ctx context.Context) error {
+	drained := make(chan struct{})
+
 	sc := echo.StartConfig{
 		HideBanner:      true,
 		HidePort:        true,
 		Address:         s.config.Settings.Server.Listen,
-		GracefulTimeout: s.config.Settings.Server.ShutdownGracePeriod,
-		GracefulContext: ctx,
+		BeforeServeFunc: s.shutdownOnCancel(ctx, drained),
 	}
 
 	if s.config.Settings.Server.Debug {
@@ -208,7 +225,7 @@ func (s *Server) StartEchoServer(ctx context.Context) error {
 	if s.config.Settings.Server.TLS.Enabled {
 		log.Info().Msg("starting in https mode")
 
-		return sc.StartTLS(s.Router.Echo, s.config.Settings.Server.TLS.CertFile, s.config.Settings.Server.TLS.CertKey)
+		return awaitDrain(sc.StartTLS(s.Router.Echo, s.config.Settings.Server.TLS.CertFile, s.config.Settings.Server.TLS.CertKey), drained)
 	}
 
 	newMetrics := metrics.New(s.config.Settings.Server.MetricsPort)
@@ -230,7 +247,58 @@ func (s *Server) StartEchoServer(ctx context.Context) error {
 		}
 	}()
 	// otherwise, start without TLS
-	return sc.Start(s.Router.Echo)
+	return awaitDrain(sc.Start(s.Router.Echo), drained)
+}
+
+// shutdownOnCancel returns the echo BeforeServeFunc that applies the configured timeouts and drains the http server once ctx is cancelled
+func (s *Server) shutdownOnCancel(ctx context.Context, drained chan<- struct{}) func(*http.Server) error {
+	return func(srv *http.Server) error {
+		settings := s.config.Settings.Server
+		next := srv.Handler
+
+		srv.ReadTimeout = settings.ReadTimeout
+		srv.ReadHeaderTimeout = settings.ReadHeaderTimeout
+		srv.WriteTimeout = settings.WriteTimeout
+		srv.IdleTimeout = settings.IdleTimeout
+		srv.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if entdb.IsShuttingDown() {
+				w.Header().Set(echo.HeaderConnection, connectionClose)
+			}
+
+			next.ServeHTTP(w, r)
+		})
+
+		go func() {
+			defer close(drained)
+
+			<-ctx.Done()
+
+			entdb.BeginShutdown()
+
+			logx.FromContext(ctx).Info().Dur("shutdown_delay", settings.ShutdownDelay).Msg("server draining, health endpoints report unavailable until shutdown")
+
+			time.Sleep(settings.ShutdownDelay)
+
+			shutdownCtx, cancel := context.WithTimeout(context.Background(), settings.ShutdownGracePeriod)
+
+			defer cancel()
+
+			if err := srv.Shutdown(shutdownCtx); err != nil {
+				logx.FromContext(ctx).Error().Err(err).Msg("server did not drain within the shutdown grace period")
+			}
+		}()
+
+		return nil
+	}
+}
+
+// awaitDrain blocks until the shutdown drain has finished when the server stopped because Shutdown was called
+func awaitDrain(err error, drained <-chan struct{}) error {
+	if errors.Is(err, http.ErrServerClosed) {
+		<-drained
+	}
+
+	return err
 }
 
 var startBlock = `

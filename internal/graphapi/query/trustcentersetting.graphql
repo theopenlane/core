@@ -101,12 +101,15 @@ query GetTrustCenterSettingByID ($trustCenterSettingId: ID!) {
 	trustCenterSetting(id: $trustCenterSettingId) {
 		accentColor
 		allowSubscribers
+		autoApprovalRules
 		backgroundColor
 		companyDescription
 		companyDomain
 		companyName
 		createdAt
 		createdBy
+		disableDefaultDomain
+		enableAutoApproval
 		environment
 		faviconLocalFileID
 		faviconRemoteURL

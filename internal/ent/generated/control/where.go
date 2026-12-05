@@ -106,6 +106,41 @@ func DisplayID(v string) predicate.Control {
 	return predicate.Control(sql.FieldEQ(FieldDisplayID, v))
 }
 
+// SourceDefinitionID applies equality check predicate on the "source_definition_id" field. It's identical to SourceDefinitionIDEQ.
+func SourceDefinitionID(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldSourceDefinitionID, v))
+}
+
+// SourceDefinitionVersion applies equality check predicate on the "source_definition_version" field. It's identical to SourceDefinitionVersionEQ.
+func SourceDefinitionVersion(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldSourceDefinitionVersion, v))
+}
+
+// SourceInstanceID applies equality check predicate on the "source_instance_id" field. It's identical to SourceInstanceIDEQ.
+func SourceInstanceID(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldSourceInstanceID, v))
+}
+
+// ManagedBy applies equality check predicate on the "managed_by" field. It's identical to ManagedByEQ.
+func ManagedBy(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldManagedBy, v))
+}
+
+// IntegrationRunID applies equality check predicate on the "integration_run_id" field. It's identical to IntegrationRunIDEQ.
+func IntegrationRunID(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldIntegrationRunID, v))
+}
+
+// SourceKey applies equality check predicate on the "source_key" field. It's identical to SourceKeyEQ.
+func SourceKey(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldSourceKey, v))
+}
+
+// ExternalID applies equality check predicate on the "external_id" field. It's identical to ExternalIDEQ.
+func ExternalID(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldExternalID, v))
+}
+
 // ExternalUUID applies equality check predicate on the "external_uuid" field. It's identical to ExternalUUIDEQ.
 func ExternalUUID(v string) predicate.Control {
 	return predicate.Control(sql.FieldEQ(FieldExternalUUID, v))
@@ -214,6 +249,16 @@ func ControlKindName(v string) predicate.Control {
 // ControlKindID applies equality check predicate on the "control_kind_id" field. It's identical to ControlKindIDEQ.
 func ControlKindID(v string) predicate.Control {
 	return predicate.Control(sql.FieldEQ(FieldControlKindID, v))
+}
+
+// ControlOriginName applies equality check predicate on the "control_origin_name" field. It's identical to ControlOriginNameEQ.
+func ControlOriginName(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldControlOriginName, v))
+}
+
+// ControlOriginID applies equality check predicate on the "control_origin_id" field. It's identical to ControlOriginIDEQ.
+func ControlOriginID(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldControlOriginID, v))
 }
 
 // EnvironmentName applies equality check predicate on the "environment_name" field. It's identical to EnvironmentNameEQ.
@@ -779,6 +824,531 @@ func TagsIsNil() predicate.Control {
 // TagsNotNil applies the NotNil predicate on the "tags" field.
 func TagsNotNil() predicate.Control {
 	return predicate.Control(sql.FieldNotNull(FieldTags))
+}
+
+// SourceDefinitionIDEQ applies the EQ predicate on the "source_definition_id" field.
+func SourceDefinitionIDEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldSourceDefinitionID, v))
+}
+
+// SourceDefinitionIDNEQ applies the NEQ predicate on the "source_definition_id" field.
+func SourceDefinitionIDNEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldNEQ(FieldSourceDefinitionID, v))
+}
+
+// SourceDefinitionIDIn applies the In predicate on the "source_definition_id" field.
+func SourceDefinitionIDIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldIn(FieldSourceDefinitionID, vs...))
+}
+
+// SourceDefinitionIDNotIn applies the NotIn predicate on the "source_definition_id" field.
+func SourceDefinitionIDNotIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldNotIn(FieldSourceDefinitionID, vs...))
+}
+
+// SourceDefinitionIDGT applies the GT predicate on the "source_definition_id" field.
+func SourceDefinitionIDGT(v string) predicate.Control {
+	return predicate.Control(sql.FieldGT(FieldSourceDefinitionID, v))
+}
+
+// SourceDefinitionIDGTE applies the GTE predicate on the "source_definition_id" field.
+func SourceDefinitionIDGTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldGTE(FieldSourceDefinitionID, v))
+}
+
+// SourceDefinitionIDLT applies the LT predicate on the "source_definition_id" field.
+func SourceDefinitionIDLT(v string) predicate.Control {
+	return predicate.Control(sql.FieldLT(FieldSourceDefinitionID, v))
+}
+
+// SourceDefinitionIDLTE applies the LTE predicate on the "source_definition_id" field.
+func SourceDefinitionIDLTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldLTE(FieldSourceDefinitionID, v))
+}
+
+// SourceDefinitionIDContains applies the Contains predicate on the "source_definition_id" field.
+func SourceDefinitionIDContains(v string) predicate.Control {
+	return predicate.Control(sql.FieldContains(FieldSourceDefinitionID, v))
+}
+
+// SourceDefinitionIDHasPrefix applies the HasPrefix predicate on the "source_definition_id" field.
+func SourceDefinitionIDHasPrefix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasPrefix(FieldSourceDefinitionID, v))
+}
+
+// SourceDefinitionIDHasSuffix applies the HasSuffix predicate on the "source_definition_id" field.
+func SourceDefinitionIDHasSuffix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasSuffix(FieldSourceDefinitionID, v))
+}
+
+// SourceDefinitionIDIsNil applies the IsNil predicate on the "source_definition_id" field.
+func SourceDefinitionIDIsNil() predicate.Control {
+	return predicate.Control(sql.FieldIsNull(FieldSourceDefinitionID))
+}
+
+// SourceDefinitionIDNotNil applies the NotNil predicate on the "source_definition_id" field.
+func SourceDefinitionIDNotNil() predicate.Control {
+	return predicate.Control(sql.FieldNotNull(FieldSourceDefinitionID))
+}
+
+// SourceDefinitionIDEqualFold applies the EqualFold predicate on the "source_definition_id" field.
+func SourceDefinitionIDEqualFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldEqualFold(FieldSourceDefinitionID, v))
+}
+
+// SourceDefinitionIDContainsFold applies the ContainsFold predicate on the "source_definition_id" field.
+func SourceDefinitionIDContainsFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldContainsFold(FieldSourceDefinitionID, v))
+}
+
+// SourceDefinitionVersionEQ applies the EQ predicate on the "source_definition_version" field.
+func SourceDefinitionVersionEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldSourceDefinitionVersion, v))
+}
+
+// SourceDefinitionVersionNEQ applies the NEQ predicate on the "source_definition_version" field.
+func SourceDefinitionVersionNEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldNEQ(FieldSourceDefinitionVersion, v))
+}
+
+// SourceDefinitionVersionIn applies the In predicate on the "source_definition_version" field.
+func SourceDefinitionVersionIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldIn(FieldSourceDefinitionVersion, vs...))
+}
+
+// SourceDefinitionVersionNotIn applies the NotIn predicate on the "source_definition_version" field.
+func SourceDefinitionVersionNotIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldNotIn(FieldSourceDefinitionVersion, vs...))
+}
+
+// SourceDefinitionVersionGT applies the GT predicate on the "source_definition_version" field.
+func SourceDefinitionVersionGT(v string) predicate.Control {
+	return predicate.Control(sql.FieldGT(FieldSourceDefinitionVersion, v))
+}
+
+// SourceDefinitionVersionGTE applies the GTE predicate on the "source_definition_version" field.
+func SourceDefinitionVersionGTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldGTE(FieldSourceDefinitionVersion, v))
+}
+
+// SourceDefinitionVersionLT applies the LT predicate on the "source_definition_version" field.
+func SourceDefinitionVersionLT(v string) predicate.Control {
+	return predicate.Control(sql.FieldLT(FieldSourceDefinitionVersion, v))
+}
+
+// SourceDefinitionVersionLTE applies the LTE predicate on the "source_definition_version" field.
+func SourceDefinitionVersionLTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldLTE(FieldSourceDefinitionVersion, v))
+}
+
+// SourceDefinitionVersionContains applies the Contains predicate on the "source_definition_version" field.
+func SourceDefinitionVersionContains(v string) predicate.Control {
+	return predicate.Control(sql.FieldContains(FieldSourceDefinitionVersion, v))
+}
+
+// SourceDefinitionVersionHasPrefix applies the HasPrefix predicate on the "source_definition_version" field.
+func SourceDefinitionVersionHasPrefix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasPrefix(FieldSourceDefinitionVersion, v))
+}
+
+// SourceDefinitionVersionHasSuffix applies the HasSuffix predicate on the "source_definition_version" field.
+func SourceDefinitionVersionHasSuffix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasSuffix(FieldSourceDefinitionVersion, v))
+}
+
+// SourceDefinitionVersionIsNil applies the IsNil predicate on the "source_definition_version" field.
+func SourceDefinitionVersionIsNil() predicate.Control {
+	return predicate.Control(sql.FieldIsNull(FieldSourceDefinitionVersion))
+}
+
+// SourceDefinitionVersionNotNil applies the NotNil predicate on the "source_definition_version" field.
+func SourceDefinitionVersionNotNil() predicate.Control {
+	return predicate.Control(sql.FieldNotNull(FieldSourceDefinitionVersion))
+}
+
+// SourceDefinitionVersionEqualFold applies the EqualFold predicate on the "source_definition_version" field.
+func SourceDefinitionVersionEqualFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldEqualFold(FieldSourceDefinitionVersion, v))
+}
+
+// SourceDefinitionVersionContainsFold applies the ContainsFold predicate on the "source_definition_version" field.
+func SourceDefinitionVersionContainsFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldContainsFold(FieldSourceDefinitionVersion, v))
+}
+
+// SourceInstanceIDEQ applies the EQ predicate on the "source_instance_id" field.
+func SourceInstanceIDEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldSourceInstanceID, v))
+}
+
+// SourceInstanceIDNEQ applies the NEQ predicate on the "source_instance_id" field.
+func SourceInstanceIDNEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldNEQ(FieldSourceInstanceID, v))
+}
+
+// SourceInstanceIDIn applies the In predicate on the "source_instance_id" field.
+func SourceInstanceIDIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldIn(FieldSourceInstanceID, vs...))
+}
+
+// SourceInstanceIDNotIn applies the NotIn predicate on the "source_instance_id" field.
+func SourceInstanceIDNotIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldNotIn(FieldSourceInstanceID, vs...))
+}
+
+// SourceInstanceIDGT applies the GT predicate on the "source_instance_id" field.
+func SourceInstanceIDGT(v string) predicate.Control {
+	return predicate.Control(sql.FieldGT(FieldSourceInstanceID, v))
+}
+
+// SourceInstanceIDGTE applies the GTE predicate on the "source_instance_id" field.
+func SourceInstanceIDGTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldGTE(FieldSourceInstanceID, v))
+}
+
+// SourceInstanceIDLT applies the LT predicate on the "source_instance_id" field.
+func SourceInstanceIDLT(v string) predicate.Control {
+	return predicate.Control(sql.FieldLT(FieldSourceInstanceID, v))
+}
+
+// SourceInstanceIDLTE applies the LTE predicate on the "source_instance_id" field.
+func SourceInstanceIDLTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldLTE(FieldSourceInstanceID, v))
+}
+
+// SourceInstanceIDContains applies the Contains predicate on the "source_instance_id" field.
+func SourceInstanceIDContains(v string) predicate.Control {
+	return predicate.Control(sql.FieldContains(FieldSourceInstanceID, v))
+}
+
+// SourceInstanceIDHasPrefix applies the HasPrefix predicate on the "source_instance_id" field.
+func SourceInstanceIDHasPrefix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasPrefix(FieldSourceInstanceID, v))
+}
+
+// SourceInstanceIDHasSuffix applies the HasSuffix predicate on the "source_instance_id" field.
+func SourceInstanceIDHasSuffix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasSuffix(FieldSourceInstanceID, v))
+}
+
+// SourceInstanceIDIsNil applies the IsNil predicate on the "source_instance_id" field.
+func SourceInstanceIDIsNil() predicate.Control {
+	return predicate.Control(sql.FieldIsNull(FieldSourceInstanceID))
+}
+
+// SourceInstanceIDNotNil applies the NotNil predicate on the "source_instance_id" field.
+func SourceInstanceIDNotNil() predicate.Control {
+	return predicate.Control(sql.FieldNotNull(FieldSourceInstanceID))
+}
+
+// SourceInstanceIDEqualFold applies the EqualFold predicate on the "source_instance_id" field.
+func SourceInstanceIDEqualFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldEqualFold(FieldSourceInstanceID, v))
+}
+
+// SourceInstanceIDContainsFold applies the ContainsFold predicate on the "source_instance_id" field.
+func SourceInstanceIDContainsFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldContainsFold(FieldSourceInstanceID, v))
+}
+
+// ManagedByEQ applies the EQ predicate on the "managed_by" field.
+func ManagedByEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldManagedBy, v))
+}
+
+// ManagedByNEQ applies the NEQ predicate on the "managed_by" field.
+func ManagedByNEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldNEQ(FieldManagedBy, v))
+}
+
+// ManagedByIn applies the In predicate on the "managed_by" field.
+func ManagedByIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldIn(FieldManagedBy, vs...))
+}
+
+// ManagedByNotIn applies the NotIn predicate on the "managed_by" field.
+func ManagedByNotIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldNotIn(FieldManagedBy, vs...))
+}
+
+// ManagedByGT applies the GT predicate on the "managed_by" field.
+func ManagedByGT(v string) predicate.Control {
+	return predicate.Control(sql.FieldGT(FieldManagedBy, v))
+}
+
+// ManagedByGTE applies the GTE predicate on the "managed_by" field.
+func ManagedByGTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldGTE(FieldManagedBy, v))
+}
+
+// ManagedByLT applies the LT predicate on the "managed_by" field.
+func ManagedByLT(v string) predicate.Control {
+	return predicate.Control(sql.FieldLT(FieldManagedBy, v))
+}
+
+// ManagedByLTE applies the LTE predicate on the "managed_by" field.
+func ManagedByLTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldLTE(FieldManagedBy, v))
+}
+
+// ManagedByContains applies the Contains predicate on the "managed_by" field.
+func ManagedByContains(v string) predicate.Control {
+	return predicate.Control(sql.FieldContains(FieldManagedBy, v))
+}
+
+// ManagedByHasPrefix applies the HasPrefix predicate on the "managed_by" field.
+func ManagedByHasPrefix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasPrefix(FieldManagedBy, v))
+}
+
+// ManagedByHasSuffix applies the HasSuffix predicate on the "managed_by" field.
+func ManagedByHasSuffix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasSuffix(FieldManagedBy, v))
+}
+
+// ManagedByIsNil applies the IsNil predicate on the "managed_by" field.
+func ManagedByIsNil() predicate.Control {
+	return predicate.Control(sql.FieldIsNull(FieldManagedBy))
+}
+
+// ManagedByNotNil applies the NotNil predicate on the "managed_by" field.
+func ManagedByNotNil() predicate.Control {
+	return predicate.Control(sql.FieldNotNull(FieldManagedBy))
+}
+
+// ManagedByEqualFold applies the EqualFold predicate on the "managed_by" field.
+func ManagedByEqualFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldEqualFold(FieldManagedBy, v))
+}
+
+// ManagedByContainsFold applies the ContainsFold predicate on the "managed_by" field.
+func ManagedByContainsFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldContainsFold(FieldManagedBy, v))
+}
+
+// IntegrationRunIDEQ applies the EQ predicate on the "integration_run_id" field.
+func IntegrationRunIDEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldIntegrationRunID, v))
+}
+
+// IntegrationRunIDNEQ applies the NEQ predicate on the "integration_run_id" field.
+func IntegrationRunIDNEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldNEQ(FieldIntegrationRunID, v))
+}
+
+// IntegrationRunIDIn applies the In predicate on the "integration_run_id" field.
+func IntegrationRunIDIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldIn(FieldIntegrationRunID, vs...))
+}
+
+// IntegrationRunIDNotIn applies the NotIn predicate on the "integration_run_id" field.
+func IntegrationRunIDNotIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldNotIn(FieldIntegrationRunID, vs...))
+}
+
+// IntegrationRunIDGT applies the GT predicate on the "integration_run_id" field.
+func IntegrationRunIDGT(v string) predicate.Control {
+	return predicate.Control(sql.FieldGT(FieldIntegrationRunID, v))
+}
+
+// IntegrationRunIDGTE applies the GTE predicate on the "integration_run_id" field.
+func IntegrationRunIDGTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldGTE(FieldIntegrationRunID, v))
+}
+
+// IntegrationRunIDLT applies the LT predicate on the "integration_run_id" field.
+func IntegrationRunIDLT(v string) predicate.Control {
+	return predicate.Control(sql.FieldLT(FieldIntegrationRunID, v))
+}
+
+// IntegrationRunIDLTE applies the LTE predicate on the "integration_run_id" field.
+func IntegrationRunIDLTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldLTE(FieldIntegrationRunID, v))
+}
+
+// IntegrationRunIDContains applies the Contains predicate on the "integration_run_id" field.
+func IntegrationRunIDContains(v string) predicate.Control {
+	return predicate.Control(sql.FieldContains(FieldIntegrationRunID, v))
+}
+
+// IntegrationRunIDHasPrefix applies the HasPrefix predicate on the "integration_run_id" field.
+func IntegrationRunIDHasPrefix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasPrefix(FieldIntegrationRunID, v))
+}
+
+// IntegrationRunIDHasSuffix applies the HasSuffix predicate on the "integration_run_id" field.
+func IntegrationRunIDHasSuffix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasSuffix(FieldIntegrationRunID, v))
+}
+
+// IntegrationRunIDIsNil applies the IsNil predicate on the "integration_run_id" field.
+func IntegrationRunIDIsNil() predicate.Control {
+	return predicate.Control(sql.FieldIsNull(FieldIntegrationRunID))
+}
+
+// IntegrationRunIDNotNil applies the NotNil predicate on the "integration_run_id" field.
+func IntegrationRunIDNotNil() predicate.Control {
+	return predicate.Control(sql.FieldNotNull(FieldIntegrationRunID))
+}
+
+// IntegrationRunIDEqualFold applies the EqualFold predicate on the "integration_run_id" field.
+func IntegrationRunIDEqualFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldEqualFold(FieldIntegrationRunID, v))
+}
+
+// IntegrationRunIDContainsFold applies the ContainsFold predicate on the "integration_run_id" field.
+func IntegrationRunIDContainsFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldContainsFold(FieldIntegrationRunID, v))
+}
+
+// SourceKeyEQ applies the EQ predicate on the "source_key" field.
+func SourceKeyEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldSourceKey, v))
+}
+
+// SourceKeyNEQ applies the NEQ predicate on the "source_key" field.
+func SourceKeyNEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldNEQ(FieldSourceKey, v))
+}
+
+// SourceKeyIn applies the In predicate on the "source_key" field.
+func SourceKeyIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldIn(FieldSourceKey, vs...))
+}
+
+// SourceKeyNotIn applies the NotIn predicate on the "source_key" field.
+func SourceKeyNotIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldNotIn(FieldSourceKey, vs...))
+}
+
+// SourceKeyGT applies the GT predicate on the "source_key" field.
+func SourceKeyGT(v string) predicate.Control {
+	return predicate.Control(sql.FieldGT(FieldSourceKey, v))
+}
+
+// SourceKeyGTE applies the GTE predicate on the "source_key" field.
+func SourceKeyGTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldGTE(FieldSourceKey, v))
+}
+
+// SourceKeyLT applies the LT predicate on the "source_key" field.
+func SourceKeyLT(v string) predicate.Control {
+	return predicate.Control(sql.FieldLT(FieldSourceKey, v))
+}
+
+// SourceKeyLTE applies the LTE predicate on the "source_key" field.
+func SourceKeyLTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldLTE(FieldSourceKey, v))
+}
+
+// SourceKeyContains applies the Contains predicate on the "source_key" field.
+func SourceKeyContains(v string) predicate.Control {
+	return predicate.Control(sql.FieldContains(FieldSourceKey, v))
+}
+
+// SourceKeyHasPrefix applies the HasPrefix predicate on the "source_key" field.
+func SourceKeyHasPrefix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasPrefix(FieldSourceKey, v))
+}
+
+// SourceKeyHasSuffix applies the HasSuffix predicate on the "source_key" field.
+func SourceKeyHasSuffix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasSuffix(FieldSourceKey, v))
+}
+
+// SourceKeyIsNil applies the IsNil predicate on the "source_key" field.
+func SourceKeyIsNil() predicate.Control {
+	return predicate.Control(sql.FieldIsNull(FieldSourceKey))
+}
+
+// SourceKeyNotNil applies the NotNil predicate on the "source_key" field.
+func SourceKeyNotNil() predicate.Control {
+	return predicate.Control(sql.FieldNotNull(FieldSourceKey))
+}
+
+// SourceKeyEqualFold applies the EqualFold predicate on the "source_key" field.
+func SourceKeyEqualFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldEqualFold(FieldSourceKey, v))
+}
+
+// SourceKeyContainsFold applies the ContainsFold predicate on the "source_key" field.
+func SourceKeyContainsFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldContainsFold(FieldSourceKey, v))
+}
+
+// ExternalIDEQ applies the EQ predicate on the "external_id" field.
+func ExternalIDEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldExternalID, v))
+}
+
+// ExternalIDNEQ applies the NEQ predicate on the "external_id" field.
+func ExternalIDNEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldNEQ(FieldExternalID, v))
+}
+
+// ExternalIDIn applies the In predicate on the "external_id" field.
+func ExternalIDIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldIn(FieldExternalID, vs...))
+}
+
+// ExternalIDNotIn applies the NotIn predicate on the "external_id" field.
+func ExternalIDNotIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldNotIn(FieldExternalID, vs...))
+}
+
+// ExternalIDGT applies the GT predicate on the "external_id" field.
+func ExternalIDGT(v string) predicate.Control {
+	return predicate.Control(sql.FieldGT(FieldExternalID, v))
+}
+
+// ExternalIDGTE applies the GTE predicate on the "external_id" field.
+func ExternalIDGTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldGTE(FieldExternalID, v))
+}
+
+// ExternalIDLT applies the LT predicate on the "external_id" field.
+func ExternalIDLT(v string) predicate.Control {
+	return predicate.Control(sql.FieldLT(FieldExternalID, v))
+}
+
+// ExternalIDLTE applies the LTE predicate on the "external_id" field.
+func ExternalIDLTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldLTE(FieldExternalID, v))
+}
+
+// ExternalIDContains applies the Contains predicate on the "external_id" field.
+func ExternalIDContains(v string) predicate.Control {
+	return predicate.Control(sql.FieldContains(FieldExternalID, v))
+}
+
+// ExternalIDHasPrefix applies the HasPrefix predicate on the "external_id" field.
+func ExternalIDHasPrefix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasPrefix(FieldExternalID, v))
+}
+
+// ExternalIDHasSuffix applies the HasSuffix predicate on the "external_id" field.
+func ExternalIDHasSuffix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasSuffix(FieldExternalID, v))
+}
+
+// ExternalIDIsNil applies the IsNil predicate on the "external_id" field.
+func ExternalIDIsNil() predicate.Control {
+	return predicate.Control(sql.FieldIsNull(FieldExternalID))
+}
+
+// ExternalIDNotNil applies the NotNil predicate on the "external_id" field.
+func ExternalIDNotNil() predicate.Control {
+	return predicate.Control(sql.FieldNotNull(FieldExternalID))
+}
+
+// ExternalIDEqualFold applies the EqualFold predicate on the "external_id" field.
+func ExternalIDEqualFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldEqualFold(FieldExternalID, v))
+}
+
+// ExternalIDContainsFold applies the ContainsFold predicate on the "external_id" field.
+func ExternalIDContainsFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldContainsFold(FieldExternalID, v))
 }
 
 // ExternalUUIDEQ applies the EQ predicate on the "external_uuid" field.
@@ -2606,6 +3176,156 @@ func ControlKindIDContainsFold(v string) predicate.Control {
 	return predicate.Control(sql.FieldContainsFold(FieldControlKindID, v))
 }
 
+// ControlOriginNameEQ applies the EQ predicate on the "control_origin_name" field.
+func ControlOriginNameEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldControlOriginName, v))
+}
+
+// ControlOriginNameNEQ applies the NEQ predicate on the "control_origin_name" field.
+func ControlOriginNameNEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldNEQ(FieldControlOriginName, v))
+}
+
+// ControlOriginNameIn applies the In predicate on the "control_origin_name" field.
+func ControlOriginNameIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldIn(FieldControlOriginName, vs...))
+}
+
+// ControlOriginNameNotIn applies the NotIn predicate on the "control_origin_name" field.
+func ControlOriginNameNotIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldNotIn(FieldControlOriginName, vs...))
+}
+
+// ControlOriginNameGT applies the GT predicate on the "control_origin_name" field.
+func ControlOriginNameGT(v string) predicate.Control {
+	return predicate.Control(sql.FieldGT(FieldControlOriginName, v))
+}
+
+// ControlOriginNameGTE applies the GTE predicate on the "control_origin_name" field.
+func ControlOriginNameGTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldGTE(FieldControlOriginName, v))
+}
+
+// ControlOriginNameLT applies the LT predicate on the "control_origin_name" field.
+func ControlOriginNameLT(v string) predicate.Control {
+	return predicate.Control(sql.FieldLT(FieldControlOriginName, v))
+}
+
+// ControlOriginNameLTE applies the LTE predicate on the "control_origin_name" field.
+func ControlOriginNameLTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldLTE(FieldControlOriginName, v))
+}
+
+// ControlOriginNameContains applies the Contains predicate on the "control_origin_name" field.
+func ControlOriginNameContains(v string) predicate.Control {
+	return predicate.Control(sql.FieldContains(FieldControlOriginName, v))
+}
+
+// ControlOriginNameHasPrefix applies the HasPrefix predicate on the "control_origin_name" field.
+func ControlOriginNameHasPrefix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasPrefix(FieldControlOriginName, v))
+}
+
+// ControlOriginNameHasSuffix applies the HasSuffix predicate on the "control_origin_name" field.
+func ControlOriginNameHasSuffix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasSuffix(FieldControlOriginName, v))
+}
+
+// ControlOriginNameIsNil applies the IsNil predicate on the "control_origin_name" field.
+func ControlOriginNameIsNil() predicate.Control {
+	return predicate.Control(sql.FieldIsNull(FieldControlOriginName))
+}
+
+// ControlOriginNameNotNil applies the NotNil predicate on the "control_origin_name" field.
+func ControlOriginNameNotNil() predicate.Control {
+	return predicate.Control(sql.FieldNotNull(FieldControlOriginName))
+}
+
+// ControlOriginNameEqualFold applies the EqualFold predicate on the "control_origin_name" field.
+func ControlOriginNameEqualFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldEqualFold(FieldControlOriginName, v))
+}
+
+// ControlOriginNameContainsFold applies the ContainsFold predicate on the "control_origin_name" field.
+func ControlOriginNameContainsFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldContainsFold(FieldControlOriginName, v))
+}
+
+// ControlOriginIDEQ applies the EQ predicate on the "control_origin_id" field.
+func ControlOriginIDEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldEQ(FieldControlOriginID, v))
+}
+
+// ControlOriginIDNEQ applies the NEQ predicate on the "control_origin_id" field.
+func ControlOriginIDNEQ(v string) predicate.Control {
+	return predicate.Control(sql.FieldNEQ(FieldControlOriginID, v))
+}
+
+// ControlOriginIDIn applies the In predicate on the "control_origin_id" field.
+func ControlOriginIDIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldIn(FieldControlOriginID, vs...))
+}
+
+// ControlOriginIDNotIn applies the NotIn predicate on the "control_origin_id" field.
+func ControlOriginIDNotIn(vs ...string) predicate.Control {
+	return predicate.Control(sql.FieldNotIn(FieldControlOriginID, vs...))
+}
+
+// ControlOriginIDGT applies the GT predicate on the "control_origin_id" field.
+func ControlOriginIDGT(v string) predicate.Control {
+	return predicate.Control(sql.FieldGT(FieldControlOriginID, v))
+}
+
+// ControlOriginIDGTE applies the GTE predicate on the "control_origin_id" field.
+func ControlOriginIDGTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldGTE(FieldControlOriginID, v))
+}
+
+// ControlOriginIDLT applies the LT predicate on the "control_origin_id" field.
+func ControlOriginIDLT(v string) predicate.Control {
+	return predicate.Control(sql.FieldLT(FieldControlOriginID, v))
+}
+
+// ControlOriginIDLTE applies the LTE predicate on the "control_origin_id" field.
+func ControlOriginIDLTE(v string) predicate.Control {
+	return predicate.Control(sql.FieldLTE(FieldControlOriginID, v))
+}
+
+// ControlOriginIDContains applies the Contains predicate on the "control_origin_id" field.
+func ControlOriginIDContains(v string) predicate.Control {
+	return predicate.Control(sql.FieldContains(FieldControlOriginID, v))
+}
+
+// ControlOriginIDHasPrefix applies the HasPrefix predicate on the "control_origin_id" field.
+func ControlOriginIDHasPrefix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasPrefix(FieldControlOriginID, v))
+}
+
+// ControlOriginIDHasSuffix applies the HasSuffix predicate on the "control_origin_id" field.
+func ControlOriginIDHasSuffix(v string) predicate.Control {
+	return predicate.Control(sql.FieldHasSuffix(FieldControlOriginID, v))
+}
+
+// ControlOriginIDIsNil applies the IsNil predicate on the "control_origin_id" field.
+func ControlOriginIDIsNil() predicate.Control {
+	return predicate.Control(sql.FieldIsNull(FieldControlOriginID))
+}
+
+// ControlOriginIDNotNil applies the NotNil predicate on the "control_origin_id" field.
+func ControlOriginIDNotNil() predicate.Control {
+	return predicate.Control(sql.FieldNotNull(FieldControlOriginID))
+}
+
+// ControlOriginIDEqualFold applies the EqualFold predicate on the "control_origin_id" field.
+func ControlOriginIDEqualFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldEqualFold(FieldControlOriginID, v))
+}
+
+// ControlOriginIDContainsFold applies the ContainsFold predicate on the "control_origin_id" field.
+func ControlOriginIDContainsFold(v string) predicate.Control {
+	return predicate.Control(sql.FieldContainsFold(FieldControlOriginID, v))
+}
+
 // EnvironmentNameEQ applies the EQ predicate on the "environment_name" field.
 func EnvironmentNameEQ(v string) predicate.Control {
 	return predicate.Control(sql.FieldEQ(FieldEnvironmentName, v))
@@ -3126,6 +3846,29 @@ func IsTrustCenterControlNotNil() predicate.Control {
 	return predicate.Control(sql.FieldNotNull(FieldIsTrustCenterControl))
 }
 
+// HasIntegrationRuns applies the HasEdge predicate on the "integration_runs" edge.
+func HasIntegrationRuns() predicate.Control {
+	return predicate.Control(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, IntegrationRunsTable, IntegrationRunsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasIntegrationRunsWith applies the HasEdge predicate on the "integration_runs" edge with a given conditions (other predicates).
+func HasIntegrationRunsWith(preds ...predicate.IntegrationRun) predicate.Control {
+	return predicate.Control(func(s *sql.Selector) {
+		step := newIntegrationRunsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasEvidence applies the HasEdge predicate on the "evidence" edge.
 func HasEvidence() predicate.Control {
 	return predicate.Control(func(s *sql.Selector) {
@@ -3578,6 +4321,29 @@ func HasControlKind() predicate.Control {
 func HasControlKindWith(preds ...predicate.CustomTypeEnum) predicate.Control {
 	return predicate.Control(func(s *sql.Selector) {
 		step := newControlKindStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasControlOrigin applies the HasEdge predicate on the "control_origin" edge.
+func HasControlOrigin() predicate.Control {
+	return predicate.Control(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, ControlOriginTable, ControlOriginColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasControlOriginWith applies the HasEdge predicate on the "control_origin" edge with a given conditions (other predicates).
+func HasControlOriginWith(preds ...predicate.CustomTypeEnum) predicate.Control {
+	return predicate.Control(func(s *sql.Selector) {
+		step := newControlOriginStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

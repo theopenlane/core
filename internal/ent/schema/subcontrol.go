@@ -15,12 +15,12 @@ import (
 	"github.com/samber/lo"
 	"github.com/stoewer/go-strcase"
 	"github.com/theopenlane/core/common/models"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/entx"
 	"github.com/theopenlane/entx/accessmap"
 	"github.com/theopenlane/entx/oscalgen"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/entfga"
+	"github.com/theopenlane/logx"
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
@@ -68,6 +68,7 @@ func (Subcontrol) Fields() []ent.Field {
 			Annotations(
 				entx.FieldSearchable(),
 				entgql.OrderField("ref_code"),
+				entx.FieldMatchAlternative("aliases"),
 				directives.ExternalSourceDirectiveAnnotation,
 				oscalgen.NewOSCALField(
 					oscalgen.OSCALFieldRoleStatementID,
@@ -167,6 +168,7 @@ func (s Subcontrol) Mixin() []ent.Mixin {
 	return mixinConfig{
 		prefix: "SCL",
 		additionalMixins: []ent.Mixin{
+			newProvenanceMixin(s),
 			// add the common overlap between control and subcontrol
 			ControlMixin{
 				SchemaType: s,
@@ -180,6 +182,7 @@ func (s Subcontrol) Mixin() []ent.Mixin {
 			),
 			mixin.NewSystemOwnedMixin(mixin.SkipTupleCreation()),
 			newCustomEnumMixin(s, withWorkflowEnumEdges()),
+			newCustomEnumMixin(s, withEnumFieldName("control_origin"), withGlobalEnum()),
 			WorkflowApprovalMixin{},
 		},
 	}.getMixins(s)
@@ -242,6 +245,10 @@ func (Subcontrol) Annotations() []schema.Annotation {
 		entx.FGACrudParent(Control{}.Name()),
 		// list queries use SQL blocked group filtering via newParentBlockedGroupsInterceptor
 		SkipFGAOverfetch{Enabled: true},
+		// match the unique index on ref_code within the parent control
+		entx.IntegrationMappingSchema().
+			StockPersist().
+			LookupAlternative("control_id", "ref_code"),
 	}
 }
 

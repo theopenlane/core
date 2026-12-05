@@ -301,6 +301,20 @@ func (_c *OrganizationSettingHistoryCreate) SetNillableAllowMatchingDomainsAutoj
 	return _c
 }
 
+// SetExternalSharingEnabled sets the "external_sharing_enabled" field.
+func (_c *OrganizationSettingHistoryCreate) SetExternalSharingEnabled(v bool) *OrganizationSettingHistoryCreate {
+	_c.mutation.SetExternalSharingEnabled(v)
+	return _c
+}
+
+// SetNillableExternalSharingEnabled sets the "external_sharing_enabled" field if the given value is not nil.
+func (_c *OrganizationSettingHistoryCreate) SetNillableExternalSharingEnabled(v *bool) *OrganizationSettingHistoryCreate {
+	if v != nil {
+		_c.SetExternalSharingEnabled(*v)
+	}
+	return _c
+}
+
 // SetIdentityProvider sets the "identity_provider" field.
 func (_c *OrganizationSettingHistoryCreate) SetIdentityProvider(v enums.SSOProvider) *OrganizationSettingHistoryCreate {
 	_c.mutation.SetIdentityProvider(v)
@@ -509,20 +523,6 @@ func (_c *OrganizationSettingHistoryCreate) SetNillableAllowSupportAccess(v *boo
 	return _c
 }
 
-// SetComplianceWebhookToken sets the "compliance_webhook_token" field.
-func (_c *OrganizationSettingHistoryCreate) SetComplianceWebhookToken(v string) *OrganizationSettingHistoryCreate {
-	_c.mutation.SetComplianceWebhookToken(v)
-	return _c
-}
-
-// SetNillableComplianceWebhookToken sets the "compliance_webhook_token" field if the given value is not nil.
-func (_c *OrganizationSettingHistoryCreate) SetNillableComplianceWebhookToken(v *string) *OrganizationSettingHistoryCreate {
-	if v != nil {
-		_c.SetComplianceWebhookToken(*v)
-	}
-	return _c
-}
-
 // SetPaymentMethodAdded sets the "payment_method_added" field.
 func (_c *OrganizationSettingHistoryCreate) SetPaymentMethodAdded(v bool) *OrganizationSettingHistoryCreate {
 	_c.mutation.SetPaymentMethodAdded(v)
@@ -639,6 +639,10 @@ func (_c *OrganizationSettingHistoryCreate) defaults() error {
 		v := organizationsettinghistory.DefaultAllowMatchingDomainsAutojoin
 		_c.mutation.SetAllowMatchingDomainsAutojoin(v)
 	}
+	if _, ok := _c.mutation.ExternalSharingEnabled(); !ok {
+		v := organizationsettinghistory.DefaultExternalSharingEnabled
+		_c.mutation.SetExternalSharingEnabled(v)
+	}
 	if _, ok := _c.mutation.IdentityProvider(); !ok {
 		v := organizationsettinghistory.DefaultIdentityProvider
 		_c.mutation.SetIdentityProvider(v)
@@ -662,13 +666,6 @@ func (_c *OrganizationSettingHistoryCreate) defaults() error {
 	if _, ok := _c.mutation.AllowSupportAccess(); !ok {
 		v := organizationsettinghistory.DefaultAllowSupportAccess
 		_c.mutation.SetAllowSupportAccess(v)
-	}
-	if _, ok := _c.mutation.ComplianceWebhookToken(); !ok {
-		if organizationsettinghistory.DefaultComplianceWebhookToken == nil {
-			return fmt.Errorf("historygenerated: uninitialized organizationsettinghistory.DefaultComplianceWebhookToken (forgotten import historygenerated/runtime?)")
-		}
-		v := organizationsettinghistory.DefaultComplianceWebhookToken()
-		_c.mutation.SetComplianceWebhookToken(v)
 	}
 	if _, ok := _c.mutation.PaymentMethodAdded(); !ok {
 		v := organizationsettinghistory.DefaultPaymentMethodAdded
@@ -845,6 +842,10 @@ func (_c *OrganizationSettingHistoryCreate) createSpec() (*OrganizationSettingHi
 		_spec.SetField(organizationsettinghistory.FieldAllowMatchingDomainsAutojoin, field.TypeBool, value)
 		_node.AllowMatchingDomainsAutojoin = value
 	}
+	if value, ok := _c.mutation.ExternalSharingEnabled(); ok {
+		_spec.SetField(organizationsettinghistory.FieldExternalSharingEnabled, field.TypeBool, value)
+		_node.ExternalSharingEnabled = value
+	}
 	if value, ok := _c.mutation.IdentityProvider(); ok {
 		_spec.SetField(organizationsettinghistory.FieldIdentityProvider, field.TypeEnum, value)
 		_node.IdentityProvider = value
@@ -908,10 +909,6 @@ func (_c *OrganizationSettingHistoryCreate) createSpec() (*OrganizationSettingHi
 	if value, ok := _c.mutation.AllowSupportAccess(); ok {
 		_spec.SetField(organizationsettinghistory.FieldAllowSupportAccess, field.TypeBool, value)
 		_node.AllowSupportAccess = value
-	}
-	if value, ok := _c.mutation.ComplianceWebhookToken(); ok {
-		_spec.SetField(organizationsettinghistory.FieldComplianceWebhookToken, field.TypeString, value)
-		_node.ComplianceWebhookToken = value
 	}
 	if value, ok := _c.mutation.PaymentMethodAdded(); ok {
 		_spec.SetField(organizationsettinghistory.FieldPaymentMethodAdded, field.TypeBool, value)

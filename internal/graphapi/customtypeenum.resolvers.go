@@ -14,7 +14,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
 )
 
@@ -86,12 +86,7 @@ func (r *mutationResolver) CreateBulkCSVCustomTypeEnum(ctx context.Context, inpu
 		return nil, err
 	}
 
-	inputs := make([]*generated.CreateCustomTypeEnumInput, 0, len(data))
-	for i := range data {
-		inputs = append(inputs, &data[i].Input)
-	}
-
-	return r.bulkCreateCustomTypeEnum(ctx, inputs)
+	return r.bulkCreateCSVCustomTypeEnum(ctx, data)
 }
 
 // UpdateCustomTypeEnum is the resolver for the updateCustomTypeEnum field.

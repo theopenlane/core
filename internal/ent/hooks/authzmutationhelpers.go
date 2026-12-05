@@ -7,7 +7,6 @@ import (
 	"entgo.io/ent"
 	goUpper "github.com/99designs/gqlgen/codegen/templates"
 	"github.com/99designs/gqlgen/graphql"
-	"github.com/gertd/go-pluralize"
 	"github.com/stoewer/go-strcase"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
@@ -15,8 +14,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/jsonx"
 )
 
 const (
@@ -316,7 +315,7 @@ func getRemovedParentIDsFromEntMutation(ctx context.Context, m ent.Mutation, par
 // or not an set edge at all
 func checkForEdge(parentField, edgeField string) string {
 	parentEdge := strings.ReplaceAll(parentField, "_id", "")
-	pluralEdge := pluralize.NewClient().Plural(parentEdge)
+	pluralEdge := utils.Plural(parentEdge)
 	foundEdge := ""
 
 	// determine if the edge is the parent field or the parent field pluralized
@@ -380,7 +379,7 @@ func parseGraphqlInputForEdgeIDs(ctx context.Context, parentField string) ([]str
 		return nil, nil
 	}
 
-	var v map[string]interface{}
+	var v map[string]any
 	if err := jsonx.RoundTrip(input, &v); err != nil {
 		return nil, err
 	}

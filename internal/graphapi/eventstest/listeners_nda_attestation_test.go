@@ -14,16 +14,32 @@ import (
 	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/common/enums"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
+	"github.com/theopenlane/core/v2/internal/ent/hooks"
+	"github.com/theopenlane/core/v2/internal/graphapi"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 )
 
 const signedNDAAttachmentName = "signed_nda_file.pdf"
 
 func TestNDAAttestationListener(t *testing.T) {
+	setup, err := graphapi.SetupListenerRuntime(suite.GalaRuntime, hooks.NDAAutoApprovalListeners())
+	assert.NilError(t, err)
+
+	t.Cleanup(setup.Teardown)
+
 	t.Run("signed nda stamps file on the signed request and emails the signer", func(t *testing.T) {
 		tcOrg := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())
 		trustCenter := tcOrg.TrustCenter
+
+		_, err := suite.Client.API.UpdateTrustCenter(tcOrg.Owner.UserCtx, trustCenter.ID, testclient.UpdateTrustCenterInput{
+			UpdateTrustCenterSetting: &testclient.UpdateTrustCenterSettingInput{
+				EnableAutoApproval: new(true),
+			},
+		})
+		assert.NilError(t, err)
+
 		internalCtx := th.SetInternalContext(tcOrg.Owner.UserCtx, suite.Client.DB)
 
 		signerEmail := "nda-signer@listenerpin.io"
@@ -38,10 +54,10 @@ func TestNDAAttestationListener(t *testing.T) {
 		signerCtx, signerCaller := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, signerEmail)
 		bystanderCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, bystanderEmail)
 
-		_, err := suite.Client.API.CreateTrustCenterNDARequest(signerCtx, testclient.CreateTrustCenterNDARequestInput{
+		_, err = suite.Client.API.CreateTrustCenterNDARequest(signerCtx, testclient.CreateTrustCenterNDARequestInput{
 			FirstName:     "Signer",
 			LastName:      "User",
-			CompanyName:   lo.ToPtr("Signer Co"),
+			CompanyName:   new("Signer Co"),
 			Email:         signerEmail,
 			TrustCenterID: &trustCenter.ID,
 		})
@@ -50,7 +66,7 @@ func TestNDAAttestationListener(t *testing.T) {
 		_, err = suite.Client.API.CreateTrustCenterNDARequest(bystanderCtx, testclient.CreateTrustCenterNDARequestInput{
 			FirstName:     "Bystander",
 			LastName:      "User",
-			CompanyName:   lo.ToPtr("Bystander Co"),
+			CompanyName:   new("Bystander Co"),
 			Email:         bystanderEmail,
 			TrustCenterID: &trustCenter.ID,
 		})
@@ -66,7 +82,12 @@ func TestNDAAttestationListener(t *testing.T) {
 				"signatory_info": map[string]any{
 					"email": signerEmail,
 				},
-				"acknowledgment": true,
+				"acknowledgment": map[string]any{
+					"acknowledged": true,
+					"fullName":     "Jane Doe",
+					"signature":    "data:image/svg+xml;charset=utf-8",
+					"signedAt":     "2026-11-16T14:30:00Z",
+				},
 				"signature_metadata": map[string]any{
 					"ip_address": "192.168.1.100",
 					"timestamp":  "2025-09-22T19:37:59.988Z",

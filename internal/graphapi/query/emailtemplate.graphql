@@ -6,16 +6,23 @@ mutation CreateBulkCSVEmailTemplate ($input: Upload!) {
 			createdBy
 			defaults
 			description
+			externalID
 			format
 			id
 			integrationID
+			integrationRunID
 			internalNotes
 			key
 			locale
+			managedBy
 			metadata
 			name
 			ownerID
 			revision
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			systemInternalID
 			systemOwned
 			templateContext
@@ -37,16 +44,23 @@ mutation CreateBulkEmailTemplate ($input: [CreateEmailTemplateInput!]) {
 			createdBy
 			defaults
 			description
+			externalID
 			format
 			id
 			integrationID
+			integrationRunID
 			internalNotes
 			key
 			locale
+			managedBy
 			metadata
 			name
 			ownerID
 			revision
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			systemInternalID
 			systemOwned
 			templateContext
@@ -68,16 +82,23 @@ mutation CreateEmailTemplate ($input: CreateEmailTemplateInput!) {
 			createdBy
 			defaults
 			description
+			externalID
 			format
 			id
 			integrationID
+			integrationRunID
 			internalNotes
 			key
 			locale
+			managedBy
 			metadata
 			name
 			ownerID
 			revision
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			systemInternalID
 			systemOwned
 			templateContext
@@ -119,16 +140,23 @@ query GetAllEmailTemplates ($first: Int, $last: Int, $after: Cursor, $before: Cu
 				createdBy
 				defaults
 				description
+				externalID
 				format
 				id
 				integrationID
+				integrationRunID
 				internalNotes
 				key
 				locale
+				managedBy
 				metadata
 				name
 				ownerID
 				revision
+				sourceDefinitionID
+				sourceDefinitionVersion
+				sourceInstanceID
+				sourceKey
 				systemInternalID
 				systemOwned
 				templateContext
@@ -150,16 +178,23 @@ query GetEmailTemplateByID ($emailTemplateId: ID!) {
 		createdBy
 		defaults
 		description
+		externalID
 		format
 		id
 		integrationID
+		integrationRunID
 		internalNotes
 		key
 		locale
+		managedBy
 		metadata
 		name
 		ownerID
 		revision
+		sourceDefinitionID
+		sourceDefinitionVersion
+		sourceInstanceID
+		sourceKey
 		systemInternalID
 		systemOwned
 		templateContext
@@ -188,16 +223,23 @@ query GetEmailTemplates ($first: Int, $last: Int, $after: Cursor, $before: Curso
 				createdBy
 				defaults
 				description
+				externalID
 				format
 				id
 				integrationID
+				integrationRunID
 				internalNotes
 				key
 				locale
+				managedBy
 				metadata
 				name
 				ownerID
 				revision
+				sourceDefinitionID
+				sourceDefinitionVersion
+				sourceInstanceID
+				sourceKey
 				systemInternalID
 				systemOwned
 				templateContext
@@ -215,40 +257,6 @@ query GetEmailTemplates ($first: Int, $last: Int, $after: Cursor, $before: Curso
 query PreviewEmailTemplate ($key: String!, $defaults: Map!) {
 	previewEmailTemplate(key: $key, defaults: $defaults)
 }
-mutation UpdateBulkCSVEmailTemplate ($input: Upload!) {
-	updateBulkCSVEmailTemplate(input: $input) {
-		emailTemplates {
-			active
-			createdAt
-			createdBy
-			defaults
-			description
-			format
-			id
-			integrationID
-			internalNotes
-			key
-			locale
-			metadata
-			name
-			ownerID
-			revision
-			systemInternalID
-			systemOwned
-			templateContext
-			trustCenterID
-			updatedAt
-			updatedBy
-			updatedByImpersonator
-			version
-			workflowDefinitionID
-			workflowInstanceID
-		}
-		updatedIDs
-		notUpdatedIDs
-		error
-	}
-}
 mutation UpdateBulkEmailTemplate ($ids: [ID!]!, $input: UpdateEmailTemplateInput!) {
 	updateBulkEmailTemplate(ids: $ids, input: $input) {
 		emailTemplates {
@@ -257,16 +265,23 @@ mutation UpdateBulkEmailTemplate ($ids: [ID!]!, $input: UpdateEmailTemplateInput
 			createdBy
 			defaults
 			description
+			externalID
 			format
 			id
 			integrationID
+			integrationRunID
 			internalNotes
 			key
 			locale
+			managedBy
 			metadata
 			name
 			ownerID
 			revision
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			systemInternalID
 			systemOwned
 			templateContext
@@ -291,16 +306,23 @@ mutation UpdateEmailTemplate ($updateEmailTemplateId: ID!, $input: UpdateEmailTe
 			createdBy
 			defaults
 			description
+			externalID
 			format
 			id
 			integrationID
+			integrationRunID
 			internalNotes
 			key
 			locale
+			managedBy
 			metadata
 			name
 			ownerID
 			revision
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			systemInternalID
 			systemOwned
 			templateContext

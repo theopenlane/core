@@ -373,7 +373,7 @@ func (w WorkflowObjectRef) Mixin() []ent.Mixin {
 
 // Modules this schema has access to
 func (WorkflowObjectRef) Modules() []models.OrgModule {
-	return []models.OrgModule{models.CatalogAnyModule}
+	return []models.OrgModule{models.CatalogWorkflowAddon}
 }
 
 // Annotations of the WorkflowObjectRef
@@ -382,6 +382,7 @@ func (WorkflowObjectRef) Annotations() []schema.Annotation {
 		entx.SchemaSearchable(false),
 		entfga.SelfAccessChecks(),
 		entgql.Skip(entgql.SkipMutationUpdateInput, entgql.SkipMutationCreateInput),
+		entx.FGACrudSkip(entx.SkipAll),
 		history.Annotations{
 			Exclude: true,
 		},

@@ -36,6 +36,20 @@ const (
 	FieldDisplayID = "display_id"
 	// FieldTags holds the string denoting the tags field in the database.
 	FieldTags = "tags"
+	// FieldSourceDefinitionID holds the string denoting the source_definition_id field in the database.
+	FieldSourceDefinitionID = "source_definition_id"
+	// FieldSourceDefinitionVersion holds the string denoting the source_definition_version field in the database.
+	FieldSourceDefinitionVersion = "source_definition_version"
+	// FieldSourceInstanceID holds the string denoting the source_instance_id field in the database.
+	FieldSourceInstanceID = "source_instance_id"
+	// FieldManagedBy holds the string denoting the managed_by field in the database.
+	FieldManagedBy = "managed_by"
+	// FieldIntegrationRunID holds the string denoting the integration_run_id field in the database.
+	FieldIntegrationRunID = "integration_run_id"
+	// FieldSourceKey holds the string denoting the source_key field in the database.
+	FieldSourceKey = "source_key"
+	// FieldExternalID holds the string denoting the external_id field in the database.
+	FieldExternalID = "external_id"
 	// FieldExternalUUID holds the string denoting the external_uuid field in the database.
 	FieldExternalUUID = "external_uuid"
 	// FieldTitle holds the string denoting the title field in the database.
@@ -108,12 +122,18 @@ const (
 	FieldSubcontrolKindName = "subcontrol_kind_name"
 	// FieldSubcontrolKindID holds the string denoting the subcontrol_kind_id field in the database.
 	FieldSubcontrolKindID = "subcontrol_kind_id"
+	// FieldControlOriginName holds the string denoting the control_origin_name field in the database.
+	FieldControlOriginName = "control_origin_name"
+	// FieldControlOriginID holds the string denoting the control_origin_id field in the database.
+	FieldControlOriginID = "control_origin_id"
 	// FieldWorkflowEligibleMarker holds the string denoting the workflow_eligible_marker field in the database.
 	FieldWorkflowEligibleMarker = "workflow_eligible_marker"
 	// FieldRefCode holds the string denoting the ref_code field in the database.
 	FieldRefCode = "ref_code"
 	// FieldControlID holds the string denoting the control_id field in the database.
 	FieldControlID = "control_id"
+	// EdgeIntegrationRuns holds the string denoting the integration_runs edge name in mutations.
+	EdgeIntegrationRuns = "integration_runs"
 	// EdgeEvidence holds the string denoting the evidence edge name in mutations.
 	EdgeEvidence = "evidence"
 	// EdgeControlObjectives holds the string denoting the control_objectives edge name in mutations.
@@ -150,6 +170,8 @@ const (
 	EdgeOwner = "owner"
 	// EdgeSubcontrolKind holds the string denoting the subcontrol_kind edge name in mutations.
 	EdgeSubcontrolKind = "subcontrol_kind"
+	// EdgeControlOrigin holds the string denoting the control_origin edge name in mutations.
+	EdgeControlOrigin = "control_origin"
 	// EdgeControl holds the string denoting the control edge name in mutations.
 	EdgeControl = "control"
 	// EdgeControlImplementations holds the string denoting the control_implementations edge name in mutations.
@@ -172,6 +194,13 @@ const (
 	EdgeFindings = "findings"
 	// Table holds the table name of the subcontrol in the database.
 	Table = "subcontrols"
+	// IntegrationRunsTable is the table that holds the integration_runs relation/edge.
+	IntegrationRunsTable = "integration_runs"
+	// IntegrationRunsInverseTable is the table name for the IntegrationRun entity.
+	// It exists in this package in order to avoid circular dependency with the "integrationrun" package.
+	IntegrationRunsInverseTable = "integration_runs"
+	// IntegrationRunsColumn is the table column denoting the integration_runs relation/edge.
+	IntegrationRunsColumn = "subcontrol_integration_runs"
 	// EvidenceTable is the table that holds the evidence relation/edge. The primary key declared below.
 	EvidenceTable = "evidence_subcontrols"
 	// EvidenceInverseTable is the table name for the Evidence entity.
@@ -280,6 +309,13 @@ const (
 	SubcontrolKindInverseTable = "custom_type_enums"
 	// SubcontrolKindColumn is the table column denoting the subcontrol_kind relation/edge.
 	SubcontrolKindColumn = "subcontrol_kind_id"
+	// ControlOriginTable is the table that holds the control_origin relation/edge.
+	ControlOriginTable = "subcontrols"
+	// ControlOriginInverseTable is the table name for the CustomTypeEnum entity.
+	// It exists in this package in order to avoid circular dependency with the "customtypeenum" package.
+	ControlOriginInverseTable = "custom_type_enums"
+	// ControlOriginColumn is the table column denoting the control_origin relation/edge.
+	ControlOriginColumn = "control_origin_id"
 	// ControlTable is the table that holds the control relation/edge.
 	ControlTable = "subcontrols"
 	// ControlInverseTable is the table name for the Control entity.
@@ -348,6 +384,13 @@ var Columns = []string{
 	FieldDeletedBy,
 	FieldDisplayID,
 	FieldTags,
+	FieldSourceDefinitionID,
+	FieldSourceDefinitionVersion,
+	FieldSourceInstanceID,
+	FieldManagedBy,
+	FieldIntegrationRunID,
+	FieldSourceKey,
+	FieldExternalID,
 	FieldExternalUUID,
 	FieldTitle,
 	FieldDescription,
@@ -384,6 +427,8 @@ var Columns = []string{
 	FieldSystemInternalID,
 	FieldSubcontrolKindName,
 	FieldSubcontrolKindID,
+	FieldControlOriginName,
+	FieldControlOriginID,
 	FieldWorkflowEligibleMarker,
 	FieldRefCode,
 	FieldControlID,
@@ -472,8 +517,8 @@ func ValidColumn(column string) bool {
 //
 //	import _ "github.com/theopenlane/core/v2/internal/ent/generated/runtime"
 var (
-	Hooks        [16]ent.Hook
-	Interceptors [5]ent.Interceptor
+	Hooks        [17]ent.Hook
+	Interceptors [6]ent.Interceptor
 	Policy       ent.Policy
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
@@ -583,6 +628,41 @@ func ByDeletedBy(opts ...sql.OrderTermOption) OrderOption {
 // ByDisplayID orders the results by the display_id field.
 func ByDisplayID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDisplayID, opts...).ToFunc()
+}
+
+// BySourceDefinitionID orders the results by the source_definition_id field.
+func BySourceDefinitionID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSourceDefinitionID, opts...).ToFunc()
+}
+
+// BySourceDefinitionVersion orders the results by the source_definition_version field.
+func BySourceDefinitionVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSourceDefinitionVersion, opts...).ToFunc()
+}
+
+// BySourceInstanceID orders the results by the source_instance_id field.
+func BySourceInstanceID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSourceInstanceID, opts...).ToFunc()
+}
+
+// ByManagedBy orders the results by the managed_by field.
+func ByManagedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldManagedBy, opts...).ToFunc()
+}
+
+// ByIntegrationRunID orders the results by the integration_run_id field.
+func ByIntegrationRunID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldIntegrationRunID, opts...).ToFunc()
+}
+
+// BySourceKey orders the results by the source_key field.
+func BySourceKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSourceKey, opts...).ToFunc()
+}
+
+// ByExternalID orders the results by the external_id field.
+func ByExternalID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExternalID, opts...).ToFunc()
 }
 
 // ByExternalUUID orders the results by the external_uuid field.
@@ -710,6 +790,16 @@ func BySubcontrolKindID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubcontrolKindID, opts...).ToFunc()
 }
 
+// ByControlOriginName orders the results by the control_origin_name field.
+func ByControlOriginName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldControlOriginName, opts...).ToFunc()
+}
+
+// ByControlOriginID orders the results by the control_origin_id field.
+func ByControlOriginID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldControlOriginID, opts...).ToFunc()
+}
+
 // ByWorkflowEligibleMarker orders the results by the workflow_eligible_marker field.
 func ByWorkflowEligibleMarker(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldWorkflowEligibleMarker, opts...).ToFunc()
@@ -723,6 +813,20 @@ func ByRefCode(opts ...sql.OrderTermOption) OrderOption {
 // ByControlID orders the results by the control_id field.
 func ByControlID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldControlID, opts...).ToFunc()
+}
+
+// ByIntegrationRunsCount orders the results by integration_runs count.
+func ByIntegrationRunsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newIntegrationRunsStep(), opts...)
+	}
+}
+
+// ByIntegrationRuns orders the results by integration_runs terms.
+func ByIntegrationRuns(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newIntegrationRunsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
 }
 
 // ByEvidenceCount orders the results by evidence count.
@@ -942,6 +1046,13 @@ func BySubcontrolKindField(field string, opts ...sql.OrderTermOption) OrderOptio
 	}
 }
 
+// ByControlOriginField orders the results by control_origin field.
+func ByControlOriginField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newControlOriginStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByControlField orders the results by control field.
 func ByControlField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1074,6 +1185,13 @@ func ByFindings(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newFindingsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+func newIntegrationRunsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(IntegrationRunsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, IntegrationRunsTable, IntegrationRunsColumn),
+	)
+}
 func newEvidenceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -1198,6 +1316,13 @@ func newSubcontrolKindStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(SubcontrolKindInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, false, SubcontrolKindTable, SubcontrolKindColumn),
+	)
+}
+func newControlOriginStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ControlOriginInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, ControlOriginTable, ControlOriginColumn),
 	)
 }
 func newControlStep() *sqlgraph.Step {

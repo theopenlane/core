@@ -5,6 +5,7 @@ contents:
     - base/organization.fga
     - base/groups.fga
     - base/export.fga
+    - base/report.fga
     - base/file.fga
     - base/note.fga
     - base/task.fga
@@ -19,6 +20,7 @@ contents:
     - compliance/exposure.fga
 
     - automation/assessments.fga
+    - automation/checkresult.fga
     - automation/directory.fga
     - automation/integrations.fga
     - automation/notifications.fga

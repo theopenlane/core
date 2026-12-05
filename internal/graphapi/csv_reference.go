@@ -10,8 +10,9 @@ import (
 	"strings"
 
 	"github.com/samber/lo"
+	"github.com/theopenlane/core/v2/internal/ent/csvgenerated"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
+	"github.com/theopenlane/utils/jsonx"
 )
 
 // CSV reference sentinel errors for field access.
@@ -67,6 +68,16 @@ func resolveCSVReferencesForSchema[T any](ctx context.Context, schemaName string
 	return resolveCSVReferenceRules(ctx, inputs, rules...)
 }
 
+// createCSVChildrenForRow creates the child records named by a CSV row's child columns, linked to parentID
+func createCSVChildrenForRow(ctx context.Context, row any, parentID string) error {
+	creator, ok := row.(csvgenerated.CSVChildCreator)
+	if !ok {
+		return nil
+	}
+
+	return creator.CreateCSVChildren(ctx, withTransactionalMutation(ctx), parentID)
+}
+
 // csvRuleLookupCache caches resolved values keyed by lookup function pointers.
 type csvRuleLookupCache struct {
 	cache map[csvLookupCacheKey]map[string]string
@@ -104,7 +115,7 @@ func resolveCSVReferenceRules[T any](ctx context.Context, inputs []*T, rules ...
 		return nil
 	}
 
-	elemType := reflect.TypeOf((*T)(nil)).Elem()
+	elemType := reflect.TypeFor[T]()
 	for elemType.Kind() == reflect.Pointer {
 		elemType = elemType.Elem()
 	}
@@ -338,8 +349,8 @@ func csvFieldMetaForType(t reflect.Type, fieldName string) (csvFieldMeta, bool) 
 		return csvFieldMeta{}, false
 	}
 
-	for i := 0; i < t.NumField(); i++ {
-		field := t.Field(i)
+	for field := range t.Fields() {
+		field := field
 		if field.PkgPath != "" {
 			continue
 		}
@@ -376,7 +387,7 @@ func csvJSONFieldName(field reflect.StructField) string {
 		return ""
 	}
 
-	name := strings.Split(tag, ",")[0]
+	name, _, _ := strings.Cut(tag, ",")
 	if name == "" {
 		return field.Name
 	}
@@ -665,8 +676,8 @@ func getInputFieldTypeName(t reflect.Type) string {
 
 // getAnonymousInputTypeName finds an anonymous embedded field matching the Create*Input pattern.
 func getAnonymousInputTypeName(t reflect.Type) string {
-	for i := 0; i < t.NumField(); i++ {
-		field := t.Field(i)
+	for field := range t.Fields() {
+		field := field
 		if !field.Anonymous {
 			continue
 		}

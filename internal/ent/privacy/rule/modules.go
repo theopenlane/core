@@ -14,13 +14,14 @@ import (
 	features "github.com/theopenlane/core/v2/internal/entitlements/features"
 
 	"github.com/theopenlane/core/common/models"
+	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/mapx"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/privacy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/token"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/pkg/entitlements"
-	"github.com/theopenlane/core/v2/pkg/logx"
-	"github.com/theopenlane/core/v2/pkg/mapx"
 	"github.com/theopenlane/core/v2/pkg/permissioncache"
 )
 
@@ -308,7 +309,15 @@ func DenyIfMissingAllModules() privacy.MutationRule {
 
 		mutationType := m.Type()
 
-		if strings.HasSuffix(mutationType, "History") || ShouldSkipFeatureCheck(ctx) {
+		if strings.HasSuffix(mutationType, "History") {
+			return privacy.Skip
+		}
+
+		if auth.HasFullSystemCapabilities(ctx) {
+			return privacy.Skip
+		}
+
+		if !features.SkipQueryCheckForModule[mutationType] && ShouldSkipFeatureCheck(ctx) {
 			return privacy.Skip
 		}
 

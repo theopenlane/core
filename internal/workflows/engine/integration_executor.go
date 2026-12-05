@@ -15,9 +15,9 @@ import (
 	integrationsruntime "github.com/theopenlane/core/v2/internal/integrations/runtime"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
 	"github.com/theopenlane/core/v2/internal/workflows"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/jsonx"
 )
 
 // integrationQueuedFlag is a mutable flag set when an integration operation is successfully
@@ -122,10 +122,12 @@ func (e *WorkflowEngine) SetIntegrationDeps(deps IntegrationDeps) error {
 
 	e.scopeEvaluator = evaluator
 
-	e.integrationRuntime.SetPostExecutionHook(func(ctx context.Context, envelope operations.Envelope, execErr error) {
-		if types.IntegrationSourceFrom(envelope.OperationContext).Workflow != nil {
-			e.emitWorkflowActionCompleted(ctx, envelope, execErr)
+	e.integrationRuntime.SetPostExecutionHook(func(ctx context.Context, outcome integrationsruntime.OperationOutcome) error {
+		if types.IntegrationSourceFrom(outcome.Envelope.OperationContext).Workflow != nil {
+			e.emitWorkflowActionCompleted(ctx, outcome.Envelope, outcome.Err)
 		}
+
+		return nil
 	})
 
 	return nil

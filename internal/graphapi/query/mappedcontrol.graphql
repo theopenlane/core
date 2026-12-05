@@ -4,12 +4,19 @@ mutation CreateBulkCSVMappedControl ($input: Upload!) {
 			confidence
 			createdAt
 			createdBy
+			externalID
 			id
+			integrationRunID
 			internalNotes
+			managedBy
 			mappingType
 			ownerID
 			relation
 			source
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			systemInternalID
 			systemOwned
 			tags
@@ -25,12 +32,19 @@ mutation CreateBulkMappedControl ($input: [CreateMappedControlInput!]) {
 			confidence
 			createdAt
 			createdBy
+			externalID
 			id
+			integrationRunID
 			internalNotes
+			managedBy
 			mappingType
 			ownerID
 			relation
 			source
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			systemInternalID
 			systemOwned
 			tags
@@ -78,12 +92,19 @@ mutation CreateMappedControl ($input: CreateMappedControlInput!) {
 			confidence
 			createdAt
 			createdBy
+			externalID
 			id
+			integrationRunID
 			internalNotes
+			managedBy
 			mappingType
 			ownerID
 			relation
 			source
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			systemInternalID
 			systemOwned
 			tags
@@ -194,12 +215,19 @@ query GetMappedControlByID ($mappedControlId: ID!) {
 		confidence
 		createdAt
 		createdBy
+		externalID
 		id
+		integrationRunID
 		internalNotes
+		managedBy
 		mappingType
 		ownerID
 		relation
 		source
+		sourceDefinitionID
+		sourceDefinitionVersion
+		sourceInstanceID
+		sourceKey
 		systemInternalID
 		systemOwned
 		tags
@@ -305,12 +333,19 @@ mutation UpdateMappedControl ($updateMappedControlId: ID!, $input: UpdateMappedC
 			confidence
 			createdAt
 			createdBy
+			externalID
 			id
+			integrationRunID
 			internalNotes
+			managedBy
 			mappingType
 			ownerID
 			relation
 			source
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			systemInternalID
 			systemOwned
 			tags

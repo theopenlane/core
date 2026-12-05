@@ -14,7 +14,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/program"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
 )
 
@@ -86,12 +86,7 @@ func (r *mutationResolver) CreateBulkCSVProgram(ctx context.Context, input graph
 		return nil, err
 	}
 
-	inputs := make([]*generated.CreateProgramInput, 0, len(data))
-	for i := range data {
-		inputs = append(inputs, &data[i].Input)
-	}
-
-	return r.bulkCreateProgram(ctx, inputs)
+	return r.bulkCreateCSVProgram(ctx, data)
 }
 
 // UpdateProgram is the resolver for the updateProgram field.

@@ -116,6 +116,14 @@ func (m *ActionPlanMutation) CreateHistoryFromCreate(ctx context.Context) error 
 		create = create.SetIntegrationRunID(integrationRunID)
 	}
 
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if name, exists := m.Name(); exists {
 		create = create.SetName(name)
 	}
@@ -226,6 +234,22 @@ func (m *ActionPlanMutation) CreateHistoryFromCreate(ctx context.Context) error 
 
 	if workflowEligibleMarker, exists := m.WorkflowEligibleMarker(); exists {
 		create = create.SetWorkflowEligibleMarker(workflowEligibleMarker)
+	}
+
+	if internalOwner, exists := m.InternalOwner(); exists {
+		create = create.SetInternalOwner(internalOwner)
+	}
+
+	if internalOwnerUserID, exists := m.InternalOwnerUserID(); exists {
+		create = create.SetInternalOwnerUserID(internalOwnerUserID)
+	}
+
+	if internalOwnerGroupID, exists := m.InternalOwnerGroupID(); exists {
+		create = create.SetInternalOwnerGroupID(internalOwnerGroupID)
+	}
+
+	if internalOwnerIdentityHolderID, exists := m.InternalOwnerIdentityHolderID(); exists {
+		create = create.SetInternalOwnerIdentityHolderID(internalOwnerIdentityHolderID)
 	}
 
 	if title, exists := m.Title(); exists {
@@ -388,6 +412,18 @@ func (m *ActionPlanMutation) CreateHistoryFromUpdate(ctx context.Context) error 
 			create = create.SetIntegrationRunID(integrationRunID)
 		} else {
 			create = create.SetIntegrationRunID(actionplan.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(actionplan.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(actionplan.ExternalID)
 		}
 
 		if name, exists := m.Name(); exists {
@@ -558,6 +594,30 @@ func (m *ActionPlanMutation) CreateHistoryFromUpdate(ctx context.Context) error 
 			create = create.SetWorkflowEligibleMarker(actionplan.WorkflowEligibleMarker)
 		}
 
+		if internalOwner, exists := m.InternalOwner(); exists {
+			create = create.SetInternalOwner(internalOwner)
+		} else {
+			create = create.SetInternalOwner(actionplan.InternalOwner)
+		}
+
+		if internalOwnerUserID, exists := m.InternalOwnerUserID(); exists {
+			create = create.SetInternalOwnerUserID(internalOwnerUserID)
+		} else {
+			create = create.SetInternalOwnerUserID(actionplan.InternalOwnerUserID)
+		}
+
+		if internalOwnerGroupID, exists := m.InternalOwnerGroupID(); exists {
+			create = create.SetInternalOwnerGroupID(internalOwnerGroupID)
+		} else {
+			create = create.SetInternalOwnerGroupID(actionplan.InternalOwnerGroupID)
+		}
+
+		if internalOwnerIdentityHolderID, exists := m.InternalOwnerIdentityHolderID(); exists {
+			create = create.SetInternalOwnerIdentityHolderID(internalOwnerIdentityHolderID)
+		} else {
+			create = create.SetInternalOwnerIdentityHolderID(actionplan.InternalOwnerIdentityHolderID)
+		}
+
 		if title, exists := m.Title(); exists {
 			create = create.SetTitle(title)
 		} else {
@@ -676,6 +736,8 @@ func (m *ActionPlanMutation) CreateHistoryFromDelete(ctx context.Context) error 
 			SetSourceInstanceID(actionplan.SourceInstanceID).
 			SetManagedBy(actionplan.ManagedBy).
 			SetIntegrationRunID(actionplan.IntegrationRunID).
+			SetSourceKey(actionplan.SourceKey).
+			SetExternalID(actionplan.ExternalID).
 			SetName(actionplan.Name).
 			SetStatus(actionplan.Status).
 			SetManagementMode(actionplan.ManagementMode).
@@ -704,6 +766,10 @@ func (m *ActionPlanMutation) CreateHistoryFromDelete(ctx context.Context) error 
 			SetActionPlanKindName(actionplan.ActionPlanKindName).
 			SetActionPlanKindID(actionplan.ActionPlanKindID).
 			SetWorkflowEligibleMarker(actionplan.WorkflowEligibleMarker).
+			SetInternalOwner(actionplan.InternalOwner).
+			SetInternalOwnerUserID(actionplan.InternalOwnerUserID).
+			SetInternalOwnerGroupID(actionplan.InternalOwnerGroupID).
+			SetInternalOwnerIdentityHolderID(actionplan.InternalOwnerIdentityHolderID).
 			SetTitle(actionplan.Title).
 			SetDescription(actionplan.Description).
 			SetDueDate(actionplan.DueDate).
@@ -783,6 +849,34 @@ func (m *AssessmentMutation) CreateHistoryFromCreate(ctx context.Context) error 
 
 	if tags, exists := m.Tags(); exists {
 		create = create.SetTags(tags)
+	}
+
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
 	}
 
 	if ownerID, exists := m.OwnerID(); exists {
@@ -911,6 +1005,48 @@ func (m *AssessmentMutation) CreateHistoryFromUpdate(ctx context.Context) error 
 			create = create.SetTags(assessment.Tags)
 		}
 
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(assessment.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(assessment.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(assessment.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(assessment.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(assessment.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(assessment.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(assessment.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -1023,6 +1159,13 @@ func (m *AssessmentMutation) CreateHistoryFromDelete(ctx context.Context) error 
 			SetDeletedAt(assessment.DeletedAt).
 			SetDeletedBy(assessment.DeletedBy).
 			SetTags(assessment.Tags).
+			SetSourceDefinitionID(assessment.SourceDefinitionID).
+			SetSourceDefinitionVersion(assessment.SourceDefinitionVersion).
+			SetSourceInstanceID(assessment.SourceInstanceID).
+			SetManagedBy(assessment.ManagedBy).
+			SetIntegrationRunID(assessment.IntegrationRunID).
+			SetSourceKey(assessment.SourceKey).
+			SetExternalID(assessment.ExternalID).
 			SetOwnerID(assessment.OwnerID).
 			SetSystemOwned(assessment.SystemOwned).
 			SetNillableInternalNotes(assessment.InternalNotes).
@@ -1090,6 +1233,34 @@ func (m *AssessmentPolicyMutation) CreateHistoryFromCreate(ctx context.Context) 
 
 	if updatedByImpersonator, exists := m.UpdatedByImpersonator(); exists {
 		create = create.SetNillableUpdatedByImpersonator(&updatedByImpersonator)
+	}
+
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
 	}
 
 	if ownerID, exists := m.OwnerID(); exists {
@@ -1172,6 +1343,48 @@ func (m *AssessmentPolicyMutation) CreateHistoryFromUpdate(ctx context.Context) 
 			create = create.SetNillableUpdatedByImpersonator(assessmentpolicy.UpdatedByImpersonator)
 		}
 
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(assessmentpolicy.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(assessmentpolicy.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(assessmentpolicy.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(assessmentpolicy.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(assessmentpolicy.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(assessmentpolicy.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(assessmentpolicy.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -1239,6 +1452,13 @@ func (m *AssessmentPolicyMutation) CreateHistoryFromDelete(ctx context.Context) 
 			SetCreatedBy(assessmentpolicy.CreatedBy).
 			SetUpdatedBy(assessmentpolicy.UpdatedBy).
 			SetNillableUpdatedByImpersonator(assessmentpolicy.UpdatedByImpersonator).
+			SetSourceDefinitionID(assessmentpolicy.SourceDefinitionID).
+			SetSourceDefinitionVersion(assessmentpolicy.SourceDefinitionVersion).
+			SetSourceInstanceID(assessmentpolicy.SourceInstanceID).
+			SetManagedBy(assessmentpolicy.ManagedBy).
+			SetIntegrationRunID(assessmentpolicy.IntegrationRunID).
+			SetSourceKey(assessmentpolicy.SourceKey).
+			SetExternalID(assessmentpolicy.ExternalID).
 			SetOwnerID(assessmentpolicy.OwnerID).
 			SetAssessmentID(assessmentpolicy.AssessmentID).
 			SetInternalPolicyID(assessmentpolicy.InternalPolicyID).
@@ -1784,6 +2004,14 @@ func (m *AssetMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetIntegrationRunID(integrationRunID)
 	}
 
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if ownerID, exists := m.OwnerID(); exists {
 		create = create.SetOwnerID(ownerID)
 	}
@@ -2066,6 +2294,18 @@ func (m *AssetMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetIntegrationRunID(integrationRunID)
 		} else {
 			create = create.SetIntegrationRunID(asset.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(asset.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(asset.ExternalID)
 		}
 
 		if ownerID, exists := m.OwnerID(); exists {
@@ -2377,6 +2617,8 @@ func (m *AssetMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetSourceInstanceID(asset.SourceInstanceID).
 			SetManagedBy(asset.ManagedBy).
 			SetIntegrationRunID(asset.IntegrationRunID).
+			SetSourceKey(asset.SourceKey).
+			SetExternalID(asset.ExternalID).
 			SetOwnerID(asset.OwnerID).
 			SetInternalOwner(asset.InternalOwner).
 			SetInternalOwnerUserID(asset.InternalOwnerUserID).
@@ -2492,6 +2734,34 @@ func (m *CampaignMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if tags, exists := m.Tags(); exists {
 		create = create.SetTags(tags)
+	}
+
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
 	}
 
 	if ownerID, exists := m.OwnerID(); exists {
@@ -2716,6 +2986,48 @@ func (m *CampaignMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetTags(tags)
 		} else {
 			create = create.SetTags(campaign.Tags)
+		}
+
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(campaign.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(campaign.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(campaign.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(campaign.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(campaign.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(campaign.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(campaign.ExternalID)
 		}
 
 		if ownerID, exists := m.OwnerID(); exists {
@@ -2969,6 +3281,13 @@ func (m *CampaignMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetDeletedBy(campaign.DeletedBy).
 			SetDisplayID(campaign.DisplayID).
 			SetTags(campaign.Tags).
+			SetSourceDefinitionID(campaign.SourceDefinitionID).
+			SetSourceDefinitionVersion(campaign.SourceDefinitionVersion).
+			SetSourceInstanceID(campaign.SourceInstanceID).
+			SetManagedBy(campaign.ManagedBy).
+			SetIntegrationRunID(campaign.IntegrationRunID).
+			SetSourceKey(campaign.SourceKey).
+			SetExternalID(campaign.ExternalID).
 			SetOwnerID(campaign.OwnerID).
 			SetInternalOwner(campaign.InternalOwner).
 			SetInternalOwnerUserID(campaign.InternalOwnerUserID).
@@ -3423,6 +3742,14 @@ func (m *ContactMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetIntegrationRunID(integrationRunID)
 	}
 
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if ownerID, exists := m.OwnerID(); exists {
 		create = create.SetOwnerID(ownerID)
 	}
@@ -3453,10 +3780,6 @@ func (m *ContactMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if status, exists := m.Status(); exists {
 		create = create.SetStatus(status)
-	}
-
-	if externalID, exists := m.ExternalID(); exists {
-		create = create.SetExternalID(externalID)
 	}
 
 	if integrationID, exists := m.IntegrationID(); exists {
@@ -3579,6 +3902,18 @@ func (m *ContactMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetIntegrationRunID(contact.IntegrationRunID)
 		}
 
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(contact.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(contact.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -3625,12 +3960,6 @@ func (m *ContactMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetStatus(status)
 		} else {
 			create = create.SetStatus(contact.Status)
-		}
-
-		if externalID, exists := m.ExternalID(); exists {
-			create = create.SetExternalID(externalID)
-		} else {
-			create = create.SetExternalID(contact.ExternalID)
 		}
 
 		if integrationID, exists := m.IntegrationID(); exists {
@@ -3696,6 +4025,8 @@ func (m *ContactMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetSourceInstanceID(contact.SourceInstanceID).
 			SetManagedBy(contact.ManagedBy).
 			SetIntegrationRunID(contact.IntegrationRunID).
+			SetSourceKey(contact.SourceKey).
+			SetExternalID(contact.ExternalID).
 			SetOwnerID(contact.OwnerID).
 			SetFullName(contact.FullName).
 			SetTitle(contact.Title).
@@ -3704,7 +4035,6 @@ func (m *ContactMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetPhoneNumber(contact.PhoneNumber).
 			SetAddress(contact.Address).
 			SetStatus(contact.Status).
-			SetExternalID(contact.ExternalID).
 			SetIntegrationID(contact.IntegrationID).
 			SetNillableObservedAt(contact.ObservedAt).
 			Save(ctx)
@@ -3779,6 +4109,34 @@ func (m *ControlMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if tags, exists := m.Tags(); exists {
 		create = create.SetTags(tags)
+	}
+
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
 	}
 
 	if externalUUID, exists := m.ExternalUUID(); exists {
@@ -3925,6 +4283,14 @@ func (m *ControlMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetControlKindID(controlKindID)
 	}
 
+	if controlOriginName, exists := m.ControlOriginName(); exists {
+		create = create.SetControlOriginName(controlOriginName)
+	}
+
+	if controlOriginID, exists := m.ControlOriginID(); exists {
+		create = create.SetControlOriginID(controlOriginID)
+	}
+
 	if environmentName, exists := m.EnvironmentName(); exists {
 		create = create.SetEnvironmentName(environmentName)
 	}
@@ -4047,6 +4413,48 @@ func (m *ControlMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetTags(tags)
 		} else {
 			create = create.SetTags(control.Tags)
+		}
+
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(control.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(control.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(control.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(control.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(control.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(control.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(control.ExternalID)
 		}
 
 		if externalUUID, exists := m.ExternalUUID(); exists {
@@ -4265,6 +4673,18 @@ func (m *ControlMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetControlKindID(control.ControlKindID)
 		}
 
+		if controlOriginName, exists := m.ControlOriginName(); exists {
+			create = create.SetControlOriginName(controlOriginName)
+		} else {
+			create = create.SetControlOriginName(control.ControlOriginName)
+		}
+
+		if controlOriginID, exists := m.ControlOriginID(); exists {
+			create = create.SetControlOriginID(controlOriginID)
+		} else {
+			create = create.SetControlOriginID(control.ControlOriginID)
+		}
+
 		if environmentName, exists := m.EnvironmentName(); exists {
 			create = create.SetEnvironmentName(environmentName)
 		} else {
@@ -4366,6 +4786,13 @@ func (m *ControlMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetDeletedBy(control.DeletedBy).
 			SetDisplayID(control.DisplayID).
 			SetTags(control.Tags).
+			SetSourceDefinitionID(control.SourceDefinitionID).
+			SetSourceDefinitionVersion(control.SourceDefinitionVersion).
+			SetSourceInstanceID(control.SourceInstanceID).
+			SetManagedBy(control.ManagedBy).
+			SetIntegrationRunID(control.IntegrationRunID).
+			SetSourceKey(control.SourceKey).
+			SetExternalID(control.ExternalID).
 			SetNillableExternalUUID(control.ExternalUUID).
 			SetTitle(control.Title).
 			SetDescription(control.Description).
@@ -4402,6 +4829,8 @@ func (m *ControlMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetNillableSystemInternalID(control.SystemInternalID).
 			SetControlKindName(control.ControlKindName).
 			SetControlKindID(control.ControlKindID).
+			SetControlOriginName(control.ControlOriginName).
+			SetControlOriginID(control.ControlOriginID).
 			SetEnvironmentName(control.EnvironmentName).
 			SetEnvironmentID(control.EnvironmentID).
 			SetScopeName(control.ScopeName).
@@ -4481,8 +4910,68 @@ func (m *ControlImplementationMutation) CreateHistoryFromCreate(ctx context.Cont
 		create = create.SetTags(tags)
 	}
 
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if ownerID, exists := m.OwnerID(); exists {
 		create = create.SetOwnerID(ownerID)
+	}
+
+	if internalOwner, exists := m.InternalOwner(); exists {
+		create = create.SetInternalOwner(internalOwner)
+	}
+
+	if internalOwnerUserID, exists := m.InternalOwnerUserID(); exists {
+		create = create.SetInternalOwnerUserID(internalOwnerUserID)
+	}
+
+	if internalOwnerGroupID, exists := m.InternalOwnerGroupID(); exists {
+		create = create.SetInternalOwnerGroupID(internalOwnerGroupID)
+	}
+
+	if internalOwnerIdentityHolderID, exists := m.InternalOwnerIdentityHolderID(); exists {
+		create = create.SetInternalOwnerIdentityHolderID(internalOwnerIdentityHolderID)
+	}
+
+	if delegateName, exists := m.DelegateName(); exists {
+		create = create.SetDelegateName(delegateName)
+	}
+
+	if delegateUserID, exists := m.DelegateUserID(); exists {
+		create = create.SetDelegateUserID(delegateUserID)
+	}
+
+	if delegateGroupID, exists := m.DelegateGroupID(); exists {
+		create = create.SetDelegateGroupID(delegateGroupID)
+	}
+
+	if delegateIdentityHolderID, exists := m.DelegateIdentityHolderID(); exists {
+		create = create.SetDelegateIdentityHolderID(delegateIdentityHolderID)
 	}
 
 	if systemOwned, exists := m.SystemOwned(); exists {
@@ -4495,6 +4984,10 @@ func (m *ControlImplementationMutation) CreateHistoryFromCreate(ctx context.Cont
 
 	if systemInternalID, exists := m.SystemInternalID(); exists {
 		create = create.SetNillableSystemInternalID(&systemInternalID)
+	}
+
+	if title, exists := m.Title(); exists {
+		create = create.SetTitle(title)
 	}
 
 	if status, exists := m.Status(); exists {
@@ -4603,10 +5096,100 @@ func (m *ControlImplementationMutation) CreateHistoryFromUpdate(ctx context.Cont
 			create = create.SetTags(controlimplementation.Tags)
 		}
 
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(controlimplementation.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(controlimplementation.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(controlimplementation.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(controlimplementation.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(controlimplementation.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(controlimplementation.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(controlimplementation.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
 			create = create.SetOwnerID(controlimplementation.OwnerID)
+		}
+
+		if internalOwner, exists := m.InternalOwner(); exists {
+			create = create.SetInternalOwner(internalOwner)
+		} else {
+			create = create.SetInternalOwner(controlimplementation.InternalOwner)
+		}
+
+		if internalOwnerUserID, exists := m.InternalOwnerUserID(); exists {
+			create = create.SetInternalOwnerUserID(internalOwnerUserID)
+		} else {
+			create = create.SetInternalOwnerUserID(controlimplementation.InternalOwnerUserID)
+		}
+
+		if internalOwnerGroupID, exists := m.InternalOwnerGroupID(); exists {
+			create = create.SetInternalOwnerGroupID(internalOwnerGroupID)
+		} else {
+			create = create.SetInternalOwnerGroupID(controlimplementation.InternalOwnerGroupID)
+		}
+
+		if internalOwnerIdentityHolderID, exists := m.InternalOwnerIdentityHolderID(); exists {
+			create = create.SetInternalOwnerIdentityHolderID(internalOwnerIdentityHolderID)
+		} else {
+			create = create.SetInternalOwnerIdentityHolderID(controlimplementation.InternalOwnerIdentityHolderID)
+		}
+
+		if delegateName, exists := m.DelegateName(); exists {
+			create = create.SetDelegateName(delegateName)
+		} else {
+			create = create.SetDelegateName(controlimplementation.DelegateName)
+		}
+
+		if delegateUserID, exists := m.DelegateUserID(); exists {
+			create = create.SetDelegateUserID(delegateUserID)
+		} else {
+			create = create.SetDelegateUserID(controlimplementation.DelegateUserID)
+		}
+
+		if delegateGroupID, exists := m.DelegateGroupID(); exists {
+			create = create.SetDelegateGroupID(delegateGroupID)
+		} else {
+			create = create.SetDelegateGroupID(controlimplementation.DelegateGroupID)
+		}
+
+		if delegateIdentityHolderID, exists := m.DelegateIdentityHolderID(); exists {
+			create = create.SetDelegateIdentityHolderID(delegateIdentityHolderID)
+		} else {
+			create = create.SetDelegateIdentityHolderID(controlimplementation.DelegateIdentityHolderID)
 		}
 
 		if systemOwned, exists := m.SystemOwned(); exists {
@@ -4625,6 +5208,12 @@ func (m *ControlImplementationMutation) CreateHistoryFromUpdate(ctx context.Cont
 			create = create.SetNillableSystemInternalID(&systemInternalID)
 		} else {
 			create = create.SetNillableSystemInternalID(controlimplementation.SystemInternalID)
+		}
+
+		if title, exists := m.Title(); exists {
+			create = create.SetTitle(title)
+		} else {
+			create = create.SetTitle(controlimplementation.Title)
 		}
 
 		if status, exists := m.Status(); exists {
@@ -4709,10 +5298,26 @@ func (m *ControlImplementationMutation) CreateHistoryFromDelete(ctx context.Cont
 			SetDeletedAt(controlimplementation.DeletedAt).
 			SetDeletedBy(controlimplementation.DeletedBy).
 			SetTags(controlimplementation.Tags).
+			SetSourceDefinitionID(controlimplementation.SourceDefinitionID).
+			SetSourceDefinitionVersion(controlimplementation.SourceDefinitionVersion).
+			SetSourceInstanceID(controlimplementation.SourceInstanceID).
+			SetManagedBy(controlimplementation.ManagedBy).
+			SetIntegrationRunID(controlimplementation.IntegrationRunID).
+			SetSourceKey(controlimplementation.SourceKey).
+			SetExternalID(controlimplementation.ExternalID).
 			SetOwnerID(controlimplementation.OwnerID).
+			SetInternalOwner(controlimplementation.InternalOwner).
+			SetInternalOwnerUserID(controlimplementation.InternalOwnerUserID).
+			SetInternalOwnerGroupID(controlimplementation.InternalOwnerGroupID).
+			SetInternalOwnerIdentityHolderID(controlimplementation.InternalOwnerIdentityHolderID).
+			SetDelegateName(controlimplementation.DelegateName).
+			SetDelegateUserID(controlimplementation.DelegateUserID).
+			SetDelegateGroupID(controlimplementation.DelegateGroupID).
+			SetDelegateIdentityHolderID(controlimplementation.DelegateIdentityHolderID).
 			SetSystemOwned(controlimplementation.SystemOwned).
 			SetNillableInternalNotes(controlimplementation.InternalNotes).
 			SetNillableSystemInternalID(controlimplementation.SystemInternalID).
+			SetTitle(controlimplementation.Title).
 			SetStatus(controlimplementation.Status).
 			SetImplementationDate(controlimplementation.ImplementationDate).
 			SetVerified(controlimplementation.Verified).
@@ -4795,6 +5400,34 @@ func (m *ControlObjectiveMutation) CreateHistoryFromCreate(ctx context.Context) 
 
 	if revision, exists := m.Revision(); exists {
 		create = create.SetRevision(revision)
+	}
+
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
 	}
 
 	if ownerID, exists := m.OwnerID(); exists {
@@ -4939,6 +5572,48 @@ func (m *ControlObjectiveMutation) CreateHistoryFromUpdate(ctx context.Context) 
 			create = create.SetRevision(controlobjective.Revision)
 		}
 
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(controlobjective.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(controlobjective.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(controlobjective.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(controlobjective.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(controlobjective.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(controlobjective.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(controlobjective.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -5059,6 +5734,13 @@ func (m *ControlObjectiveMutation) CreateHistoryFromDelete(ctx context.Context) 
 			SetDisplayID(controlobjective.DisplayID).
 			SetTags(controlobjective.Tags).
 			SetRevision(controlobjective.Revision).
+			SetSourceDefinitionID(controlobjective.SourceDefinitionID).
+			SetSourceDefinitionVersion(controlobjective.SourceDefinitionVersion).
+			SetSourceInstanceID(controlobjective.SourceInstanceID).
+			SetManagedBy(controlobjective.ManagedBy).
+			SetIntegrationRunID(controlobjective.IntegrationRunID).
+			SetSourceKey(controlobjective.SourceKey).
+			SetExternalID(controlobjective.ExternalID).
 			SetOwnerID(controlobjective.OwnerID).
 			SetSystemOwned(controlobjective.SystemOwned).
 			SetNillableInternalNotes(controlobjective.InternalNotes).
@@ -5175,6 +5857,10 @@ func (m *CustomDomainMutation) CreateHistoryFromCreate(ctx context.Context) erro
 
 	if domainType, exists := m.DomainType(); exists {
 		create = create.SetDomainType(domainType)
+	}
+
+	if purpose, exists := m.Purpose(); exists {
+		create = create.SetPurpose(purpose)
 	}
 
 	_, err := create.Save(ctx)
@@ -5313,6 +5999,12 @@ func (m *CustomDomainMutation) CreateHistoryFromUpdate(ctx context.Context) erro
 			create = create.SetDomainType(customdomain.DomainType)
 		}
 
+		if purpose, exists := m.Purpose(); exists {
+			create = create.SetPurpose(purpose)
+		} else {
+			create = create.SetPurpose(customdomain.Purpose)
+		}
+
 		if _, err := create.Save(ctx); err != nil {
 			return err
 		}
@@ -5368,6 +6060,7 @@ func (m *CustomDomainMutation) CreateHistoryFromDelete(ctx context.Context) erro
 			SetDNSVerificationID(customdomain.DNSVerificationID).
 			SetTrustCenterID(customdomain.TrustCenterID).
 			SetDomainType(customdomain.DomainType).
+			SetPurpose(customdomain.Purpose).
 			Save(ctx)
 		if err != nil {
 			return err
@@ -5933,6 +6626,34 @@ func (m *EmailTemplateMutation) CreateHistoryFromCreate(ctx context.Context) err
 		create = create.SetRevision(revision)
 	}
 
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if ownerID, exists := m.OwnerID(); exists {
 		create = create.SetOwnerID(ownerID)
 	}
@@ -6109,6 +6830,48 @@ func (m *EmailTemplateMutation) CreateHistoryFromUpdate(ctx context.Context) err
 			create = create.SetRevision(revision)
 		} else {
 			create = create.SetRevision(emailtemplate.Revision)
+		}
+
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(emailtemplate.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(emailtemplate.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(emailtemplate.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(emailtemplate.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(emailtemplate.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(emailtemplate.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(emailtemplate.ExternalID)
 		}
 
 		if ownerID, exists := m.OwnerID(); exists {
@@ -6301,6 +7064,13 @@ func (m *EmailTemplateMutation) CreateHistoryFromDelete(ctx context.Context) err
 			SetDeletedAt(emailtemplate.DeletedAt).
 			SetDeletedBy(emailtemplate.DeletedBy).
 			SetRevision(emailtemplate.Revision).
+			SetSourceDefinitionID(emailtemplate.SourceDefinitionID).
+			SetSourceDefinitionVersion(emailtemplate.SourceDefinitionVersion).
+			SetSourceInstanceID(emailtemplate.SourceInstanceID).
+			SetManagedBy(emailtemplate.ManagedBy).
+			SetIntegrationRunID(emailtemplate.IntegrationRunID).
+			SetSourceKey(emailtemplate.SourceKey).
+			SetExternalID(emailtemplate.ExternalID).
 			SetOwnerID(emailtemplate.OwnerID).
 			SetSystemOwned(emailtemplate.SystemOwned).
 			SetNillableInternalNotes(emailtemplate.InternalNotes).
@@ -6415,6 +7185,14 @@ func (m *EntityMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetIntegrationRunID(integrationRunID)
 	}
 
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if ownerID, exists := m.OwnerID(); exists {
 		create = create.SetOwnerID(ownerID)
 	}
@@ -6467,16 +7245,20 @@ func (m *EntityMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetNillableSystemInternalID(&systemInternalID)
 	}
 
-	if catalogEntityID, exists := m.CatalogEntityID(); exists {
-		create = create.SetCatalogEntityID(catalogEntityID)
+	if catalogID, exists := m.CatalogID(); exists {
+		create = create.SetCatalogID(catalogID)
 	}
 
 	if externallyVisible, exists := m.ExternallyVisible(); exists {
 		create = create.SetExternallyVisible(externallyVisible)
 	}
 
-	if catalogEntityKey, exists := m.CatalogEntityKey(); exists {
-		create = create.SetCatalogEntityKey(catalogEntityKey)
+	if catalogKey, exists := m.CatalogKey(); exists {
+		create = create.SetCatalogKey(catalogKey)
+	}
+
+	if rawIngestPayload, exists := m.RawIngestPayload(); exists {
+		create = create.SetRawIngestPayload(rawIngestPayload)
 	}
 
 	if entityRelationshipStateName, exists := m.EntityRelationshipStateName(); exists {
@@ -6501,6 +7283,14 @@ func (m *EntityMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if entitySourceTypeID, exists := m.EntitySourceTypeID(); exists {
 		create = create.SetEntitySourceTypeID(entitySourceTypeID)
+	}
+
+	if entityCategoryName, exists := m.EntityCategoryName(); exists {
+		create = create.SetEntityCategoryName(entityCategoryName)
+	}
+
+	if entityCategoryID, exists := m.EntityCategoryID(); exists {
+		create = create.SetEntityCategoryID(entityCategoryID)
 	}
 
 	if environmentName, exists := m.EnvironmentName(); exists {
@@ -6659,12 +7449,16 @@ func (m *EntityMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetNillableLogoFileID(&logoFileID)
 	}
 
-	if externalID, exists := m.ExternalID(); exists {
-		create = create.SetExternalID(externalID)
-	}
-
 	if observedAt, exists := m.ObservedAt(); exists {
 		create = create.SetNillableObservedAt(&observedAt)
+	}
+
+	if vatNumber, exists := m.VatNumber(); exists {
+		create = create.SetVatNumber(vatNumber)
+	}
+
+	if address, exists := m.Address(); exists {
+		create = create.SetAddress(address)
 	}
 
 	_, err := create.Save(ctx)
@@ -6779,6 +7573,18 @@ func (m *EntityMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetIntegrationRunID(entity.IntegrationRunID)
 		}
 
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(entity.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(entity.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -6857,10 +7663,10 @@ func (m *EntityMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetNillableSystemInternalID(entity.SystemInternalID)
 		}
 
-		if catalogEntityID, exists := m.CatalogEntityID(); exists {
-			create = create.SetCatalogEntityID(catalogEntityID)
+		if catalogID, exists := m.CatalogID(); exists {
+			create = create.SetCatalogID(catalogID)
 		} else {
-			create = create.SetCatalogEntityID(entity.CatalogEntityID)
+			create = create.SetCatalogID(entity.CatalogID)
 		}
 
 		if externallyVisible, exists := m.ExternallyVisible(); exists {
@@ -6869,10 +7675,16 @@ func (m *EntityMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetExternallyVisible(entity.ExternallyVisible)
 		}
 
-		if catalogEntityKey, exists := m.CatalogEntityKey(); exists {
-			create = create.SetCatalogEntityKey(catalogEntityKey)
+		if catalogKey, exists := m.CatalogKey(); exists {
+			create = create.SetCatalogKey(catalogKey)
 		} else {
-			create = create.SetCatalogEntityKey(entity.CatalogEntityKey)
+			create = create.SetCatalogKey(entity.CatalogKey)
+		}
+
+		if rawIngestPayload, exists := m.RawIngestPayload(); exists {
+			create = create.SetRawIngestPayload(rawIngestPayload)
+		} else {
+			create = create.SetRawIngestPayload(entity.RawIngestPayload)
 		}
 
 		if entityRelationshipStateName, exists := m.EntityRelationshipStateName(); exists {
@@ -6909,6 +7721,18 @@ func (m *EntityMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetEntitySourceTypeID(entitySourceTypeID)
 		} else {
 			create = create.SetEntitySourceTypeID(entity.EntitySourceTypeID)
+		}
+
+		if entityCategoryName, exists := m.EntityCategoryName(); exists {
+			create = create.SetEntityCategoryName(entityCategoryName)
+		} else {
+			create = create.SetEntityCategoryName(entity.EntityCategoryName)
+		}
+
+		if entityCategoryID, exists := m.EntityCategoryID(); exists {
+			create = create.SetEntityCategoryID(entityCategoryID)
+		} else {
+			create = create.SetEntityCategoryID(entity.EntityCategoryID)
 		}
 
 		if environmentName, exists := m.EnvironmentName(); exists {
@@ -7145,16 +7969,22 @@ func (m *EntityMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetNillableLogoFileID(entity.LogoFileID)
 		}
 
-		if externalID, exists := m.ExternalID(); exists {
-			create = create.SetExternalID(externalID)
-		} else {
-			create = create.SetExternalID(entity.ExternalID)
-		}
-
 		if observedAt, exists := m.ObservedAt(); exists {
 			create = create.SetNillableObservedAt(&observedAt)
 		} else {
 			create = create.SetNillableObservedAt(entity.ObservedAt)
+		}
+
+		if vatNumber, exists := m.VatNumber(); exists {
+			create = create.SetVatNumber(vatNumber)
+		} else {
+			create = create.SetVatNumber(entity.VatNumber)
+		}
+
+		if address, exists := m.Address(); exists {
+			create = create.SetAddress(address)
+		} else {
+			create = create.SetAddress(entity.Address)
 		}
 
 		if _, err := create.Save(ctx); err != nil {
@@ -7208,6 +8038,8 @@ func (m *EntityMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetSourceInstanceID(entity.SourceInstanceID).
 			SetManagedBy(entity.ManagedBy).
 			SetIntegrationRunID(entity.IntegrationRunID).
+			SetSourceKey(entity.SourceKey).
+			SetExternalID(entity.ExternalID).
 			SetOwnerID(entity.OwnerID).
 			SetInternalOwner(entity.InternalOwner).
 			SetInternalOwnerUserID(entity.InternalOwnerUserID).
@@ -7221,15 +8053,18 @@ func (m *EntityMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetSystemOwned(entity.SystemOwned).
 			SetNillableInternalNotes(entity.InternalNotes).
 			SetNillableSystemInternalID(entity.SystemInternalID).
-			SetCatalogEntityID(entity.CatalogEntityID).
+			SetCatalogID(entity.CatalogID).
 			SetExternallyVisible(entity.ExternallyVisible).
-			SetCatalogEntityKey(entity.CatalogEntityKey).
+			SetCatalogKey(entity.CatalogKey).
+			SetRawIngestPayload(entity.RawIngestPayload).
 			SetEntityRelationshipStateName(entity.EntityRelationshipStateName).
 			SetEntityRelationshipStateID(entity.EntityRelationshipStateID).
 			SetEntitySecurityQuestionnaireStatusName(entity.EntitySecurityQuestionnaireStatusName).
 			SetEntitySecurityQuestionnaireStatusID(entity.EntitySecurityQuestionnaireStatusID).
 			SetEntitySourceTypeName(entity.EntitySourceTypeName).
 			SetEntitySourceTypeID(entity.EntitySourceTypeID).
+			SetEntityCategoryName(entity.EntityCategoryName).
+			SetEntityCategoryID(entity.EntityCategoryID).
 			SetEnvironmentName(entity.EnvironmentName).
 			SetEnvironmentID(entity.EnvironmentID).
 			SetScopeName(entity.ScopeName).
@@ -7269,8 +8104,9 @@ func (m *EntityMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetVendorMetadata(entity.VendorMetadata).
 			SetNillableLogoRemoteURL(entity.LogoRemoteURL).
 			SetNillableLogoFileID(entity.LogoFileID).
-			SetExternalID(entity.ExternalID).
 			SetNillableObservedAt(entity.ObservedAt).
+			SetVatNumber(entity.VatNumber).
+			SetAddress(entity.Address).
 			Save(ctx)
 		if err != nil {
 			return err
@@ -7598,6 +8434,34 @@ func (m *EvidenceMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetTags(tags)
 	}
 
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if ownerID, exists := m.OwnerID(); exists {
 		create = create.SetOwnerID(ownerID)
 	}
@@ -7758,6 +8622,48 @@ func (m *EvidenceMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetTags(evidence.Tags)
 		}
 
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(evidence.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(evidence.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(evidence.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(evidence.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(evidence.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(evidence.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(evidence.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -7913,6 +8819,13 @@ func (m *EvidenceMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetDeletedBy(evidence.DeletedBy).
 			SetDisplayID(evidence.DisplayID).
 			SetTags(evidence.Tags).
+			SetSourceDefinitionID(evidence.SourceDefinitionID).
+			SetSourceDefinitionVersion(evidence.SourceDefinitionVersion).
+			SetSourceInstanceID(evidence.SourceInstanceID).
+			SetManagedBy(evidence.ManagedBy).
+			SetIntegrationRunID(evidence.IntegrationRunID).
+			SetSourceKey(evidence.SourceKey).
+			SetExternalID(evidence.ExternalID).
 			SetOwnerID(evidence.OwnerID).
 			SetEnvironmentName(evidence.EnvironmentName).
 			SetEnvironmentID(evidence.EnvironmentID).
@@ -8531,6 +9444,14 @@ func (m *FindingMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetIntegrationRunID(integrationRunID)
 	}
 
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if ownerID, exists := m.OwnerID(); exists {
 		create = create.SetOwnerID(ownerID)
 	}
@@ -8621,10 +9542,6 @@ func (m *FindingMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if workflowEligibleMarker, exists := m.WorkflowEligibleMarker(); exists {
 		create = create.SetWorkflowEligibleMarker(workflowEligibleMarker)
-	}
-
-	if externalID, exists := m.ExternalID(); exists {
-		create = create.SetExternalID(externalID)
 	}
 
 	if securityLevel, exists := m.SecurityLevel(); exists {
@@ -8889,6 +9806,18 @@ func (m *FindingMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetIntegrationRunID(finding.IntegrationRunID)
 		}
 
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(finding.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(finding.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -9025,12 +9954,6 @@ func (m *FindingMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetWorkflowEligibleMarker(workflowEligibleMarker)
 		} else {
 			create = create.SetWorkflowEligibleMarker(finding.WorkflowEligibleMarker)
-		}
-
-		if externalID, exists := m.ExternalID(); exists {
-			create = create.SetExternalID(externalID)
-		} else {
-			create = create.SetExternalID(finding.ExternalID)
 		}
 
 		if securityLevel, exists := m.SecurityLevel(); exists {
@@ -9301,6 +10224,8 @@ func (m *FindingMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetSourceInstanceID(finding.SourceInstanceID).
 			SetManagedBy(finding.ManagedBy).
 			SetIntegrationRunID(finding.IntegrationRunID).
+			SetSourceKey(finding.SourceKey).
+			SetExternalID(finding.ExternalID).
 			SetOwnerID(finding.OwnerID).
 			SetInternalOwner(finding.InternalOwner).
 			SetInternalOwnerUserID(finding.InternalOwnerUserID).
@@ -9324,7 +10249,6 @@ func (m *FindingMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetFindingStatusName(finding.FindingStatusName).
 			SetFindingStatusID(finding.FindingStatusID).
 			SetWorkflowEligibleMarker(finding.WorkflowEligibleMarker).
-			SetExternalID(finding.ExternalID).
 			SetSecurityLevel(finding.SecurityLevel).
 			SetExternalOwnerID(finding.ExternalOwnerID).
 			SetSource(finding.Source).
@@ -9710,6 +10634,34 @@ func (m *GroupMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetTags(tags)
 	}
 
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if ownerID, exists := m.OwnerID(); exists {
 		create = create.SetOwnerID(ownerID)
 	}
@@ -9858,6 +10810,48 @@ func (m *GroupMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetTags(group.Tags)
 		}
 
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(group.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(group.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(group.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(group.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(group.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(group.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(group.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -9995,6 +10989,13 @@ func (m *GroupMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetDeletedBy(group.DeletedBy).
 			SetDisplayID(group.DisplayID).
 			SetTags(group.Tags).
+			SetSourceDefinitionID(group.SourceDefinitionID).
+			SetSourceDefinitionVersion(group.SourceDefinitionVersion).
+			SetSourceInstanceID(group.SourceInstanceID).
+			SetManagedBy(group.ManagedBy).
+			SetIntegrationRunID(group.IntegrationRunID).
+			SetSourceKey(group.SourceKey).
+			SetExternalID(group.ExternalID).
 			SetOwnerID(group.OwnerID).
 			SetName(group.Name).
 			SetDescription(group.Description).
@@ -10854,6 +11855,34 @@ func (m *IdentityHolderMutation) CreateHistoryFromCreate(ctx context.Context) er
 		create = create.SetTags(tags)
 	}
 
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if ownerID, exists := m.OwnerID(); exists {
 		create = create.SetOwnerID(ownerID)
 	}
@@ -11064,6 +12093,48 @@ func (m *IdentityHolderMutation) CreateHistoryFromUpdate(ctx context.Context) er
 			create = create.SetTags(tags)
 		} else {
 			create = create.SetTags(identityholder.Tags)
+		}
+
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(identityholder.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(identityholder.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(identityholder.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(identityholder.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(identityholder.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(identityholder.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(identityholder.ExternalID)
 		}
 
 		if ownerID, exists := m.OwnerID(); exists {
@@ -11299,6 +12370,13 @@ func (m *IdentityHolderMutation) CreateHistoryFromDelete(ctx context.Context) er
 			SetDeletedBy(identityholder.DeletedBy).
 			SetDisplayID(identityholder.DisplayID).
 			SetTags(identityholder.Tags).
+			SetSourceDefinitionID(identityholder.SourceDefinitionID).
+			SetSourceDefinitionVersion(identityholder.SourceDefinitionVersion).
+			SetSourceInstanceID(identityholder.SourceInstanceID).
+			SetManagedBy(identityholder.ManagedBy).
+			SetIntegrationRunID(identityholder.IntegrationRunID).
+			SetSourceKey(identityholder.SourceKey).
+			SetExternalID(identityholder.ExternalID).
 			SetOwnerID(identityholder.OwnerID).
 			SetInternalOwner(identityholder.InternalOwner).
 			SetInternalOwnerUserID(identityholder.InternalOwnerUserID).
@@ -11426,6 +12504,14 @@ func (m *InternalPolicyMutation) CreateHistoryFromCreate(ctx context.Context) er
 
 	if integrationRunID, exists := m.IntegrationRunID(); exists {
 		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
 	}
 
 	if ownerID, exists := m.OwnerID(); exists {
@@ -11684,6 +12770,18 @@ func (m *InternalPolicyMutation) CreateHistoryFromUpdate(ctx context.Context) er
 			create = create.SetIntegrationRunID(internalpolicy.IntegrationRunID)
 		}
 
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(internalpolicy.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(internalpolicy.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -11935,6 +13033,8 @@ func (m *InternalPolicyMutation) CreateHistoryFromDelete(ctx context.Context) er
 			SetSourceInstanceID(internalpolicy.SourceInstanceID).
 			SetManagedBy(internalpolicy.ManagedBy).
 			SetIntegrationRunID(internalpolicy.IntegrationRunID).
+			SetSourceKey(internalpolicy.SourceKey).
+			SetExternalID(internalpolicy.ExternalID).
 			SetOwnerID(internalpolicy.OwnerID).
 			SetSystemOwned(internalpolicy.SystemOwned).
 			SetNillableInternalNotes(internalpolicy.InternalNotes).
@@ -12258,6 +13358,34 @@ func (m *MappedControlMutation) CreateHistoryFromCreate(ctx context.Context) err
 		create = create.SetTags(tags)
 	}
 
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if systemOwned, exists := m.SystemOwned(); exists {
 		create = create.SetSystemOwned(systemOwned)
 	}
@@ -12372,6 +13500,48 @@ func (m *MappedControlMutation) CreateHistoryFromUpdate(ctx context.Context) err
 			create = create.SetTags(mappedcontrol.Tags)
 		}
 
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(mappedcontrol.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(mappedcontrol.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(mappedcontrol.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(mappedcontrol.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(mappedcontrol.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(mappedcontrol.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(mappedcontrol.ExternalID)
+		}
+
 		if systemOwned, exists := m.SystemOwned(); exists {
 			create = create.SetSystemOwned(systemOwned)
 		} else {
@@ -12466,6 +13636,13 @@ func (m *MappedControlMutation) CreateHistoryFromDelete(ctx context.Context) err
 			SetDeletedAt(mappedcontrol.DeletedAt).
 			SetDeletedBy(mappedcontrol.DeletedBy).
 			SetTags(mappedcontrol.Tags).
+			SetSourceDefinitionID(mappedcontrol.SourceDefinitionID).
+			SetSourceDefinitionVersion(mappedcontrol.SourceDefinitionVersion).
+			SetSourceInstanceID(mappedcontrol.SourceInstanceID).
+			SetManagedBy(mappedcontrol.ManagedBy).
+			SetIntegrationRunID(mappedcontrol.IntegrationRunID).
+			SetSourceKey(mappedcontrol.SourceKey).
+			SetExternalID(mappedcontrol.ExternalID).
 			SetSystemOwned(mappedcontrol.SystemOwned).
 			SetNillableInternalNotes(mappedcontrol.InternalNotes).
 			SetNillableSystemInternalID(mappedcontrol.SystemInternalID).
@@ -12546,6 +13723,34 @@ func (m *NarrativeMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if tags, exists := m.Tags(); exists {
 		create = create.SetTags(tags)
+	}
+
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
 	}
 
 	if ownerID, exists := m.OwnerID(); exists {
@@ -12664,6 +13869,48 @@ func (m *NarrativeMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetTags(narrative.Tags)
 		}
 
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(narrative.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(narrative.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(narrative.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(narrative.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(narrative.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(narrative.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(narrative.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -12753,6 +14000,13 @@ func (m *NarrativeMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetDeletedBy(narrative.DeletedBy).
 			SetDisplayID(narrative.DisplayID).
 			SetTags(narrative.Tags).
+			SetSourceDefinitionID(narrative.SourceDefinitionID).
+			SetSourceDefinitionVersion(narrative.SourceDefinitionVersion).
+			SetSourceInstanceID(narrative.SourceInstanceID).
+			SetManagedBy(narrative.ManagedBy).
+			SetIntegrationRunID(narrative.IntegrationRunID).
+			SetSourceKey(narrative.SourceKey).
+			SetExternalID(narrative.ExternalID).
 			SetOwnerID(narrative.OwnerID).
 			SetSystemOwned(narrative.SystemOwned).
 			SetNillableInternalNotes(narrative.InternalNotes).
@@ -14584,6 +15838,281 @@ func (m *OrganizationMutation) CreateHistoryFromDelete(ctx context.Context) erro
 	return nil
 }
 
+func (m *OrganizationBrandingSettingMutation) skipper(ctx context.Context) bool {
+
+	if PurgeHistoryEnabled(ctx) {
+		return true
+	}
+
+	return auth.HasInLineageContextCaller(ctx, auth.CapBypassAuditLog)
+
+}
+
+func (m *OrganizationBrandingSettingMutation) CreateHistoryFromCreate(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+	client := m.Client()
+
+	id, ok := m.ID()
+	if !ok {
+		return idNotFoundError
+	}
+
+	create := client.HistoryClient.OrganizationBrandingSettingHistory.Create()
+
+	create = create.
+		SetOperation(EntOpToHistoryOp(m.Op())).
+		SetHistoryTime(time.Now()).
+		SetRef(id)
+
+	if createdAt, exists := m.CreatedAt(); exists {
+		create = create.SetCreatedAt(createdAt)
+	}
+
+	if updatedAt, exists := m.UpdatedAt(); exists {
+		create = create.SetUpdatedAt(updatedAt)
+	}
+
+	if createdBy, exists := m.CreatedBy(); exists {
+		create = create.SetCreatedBy(createdBy)
+	}
+
+	if updatedBy, exists := m.UpdatedBy(); exists {
+		create = create.SetUpdatedBy(updatedBy)
+	}
+
+	if updatedByImpersonator, exists := m.UpdatedByImpersonator(); exists {
+		create = create.SetNillableUpdatedByImpersonator(&updatedByImpersonator)
+	}
+
+	if deletedAt, exists := m.DeletedAt(); exists {
+		create = create.SetDeletedAt(deletedAt)
+	}
+
+	if deletedBy, exists := m.DeletedBy(); exists {
+		create = create.SetDeletedBy(deletedBy)
+	}
+
+	if tags, exists := m.Tags(); exists {
+		create = create.SetTags(tags)
+	}
+
+	if organizationID, exists := m.OrganizationID(); exists {
+		create = create.SetOrganizationID(organizationID)
+	}
+
+	if removeAssessmentBranding, exists := m.RemoveAssessmentBranding(); exists {
+		create = create.SetRemoveAssessmentBranding(removeAssessmentBranding)
+	}
+
+	if primaryColor, exists := m.PrimaryColor(); exists {
+		create = create.SetPrimaryColor(primaryColor)
+	}
+
+	if secondaryColor, exists := m.SecondaryColor(); exists {
+		create = create.SetSecondaryColor(secondaryColor)
+	}
+
+	if backgroundColor, exists := m.BackgroundColor(); exists {
+		create = create.SetBackgroundColor(backgroundColor)
+	}
+
+	if textColor, exists := m.TextColor(); exists {
+		create = create.SetTextColor(textColor)
+	}
+
+	if fontFamily, exists := m.FontFamily(); exists {
+		create = create.SetFontFamily(fontFamily)
+	}
+
+	_, err := create.Save(ctx)
+
+	return err
+}
+
+func (m *OrganizationBrandingSettingMutation) CreateHistoryFromUpdate(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+	// check for soft delete operation and delete instead
+	if entx.CheckIsSoftDeleteType(ctx, m.Type()) {
+		return m.CreateHistoryFromDelete(ctx)
+	}
+	client := m.Client()
+
+	ids, err := m.IDs(ctx)
+	if err != nil {
+		return fmt.Errorf("getting ids: %w", err)
+	}
+
+	for _, id := range ids {
+		organizationbrandingsetting, err := client.OrganizationBrandingSetting.Get(ctx, id)
+		if err != nil {
+			return err
+		}
+
+		create := client.HistoryClient.OrganizationBrandingSettingHistory.Create()
+
+		create = create.
+			SetOperation(EntOpToHistoryOp(m.Op())).
+			SetHistoryTime(time.Now()).
+			SetRef(id)
+
+		if createdAt, exists := m.CreatedAt(); exists {
+			create = create.SetCreatedAt(createdAt)
+		} else {
+			create = create.SetCreatedAt(organizationbrandingsetting.CreatedAt)
+		}
+
+		if updatedAt, exists := m.UpdatedAt(); exists {
+			create = create.SetUpdatedAt(updatedAt)
+		} else {
+			create = create.SetUpdatedAt(organizationbrandingsetting.UpdatedAt)
+		}
+
+		if createdBy, exists := m.CreatedBy(); exists {
+			create = create.SetCreatedBy(createdBy)
+		} else {
+			create = create.SetCreatedBy(organizationbrandingsetting.CreatedBy)
+		}
+
+		if updatedBy, exists := m.UpdatedBy(); exists {
+			create = create.SetUpdatedBy(updatedBy)
+		} else {
+			create = create.SetUpdatedBy(organizationbrandingsetting.UpdatedBy)
+		}
+
+		if updatedByImpersonator, exists := m.UpdatedByImpersonator(); exists {
+			create = create.SetNillableUpdatedByImpersonator(&updatedByImpersonator)
+		} else {
+			create = create.SetNillableUpdatedByImpersonator(organizationbrandingsetting.UpdatedByImpersonator)
+		}
+
+		if deletedAt, exists := m.DeletedAt(); exists {
+			create = create.SetDeletedAt(deletedAt)
+		} else {
+			create = create.SetDeletedAt(organizationbrandingsetting.DeletedAt)
+		}
+
+		if deletedBy, exists := m.DeletedBy(); exists {
+			create = create.SetDeletedBy(deletedBy)
+		} else {
+			create = create.SetDeletedBy(organizationbrandingsetting.DeletedBy)
+		}
+
+		if tags, exists := m.Tags(); exists {
+			create = create.SetTags(tags)
+		} else {
+			create = create.SetTags(organizationbrandingsetting.Tags)
+		}
+
+		if organizationID, exists := m.OrganizationID(); exists {
+			create = create.SetOrganizationID(organizationID)
+		} else {
+			create = create.SetOrganizationID(organizationbrandingsetting.OrganizationID)
+		}
+
+		if removeAssessmentBranding, exists := m.RemoveAssessmentBranding(); exists {
+			create = create.SetRemoveAssessmentBranding(removeAssessmentBranding)
+		} else {
+			create = create.SetRemoveAssessmentBranding(organizationbrandingsetting.RemoveAssessmentBranding)
+		}
+
+		if primaryColor, exists := m.PrimaryColor(); exists {
+			create = create.SetPrimaryColor(primaryColor)
+		} else {
+			create = create.SetPrimaryColor(organizationbrandingsetting.PrimaryColor)
+		}
+
+		if secondaryColor, exists := m.SecondaryColor(); exists {
+			create = create.SetSecondaryColor(secondaryColor)
+		} else {
+			create = create.SetSecondaryColor(organizationbrandingsetting.SecondaryColor)
+		}
+
+		if backgroundColor, exists := m.BackgroundColor(); exists {
+			create = create.SetBackgroundColor(backgroundColor)
+		} else {
+			create = create.SetBackgroundColor(organizationbrandingsetting.BackgroundColor)
+		}
+
+		if textColor, exists := m.TextColor(); exists {
+			create = create.SetTextColor(textColor)
+		} else {
+			create = create.SetTextColor(organizationbrandingsetting.TextColor)
+		}
+
+		if fontFamily, exists := m.FontFamily(); exists {
+			create = create.SetFontFamily(fontFamily)
+		} else {
+			create = create.SetFontFamily(organizationbrandingsetting.FontFamily)
+		}
+
+		if _, err := create.Save(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *OrganizationBrandingSettingMutation) CreateHistoryFromDelete(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+
+	// check for soft delete operation and skip so it happens on update
+	if entx.CheckIsSoftDeleteType(ctx, m.Type()) {
+		return nil
+	}
+
+	client := m.Client()
+
+	ids, err := m.IDs(ctx)
+	if err != nil {
+		return fmt.Errorf("getting ids: %w", err)
+	}
+
+	for _, id := range ids {
+		organizationbrandingsetting, err := client.OrganizationBrandingSetting.Get(ctx, id)
+		if err != nil {
+			return err
+		}
+
+		create := client.HistoryClient.OrganizationBrandingSettingHistory.Create()
+
+		_, err = create.
+			SetOperation(EntOpToHistoryOp(m.Op())).
+			SetHistoryTime(time.Now()).
+			SetRef(id).
+			SetCreatedAt(organizationbrandingsetting.CreatedAt).
+			SetUpdatedAt(organizationbrandingsetting.UpdatedAt).
+			SetCreatedBy(organizationbrandingsetting.CreatedBy).
+			SetUpdatedBy(organizationbrandingsetting.UpdatedBy).
+			SetNillableUpdatedByImpersonator(organizationbrandingsetting.UpdatedByImpersonator).
+			SetDeletedAt(organizationbrandingsetting.DeletedAt).
+			SetDeletedBy(organizationbrandingsetting.DeletedBy).
+			SetTags(organizationbrandingsetting.Tags).
+			SetOrganizationID(organizationbrandingsetting.OrganizationID).
+			SetRemoveAssessmentBranding(organizationbrandingsetting.RemoveAssessmentBranding).
+			SetPrimaryColor(organizationbrandingsetting.PrimaryColor).
+			SetSecondaryColor(organizationbrandingsetting.SecondaryColor).
+			SetBackgroundColor(organizationbrandingsetting.BackgroundColor).
+			SetTextColor(organizationbrandingsetting.TextColor).
+			SetFontFamily(organizationbrandingsetting.FontFamily).
+			Save(ctx)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 func (m *OrganizationSettingMutation) skipper(ctx context.Context) bool {
 
 	if PurgeHistoryEnabled(ctx) {
@@ -14689,6 +16218,10 @@ func (m *OrganizationSettingMutation) CreateHistoryFromCreate(ctx context.Contex
 		create = create.SetAllowMatchingDomainsAutojoin(allowMatchingDomainsAutojoin)
 	}
 
+	if externalSharingEnabled, exists := m.ExternalSharingEnabled(); exists {
+		create = create.SetExternalSharingEnabled(externalSharingEnabled)
+	}
+
 	if identityProvider, exists := m.IdentityProvider(); exists {
 		create = create.SetIdentityProvider(identityProvider)
 	}
@@ -14751,10 +16284,6 @@ func (m *OrganizationSettingMutation) CreateHistoryFromCreate(ctx context.Contex
 
 	if allowSupportAccess, exists := m.AllowSupportAccess(); exists {
 		create = create.SetAllowSupportAccess(allowSupportAccess)
-	}
-
-	if complianceWebhookToken, exists := m.ComplianceWebhookToken(); exists {
-		create = create.SetComplianceWebhookToken(complianceWebhookToken)
 	}
 
 	if paymentMethodAdded, exists := m.PaymentMethodAdded(); exists {
@@ -14913,6 +16442,12 @@ func (m *OrganizationSettingMutation) CreateHistoryFromUpdate(ctx context.Contex
 			create = create.SetAllowMatchingDomainsAutojoin(organizationsetting.AllowMatchingDomainsAutojoin)
 		}
 
+		if externalSharingEnabled, exists := m.ExternalSharingEnabled(); exists {
+			create = create.SetExternalSharingEnabled(externalSharingEnabled)
+		} else {
+			create = create.SetExternalSharingEnabled(organizationsetting.ExternalSharingEnabled)
+		}
+
 		if identityProvider, exists := m.IdentityProvider(); exists {
 			create = create.SetIdentityProvider(identityProvider)
 		} else {
@@ -15009,12 +16544,6 @@ func (m *OrganizationSettingMutation) CreateHistoryFromUpdate(ctx context.Contex
 			create = create.SetAllowSupportAccess(organizationsetting.AllowSupportAccess)
 		}
 
-		if complianceWebhookToken, exists := m.ComplianceWebhookToken(); exists {
-			create = create.SetComplianceWebhookToken(complianceWebhookToken)
-		} else {
-			create = create.SetComplianceWebhookToken(organizationsetting.ComplianceWebhookToken)
-		}
-
 		if paymentMethodAdded, exists := m.PaymentMethodAdded(); exists {
 			create = create.SetPaymentMethodAdded(paymentMethodAdded)
 		} else {
@@ -15084,6 +16613,7 @@ func (m *OrganizationSettingMutation) CreateHistoryFromDelete(ctx context.Contex
 			SetBillingNotificationsEnabled(organizationsetting.BillingNotificationsEnabled).
 			SetAllowedEmailDomains(organizationsetting.AllowedEmailDomains).
 			SetAllowMatchingDomainsAutojoin(organizationsetting.AllowMatchingDomainsAutojoin).
+			SetExternalSharingEnabled(organizationsetting.ExternalSharingEnabled).
 			SetIdentityProvider(organizationsetting.IdentityProvider).
 			SetNillableIdentityProviderClientID(organizationsetting.IdentityProviderClientID).
 			SetNillableIdentityProviderClientSecret(organizationsetting.IdentityProviderClientSecret).
@@ -15100,7 +16630,6 @@ func (m *OrganizationSettingMutation) CreateHistoryFromDelete(ctx context.Contex
 			SetMultifactorAuthEnforced(organizationsetting.MultifactorAuthEnforced).
 			SetSSOExemptDomains(organizationsetting.SSOExemptDomains).
 			SetAllowSupportAccess(organizationsetting.AllowSupportAccess).
-			SetComplianceWebhookToken(organizationsetting.ComplianceWebhookToken).
 			SetPaymentMethodAdded(organizationsetting.PaymentMethodAdded).
 			SetNillablePendingDeletionAt(organizationsetting.PendingDeletionAt).
 			Save(ctx)
@@ -15175,6 +16704,34 @@ func (m *PlatformMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if tags, exists := m.Tags(); exists {
 		create = create.SetTags(tags)
+	}
+
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
 	}
 
 	if ownerID, exists := m.OwnerID(); exists {
@@ -15475,6 +17032,48 @@ func (m *PlatformMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetTags(tags)
 		} else {
 			create = create.SetTags(platform.Tags)
+		}
+
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(platform.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(platform.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(platform.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(platform.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(platform.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(platform.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(platform.ExternalID)
 		}
 
 		if ownerID, exists := m.OwnerID(); exists {
@@ -15842,6 +17441,13 @@ func (m *PlatformMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetDeletedBy(platform.DeletedBy).
 			SetDisplayID(platform.DisplayID).
 			SetTags(platform.Tags).
+			SetSourceDefinitionID(platform.SourceDefinitionID).
+			SetSourceDefinitionVersion(platform.SourceDefinitionVersion).
+			SetSourceInstanceID(platform.SourceInstanceID).
+			SetManagedBy(platform.ManagedBy).
+			SetIntegrationRunID(platform.IntegrationRunID).
+			SetSourceKey(platform.SourceKey).
+			SetExternalID(platform.ExternalID).
 			SetOwnerID(platform.OwnerID).
 			SetInternalOwner(platform.InternalOwner).
 			SetInternalOwnerUserID(platform.InternalOwnerUserID).
@@ -15991,6 +17597,14 @@ func (m *ProcedureMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if integrationRunID, exists := m.IntegrationRunID(); exists {
 		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
 	}
 
 	if ownerID, exists := m.OwnerID(); exists {
@@ -16245,6 +17859,18 @@ func (m *ProcedureMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetIntegrationRunID(procedure.IntegrationRunID)
 		}
 
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(procedure.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(procedure.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -16490,6 +18116,8 @@ func (m *ProcedureMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetSourceInstanceID(procedure.SourceInstanceID).
 			SetManagedBy(procedure.ManagedBy).
 			SetIntegrationRunID(procedure.IntegrationRunID).
+			SetSourceKey(procedure.SourceKey).
+			SetExternalID(procedure.ExternalID).
 			SetOwnerID(procedure.OwnerID).
 			SetName(procedure.Name).
 			SetStatus(procedure.Status).
@@ -16594,6 +18222,34 @@ func (m *ProgramMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if tags, exists := m.Tags(); exists {
 		create = create.SetTags(tags)
+	}
+
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
 	}
 
 	if ownerID, exists := m.OwnerID(); exists {
@@ -16766,6 +18422,48 @@ func (m *ProgramMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetTags(tags)
 		} else {
 			create = create.SetTags(program.Tags)
+		}
+
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(program.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(program.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(program.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(program.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(program.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(program.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(program.ExternalID)
 		}
 
 		if ownerID, exists := m.OwnerID(); exists {
@@ -16941,6 +18639,13 @@ func (m *ProgramMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetDeletedBy(program.DeletedBy).
 			SetDisplayID(program.DisplayID).
 			SetTags(program.Tags).
+			SetSourceDefinitionID(program.SourceDefinitionID).
+			SetSourceDefinitionVersion(program.SourceDefinitionVersion).
+			SetSourceInstanceID(program.SourceInstanceID).
+			SetManagedBy(program.ManagedBy).
+			SetIntegrationRunID(program.IntegrationRunID).
+			SetSourceKey(program.SourceKey).
+			SetExternalID(program.ExternalID).
 			SetOwnerID(program.OwnerID).
 			SetProgramKindName(program.ProgramKindName).
 			SetProgramKindID(program.ProgramKindID).
@@ -17234,6 +18939,34 @@ func (m *RemediationMutation) CreateHistoryFromCreate(ctx context.Context) error
 		create = create.SetTags(tags)
 	}
 
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if ownerID, exists := m.OwnerID(); exists {
 		create = create.SetOwnerID(ownerID)
 	}
@@ -17268,10 +19001,6 @@ func (m *RemediationMutation) CreateHistoryFromCreate(ctx context.Context) error
 
 	if workflowEligibleMarker, exists := m.WorkflowEligibleMarker(); exists {
 		create = create.SetWorkflowEligibleMarker(workflowEligibleMarker)
-	}
-
-	if externalID, exists := m.ExternalID(); exists {
-		create = create.SetExternalID(externalID)
 	}
 
 	if externalOwnerID, exists := m.ExternalOwnerID(); exists {
@@ -17438,6 +19167,48 @@ func (m *RemediationMutation) CreateHistoryFromUpdate(ctx context.Context) error
 			create = create.SetTags(remediation.Tags)
 		}
 
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(remediation.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(remediation.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(remediation.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(remediation.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(remediation.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(remediation.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(remediation.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -17490,12 +19261,6 @@ func (m *RemediationMutation) CreateHistoryFromUpdate(ctx context.Context) error
 			create = create.SetWorkflowEligibleMarker(workflowEligibleMarker)
 		} else {
 			create = create.SetWorkflowEligibleMarker(remediation.WorkflowEligibleMarker)
-		}
-
-		if externalID, exists := m.ExternalID(); exists {
-			create = create.SetExternalID(externalID)
-		} else {
-			create = create.SetExternalID(remediation.ExternalID)
 		}
 
 		if externalOwnerID, exists := m.ExternalOwnerID(); exists {
@@ -17659,6 +19424,13 @@ func (m *RemediationMutation) CreateHistoryFromDelete(ctx context.Context) error
 			SetDeletedBy(remediation.DeletedBy).
 			SetDisplayID(remediation.DisplayID).
 			SetTags(remediation.Tags).
+			SetSourceDefinitionID(remediation.SourceDefinitionID).
+			SetSourceDefinitionVersion(remediation.SourceDefinitionVersion).
+			SetSourceInstanceID(remediation.SourceInstanceID).
+			SetManagedBy(remediation.ManagedBy).
+			SetIntegrationRunID(remediation.IntegrationRunID).
+			SetSourceKey(remediation.SourceKey).
+			SetExternalID(remediation.ExternalID).
 			SetOwnerID(remediation.OwnerID).
 			SetSystemOwned(remediation.SystemOwned).
 			SetNillableInternalNotes(remediation.InternalNotes).
@@ -17668,7 +19440,6 @@ func (m *RemediationMutation) CreateHistoryFromDelete(ctx context.Context) error
 			SetScopeName(remediation.ScopeName).
 			SetScopeID(remediation.ScopeID).
 			SetWorkflowEligibleMarker(remediation.WorkflowEligibleMarker).
-			SetExternalID(remediation.ExternalID).
 			SetExternalOwnerID(remediation.ExternalOwnerID).
 			SetTitle(remediation.Title).
 			SetStatus(remediation.Status).
@@ -17688,6 +19459,523 @@ func (m *RemediationMutation) CreateHistoryFromDelete(ctx context.Context) error
 			SetSource(remediation.Source).
 			SetExternalURI(remediation.ExternalURI).
 			SetMetadata(remediation.Metadata).
+			Save(ctx)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *ReportMutation) skipper(ctx context.Context) bool {
+
+	if PurgeHistoryEnabled(ctx) {
+		return true
+	}
+
+	return auth.HasInLineageContextCaller(ctx, auth.CapBypassAuditLog)
+
+}
+
+func (m *ReportMutation) CreateHistoryFromCreate(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+	client := m.Client()
+
+	id, ok := m.ID()
+	if !ok {
+		return idNotFoundError
+	}
+
+	create := client.HistoryClient.ReportHistory.Create()
+
+	create = create.
+		SetOperation(EntOpToHistoryOp(m.Op())).
+		SetHistoryTime(time.Now()).
+		SetRef(id)
+
+	if createdAt, exists := m.CreatedAt(); exists {
+		create = create.SetCreatedAt(createdAt)
+	}
+
+	if updatedAt, exists := m.UpdatedAt(); exists {
+		create = create.SetUpdatedAt(updatedAt)
+	}
+
+	if createdBy, exists := m.CreatedBy(); exists {
+		create = create.SetCreatedBy(createdBy)
+	}
+
+	if updatedBy, exists := m.UpdatedBy(); exists {
+		create = create.SetUpdatedBy(updatedBy)
+	}
+
+	if updatedByImpersonator, exists := m.UpdatedByImpersonator(); exists {
+		create = create.SetNillableUpdatedByImpersonator(&updatedByImpersonator)
+	}
+
+	if deletedAt, exists := m.DeletedAt(); exists {
+		create = create.SetDeletedAt(deletedAt)
+	}
+
+	if deletedBy, exists := m.DeletedBy(); exists {
+		create = create.SetDeletedBy(deletedBy)
+	}
+
+	if displayID, exists := m.DisplayID(); exists {
+		create = create.SetDisplayID(displayID)
+	}
+
+	if tags, exists := m.Tags(); exists {
+		create = create.SetTags(tags)
+	}
+
+	if requestorID, exists := m.RequestorID(); exists {
+		create = create.SetRequestorID(requestorID)
+	}
+
+	if ownerID, exists := m.OwnerID(); exists {
+		create = create.SetOwnerID(ownerID)
+	}
+
+	if reportKindName, exists := m.ReportKindName(); exists {
+		create = create.SetReportKindName(reportKindName)
+	}
+
+	if reportKindID, exists := m.ReportKindID(); exists {
+		create = create.SetReportKindID(reportKindID)
+	}
+
+	if name, exists := m.Name(); exists {
+		create = create.SetName(name)
+	}
+
+	if query, exists := m.Query(); exists {
+		create = create.SetQuery(query)
+	}
+
+	if variables, exists := m.Variables(); exists {
+		create = create.SetVariables(variables)
+	}
+
+	if status, exists := m.Status(); exists {
+		create = create.SetStatus(status)
+	}
+
+	if visibility, exists := m.Visibility(); exists {
+		create = create.SetVisibility(visibility)
+	}
+
+	if reportOwnerID, exists := m.ReportOwnerID(); exists {
+		create = create.SetReportOwnerID(reportOwnerID)
+	}
+
+	_, err := create.Save(ctx)
+
+	return err
+}
+
+func (m *ReportMutation) CreateHistoryFromUpdate(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+	// check for soft delete operation and delete instead
+	if entx.CheckIsSoftDeleteType(ctx, m.Type()) {
+		return m.CreateHistoryFromDelete(ctx)
+	}
+	client := m.Client()
+
+	ids, err := m.IDs(ctx)
+	if err != nil {
+		return fmt.Errorf("getting ids: %w", err)
+	}
+
+	for _, id := range ids {
+		report, err := client.Report.Get(ctx, id)
+		if err != nil {
+			return err
+		}
+
+		create := client.HistoryClient.ReportHistory.Create()
+
+		create = create.
+			SetOperation(EntOpToHistoryOp(m.Op())).
+			SetHistoryTime(time.Now()).
+			SetRef(id)
+
+		if createdAt, exists := m.CreatedAt(); exists {
+			create = create.SetCreatedAt(createdAt)
+		} else {
+			create = create.SetCreatedAt(report.CreatedAt)
+		}
+
+		if updatedAt, exists := m.UpdatedAt(); exists {
+			create = create.SetUpdatedAt(updatedAt)
+		} else {
+			create = create.SetUpdatedAt(report.UpdatedAt)
+		}
+
+		if createdBy, exists := m.CreatedBy(); exists {
+			create = create.SetCreatedBy(createdBy)
+		} else {
+			create = create.SetCreatedBy(report.CreatedBy)
+		}
+
+		if updatedBy, exists := m.UpdatedBy(); exists {
+			create = create.SetUpdatedBy(updatedBy)
+		} else {
+			create = create.SetUpdatedBy(report.UpdatedBy)
+		}
+
+		if updatedByImpersonator, exists := m.UpdatedByImpersonator(); exists {
+			create = create.SetNillableUpdatedByImpersonator(&updatedByImpersonator)
+		} else {
+			create = create.SetNillableUpdatedByImpersonator(report.UpdatedByImpersonator)
+		}
+
+		if deletedAt, exists := m.DeletedAt(); exists {
+			create = create.SetDeletedAt(deletedAt)
+		} else {
+			create = create.SetDeletedAt(report.DeletedAt)
+		}
+
+		if deletedBy, exists := m.DeletedBy(); exists {
+			create = create.SetDeletedBy(deletedBy)
+		} else {
+			create = create.SetDeletedBy(report.DeletedBy)
+		}
+
+		if displayID, exists := m.DisplayID(); exists {
+			create = create.SetDisplayID(displayID)
+		} else {
+			create = create.SetDisplayID(report.DisplayID)
+		}
+
+		if tags, exists := m.Tags(); exists {
+			create = create.SetTags(tags)
+		} else {
+			create = create.SetTags(report.Tags)
+		}
+
+		if requestorID, exists := m.RequestorID(); exists {
+			create = create.SetRequestorID(requestorID)
+		} else {
+			create = create.SetRequestorID(report.RequestorID)
+		}
+
+		if ownerID, exists := m.OwnerID(); exists {
+			create = create.SetOwnerID(ownerID)
+		} else {
+			create = create.SetOwnerID(report.OwnerID)
+		}
+
+		if reportKindName, exists := m.ReportKindName(); exists {
+			create = create.SetReportKindName(reportKindName)
+		} else {
+			create = create.SetReportKindName(report.ReportKindName)
+		}
+
+		if reportKindID, exists := m.ReportKindID(); exists {
+			create = create.SetReportKindID(reportKindID)
+		} else {
+			create = create.SetReportKindID(report.ReportKindID)
+		}
+
+		if name, exists := m.Name(); exists {
+			create = create.SetName(name)
+		} else {
+			create = create.SetName(report.Name)
+		}
+
+		if query, exists := m.Query(); exists {
+			create = create.SetQuery(query)
+		} else {
+			create = create.SetQuery(report.Query)
+		}
+
+		if variables, exists := m.Variables(); exists {
+			create = create.SetVariables(variables)
+		} else {
+			create = create.SetVariables(report.Variables)
+		}
+
+		if status, exists := m.Status(); exists {
+			create = create.SetStatus(status)
+		} else {
+			create = create.SetStatus(report.Status)
+		}
+
+		if visibility, exists := m.Visibility(); exists {
+			create = create.SetVisibility(visibility)
+		} else {
+			create = create.SetVisibility(report.Visibility)
+		}
+
+		if reportOwnerID, exists := m.ReportOwnerID(); exists {
+			create = create.SetReportOwnerID(reportOwnerID)
+		} else {
+			create = create.SetReportOwnerID(report.ReportOwnerID)
+		}
+
+		if _, err := create.Save(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *ReportMutation) CreateHistoryFromDelete(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+
+	// check for soft delete operation and skip so it happens on update
+	if entx.CheckIsSoftDeleteType(ctx, m.Type()) {
+		return nil
+	}
+
+	client := m.Client()
+
+	ids, err := m.IDs(ctx)
+	if err != nil {
+		return fmt.Errorf("getting ids: %w", err)
+	}
+
+	for _, id := range ids {
+		report, err := client.Report.Get(ctx, id)
+		if err != nil {
+			return err
+		}
+
+		create := client.HistoryClient.ReportHistory.Create()
+
+		_, err = create.
+			SetOperation(EntOpToHistoryOp(m.Op())).
+			SetHistoryTime(time.Now()).
+			SetRef(id).
+			SetCreatedAt(report.CreatedAt).
+			SetUpdatedAt(report.UpdatedAt).
+			SetCreatedBy(report.CreatedBy).
+			SetUpdatedBy(report.UpdatedBy).
+			SetNillableUpdatedByImpersonator(report.UpdatedByImpersonator).
+			SetDeletedAt(report.DeletedAt).
+			SetDeletedBy(report.DeletedBy).
+			SetDisplayID(report.DisplayID).
+			SetTags(report.Tags).
+			SetRequestorID(report.RequestorID).
+			SetOwnerID(report.OwnerID).
+			SetReportKindName(report.ReportKindName).
+			SetReportKindID(report.ReportKindID).
+			SetName(report.Name).
+			SetQuery(report.Query).
+			SetVariables(report.Variables).
+			SetStatus(report.Status).
+			SetVisibility(report.Visibility).
+			SetReportOwnerID(report.ReportOwnerID).
+			Save(ctx)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *ReportMembershipMutation) skipper(ctx context.Context) bool {
+
+	if PurgeHistoryEnabled(ctx) {
+		return true
+	}
+
+	return auth.HasInLineageContextCaller(ctx, auth.CapBypassAuditLog)
+
+}
+
+func (m *ReportMembershipMutation) CreateHistoryFromCreate(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+	client := m.Client()
+
+	id, ok := m.ID()
+	if !ok {
+		return idNotFoundError
+	}
+
+	create := client.HistoryClient.ReportMembershipHistory.Create()
+
+	create = create.
+		SetOperation(EntOpToHistoryOp(m.Op())).
+		SetHistoryTime(time.Now()).
+		SetRef(id)
+
+	if createdAt, exists := m.CreatedAt(); exists {
+		create = create.SetCreatedAt(createdAt)
+	}
+
+	if updatedAt, exists := m.UpdatedAt(); exists {
+		create = create.SetUpdatedAt(updatedAt)
+	}
+
+	if createdBy, exists := m.CreatedBy(); exists {
+		create = create.SetCreatedBy(createdBy)
+	}
+
+	if updatedBy, exists := m.UpdatedBy(); exists {
+		create = create.SetUpdatedBy(updatedBy)
+	}
+
+	if updatedByImpersonator, exists := m.UpdatedByImpersonator(); exists {
+		create = create.SetNillableUpdatedByImpersonator(&updatedByImpersonator)
+	}
+
+	if role, exists := m.Role(); exists {
+		create = create.SetRole(role)
+	}
+
+	if reportID, exists := m.ReportID(); exists {
+		create = create.SetReportID(reportID)
+	}
+
+	if userID, exists := m.UserID(); exists {
+		create = create.SetUserID(userID)
+	}
+
+	_, err := create.Save(ctx)
+
+	return err
+}
+
+func (m *ReportMembershipMutation) CreateHistoryFromUpdate(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+	// check for soft delete operation and delete instead
+	if entx.CheckIsSoftDeleteType(ctx, m.Type()) {
+		return m.CreateHistoryFromDelete(ctx)
+	}
+	client := m.Client()
+
+	ids, err := m.IDs(ctx)
+	if err != nil {
+		return fmt.Errorf("getting ids: %w", err)
+	}
+
+	for _, id := range ids {
+		reportmembership, err := client.ReportMembership.Get(ctx, id)
+		if err != nil {
+			return err
+		}
+
+		create := client.HistoryClient.ReportMembershipHistory.Create()
+
+		create = create.
+			SetOperation(EntOpToHistoryOp(m.Op())).
+			SetHistoryTime(time.Now()).
+			SetRef(id)
+
+		if createdAt, exists := m.CreatedAt(); exists {
+			create = create.SetCreatedAt(createdAt)
+		} else {
+			create = create.SetCreatedAt(reportmembership.CreatedAt)
+		}
+
+		if updatedAt, exists := m.UpdatedAt(); exists {
+			create = create.SetUpdatedAt(updatedAt)
+		} else {
+			create = create.SetUpdatedAt(reportmembership.UpdatedAt)
+		}
+
+		if createdBy, exists := m.CreatedBy(); exists {
+			create = create.SetCreatedBy(createdBy)
+		} else {
+			create = create.SetCreatedBy(reportmembership.CreatedBy)
+		}
+
+		if updatedBy, exists := m.UpdatedBy(); exists {
+			create = create.SetUpdatedBy(updatedBy)
+		} else {
+			create = create.SetUpdatedBy(reportmembership.UpdatedBy)
+		}
+
+		if updatedByImpersonator, exists := m.UpdatedByImpersonator(); exists {
+			create = create.SetNillableUpdatedByImpersonator(&updatedByImpersonator)
+		} else {
+			create = create.SetNillableUpdatedByImpersonator(reportmembership.UpdatedByImpersonator)
+		}
+
+		if role, exists := m.Role(); exists {
+			create = create.SetRole(role)
+		} else {
+			create = create.SetRole(reportmembership.Role)
+		}
+
+		if reportID, exists := m.ReportID(); exists {
+			create = create.SetReportID(reportID)
+		} else {
+			create = create.SetReportID(reportmembership.ReportID)
+		}
+
+		if userID, exists := m.UserID(); exists {
+			create = create.SetUserID(userID)
+		} else {
+			create = create.SetUserID(reportmembership.UserID)
+		}
+
+		if _, err := create.Save(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *ReportMembershipMutation) CreateHistoryFromDelete(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+
+	// check for soft delete operation and skip so it happens on update
+	if entx.CheckIsSoftDeleteType(ctx, m.Type()) {
+		return nil
+	}
+
+	client := m.Client()
+
+	ids, err := m.IDs(ctx)
+	if err != nil {
+		return fmt.Errorf("getting ids: %w", err)
+	}
+
+	for _, id := range ids {
+		reportmembership, err := client.ReportMembership.Get(ctx, id)
+		if err != nil {
+			return err
+		}
+
+		create := client.HistoryClient.ReportMembershipHistory.Create()
+
+		_, err = create.
+			SetOperation(EntOpToHistoryOp(m.Op())).
+			SetHistoryTime(time.Now()).
+			SetRef(id).
+			SetCreatedAt(reportmembership.CreatedAt).
+			SetUpdatedAt(reportmembership.UpdatedAt).
+			SetCreatedBy(reportmembership.CreatedBy).
+			SetUpdatedBy(reportmembership.UpdatedBy).
+			SetNillableUpdatedByImpersonator(reportmembership.UpdatedByImpersonator).
+			SetRole(reportmembership.Role).
+			SetReportID(reportmembership.ReportID).
+			SetUserID(reportmembership.UserID).
 			Save(ctx)
 		if err != nil {
 			return err
@@ -17758,8 +20046,84 @@ func (m *ReviewMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetTags(tags)
 	}
 
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if ownerID, exists := m.OwnerID(); exists {
 		create = create.SetOwnerID(ownerID)
+	}
+
+	if internalOwner, exists := m.InternalOwner(); exists {
+		create = create.SetInternalOwner(internalOwner)
+	}
+
+	if internalOwnerUserID, exists := m.InternalOwnerUserID(); exists {
+		create = create.SetInternalOwnerUserID(internalOwnerUserID)
+	}
+
+	if internalOwnerGroupID, exists := m.InternalOwnerGroupID(); exists {
+		create = create.SetInternalOwnerGroupID(internalOwnerGroupID)
+	}
+
+	if internalOwnerIdentityHolderID, exists := m.InternalOwnerIdentityHolderID(); exists {
+		create = create.SetInternalOwnerIdentityHolderID(internalOwnerIdentityHolderID)
+	}
+
+	if reviewedBy, exists := m.ReviewedBy(); exists {
+		create = create.SetReviewedBy(reviewedBy)
+	}
+
+	if reviewedByUserID, exists := m.ReviewedByUserID(); exists {
+		create = create.SetReviewedByUserID(reviewedByUserID)
+	}
+
+	if reviewedByGroupID, exists := m.ReviewedByGroupID(); exists {
+		create = create.SetReviewedByGroupID(reviewedByGroupID)
+	}
+
+	if reviewedByIdentityHolderID, exists := m.ReviewedByIdentityHolderID(); exists {
+		create = create.SetReviewedByIdentityHolderID(reviewedByIdentityHolderID)
+	}
+
+	if delegateName, exists := m.DelegateName(); exists {
+		create = create.SetDelegateName(delegateName)
+	}
+
+	if delegateUserID, exists := m.DelegateUserID(); exists {
+		create = create.SetDelegateUserID(delegateUserID)
+	}
+
+	if delegateGroupID, exists := m.DelegateGroupID(); exists {
+		create = create.SetDelegateGroupID(delegateGroupID)
+	}
+
+	if delegateIdentityHolderID, exists := m.DelegateIdentityHolderID(); exists {
+		create = create.SetDelegateIdentityHolderID(delegateIdentityHolderID)
 	}
 
 	if systemOwned, exists := m.SystemOwned(); exists {
@@ -17772,6 +20136,30 @@ func (m *ReviewMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if systemInternalID, exists := m.SystemInternalID(); exists {
 		create = create.SetNillableSystemInternalID(&systemInternalID)
+	}
+
+	if reviewKindName, exists := m.ReviewKindName(); exists {
+		create = create.SetReviewKindName(reviewKindName)
+	}
+
+	if reviewKindID, exists := m.ReviewKindID(); exists {
+		create = create.SetReviewKindID(reviewKindID)
+	}
+
+	if reviewClassificationName, exists := m.ReviewClassificationName(); exists {
+		create = create.SetReviewClassificationName(reviewClassificationName)
+	}
+
+	if reviewClassificationID, exists := m.ReviewClassificationID(); exists {
+		create = create.SetReviewClassificationID(reviewClassificationID)
+	}
+
+	if reviewStateName, exists := m.ReviewStateName(); exists {
+		create = create.SetReviewStateName(reviewStateName)
+	}
+
+	if reviewStateID, exists := m.ReviewStateID(); exists {
+		create = create.SetReviewStateID(reviewStateID)
 	}
 
 	if environmentName, exists := m.EnvironmentName(); exists {
@@ -17788,10 +20176,6 @@ func (m *ReviewMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if scopeID, exists := m.ScopeID(); exists {
 		create = create.SetScopeID(scopeID)
-	}
-
-	if externalID, exists := m.ExternalID(); exists {
-		create = create.SetExternalID(externalID)
 	}
 
 	if externalOwnerID, exists := m.ExternalOwnerID(); exists {
@@ -17948,10 +20332,124 @@ func (m *ReviewMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetTags(review.Tags)
 		}
 
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(review.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(review.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(review.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(review.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(review.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(review.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(review.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
 			create = create.SetOwnerID(review.OwnerID)
+		}
+
+		if internalOwner, exists := m.InternalOwner(); exists {
+			create = create.SetInternalOwner(internalOwner)
+		} else {
+			create = create.SetInternalOwner(review.InternalOwner)
+		}
+
+		if internalOwnerUserID, exists := m.InternalOwnerUserID(); exists {
+			create = create.SetInternalOwnerUserID(internalOwnerUserID)
+		} else {
+			create = create.SetInternalOwnerUserID(review.InternalOwnerUserID)
+		}
+
+		if internalOwnerGroupID, exists := m.InternalOwnerGroupID(); exists {
+			create = create.SetInternalOwnerGroupID(internalOwnerGroupID)
+		} else {
+			create = create.SetInternalOwnerGroupID(review.InternalOwnerGroupID)
+		}
+
+		if internalOwnerIdentityHolderID, exists := m.InternalOwnerIdentityHolderID(); exists {
+			create = create.SetInternalOwnerIdentityHolderID(internalOwnerIdentityHolderID)
+		} else {
+			create = create.SetInternalOwnerIdentityHolderID(review.InternalOwnerIdentityHolderID)
+		}
+
+		if reviewedBy, exists := m.ReviewedBy(); exists {
+			create = create.SetReviewedBy(reviewedBy)
+		} else {
+			create = create.SetReviewedBy(review.ReviewedBy)
+		}
+
+		if reviewedByUserID, exists := m.ReviewedByUserID(); exists {
+			create = create.SetReviewedByUserID(reviewedByUserID)
+		} else {
+			create = create.SetReviewedByUserID(review.ReviewedByUserID)
+		}
+
+		if reviewedByGroupID, exists := m.ReviewedByGroupID(); exists {
+			create = create.SetReviewedByGroupID(reviewedByGroupID)
+		} else {
+			create = create.SetReviewedByGroupID(review.ReviewedByGroupID)
+		}
+
+		if reviewedByIdentityHolderID, exists := m.ReviewedByIdentityHolderID(); exists {
+			create = create.SetReviewedByIdentityHolderID(reviewedByIdentityHolderID)
+		} else {
+			create = create.SetReviewedByIdentityHolderID(review.ReviewedByIdentityHolderID)
+		}
+
+		if delegateName, exists := m.DelegateName(); exists {
+			create = create.SetDelegateName(delegateName)
+		} else {
+			create = create.SetDelegateName(review.DelegateName)
+		}
+
+		if delegateUserID, exists := m.DelegateUserID(); exists {
+			create = create.SetDelegateUserID(delegateUserID)
+		} else {
+			create = create.SetDelegateUserID(review.DelegateUserID)
+		}
+
+		if delegateGroupID, exists := m.DelegateGroupID(); exists {
+			create = create.SetDelegateGroupID(delegateGroupID)
+		} else {
+			create = create.SetDelegateGroupID(review.DelegateGroupID)
+		}
+
+		if delegateIdentityHolderID, exists := m.DelegateIdentityHolderID(); exists {
+			create = create.SetDelegateIdentityHolderID(delegateIdentityHolderID)
+		} else {
+			create = create.SetDelegateIdentityHolderID(review.DelegateIdentityHolderID)
 		}
 
 		if systemOwned, exists := m.SystemOwned(); exists {
@@ -17970,6 +20468,42 @@ func (m *ReviewMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetNillableSystemInternalID(&systemInternalID)
 		} else {
 			create = create.SetNillableSystemInternalID(review.SystemInternalID)
+		}
+
+		if reviewKindName, exists := m.ReviewKindName(); exists {
+			create = create.SetReviewKindName(reviewKindName)
+		} else {
+			create = create.SetReviewKindName(review.ReviewKindName)
+		}
+
+		if reviewKindID, exists := m.ReviewKindID(); exists {
+			create = create.SetReviewKindID(reviewKindID)
+		} else {
+			create = create.SetReviewKindID(review.ReviewKindID)
+		}
+
+		if reviewClassificationName, exists := m.ReviewClassificationName(); exists {
+			create = create.SetReviewClassificationName(reviewClassificationName)
+		} else {
+			create = create.SetReviewClassificationName(review.ReviewClassificationName)
+		}
+
+		if reviewClassificationID, exists := m.ReviewClassificationID(); exists {
+			create = create.SetReviewClassificationID(reviewClassificationID)
+		} else {
+			create = create.SetReviewClassificationID(review.ReviewClassificationID)
+		}
+
+		if reviewStateName, exists := m.ReviewStateName(); exists {
+			create = create.SetReviewStateName(reviewStateName)
+		} else {
+			create = create.SetReviewStateName(review.ReviewStateName)
+		}
+
+		if reviewStateID, exists := m.ReviewStateID(); exists {
+			create = create.SetReviewStateID(reviewStateID)
+		} else {
+			create = create.SetReviewStateID(review.ReviewStateID)
 		}
 
 		if environmentName, exists := m.EnvironmentName(); exists {
@@ -17994,12 +20528,6 @@ func (m *ReviewMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetScopeID(scopeID)
 		} else {
 			create = create.SetScopeID(review.ScopeID)
-		}
-
-		if externalID, exists := m.ExternalID(); exists {
-			create = create.SetExternalID(externalID)
-		} else {
-			create = create.SetExternalID(review.ExternalID)
 		}
 
 		if externalOwnerID, exists := m.ExternalOwnerID(); exists {
@@ -18156,15 +20684,39 @@ func (m *ReviewMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetDeletedAt(review.DeletedAt).
 			SetDeletedBy(review.DeletedBy).
 			SetTags(review.Tags).
+			SetSourceDefinitionID(review.SourceDefinitionID).
+			SetSourceDefinitionVersion(review.SourceDefinitionVersion).
+			SetSourceInstanceID(review.SourceInstanceID).
+			SetManagedBy(review.ManagedBy).
+			SetIntegrationRunID(review.IntegrationRunID).
+			SetSourceKey(review.SourceKey).
+			SetExternalID(review.ExternalID).
 			SetOwnerID(review.OwnerID).
+			SetInternalOwner(review.InternalOwner).
+			SetInternalOwnerUserID(review.InternalOwnerUserID).
+			SetInternalOwnerGroupID(review.InternalOwnerGroupID).
+			SetInternalOwnerIdentityHolderID(review.InternalOwnerIdentityHolderID).
+			SetReviewedBy(review.ReviewedBy).
+			SetReviewedByUserID(review.ReviewedByUserID).
+			SetReviewedByGroupID(review.ReviewedByGroupID).
+			SetReviewedByIdentityHolderID(review.ReviewedByIdentityHolderID).
+			SetDelegateName(review.DelegateName).
+			SetDelegateUserID(review.DelegateUserID).
+			SetDelegateGroupID(review.DelegateGroupID).
+			SetDelegateIdentityHolderID(review.DelegateIdentityHolderID).
 			SetSystemOwned(review.SystemOwned).
 			SetNillableInternalNotes(review.InternalNotes).
 			SetNillableSystemInternalID(review.SystemInternalID).
+			SetReviewKindName(review.ReviewKindName).
+			SetReviewKindID(review.ReviewKindID).
+			SetReviewClassificationName(review.ReviewClassificationName).
+			SetReviewClassificationID(review.ReviewClassificationID).
+			SetReviewStateName(review.ReviewStateName).
+			SetReviewStateID(review.ReviewStateID).
 			SetEnvironmentName(review.EnvironmentName).
 			SetEnvironmentID(review.EnvironmentID).
 			SetScopeName(review.ScopeName).
 			SetScopeID(review.ScopeID).
-			SetExternalID(review.ExternalID).
 			SetExternalOwnerID(review.ExternalOwnerID).
 			SetTitle(review.Title).
 			SetState(review.State).
@@ -18277,6 +20829,14 @@ func (m *RiskMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetIntegrationRunID(integrationRunID)
 	}
 
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if ownerID, exists := m.OwnerID(); exists {
 		create = create.SetOwnerID(ownerID)
 	}
@@ -18347,10 +20907,6 @@ func (m *RiskMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if workflowEligibleMarker, exists := m.WorkflowEligibleMarker(); exists {
 		create = create.SetWorkflowEligibleMarker(workflowEligibleMarker)
-	}
-
-	if externalID, exists := m.ExternalID(); exists {
-		create = create.SetExternalID(externalID)
 	}
 
 	if integrationID, exists := m.IntegrationID(); exists {
@@ -18442,7 +20998,15 @@ func (m *RiskMutation) CreateHistoryFromCreate(ctx context.Context) error {
 	}
 
 	if residualScore, exists := m.ResidualScore(); exists {
-		create = create.SetResidualScore(residualScore)
+		create = create.SetNillableResidualScore(&residualScore)
+	}
+
+	if residualImpact, exists := m.ResidualImpact(); exists {
+		create = create.SetNillableResidualImpact(&residualImpact)
+	}
+
+	if residualLikelihood, exists := m.ResidualLikelihood(); exists {
+		create = create.SetNillableResidualLikelihood(&residualLikelihood)
 	}
 
 	if riskDecision, exists := m.RiskDecision(); exists {
@@ -18567,6 +21131,18 @@ func (m *RiskMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetIntegrationRunID(risk.IntegrationRunID)
 		}
 
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(risk.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(risk.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -18673,12 +21249,6 @@ func (m *RiskMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetWorkflowEligibleMarker(workflowEligibleMarker)
 		} else {
 			create = create.SetWorkflowEligibleMarker(risk.WorkflowEligibleMarker)
-		}
-
-		if externalID, exists := m.ExternalID(); exists {
-			create = create.SetExternalID(externalID)
-		} else {
-			create = create.SetExternalID(risk.ExternalID)
 		}
 
 		if integrationID, exists := m.IntegrationID(); exists {
@@ -18814,9 +21384,21 @@ func (m *RiskMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 		}
 
 		if residualScore, exists := m.ResidualScore(); exists {
-			create = create.SetResidualScore(residualScore)
+			create = create.SetNillableResidualScore(&residualScore)
 		} else {
-			create = create.SetResidualScore(risk.ResidualScore)
+			create = create.SetNillableResidualScore(risk.ResidualScore)
+		}
+
+		if residualImpact, exists := m.ResidualImpact(); exists {
+			create = create.SetNillableResidualImpact(&residualImpact)
+		} else {
+			create = create.SetNillableResidualImpact(risk.ResidualImpact)
+		}
+
+		if residualLikelihood, exists := m.ResidualLikelihood(); exists {
+			create = create.SetNillableResidualLikelihood(&residualLikelihood)
+		} else {
+			create = create.SetNillableResidualLikelihood(risk.ResidualLikelihood)
 		}
 
 		if riskDecision, exists := m.RiskDecision(); exists {
@@ -18877,6 +21459,8 @@ func (m *RiskMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetSourceInstanceID(risk.SourceInstanceID).
 			SetManagedBy(risk.ManagedBy).
 			SetIntegrationRunID(risk.IntegrationRunID).
+			SetSourceKey(risk.SourceKey).
+			SetExternalID(risk.ExternalID).
 			SetOwnerID(risk.OwnerID).
 			SetStakeholderName(risk.StakeholderName).
 			SetStakeholderUserID(risk.StakeholderUserID).
@@ -18895,7 +21479,6 @@ func (m *RiskMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetScopeName(risk.ScopeName).
 			SetScopeID(risk.ScopeID).
 			SetWorkflowEligibleMarker(risk.WorkflowEligibleMarker).
-			SetExternalID(risk.ExternalID).
 			SetIntegrationID(risk.IntegrationID).
 			SetNillableObservedAt(risk.ObservedAt).
 			SetNillableExternalUUID(risk.ExternalUUID).
@@ -18918,7 +21501,9 @@ func (m *RiskMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetReviewFrequency(risk.ReviewFrequency).
 			SetNillableDueDate(risk.DueDate).
 			SetNillableNextReviewDueAt(risk.NextReviewDueAt).
-			SetResidualScore(risk.ResidualScore).
+			SetNillableResidualScore(risk.ResidualScore).
+			SetNillableResidualImpact(risk.ResidualImpact).
+			SetNillableResidualLikelihood(risk.ResidualLikelihood).
 			SetRiskDecision(risk.RiskDecision).
 			Save(ctx)
 		if err != nil {
@@ -19643,6 +22228,34 @@ func (m *SubcontrolMutation) CreateHistoryFromCreate(ctx context.Context) error 
 		create = create.SetTags(tags)
 	}
 
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if externalUUID, exists := m.ExternalUUID(); exists {
 		create = create.SetNillableExternalUUID(&externalUUID)
 	}
@@ -19787,6 +22400,14 @@ func (m *SubcontrolMutation) CreateHistoryFromCreate(ctx context.Context) error 
 		create = create.SetSubcontrolKindID(subcontrolKindID)
 	}
 
+	if controlOriginName, exists := m.ControlOriginName(); exists {
+		create = create.SetControlOriginName(controlOriginName)
+	}
+
+	if controlOriginID, exists := m.ControlOriginID(); exists {
+		create = create.SetControlOriginID(controlOriginID)
+	}
+
 	if workflowEligibleMarker, exists := m.WorkflowEligibleMarker(); exists {
 		create = create.SetWorkflowEligibleMarker(workflowEligibleMarker)
 	}
@@ -19885,6 +22506,48 @@ func (m *SubcontrolMutation) CreateHistoryFromUpdate(ctx context.Context) error 
 			create = create.SetTags(tags)
 		} else {
 			create = create.SetTags(subcontrol.Tags)
+		}
+
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(subcontrol.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(subcontrol.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(subcontrol.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(subcontrol.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(subcontrol.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(subcontrol.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(subcontrol.ExternalID)
 		}
 
 		if externalUUID, exists := m.ExternalUUID(); exists {
@@ -20103,6 +22766,18 @@ func (m *SubcontrolMutation) CreateHistoryFromUpdate(ctx context.Context) error 
 			create = create.SetSubcontrolKindID(subcontrol.SubcontrolKindID)
 		}
 
+		if controlOriginName, exists := m.ControlOriginName(); exists {
+			create = create.SetControlOriginName(controlOriginName)
+		} else {
+			create = create.SetControlOriginName(subcontrol.ControlOriginName)
+		}
+
+		if controlOriginID, exists := m.ControlOriginID(); exists {
+			create = create.SetControlOriginID(controlOriginID)
+		} else {
+			create = create.SetControlOriginID(subcontrol.ControlOriginID)
+		}
+
 		if workflowEligibleMarker, exists := m.WorkflowEligibleMarker(); exists {
 			create = create.SetWorkflowEligibleMarker(workflowEligibleMarker)
 		} else {
@@ -20168,6 +22843,13 @@ func (m *SubcontrolMutation) CreateHistoryFromDelete(ctx context.Context) error 
 			SetDeletedBy(subcontrol.DeletedBy).
 			SetDisplayID(subcontrol.DisplayID).
 			SetTags(subcontrol.Tags).
+			SetSourceDefinitionID(subcontrol.SourceDefinitionID).
+			SetSourceDefinitionVersion(subcontrol.SourceDefinitionVersion).
+			SetSourceInstanceID(subcontrol.SourceInstanceID).
+			SetManagedBy(subcontrol.ManagedBy).
+			SetIntegrationRunID(subcontrol.IntegrationRunID).
+			SetSourceKey(subcontrol.SourceKey).
+			SetExternalID(subcontrol.ExternalID).
 			SetNillableExternalUUID(subcontrol.ExternalUUID).
 			SetTitle(subcontrol.Title).
 			SetDescription(subcontrol.Description).
@@ -20204,6 +22886,8 @@ func (m *SubcontrolMutation) CreateHistoryFromDelete(ctx context.Context) error 
 			SetNillableSystemInternalID(subcontrol.SystemInternalID).
 			SetSubcontrolKindName(subcontrol.SubcontrolKindName).
 			SetSubcontrolKindID(subcontrol.SubcontrolKindID).
+			SetControlOriginName(subcontrol.ControlOriginName).
+			SetControlOriginID(subcontrol.ControlOriginID).
 			SetWorkflowEligibleMarker(subcontrol.WorkflowEligibleMarker).
 			SetRefCode(subcontrol.RefCode).
 			SetControlID(subcontrol.ControlID).
@@ -20567,6 +23251,34 @@ func (m *SystemDetailMutation) CreateHistoryFromCreate(ctx context.Context) erro
 		create = create.SetTags(tags)
 	}
 
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if ownerID, exists := m.OwnerID(); exists {
 		create = create.SetOwnerID(ownerID)
 	}
@@ -20691,6 +23403,48 @@ func (m *SystemDetailMutation) CreateHistoryFromUpdate(ctx context.Context) erro
 			create = create.SetTags(systemdetail.Tags)
 		}
 
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(systemdetail.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(systemdetail.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(systemdetail.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(systemdetail.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(systemdetail.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(systemdetail.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(systemdetail.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -20792,6 +23546,13 @@ func (m *SystemDetailMutation) CreateHistoryFromDelete(ctx context.Context) erro
 			SetDeletedBy(systemdetail.DeletedBy).
 			SetDisplayID(systemdetail.DisplayID).
 			SetTags(systemdetail.Tags).
+			SetSourceDefinitionID(systemdetail.SourceDefinitionID).
+			SetSourceDefinitionVersion(systemdetail.SourceDefinitionVersion).
+			SetSourceInstanceID(systemdetail.SourceInstanceID).
+			SetManagedBy(systemdetail.ManagedBy).
+			SetIntegrationRunID(systemdetail.IntegrationRunID).
+			SetSourceKey(systemdetail.SourceKey).
+			SetExternalID(systemdetail.ExternalID).
 			SetOwnerID(systemdetail.OwnerID).
 			SetSystemName(systemdetail.SystemName).
 			SetVersion(systemdetail.Version).
@@ -20873,6 +23634,34 @@ func (m *TaskMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if tags, exists := m.Tags(); exists {
 		create = create.SetTags(tags)
+	}
+
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
 	}
 
 	if ownerID, exists := m.OwnerID(); exists {
@@ -20965,10 +23754,6 @@ func (m *TaskMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if source, exists := m.Source(); exists {
 		create = create.SetSource(source)
-	}
-
-	if sourceKey, exists := m.SourceKey(); exists {
-		create = create.SetSourceKey(sourceKey)
 	}
 
 	if idempotencyKey, exists := m.IdempotencyKey(); exists {
@@ -21069,6 +23854,48 @@ func (m *TaskMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetTags(tags)
 		} else {
 			create = create.SetTags(task.Tags)
+		}
+
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(task.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(task.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(task.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(task.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(task.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(task.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(task.ExternalID)
 		}
 
 		if ownerID, exists := m.OwnerID(); exists {
@@ -21209,12 +24036,6 @@ func (m *TaskMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetSource(task.Source)
 		}
 
-		if sourceKey, exists := m.SourceKey(); exists {
-			create = create.SetSourceKey(sourceKey)
-		} else {
-			create = create.SetSourceKey(task.SourceKey)
-		}
-
 		if idempotencyKey, exists := m.IdempotencyKey(); exists {
 			create = create.SetIdempotencyKey(idempotencyKey)
 		} else {
@@ -21280,6 +24101,13 @@ func (m *TaskMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetDeletedBy(task.DeletedBy).
 			SetDisplayID(task.DisplayID).
 			SetTags(task.Tags).
+			SetSourceDefinitionID(task.SourceDefinitionID).
+			SetSourceDefinitionVersion(task.SourceDefinitionVersion).
+			SetSourceInstanceID(task.SourceInstanceID).
+			SetManagedBy(task.ManagedBy).
+			SetIntegrationRunID(task.IntegrationRunID).
+			SetSourceKey(task.SourceKey).
+			SetExternalID(task.ExternalID).
 			SetOwnerID(task.OwnerID).
 			SetTaskKindName(task.TaskKindName).
 			SetTaskKindID(task.TaskKindID).
@@ -21303,7 +24131,6 @@ func (m *TaskMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetIsSuggested(task.IsSuggested).
 			SetPriority(task.Priority).
 			SetSource(task.Source).
-			SetSourceKey(task.SourceKey).
 			SetIdempotencyKey(task.IdempotencyKey).
 			SetExternalReferenceURL(task.ExternalReferenceURL).
 			SetNillableParentTaskID(task.ParentTaskID).
@@ -21375,6 +24202,34 @@ func (m *TemplateMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if tags, exists := m.Tags(); exists {
 		create = create.SetTags(tags)
+	}
+
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
 	}
 
 	if ownerID, exists := m.OwnerID(); exists {
@@ -21523,6 +24378,48 @@ func (m *TemplateMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetTags(template.Tags)
 		}
 
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(template.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(template.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(template.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(template.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(template.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(template.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(template.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -21665,6 +24562,13 @@ func (m *TemplateMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetDeletedAt(template.DeletedAt).
 			SetDeletedBy(template.DeletedBy).
 			SetTags(template.Tags).
+			SetSourceDefinitionID(template.SourceDefinitionID).
+			SetSourceDefinitionVersion(template.SourceDefinitionVersion).
+			SetSourceInstanceID(template.SourceInstanceID).
+			SetManagedBy(template.ManagedBy).
+			SetIntegrationRunID(template.IntegrationRunID).
+			SetSourceKey(template.SourceKey).
+			SetExternalID(template.ExternalID).
 			SetOwnerID(template.OwnerID).
 			SetSystemOwned(template.SystemOwned).
 			SetNillableInternalNotes(template.InternalNotes).
@@ -23111,6 +26015,10 @@ func (m *TrustCenterNDARequestMutation) CreateHistoryFromCreate(ctx context.Cont
 		create = create.SetNillableApprovedByUserID(&approvedByUserID)
 	}
 
+	if autoApproved, exists := m.AutoApproved(); exists {
+		create = create.SetAutoApproved(autoApproved)
+	}
+
 	if signedAt, exists := m.SignedAt(); exists {
 		create = create.SetNillableSignedAt(&signedAt)
 	}
@@ -23265,6 +26173,12 @@ func (m *TrustCenterNDARequestMutation) CreateHistoryFromUpdate(ctx context.Cont
 			create = create.SetNillableApprovedByUserID(trustcenterndarequest.ApprovedByUserID)
 		}
 
+		if autoApproved, exists := m.AutoApproved(); exists {
+			create = create.SetAutoApproved(autoApproved)
+		} else {
+			create = create.SetAutoApproved(trustcenterndarequest.AutoApproved)
+		}
+
 		if signedAt, exists := m.SignedAt(); exists {
 			create = create.SetNillableSignedAt(&signedAt)
 		} else {
@@ -23339,6 +26253,7 @@ func (m *TrustCenterNDARequestMutation) CreateHistoryFromDelete(ctx context.Cont
 			SetStatus(trustcenterndarequest.Status).
 			SetNillableApprovedAt(trustcenterndarequest.ApprovedAt).
 			SetNillableApprovedByUserID(trustcenterndarequest.ApprovedByUserID).
+			SetAutoApproved(trustcenterndarequest.AutoApproved).
 			SetNillableSignedAt(trustcenterndarequest.SignedAt).
 			SetNillableDocumentDataID(trustcenterndarequest.DocumentDataID).
 			SetNillableFileID(trustcenterndarequest.FileID).
@@ -23522,6 +26437,18 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromCreate(ctx context.Context
 
 	if noindexDefaultDomain, exists := m.NoindexDefaultDomain(); exists {
 		create = create.SetNoindexDefaultDomain(noindexDefaultDomain)
+	}
+
+	if enableAutoApproval, exists := m.EnableAutoApproval(); exists {
+		create = create.SetEnableAutoApproval(enableAutoApproval)
+	}
+
+	if autoApprovalRules, exists := m.AutoApprovalRules(); exists {
+		create = create.SetAutoApprovalRules(autoApprovalRules)
+	}
+
+	if disableDefaultDomain, exists := m.DisableDefaultDomain(); exists {
+		create = create.SetDisableDefaultDomain(disableDefaultDomain)
 	}
 
 	_, err := create.Save(ctx)
@@ -23774,6 +26701,24 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromUpdate(ctx context.Context
 			create = create.SetNoindexDefaultDomain(trustcentersetting.NoindexDefaultDomain)
 		}
 
+		if enableAutoApproval, exists := m.EnableAutoApproval(); exists {
+			create = create.SetEnableAutoApproval(enableAutoApproval)
+		} else {
+			create = create.SetEnableAutoApproval(trustcentersetting.EnableAutoApproval)
+		}
+
+		if autoApprovalRules, exists := m.AutoApprovalRules(); exists {
+			create = create.SetAutoApprovalRules(autoApprovalRules)
+		} else {
+			create = create.SetAutoApprovalRules(trustcentersetting.AutoApprovalRules)
+		}
+
+		if disableDefaultDomain, exists := m.DisableDefaultDomain(); exists {
+			create = create.SetDisableDefaultDomain(disableDefaultDomain)
+		} else {
+			create = create.SetDisableDefaultDomain(trustcentersetting.DisableDefaultDomain)
+		}
+
 		if _, err := create.Save(ctx); err != nil {
 			return err
 		}
@@ -23848,6 +26793,9 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromDelete(ctx context.Context
 			SetNillableNdaApproverGroupID(trustcentersetting.NdaApproverGroupID).
 			SetNillableStatusPageURL(trustcentersetting.StatusPageURL).
 			SetNoindexDefaultDomain(trustcentersetting.NoindexDefaultDomain).
+			SetEnableAutoApproval(trustcentersetting.EnableAutoApproval).
+			SetAutoApprovalRules(trustcentersetting.AutoApprovalRules).
+			SetDisableDefaultDomain(trustcentersetting.DisableDefaultDomain).
 			Save(ctx)
 		if err != nil {
 			return err
@@ -25187,6 +28135,34 @@ func (m *VendorRiskScoreMutation) CreateHistoryFromCreate(ctx context.Context) e
 		create = create.SetOwnerID(ownerID)
 	}
 
+	if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+		create = create.SetSourceDefinitionID(sourceDefinitionID)
+	}
+
+	if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+		create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+	}
+
+	if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+		create = create.SetSourceInstanceID(sourceInstanceID)
+	}
+
+	if managedBy, exists := m.ManagedBy(); exists {
+		create = create.SetManagedBy(managedBy)
+	}
+
+	if integrationRunID, exists := m.IntegrationRunID(); exists {
+		create = create.SetIntegrationRunID(integrationRunID)
+	}
+
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if questionKey, exists := m.QuestionKey(); exists {
 		create = create.SetQuestionKey(questionKey)
 	}
@@ -25327,6 +28303,48 @@ func (m *VendorRiskScoreMutation) CreateHistoryFromUpdate(ctx context.Context) e
 			create = create.SetOwnerID(vendorriskscore.OwnerID)
 		}
 
+		if sourceDefinitionID, exists := m.SourceDefinitionID(); exists {
+			create = create.SetSourceDefinitionID(sourceDefinitionID)
+		} else {
+			create = create.SetSourceDefinitionID(vendorriskscore.SourceDefinitionID)
+		}
+
+		if sourceDefinitionVersion, exists := m.SourceDefinitionVersion(); exists {
+			create = create.SetSourceDefinitionVersion(sourceDefinitionVersion)
+		} else {
+			create = create.SetSourceDefinitionVersion(vendorriskscore.SourceDefinitionVersion)
+		}
+
+		if sourceInstanceID, exists := m.SourceInstanceID(); exists {
+			create = create.SetSourceInstanceID(sourceInstanceID)
+		} else {
+			create = create.SetSourceInstanceID(vendorriskscore.SourceInstanceID)
+		}
+
+		if managedBy, exists := m.ManagedBy(); exists {
+			create = create.SetManagedBy(managedBy)
+		} else {
+			create = create.SetManagedBy(vendorriskscore.ManagedBy)
+		}
+
+		if integrationRunID, exists := m.IntegrationRunID(); exists {
+			create = create.SetIntegrationRunID(integrationRunID)
+		} else {
+			create = create.SetIntegrationRunID(vendorriskscore.IntegrationRunID)
+		}
+
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(vendorriskscore.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(vendorriskscore.ExternalID)
+		}
+
 		if questionKey, exists := m.QuestionKey(); exists {
 			create = create.SetQuestionKey(questionKey)
 		} else {
@@ -25452,6 +28470,13 @@ func (m *VendorRiskScoreMutation) CreateHistoryFromDelete(ctx context.Context) e
 			SetDeletedBy(vendorriskscore.DeletedBy).
 			SetTags(vendorriskscore.Tags).
 			SetOwnerID(vendorriskscore.OwnerID).
+			SetSourceDefinitionID(vendorriskscore.SourceDefinitionID).
+			SetSourceDefinitionVersion(vendorriskscore.SourceDefinitionVersion).
+			SetSourceInstanceID(vendorriskscore.SourceInstanceID).
+			SetManagedBy(vendorriskscore.ManagedBy).
+			SetIntegrationRunID(vendorriskscore.IntegrationRunID).
+			SetSourceKey(vendorriskscore.SourceKey).
+			SetExternalID(vendorriskscore.ExternalID).
 			SetQuestionKey(vendorriskscore.QuestionKey).
 			SetQuestionName(vendorriskscore.QuestionName).
 			SetNillableQuestionDescription(vendorriskscore.QuestionDescription).
@@ -25801,6 +28826,14 @@ func (m *VulnerabilityMutation) CreateHistoryFromCreate(ctx context.Context) err
 		create = create.SetIntegrationRunID(integrationRunID)
 	}
 
+	if sourceKey, exists := m.SourceKey(); exists {
+		create = create.SetSourceKey(sourceKey)
+	}
+
+	if externalID, exists := m.ExternalID(); exists {
+		create = create.SetExternalID(externalID)
+	}
+
 	if ownerID, exists := m.OwnerID(); exists {
 		create = create.SetOwnerID(ownerID)
 	}
@@ -25899,10 +28932,6 @@ func (m *VulnerabilityMutation) CreateHistoryFromCreate(ctx context.Context) err
 
 	if securityLevel, exists := m.SecurityLevel(); exists {
 		create = create.SetSecurityLevel(securityLevel)
-	}
-
-	if externalID, exists := m.ExternalID(); exists {
-		create = create.SetExternalID(externalID)
 	}
 
 	if cveID, exists := m.CveID(); exists {
@@ -26179,6 +29208,18 @@ func (m *VulnerabilityMutation) CreateHistoryFromUpdate(ctx context.Context) err
 			create = create.SetIntegrationRunID(vulnerability.IntegrationRunID)
 		}
 
+		if sourceKey, exists := m.SourceKey(); exists {
+			create = create.SetSourceKey(sourceKey)
+		} else {
+			create = create.SetSourceKey(vulnerability.SourceKey)
+		}
+
+		if externalID, exists := m.ExternalID(); exists {
+			create = create.SetExternalID(externalID)
+		} else {
+			create = create.SetExternalID(vulnerability.ExternalID)
+		}
+
 		if ownerID, exists := m.OwnerID(); exists {
 			create = create.SetOwnerID(ownerID)
 		} else {
@@ -26327,12 +29368,6 @@ func (m *VulnerabilityMutation) CreateHistoryFromUpdate(ctx context.Context) err
 			create = create.SetSecurityLevel(securityLevel)
 		} else {
 			create = create.SetSecurityLevel(vulnerability.SecurityLevel)
-		}
-
-		if externalID, exists := m.ExternalID(); exists {
-			create = create.SetExternalID(externalID)
-		} else {
-			create = create.SetExternalID(vulnerability.ExternalID)
 		}
 
 		if cveID, exists := m.CveID(); exists {
@@ -26621,6 +29656,8 @@ func (m *VulnerabilityMutation) CreateHistoryFromDelete(ctx context.Context) err
 			SetSourceInstanceID(vulnerability.SourceInstanceID).
 			SetManagedBy(vulnerability.ManagedBy).
 			SetIntegrationRunID(vulnerability.IntegrationRunID).
+			SetSourceKey(vulnerability.SourceKey).
+			SetExternalID(vulnerability.ExternalID).
 			SetOwnerID(vulnerability.OwnerID).
 			SetInternalOwner(vulnerability.InternalOwner).
 			SetInternalOwnerUserID(vulnerability.InternalOwnerUserID).
@@ -26646,7 +29683,6 @@ func (m *VulnerabilityMutation) CreateHistoryFromDelete(ctx context.Context) err
 			SetWorkflowEligibleMarker(vulnerability.WorkflowEligibleMarker).
 			SetExternalOwnerID(vulnerability.ExternalOwnerID).
 			SetSecurityLevel(vulnerability.SecurityLevel).
-			SetExternalID(vulnerability.ExternalID).
 			SetCveID(vulnerability.CveID).
 			SetSource(vulnerability.Source).
 			SetDisplayName(vulnerability.DisplayName).

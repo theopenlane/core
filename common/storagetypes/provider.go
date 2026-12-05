@@ -3,6 +3,7 @@ package storagetypes
 import (
 	"context"
 	"io"
+	"strings"
 	"time"
 )
 
@@ -184,6 +185,28 @@ type FileMetadata struct {
 	ProviderHints *ProviderHints `json:"provider_hints,omitempty"`
 }
 
+// StoredBucket returns the bucket the file was written to, taken from Bucket or parsed out of FullURI (e.g. s3://bucket/key)
+func (m FileMetadata) StoredBucket() string {
+	if m.Bucket != "" {
+		return m.Bucket
+	}
+
+	_, path, ok := strings.Cut(m.FullURI, "://")
+	if !ok {
+		return ""
+	}
+
+	if m.Key != "" {
+		if bucket, ok := strings.CutSuffix(path, "/"+m.Key); ok {
+			return bucket
+		}
+	}
+
+	bucket, _, _ := strings.Cut(path, "/")
+
+	return bucket
+}
+
 // DownloadFileOptions contains options for downloading files
 type DownloadFileOptions struct {
 	// FileName is the name you'd like the file to be saved as when downloading
@@ -209,6 +232,18 @@ type DownloadedFileMetadata struct {
 	// ElapsedTime is the duration taken to download the file
 	ElapsedTime time.Duration `json:"elapsed_time"`
 	FileMetadata
+}
+
+// ObjectInfo is the metadata a provider holds for a stored object, read without fetching its body
+type ObjectInfo struct {
+	// Size is the object size in bytes
+	Size int64 `json:"size"`
+	// ETag is the entity tag of the object with its surrounding quotes removed
+	ETag string `json:"etag"`
+	// ContentType is the content type recorded on the object
+	ContentType string `json:"content_type"`
+	// LastModified is the time the object was last modified
+	LastModified time.Time `json:"last_modified"`
 }
 
 // ProviderHints contains hints for provider selection and configuration

@@ -9,9 +9,9 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/privacy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
+	"github.com/theopenlane/logx"
 )
 
 // CheckServiceScopeCreationAccess is a wrapper on CheckGroupBasedObjectCreationAccess that indicates to automation
@@ -62,7 +62,7 @@ func checkCreateAccess(ctx context.Context, m generated.Mutation, serviceOnly bo
 		Relation:    relation,
 	}
 
-	access, err := utils.AuthzClientFromContext(ctx).CheckAccess(ctx, ac)
+	access, err := utils.CheckAccess(ctx, utils.AuthzClientFromContext(ctx), ac)
 	if err != nil {
 		logx.FromContext(ctx).Err(err).Interface("req", ac).Msg("failed to check access")
 

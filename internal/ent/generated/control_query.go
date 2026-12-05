@@ -28,6 +28,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/findingcontrol"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/identityholder"
+	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
 	"github.com/theopenlane/core/v2/internal/ent/generated/internalpolicy"
 	"github.com/theopenlane/core/v2/internal/ent/generated/mappedcontrol"
 	"github.com/theopenlane/core/v2/internal/ent/generated/narrative"
@@ -47,7 +48,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/vulnerability"
 	"github.com/theopenlane/core/v2/internal/ent/generated/workflowobjectref"
 
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // ControlQuery is the builder for querying Control entities.
@@ -57,6 +58,7 @@ type ControlQuery struct {
 	order                           []control.OrderOption
 	inters                          []Interceptor
 	predicates                      []predicate.Control
+	withIntegrationRuns             *IntegrationRunQuery
 	withEvidence                    *EvidenceQuery
 	withControlObjectives           *ControlObjectiveQuery
 	withTasks                       *TaskQuery
@@ -77,6 +79,7 @@ type ControlQuery struct {
 	withBlockedGroups               *GroupQuery
 	withEditors                     *GroupQuery
 	withControlKind                 *CustomTypeEnumQuery
+	withControlOrigin               *CustomTypeEnumQuery
 	withEnvironment                 *CustomTypeEnumQuery
 	withScope                       *CustomTypeEnumQuery
 	withStandard                    *StandardQuery
@@ -98,6 +101,7 @@ type ControlQuery struct {
 	withFKs                         bool
 	loadTotal                       []func(context.Context, []*Control) error
 	modifiers                       []func(*sql.Selector)
+	withNamedIntegrationRuns        map[string]*IntegrationRunQuery
 	withNamedEvidence               map[string]*EvidenceQuery
 	withNamedControlObjectives      map[string]*ControlObjectiveQuery
 	withNamedTasks                  map[string]*TaskQuery
@@ -162,6 +166,28 @@ func (_q *ControlQuery) Unique(unique bool) *ControlQuery {
 func (_q *ControlQuery) Order(o ...control.OrderOption) *ControlQuery {
 	_q.order = append(_q.order, o...)
 	return _q
+}
+
+// QueryIntegrationRuns chains the current query on the "integration_runs" edge.
+func (_q *ControlQuery) QueryIntegrationRuns() *IntegrationRunQuery {
+	query := (&IntegrationRunClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(control.Table, control.FieldID, selector),
+			sqlgraph.To(integrationrun.Table, integrationrun.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, control.IntegrationRunsTable, control.IntegrationRunsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
 }
 
 // QueryEvidence chains the current query on the "evidence" edge.
@@ -597,6 +623,28 @@ func (_q *ControlQuery) QueryControlKind() *CustomTypeEnumQuery {
 			sqlgraph.From(control.Table, control.FieldID, selector),
 			sqlgraph.To(customtypeenum.Table, customtypeenum.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, control.ControlKindTable, control.ControlKindColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryControlOrigin chains the current query on the "control_origin" edge.
+func (_q *ControlQuery) QueryControlOrigin() *CustomTypeEnumQuery {
+	query := (&CustomTypeEnumClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(control.Table, control.FieldID, selector),
+			sqlgraph.To(customtypeenum.Table, customtypeenum.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, control.ControlOriginTable, control.ControlOriginColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -1192,6 +1240,7 @@ func (_q *ControlQuery) Clone() *ControlQuery {
 		order:                      append([]control.OrderOption{}, _q.order...),
 		inters:                     append([]Interceptor{}, _q.inters...),
 		predicates:                 append([]predicate.Control{}, _q.predicates...),
+		withIntegrationRuns:        _q.withIntegrationRuns.Clone(),
 		withEvidence:               _q.withEvidence.Clone(),
 		withControlObjectives:      _q.withControlObjectives.Clone(),
 		withTasks:                  _q.withTasks.Clone(),
@@ -1212,6 +1261,7 @@ func (_q *ControlQuery) Clone() *ControlQuery {
 		withBlockedGroups:          _q.withBlockedGroups.Clone(),
 		withEditors:                _q.withEditors.Clone(),
 		withControlKind:            _q.withControlKind.Clone(),
+		withControlOrigin:          _q.withControlOrigin.Clone(),
 		withEnvironment:            _q.withEnvironment.Clone(),
 		withScope:                  _q.withScope.Clone(),
 		withStandard:               _q.withStandard.Clone(),
@@ -1235,6 +1285,17 @@ func (_q *ControlQuery) Clone() *ControlQuery {
 		path:      _q.path,
 		modifiers: append([]func(*sql.Selector){}, _q.modifiers...),
 	}
+}
+
+// WithIntegrationRuns tells the query-builder to eager-load the nodes that are connected to
+// the "integration_runs" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ControlQuery) WithIntegrationRuns(opts ...func(*IntegrationRunQuery)) *ControlQuery {
+	query := (&IntegrationRunClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withIntegrationRuns = query
+	return _q
 }
 
 // WithEvidence tells the query-builder to eager-load the nodes that are connected to
@@ -1454,6 +1515,17 @@ func (_q *ControlQuery) WithControlKind(opts ...func(*CustomTypeEnumQuery)) *Con
 		opt(query)
 	}
 	_q.withControlKind = query
+	return _q
+}
+
+// WithControlOrigin tells the query-builder to eager-load the nodes that are connected to
+// the "control_origin" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ControlQuery) WithControlOrigin(opts ...func(*CustomTypeEnumQuery)) *ControlQuery {
+	query := (&CustomTypeEnumClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withControlOrigin = query
 	return _q
 }
 
@@ -1740,7 +1812,8 @@ func (_q *ControlQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cont
 		nodes       = []*Control{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [38]bool{
+		loadedTypes = [40]bool{
+			_q.withIntegrationRuns != nil,
 			_q.withEvidence != nil,
 			_q.withControlObjectives != nil,
 			_q.withTasks != nil,
@@ -1761,6 +1834,7 @@ func (_q *ControlQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cont
 			_q.withBlockedGroups != nil,
 			_q.withEditors != nil,
 			_q.withControlKind != nil,
+			_q.withControlOrigin != nil,
 			_q.withEnvironment != nil,
 			_q.withScope != nil,
 			_q.withStandard != nil,
@@ -1804,6 +1878,13 @@ func (_q *ControlQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cont
 	}
 	if len(nodes) == 0 {
 		return nodes, nil
+	}
+	if query := _q.withIntegrationRuns; query != nil {
+		if err := _q.loadIntegrationRuns(ctx, query, nodes,
+			func(n *Control) { n.Edges.IntegrationRuns = []*IntegrationRun{} },
+			func(n *Control, e *IntegrationRun) { n.Edges.IntegrationRuns = append(n.Edges.IntegrationRuns, e) }); err != nil {
+			return nil, err
+		}
 	}
 	if query := _q.withEvidence; query != nil {
 		if err := _q.loadEvidence(ctx, query, nodes,
@@ -1942,6 +2023,12 @@ func (_q *ControlQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cont
 			return nil, err
 		}
 	}
+	if query := _q.withControlOrigin; query != nil {
+		if err := _q.loadControlOrigin(ctx, query, nodes, nil,
+			func(n *Control, e *CustomTypeEnum) { n.Edges.ControlOrigin = e }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withEnvironment; query != nil {
 		if err := _q.loadEnvironment(ctx, query, nodes, nil,
 			func(n *Control, e *CustomTypeEnum) { n.Edges.Environment = e }); err != nil {
@@ -2066,6 +2153,13 @@ func (_q *ControlQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cont
 		if err := _q.loadControlMappings(ctx, query, nodes,
 			func(n *Control) { n.Edges.ControlMappings = []*FindingControl{} },
 			func(n *Control, e *FindingControl) { n.Edges.ControlMappings = append(n.Edges.ControlMappings, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedIntegrationRuns {
+		if err := _q.loadIntegrationRuns(ctx, query, nodes,
+			func(n *Control) { n.appendNamedIntegrationRuns(name) },
+			func(n *Control, e *IntegrationRun) { n.appendNamedIntegrationRuns(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -2287,6 +2381,37 @@ func (_q *ControlQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cont
 	return nodes, nil
 }
 
+func (_q *ControlQuery) loadIntegrationRuns(ctx context.Context, query *IntegrationRunQuery, nodes []*Control, init func(*Control), assign func(*Control, *IntegrationRun)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Control)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.IntegrationRun(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(control.IntegrationRunsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.control_integration_runs
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "control_integration_runs" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "control_integration_runs" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *ControlQuery) loadEvidence(ctx context.Context, query *EvidenceQuery, nodes []*Control, init func(*Control), assign func(*Control, *Evidence)) error {
 	edgeIDs := make([]driver.Value, len(nodes))
 	byID := make(map[string]*Control)
@@ -3290,6 +3415,35 @@ func (_q *ControlQuery) loadControlKind(ctx context.Context, query *CustomTypeEn
 	}
 	return nil
 }
+func (_q *ControlQuery) loadControlOrigin(ctx context.Context, query *CustomTypeEnumQuery, nodes []*Control, init func(*Control), assign func(*Control, *CustomTypeEnum)) error {
+	ids := make([]string, 0, len(nodes))
+	nodeids := make(map[string][]*Control)
+	for i := range nodes {
+		fk := nodes[i].ControlOriginID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(customtypeenum.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "control_origin_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 func (_q *ControlQuery) loadEnvironment(ctx context.Context, query *CustomTypeEnumQuery, nodes []*Control, init func(*Control), assign func(*Control, *CustomTypeEnum)) error {
 	ids := make([]string, 0, len(nodes))
 	nodeids := make(map[string][]*Control)
@@ -4245,6 +4399,9 @@ func (_q *ControlQuery) querySpec() *sqlgraph.QuerySpec {
 		if _q.withControlKind != nil {
 			_spec.Node.AddColumnOnce(control.FieldControlKindID)
 		}
+		if _q.withControlOrigin != nil {
+			_spec.Node.AddColumnOnce(control.FieldControlOriginID)
+		}
 		if _q.withEnvironment != nil {
 			_spec.Node.AddColumnOnce(control.FieldEnvironmentID)
 		}
@@ -4318,6 +4475,20 @@ func (_q *ControlQuery) sqlQuery(ctx context.Context) *sql.Selector {
 func (_q *ControlQuery) Modify(modifiers ...func(s *sql.Selector)) *ControlSelect {
 	_q.modifiers = append(_q.modifiers, modifiers...)
 	return _q.Select()
+}
+
+// WithNamedIntegrationRuns tells the query-builder to eager-load the nodes that are connected to the "integration_runs"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *ControlQuery) WithNamedIntegrationRuns(name string, opts ...func(*IntegrationRunQuery)) *ControlQuery {
+	query := (&IntegrationRunClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedIntegrationRuns == nil {
+		_q.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery)
+	}
+	_q.withNamedIntegrationRuns[name] = query
+	return _q
 }
 
 // WithNamedEvidence tells the query-builder to eager-load the nodes that are connected to the "evidence"

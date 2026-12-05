@@ -8,12 +8,20 @@ import (
 	"github.com/theopenlane/core/v2/pkg/gala"
 )
 
-// RuntimeServices exposes the runtime capabilities available to definition-declared gala listeners
+// DefinitionLookup resolves registered definitions by id
+type DefinitionLookup interface {
+	// Definition returns the registered definition with the id and whether it exists
+	Definition(id string) (Definition, bool)
+}
+
+// RuntimeServices exposes the runtime capabilities available to definition-declared gala listeners and operations
 type RuntimeServices interface {
 	// DB returns the runtime-managed ent client
 	DB() *generated.Client
 	// Gala returns the runtime-managed event runtime
 	Gala() *gala.Gala
+	// Definitions returns the registered definitions
+	Definitions() DefinitionLookup
 	// ExecuteRuntimeOperation runs one system-initiated operation inline with no installation or run tracking
 	ExecuteRuntimeOperation(ctx context.Context, definitionID, operationName string, config json.RawMessage) (json.RawMessage, error)
 	// Dispatch enqueues one integration operation through the runtime-managed dispatcher
@@ -22,4 +30,6 @@ type RuntimeServices interface {
 	ReapExpiredInstallation(ctx context.Context, integrationID string) (bool, error)
 	// ResolveOwnerIntegration returns the operational installation id for the definition and owner
 	ResolveOwnerIntegration(ctx context.Context, definitionID, ownerID string, prefer ...func(*generated.Integration) bool) (string, error)
+	// TriggerReconcile moves an installation operation's queued reconcile loop up to run now, reporting whether a queued loop was found
+	TriggerReconcile(ctx context.Context, integrationID, operationName string) (bool, error)
 }

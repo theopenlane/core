@@ -112,6 +112,12 @@ func (_u *EntityHistoryUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if _u.mutation.IntegrationRunIDCleared() {
 		_spec.ClearField(entityhistory.FieldIntegrationRunID, field.TypeString)
 	}
+	if _u.mutation.SourceKeyCleared() {
+		_spec.ClearField(entityhistory.FieldSourceKey, field.TypeString)
+	}
+	if _u.mutation.ExternalIDCleared() {
+		_spec.ClearField(entityhistory.FieldExternalID, field.TypeString)
+	}
 	if _u.mutation.OwnerIDCleared() {
 		_spec.ClearField(entityhistory.FieldOwnerID, field.TypeString)
 	}
@@ -151,14 +157,17 @@ func (_u *EntityHistoryUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if _u.mutation.SystemInternalIDCleared() {
 		_spec.ClearField(entityhistory.FieldSystemInternalID, field.TypeString)
 	}
-	if _u.mutation.CatalogEntityIDCleared() {
-		_spec.ClearField(entityhistory.FieldCatalogEntityID, field.TypeString)
+	if _u.mutation.CatalogIDCleared() {
+		_spec.ClearField(entityhistory.FieldCatalogID, field.TypeString)
 	}
 	if _u.mutation.ExternallyVisibleCleared() {
 		_spec.ClearField(entityhistory.FieldExternallyVisible, field.TypeBool)
 	}
-	if _u.mutation.CatalogEntityKeyCleared() {
-		_spec.ClearField(entityhistory.FieldCatalogEntityKey, field.TypeString)
+	if _u.mutation.CatalogKeyCleared() {
+		_spec.ClearField(entityhistory.FieldCatalogKey, field.TypeString)
+	}
+	if _u.mutation.RawIngestPayloadCleared() {
+		_spec.ClearField(entityhistory.FieldRawIngestPayload, field.TypeJSON)
 	}
 	if _u.mutation.EntityRelationshipStateNameCleared() {
 		_spec.ClearField(entityhistory.FieldEntityRelationshipStateName, field.TypeString)
@@ -177,6 +186,12 @@ func (_u *EntityHistoryUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	}
 	if _u.mutation.EntitySourceTypeIDCleared() {
 		_spec.ClearField(entityhistory.FieldEntitySourceTypeID, field.TypeString)
+	}
+	if _u.mutation.EntityCategoryNameCleared() {
+		_spec.ClearField(entityhistory.FieldEntityCategoryName, field.TypeString)
+	}
+	if _u.mutation.EntityCategoryIDCleared() {
+		_spec.ClearField(entityhistory.FieldEntityCategoryID, field.TypeString)
 	}
 	if _u.mutation.EnvironmentNameCleared() {
 		_spec.ClearField(entityhistory.FieldEnvironmentName, field.TypeString)
@@ -295,11 +310,14 @@ func (_u *EntityHistoryUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if _u.mutation.LogoFileIDCleared() {
 		_spec.ClearField(entityhistory.FieldLogoFileID, field.TypeString)
 	}
-	if _u.mutation.ExternalIDCleared() {
-		_spec.ClearField(entityhistory.FieldExternalID, field.TypeString)
-	}
 	if _u.mutation.ObservedAtCleared() {
 		_spec.ClearField(entityhistory.FieldObservedAt, field.TypeTime)
+	}
+	if _u.mutation.VatNumberCleared() {
+		_spec.ClearField(entityhistory.FieldVatNumber, field.TypeString)
+	}
+	if _u.mutation.AddressCleared() {
+		_spec.ClearField(entityhistory.FieldAddress, field.TypeJSON)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -434,6 +452,12 @@ func (_u *EntityHistoryUpdateOne) sqlSave(ctx context.Context) (_node *EntityHis
 	if _u.mutation.IntegrationRunIDCleared() {
 		_spec.ClearField(entityhistory.FieldIntegrationRunID, field.TypeString)
 	}
+	if _u.mutation.SourceKeyCleared() {
+		_spec.ClearField(entityhistory.FieldSourceKey, field.TypeString)
+	}
+	if _u.mutation.ExternalIDCleared() {
+		_spec.ClearField(entityhistory.FieldExternalID, field.TypeString)
+	}
 	if _u.mutation.OwnerIDCleared() {
 		_spec.ClearField(entityhistory.FieldOwnerID, field.TypeString)
 	}
@@ -473,14 +497,17 @@ func (_u *EntityHistoryUpdateOne) sqlSave(ctx context.Context) (_node *EntityHis
 	if _u.mutation.SystemInternalIDCleared() {
 		_spec.ClearField(entityhistory.FieldSystemInternalID, field.TypeString)
 	}
-	if _u.mutation.CatalogEntityIDCleared() {
-		_spec.ClearField(entityhistory.FieldCatalogEntityID, field.TypeString)
+	if _u.mutation.CatalogIDCleared() {
+		_spec.ClearField(entityhistory.FieldCatalogID, field.TypeString)
 	}
 	if _u.mutation.ExternallyVisibleCleared() {
 		_spec.ClearField(entityhistory.FieldExternallyVisible, field.TypeBool)
 	}
-	if _u.mutation.CatalogEntityKeyCleared() {
-		_spec.ClearField(entityhistory.FieldCatalogEntityKey, field.TypeString)
+	if _u.mutation.CatalogKeyCleared() {
+		_spec.ClearField(entityhistory.FieldCatalogKey, field.TypeString)
+	}
+	if _u.mutation.RawIngestPayloadCleared() {
+		_spec.ClearField(entityhistory.FieldRawIngestPayload, field.TypeJSON)
 	}
 	if _u.mutation.EntityRelationshipStateNameCleared() {
 		_spec.ClearField(entityhistory.FieldEntityRelationshipStateName, field.TypeString)
@@ -499,6 +526,12 @@ func (_u *EntityHistoryUpdateOne) sqlSave(ctx context.Context) (_node *EntityHis
 	}
 	if _u.mutation.EntitySourceTypeIDCleared() {
 		_spec.ClearField(entityhistory.FieldEntitySourceTypeID, field.TypeString)
+	}
+	if _u.mutation.EntityCategoryNameCleared() {
+		_spec.ClearField(entityhistory.FieldEntityCategoryName, field.TypeString)
+	}
+	if _u.mutation.EntityCategoryIDCleared() {
+		_spec.ClearField(entityhistory.FieldEntityCategoryID, field.TypeString)
 	}
 	if _u.mutation.EnvironmentNameCleared() {
 		_spec.ClearField(entityhistory.FieldEnvironmentName, field.TypeString)
@@ -617,11 +650,14 @@ func (_u *EntityHistoryUpdateOne) sqlSave(ctx context.Context) (_node *EntityHis
 	if _u.mutation.LogoFileIDCleared() {
 		_spec.ClearField(entityhistory.FieldLogoFileID, field.TypeString)
 	}
-	if _u.mutation.ExternalIDCleared() {
-		_spec.ClearField(entityhistory.FieldExternalID, field.TypeString)
-	}
 	if _u.mutation.ObservedAtCleared() {
 		_spec.ClearField(entityhistory.FieldObservedAt, field.TypeTime)
+	}
+	if _u.mutation.VatNumberCleared() {
+		_spec.ClearField(entityhistory.FieldVatNumber, field.TypeString)
+	}
+	if _u.mutation.AddressCleared() {
+		_spec.ClearField(entityhistory.FieldAddress, field.TypeJSON)
 	}
 	_node = &EntityHistory{config: _u.config}
 	_spec.Assign = _node.assignValues

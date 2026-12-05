@@ -13,9 +13,10 @@ import (
 
 	"github.com/theopenlane/core/common/storagetypes"
 
+	"github.com/theopenlane/logx"
+
 	"github.com/theopenlane/core/v2/internal/objects"
 	"github.com/theopenlane/core/v2/internal/objects/store"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/core/v2/pkg/metrics"
 	pkgobjects "github.com/theopenlane/core/v2/pkg/objects"
 	"github.com/theopenlane/core/v2/pkg/objects/storage"
@@ -198,10 +199,8 @@ func BuildUploadOptions(ctx context.Context, f *pkgobjects.File) *pkgobjects.Upl
 		ContentType:       contentType,
 		Bucket:            f.Bucket,
 		FolderDestination: f.Folder,
-		FileMetadata: pkgobjects.FileMetadata{
-			Key:           f.FieldName,
-			ProviderHints: f.ProviderHints,
-		},
+		Key:               f.FieldName,
+		ProviderHints:     f.ProviderHints,
 	}
 }
 

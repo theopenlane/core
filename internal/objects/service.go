@@ -7,12 +7,12 @@ import (
 	"time"
 
 	"github.com/theopenlane/core/common/storagetypes"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/core/v2/pkg/metrics"
 	pkgobjects "github.com/theopenlane/core/v2/pkg/objects"
 	"github.com/theopenlane/core/v2/pkg/objects/storage"
 	"github.com/theopenlane/eddy"
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/logx"
 )
 
 // ProviderCacheKey implements eddy.CacheKey for provider caching
@@ -35,6 +35,8 @@ type Service struct {
 	objectService *storage.ObjectService
 	// backups holds backup destination targets keyed by source provider type
 	backups map[storage.ProviderType]BackupTarget
+	// links configures signed download and share link URLs
+	links storage.LinksConfig
 }
 
 // Config holds configuration for creating a new Service
@@ -47,6 +49,8 @@ type Config struct {
 	ValidationFunc storage.ValidationFunc
 	// Backups maps a source provider type to its backup destination target
 	Backups map[storage.ProviderType]BackupTarget
+	// Links configures signed download and share link URLs
+	Links storage.LinksConfig
 }
 
 // NewService creates a new storage orchestration service
@@ -63,7 +67,13 @@ func NewService(cfg Config) *Service {
 		clientService: cfg.ClientService,
 		objectService: objectService,
 		backups:       cfg.Backups,
+		links:         cfg.Links,
 	}
+}
+
+// Links returns the signed download and share link URL configuration
+func (s *Service) Links() storage.LinksConfig {
+	return s.links
 }
 
 // BackupProviderFor returns the configured backup destination provider for a source provider
@@ -319,15 +329,36 @@ func (s *Service) resolveUploadProvider(ctx context.Context, opts *storage.Uploa
 	return client.MustGet(), nil
 }
 
-// resolveProviderForFile resolves a storage provider for file operations (download, delete, presigned URL)
+// resolveDownloadProvider resolves a storage provider for file operations (download, delete, presigned URL)
 func (s *Service) resolveDownloadProvider(ctx context.Context, file *storagetypes.File) (storage.Provider, error) {
+	provider, _, err := s.resolveFileProvider(ctx, file)
+
+	return provider, err
+}
+
+// ResolveProvider returns the provider a file's reads resolve to and its configured options, using the same resolution as Download
+func (s *Service) ResolveProvider(ctx context.Context, file *storagetypes.File) (storage.Provider, *storage.ProviderOptions, error) {
+	provider, options, err := s.resolveFileProvider(ctx, file)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	if provider == nil {
+		return nil, nil, ErrProviderResolutionFailed
+	}
+
+	return provider, options, nil
+}
+
+// resolveFileProvider resolves the storage provider and its options for a file
+func (s *Service) resolveFileProvider(ctx context.Context, file *storagetypes.File) (storage.Provider, *storage.ProviderOptions, error) {
 	enrichedCtx := s.buildResolutionContextForFile(ctx, file)
 	result := s.resolver.Resolve(enrichedCtx)
 
 	res, hasResult := result.Get()
 	if !hasResult {
 		logx.FromContext(ctx).Error().Msgf("storage provider resolution failed for file %s", file.ID)
-		return nil, ErrProviderResolutionFailed
+		return nil, nil, ErrProviderResolutionFailed
 	}
 
 	// Build ProviderCacheKey using file metadata with auth context as backup
@@ -338,8 +369,10 @@ func (s *Service) resolveDownloadProvider(ctx context.Context, file *storagetype
 		IntegrationType: res.Builder.ProviderType(),
 	}
 
-	return s.clientService.GetClient(ctx, cacheKey, res.Builder, res.Output, res.Config).
-		OrElse(nil), nil
+	provider := s.clientService.GetClient(ctx, cacheKey, res.Builder, res.Output, res.Config).
+		OrElse(nil)
+
+	return provider, res.Config, nil
 }
 
 // buildResolutionContext builds context for provider resolution from upload options

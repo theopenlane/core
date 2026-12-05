@@ -14,13 +14,18 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/privacy"
 	access "github.com/theopenlane/core/v2/internal/ent/privacy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/core/v2/pkg/permissioncache"
+	"github.com/theopenlane/logx"
 )
 
 // ownerMutation is a minimal mutation contract used to resolve organization ownership.
 type ownerMutation interface {
 	OwnerID() (id string, exists bool)
+}
+
+// HasCurrentOrgFullAccess reports whether the caller is an owner or super admin of the current organization
+func HasCurrentOrgFullAccess(ctx context.Context) bool {
+	return access.Allow(CheckCurrentOrgAccess(ctx, nil, fgax.FullAccessRelation))
 }
 
 // CheckCurrentOrgAccess checks if the authenticated user has access to the organization

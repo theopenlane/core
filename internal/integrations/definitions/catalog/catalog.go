@@ -7,12 +7,14 @@ import (
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/azuresecuritycenter"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/cloudflare"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/email"
+	"github.com/theopenlane/core/v2/internal/integrations/definitions/fossa"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/gcpscc"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/githubapp"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/googledrive"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/googleworkspace"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/keycloak"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/microsoftteams"
+	"github.com/theopenlane/core/v2/internal/integrations/definitions/objectstore"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/oci"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/oidclocal"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/okta"
@@ -21,6 +23,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/slack"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/system"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/tailscale"
+	"github.com/theopenlane/core/v2/internal/integrations/definitions/webhook"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/zitadel"
 	"github.com/theopenlane/core/v2/internal/integrations/registry"
 )
@@ -31,26 +34,29 @@ import (
 // email) use local file-based senders instead of calling provider APIs
 func Builders(cfg Config, federationIssuer string, devMode bool) []registry.Builder {
 	return []registry.Builder{
-		authentik.Builder(),
+		authentik.Builder(devMode),
 		awssecurityhub.Builder(cfg.AWSSecurityHub),
 		azureentraid.Builder(cfg.AzureEntraID),
-		azuresecuritycenter.Builder(),
+		azuresecuritycenter.Builder(cfg.AzureSecurityCenter),
 		cloudflare.Builder(&cfg.CloudflareRuntime),
 		email.Builder(&cfg.Email, devMode),
+		fossa.Builder(devMode),
 		gcpscc.Builder(federationIssuer),
 		githubapp.Builder(cfg.GitHubApp),
 		googledrive.Builder(cfg.GoogleDrive),
 		googleworkspace.Builder(cfg.GoogleWorkspace),
-		keycloak.Builder(),
+		keycloak.Builder(devMode),
 		microsoftteams.Builder(cfg.MicrosoftTeams),
+		objectstore.Builder(&cfg.ObjectStoreRuntime, federationIssuer, cfg.ObjectStore),
 		oci.Builder(),
 		onedrive.Builder(cfg.OneDrive),
 		oidclocal.Builder(cfg.OIDCLocal),
-		okta.Builder(),
+		okta.Builder(devMode),
 		scim.Builder(),
 		slack.Builder(cfg.Slack, &cfg.SlackRuntime, devMode),
-		system.Builder(cfg.PaymentReminder, cfg.OrganizationDelete, cfg.IntegrationLifecycle),
+		system.Builder(cfg.PaymentReminder, cfg.OrganizationDelete, cfg.IntegrationLifecycle, cfg.FileOrphan),
 		tailscale.Builder(),
-		zitadel.Builder(),
+		webhook.Builder(devMode),
+		zitadel.Builder(devMode),
 	}
 }

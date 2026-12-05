@@ -21,11 +21,16 @@ mutation CreateActionPlan ($input: CreateActionPlanInput!) {
 			dueDate
 			externalContents
 			externalFileID
+			externalID
 			fileID
 			id
 			improvementSuggestions
 			integrationRunID
 			internalNotes
+			internalOwner
+			internalOwnerGroupID
+			internalOwnerIdentityHolderID
+			internalOwnerUserID
 			managedBy
 			managementMode
 			metadata
@@ -41,6 +46,7 @@ mutation CreateActionPlan ($input: CreateActionPlanInput!) {
 			sourceDefinitionID
 			sourceDefinitionVersion
 			sourceInstanceID
+			sourceKey
 			status
 			summary
 			systemInternalID
@@ -79,11 +85,16 @@ mutation CreateBulkActionPlan ($input: [CreateActionPlanInput!]) {
 			dueDate
 			externalContents
 			externalFileID
+			externalID
 			fileID
 			id
 			improvementSuggestions
 			integrationRunID
 			internalNotes
+			internalOwner
+			internalOwnerGroupID
+			internalOwnerIdentityHolderID
+			internalOwnerUserID
 			managedBy
 			managementMode
 			metadata
@@ -99,6 +110,7 @@ mutation CreateBulkActionPlan ($input: [CreateActionPlanInput!]) {
 			sourceDefinitionID
 			sourceDefinitionVersion
 			sourceInstanceID
+			sourceKey
 			status
 			summary
 			systemInternalID
@@ -137,11 +149,16 @@ mutation CreateBulkCSVActionPlan ($input: Upload!) {
 			dueDate
 			externalContents
 			externalFileID
+			externalID
 			fileID
 			id
 			improvementSuggestions
 			integrationRunID
 			internalNotes
+			internalOwner
+			internalOwnerGroupID
+			internalOwnerIdentityHolderID
+			internalOwnerUserID
 			managedBy
 			managementMode
 			metadata
@@ -157,6 +174,7 @@ mutation CreateBulkCSVActionPlan ($input: Upload!) {
 			sourceDefinitionID
 			sourceDefinitionVersion
 			sourceInstanceID
+			sourceKey
 			status
 			summary
 			systemInternalID
@@ -199,11 +217,16 @@ query GetActionPlanByID ($actionPlanId: ID!) {
 		dueDate
 		externalContents
 		externalFileID
+		externalID
 		fileID
 		id
 		improvementSuggestions
 		integrationRunID
 		internalNotes
+		internalOwner
+		internalOwnerGroupID
+		internalOwnerIdentityHolderID
+		internalOwnerUserID
 		managedBy
 		managementMode
 		metadata
@@ -219,6 +242,7 @@ query GetActionPlanByID ($actionPlanId: ID!) {
 		sourceDefinitionID
 		sourceDefinitionVersion
 		sourceInstanceID
+		sourceKey
 		status
 		summary
 		systemInternalID
@@ -304,11 +328,16 @@ mutation UpdateActionPlan ($updateActionPlanId: ID!, $input: UpdateActionPlanInp
 			dueDate
 			externalContents
 			externalFileID
+			externalID
 			fileID
 			id
 			improvementSuggestions
 			integrationRunID
 			internalNotes
+			internalOwner
+			internalOwnerGroupID
+			internalOwnerIdentityHolderID
+			internalOwnerUserID
 			managedBy
 			managementMode
 			metadata
@@ -324,6 +353,7 @@ mutation UpdateActionPlan ($updateActionPlanId: ID!, $input: UpdateActionPlanInp
 			sourceDefinitionID
 			sourceDefinitionVersion
 			sourceInstanceID
+			sourceKey
 			status
 			summary
 			systemInternalID
@@ -362,11 +392,16 @@ mutation UpdateBulkActionPlan ($ids: [ID!]!, $input: UpdateActionPlanInput!) {
 			dueDate
 			externalContents
 			externalFileID
+			externalID
 			fileID
 			id
 			improvementSuggestions
 			integrationRunID
 			internalNotes
+			internalOwner
+			internalOwnerGroupID
+			internalOwnerIdentityHolderID
+			internalOwnerUserID
 			managedBy
 			managementMode
 			metadata
@@ -382,6 +417,7 @@ mutation UpdateBulkActionPlan ($ids: [ID!]!, $input: UpdateActionPlanInput!) {
 			sourceDefinitionID
 			sourceDefinitionVersion
 			sourceInstanceID
+			sourceKey
 			status
 			summary
 			systemInternalID

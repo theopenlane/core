@@ -20,7 +20,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/integrations/providerkit"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
 	"github.com/theopenlane/core/v2/pkg/gala"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/logx"
 )
 
 // ingestPreloadMinRecords is the envelope count that triggers preload for a batch
@@ -38,6 +39,9 @@ const ingestQueryChunk = 500
 // fieldID is the primary key field name on every marshaled entity row
 const fieldID = "id"
 
+// fieldSystemOwned is the marker column a schema needs before runtime ingest may persist it without an owner
+const fieldSystemOwned = "system_owned"
+
 // IngestOptions carries the minimal ingest-time metadata needed by persistence
 type IngestOptions struct {
 	// RunID is a caller-supplied correlation identifier for the overall operation run
@@ -48,6 +52,8 @@ type IngestOptions struct {
 	WebhookEvent string
 	// DeliveryID is the provider-assigned delivery identifier; used for deduplication
 	DeliveryID string
+	// FilterOperation is the operation whose installation filter applies, when it differs from the ingesting operation
+	FilterOperation string
 	// WorkflowMeta carries workflow instance context
 	WorkflowMeta *types.WorkflowMeta
 }
@@ -58,8 +64,10 @@ type RecordFailure struct {
 	Schema string
 	// Resource is the provider resource identifier
 	Resource string
-	// Err is the underlying failure
-	Err error
+	// Message is the failure text carried in the serialized result
+	Message string
+	// Err is the underlying failure, available in process only
+	Err error `json:"-"`
 }
 
 // IngestResult reports record-level work completed by a payload batch
@@ -83,6 +91,31 @@ type IngestResult struct {
 	Removed int
 	// Failures lists each failed record with its cause
 	Failures []RecordFailure
+}
+
+// Merge adds the counts and failures of other onto r
+func (r *IngestResult) Merge(other IngestResult) {
+	r.Attempted += other.Attempted
+	r.Persisted += other.Persisted
+	r.Filtered += other.Filtered
+	r.Succeeded += other.Succeeded
+	r.Changed += other.Changed
+	r.Skipped += other.Skipped
+	r.Failed += other.Failed
+	r.Excluded += other.Excluded
+	r.Removed += other.Removed
+	r.Failures = append(r.Failures, other.Failures...)
+}
+
+// FailureSummary renders a compact summary of the failed records, empty when none failed
+func (r IngestResult) FailureSummary() string {
+	if len(r.Failures) == 0 {
+		return ""
+	}
+
+	first := r.Failures[0]
+
+	return fmt.Sprintf("%d of %d records failed to import; first failure: %s %s: %s", r.Failed, r.Attempted, first.Schema, first.Resource, first.Message)
 }
 
 // IngestOptionsFromOperationContext derives ingest options from an integration operation context
@@ -179,6 +212,30 @@ type payloadRun struct {
 	result       IngestResult
 }
 
+// definitionID returns the definition the batch ingests for, from the installation or the runtime source
+func (ic IngestContext) definitionID() string {
+	switch {
+	case ic.Integration != nil:
+		return ic.Integration.DefinitionID
+	default:
+		return ic.DefinitionID
+	}
+}
+
+// ownerID returns the owning organization, from the installation or the caller's organization, empty for system-owned rows
+func (ic IngestContext) ownerID(ctx context.Context) string {
+	if ic.Integration != nil {
+		return ic.Integration.OwnerID
+	}
+
+	ownerID, err := auth.GetOrganizationIDFromContext(ctx)
+	if err != nil {
+		return ""
+	}
+
+	return ownerID
+}
+
 // ProcessPayloadSets persists one batch of mapped payload sets synchronously
 func ProcessPayloadSets(ctx context.Context, ic IngestContext, operationName string, contracts []types.IngestContract, policy types.ExecutionPolicy, payloadSets []types.IngestPayloadSet, options IngestOptions) (IngestResult, error) {
 	batch := ingestBatch{OperationName: operationName, Contracts: contracts, Policy: policy, PayloadSets: payloadSets, Options: options}
@@ -212,16 +269,30 @@ func applyPayloadSets(ctx context.Context, ic IngestContext, batch ingestBatch, 
 
 // newPayloadRun validates the batch against the installation and stages the shared run state
 func newPayloadRun(ctx context.Context, ic IngestContext, batch ingestBatch, handle ingestHandle) (*payloadRun, context.Context, error) {
-	definition, ok := ic.Registry.Definition(ic.Integration.DefinitionID)
+	definition, ok := ic.Registry.Definition(ic.definitionID())
 	if !ok {
 		return nil, ctx, ErrIngestDefinitionNotFound
+	}
+
+	preload := lo.SumBy(batch.PayloadSets, func(payloadSet types.IngestPayloadSet) int { return len(payloadSet.Envelopes) }) >= ingestPreloadMinRecords
+
+	if ic.Integration == nil {
+		return &payloadRun{
+			ic:           ic,
+			batch:        batch,
+			handle:       handle,
+			definition:   definition,
+			installation: types.MappingInstallation{DefinitionID: definition.ID, DefinitionName: definition.DisplayName},
+			preload:      preload,
+			tracked:      map[string]*models.FailedRecord{},
+		}, ctx, nil
 	}
 
 	if ic.Integration.InstallationMetadata.Display.ExternalID == "" {
 		return nil, ctx, ErrIngestInstanceIDRequired
 	}
 
-	filterExpr, err := resolveInstallationFilterExpr(ic.Integration, batch.OperationName)
+	filterExpr, err := resolveInstallationFilterExpr(ic.Integration, lo.CoalesceOrEmpty(batch.Options.FilterOperation, batch.OperationName))
 	if err != nil {
 		return nil, ctx, ErrIngestInstallationFilterConfigInvalid
 	}
@@ -240,7 +311,7 @@ func newPayloadRun(ctx context.Context, ic IngestContext, batch ingestBatch, han
 			InstanceID:       ic.Integration.InstallationMetadata.Display.ExternalID,
 			PrimaryDirectory: ic.Integration.PrimaryDirectory,
 		},
-		preload: lo.SumBy(batch.PayloadSets, func(payloadSet types.IngestPayloadSet) int { return len(payloadSet.Envelopes) }) >= ingestPreloadMinRecords,
+		preload: preload,
 		tracked: make(map[string]*models.FailedRecord, len(ic.Integration.Health.FailedRecords)),
 	}
 
@@ -264,12 +335,12 @@ func newPayloadRun(ctx context.Context, ic IngestContext, batch ingestBatch, han
 // fail records one record failure on the result
 func (run *payloadRun) fail(schema, resource string, err error) {
 	run.result.Failed++
-	run.result.Failures = append(run.result.Failures, RecordFailure{Schema: schema, Resource: resource, Err: err})
+	run.result.Failures = append(run.result.Failures, RecordFailure{Schema: schema, Resource: resource, Message: err.Error(), Err: err})
 }
 
 // applySet prepares, links, and persists one payload set
 func (run *payloadRun) applySet(ctx context.Context, payloadSet types.IngestPayloadSet) error {
-	sourceSchema, err := run.resolveSetSchema(payloadSet.Schema)
+	sourceSchema, err := run.resolveSetSchema(ctx, payloadSet.Schema)
 	if err != nil {
 		return err
 	}
@@ -284,7 +355,7 @@ func (run *payloadRun) applySet(ctx context.Context, payloadSet types.IngestPayl
 	setCtx := ctx
 
 	if run.preload && sourceSchema.QueryByLookup != nil && len(sourceSchema.Lookup) > 0 {
-		prefetched, err := prefetchLookupMatches(ctx, run.ic.DB, run.ic.Integration.OwnerID, sourceSchema, ready)
+		prefetched, err := prefetchLookupMatches(ctx, run.ic.DB, run.ic.ownerID(ctx), sourceSchema, ready)
 		if err != nil {
 			return fmt.Errorf("%w: %w", ErrIngestPersistFailed, err)
 		}
@@ -307,13 +378,17 @@ func (run *payloadRun) applySet(ctx context.Context, payloadSet types.IngestPayl
 }
 
 // resolveSetSchema checks the payload set's schema is declared by the operation and ingest-capable
-func (run *payloadRun) resolveSetSchema(name string) (*entityops.Schema, error) {
+func (run *payloadRun) resolveSetSchema(ctx context.Context, name string) (*entityops.Schema, error) {
 	if !contractIncludesSchema(run.batch.Contracts, name) {
 		return nil, ErrIngestSchemaNotDeclared
 	}
 
 	sourceSchema, ok := lookupIngestSchema(name)
 	if ok {
+		if _, systemOwnable := sourceSchema.FieldByName(fieldSystemOwned); run.ic.ownerID(ctx) == "" && !systemOwnable {
+			return nil, ErrIngestSchemaNotSystemOwned
+		}
+
 		return sourceSchema, nil
 	}
 
@@ -354,7 +429,12 @@ func (run *payloadRun) prepare(ctx context.Context, payloadSet types.IngestPaylo
 		}
 
 		record.schema = sourceSchema
-		record.Payload = entityops.StampProvenance(record.Payload, sourceSchema, run.ic.Integration, run.definition.ID, run.batch.Options.RunID)
+		record.Payload = entityops.StampProvenance(record.Payload, sourceSchema, entityops.ProvenanceSource{
+			Integration:  run.ic.Integration,
+			DefinitionID: run.definition.ID,
+			SourceKey:    payloadSet.SourceKey,
+			RunID:        run.batch.Options.RunID,
+		})
 
 		prepared = append(prepared, preparedIngestRecord{resource: envelope.Resource, record: record, links: mapping.Links})
 	}
@@ -383,7 +463,7 @@ func (run *payloadRun) link(ctx context.Context, sourceSchema *entityops.Schema,
 		}
 
 		for _, p := range group.records {
-			payload, err := entityops.InjectCreateLinks(linkCtx, run.ic.DB, run.ic.Integration.OwnerID, sourceSchema, p.record.Payload, specs)
+			payload, err := entityops.InjectCreateLinks(linkCtx, run.ic.DB, run.ic.ownerID(ctx), sourceSchema, p.record.Payload, specs)
 			if err != nil {
 				logx.FromContext(p.logCtx(ctx)).Error().Err(err).Str("schema", sourceSchema.Name).Msg("ingest link target resolution failed")
 				run.fail(p.record.Schema, p.resource, fmt.Errorf("%w: %w", ErrLinkFailed, err))
@@ -407,7 +487,7 @@ func (run *payloadRun) prefetchLinkTargets(ctx context.Context, sourceSchema *en
 
 	payloads := lo.Map(records, func(p preparedIngestRecord, _ int) json.RawMessage { return p.record.Payload })
 
-	prefetched, err := entityops.PrefetchLinkTargets(ctx, run.ic.DB, run.ic.Integration.OwnerID, sourceSchema, payloads, specs)
+	prefetched, err := entityops.PrefetchLinkTargets(ctx, run.ic.DB, run.ic.ownerID(ctx), sourceSchema, payloads, specs)
 	if err != nil {
 		return ctx, fmt.Errorf("%w: %w", ErrLinkFailed, err)
 	}
@@ -417,6 +497,11 @@ func (run *payloadRun) prefetchLinkTargets(ctx context.Context, sourceSchema *en
 
 // snapshot loads the payload set's snapshot scope when the run may infer removals for it
 func (run *payloadRun) snapshot(ctx context.Context, payloadSet types.IngestPayloadSet, sourceSchema *entityops.Schema) (*snapshotSet, error) {
+	// removal inference needs a managing installation, so runtime ingest never snapshots
+	if run.ic.Integration == nil {
+		return nil, nil
+	}
+
 	if !run.batch.Policy.Snapshot || !payloadSet.SnapshotComplete || sourceSchema.SnapshotScope == nil {
 		return nil, nil
 	}
@@ -490,7 +575,7 @@ func (run *payloadRun) skipExcluded(ctx, recordCtx context.Context, p preparedIn
 	var rows []json.RawMessage
 
 	if set != nil || resolvable {
-		fetched, err := excludedRecordRows(ctx, run.ic.DB, run.ic.Integration.OwnerID, schema, p.record.Payload)
+		fetched, err := excludedRecordRows(ctx, run.ic.DB, run.ic.ownerID(ctx), schema, p.record.Payload)
 		if err != nil {
 			return false, fmt.Errorf("%w: %w", ErrIngestPersistFailed, err)
 		}
@@ -517,7 +602,8 @@ func (run *payloadRun) skipExcluded(ctx, recordCtx context.Context, p preparedIn
 	}
 
 	run.result.Excluded++
-	run.result.Failures = append(run.result.Failures, RecordFailure{Schema: p.record.Schema, Resource: p.resource, Err: fmt.Errorf("%w: %s", ErrIngestRecordExcluded, entry.LastError)})
+	excludedErr := fmt.Errorf("%w: %s", ErrIngestRecordExcluded, entry.LastError)
+	run.result.Failures = append(run.result.Failures, RecordFailure{Schema: p.record.Schema, Resource: p.resource, Message: excludedErr.Error(), Err: excludedErr})
 
 	logx.FromContext(recordCtx).Warn().Int("attempts", entry.Attempts).Msg("ingest excluded record skipped")
 
@@ -563,7 +649,7 @@ func (run *payloadRun) recordFailure(recordCtx context.Context, p preparedIngest
 
 	requeued := false
 
-	if run.ic.Runtime != nil {
+	if run.ic.Runtime != nil && run.ic.Integration != nil {
 		if requeueErr := emitMappedRecord(recordCtx, run.ic.Runtime, run.ic.Integration, run.batch.OperationName, p.record, run.batch.Options); requeueErr != nil {
 			logx.FromContext(recordCtx).Warn().Err(requeueErr).Msg("ingest failure requeue failed")
 		} else {
@@ -591,7 +677,7 @@ func (run *payloadRun) finalize(ctx context.Context) error {
 		logx.FromContext(ctx).Info().Int("skipped", run.result.Skipped).Msg("ingest left records unmanaged by this installation")
 	}
 
-	if !run.dirty {
+	if !run.dirty || run.ic.Integration == nil {
 		return nil
 	}
 
@@ -738,7 +824,7 @@ func prefetchLookupMatches(ctx context.Context, db *ent.Client, ownerID string, 
 
 		keyed := make(map[string][]json.RawMessage, len(values))
 		for _, v := range values {
-			keyed[entityops.EncodeLookupKey(alt, v)] = nil
+			keyed[entityops.EncodeLookupKey(schema, alt, v)] = nil
 		}
 
 		for _, chunk := range lo.Chunk(values, ingestQueryChunk) {
@@ -747,7 +833,7 @@ func prefetchLookupMatches(ctx context.Context, db *ent.Client, ownerID string, 
 				return ctx, err
 			}
 
-			keyLookupRows(alt, rows, keyed)
+			keyLookupRows(schema, alt, rows, keyed)
 		}
 
 		matches[alternative] = keyed
@@ -757,15 +843,11 @@ func prefetchLookupMatches(ctx context.Context, db *ent.Client, ownerID string, 
 }
 
 // keyLookupRows indexes rows by their lookup alternative key
-func keyLookupRows(alt entityops.LookupAlternative, rows []json.RawMessage, keyed map[string][]json.RawMessage) {
+func keyLookupRows(schema *entityops.Schema, alt entityops.LookupAlternative, rows []json.RawMessage, keyed map[string][]json.RawMessage) {
 	for _, row := range rows {
-		rowValues := make(entityops.LookupValues, len(alt.Fields))
-		for _, name := range alt.Fields {
-			rowValues[name] = entityops.FieldValue(row, name)
+		for _, key := range entityops.LookupRowKeys(schema, alt, row) {
+			keyed[key] = append(keyed[key], row)
 		}
-
-		key := entityops.EncodeLookupKey(alt, rowValues)
-		keyed[key] = append(keyed[key], row)
 	}
 }
 

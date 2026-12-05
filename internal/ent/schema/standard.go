@@ -173,7 +173,7 @@ func (s Standard) Mixin() []ent.Mixin {
 		includeRevision: true,
 		additionalMixins: []ent.Mixin{
 			newOrgOwnedMixin(s,
-				withAllowAnonymousTrustCenterAccess(true),
+				withAnonymousTrustCenterScope(interceptors.AnonScopeStandard),
 			),
 			mixin.NewSystemOwnedMixin(mixin.SkipTupleCreation()),
 		},
@@ -185,7 +185,7 @@ func (Standard) Hooks() []ent.Hook {
 	return []ent.Hook{
 		hooks.HookStandardPublicAccessTuples(),
 		hooks.HookStandardCreate(),
-		hooks.HookStandardFileUpload(),
+		hooks.HookLogoFile(),
 		hooks.HookStandardDelete(),
 		hook.On(
 			hooks.OrgOwnedTuplesHook(),

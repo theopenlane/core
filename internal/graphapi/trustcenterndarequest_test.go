@@ -9,7 +9,6 @@ import (
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 
 	"github.com/brianvoe/gofakeit/v7"
-	"github.com/samber/lo"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
 	"github.com/theopenlane/utils/ulids"
@@ -174,7 +173,7 @@ func TestMutationCreateTrustCenterNDARequestDuplicateEmail(t *testing.T) {
 
 	t.Run("duplicate email returns existing request with NEEDS_APPROVAL status", func(t *testing.T) {
 		_, err := suite.Client.API.UpdateTrustCenterNDARequest(tcOrg.Owner.UserCtx, originalRequest.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID, testclient.UpdateTrustCenterNDARequestInput{
-			Status: lo.ToPtr(enums.TrustCenterNDARequestStatusNeedsApproval),
+			Status: new(enums.TrustCenterNDARequestStatusNeedsApproval),
 		})
 		assert.NilError(t, err)
 
@@ -190,7 +189,7 @@ func TestMutationCreateTrustCenterNDARequestDuplicateEmail(t *testing.T) {
 
 	t.Run("duplicate email returns existing request with APPROVED status", func(t *testing.T) {
 		_, err := suite.Client.API.UpdateTrustCenterNDARequest(tcOrg.Owner.UserCtx, originalRequest.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID, testclient.UpdateTrustCenterNDARequestInput{
-			Status: lo.ToPtr(enums.TrustCenterNDARequestStatusApproved),
+			Status: new(enums.TrustCenterNDARequestStatusApproved),
 		})
 		assert.NilError(t, err)
 
@@ -444,7 +443,7 @@ func TestMutationCreateTrustCenterNDARequestRecordSigned(t *testing.T) {
 			LastName:      gofakeit.LastName(),
 			Email:         gofakeit.Email(),
 			TrustCenterID: &trustCenter.ID,
-			Status:        lo.ToPtr(enums.TrustCenterNDARequestStatusSigned),
+			Status:        new(enums.TrustCenterNDARequestStatusSigned),
 		})
 		assert.NilError(t, err)
 
@@ -469,7 +468,7 @@ func TestMutationCreateTrustCenterNDARequestRecordSigned(t *testing.T) {
 			LastName:      gofakeit.LastName(),
 			Email:         gofakeit.Email(),
 			TrustCenterID: &trustCenter.ID,
-			Status:        lo.ToPtr(enums.TrustCenterNDARequestStatusSigned),
+			Status:        new(enums.TrustCenterNDARequestStatusSigned),
 			SignedAt:      signedAt,
 		})
 		assert.NilError(t, err)
@@ -495,7 +494,7 @@ func TestMutationCreateTrustCenterNDARequestRecordSigned(t *testing.T) {
 			LastName:      gofakeit.LastName(),
 			Email:         email,
 			TrustCenterID: &trustCenter.ID,
-			Status:        lo.ToPtr(enums.TrustCenterNDARequestStatusSigned),
+			Status:        new(enums.TrustCenterNDARequestStatusSigned),
 		})
 		assert.NilError(t, err)
 
@@ -528,7 +527,7 @@ func TestMutationCreateTrustCenterNDARequestRecordSigned(t *testing.T) {
 				LastName:      gofakeit.LastName(),
 				Email:         gofakeit.Email(),
 				TrustCenterID: &trustCenter.ID,
-				Status:        lo.ToPtr(status),
+				Status:        new(status),
 			})
 			assert.ErrorContains(t, err, "not authorized")
 		})
@@ -548,6 +547,19 @@ func TestMutationCreateTrustCenterNDARequestRecordSigned(t *testing.T) {
 		request := resp.CreateTrustCenterNDARequest.TrustCenterNDARequest
 		assert.Assert(t, request.Status != nil)
 		assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusRequested, *request.Status))
+	})
+
+	t.Run("anonymous caller without a trust center key cannot submit", func(t *testing.T) {
+		_, caller := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, gofakeit.Email())
+		keylessCtx := th.NewAnonTrustCenterCtxFromCaller(caller, "")
+
+		_, err := suite.Client.API.CreateTrustCenterNDARequest(keylessCtx, testclient.CreateTrustCenterNDARequestInput{
+			FirstName:     gofakeit.FirstName(),
+			LastName:      gofakeit.LastName(),
+			Email:         gofakeit.Email(),
+			TrustCenterID: &trustCenter.ID,
+		})
+		assert.Assert(t, err != nil)
 	})
 
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)

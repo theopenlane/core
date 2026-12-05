@@ -126,7 +126,7 @@ func TestMutationCreateAPIToken(t *testing.T) {
 			input: testclient.CreateAPITokenInput{
 				Name:        "forthethingz",
 				Description: &tokenDescription,
-				ExpiresAt:   lo.ToPtr(time.Now().Add(-time.Hour)),
+				ExpiresAt:   new(time.Now().Add(-time.Hour)),
 			},
 			errorMsg: hooks.ErrPastTimeNotAllowed.Error(),
 		},
@@ -224,7 +224,7 @@ func TestMutationUpdateAPIToken(t *testing.T) {
 			tokenID: token.ID,
 			input: testclient.UpdateAPITokenInput{
 				Name:      &tokenName,
-				ExpiresAt: lo.ToPtr(time.Now().Add(time.Hour)),
+				ExpiresAt: new(time.Now().Add(time.Hour)),
 			},
 			ctx: th.SharedTestUser1.UserCtx,
 		},
@@ -300,6 +300,8 @@ func TestMutationUpdateAPIToken(t *testing.T) {
 }
 
 func TestMutationDeleteAPIToken(t *testing.T) {
+	t.Parallel()
+
 	// create user to make tokens
 	user := suite.UserBuilder(context.Background(), t)
 	user2 := suite.UserBuilder(context.Background(), t)
@@ -377,23 +379,8 @@ func TestAPITokenScopeEnforcement(t *testing.T) {
 	readToken := (&th.APITokenBuilder{Client: suite.Client, Scopes: []string{"organization:read", "group:read", "org_subscription:read", "org_membership:read", "file:read"}}).MustNew(orgCtx, t)
 	writeToken := (&th.APITokenBuilder{Client: suite.Client, Scopes: []string{"group:write"}}).MustNew(orgCtx, t)
 
-	makeClient := func(token string) *testclient.TestClient {
-		authHeader := testclient.Authorization{
-			BearerToken: token,
-		}
-
-		c, err := testutils.TestClientWithAuth(
-			suite.Client.DB,
-			suite.Client.ObjectStore,
-			testclient.WithCredentials(authHeader),
-		)
-		th.RequireNoError(t, err)
-
-		return c
-	}
-
-	readClient := makeClient(readToken.Token)
-	writeClient := makeClient(writeToken.Token)
+	readClient := newAPITokenTestClient(t, readToken.Token)
+	writeClient := newAPITokenTestClient(t, writeToken.Token)
 
 	// read-only scope can fetch org details, this query includes groups so the token must have read:group scope as well
 	_, err := readClient.GetOrganizationByID(context.Background(), localTestUser.Owner.OrganizationID)
@@ -413,7 +400,37 @@ func TestAPITokenScopeEnforcement(t *testing.T) {
 	assert.Assert(t, groupResp != nil)
 	assert.Check(t, groupResp.CreateGroup.Group.ID != "")
 
+	_, err = readClient.GetAllAPITokens(context.Background())
+	assert.NilError(t, err)
+
+	_, err = readClient.CreateAPIToken(context.Background(), testclient.CreateAPITokenInput{
+		Name:   gofakeit.AppName(),
+		Scopes: []string{"group:write"},
+	})
+	assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
+
+	_, err = readClient.UpdateAPIToken(context.Background(), readToken.ID, testclient.UpdateAPITokenInput{
+		AppendScopes: []string{"group:write"},
+	})
+	assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
+
+	_, err = writeClient.DeleteAPIToken(context.Background(), readToken.ID)
+	assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
+
 	th.CleanupOrganizationDataWithContext(orgCtx, t)
+}
+
+func newAPITokenTestClient(t *testing.T, token string) *testclient.TestClient {
+	t.Helper()
+
+	c, err := testutils.TestClientWithAuth(
+		suite.Client.DB,
+		suite.Client.ObjectStore,
+		testclient.WithCredentials(testclient.Authorization{BearerToken: token}),
+	)
+	th.RequireNoError(t, err)
+
+	return c
 }
 
 func TestAPITokenObjectScopeTuples(t *testing.T) {
@@ -492,7 +509,7 @@ func TestAPITokenObjectScopeTuples(t *testing.T) {
 		assert.NilError(t, err)
 
 		_, err = client.UpdateEvidence(context.Background(), evidence.ID, testclient.UpdateEvidenceInput{
-			Name: lo.ToPtr(gofakeit.Word()),
+			Name: new(gofakeit.Word()),
 		}, nil)
 		assert.ErrorContains(t, err, th.MissingScopeErrorMsg)
 	})
@@ -524,7 +541,7 @@ func TestAPITokenObjectScopeTuples(t *testing.T) {
 		assert.Check(t, !lo.Contains(listScopedOrgIDs(token.ID, editRelation), orgUser.OrganizationID))
 
 		_, err = client.UpdateEvidence(context.Background(), evidence.ID, testclient.UpdateEvidenceInput{
-			Name: lo.ToPtr(gofakeit.Word()),
+			Name: new(gofakeit.Word()),
 		}, nil)
 		assert.ErrorContains(t, err, th.MissingScopeErrorMsg)
 	})

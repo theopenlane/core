@@ -23,10 +23,9 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
 	"github.com/theopenlane/core/v2/internal/ent/generated/intercept"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
-	access "github.com/theopenlane/core/v2/internal/ent/privacy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/entx/accessmap"
+	"github.com/theopenlane/logx"
 )
 
 // GroupPermissionsMixin is a mixin for group permissions on an entity
@@ -239,7 +238,7 @@ func groupPermissionInterceptorSkipper(ctx context.Context, caller *auth.Caller)
 	}
 
 	// skip for org owners + super admins (full_access), they might not have explicit access to the object, but they can view all objects in the org
-	if err := rule.CheckCurrentOrgAccess(ctx, nil, fgax.FullAccessRelation); access.Allow(err) {
+	if rule.HasCurrentOrgFullAccess(ctx) {
 		return true
 	}
 
@@ -329,7 +328,7 @@ var groupReadOnlyHooks = []ent.Hook{
 		hooks.HookRelationTuples(map[string]string{
 			"viewer_id": "group",
 		}, fgax.ViewerRelation), // add viewer tuples for associated groups
-		ent.OpCreate|ent.OpUpdateOne|ent.OpUpdateOne,
+		ent.OpCreate|ent.OpUpdateOne,
 	),
 }
 
@@ -340,13 +339,13 @@ var groupWriteOnlyHooks = []ent.Hook{
 		hooks.HookRelationTuples(map[string]string{
 			"editor_id": "group",
 		}, fgax.EditorRelation), // add editor tuples for associated groups
-		ent.OpCreate|ent.OpUpdateOne|ent.OpUpdateOne,
+		ent.OpCreate|ent.OpUpdateOne,
 	),
 	hook.On(
 		hooks.HookRelationTuples(map[string]string{
 			"blocked_group_id": "group",
 		}, fgax.BlockedRelation), // add block tuples for associated groups
-		ent.OpCreate|ent.OpUpdateOne|ent.OpUpdateOne,
+		ent.OpCreate|ent.OpUpdateOne,
 	),
 }
 
@@ -401,7 +400,7 @@ func (g GroupPermissionsEdgesMixin) Hooks() []ent.Hook {
 	return []ent.Hook{
 		hook.On(
 			hooks.HookGroupPermissionsTuples(),
-			ent.OpCreate|ent.OpUpdateOne|ent.OpUpdateOne,
+			ent.OpCreate|ent.OpUpdateOne,
 		),
 	}
 }

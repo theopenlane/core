@@ -16,7 +16,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/integrations/registry"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
 	"github.com/theopenlane/core/v2/pkg/gala"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // Dispatch validates and enqueues one operation execution request
@@ -106,7 +106,7 @@ func (r *Runtime) Dispatch(ctx context.Context, req types.DispatchRequest) (type
 
 	if req.UniqueKey != "" {
 		headers.UniqueKey = req.UniqueKey
-		headers.UniqueOnce = true
+		headers.UniqueOnce = req.UniqueOnce
 	}
 
 	eventID, err := r.Gala().EmitWithHeaders(emitCtx, operation.Topic, operations.Envelope{

@@ -66,6 +66,8 @@ func (IdentityHolder) Fields() []ent.Field {
 			Annotations(
 				entx.FieldSearchable(),
 				entgql.OrderField("email"),
+				entx.FieldCaseInsensitive(),
+				entx.FieldMatchAlternative("email_aliases"),
 			).
 			Validate(func(email string) error {
 				_, err := mail.ParseAddress(email)
@@ -90,6 +92,7 @@ func (IdentityHolder) Fields() []ent.Field {
 		field.Strings("email_aliases").
 			Comment("alternate email address for the identity holder in an array").
 			Optional().
+			Annotations(entx.FieldCaseInsensitive()).
 			Validate(func(emails []string) error {
 				for _, e := range emails {
 					_, err := mail.ParseAddress(e)
@@ -227,6 +230,7 @@ func (p IdentityHolder) Mixin() []ent.Mixin {
 	return mixinConfig{
 		prefix: "IDH",
 		additionalMixins: []ent.Mixin{
+			newProvenanceMixin(p),
 			newObjectOwnedMixin[generated.IdentityHolder](p,
 				withParents(Platform{}),
 				withOrganizationOwner(),
@@ -322,6 +326,10 @@ func (IdentityHolder) Annotations() []schema.Annotation {
 		entx.FileCategory(SchemaIdentityHolder),
 		entfga.SelfAccessChecks(),
 		entx.NewExportable(),
+		entx.IntegrationMappingSchema().
+			StockPersist().
+			LookupAlternative("external_reference_id").
+			LookupAlternative("email"),
 	}
 }
 
@@ -329,7 +337,7 @@ func (IdentityHolder) Annotations() []schema.Annotation {
 func (IdentityHolder) Hooks() []ent.Hook {
 	return []ent.Hook{
 		hooks.HookAssignOpenlaneUser(),
-		hooks.HookIdentityHolderFiles(),
+		hooks.HookFiles("identityHolderFiles"),
 		hooks.HookIdentityHolderSoftDelete(),
 	}
 }

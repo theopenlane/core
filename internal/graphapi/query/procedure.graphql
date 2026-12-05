@@ -17,6 +17,7 @@ mutation CreateBulkCSVProcedure ($input: Upload!) {
 			environmentName
 			externalContents
 			externalFileID
+			externalID
 			fileID
 			id
 			improvementSuggestions
@@ -36,6 +37,7 @@ mutation CreateBulkCSVProcedure ($input: Upload!) {
 			sourceDefinitionID
 			sourceDefinitionVersion
 			sourceInstanceID
+			sourceKey
 			status
 			summary
 			systemInternalID
@@ -77,6 +79,7 @@ mutation CreateBulkProcedure ($input: [CreateProcedureInput!]) {
 			environmentName
 			externalContents
 			externalFileID
+			externalID
 			fileID
 			id
 			improvementSuggestions
@@ -96,6 +99,7 @@ mutation CreateBulkProcedure ($input: [CreateProcedureInput!]) {
 			sourceDefinitionID
 			sourceDefinitionVersion
 			sourceInstanceID
+			sourceKey
 			status
 			summary
 			systemInternalID
@@ -137,6 +141,7 @@ mutation CreateProcedure ($input: CreateProcedureInput!) {
 			environmentName
 			externalContents
 			externalFileID
+			externalID
 			fileID
 			id
 			improvementSuggestions
@@ -156,6 +161,7 @@ mutation CreateProcedure ($input: CreateProcedureInput!) {
 			sourceDefinitionID
 			sourceDefinitionVersion
 			sourceInstanceID
+			sourceKey
 			status
 			summary
 			systemInternalID
@@ -318,6 +324,7 @@ query GetProcedureByID ($procedureId: ID!) {
 		environmentName
 		externalContents
 		externalFileID
+		externalID
 		fileID
 		id
 		improvementSuggestions
@@ -337,6 +344,7 @@ query GetProcedureByID ($procedureId: ID!) {
 		sourceDefinitionID
 		sourceDefinitionVersion
 		sourceInstanceID
+		sourceKey
 		status
 		summary
 		systemInternalID
@@ -440,6 +448,7 @@ mutation UpdateBulkProcedure ($ids: [ID!]!, $input: UpdateProcedureInput!) {
 			environmentName
 			externalContents
 			externalFileID
+			externalID
 			fileID
 			id
 			improvementSuggestions
@@ -459,6 +468,7 @@ mutation UpdateBulkProcedure ($ids: [ID!]!, $input: UpdateProcedureInput!) {
 			sourceDefinitionID
 			sourceDefinitionVersion
 			sourceInstanceID
+			sourceKey
 			status
 			summary
 			systemInternalID
@@ -503,6 +513,7 @@ mutation UpdateProcedure ($updateProcedureId: ID!, $input: UpdateProcedureInput!
 			environmentName
 			externalContents
 			externalFileID
+			externalID
 			fileID
 			id
 			improvementSuggestions
@@ -522,6 +533,7 @@ mutation UpdateProcedure ($updateProcedureId: ID!, $input: UpdateProcedureInput!
 			sourceDefinitionID
 			sourceDefinitionVersion
 			sourceInstanceID
+			sourceKey
 			status
 			summary
 			systemInternalID

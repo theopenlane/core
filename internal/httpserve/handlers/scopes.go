@@ -5,13 +5,11 @@ import (
 
 	echo "github.com/theopenlane/echox"
 
-	"github.com/theopenlane/utils/rout"
-
 	"github.com/theopenlane/iam/auth"
 
 	models "github.com/theopenlane/core/common/openapi"
 	fgamodel "github.com/theopenlane/core/v2/fga/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // ScopesHandler lists available scopes that can be used for api tokens
@@ -25,8 +23,8 @@ func (h *Handler) ScopesHandler(ctx echo.Context) error {
 			}
 
 			resp := &models.ScopesResponse{
-				Reply:  rout.Reply{Success: true},
-				Scopes: scopes,
+				Success: true,
+				Scopes:  scopes,
 			}
 
 			return resp, nil

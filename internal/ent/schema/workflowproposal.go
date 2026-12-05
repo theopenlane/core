@@ -142,7 +142,7 @@ func (w WorkflowProposal) Mixin() []ent.Mixin {
 
 // Modules this schema has access to.
 func (WorkflowProposal) Modules() []models.OrgModule {
-	return []models.OrgModule{models.CatalogAnyModule}
+	return []models.OrgModule{models.CatalogWorkflowAddon}
 }
 
 // Hooks returns the hooks for the WorkflowProposal schema
@@ -158,6 +158,7 @@ func (WorkflowProposal) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		// only create the type and enums
 		entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput | entgql.SkipOrderField | entgql.SkipWhereInput),
+		entx.FGACrudSkip(entx.SkipAll),
 		entx.SchemaGenSkip(true),
 		entx.QueryGenSkip(true),
 		history.Annotations{

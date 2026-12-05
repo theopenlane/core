@@ -7,14 +7,12 @@ import (
 	"entgo.io/ent/dialect/sql"
 	echo "github.com/theopenlane/echox"
 
-	"github.com/theopenlane/utils/rout"
-
 	"github.com/theopenlane/iam/tokens"
 
 	models "github.com/theopenlane/core/common/openapi"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/token"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // VerifyEmail is the handler for the email verification endpoint
@@ -86,7 +84,7 @@ func (h *Handler) VerifyEmail(ctx echo.Context) error {
 			}
 
 			out := &models.VerifyResponse{
-				Reply:   rout.Reply{Success: false},
+				Success: false,
 				ID:      meowtoken.ID,
 				Email:   user.Email,
 				Message: "Token expired, a new token has been issued. Please check your email and try again.",
@@ -102,8 +100,20 @@ func (h *Handler) VerifyEmail(ctx echo.Context) error {
 		return h.BadRequest(ctx, err)
 	}
 
-	// create new claims for the user
-	auth, err := h.AuthManager.GenerateUserAuthSession(userCtx, ctx.Response().Writer, entUser)
+	orgID, err := h.getUserDefaultOrgID(userCtx, entUser.ID)
+	if err != nil {
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	status, err := h.fetchSSOStatus(userCtx, orgID, entUser.ID)
+	if err != nil {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to resolve sso enforcement for user")
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	isTFARequired := status.OrgTFAEnforced && !entUser.Edges.Setting.IsTfaEnabled
+	authData, err := h.AuthManager.GenerateUserAuthSessionWithOrg(userCtx, ctx.Response().Writer, entUser, "", isTFARequired)
 	if err != nil {
 		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to create new auth session")
 
@@ -113,9 +123,12 @@ func (h *Handler) VerifyEmail(ctx echo.Context) error {
 	out := &models.VerifyResponse{
 		ID:       entUser.ID,
 		Email:    entUser.Email,
-		Reply:    rout.Reply{Success: true},
+		Success:  true,
 		Message:  "success",
-		AuthData: *auth,
+		AuthData: *authData,
+		AuthSecurityRequirements: models.AuthSecurityRequirements{
+			TFASetupRequired: isTFARequired,
+		},
 	}
 
 	return h.Success(ctx, out)

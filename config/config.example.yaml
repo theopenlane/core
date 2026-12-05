@@ -162,9 +162,21 @@ integrations:
         secretaccesskey: ""
     azureentraid:
         applicationid: ""
-        clientid: ""
         clientsecret: ""
         defaulttenant: ""
+        legacy:
+            applicationid: ""
+            clientsecret: ""
+            defaulttenant: ""
+            redirecturl: https://api.theopenlane.io/v1/integrations/auth/callback
+        redirecturl: https://api.theopenlane.io/v1/integrations/auth/callback
+    azuresecuritycenter:
+        applicationid: ""
+        clientsecret: ""
+        defaulttenant: ""
+        lighthouse:
+            managingtenantid: ""
+            principalid: ""
         redirecturl: https://api.theopenlane.io/v1/integrations/auth/callback
     cloudflareruntime:
         accountid: ""
@@ -196,17 +208,28 @@ integrations:
             scanttl: 86400
     consoleintegrationpath: /organization-settings/integrations
     email:
-        apikey: ""
         apiurl: https://api.theopenlane.io
         docsurl: https://docs.theopenlane.io
         fromemail: support@mail.theopenlane.io
+        postmark:
+            messagestream: ""
+            servertoken: ""
+            tracklinks: ""
+            trackopens: false
+            webhooksecret: ""
         producturl: https://console.theopenlane.io
         provider: resend
         questionnaireemail: support@mail.theopenlane.io
-        resendsecret: ""
+        resend:
+            apikey: ""
+            webhooksecret: ""
         rooturl: https://www.theopenlane.io
         supportemail: support@theopenlane.io
         testdir: fixtures/email
+    fileorphan:
+        dryrun: true
+        enabled: true
+        maxperrun: 500
     githubapp:
         appid: ""
         appslug: ""
@@ -215,6 +238,11 @@ integrations:
     googledrive:
         clientid: ""
         clientsecret: ""
+        legacy:
+            clientid: ""
+            clientsecret: ""
+            redirecturl: https://api.theopenlane.io/v1/integrations/auth/callback
+        pickerapikey: ""
         redirecturl: https://api.theopenlane.io/v1/integrations/auth/callback
     googleworkspace:
         clientid: ""
@@ -226,9 +254,65 @@ integrations:
         maxperrun: 100
     microsoftteams:
         applicationid: ""
-        clientid: ""
         clientsecret: ""
+        defaulttenant: ""
         redirecturl: https://api.theopenlane.io/v1/integrations/auth/callback
+    objectstore:
+        accesskeyid: ""
+        arn: ""
+        secretaccesskey: ""
+    objectstoreruntime:
+        import:
+            moveprocessed: false
+            prefix: ""
+        providers:
+            database:
+                backup: null
+                baseurl: http://localhost:17608/v1/files
+                bucket: ""
+                enabled: false
+                ensureavailable: false
+            disk:
+                backup: null
+                baseurl: http://localhost:17608/v1/files
+                bucket: ""
+                enabled: false
+                endpoint: ""
+                ensureavailable: false
+                proxypresignenabled: false
+            gcs:
+                backup: null
+                baseurl: http://localhost:17608/v1/files
+                bucket: ""
+                enabled: false
+                endpoint: ""
+                ensureavailable: false
+                projectid: ""
+                proxypresignenabled: false
+            r2:
+                backup: null
+                baseurl: http://localhost:17608/v1/files
+                bucket: ""
+                credentials:
+                    accesskeyid: ""
+                    accountid: ""
+                    secretaccesskey: ""
+                enabled: false
+                endpoint: ""
+                ensureavailable: false
+                proxypresignenabled: false
+            s3:
+                backup: null
+                baseurl: http://localhost:17608/v1/files
+                bucket: ""
+                credentials:
+                    accesskeyid: ""
+                    secretaccesskey: ""
+                enabled: false
+                endpoint: ""
+                ensureavailable: false
+                proxypresignenabled: false
+                region: ""
     oidclocal:
         clientid: local-core-oidc
         clientsecret: local-core-oidc-secret
@@ -237,9 +321,14 @@ integrations:
         redirecturl: http://localhost:17608/v1/integrations/auth/callback
     onedrive:
         applicationid: ""
-        clientid: ""
         clientsecret: ""
         contentmode: iframe
+        defaulttenant: ""
+        legacy:
+            applicationid: ""
+            clientsecret: ""
+            defaulttenant: ""
+            redirecturl: https://api.theopenlane.io/v1/integrations/auth/callback
         redirecturl: https://api.theopenlane.io/v1/integrations/auth/callback
     organizationdelete:
         enabled: false
@@ -271,6 +360,7 @@ jobqueue:
         discardedjobretentionperiod: 0s
         errorhandler: null
         fetchcooldown: 0s
+        fetchonlyknownkinds: false
         fetchpollinterval: 0s
         hooks: []
         id: ""
@@ -278,6 +368,7 @@ jobqueue:
         jobinsertmiddleware: []
         jobstuckthreshold: 0s
         jobtimeout: 0s
+        leaderelectiondisabled: false
         logger: null
         maxattempts: 0
         middleware: []
@@ -365,6 +456,7 @@ ratelimit:
     dryrun: true
     enabled: false
     forwardedindexfrombehind: 0
+    forwardersecret: ""
     headers:
         - CF-Connecting-IP
         - True-Client-IP
@@ -384,6 +476,7 @@ ratelimitunmatched:
     dryrun: true
     enabled: false
     forwardedindexfrombehind: 0
+    forwardersecret: ""
     headers:
         - CF-Connecting-IP
         - True-Client-IP
@@ -413,6 +506,7 @@ redis:
     writetimeout: 0
 refreshinterval: 600000000000
 server:
+    assessmentcnametarget: ""
     cachecontrol:
         enabled: true
         etagheaders: []
@@ -438,7 +532,7 @@ server:
     enablegraphsubscriptions: false
     graphpool:
         maxworkers: 100
-    idletimeout: 30000000000
+    idletimeout: 620000000000
     listen: :17608
     maxresultlimit: 100
     metricsport: :17609
@@ -448,7 +542,7 @@ server:
         mimetypesfile: ""
     notificationlookbackdays: 30
     readheadertimeout: 2000000000
-    readtimeout: 15000000000
+    readtimeout: 0
     secretmanager: ""
     secure:
         contentsecuritypolicy: default-src 'self'
@@ -460,20 +554,25 @@ server:
         referrerpolicy: same-origin
         xframeoptions: SAMEORIGIN
         xssprotection: 1; mode=block
+    shutdowndelay: 0
     shutdowngraceperiod: 10000000000
     tls:
         autocert: false
         certfile: server.crt
         certkey: server.key
         enabled: false
+    trustcentercacherefreshsecret: ""
     trustcentercnametarget: cname.openlane-dns.com
     trustcenterpreviewzoneid: ""
-    writetimeout: 15000000000
+    writetimeout: 0
 sessions:
+    absolutetimeout: 86400000000000
     domain: ""
     encryptionkey: encryptionsecret
     httponly: true
     maxage: 3600
+    renewalgrace: 30000000000
+    renewalinterval: 900000000000
     samesite: Strict
     secure: true
     signingkey: my-signing-secret
@@ -483,6 +582,10 @@ shortlinks:
     enabled: false
     endpointurl: https://admin.s.theopenlane.io/api/links
     linkttl: 7776000000000000
+storagelinks:
+    baseurl: http://localhost:17608/v1/storage
+    enabled: false
+    forwardersecret: ""
 subscription:
     enabled: false
     privatestripekey: ""
@@ -499,7 +602,9 @@ subscription:
 totp:
     codelength: 6
     enabled: true
+    failurewindow: 900000000000
     issuer: ""
+    maxfailedattempts: 5
     recoverycodecount: 16
     recoverycodelength: 8
     redis: true

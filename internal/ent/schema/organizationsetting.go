@@ -11,7 +11,6 @@ import (
 	"github.com/gertd/go-pluralize"
 	"github.com/theopenlane/entx"
 	"github.com/theopenlane/iam/entfga"
-	"github.com/theopenlane/utils/keygen"
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
@@ -98,6 +97,10 @@ func (OrganizationSetting) Fields() []ent.Field {
 			Comment("allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization").
 			Default(false).
 			Optional(),
+		field.Bool("external_sharing_enabled").
+			Comment("allow members to create share links that grant people outside the organization downloads of files").
+			Default(false).
+			Optional(),
 		field.Enum("identity_provider").
 			Comment("SSO provider type for the organization").
 			GoType(enums.SSOProvider("")).
@@ -110,7 +113,11 @@ func (OrganizationSetting) Fields() []ent.Field {
 		field.String("identity_provider_client_secret").
 			Comment("client secret for SSO integration").
 			Nillable().
-			Optional(),
+			Optional().
+			Sensitive().
+			Annotations(
+				entgql.Skip(entgql.SkipType | entgql.SkipWhereInput | entgql.SkipOrderField),
+			),
 		field.String("identity_provider_metadata_endpoint").
 			Comment("metadata URL for the SSO provider").
 			Optional(),
@@ -158,14 +165,6 @@ func (OrganizationSetting) Fields() []ent.Field {
 			Comment("allow Openlane support to access this organization without a directory account").
 			Default(false).
 			Optional(),
-		field.String("compliance_webhook_token").
-			Comment("unique token used to receive compliance webhook events").
-			Unique().
-			Optional().
-			DefaultFunc(func() string {
-				token := keygen.PrefixedSecret("tola_wsec")
-				return token
-			}),
 		field.Bool("payment_method_added").
 			Annotations(
 				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput | entgql.SkipOrderField),
@@ -200,7 +199,7 @@ func (o OrganizationSetting) Edges() []ent.Edge {
 func (o OrganizationSetting) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entx.FileCategory(SchemaOrganizationSetting),
-		entfga.SettingsChecks("organization"),
+		entfga.SettingsChecks(Organization{}.Name()),
 		entx.FGACrudSkip(entx.SkipDelete | entx.SkipCreate),
 		entx.FGACrudParent(Organization{}.Name()),
 	}

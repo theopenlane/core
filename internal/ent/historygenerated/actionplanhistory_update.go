@@ -115,6 +115,12 @@ func (_u *ActionPlanHistoryUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if _u.mutation.IntegrationRunIDCleared() {
 		_spec.ClearField(actionplanhistory.FieldIntegrationRunID, field.TypeString)
 	}
+	if _u.mutation.SourceKeyCleared() {
+		_spec.ClearField(actionplanhistory.FieldSourceKey, field.TypeString)
+	}
+	if _u.mutation.ExternalIDCleared() {
+		_spec.ClearField(actionplanhistory.FieldExternalID, field.TypeString)
+	}
 	if _u.mutation.StatusCleared() {
 		_spec.ClearField(actionplanhistory.FieldStatus, field.TypeEnum)
 	}
@@ -195,6 +201,18 @@ func (_u *ActionPlanHistoryUpdate) sqlSave(ctx context.Context) (_node int, err 
 	}
 	if _u.mutation.WorkflowEligibleMarkerCleared() {
 		_spec.ClearField(actionplanhistory.FieldWorkflowEligibleMarker, field.TypeBool)
+	}
+	if _u.mutation.InternalOwnerCleared() {
+		_spec.ClearField(actionplanhistory.FieldInternalOwner, field.TypeString)
+	}
+	if _u.mutation.InternalOwnerUserIDCleared() {
+		_spec.ClearField(actionplanhistory.FieldInternalOwnerUserID, field.TypeString)
+	}
+	if _u.mutation.InternalOwnerGroupIDCleared() {
+		_spec.ClearField(actionplanhistory.FieldInternalOwnerGroupID, field.TypeString)
+	}
+	if _u.mutation.InternalOwnerIdentityHolderIDCleared() {
+		_spec.ClearField(actionplanhistory.FieldInternalOwnerIdentityHolderID, field.TypeString)
 	}
 	if _u.mutation.DescriptionCleared() {
 		_spec.ClearField(actionplanhistory.FieldDescription, field.TypeString)
@@ -356,6 +374,12 @@ func (_u *ActionPlanHistoryUpdateOne) sqlSave(ctx context.Context) (_node *Actio
 	if _u.mutation.IntegrationRunIDCleared() {
 		_spec.ClearField(actionplanhistory.FieldIntegrationRunID, field.TypeString)
 	}
+	if _u.mutation.SourceKeyCleared() {
+		_spec.ClearField(actionplanhistory.FieldSourceKey, field.TypeString)
+	}
+	if _u.mutation.ExternalIDCleared() {
+		_spec.ClearField(actionplanhistory.FieldExternalID, field.TypeString)
+	}
 	if _u.mutation.StatusCleared() {
 		_spec.ClearField(actionplanhistory.FieldStatus, field.TypeEnum)
 	}
@@ -436,6 +460,18 @@ func (_u *ActionPlanHistoryUpdateOne) sqlSave(ctx context.Context) (_node *Actio
 	}
 	if _u.mutation.WorkflowEligibleMarkerCleared() {
 		_spec.ClearField(actionplanhistory.FieldWorkflowEligibleMarker, field.TypeBool)
+	}
+	if _u.mutation.InternalOwnerCleared() {
+		_spec.ClearField(actionplanhistory.FieldInternalOwner, field.TypeString)
+	}
+	if _u.mutation.InternalOwnerUserIDCleared() {
+		_spec.ClearField(actionplanhistory.FieldInternalOwnerUserID, field.TypeString)
+	}
+	if _u.mutation.InternalOwnerGroupIDCleared() {
+		_spec.ClearField(actionplanhistory.FieldInternalOwnerGroupID, field.TypeString)
+	}
+	if _u.mutation.InternalOwnerIdentityHolderIDCleared() {
+		_spec.ClearField(actionplanhistory.FieldInternalOwnerIdentityHolderID, field.TypeString)
 	}
 	if _u.mutation.DescriptionCleared() {
 		_spec.ClearField(actionplanhistory.FieldDescription, field.TypeString)

@@ -211,10 +211,11 @@ func (g Group) Mixin() []ent.Mixin {
 	return mixinConfig{
 		prefix: "GRP",
 		additionalMixins: []ent.Mixin{
+			newProvenanceMixin(g, withoutExternalIDIndex()),
 			newOrgOwnedMixin(g),
 			// Add the reverse edges for m:m relationships permissions based on the groups
 			newGroupPermissionsEdgesMixin(
-				withEdges(Program{}, Risk{}, ControlObjective{}, Narrative{}, ControlImplementation{}, ActionPlan{}, Platform{}, Campaign{}),
+				withEdges(Program{}, Report{}, Risk{}, ControlObjective{}, Narrative{}, ControlImplementation{}, ActionPlan{}, Platform{}, Campaign{}),
 				withEdgesNoView(Procedure{}, InternalPolicy{}, Control{}, MappedControl{}, Scan{}, Entity{}, Finding{}, Review{}, Remediation{}),
 			),
 		},
@@ -226,6 +227,10 @@ func (Group) Indexes() []ent.Index {
 	return []ent.Index{
 		// We have an organization with many groups, and we want to set the group name to be unique under each organization
 		index.Fields("name").
+			Edges("owner").
+			Unique().
+			Annotations(entsql.IndexWhere("deleted_at is NULL")),
+		index.Fields(externalIDFieldName).
 			Edges("owner").
 			Unique().
 			Annotations(entsql.IndexWhere("deleted_at is NULL")),
@@ -260,6 +265,9 @@ func (g Group) Annotations() []schema.Annotation {
 			),
 			oscalgen.WithOSCALAssembly("responsible-party"),
 		),
+		entx.IntegrationMappingSchema().
+			StockPersist().
+			LookupAlternative("name"),
 	}
 }
 
@@ -276,6 +284,7 @@ func (Group) Hooks() []ent.Hook {
 		hooks.HookGroupAuthz(),
 		hooks.HookGroup(),
 		hooks.HookManagedGroups(),
+		hooks.HookReportGroupPermissions(),
 	}
 }
 

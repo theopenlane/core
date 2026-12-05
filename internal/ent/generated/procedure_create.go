@@ -230,6 +230,34 @@ func (_c *ProcedureCreate) SetNillableIntegrationRunID(v *string) *ProcedureCrea
 	return _c
 }
 
+// SetSourceKey sets the "source_key" field.
+func (_c *ProcedureCreate) SetSourceKey(v string) *ProcedureCreate {
+	_c.mutation.SetSourceKey(v)
+	return _c
+}
+
+// SetNillableSourceKey sets the "source_key" field if the given value is not nil.
+func (_c *ProcedureCreate) SetNillableSourceKey(v *string) *ProcedureCreate {
+	if v != nil {
+		_c.SetSourceKey(*v)
+	}
+	return _c
+}
+
+// SetExternalID sets the "external_id" field.
+func (_c *ProcedureCreate) SetExternalID(v string) *ProcedureCreate {
+	_c.mutation.SetExternalID(v)
+	return _c
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_c *ProcedureCreate) SetNillableExternalID(v *string) *ProcedureCreate {
+	if v != nil {
+		_c.SetExternalID(*v)
+	}
+	return _c
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (_c *ProcedureCreate) SetOwnerID(v string) *ProcedureCreate {
 	_c.mutation.SetOwnerID(v)
@@ -930,7 +958,10 @@ func (_c *ProcedureCreate) defaults() error {
 		_c.mutation.SetApprovalRequired(v)
 	}
 	if _, ok := _c.mutation.ReviewDue(); !ok {
-		v := procedure.DefaultReviewDue
+		if procedure.DefaultReviewDue == nil {
+			return fmt.Errorf("generated: uninitialized procedure.DefaultReviewDue (forgotten import generated/runtime?)")
+		}
+		v := procedure.DefaultReviewDue()
 		_c.mutation.SetReviewDue(v)
 	}
 	if _, ok := _c.mutation.ReviewFrequency(); !ok {
@@ -1116,6 +1147,14 @@ func (_c *ProcedureCreate) createSpec() (*Procedure, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.IntegrationRunID(); ok {
 		_spec.SetField(procedure.FieldIntegrationRunID, field.TypeString, value)
 		_node.IntegrationRunID = value
+	}
+	if value, ok := _c.mutation.SourceKey(); ok {
+		_spec.SetField(procedure.FieldSourceKey, field.TypeString, value)
+		_node.SourceKey = value
+	}
+	if value, ok := _c.mutation.ExternalID(); ok {
+		_spec.SetField(procedure.FieldExternalID, field.TypeString, value)
+		_node.ExternalID = value
 	}
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(procedure.FieldName, field.TypeString, value)

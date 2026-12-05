@@ -11,8 +11,8 @@ import (
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/workflowproposal"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/utils/jsonx"
 )
 
 // WorkflowCreationStage identifies which step failed when building instances/object refs.
@@ -50,15 +50,6 @@ func ActingUserID(ctx context.Context) string {
 	subjectID, _ := auth.GetSubjectIDFromContext(ctx)
 
 	return subjectID
-}
-
-// ResolveOwnerID returns the provided owner ID or derives it from the context when empty.
-func ResolveOwnerID(ctx context.Context, ownerID string) (string, error) {
-	if ownerID != "" {
-		return ownerID, nil
-	}
-
-	return auth.GetOrganizationIDFromContext(ctx)
 }
 
 // WorkflowInstanceBuilderParams defines the inputs for creating a workflow instance + object ref.

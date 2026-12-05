@@ -6,8 +6,8 @@ import (
 	"net/netip"
 	"testing"
 
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
+	"gotest.tools/v3/assert"
+	is "gotest.tools/v3/assert/cmp"
 )
 
 func TestIsPublicAddr(t *testing.T) {
@@ -49,7 +49,7 @@ func TestIsPublicAddr(t *testing.T) {
 		t.Run(tt.addr, func(t *testing.T) {
 			t.Parallel()
 
-			assert.Equal(t, tt.expected, IsPublicAddr(netip.MustParseAddr(tt.addr)))
+			assert.Check(t, is.Equal(tt.expected, IsPublicAddr(netip.MustParseAddr(tt.addr))))
 		})
 	}
 }
@@ -91,11 +91,11 @@ func TestValidatePublicURL(t *testing.T) {
 
 			_, err := ValidatePublicURL(tt.url)
 			if tt.wantErr == nil {
-				assert.NoError(t, err)
+				assert.Check(t, err)
 				return
 			}
 
-			assert.ErrorIs(t, err, tt.wantErr)
+			assert.Check(t, is.ErrorIs(err, tt.wantErr))
 		})
 	}
 }
@@ -108,16 +108,60 @@ func TestPublicOnlyBlocksLoopbackDial(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 
-	client, err := NewHTTPClient(PublicOnly())
-	require.NoError(t, err)
+	publicRequester, err := NewPublicRequester()
+	assert.NilError(t, err)
 
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, server.URL, nil)
-	require.NoError(t, err)
-
-	resp, err := client.Do(req)
-	if resp != nil {
-		resp.Body.Close()
+	testCases := []struct {
+		name      string
+		newClient func() (*http.Client, error)
+		wantErr   bool
+	}{
+		{
+			name:      "public only client",
+			newClient: func() (*http.Client, error) { return NewHTTPClient(PublicOnly()) },
+			wantErr:   true,
+		},
+		{
+			name:      "public requester",
+			newClient: func() (*http.Client, error) { return publicRequester.HTTPClient(), nil },
+			wantErr:   true,
+		},
+		{
+			name:      "customer client, private not allowed",
+			newClient: func() (*http.Client, error) { return NewCustomerHTTPClient(server.URL, false) },
+			wantErr:   true,
+		},
+		{
+			name:      "customer client, private allowed",
+			newClient: func() (*http.Client, error) { return NewCustomerHTTPClient(server.URL, true) },
+		},
 	}
 
-	assert.ErrorIs(t, err, ErrNonPublicDestination)
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			client, err := tc.newClient()
+			if err != nil {
+				assert.Check(t, tc.wantErr)
+				assert.Check(t, is.ErrorIs(err, ErrNonPublicDestination))
+
+				return
+			}
+
+			req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, server.URL, nil)
+			assert.NilError(t, err)
+
+			resp, err := client.Do(req)
+			if resp != nil {
+				resp.Body.Close()
+			}
+
+			if tc.wantErr {
+				assert.Check(t, is.ErrorIs(err, ErrNonPublicDestination))
+
+				return
+			}
+
+			assert.Check(t, err)
+		})
+	}
 }

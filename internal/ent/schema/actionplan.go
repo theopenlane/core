@@ -12,6 +12,7 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/mixin"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
@@ -149,7 +150,7 @@ func (a ActionPlan) Mixin() []ent.Mixin {
 	return mixinConfig{
 		includeRevision: true,
 		additionalMixins: []ent.Mixin{
-			ProvenanceMixin{SchemaType: a},
+			newProvenanceMixin(a),
 			NewDocumentMixin(a),
 			newObjectOwnedMixin[generated.ActionPlan](a,
 				withParents(Program{}, Control{}, Review{}),
@@ -161,9 +162,14 @@ func (a ActionPlan) Mixin() []ent.Mixin {
 			mixin.NewSystemOwnedMixin(mixin.SkipTupleCreation()),
 			newCustomEnumMixin(a, withWorkflowEnumEdges()),
 			WorkflowApprovalMixin{},
+			newResponsibilityMixin(
+				a,
+				withInternalOwner(),
+			),
 		}}.getMixins(a)
 }
 
+// Modules of the ActionPlan
 func (ActionPlan) Modules() []models.OrgModule {
 	return []models.OrgModule{
 		models.CatalogComplianceModule,
@@ -178,6 +184,10 @@ func (a ActionPlan) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entx.FileCategory(SchemaActionPlan),
 		entfga.SelfAccessChecks(),
+		entx.IntegrationMappingSchema().
+			StockPersist().
+			LookupAlternative(externalIDFieldName).
+			LookupAlternative("external_file_id"),
 	}
 }
 

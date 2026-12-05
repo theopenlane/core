@@ -97,6 +97,7 @@ func (t TrustCenterDoc) Mixin() []ent.Mixin {
 			newObjectOwnedMixin[generated.TrustCenterDoc](t,
 				withParents(TrustCenter{}),
 				withSkipperFunc(skipInterceptorForSystemAdmins),
+				withAnonymousTrustCenterAccess(),
 			),
 			newCustomEnumMixin(t),
 			newGroupPermissionsMixin(withSkipViewPermissions()),
@@ -180,7 +181,7 @@ func (TrustCenterDoc) Indexes() []ent.Index {
 func (TrustCenterDoc) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entx.FileCategory(SchemaTrustCenterDoc),
-		entfga.SettingsChecks("trust_center"),
+		entfga.SettingsChecks(TrustCenter{}.Name()),
 		entfga.SelfAccessChecks(),
 	}
 }

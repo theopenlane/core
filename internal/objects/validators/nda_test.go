@@ -4,16 +4,21 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/stretchr/testify/assert"
+	"github.com/pdfcpu/pdfcpu/pkg/api"
+	"gotest.tools/v3/assert"
+	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/objects"
-	"github.com/theopenlane/core/v2/internal/testutils/pdftest"
 	pkgobjects "github.com/theopenlane/core/v2/pkg/objects"
 	"github.com/theopenlane/core/v2/pkg/objects/storage"
+	"github.com/theopenlane/core/v2/pkg/pdftext/pdftest"
 )
 
 func TestNDAValidator(t *testing.T) {
+	// disable for testing
+	api.DisableConfigDir()
+
 	plain := pdftest.MinimalPDF(t)
 
 	tests := []struct {
@@ -33,12 +38,12 @@ func TestNDAValidator(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			err := NDAValidator(tc.file)
 			if tc.wantErr != nil {
-				assert.ErrorIs(t, err, tc.wantErr)
+				assert.Check(t, is.ErrorIs(err, tc.wantErr))
 
 				return
 			}
 
-			assert.NoError(t, err)
+			assert.Check(t, err)
 		})
 	}
 }
@@ -48,7 +53,7 @@ func ndaUpload(content []byte, contentType string) storage.File {
 		OriginalName: "nda.pdf",
 		FieldName:    "templateFiles",
 		RawFile:      bytes.NewReader(content),
-		FileMetadata: storage.FileMetadata{ContentType: contentType},
+		ContentType:  contentType,
 	}
 
 	objects.SetTemplateKindHint(&file, enums.TemplateKindTrustCenterNda)

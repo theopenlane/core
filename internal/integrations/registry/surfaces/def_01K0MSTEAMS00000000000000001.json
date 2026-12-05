@@ -1,6 +1,6 @@
 {
-  "hash": "21393a9d159cc455a8257f6d3a5ec409e63532b738362b7d6bcc0a27165df3b0",
-  "version": "01M49CHH2NPBMN1CMF94JHK4SH",
+  "hash": "6dde8ceb24f7ac7cc0c0b5260b94cf94eace3d15d20a21e7bbb8259e8f2be7c4",
+  "version": "01M5D958QRHMN98E6K3ED8ZHE0",
   "surface": {
     "id": "def_01K0MSTEAMS00000000000000001",
     "credentials": [
@@ -42,6 +42,16 @@
               "defaultMessaging": {
                 "type": "boolean",
                 "title": "Default Messaging"
+              },
+              "defaultTeamId": {
+                "type": "string",
+                "title": "Default Team ID",
+                "description": "Teams team id messages post to when no team and channel are given"
+              },
+              "defaultChannel": {
+                "type": "string",
+                "title": "Default Channel",
+                "description": "Teams channel id messages post to when no team and channel are given"
               }
             },
             "additionalProperties": false,
@@ -74,7 +84,16 @@
     ],
     "operations": [
       {
+        "name": "ChannelsListOperation"
+      },
+      {
         "name": "MessageSendOperation"
+      },
+      {
+        "name": "ResourceSelection"
+      },
+      {
+        "name": "TestMessageSendOperation"
       }
     ]
   }

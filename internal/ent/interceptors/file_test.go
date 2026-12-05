@@ -10,11 +10,11 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/samber/mo"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/utils/ulids"
 	"github.com/vektah/gqlparser/v2/ast"
+	"gotest.tools/v3/assert"
+	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/common/storagetypes"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
@@ -28,14 +28,16 @@ import (
 type downloadProvider struct {
 	downloaded    []byte
 	downloadCalls int
+	lastFile      *storagetypes.File
 }
 
 func (p *downloadProvider) Upload(context.Context, io.Reader, *storagetypes.UploadFileOptions) (*storagetypes.UploadedFileMetadata, error) {
 	return &storagetypes.UploadedFileMetadata{}, nil
 }
 
-func (p *downloadProvider) Download(context.Context, *storagetypes.File, *storagetypes.DownloadFileOptions) (*storagetypes.DownloadedFileMetadata, error) {
+func (p *downloadProvider) Download(_ context.Context, file *storagetypes.File, _ *storagetypes.DownloadFileOptions) (*storagetypes.DownloadedFileMetadata, error) {
 	p.downloadCalls++
+	p.lastFile = file
 	return &storagetypes.DownloadedFileMetadata{File: p.downloaded}, nil
 }
 
@@ -82,6 +84,7 @@ func TestInterceptorPresignedURL_Base64Requested(t *testing.T) {
 		StorageVolume:       "bucket-1",
 		StorageRegion:       "us-east-1",
 		StoragePath:         "org-1/avatar.png",
+		URI:                 "s3://bucket-1/org-1/avatar.png",
 	}
 
 	query := &generated.FileQuery{}
@@ -93,14 +96,19 @@ func TestInterceptorPresignedURL_Base64Requested(t *testing.T) {
 
 	ctx := graphqlContextWithSelection("base64")
 	result, err := intercepted.Query(ctx, query)
-	require.NoError(t, err)
+	assert.NilError(t, err)
 
 	files, ok := result.([]*generated.File)
-	require.True(t, ok)
-	require.Len(t, files, 1)
+	assert.Assert(t, ok)
+	assert.Assert(t, is.Len(files, 1))
 
-	assert.Equal(t, base64.StdEncoding.EncodeToString(provider.downloaded), files[0].Base64)
-	assert.Equal(t, 1, provider.downloadCalls)
+	assert.Check(t, is.Equal(base64.StdEncoding.EncodeToString(provider.downloaded), files[0].Base64))
+	assert.Check(t, is.Equal(1, provider.downloadCalls))
+	assert.Assert(t, provider.lastFile != nil)
+	assert.Check(t, is.Equal(file.StorageVolume, provider.lastFile.Bucket))
+	assert.Check(t, is.Equal(file.URI, provider.lastFile.FullURI))
+	assert.Check(t, is.Equal(file.StoragePath, provider.lastFile.Key))
+	assert.Check(t, is.Equal(file.StorageVolume, provider.lastFile.StoredBucket()))
 }
 
 func TestInterceptorPresignedURL_Base64NotRequested(t *testing.T) {
@@ -125,14 +133,14 @@ func TestInterceptorPresignedURL_Base64NotRequested(t *testing.T) {
 
 	ctx := graphqlContextWithSelection("id")
 	result, err := intercepted.Query(ctx, query)
-	require.NoError(t, err)
+	assert.NilError(t, err)
 
 	files, ok := result.([]*generated.File)
-	require.True(t, ok)
-	require.Len(t, files, 1)
+	assert.Assert(t, ok)
+	assert.Assert(t, is.Len(files, 1))
 
-	assert.Empty(t, files[0].Base64)
-	assert.Equal(t, 0, provider.downloadCalls)
+	assert.Check(t, is.Equal("", files[0].Base64))
+	assert.Check(t, is.Equal(0, provider.downloadCalls))
 }
 
 func TestInterceptorPresignedURL_Base64DatabaseProvider(t *testing.T) {
@@ -153,14 +161,14 @@ func TestInterceptorPresignedURL_Base64DatabaseProvider(t *testing.T) {
 
 	ctx := graphqlContextWithSelection("base64")
 	result, err := intercepted.Query(ctx, query)
-	require.NoError(t, err)
+	assert.NilError(t, err)
 
 	files, ok := result.([]*generated.File)
-	require.True(t, ok)
-	require.Len(t, files, 1)
+	assert.Assert(t, ok)
+	assert.Assert(t, is.Len(files, 1))
 
-	assert.Equal(t, base64.StdEncoding.EncodeToString(file.FileContents), files[0].Base64)
-	assert.Equal(t, 0, provider.downloadCalls)
+	assert.Check(t, is.Equal(base64.StdEncoding.EncodeToString(file.FileContents), files[0].Base64))
+	assert.Check(t, is.Equal(0, provider.downloadCalls))
 }
 
 func newObjectManager(t *testing.T, provider storage.Provider) *objects.Service {
@@ -236,6 +244,10 @@ func TestInterceptorFileOrgFilter(t *testing.T) {
 			expectFilter: true,
 		},
 		{
+			name:   "full system caller is not filtered",
+			caller: (&auth.Caller{SubjectID: ulids.New().String()}).WithCapabilities(auth.CapBypassOrgFilter | auth.CapInternalOperation | auth.CapSystemSweep),
+		},
+		{
 			name:   "system admin is not filtered",
 			caller: (&auth.Caller{SubjectID: ulids.New().String()}).WithCapabilities(auth.CapSystemAdmin),
 		},
@@ -244,17 +256,17 @@ func TestInterceptorFileOrgFilter(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			traverse, ok := InterceptorFile().(intercept.TraverseFunc)
-			require.True(t, ok)
+			assert.Assert(t, ok)
 
 			query := &mockQuery{typ: generated.TypeFile}
-			require.NoError(t, traverse(auth.WithCaller(context.Background(), tc.caller), query))
+			assert.NilError(t, traverse(auth.WithCaller(context.Background(), tc.caller), query))
 
 			if !tc.expectFilter {
-				assert.Empty(t, query.predicates)
+				assert.Check(t, is.Len(query.predicates, 0))
 				return
 			}
 
-			require.NotEmpty(t, query.predicates)
+			assert.Assert(t, len(query.predicates) != 0)
 
 			selector := sql.Select("*").From(sql.Table(file.Table))
 			for _, p := range query.predicates {
@@ -262,10 +274,10 @@ func TestInterceptorFileOrgFilter(t *testing.T) {
 			}
 
 			stmt, args := selector.Query()
-			assert.Contains(t, stmt, file.FieldSystemOwned)
+			assert.Check(t, is.Contains(stmt, file.FieldSystemOwned))
 
 			if tc.expectOrgArg {
-				assert.Contains(t, args, any(orgID))
+				assert.Check(t, is.Contains(args, any(orgID)))
 			}
 		})
 	}

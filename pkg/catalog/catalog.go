@@ -19,7 +19,7 @@ import (
 
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/pkg/entitlements"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
+	"github.com/theopenlane/utils/jsonx"
 )
 
 //go:embed genjsonschema/catalog.schema.json
@@ -304,9 +304,7 @@ func (c *Catalog) EnsurePrices(ctx context.Context, sc *entitlements.StripeClien
 			existingMetadata := make(map[string]string)
 
 			if prod.Metadata != nil {
-				for k, v := range prod.Metadata {
-					existingMetadata[k] = v
-				}
+				maps.Copy(existingMetadata, prod.Metadata)
 			}
 
 			// Add missing metadata

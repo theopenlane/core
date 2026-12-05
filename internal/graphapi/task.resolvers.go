@@ -15,7 +15,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/task"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
 )
 
@@ -87,12 +87,7 @@ func (r *mutationResolver) CreateBulkCSVTask(ctx context.Context, input graphql.
 		return nil, err
 	}
 
-	inputs := make([]*generated.CreateTaskInput, 0, len(data))
-	for i := range data {
-		inputs = append(inputs, &data[i].Input)
-	}
-
-	return r.bulkCreateTask(ctx, inputs)
+	return r.bulkCreateCSVTask(ctx, data)
 }
 
 // UpdateBulkTask is the resolver for the updateBulkTask field.

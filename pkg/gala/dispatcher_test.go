@@ -184,14 +184,23 @@ func TestRiverDispatchWorkerWorkDispatchesEnvelope(t *testing.T) {
 		t.Fatalf("failed to register topic: %v", err)
 	}
 
+	const (
+		jobAttempt     = 2
+		jobMaxAttempts = 5
+	)
+
 	called := 0
 	if _, err := attachListener(runtime, Definition[runtimeTestPayload]{
 		Topic: topic,
 		Name:  "gala.test.worker.listener",
-		Handle: func(_ HandlerContext, payload runtimeTestPayload) error {
+		Handle: func(handlerContext HandlerContext, payload runtimeTestPayload) error {
 			called++
 			if payload.Message != "from-worker" {
 				t.Fatalf("unexpected payload message %q", payload.Message)
+			}
+
+			if handlerContext.lastAttempt {
+				t.Fatal("lastAttempt = true, want false before max attempts")
 			}
 
 			return nil
@@ -221,7 +230,10 @@ func TestRiverDispatchWorkerWorkDispatchesEnvelope(t *testing.T) {
 		return runtime
 	})
 
-	job := &river.Job[EnvelopeArgs]{Args: args}
+	job := &river.Job[EnvelopeArgs]{
+		JobRow: &rivertype.JobRow{Attempt: jobAttempt, MaxAttempts: jobMaxAttempts},
+		Args:   args,
+	}
 	if err := worker.Work(context.Background(), job); err != nil {
 		t.Fatalf("unexpected worker error: %v", err)
 	}
@@ -231,49 +243,128 @@ func TestRiverDispatchWorkerWorkDispatchesEnvelope(t *testing.T) {
 	}
 }
 
-// TestRiverDispatchWorkerPreservesCancellation verifies River's worker timeout
-// reaches listeners instead of being removed before dispatch.
-func TestRiverDispatchWorkerPreservesCancellation(t *testing.T) {
-	runtime := newTestGala(t, nil)
+// TestRiverDispatchWorkerSetsLastAttempt verifies the worker derives lastAttempt from the job row.
+func TestRiverDispatchWorkerSetsLastAttempt(t *testing.T) {
+	const maxAttempts = 3
 
-	topic := Topic[runtimeTestPayload]{Name: TopicName("gala.test.worker.cancellation")}
-	if err := registerTopic(runtime.registry, topic); err != nil {
-		t.Fatalf("failed to register topic: %v", err)
+	tests := []struct {
+		name      string
+		attempt   int
+		wantFired bool
+	}{
+		{name: "attempt equals max", attempt: maxAttempts, wantFired: true},
+		{name: "attempt below max", attempt: maxAttempts - 1},
 	}
 
-	if _, err := attachListener(runtime, Definition[runtimeTestPayload]{
-		Topic: topic,
-		Name:  "gala.test.worker.cancellation.listener",
-		Handle: func(handlerContext HandlerContext, _ runtimeTestPayload) error {
+	errHandler := errors.New("handler failed")
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			runtime := newTestGala(t, nil)
+
+			topic := Topic[runtimeTestPayload]{Name: TopicName("gala.test.worker.exhausted")}
+			if err := registerTopic(runtime.registry, topic); err != nil {
+				t.Fatalf("failed to register topic: %v", err)
+			}
+
+			fired := 0
+			if _, err := attachListener(runtime, Definition[runtimeTestPayload]{
+				Topic:       topic,
+				Name:        "gala.test.worker.exhausted.listener",
+				Handle:      func(HandlerContext, runtimeTestPayload) error { return errHandler },
+				OnExhausted: func(context.Context, runtimeTestPayload, error) { fired++ },
+			}); err != nil {
+				t.Fatalf("failed to register listener: %v", err)
+			}
+
+			encodedPayload, err := json.Marshal(runtimeTestPayload{Message: "from-worker"})
+			if err != nil {
+				t.Fatalf("failed to encode payload: %v", err)
+			}
+
+			args, err := newRiverDispatchArgs(Envelope{
+				ID:              NewEventID(),
+				Topic:           topic.Name,
+				Payload:         encodedPayload,
+				ContextSnapshot: testCallerSnapshot(t, runtime),
+			})
+			if err != nil {
+				t.Fatalf("failed to build river args: %v", err)
+			}
+
+			worker := newRiverDispatchWorker(func() *Gala { return runtime })
+
+			err = worker.Work(context.Background(), &river.Job[EnvelopeArgs]{
+				JobRow: &rivertype.JobRow{Attempt: tc.attempt, MaxAttempts: maxAttempts},
+				Args:   args,
+			})
+			if !errors.Is(err, errHandler) {
+				t.Fatalf("worker error = %v, want %v", err, errHandler)
+			}
+
+			if got := fired == 1; got != tc.wantFired || fired > 1 {
+				t.Fatalf("OnExhausted fired %d times, want fired=%v", fired, tc.wantFired)
+			}
+		})
+	}
+}
+
+// TestRiverDispatchWorkerPreservesCancellation verifies River's worker timeout
+// reaches listeners and is returned whether or not the listener reports it.
+func TestRiverDispatchWorkerPreservesCancellation(t *testing.T) {
+	handlers := map[string]func(HandlerContext, runtimeTestPayload) error{
+		"listener returns the context error": func(handlerContext HandlerContext, _ runtimeTestPayload) error {
 			return handlerContext.Context.Err()
 		},
-	}); err != nil {
-		t.Fatalf("failed to register listener: %v", err)
+		"listener returns nil": func(HandlerContext, runtimeTestPayload) error {
+			return nil
+		},
 	}
 
-	encodedPayload, err := json.Marshal(runtimeTestPayload{Message: "cancelled"})
-	if err != nil {
-		t.Fatalf("failed to encode payload: %v", err)
-	}
+	for name, handle := range handlers {
+		t.Run(name, func(t *testing.T) {
+			runtime := newTestGala(t, nil)
 
-	envelope := Envelope{
-		ID:              NewEventID(),
-		Topic:           topic.Name,
-		Payload:         encodedPayload,
-		ContextSnapshot: testCallerSnapshot(t, runtime),
-	}
-	args, err := newRiverDispatchArgs(envelope)
-	if err != nil {
-		t.Fatalf("failed to build river args: %v", err)
-	}
+			topic := Topic[runtimeTestPayload]{Name: TopicName("gala.test.worker.cancellation")}
+			if err := registerTopic(runtime.registry, topic); err != nil {
+				t.Fatalf("failed to register topic: %v", err)
+			}
 
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
+			if _, err := attachListener(runtime, Definition[runtimeTestPayload]{
+				Topic:  topic,
+				Name:   "gala.test.worker.cancellation.listener",
+				Handle: handle,
+			}); err != nil {
+				t.Fatalf("failed to register listener: %v", err)
+			}
 
-	worker := newRiverDispatchWorker(func() *Gala { return runtime })
-	err = worker.Work(ctx, &river.Job[EnvelopeArgs]{Args: args})
-	if !errors.Is(err, context.Canceled) {
-		t.Fatalf("expected listener to observe context cancellation, got %v", err)
+			encodedPayload, err := json.Marshal(runtimeTestPayload{Message: "cancelled"})
+			if err != nil {
+				t.Fatalf("failed to encode payload: %v", err)
+			}
+
+			envelope := Envelope{
+				ID:              NewEventID(),
+				Topic:           topic.Name,
+				Payload:         encodedPayload,
+				ContextSnapshot: testCallerSnapshot(t, runtime),
+			}
+
+			args, err := newRiverDispatchArgs(envelope)
+			if err != nil {
+				t.Fatalf("failed to build river args: %v", err)
+			}
+
+			ctx, cancel := context.WithCancel(context.Background())
+			cancel()
+
+			worker := newRiverDispatchWorker(func() *Gala { return runtime })
+
+			err = worker.Work(ctx, &river.Job[EnvelopeArgs]{JobRow: &rivertype.JobRow{}, Args: args})
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("expected the worker to return the context cancellation, got %v", err)
+			}
+		})
 	}
 }
 
@@ -453,5 +544,50 @@ func TestSoftStopKeepsInFlightJobsRunning(t *testing.T) {
 		}
 	case <-time.After(30 * time.Second):
 		t.Fatal("listener never completed")
+	}
+}
+
+func TestCompleteJobsInlineFinishesJobBeforeNextOneRuns(t *testing.T) {
+	fixture := NewTestGala(t, WithTestWorkerCount(1), WithTestCompleteJobsInline(true))
+
+	topic := NamespacedTopic[runtimeTestPayload](Mutation, "GalaCompleteInline")
+
+	runningDuringSecondJob := make(chan int, 1)
+
+	if _, err := Register(fixture.Gala, Definition[runtimeTestPayload]{
+		Topic: topic,
+		Handle: func(handlerContext HandlerContext, payload runtimeTestPayload) error {
+			if payload.Message != "second" {
+				return nil
+			}
+
+			params := river.NewJobListParams().States(rivertype.JobStateRunning)
+
+			running, err := fixture.Gala.jobController.JobList(handlerContext.Context, params)
+			if err != nil {
+				return err
+			}
+
+			runningDuringSecondJob <- len(running.Jobs)
+
+			return nil
+		},
+	}); err != nil {
+		t.Fatalf("failed to register listener: %v", err)
+	}
+
+	for _, message := range []string{"first", "second"} {
+		if _, err := fixture.Gala.EmitWithHeaders(context.Background(), topic.Name, runtimeTestPayload{Message: message}, Headers{}); err != nil {
+			t.Fatalf("failed to emit event: %v", err)
+		}
+	}
+
+	select {
+	case running := <-runningDuringSecondJob:
+		if running != 1 {
+			t.Fatalf("expected only the second job running, got %d running jobs", running)
+		}
+	case <-time.After(30 * time.Second):
+		t.Fatal("second job never ran")
 	}
 }

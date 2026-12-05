@@ -9,12 +9,11 @@ import (
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
-	"github.com/samber/lo"
-
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/utils/ulids"
+
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	"github.com/theopenlane/core/v2/internal/testutils"
-	"github.com/theopenlane/utils/ulids"
 )
 
 // controlReportTestData holds entity IDs seeded by seedControlReportTestData
@@ -72,7 +71,7 @@ func seedControlReportTestData(ctx context.Context, t *testing.T, primaryControl
 	(&th.EvidenceBuilder{
 		Client:    suite.Client,
 		ControlID: primaryControlID,
-		Status:    lo.ToPtr(enums.EvidenceStatusAuditorApproved),
+		Status:    new(enums.EvidenceStatusAuditorApproved),
 	}).MustNew(ctx, t)
 
 	policy := (&th.InternalPolicyBuilder{Client: suite.Client}).MustNew(ctx, t)
@@ -112,7 +111,7 @@ func seedControlReportTestData(ctx context.Context, t *testing.T, primaryControl
 	// system mapping scenario: unique refCodes per call prevent cross-test interference
 	sysRefA := ulids.New().String()
 	sysRefB := ulids.New().String()
-	sysFramework := lo.ToPtr("SOC 2")
+	sysFramework := new("SOC 2")
 
 	sysControlA := (&th.ControlBuilder{
 		Client:             suite.Client,
@@ -207,13 +206,13 @@ func TestQueryControlReports(t *testing.T) {
 		},
 		{
 			name:            "happy path, with first set",
-			first:           lo.ToPtr(int64(5)),
+			first:           new(int64(5)),
 			ctx:             localTestOrg.Owner.UserCtx,
 			expectedResults: 5,
 		},
 		{
 			name:            "happy path, with last set by admin",
-			last:            lo.ToPtr(int64(3)),
+			last:            new(int64(3)),
 			ctx:             localTestOrg.Admin.UserCtx,
 			expectedResults: 3,
 		},
@@ -328,6 +327,92 @@ func TestQueryControlReports(t *testing.T) {
 	th.CleanupOrganizationDataWithContext(orgUser.Owner.UserCtx, t)
 }
 
+func TestControlReportEvidence_ProgramFilters(t *testing.T) {
+	t.Parallel()
+
+	org := suite.SeedOrgOwner(t)
+	ctx := org.Owner.UserCtx
+
+	program := (&th.ProgramBuilder{Client: suite.Client}).MustNew(ctx, t)
+
+	secondProgram := (&th.ProgramBuilder{Client: suite.Client}).MustNew(ctx, t)
+
+	control := (&th.ControlBuilder{Client: suite.Client, ProgramID: program.ID}).MustNew(ctx, t)
+	secondControl := (&th.ControlBuilder{Client: suite.Client, ProgramID: program.ID}).MustNew(ctx, t)
+
+	selectedControl := (&th.ControlBuilder{Client: suite.Client, ProgramID: program.ID}).MustNew(ctx, t)
+
+	(&th.EvidenceBuilder{
+		Client:    suite.Client,
+		ControlID: control.ID,
+	}).MustNew(ctx, t)
+
+	(&th.EvidenceBuilder{
+		Client:    suite.Client,
+		ControlID: secondControl.ID,
+		ProgramID: secondProgram.ID,
+	}).MustNew(ctx, t)
+
+	(&th.EvidenceBuilder{
+		Client:    suite.Client,
+		ControlID: selectedControl.ID,
+		ProgramID: program.ID,
+	}).MustNew(ctx, t)
+
+	tt := []struct {
+		name          string
+		controlID     string
+		shouldFilter  bool
+		expectedCount int64
+	}{
+		{
+			name:          "unassigned evidence should be counted without a program filter",
+			controlID:     control.ID,
+			expectedCount: 1,
+		},
+		{
+			name:         "unassigned evidence must be excluded if filtering by program",
+			controlID:    control.ID,
+			shouldFilter: true,
+		},
+		{
+			name:         "evidence in the second program must be excluded",
+			controlID:    secondControl.ID,
+			shouldFilter: true,
+		},
+		{
+			name:          "evidence in the selected program must be counted",
+			controlID:     selectedControl.ID,
+			shouldFilter:  true,
+			expectedCount: 1,
+		},
+	}
+
+	for _, tc := range tt {
+		t.Run(tc.name, func(t *testing.T) {
+
+			where := &testclient.ControlWhereInput{ID: new(tc.controlID)}
+			if tc.shouldFilter {
+				where.HasProgramsWith = []*testclient.ProgramWhereInput{{IDIn: []string{program.ID}}}
+			}
+
+			resp, err := suite.Client.API.GetControlReports(ctx, nil, nil, nil, nil, nil, where)
+			assert.NilError(t, err)
+			assert.Assert(t, resp != nil)
+			assert.Assert(t, is.Len(resp.ControlReports.Edges, 1))
+
+			report := resp.ControlReports.Edges[0].Node
+
+			assert.Check(t, is.Equal(tc.controlID, report.ID))
+			assert.Assert(t, report.EvidenceStatus != nil)
+			assert.Check(t, is.Equal(tc.expectedCount, report.EvidenceStatus.TotalCount))
+			assert.Check(t, is.Len(report.EvidenceStatus.CountByStatus, int(tc.expectedCount)))
+		})
+	}
+
+	th.CleanupOrganizationDataWithContext(ctx, t)
+}
+
 func TestQueryControlReportsByCategory(t *testing.T) {
 	t.Parallel()
 
@@ -366,7 +451,7 @@ func TestQueryControlReportsByCategory(t *testing.T) {
 		{
 			name:               "happy path, filter by category",
 			ctx:                localTestOrg.Owner.UserCtx,
-			where:              &testclient.ControlWhereInput{Category: lo.ToPtr(cat1)},
+			where:              &testclient.ControlWhereInput{Category: new(cat1)},
 			expectedCategories: 1,
 		},
 		{

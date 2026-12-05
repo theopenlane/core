@@ -1479,6 +1479,30 @@ func (f OrganizationMutationRuleFunc) EvalMutation(ctx context.Context, m genera
 	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.OrganizationMutation", m)
 }
 
+// The OrganizationBrandingSettingQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type OrganizationBrandingSettingQueryRuleFunc func(context.Context, *generated.OrganizationBrandingSettingQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f OrganizationBrandingSettingQueryRuleFunc) EvalQuery(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.OrganizationBrandingSettingQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("generated/privacy: unexpected query type %T, expect *generated.OrganizationBrandingSettingQuery", q)
+}
+
+// The OrganizationBrandingSettingMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type OrganizationBrandingSettingMutationRuleFunc func(context.Context, *generated.OrganizationBrandingSettingMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f OrganizationBrandingSettingMutationRuleFunc) EvalMutation(ctx context.Context, m generated.Mutation) error {
+	if m, ok := m.(*generated.OrganizationBrandingSettingMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.OrganizationBrandingSettingMutation", m)
+}
+
 // The OrganizationSettingQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type OrganizationSettingQueryRuleFunc func(context.Context, *generated.OrganizationSettingQuery) error
@@ -1671,6 +1695,54 @@ func (f RemediationMutationRuleFunc) EvalMutation(ctx context.Context, m generat
 	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.RemediationMutation", m)
 }
 
+// The ReportQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type ReportQueryRuleFunc func(context.Context, *generated.ReportQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f ReportQueryRuleFunc) EvalQuery(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.ReportQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("generated/privacy: unexpected query type %T, expect *generated.ReportQuery", q)
+}
+
+// The ReportMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type ReportMutationRuleFunc func(context.Context, *generated.ReportMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f ReportMutationRuleFunc) EvalMutation(ctx context.Context, m generated.Mutation) error {
+	if m, ok := m.(*generated.ReportMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.ReportMutation", m)
+}
+
+// The ReportMembershipQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type ReportMembershipQueryRuleFunc func(context.Context, *generated.ReportMembershipQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f ReportMembershipQueryRuleFunc) EvalQuery(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.ReportMembershipQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("generated/privacy: unexpected query type %T, expect *generated.ReportMembershipQuery", q)
+}
+
+// The ReportMembershipMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type ReportMembershipMutationRuleFunc func(context.Context, *generated.ReportMembershipMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f ReportMembershipMutationRuleFunc) EvalMutation(ctx context.Context, m generated.Mutation) error {
+	if m, ok := m.(*generated.ReportMembershipMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.ReportMembershipMutation", m)
+}
+
 // The ReviewQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type ReviewQueryRuleFunc func(context.Context, *generated.ReviewQuery) error
@@ -1765,6 +1837,54 @@ func (f ScanMutationRuleFunc) EvalMutation(ctx context.Context, m generated.Muta
 		return f(ctx, m)
 	}
 	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.ScanMutation", m)
+}
+
+// The ShareLinkQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type ShareLinkQueryRuleFunc func(context.Context, *generated.ShareLinkQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f ShareLinkQueryRuleFunc) EvalQuery(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.ShareLinkQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("generated/privacy: unexpected query type %T, expect *generated.ShareLinkQuery", q)
+}
+
+// The ShareLinkMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type ShareLinkMutationRuleFunc func(context.Context, *generated.ShareLinkMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f ShareLinkMutationRuleFunc) EvalMutation(ctx context.Context, m generated.Mutation) error {
+	if m, ok := m.(*generated.ShareLinkMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.ShareLinkMutation", m)
+}
+
+// The ShareLinkAccessEventQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type ShareLinkAccessEventQueryRuleFunc func(context.Context, *generated.ShareLinkAccessEventQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f ShareLinkAccessEventQueryRuleFunc) EvalQuery(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.ShareLinkAccessEventQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("generated/privacy: unexpected query type %T, expect *generated.ShareLinkAccessEventQuery", q)
+}
+
+// The ShareLinkAccessEventMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type ShareLinkAccessEventMutationRuleFunc func(context.Context, *generated.ShareLinkAccessEventMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f ShareLinkAccessEventMutationRuleFunc) EvalMutation(ctx context.Context, m generated.Mutation) error {
+	if m, ok := m.(*generated.ShareLinkAccessEventMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.ShareLinkAccessEventMutation", m)
 }
 
 // The StandardQueryRuleFunc type is an adapter to allow the use of ordinary
@@ -2660,6 +2780,8 @@ func queryFilter(q generated.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *generated.OrganizationQuery:
 		return q.Filter(), nil
+	case *generated.OrganizationBrandingSettingQuery:
+		return q.Filter(), nil
 	case *generated.OrganizationSettingQuery:
 		return q.Filter(), nil
 	case *generated.PasswordResetTokenQuery:
@@ -2676,6 +2798,10 @@ func queryFilter(q generated.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *generated.RemediationQuery:
 		return q.Filter(), nil
+	case *generated.ReportQuery:
+		return q.Filter(), nil
+	case *generated.ReportMembershipQuery:
+		return q.Filter(), nil
 	case *generated.ReviewQuery:
 		return q.Filter(), nil
 	case *generated.RiskQuery:
@@ -2683,6 +2809,10 @@ func queryFilter(q generated.Query) (Filter, error) {
 	case *generated.SLADefinitionQuery:
 		return q.Filter(), nil
 	case *generated.ScanQuery:
+		return q.Filter(), nil
+	case *generated.ShareLinkQuery:
+		return q.Filter(), nil
+	case *generated.ShareLinkAccessEventQuery:
 		return q.Filter(), nil
 	case *generated.StandardQuery:
 		return q.Filter(), nil
@@ -2867,6 +2997,8 @@ func mutationFilter(m generated.Mutation) (Filter, error) {
 		return m.Filter(), nil
 	case *generated.OrganizationMutation:
 		return m.Filter(), nil
+	case *generated.OrganizationBrandingSettingMutation:
+		return m.Filter(), nil
 	case *generated.OrganizationSettingMutation:
 		return m.Filter(), nil
 	case *generated.PasswordResetTokenMutation:
@@ -2883,6 +3015,10 @@ func mutationFilter(m generated.Mutation) (Filter, error) {
 		return m.Filter(), nil
 	case *generated.RemediationMutation:
 		return m.Filter(), nil
+	case *generated.ReportMutation:
+		return m.Filter(), nil
+	case *generated.ReportMembershipMutation:
+		return m.Filter(), nil
 	case *generated.ReviewMutation:
 		return m.Filter(), nil
 	case *generated.RiskMutation:
@@ -2890,6 +3026,10 @@ func mutationFilter(m generated.Mutation) (Filter, error) {
 	case *generated.SLADefinitionMutation:
 		return m.Filter(), nil
 	case *generated.ScanMutation:
+		return m.Filter(), nil
+	case *generated.ShareLinkMutation:
+		return m.Filter(), nil
+	case *generated.ShareLinkAccessEventMutation:
 		return m.Filter(), nil
 	case *generated.StandardMutation:
 		return m.Filter(), nil

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/samber/lo"
+
 	"github.com/theopenlane/core/v2/internal/controls"
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 
@@ -12,20 +14,21 @@ import (
 	"github.com/brianvoe/gofakeit/v7"
 	"github.com/riverqueue/river/riverdriver/riverpgxv5"
 	"github.com/riverqueue/river/rivertest"
-	"github.com/samber/lo"
-	"github.com/stoewer/go-strcase"
-	"github.com/stretchr/testify/require"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
+	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/utils/ulids"
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/jobspec"
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customdomain"
+	"github.com/theopenlane/core/v2/internal/ent/generated/mappedcontrol"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
+	"github.com/theopenlane/core/v2/pkg/urlx"
 )
 
 func TestQueryTrustCenterByID(t *testing.T) {
@@ -189,7 +192,7 @@ func TestQueryTrustCenters(t *testing.T) {
 					{
 						HasCustomDomainWith: []*testclient.CustomDomainWhereInput{
 							{
-								CnameRecord: lo.ToPtr("non-existent-domain.com"),
+								CnameRecord: new("non-existent-domain.com"),
 							},
 						},
 					},
@@ -281,16 +284,6 @@ func TestMutationCreateTrustCenter(t *testing.T) {
 			ctx:    localTestUser.Owner.UserCtx,
 		},
 		{
-			name: "happy path with settings for different organization",
-			request: testclient.CreateTrustCenterInput{
-				CreateTrustCenterSetting: &testclient.CreateTrustCenterSettingInput{
-					Title: lo.ToPtr(gofakeit.Name()),
-				},
-			},
-			client: suite.Client.API,
-			ctx:    localTestUser.Owner.UserCtx,
-		},
-		{
 			name:        "not authorized",
 			request:     testclient.CreateTrustCenterInput{},
 			client:      suite.Client.API,
@@ -325,24 +318,17 @@ func TestMutationCreateTrustCenter(t *testing.T) {
 				assert.Check(t, resp.CreateTrustCenter.TrustCenter.CustomDomainID == nil)
 			}
 
-			// Verify slug is the lowercased, alphanumeric version of the org name
+			// Verify slug is the [a-z0-9-] reduction of the org name
 			// Get the organization to check its name using a context that allows database access
 			dbCtx := th.SetInternalContext(tc.ctx, suite.Client.DB)
 			org, err := suite.Client.DB.Organization.Get(dbCtx, *resp.CreateTrustCenter.TrustCenter.OwnerID)
 			assert.NilError(t, err)
 
-			// Generate expected slug: remove non-alphanumeric chars and lowercase
-			expectedSlug := strcase.KebabCase(org.Name)
-			require.NotNil(t, resp.CreateTrustCenter.TrustCenter.Slug)
+			expectedSlug := urlx.Slug(org.Name)
+			assert.Assert(t, resp.CreateTrustCenter.TrustCenter.Slug != nil)
 			assert.Equal(t, expectedSlug, *resp.CreateTrustCenter.TrustCenter.Slug)
 			setting := resp.CreateTrustCenter.TrustCenter.GetSetting()
-			if tc.request.CreateTrustCenterSetting != nil && tc.request.CreateTrustCenterSetting.Title != nil {
-				assert.Assert(t, setting != nil)
-				assert.Assert(t, setting.Title != nil)
-				assert.Equal(t, *tc.request.CreateTrustCenterSetting.Title, *setting.Title)
-			} else {
-				assert.Equal(t, fmt.Sprintf("%s Trust Center", org.Name), *setting.Title)
-			}
+			assert.Equal(t, fmt.Sprintf("%s Trust Center", org.Name), *setting.Title)
 
 			// ensure trust center preview settings object is created
 			assert.Assert(t, resp.CreateTrustCenter.TrustCenter.PreviewSetting != nil)
@@ -354,8 +340,8 @@ func TestMutationCreateTrustCenter(t *testing.T) {
 
 			// get controls for the trust center standard and ensure they are added to the trust center
 			controlsResp, err := tc.client.GetControls(tc.ctx, nil, nil, nil, nil, nil, &testclient.ControlWhereInput{
-				IsTrustCenterControl: lo.ToPtr(true),
-				SystemOwned:          lo.ToPtr(false),
+				IsTrustCenterControl: new(true),
+				SystemOwned:          new(false),
 			})
 			assert.NilError(t, err)
 			assert.Assert(t, controlsResp != nil)
@@ -502,9 +488,9 @@ func TestMutationUpdateTrustCenter(t *testing.T) {
 			trustCenterID: trustCenter.ID,
 			request: testclient.UpdateTrustCenterInput{
 				UpdateTrustCenterSetting: &testclient.UpdateTrustCenterSettingInput{
-					Title:        lo.ToPtr("Updated Trust Center Title"),
-					Overview:     lo.ToPtr("Updated Trust Center Overview"),
-					PrimaryColor: lo.ToPtr("#FF5733"),
+					Title:        new("Updated Trust Center Title"),
+					Overview:     new("Updated Trust Center Overview"),
+					PrimaryColor: new("#FF5733"),
 				},
 				AddPost: &testclient.CreateNoteInput{
 					Text: "Adding a post about obtaining our FedRamp Moderate compliance attestation.",
@@ -625,6 +611,102 @@ func TestMutationUpdateTrustCenter(t *testing.T) {
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
 }
 
+func TestMutationTrustCenter_AdminOnlyDirective(t *testing.T) {
+	t.Parallel()
+
+	freshOrg := th.CreateFreshOrgWithTrustCenter(t)
+
+	ownerCtx := freshOrg.Owner.UserCtx
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(ownerCtx, t)
+	})
+
+	// add existing shared user so we can reuse client
+	(&th.OrgMemberBuilder{
+		Client: suite.Client,
+		UserID: th.SharedTestUser1.ID,
+		Role:   enums.RoleAdmin.String(),
+	}).MustNew(ownerCtx, t)
+
+	t.Run("system admin can update pirsch fields", func(t *testing.T) {
+		input := testclient.UpdateTrustCenterInput{
+			PirschDomainID:           lo.ToPtr(ulids.New().String()),
+			PirschIdentificationCode: lo.ToPtr(ulids.New().String()),
+			PirschAccessLink:         lo.ToPtr("https://pirsch.theopenlane.io/access"),
+		}
+		_, err := suite.Client.API.UpdateTrustCenter(th.SharedSystemAdminUser.UserCtx, freshOrg.TrustCenter.ID, input)
+		assert.NilError(t, err)
+
+		resp, err := suite.Client.API.GetTrustCenterByID(th.SharedSystemAdminUser.UserCtx, freshOrg.TrustCenter.ID)
+		assert.NilError(t, err)
+
+		assert.DeepEqual(t, resp.TrustCenter.PirschDomainID, input.PirschDomainID)
+		assert.DeepEqual(t, resp.TrustCenter.PirschIdentificationCode, input.PirschIdentificationCode)
+		assert.DeepEqual(t, resp.TrustCenter.PirschAccessLink, input.PirschAccessLink)
+	})
+
+	tt := []struct {
+		name  string
+		input testclient.UpdateTrustCenterInput
+	}{
+		{
+			name: "cannot set domain ID",
+			input: testclient.UpdateTrustCenterInput{
+				PirschDomainID: lo.ToPtr(ulids.New().String()),
+			},
+		},
+		{
+			name: "cannot set identification code",
+			input: testclient.UpdateTrustCenterInput{
+				PirschIdentificationCode: lo.ToPtr(ulids.New().String()),
+			},
+		},
+		{
+			name: "cannot set access link",
+			input: testclient.UpdateTrustCenterInput{
+				PirschAccessLink: lo.ToPtr("https://pirsch.theopenlane.io/other-access"),
+			},
+		},
+		{
+			name: "cannot clear domain ID",
+			input: testclient.UpdateTrustCenterInput{
+				ClearPirschDomainID: new(true),
+			},
+		},
+		{
+			name: "cannot clear identification code",
+			input: testclient.UpdateTrustCenterInput{
+				ClearPirschIdentificationCode: new(true),
+			},
+		},
+		{
+			name: "cannot clear access link",
+			input: testclient.UpdateTrustCenterInput{
+				ClearPirschAccessLink: new(true),
+			},
+		},
+		{
+			name: "cannot set all Pirsch fields",
+			input: testclient.UpdateTrustCenterInput{
+				PirschDomainID:           lo.ToPtr(ulids.New().String()),
+				PirschIdentificationCode: lo.ToPtr(ulids.New().String()),
+				PirschAccessLink:         lo.ToPtr("https://pirsch.theopenlane.io/other-access"),
+			},
+		},
+	}
+
+	for _, tc := range tt {
+		t.Run(tc.name, func(t *testing.T) {
+
+			orgAdminCtx := auth.NewTestContextWithOrgID(th.SharedTestUser1.ID, freshOrg.OrganizationID, auth.WithOrganizationRole(auth.AdminRole))
+
+			_, err := suite.Client.API.UpdateTrustCenter(orgAdminCtx, freshOrg.TrustCenter.ID, tc.input)
+			assert.ErrorContains(t, err, "attempted to set read only field")
+		})
+	}
+}
+
 func TestMutationDeleteTrustCenter(t *testing.T) {
 	t.Parallel()
 	tcOrg := th.CreateFreshOrgWithTrustCenter(t)
@@ -698,7 +780,7 @@ func TestQueryTrustCenterAsAnonymousUser(t *testing.T) {
 	_, err := suite.Client.API.CreateTrustCenterEntity(tcOrg.Owner.UserCtx, testclient.CreateTrustCenterEntityInput{
 		Name:          "test entity 1",
 		TrustCenterID: &trustCenter.ID,
-		URL:           lo.ToPtr(gofakeit.URL()),
+		URL:           new(gofakeit.URL()),
 	}, logoFile, nil)
 	assert.NilError(t, err)
 
@@ -756,8 +838,8 @@ func TestQueryTrustCenterAsAnonymousUser(t *testing.T) {
 	_, err = suite.Client.API.CreateTrustCenterFaq(tcOrg.Owner.UserCtx, testclient.CreateTrustCenterFAQInput{
 		NoteID:        faqNote.ID,
 		TrustCenterID: &trustCenter.ID,
-		ReferenceLink: lo.ToPtr("https://example.com/faq"),
-		DisplayOrder:  lo.ToPtr(int64(1)),
+		ReferenceLink: new("https://example.com/faq"),
+		DisplayOrder:  new(int64(1)),
 	})
 	assert.NilError(t, err)
 
@@ -943,6 +1025,65 @@ func TestQueryTrustCenterAsAnonymousUser(t *testing.T) {
 		assert.Check(t, resp.Controls.Edges[0].Node.RefCode != "")
 	})
 
+	publicSource := (&th.ControlBuilder{Client: suite.Client, AllFields: true}).MustNew(tcOrg.Owner.UserCtx, t)
+	hiddenSource := (&th.ControlBuilder{Client: suite.Client, AllFields: true}).MustNew(tcOrg.Owner.UserCtx, t)
+
+	publicRepresentation := gofakeit.HipsterSentence()
+	_, err = suite.Client.API.UpdateControl(tcOrg.Owner.UserCtx, publicSource.ID, testclient.UpdateControlInput{
+		PublicRepresentation: &publicRepresentation,
+	})
+	assert.NilError(t, err)
+
+	publicResp, err := suite.Client.API.CreateTrustCenterControlFromControl(tcOrg.Owner.UserCtx, publicSource.ID, &enums.TrustCenterControlVisibilityPubliclyVisible)
+	assert.NilError(t, err)
+
+	hiddenResp, err := suite.Client.API.CreateTrustCenterControlFromControl(tcOrg.Owner.UserCtx, hiddenSource.ID, nil)
+	assert.NilError(t, err)
+
+	publicTC := publicResp.CreateTrustCenterControlFromControl.Control
+	hiddenTC := hiddenResp.CreateTrustCenterControlFromControl.Control
+
+	t.Run("trust center control created from control copies public fields", func(t *testing.T) {
+		assert.Check(t, is.Equal(publicTC.RefCode, controls.TrustCenterReferenceFramework+"-"+publicSource.RefCode))
+		assert.Check(t, is.Equal(*publicTC.ReferenceFramework, controls.TrustCenterReferenceFramework))
+		assert.Check(t, is.Equal(*publicTC.Title, publicSource.Title))
+		assert.Check(t, is.Equal(*publicTC.Description, publicRepresentation))
+		assert.Check(t, is.Equal(*publicTC.Category, publicSource.Category))
+		assert.Check(t, is.Equal(*publicTC.Subcategory, publicSource.Subcategory))
+		assert.Check(t, is.Equal(*publicTC.Source, enums.ControlSourceUserDefined))
+		assert.Check(t, *publicTC.IsTrustCenterControl)
+		assert.Check(t, is.Equal(*publicTC.TrustCenterVisibility, enums.TrustCenterControlVisibilityPubliclyVisible))
+
+		assert.Check(t, is.Equal(*hiddenTC.TrustCenterVisibility, enums.TrustCenterControlVisibilityNotVisible))
+	})
+
+	t.Run("trust center control created from control is mapped to the source control", func(t *testing.T) {
+		mapped, err := suite.Client.DB.MappedControl.Query().
+			Where(
+				mappedcontrol.HasFromControlsWith(control.ID(publicSource.ID)),
+				mappedcontrol.HasToControlsWith(control.ID(publicTC.ID)),
+			).
+			Exist(dbCtx)
+		assert.NilError(t, err)
+		assert.Check(t, mapped)
+	})
+
+	t.Run("anonymous user only sees publicly visible trust center controls created from controls", func(t *testing.T) {
+		anonCtx := th.CreateAnonymousTrustCenterContext(trustCenter.ID, tcOrg.OrganizationID)
+
+		resp, err := suite.Client.API.GetTrustCenterControls(anonCtx)
+		assert.NilError(t, err)
+
+		ids := lo.Map(resp.Controls.Edges, func(e *testclient.GetTrustCenterControls_Controls_Edges, _ int) string {
+			return e.Node.ID
+		})
+
+		assert.Check(t, is.Len(ids, 2))
+		assert.Check(t, is.Contains(ids, tcControl.ID))
+		assert.Check(t, is.Contains(ids, publicTC.ID))
+		assert.Check(t, !lo.Contains(ids, hiddenTC.ID))
+	})
+
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
 	th.CleanupOrganizationDataWithContext(tcOrg2.Owner.UserCtx, t)
 }
@@ -1034,8 +1175,8 @@ func TestMutationUpdateTrustCenterSetting(t *testing.T) {
 			settingID: trustCenter.Edges.Setting.ID,
 			logoPath:  th.LogoFilePath,
 			updateInput: testclient.UpdateTrustCenterSettingInput{
-				Title:        lo.ToPtr("Updated Title with Logo"),
-				PrimaryColor: lo.ToPtr("#FF5733"),
+				Title:        new("Updated Title with Logo"),
+				PrimaryColor: new("#FF5733"),
 			},
 			client: suite.Client.API,
 			ctx:    tcOrg.Admin.UserCtx,
@@ -1080,9 +1221,9 @@ func TestMutationUpdateTrustCenterSetting(t *testing.T) {
 			settingID: trustCenter.Edges.Setting.ID,
 			logoPath:  "", // No logo file
 			updateInput: testclient.UpdateTrustCenterSettingInput{
-				Title:        lo.ToPtr("Updated Title Only"),
-				Overview:     lo.ToPtr("Updated Overview"),
-				PrimaryColor: lo.ToPtr("#00FF00"),
+				Title:        new("Updated Title Only"),
+				Overview:     new("Updated Overview"),
+				PrimaryColor: new("#00FF00"),
 			},
 			client: suite.Client.API,
 			ctx:    tcOrg.Owner.UserCtx,
@@ -1091,7 +1232,7 @@ func TestMutationUpdateTrustCenterSetting(t *testing.T) {
 			name:      "happy path - update theme mode to EASY",
 			settingID: trustCenter.Edges.Setting.ID,
 			updateInput: testclient.UpdateTrustCenterSettingInput{
-				ThemeMode: lo.ToPtr(enums.TrustCenterThemeModeEasy),
+				ThemeMode: new(enums.TrustCenterThemeModeEasy),
 			},
 			client: suite.Client.API,
 			ctx:    tcOrg.Owner.UserCtx,
@@ -1100,7 +1241,7 @@ func TestMutationUpdateTrustCenterSetting(t *testing.T) {
 			name:      "happy path - update theme mode to ADVANCED",
 			settingID: trustCenter.Edges.Setting.ID,
 			updateInput: testclient.UpdateTrustCenterSettingInput{
-				ThemeMode: lo.ToPtr(enums.TrustCenterThemeModeAdvanced),
+				ThemeMode: new(enums.TrustCenterThemeModeAdvanced),
 			},
 			client: suite.Client.API,
 			ctx:    tcOrg.Owner.UserCtx,
@@ -1109,7 +1250,7 @@ func TestMutationUpdateTrustCenterSetting(t *testing.T) {
 			name:      "happy path - update font",
 			settingID: trustCenter.Edges.Setting.ID,
 			updateInput: testclient.UpdateTrustCenterSettingInput{
-				Font: lo.ToPtr("Arial, sans-serif"),
+				Font: new("Arial, sans-serif"),
 			},
 			client: suite.Client.API,
 			ctx:    tcOrg.Owner.UserCtx,
@@ -1118,7 +1259,7 @@ func TestMutationUpdateTrustCenterSetting(t *testing.T) {
 			name:      "happy path - update foreground color",
 			settingID: trustCenter.Edges.Setting.ID,
 			updateInput: testclient.UpdateTrustCenterSettingInput{
-				ForegroundColor: lo.ToPtr("#333333"),
+				ForegroundColor: new("#333333"),
 			},
 			client: suite.Client.API,
 			ctx:    tcOrg.SuperAdmin.UserCtx,
@@ -1127,7 +1268,7 @@ func TestMutationUpdateTrustCenterSetting(t *testing.T) {
 			name:      "happy path - update background color",
 			settingID: trustCenter.Edges.Setting.ID,
 			updateInput: testclient.UpdateTrustCenterSettingInput{
-				BackgroundColor: lo.ToPtr("#FFFFFF"),
+				BackgroundColor: new("#FFFFFF"),
 			},
 			client: suite.Client.API,
 			ctx:    tcOrg.Admin.UserCtx,
@@ -1136,7 +1277,7 @@ func TestMutationUpdateTrustCenterSetting(t *testing.T) {
 			name:      "happy path - update accent color",
 			settingID: trustCenter.Edges.Setting.ID,
 			updateInput: testclient.UpdateTrustCenterSettingInput{
-				AccentColor: lo.ToPtr("#007BFF"),
+				AccentColor: new("#007BFF"),
 			},
 			client: suite.Client.API,
 			ctx:    tcOrg.Owner.UserCtx,
@@ -1145,12 +1286,12 @@ func TestMutationUpdateTrustCenterSetting(t *testing.T) {
 			name:      "happy path - update all theme fields together",
 			settingID: trustCenter.Edges.Setting.ID,
 			updateInput: testclient.UpdateTrustCenterSettingInput{
-				ThemeMode:       lo.ToPtr(enums.TrustCenterThemeModeAdvanced),
-				PrimaryColor:    lo.ToPtr("#FF6B35"),
-				Font:            lo.ToPtr("Roboto, sans-serif"),
-				ForegroundColor: lo.ToPtr("#2C3E50"),
-				BackgroundColor: lo.ToPtr("#F8F9FA"),
-				AccentColor:     lo.ToPtr("#28A745"),
+				ThemeMode:       new(enums.TrustCenterThemeModeAdvanced),
+				PrimaryColor:    new("#FF6B35"),
+				Font:            new("Roboto, sans-serif"),
+				ForegroundColor: new("#2C3E50"),
+				BackgroundColor: new("#F8F9FA"),
+				AccentColor:     new("#28A745"),
 			},
 			client: suite.Client.API,
 			ctx:    tcOrg.Owner.UserCtx,
@@ -1375,7 +1516,7 @@ func TestTrustCenterUpdateHookWithPirschDomainUpdate(t *testing.T) {
 	trustCenterWithDomain := tcOrgWithDomain.TrustCenter
 
 	// Create two custom domains
-	customDomain2 := (&th.CustomDomainBuilder{Client: suite.Client}).MustNew(tcOrgWithDomain.Owner.UserCtx, t)
+	customDomain2 := (&th.CustomDomainBuilder{Client: suite.Client, DomainType: enums.CustomDomainTypePreview}).MustNew(tcOrgWithDomain.Owner.UserCtx, t)
 
 	// Manually set pirsch_domain_id to simulate what would happen after the CreatePirschDomain job completes
 	ctx := th.SetInternalContext(tcOrgWithDomain.Owner.UserCtx, suite.Client.DB)
@@ -1467,7 +1608,7 @@ func TestTrustCenterUpdateHookWithCustomDomainRemoval(t *testing.T) {
 	assert.NilError(t, err)
 
 	resp, err := suite.Client.API.UpdateTrustCenter(tcOrg.Owner.UserCtx, trustCenter.ID, testclient.UpdateTrustCenterInput{
-		ClearCustomDomain: lo.ToPtr(true),
+		ClearCustomDomain: new(true),
 	})
 	assert.NilError(t, err)
 	assert.Assert(t, resp != nil)
@@ -1583,7 +1724,7 @@ func TestTrustCenterDocStandards(t *testing.T) {
 
 		input := testclient.CreateTrustCenterDocInput{
 			Title:                  "Test Document with Standard",
-			TrustCenterDocKindName: lo.ToPtr("Policy"),
+			TrustCenterDocKindName: new("Policy"),
 			TrustCenterID:          &trustCenter.ID,
 			StandardID:             &standard1.ID,
 			Tags:                   []string{"test", "standard"},
@@ -1617,7 +1758,7 @@ func TestTrustCenterDocStandards(t *testing.T) {
 
 		createInput := testclient.CreateTrustCenterDocInput{
 			Title:                  "Test Document without Standard",
-			TrustCenterDocKindName: lo.ToPtr("Policy"),
+			TrustCenterDocKindName: new("Policy"),
 			TrustCenterID:          &trustCenter.ID,
 			Tags:                   []string{"test"},
 		}

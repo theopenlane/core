@@ -3,6 +3,9 @@
 package main
 
 import (
+	"os"
+	"strings"
+
 	"github.com/99designs/gqlgen/api"
 	"github.com/99designs/gqlgen/codegen/config"
 	"github.com/rs/zerolog/log"
@@ -41,7 +44,8 @@ var (
 
 	// changes to these paths should trigger history schema generation
 	historyInputPaths = []string{
-		"internal/graphapi/historyschema",
+		"internal/graphapi/schemahistory",
+		"internal/graphapi/schema/common",
 		"internal/ent/historygenerated",
 		graphapiGenDir,
 	}
@@ -49,6 +53,11 @@ var (
 
 func main() {
 	genhelpers.SetupLogging()
+
+	// plugins load the ent schema with go list, so the codegen tag keeps them off the stale graphql output
+	if err := os.Setenv("GOFLAGS", strings.TrimSpace(os.Getenv("GOFLAGS")+" -tags=codegen")); err != nil {
+		log.Fatal().Err(err).Msg("failed to set GOFLAGS")
+	}
 
 	// change to the root of the repo so that the config hierarchy is correct
 	genhelpers.ChangeToRootDir("../../../")
@@ -63,7 +72,7 @@ func gqlGenerate() {
 	csvGeneratedPackage := "github.com/theopenlane/core/v2/internal/ent/csvgenerated"
 	rulePackage := "github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	entityOpsPackage := "github.com/theopenlane/core/v2/internal/ent/entityops"
-	jsonxPackage := "github.com/theopenlane/core/v2/pkg/jsonx"
+	jsonxPackage := "github.com/theopenlane/utils/jsonx"
 
 	resolverPlugin := resolvergen.NewWithOptions(
 		resolvergen.WithEntGeneratedPackage(entPackage),

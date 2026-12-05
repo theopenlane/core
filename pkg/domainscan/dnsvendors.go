@@ -4,7 +4,10 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"slices"
 	"strings"
+
+	"github.com/samber/lo"
 )
 
 // maxSubdomainDepth bounds how many levels of commonSubdomains are nested (e.g. mail.<apex> -> send.mail.<apex>)
@@ -126,11 +129,8 @@ func probeDKIMSelectors(ctx context.Context, host string) []string {
 			continue
 		}
 
-		for _, record := range records {
-			if isDKIMRecord(record) {
-				found = append(found, selector.label)
-				break
-			}
+		if slices.ContainsFunc(records, isDKIMRecord) {
+			found = append(found, selector.label)
 		}
 	}
 
@@ -276,7 +276,7 @@ func fqdn(host string) string {
 
 // dmarcTagValue extracts the value of a tag (e.g. "p" for policy) from a semicolon-delimited DMARC record
 func dmarcTagValue(record, tag string) string {
-	for _, part := range strings.Split(record, ";") {
+	for part := range strings.SplitSeq(record, ";") {
 		name, value, ok := strings.Cut(strings.TrimSpace(part), "=")
 		if ok && strings.EqualFold(strings.TrimSpace(name), tag) {
 			return strings.TrimSpace(value)
@@ -290,7 +290,7 @@ func dmarcTagValue(record, tag string) string {
 func spfIncludeHosts(record string) []string {
 	var hosts []string
 
-	for _, field := range strings.Fields(record) {
+	for field := range strings.FieldsSeq(record) {
 		if host, ok := strings.CutPrefix(field, "include:"); ok {
 			hosts = append(hosts, host)
 		}
@@ -314,7 +314,7 @@ func vendorNameFromHostname(host string) (name, domain string) {
 	} else if override, ok := vendorDomainNames[domain]; ok {
 		name = override
 	} else {
-		label := strings.SplitN(domain, ".", 2)[0] //nolint:mnd
+		label, _, _ := strings.Cut(domain, ".") //nolint:mnd
 		if label == "" {
 			return domain, domain
 		}
@@ -322,7 +322,7 @@ func vendorNameFromHostname(host string) (name, domain string) {
 		if canonical, ok := vendorCanonicalNames[strings.ToLower(label)]; ok {
 			name = canonical
 		} else {
-			return titleCaseLabel(label), domain
+			return lo.Capitalize(label), domain
 		}
 	}
 
@@ -331,15 +331,6 @@ func vendorNameFromHostname(host string) (name, domain string) {
 	}
 
 	return name, domain
-}
-
-// titleCaseLabel capitalizes the first letter of a string
-func titleCaseLabel(s string) string {
-	if s == "" {
-		return ""
-	}
-
-	return strings.ToUpper(s[:1]) + strings.ToLower(s[1:])
 }
 
 // verificationVendorName recognizes a "tag=token" or "tag:token" TXT record (e.g.
@@ -377,5 +368,5 @@ func verificationVendorName(record string) (string, bool) {
 		label = key[:idx]
 	}
 
-	return titleCaseLabel(label), label != ""
+	return lo.Capitalize(label), label != ""
 }

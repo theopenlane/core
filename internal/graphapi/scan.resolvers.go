@@ -14,12 +14,12 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
 )
 
 // CreateScan is the resolver for the createScan field.
-func (r *mutationResolver) CreateScan(ctx context.Context, input generated.CreateScanInput) (*model.ScanCreatePayload, error) {
+func (r *mutationResolver) CreateScan(ctx context.Context, input generated.CreateScanInput, scanFiles []*graphql.Upload, scanFilesMetadata []*model.FileMetadataInput) (*model.ScanCreatePayload, error) {
 	// set the organization in the auth context if its not done for us
 	ctx, err := common.SetOrganizationInAuthContext(ctx, input.OwnerID)
 	if err != nil {
@@ -86,12 +86,7 @@ func (r *mutationResolver) CreateBulkCSVScan(ctx context.Context, input graphql.
 		return nil, err
 	}
 
-	inputs := make([]*generated.CreateScanInput, 0, len(data))
-	for i := range data {
-		inputs = append(inputs, &data[i].Input)
-	}
-
-	return r.bulkCreateScan(ctx, inputs)
+	return r.bulkCreateCSVScan(ctx, data)
 }
 
 // UpdateBulkScan is the resolver for the updateBulkScan field.
@@ -104,7 +99,7 @@ func (r *mutationResolver) UpdateBulkScan(ctx context.Context, ids []string, inp
 }
 
 // UpdateScan is the resolver for the updateScan field.
-func (r *mutationResolver) UpdateScan(ctx context.Context, id string, input generated.UpdateScanInput) (*model.ScanUpdatePayload, error) {
+func (r *mutationResolver) UpdateScan(ctx context.Context, id string, input generated.UpdateScanInput, scanFiles []*graphql.Upload, scanFilesMetadata []*model.FileMetadataInput) (*model.ScanUpdatePayload, error) {
 	res, err := withTransactionalMutation(ctx).Scan.Get(ctx, id)
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "scan"})

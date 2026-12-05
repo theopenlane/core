@@ -11,11 +11,11 @@ import (
 	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/brianvoe/gofakeit/v7"
-	"github.com/samber/lo"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/utils/ulids"
 
 	"github.com/theopenlane/core/common/enums"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/groupmembership"
@@ -102,6 +102,23 @@ func TestQueryGroup(t *testing.T) {
 		})
 	}
 
+	settingID := privateGroupWithSetting.Group.Setting.ID
+
+	_, err = suite.Client.API.GetGroupSettingByID(th.SharedTestUser2.UserCtx, settingID)
+	assert.ErrorContains(t, err, th.NotFoundErrorMsg)
+
+	otherOrgSettings, err := suite.Client.API.GetAllGroupSettings(th.SharedTestUser2.UserCtx)
+	assert.NilError(t, err)
+
+	for _, edge := range otherOrgSettings.GroupSettings.Edges {
+		assert.Check(t, edge.Node.ID != settingID)
+	}
+
+	_, err = suite.Client.API.UpdateGroupSetting(th.SharedTestUser2.UserCtx, settingID, testclient.UpdateGroupSettingInput{
+		Visibility: &enums.VisibilityPublic,
+	})
+	assert.ErrorContains(t, err, th.NotFoundErrorMsg)
+
 	// delete created group
 	(&th.Cleanup[*generated.GroupDeleteOne]{Client: suite.Client.DB.Group, IDs: []string{group1.ID, privateGroup.ID}}).MustDelete(th.SharedTestUser1.UserCtx, t)
 }
@@ -126,7 +143,7 @@ func TestQueryGroupsByOwner(t *testing.T) {
 					ID: &org1,
 				},
 			},
-			IsManaged: lo.ToPtr(false),
+			IsManaged: new(false),
 		}
 
 		resp, err := suite.Client.API.GetGroups(reqCtx, whereInput)
@@ -159,7 +176,7 @@ func TestQueryGroupsByOwner(t *testing.T) {
 					ID: &org2,
 				},
 			},
-			IsManaged: lo.ToPtr(false),
+			IsManaged: new(false),
 		}
 
 		resp, err = suite.Client.API.GetGroups(reqCtx2, whereInput)
@@ -255,6 +272,29 @@ func TestQueryGroups(t *testing.T) {
 	// delete created groups
 	(&th.Cleanup[*generated.GroupDeleteOne]{Client: suite.Client.DB.Group, IDs: []string{group1.ID, privateGroup.ID}}).MustDelete(users.Owner.UserCtx, t)
 	(&th.Cleanup[*generated.GroupDeleteOne]{Client: suite.Client.DB.Group, IDs: []string{group2.ID, group3.ID}}).MustDelete(usersAnother.UserCtx, t)
+}
+
+func TestMutationCreateBulkGroup(t *testing.T) {
+	name := "Bulk Group " + ulids.New().String()
+
+	resp, err := suite.Client.API.CreateBulkGroup(th.SharedTestUser1.UserCtx, []*testclient.CreateGroupInput{
+		{Name: name + " 1"},
+		{Name: name + " 2"},
+	})
+	assert.NilError(t, err)
+	assert.Assert(t, resp != nil)
+	assert.Check(t, is.Len(resp.CreateBulkGroup.Groups, 2))
+
+	groupIDs := make([]string, 0, len(resp.CreateBulkGroup.Groups))
+	for _, group := range resp.CreateBulkGroup.Groups {
+		groupIDs = append(groupIDs, group.ID)
+	}
+
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.GroupDeleteOne]{Client: suite.Client.DB.Group, IDs: groupIDs}).MustDelete(th.SharedTestUser1.UserCtx, t)
+	})
+
+	assertCanEdit(t, th.SharedTestUser1.ID, generated.TypeGroup, groupIDs)
 }
 
 func TestMutationCreateGroup(t *testing.T) {
@@ -1235,7 +1275,7 @@ func TestManagedGroups(t *testing.T) {
 	t.Parallel()
 
 	whereInput := &testclient.GroupWhereInput{
-		IsManaged: lo.ToPtr(true),
+		IsManaged: new(true),
 	}
 
 	testUser := suite.UserBuilder(context.Background(), t)
@@ -1358,4 +1398,55 @@ func TestManagedGroupMembership_AdminGroup(t *testing.T) {
 	assert.Check(t, exists)
 
 	th.CleanupOrganizationDataWithContext(users.Owner.UserCtx, t)
+}
+
+func TestMutationGroup_ReportSelfAccess(t *testing.T) {
+	t.Parallel()
+
+	org := suite.SeedFreshMinimalOrgUsers(t, false)
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(org.Owner.UserCtx, t)
+	})
+
+	// make a private report. group should not be able to add itself as a member directly from it's mutation
+	report := (&th.ReportBuilder{
+		Client:     suite.Client,
+		Visibility: enums.ReportVisibilityPrivate,
+	}).MustNew(org.Owner.UserCtx, t)
+
+	tt := []struct {
+		name       string
+		withEditor bool
+	}{
+		{
+			name: "cannot add to viewer group",
+		},
+		{
+			name:       "cannot add to editor group",
+			withEditor: true,
+		},
+	}
+
+	for _, tc := range tt {
+		t.Run(tc.name, func(t *testing.T) {
+			createInput := testclient.CreateGroupInput{
+				Name:            tc.name,
+				ReportViewerIDs: []string{report.ID},
+			}
+
+			if tc.withEditor {
+				createInput.ReportViewerIDs = nil
+				createInput.ReportEditorIDs = []string{report.ID}
+			}
+
+			_, err := suite.Client.API.CreateGroup(org.Owner.UserCtx, createInput)
+			assert.Assert(t, err != nil)
+
+			resp, err := suite.Client.API.GetReportByID(org.Owner.UserCtx, report.ID)
+			assert.NilError(t, err)
+			assert.Check(t, is.Len(resp.Report.Viewers.Edges, 0))
+			assert.Check(t, is.Len(resp.Report.Editors.Edges, 0))
+		})
+	}
 }

@@ -1,6 +1,7 @@
 package handlers_test
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
@@ -15,8 +16,6 @@ import (
 
 	"github.com/brianvoe/gofakeit/v7"
 	"github.com/rs/zerolog/log"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	jose "github.com/go-jose/go-jose/v4"
 	"github.com/zitadel/oidc/v3/pkg/client"
@@ -26,24 +25,30 @@ import (
 	"github.com/samber/lo"
 	"github.com/theopenlane/core/common/enums"
 	models "github.com/theopenlane/core/common/openapi"
-	"github.com/theopenlane/core/v2/internal/ent/generated"
-	ent "github.com/theopenlane/core/v2/internal/ent/generated"
-	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
-	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/utils/ulids"
+
+	"gotest.tools/v3/assert"
+	is "gotest.tools/v3/assert/cmp"
+
+	"github.com/theopenlane/core/v2/internal/ent/generated"
+	ent "github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
+	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
+	"github.com/theopenlane/core/v2/internal/ent/generated/user"
+	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
 )
 
-func (suite *HandlerTestSuite) TestWebfingerHandler() {
-	t := suite.T()
+func TestWebfingerHandler(t *testing.T) {
+	suite := suite.setupParallelTest(t).withTestUsers()
 
 	suite.registerTestHandler("GET", ".well-known/webfinger", suite.h.WebfingerHandler)
 
-	ctx := auth.WithInternalOperationContext(testUser1.UserCtx)
+	ctx := auth.WithInternalOperationContext(suite.testUser1.UserCtx)
 	ctx = ent.NewContext(ctx, suite.db)
 
 	setting := suite.db.OrganizationSetting.Create().SetInput(generated.CreateOrganizationSettingInput{
-		MultifactorAuthEnforced: lo.ToPtr(true),
+		MultifactorAuthEnforced: new(true),
 	}).SaveX(ctx)
 
 	org := suite.db.Organization.Create().SetInput(generated.CreateOrganizationInput{
@@ -53,46 +58,46 @@ func (suite *HandlerTestSuite) TestWebfingerHandler() {
 
 	suite.enforceSSOOnSetting(ctx, setting.ID)
 
-	suite.db.UserSetting.Update().Where(usersetting.UserID(testUser1.ID)).SetDefaultOrgID(org.ID).ExecX(ctx)
+	suite.db.UserSetting.Update().Where(usersetting.UserID(suite.testUser1.ID)).SetDefaultOrgID(org.ID).ExecX(ctx)
 
 	req := httptest.NewRequest(http.MethodGet, "/.well-known/webfinger?resource=org:"+org.ID, nil)
 	rec := httptest.NewRecorder()
 
 	suite.e.ServeHTTP(rec, req)
 
-	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Check(t, is.Equal(http.StatusOK, rec.Code))
 	var out models.SSOStatusResponse
-	assert.NoError(t, json.NewDecoder(rec.Body).Decode(&out))
+	assert.Check(t, json.NewDecoder(rec.Body).Decode(&out))
 	log.Error().Err(errors.New("output")).Interface("out", out).Msg("WebfingerHandler output")
-	assert.True(t, out.Enforced)
-	assert.True(t, out.OrgTFAEnforced)
-	assert.Equal(t, org.ID, out.OrganizationID)
+	assert.Check(t, out.Enforced)
+	assert.Check(t, out.OrgTFAEnforced)
+	assert.Check(t, is.DeepEqual(org.ID, out.OrganizationID))
 
-	emailReq := httptest.NewRequest(http.MethodGet, "/.well-known/webfinger?resource=acct:"+testUser1.UserInfo.Email, nil)
+	emailReq := httptest.NewRequest(http.MethodGet, "/.well-known/webfinger?resource=acct:"+suite.testUser1.UserInfo.Email, nil)
 	emailRec := httptest.NewRecorder()
 	suite.e.ServeHTTP(emailRec, emailReq)
-	assert.Equal(t, http.StatusOK, emailRec.Code)
+	assert.Check(t, is.Equal(http.StatusOK, emailRec.Code))
 	var emailOut models.SSOStatusResponse
-	assert.NoError(t, json.NewDecoder(emailRec.Body).Decode(&emailOut))
-	// testUser1 is the organization owner, so the per-account lookup reflects the owner SSO exemption;
+	assert.Check(t, json.NewDecoder(emailRec.Body).Decode(&emailOut))
+	// suite.testUser1 is the organization owner, so the per-account lookup reflects the owner SSO exemption;
 	// the org level lookup above still reports enforcement. TFA enforcement is independent of exemption
-	assert.False(t, emailOut.Enforced)
-	assert.True(t, emailOut.OrgTFAEnforced)
-	assert.True(t, emailOut.IsOrgOwner)
-	assert.Equal(t, org.ID, emailOut.OrganizationID)
+	assert.Check(t, !emailOut.Enforced)
+	assert.Check(t, emailOut.OrgTFAEnforced)
+	assert.Check(t, emailOut.IsOrgOwner)
+	assert.Check(t, is.DeepEqual(org.ID, emailOut.OrganizationID))
 }
 
-func (suite *HandlerTestSuite) TestWebfingerHandlerTFAOnly() {
-	t := suite.T()
+func TestWebfingerHandlerTFAOnly(t *testing.T) {
+	suite := suite.setupParallelTest(t).withTestUsers()
 
 	suite.registerTestHandler("GET", ".well-known/webfinger", suite.h.WebfingerHandler)
 
-	ctx := auth.WithInternalOperationContext(testUser1.UserCtx)
+	ctx := auth.WithInternalOperationContext(suite.testUser1.UserCtx)
 	ctx = ent.NewContext(ctx, suite.db)
 
 	// Create organization setting with only TFA enforced, not SSO
 	setting := suite.db.OrganizationSetting.Create().SetInput(generated.CreateOrganizationSettingInput{
-		MultifactorAuthEnforced: lo.ToPtr(true),
+		MultifactorAuthEnforced: new(true),
 	}).SaveX(ctx)
 
 	org := suite.db.Organization.Create().SetInput(generated.CreateOrganizationInput{
@@ -100,22 +105,23 @@ func (suite *HandlerTestSuite) TestWebfingerHandlerTFAOnly() {
 		SettingID: &setting.ID,
 	}).SaveX(ctx)
 
-	suite.db.UserSetting.Update().Where(usersetting.UserID(testUser1.ID)).SetDefaultOrgID(org.ID).ExecX(ctx)
+	suite.db.UserSetting.Update().Where(usersetting.UserID(suite.testUser1.ID)).SetDefaultOrgID(org.ID).ExecX(ctx)
 
 	req := httptest.NewRequest(http.MethodGet, "/.well-known/webfinger?resource=org:"+org.ID, nil)
 	rec := httptest.NewRecorder()
 
 	suite.e.ServeHTTP(rec, req)
 
-	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Check(t, is.Equal(http.StatusOK, rec.Code))
 	var out models.SSOStatusResponse
-	assert.NoError(t, json.NewDecoder(rec.Body).Decode(&out))
-	assert.False(t, out.Enforced)      // SSO not enforced
-	assert.True(t, out.OrgTFAEnforced) // TFA enforced
-	assert.Equal(t, org.ID, out.OrganizationID)
+	assert.Check(t, json.NewDecoder(rec.Body).Decode(&out))
+	assert.Check(t, !out.Enforced)      // SSO not enforced
+	assert.Check(t, out.OrgTFAEnforced) // TFA enforced
+	assert.Check(t, is.DeepEqual(org.ID, out.OrganizationID))
 }
 
-func (suite *HandlerTestSuite) TestWebfingerHandlerNotFound() {
+func TestWebfingerHandlerNotFound(t *testing.T) {
+	suite := suite.setupParallelTest(t)
 	suite.registerTestHandler("GET", ".well-known/webfinger", suite.h.WebfingerHandler)
 
 	req := httptest.NewRequest(http.MethodGet, "/.well-known/webfinger?resource=acct:"+gofakeit.Email(), nil)
@@ -162,13 +168,13 @@ func newMockOIDCServer(t *testing.T, opts ...oidcServerOption) *mockOIDCServer {
 	t.Helper()
 
 	priv, err := rsa.GenerateKey(rand.Reader, 2048)
-	assert.NoError(t, err)
+	assert.Check(t, err)
 
 	der := x509.MarshalPKCS1PrivateKey(priv)
 	pemKey := pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: der})
 
 	signer, err := client.NewSignerFromPrivateKeyByte(pemKey, "test-kid")
-	assert.NoError(t, err)
+	assert.Check(t, err)
 
 	m := &mockOIDCServer{
 		keyID:          "test-kid",
@@ -187,7 +193,7 @@ func newMockOIDCServer(t *testing.T, opts ...oidcServerOption) *mockOIDCServer {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/.well-known/openid-configuration", func(w http.ResponseWriter, _ *http.Request) {
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		_ = json.NewEncoder(w).Encode(map[string]any{
 			"issuer":                                m.server.URL,
 			"authorization_endpoint":                m.server.URL + "/auth",
 			"token_endpoint":                        m.server.URL + "/token",
@@ -243,7 +249,7 @@ func newMockOIDCServer(t *testing.T, opts ...oidcServerOption) *mockOIDCServer {
 			0,
 		)
 		// Manually set the sub claim since the constructor does not include it in the JWT
-		claimsMap := make(map[string]interface{})
+		claimsMap := make(map[string]any)
 		b, _ := json.Marshal(claims)
 		_ = json.Unmarshal(b, &claimsMap)
 		claimsMap["sub"] = "1234"
@@ -252,26 +258,22 @@ func newMockOIDCServer(t *testing.T, opts ...oidcServerOption) *mockOIDCServer {
 		claimsMap["email_verified"] = true
 
 		info := &oidc.UserInfo{
-			Subject: "1234",
-			UserInfoProfile: oidc.UserInfoProfile{
-				Name:    m.name,
-				Picture: m.picture,
-			},
-			UserInfoEmail: oidc.UserInfoEmail{
-				Email:         m.email,
-				EmailVerified: true,
-			},
+			Subject:       "1234",
+			Name:          m.name,
+			Picture:       m.picture,
+			Email:         m.email,
+			EmailVerified: true,
 		}
 		claims.SetUserInfo(info)
 
 		// Re-marshal claimsMap to JSON and sign as JWT
 		claimsBytes, _ := json.Marshal(claimsMap)
-		var claimsInterface map[string]interface{}
+		var claimsInterface map[string]any
 		_ = json.Unmarshal(claimsBytes, &claimsInterface)
 		raw, err := oidccrypto.Sign(claimsInterface, m.signer)
-		assert.NoError(t, err)
+		assert.Check(t, err)
 
-		resp := map[string]interface{}{
+		resp := map[string]any{
 			"access_token": "access-token",
 			"id_token":     raw,
 			"token_type":   "Bearer",
@@ -290,66 +292,127 @@ func (m *mockOIDCServer) Close() { m.server.Close() }
 // TestSSOInitiateHandler verifies the public, slug-keyed SSO entry point resolves the organization, returns
 // the identity provider redirect URL, and sets the state/nonce/organization_id cookies the callback needs,
 // without requiring the caller to be authenticated or a member
-func (suite *HandlerTestSuite) TestSSOInitiateHandler() {
-	t := suite.T()
+func TestSSOInitiateHandler(t *testing.T) {
+	suite := suite.setupParallelTest(t)
 
 	suite.registerTestHandler("GET", "v1/orgs/:slug_name/sso", suite.h.SSOInitiateHandler)
 
 	oidc := newMockOIDCServer(t)
 	defer oidc.Close()
 
-	ctx := auth.WithInternalOperationContext(testUser1.UserCtx)
+	ctx := auth.WithInternalOperationContext(suite.testUser1.UserCtx)
 	ctx = ent.NewContext(ctx, suite.db)
 
 	discovery := oidc.server.URL + "/.well-known/openid-configuration"
 	setting, err := suite.db.OrganizationSetting.Create().SetInput(generated.CreateOrganizationSettingInput{
-		IdentityProvider:             lo.ToPtr(enums.SSOProviderOkta),
+		IdentityProvider:             new(enums.SSOProviderOkta),
 		OidcDiscoveryEndpoint:        &discovery,
-		IdentityProviderClientID:     lo.ToPtr("client"),
-		IdentityProviderClientSecret: lo.ToPtr("secret"),
+		IdentityProviderClientID:     new("client"),
+		IdentityProviderClientSecret: new("secret"),
 	}).Save(ctx)
-	require.NoError(t, err)
+	assert.NilError(t, err)
 
 	org, err := suite.db.Organization.Create().SetInput(generated.CreateOrganizationInput{
 		Name:      ulids.New().String(),
 		SettingID: &setting.ID,
 	}).Save(ctx)
-	require.NoError(t, err)
+	assert.NilError(t, err)
 
-	require.NoError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetOrganizationID(org.ID).Exec(ctx))
+	assert.NilError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetOrganizationID(org.ID).Exec(ctx))
 
-	require.NotEmpty(t, org.SlugName, "the organization create hook should derive a slug from the name")
+	assert.Assert(t, len(org.SlugName) > 0, "the organization create hook should derive a slug from the name")
 
 	// a known slug resolves the organization and returns the IdP redirect plus the flow cookies
 	req := httptest.NewRequest(http.MethodGet, "/v1/orgs/"+org.SlugName+"/sso", nil)
 	rec := httptest.NewRecorder()
 	suite.e.ServeHTTP(rec, req)
 
-	require.Equal(t, http.StatusOK, rec.Code)
+	assert.Assert(t, is.Equal(http.StatusOK, rec.Code))
 
 	var out models.SSOLoginResponse
-	require.NoError(t, json.NewDecoder(rec.Body).Decode(&out))
-	assert.True(t, out.Success)
-	assert.NotEmpty(t, out.RedirectURI, "should return the identity provider redirect URL")
-	assert.Contains(t, out.RedirectURI, oidc.server.URL, "redirect should point at the configured identity provider")
+	assert.NilError(t, json.NewDecoder(rec.Body).Decode(&out))
+	assert.Check(t, out.Success)
+	assert.Check(t, len(out.RedirectURI) > 0, "should return the identity provider redirect URL")
+	assert.Check(t, is.Contains(out.RedirectURI, oidc.server.URL), "redirect should point at the configured identity provider")
 
 	cookies := map[string]string{}
 	for _, c := range rec.Result().Cookies() {
 		cookies[c.Name] = c.Value
 	}
-	assert.NotEmpty(t, cookies["state"], "state cookie should be set for the callback to validate")
-	assert.NotEmpty(t, cookies["nonce"], "nonce cookie should be set for the callback to validate")
-	assert.Equal(t, org.ID, cookies["organization_id"], "organization_id cookie should be resolved from the slug")
+	assert.Check(t, len(cookies["state"]) > 0, "state cookie should be set for the callback to validate")
+	assert.Check(t, len(cookies["nonce"]) > 0, "nonce cookie should be set for the callback to validate")
+	assert.Check(t, is.DeepEqual(org.ID, cookies["organization_id"]), "organization_id cookie should be resolved from the slug")
 
 	// an unknown slug returns not found rather than starting a flow
 	missingReq := httptest.NewRequest(http.MethodGet, "/v1/orgs/this-slug-does-not-exist/sso", nil)
 	missingRec := httptest.NewRecorder()
 	suite.e.ServeHTTP(missingRec, missingReq)
-	assert.Equal(t, http.StatusNotFound, missingRec.Code)
+	assert.Check(t, is.Equal(http.StatusNotFound, missingRec.Code))
 }
 
-func (suite *HandlerTestSuite) TestSSOLoginAndCallback() {
-	t := suite.T()
+func TestSSOTestHandler(t *testing.T) {
+	suite := suite.setupParallelTest(t)
+	suite.registerTestHandler(http.MethodPost, "v1/sso/test", suite.h.SSOTestHandler)
+
+	owner := suite.userBuilder(t.Context())
+	member := suite.orgMemberBuilder(t, t.Context(), owner, enums.RoleMember)
+	oidc := newMockOIDCServer(t)
+	defer oidc.Close()
+
+	assert.NilError(t, suite.db.OrganizationSetting.Update().
+		Where(organizationsetting.OrganizationID(owner.OrganizationID)).
+		SetOidcDiscoveryEndpoint(oidc.server.URL+"/.well-known/openid-configuration").
+		SetIdentityProviderClientID("client").
+		SetIdentityProviderClientSecret("secret").
+		Exec(owner.UserCtx))
+
+	tt := []struct {
+		name           string
+		ctx            context.Context
+		expectedStatus int
+	}{
+		{
+			name:           "unauthenticated user cannot verify sso connection",
+			ctx:            t.Context(),
+			expectedStatus: http.StatusUnauthorized,
+		},
+		{
+			name:           "unauthorized member cannot verify sso connection",
+			ctx:            member.UserCtx,
+			expectedStatus: http.StatusForbidden,
+		},
+		{
+			name:           "owner can verify sso connection",
+			ctx:            auth.NewTestContextWithOrgID(owner.ID, owner.OrganizationID),
+			expectedStatus: http.StatusOK,
+		},
+	}
+
+	for _, tc := range tt {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodPost, "/v1/sso/test", nil)
+			rec := httptest.NewRecorder()
+			suite.e.ServeHTTP(rec, req.WithContext(tc.ctx))
+			assert.Assert(t, is.Equal(tc.expectedStatus, rec.Code))
+
+			if tc.expectedStatus != http.StatusOK {
+				return
+			}
+
+			var out models.SSOLoginResponse
+			assert.NilError(t, json.NewDecoder(rec.Body).Decode(&out))
+
+			assert.Check(t, out.Success)
+
+			redirect, err := url.Parse(out.RedirectURI)
+			assert.NilError(t, err)
+			assert.Check(t, is.Equal(oidc.server.URL+"/auth", redirect.Scheme+"://"+redirect.Host+redirect.Path))
+		})
+	}
+}
+
+func TestSSOLoginAndCallback(t *testing.T) {
+	suite := suite.setupParallelTest(t)
 
 	suite.registerTestHandler("GET", "v1/sso/login", suite.h.SSOLoginHandler)
 	suite.registerTestHandler("GET", "v1/sso/callback", suite.h.SSOCallbackHandler)
@@ -361,7 +424,7 @@ func (suite *HandlerTestSuite) TestSSOLoginAndCallback() {
 	)
 	defer oidc.Close()
 
-	ctx := auth.WithInternalOperationContext(testUser1.UserCtx)
+	ctx := auth.WithInternalOperationContext(suite.testUser1.UserCtx)
 	ctx = ent.NewContext(ctx, suite.db)
 
 	ssoUser := suite.db.User.Create().
@@ -374,11 +437,11 @@ func (suite *HandlerTestSuite) TestSSOLoginAndCallback() {
 
 	discovery := oidc.server.URL + "/.well-known/openid-configuration"
 	setting := suite.db.OrganizationSetting.Create().SetInput(generated.CreateOrganizationSettingInput{
-		IdentityProviderLoginEnforced: lo.ToPtr(true),
-		IdentityProvider:              lo.ToPtr(enums.SSOProviderOkta),
+		IdentityProviderLoginEnforced: new(true),
+		IdentityProvider:              new(enums.SSOProviderOkta),
 		OidcDiscoveryEndpoint:         &discovery,
-		IdentityProviderClientID:      lo.ToPtr("client"),
-		IdentityProviderClientSecret:  lo.ToPtr("secret"),
+		IdentityProviderClientID:      new("client"),
+		IdentityProviderClientSecret:  new("secret"),
 	}).SaveX(ctx)
 
 	org := suite.db.Organization.Create().SetInput(generated.CreateOrganizationInput{
@@ -402,93 +465,170 @@ func (suite *HandlerTestSuite) TestSSOLoginAndCallback() {
 
 	suite.db.UserSetting.Update().Where(usersetting.UserID(ssoUser.ID)).SetDefaultOrgID(org.ID).ExecX(ctx)
 
-	req := httptest.NewRequest(http.MethodGet, "/v1/sso/login?organization_id="+org.ID, nil)
-	rec := httptest.NewRecorder()
-	suite.e.ServeHTTP(rec, req)
+	ownPAT, err := suite.db.PersonalAccessToken.Create().
+		SetName(ulids.New().String()).
+		AddOrganizationIDs(org.ID).
+		Save(testUserCtx)
+	assert.NilError(t, err)
 
-	assert.Equal(t, http.StatusOK, rec.Code)
+	otherUserPAT, err := suite.db.PersonalAccessToken.Create().
+		SetName(ulids.New().String()).
+		AddOrganizationIDs(suite.testUser1.OrganizationID).
+		Save(ctx)
+	assert.NilError(t, err)
 
-	cookies := rec.Result().Cookies()
-	var state, nonce *http.Cookie
-	for _, c := range cookies {
-		switch c.Name {
-		case "state":
-			state = c
-		case "nonce":
-			nonce = c
-		}
+	otherOrgAPIToken, err := suite.db.APIToken.Create().
+		SetName(ulids.New().String()).
+		Save(ent.NewContext(auth.NewTestContextWithOrgID(suite.testUser1.ID, suite.testUser1.OrganizationID), suite.db))
+	assert.NilError(t, err)
+
+	testCases := []struct {
+		name         string
+		tokenID      string
+		tokenType    string
+		expectedCode int
+	}{
+		{
+			name:         "no token",
+			expectedCode: http.StatusOK,
+		},
+		{
+			name:         "own personal access token is authorized",
+			tokenID:      ownPAT.ID,
+			tokenType:    "personal",
+			expectedCode: http.StatusOK,
+		},
+		{
+			name:         "another user's personal access token is rejected",
+			tokenID:      otherUserPAT.ID,
+			tokenType:    "personal",
+			expectedCode: http.StatusInternalServerError,
+		},
+		{
+			name:         "another organization's api token is rejected",
+			tokenID:      otherOrgAPIToken.ID,
+			tokenType:    "api",
+			expectedCode: http.StatusInternalServerError,
+		},
 	}
 
-	assert.NotNil(t, state)
-	assert.NotNil(t, nonce)
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, "/v1/sso/login?organization_id="+org.ID, nil)
+			rec := httptest.NewRecorder()
+			suite.e.ServeHTTP(rec, req)
 
-	oidc.nonce = nonce.Value
+			assert.Check(t, is.Equal(http.StatusOK, rec.Code))
 
-	// Set cookies as a single Cookie header instead of AddCookie
-	cookieHeader := "state=" + state.Value + "; nonce=" + nonce.Value + "; organization_id=" + org.ID
-	cbReq := httptest.NewRequest(http.MethodGet, "/v1/sso/callback?code=code123&state="+url.QueryEscape(state.Value)+"&organization_id="+org.ID, nil)
-	cbReq.Header.Set("Cookie", cookieHeader)
-	cbRec := httptest.NewRecorder()
+			cookies := rec.Result().Cookies()
+			var state, nonce *http.Cookie
+			for _, c := range cookies {
+				switch c.Name {
+				case "state":
+					state = c
+				case "nonce":
+					nonce = c
+				}
+			}
 
-	suite.e.ServeHTTP(cbRec, cbReq)
-	assert.Equal(t, http.StatusOK, cbRec.Code)
-	var out models.LoginResponse
-	assert.NoError(t, json.NewDecoder(cbRec.Body).Decode(&out))
-	assert.True(t, out.Success)
+			assert.Assert(t, state != nil)
+			assert.Assert(t, nonce != nil)
+
+			oidc.nonce = nonce.Value
+
+			// Set cookies as a single Cookie header instead of AddCookie
+			cookieHeader := "state=" + state.Value + "; nonce=" + nonce.Value + "; organization_id=" + org.ID
+			if tc.tokenID != "" {
+				cookieHeader += "; token_id=" + tc.tokenID + "; token_type=" + tc.tokenType
+			}
+
+			cbReq := httptest.NewRequest(http.MethodGet, "/v1/sso/callback?code=code123&state="+url.QueryEscape(state.Value)+"&organization_id="+org.ID, nil)
+			cbReq.Header.Set("Cookie", cookieHeader)
+			cbRec := httptest.NewRecorder()
+
+			suite.e.ServeHTTP(cbRec, cbReq)
+			assert.Check(t, is.Equal(tc.expectedCode, cbRec.Code))
+
+			if tc.expectedCode != http.StatusOK {
+				return
+			}
+
+			var out models.LoginResponse
+			assert.Check(t, json.NewDecoder(cbRec.Body).Decode(&out))
+			assert.Check(t, out.Success)
+
+			if tc.tokenID != "" {
+				pat, err := suite.db.PersonalAccessToken.Get(testUserCtx, tc.tokenID)
+				assert.NilError(t, err)
+				assert.Check(t, is.Contains(pat.SSOAuthorizations, org.ID))
+			}
+		})
+	}
 }
 
 // TestSSOCallbackJITProvisioning verifies that when SSO login is enforced and just-in-time provisioning is
 // enabled, a user who authenticates against the configured identity provider but is not yet a member is
 // provisioned into the organization as a member during the callback
-// ssoJITScenario runs the full SSO login + callback flow for a fresh non-member user with the given email
+type ssoScenario struct {
+	email       string
+	enforce     bool
+	jit         bool
+	jitDomains  []string
+	preexisting bool
+	cookieOrgID string
+}
+
+// ssoJITScenario runs the full SSO login + callback flow for a non-member user with the given email
 // against an organization configured with the provided enforcement and JIT settings, and reports whether
 // the user was provisioned into the organization. Handlers must be registered by the caller
-func (suite *HandlerTestSuite) ssoJITScenario(t *testing.T, email string, enforce, jit bool, jitDomains []string) (bool, int) {
+func (suite *HandlerTestSuite) ssoJITScenario(t *testing.T, sc ssoScenario) (bool, int) {
 	t.Helper()
 
 	oidc := newMockOIDCServer(t,
 		withExpectedCode("code123"),
 		withClientSecret("secret"),
-		withUserInfo(email, "JIT User", ""),
+		withUserInfo(sc.email, "JIT User", ""),
 	)
 	defer oidc.Close()
 
-	ctx := auth.WithInternalOperationContext(testUser1.UserCtx)
+	ctx := auth.WithInternalOperationContext(suite.testUser1.UserCtx)
 	ctx = ent.NewContext(ctx, suite.db)
 
-	ssoUser, err := suite.db.User.Create().
-		SetEmail(email).
-		SetFirstName("JIT").
-		SetLastName("User").
-		SetLastLoginProvider(enums.AuthProviderOIDC).
-		SetLastSeen(time.Now()).
-		Save(ctx)
-	require.NoError(t, err)
+	if sc.preexisting {
+		_, err := suite.db.User.Create().
+			SetEmail(sc.email).
+			SetFirstName("JIT").
+			SetLastName("User").
+			SetLastLoginProvider(enums.AuthProviderOIDC).
+			SetLastSeen(time.Now()).
+			Save(ctx)
+		assert.NilError(t, err)
+	}
 
 	discovery := oidc.server.URL + "/.well-known/openid-configuration"
 	setting, err := suite.db.OrganizationSetting.Create().SetInput(generated.CreateOrganizationSettingInput{
-		IdentityProvider:                lo.ToPtr(enums.SSOProviderOkta),
+		IdentityProvider:                new(enums.SSOProviderOkta),
 		OidcDiscoveryEndpoint:           &discovery,
-		IdentityProviderClientID:        lo.ToPtr("client"),
-		IdentityProviderClientSecret:    lo.ToPtr("secret"),
-		IdentityProviderJitProvisioning: &jit,
-		JitAllowedEmailDomains:          jitDomains,
+		IdentityProviderClientID:        new("client"),
+		IdentityProviderClientSecret:    new("secret"),
+		IdentityProviderJitProvisioning: &sc.jit,
+		JitAllowedEmailDomains:          sc.jitDomains,
 	}).Save(ctx)
-	require.NoError(t, err)
+	assert.NilError(t, err)
 
 	org, err := suite.db.Organization.Create().SetInput(generated.CreateOrganizationInput{
 		Name:      ulids.New().String(),
 		SettingID: &setting.ID,
 	}).Save(ctx)
-	require.NoError(t, err)
+	assert.NilError(t, err)
 
-	require.NoError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).
+	assert.NilError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).
 		SetOrganizationID(org.ID).
 		SetIdentityProviderAuthTested(true).
 		Exec(ctx))
 
-	if enforce {
-		require.NoError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).
+	if sc.enforce {
+		assert.NilError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).
 			SetIdentityProviderLoginEnforced(true).
 			Exec(ctx))
 	}
@@ -496,7 +636,7 @@ func (suite *HandlerTestSuite) ssoJITScenario(t *testing.T, email string, enforc
 	req := httptest.NewRequest(http.MethodGet, "/v1/sso/login?organization_id="+org.ID, nil)
 	rec := httptest.NewRecorder()
 	suite.e.ServeHTTP(rec, req)
-	require.Equal(t, http.StatusOK, rec.Code)
+	assert.Assert(t, is.Equal(http.StatusOK, rec.Code))
 
 	var state, nonce *http.Cookie
 	for _, c := range rec.Result().Cookies() {
@@ -507,12 +647,14 @@ func (suite *HandlerTestSuite) ssoJITScenario(t *testing.T, email string, enforc
 			nonce = c
 		}
 	}
-	require.NotNil(t, state)
-	require.NotNil(t, nonce)
+	assert.Assert(t, state != nil)
+	assert.Assert(t, nonce != nil)
 
 	oidc.nonce = nonce.Value
 
-	cookieHeader := "state=" + state.Value + "; nonce=" + nonce.Value + "; organization_id=" + org.ID
+	cookieOrgID := lo.CoalesceOrEmpty(sc.cookieOrgID, org.ID)
+
+	cookieHeader := "state=" + state.Value + "; nonce=" + nonce.Value + "; organization_id=" + cookieOrgID
 	cbReq := httptest.NewRequest(http.MethodGet, "/v1/sso/callback?code=code123&state="+url.QueryEscape(state.Value)+"&organization_id="+org.ID, nil)
 	cbReq.Header.Set("Cookie", cookieHeader)
 	cbRec := httptest.NewRecorder()
@@ -521,44 +663,52 @@ func (suite *HandlerTestSuite) ssoJITScenario(t *testing.T, email string, enforc
 	// JIT provisioning runs before session generation, so the membership decision is observable even when
 	// an enforced org rejects the session for a user it did not provision
 	member, err := suite.db.OrgMembership.Query().
-		Where(orgmembership.UserID(ssoUser.ID), orgmembership.OrganizationID(org.ID)).
+		Where(orgmembership.HasUserWith(user.EmailEqualFold(sc.email)), orgmembership.OrganizationID(org.ID)).
 		Exist(ctx)
-	require.NoError(t, err)
+	assert.NilError(t, err)
 
 	return member, cbRec.Code
 }
 
 // TestSSOCallbackJITPermutations covers the JIT provisioning conditions: the domain allowlist (in-list vs
 // not-in-list) and that JIT is skipped when the toggle is off or SSO is not enforced
-func (suite *HandlerTestSuite) TestSSOCallbackJITPermutations() {
-	t := suite.T()
+func TestSSOCallbackJITPermutations(t *testing.T) {
+	suite := suite.setupParallelTest(t)
 
 	suite.registerTestHandler("GET", "v1/sso/login", suite.h.SSOLoginHandler)
 	suite.registerTestHandler("GET", "v1/sso/callback", suite.h.SSOCallbackHandler)
 
 	// allowlist match: enforced + JIT on + domain in jit_allowed_email_domains => provisioned
-	member, code := suite.ssoJITScenario(t, "match@allowed-jit.com", true, true, []string{"allowed-jit.com"})
-	assert.True(t, member, "a directory user whose domain is in the JIT allowlist should be provisioned")
-	assert.Equal(t, http.StatusOK, code, "a provisioned user should complete sign-in")
+	member, code := suite.ssoJITScenario(t, ssoScenario{email: "match@allowed-jit.com", enforce: true, jit: true, jitDomains: []string{"allowed-jit.com"}})
+	assert.Check(t, member, "a directory user whose domain is in the JIT allowlist should be provisioned")
+	assert.Check(t, is.Equal(http.StatusOK, code), "a provisioned user should complete sign-in")
 
 	// allowlist miss: enforced + JIT on but domain NOT in the allowlist => not provisioned, and the
 	// callback returns a clean forbidden response rather than a server error
-	member, code = suite.ssoJITScenario(t, "stranger@other-jit.com", true, true, []string{"allowed-jit.com"})
-	assert.False(t, member, "a directory user whose domain is not in the JIT allowlist should not be provisioned")
-	assert.Equal(t, http.StatusForbidden, code, "an unprovisioned user on an enforced org should get a forbidden response, not a server error")
+	member, code = suite.ssoJITScenario(t, ssoScenario{email: "stranger@other-jit.com", enforce: true, jit: true, jitDomains: []string{"allowed-jit.com"}})
+	assert.Check(t, !member, "a directory user whose domain is not in the JIT allowlist should not be provisioned")
+	assert.Check(t, is.Equal(http.StatusForbidden, code), "an unprovisioned user on an enforced org should get a forbidden response, not a server error")
 
 	// JIT toggle off: enforced but JIT disabled => not provisioned, clean forbidden response
-	member, code = suite.ssoJITScenario(t, "nojit@example-jit.com", true, false, nil)
-	assert.False(t, member, "JIT should not provision when the toggle is off")
-	assert.Equal(t, http.StatusForbidden, code, "an unprovisioned user on an enforced org should get a forbidden response, not a server error")
+	member, code = suite.ssoJITScenario(t, ssoScenario{email: "nojit@example-jit.com", enforce: true})
+	assert.Check(t, !member, "JIT should not provision when the toggle is off")
+	assert.Check(t, is.Equal(http.StatusForbidden, code), "an unprovisioned user on an enforced org should get a forbidden response, not a server error")
 
 	// not enforced: JIT on but SSO not enforced => not provisioned (membership comes from auto-join instead)
-	member, _ = suite.ssoJITScenario(t, "unenforced@example-jit.com", false, true, nil)
-	assert.False(t, member, "JIT should not provision when SSO is not enforced")
+	member, _ = suite.ssoJITScenario(t, ssoScenario{email: "unenforced@example-jit.com", jit: true})
+	assert.Check(t, !member, "JIT should not provision when SSO is not enforced")
+
+	member, code = suite.ssoJITScenario(t, ssoScenario{email: "existing@allowed-jit.com", enforce: true, jit: true, preexisting: true})
+	assert.Check(t, !member)
+	assert.Check(t, is.Equal(http.StatusForbidden, code))
+
+	member, code = suite.ssoJITScenario(t, ssoScenario{email: "mismatch@allowed-jit.com", enforce: true, jit: true, cookieOrgID: ulids.New().String()})
+	assert.Check(t, !member)
+	assert.Check(t, is.Equal(http.StatusBadRequest, code))
 }
 
-func (suite *HandlerTestSuite) TestSSOCallbackJITProvisioning() {
-	t := suite.T()
+func TestSSOCallbackJITProvisioning(t *testing.T) {
+	suite := suite.setupParallelTest(t)
 
 	suite.registerTestHandler("GET", "v1/sso/login", suite.h.SSOLoginHandler)
 	suite.registerTestHandler("GET", "v1/sso/callback", suite.h.SSOCallbackHandler)
@@ -570,53 +720,37 @@ func (suite *HandlerTestSuite) TestSSOCallbackJITProvisioning() {
 	)
 	defer oidc.Close()
 
-	ctx := auth.WithInternalOperationContext(testUser1.UserCtx)
+	ctx := auth.WithInternalOperationContext(suite.testUser1.UserCtx)
 	ctx = ent.NewContext(ctx, suite.db)
-
-	ssoUser, err := suite.db.User.Create().
-		SetEmail("jit@example.com").
-		SetFirstName("JIT").
-		SetLastName("User").
-		SetLastLoginProvider(enums.AuthProviderOIDC).
-		SetLastSeen(time.Now()).
-		Save(ctx)
-	require.NoError(t, err)
 
 	discovery := oidc.server.URL + "/.well-known/openid-configuration"
 	setting, err := suite.db.OrganizationSetting.Create().SetInput(generated.CreateOrganizationSettingInput{
-		IdentityProvider:             lo.ToPtr(enums.SSOProviderOkta),
+		IdentityProvider:             new(enums.SSOProviderOkta),
 		OidcDiscoveryEndpoint:        &discovery,
-		IdentityProviderClientID:     lo.ToPtr("client"),
-		IdentityProviderClientSecret: lo.ToPtr("secret"),
+		IdentityProviderClientID:     new("client"),
+		IdentityProviderClientSecret: new("secret"),
 	}).Save(ctx)
-	require.NoError(t, err)
+	assert.NilError(t, err)
 
 	org, err := suite.db.Organization.Create().SetInput(generated.CreateOrganizationInput{
 		Name:      ulids.New().String(),
 		SettingID: &setting.ID,
 	}).Save(ctx)
-	require.NoError(t, err)
+	assert.NilError(t, err)
 
 	// mark the connection tested, then enforce SSO; JIT provisioning is left at its enabled default
-	require.NoError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).
+	assert.NilError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).
 		SetOrganizationID(org.ID).
 		SetIdentityProviderAuthTested(true).
 		Exec(ctx))
-	require.NoError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).
+	assert.NilError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).
 		SetIdentityProviderLoginEnforced(true).
 		Exec(ctx))
-
-	// the user is intentionally not a member of the target org before the callback
-	preexisting, err := suite.db.OrgMembership.Query().
-		Where(orgmembership.UserID(ssoUser.ID), orgmembership.OrganizationID(org.ID)).
-		Exist(ctx)
-	require.NoError(t, err)
-	require.False(t, preexisting)
 
 	req := httptest.NewRequest(http.MethodGet, "/v1/sso/login?organization_id="+org.ID, nil)
 	rec := httptest.NewRecorder()
 	suite.e.ServeHTTP(rec, req)
-	require.Equal(t, http.StatusOK, rec.Code)
+	assert.Assert(t, is.Equal(http.StatusOK, rec.Code))
 
 	var state, nonce *http.Cookie
 	for _, c := range rec.Result().Cookies() {
@@ -627,8 +761,8 @@ func (suite *HandlerTestSuite) TestSSOCallbackJITProvisioning() {
 			nonce = c
 		}
 	}
-	require.NotNil(t, state)
-	require.NotNil(t, nonce)
+	assert.Assert(t, state != nil)
+	assert.Assert(t, nonce != nil)
 
 	oidc.nonce = nonce.Value
 
@@ -637,12 +771,12 @@ func (suite *HandlerTestSuite) TestSSOCallbackJITProvisioning() {
 	cbReq.Header.Set("Cookie", cookieHeader)
 	cbRec := httptest.NewRecorder()
 	suite.e.ServeHTTP(cbRec, cbReq)
-	require.Equal(t, http.StatusOK, cbRec.Code)
+	assert.Assert(t, is.Equal(http.StatusOK, cbRec.Code))
 
 	// the callback provisioned the membership just-in-time, as a member
 	membership, err := suite.db.OrgMembership.Query().
-		Where(orgmembership.UserID(ssoUser.ID), orgmembership.OrganizationID(org.ID)).
+		Where(orgmembership.HasUserWith(user.EmailEqualFold("jit@example.com")), orgmembership.OrganizationID(org.ID)).
 		Only(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, enums.RoleMember, membership.Role)
+	assert.NilError(t, err)
+	assert.Check(t, is.DeepEqual(enums.RoleMember, membership.Role))
 }

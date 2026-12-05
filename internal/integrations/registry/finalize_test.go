@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	integrationtypes "github.com/theopenlane/core/v2/internal/integrations/types"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
+	"github.com/theopenlane/utils/jsonx"
 )
 
 // finalizeConfig is a test stored-input config type with one specific key beside the uniform settings
@@ -45,8 +45,8 @@ func finalizeOperation[Cfg integrationtypes.OperationInput]() integrationtypes.O
 // operationDefinition returns a definition with the given operations
 func operationDefinition(operations ...integrationtypes.OperationRegistration) integrationtypes.Definition {
 	return integrationtypes.Definition{
-		DefinitionSpec: integrationtypes.DefinitionSpec{ID: finalizeDefinitionRef.ID()},
-		Operations:     operations,
+		ID:         finalizeDefinitionRef.ID(),
+		Operations: operations,
 	}
 }
 

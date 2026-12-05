@@ -33,11 +33,9 @@ func catalogIngestTestDefinition(defID string) integrationtypes.Definition {
 	passthrough := integrationtypes.MappingOverride{MapExpr: "payload"}
 
 	return integrationtypes.Definition{
-		DefinitionSpec: integrationtypes.DefinitionSpec{
-			ID:          defID,
-			DisplayName: "Catalog Ingest Test",
-			Active:      true,
-		},
+		ID:          defID,
+		DisplayName: "Catalog Ingest Test",
+		Active:      true,
 		Operations: []integrationtypes.OperationRegistration{
 			{
 				Name:  catalogIngestTestOperation,
@@ -65,6 +63,8 @@ func ingestAssetPayloads(ctx context.Context, t *testing.T, integration *ent.Int
 		return integrationtypes.MappingEnvelope{Payload: json.RawMessage(p)}
 	})
 
+	ctx = th.SetUserContext(auth.EnsureIntegrationCaller(ctx, integration.OwnerID), suite.Client.DB)
+
 	result, err := operations.ProcessPayloadSets(ctx, operations.IngestContext{
 		Registry:    reg,
 		DB:          suite.Client.DB,
@@ -90,7 +90,7 @@ func catalogAssetBySourceIdentifier(ctx context.Context, t *testing.T, sourceIde
 }
 
 func TestCatalogUpsertUnchangedGate(t *testing.T) {
-	ctx := th.SetInternalContext(th.SharedTestUser1.UserCtx, suite.Client.DB)
+	ctx := th.SharedTestUser1.UserCtx
 
 	integration, err := suite.Client.DB.Integration.Create().
 		SetName("Catalog Upsert Gate Test").
@@ -139,7 +139,7 @@ func TestCatalogUpsertUnchangedGate(t *testing.T) {
 // one run converges on the same row: the first record creates it and the second record's lookup
 // sees the row the first created, updating it instead of racing a second create
 func TestCatalogUpsertDuplicateKeyInOneRunConvergesOnOneRow(t *testing.T) {
-	ctx := th.SetInternalContext(th.SharedTestUser1.UserCtx, suite.Client.DB)
+	ctx := th.SharedTestUser1.UserCtx
 
 	integration, err := suite.Client.DB.Integration.Create().
 		SetName("Catalog Dup Key Test").
@@ -174,10 +174,10 @@ func TestCatalogUpsertDuplicateKeyInOneRunConvergesOnOneRow(t *testing.T) {
 	assert.Check(t, is.Equal("Second", rows[0].Name), "the second record in the run must update the row the first record created")
 }
 
-// TestCatalogClaimUnclaimedRowTakenOverInOneWrite verifies an ingest payload takes over a row that
-// carries no recorded source definition, in the same write that applies its other field changes
-func TestCatalogClaimUnclaimedRowTakenOverInOneWrite(t *testing.T) {
-	ctx := th.SetInternalContext(th.SharedTestUser1.UserCtx, suite.Client.DB)
+// TestCatalogUnclaimedRowFilledNotClaimed verifies an ingest payload matching an organization's own row fills its empty
+// fields without overwriting its values or claiming it
+func TestCatalogUnclaimedRowFilledNotClaimed(t *testing.T) {
+	ctx := th.SharedTestUser1.UserCtx
 
 	integration, err := suite.Client.DB.Integration.Create().
 		SetName("Catalog Claim Unclaimed Test").
@@ -198,22 +198,24 @@ func TestCatalogClaimUnclaimedRowTakenOverInOneWrite(t *testing.T) {
 		(&th.Cleanup[*ent.IntegrationDeleteOne]{Client: suite.Client.DB.Integration, ID: integration.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
 	})
 
-	result := ingestAssetPayloads(ctx, t, integration, `{"source_identifier":"catclaim-unclaimed-1","name":"Claimed Asset"}`)
+	result := ingestAssetPayloads(ctx, t, integration, `{"source_identifier":"catclaim-unclaimed-1","name":"Claimed Asset","description":"filled"}`)
 	assert.Check(t, is.Equal(0, result.Failed))
-	assert.Check(t, is.Equal(1, result.Persisted))
-	assert.Check(t, is.Equal(1, result.Changed), "the name change and the claim land in the same write")
+	assert.Check(t, is.Equal(0, result.Persisted))
+	assert.Check(t, is.Equal(1, result.Skipped))
+	assert.Check(t, is.Equal(0, result.Changed))
 
 	after := catalogAssetBySourceIdentifier(ctx, t, "catclaim-unclaimed-1")
-	assert.Check(t, is.Equal(unclaimed.ID, after.ID), "the takeover must update the existing row, not create a new one")
-	assert.Check(t, is.Equal("Claimed Asset", after.Name))
-	assert.Check(t, is.Equal(integration.ID, after.IntegrationID))
-	assert.Check(t, is.Equal(integration.ID, after.ManagedBy))
+	assert.Check(t, is.Equal(unclaimed.ID, after.ID))
+	assert.Check(t, is.Equal("Pre-existing Asset", after.Name))
+	assert.Check(t, is.Equal("filled", after.Description))
+	assert.Check(t, is.Equal("", after.IntegrationID))
+	assert.Check(t, is.Equal("", after.ManagedBy))
 }
 
 // TestCatalogClaimActiveOtherInstallationReadOnly verifies a row managed by another still-active
 // installation of the same definition is skipped untouched, ownership pointers and data alike
 func TestCatalogClaimActiveOtherInstallationReadOnly(t *testing.T) {
-	ctx := th.SetInternalContext(th.SharedTestUser1.UserCtx, suite.Client.DB)
+	ctx := th.SharedTestUser1.UserCtx
 
 	const sharedDefinitionID = "def_catclaimactive"
 
@@ -262,7 +264,7 @@ func TestCatalogClaimActiveOtherInstallationReadOnly(t *testing.T) {
 // TestCatalogClaimGoneOtherInstallationRepoints verifies a row whose managing installation no longer
 // exists is repointed to the new installation in the same update as any other field change
 func TestCatalogClaimGoneOtherInstallationRepoints(t *testing.T) {
-	ctx := th.SetInternalContext(th.SharedTestUser1.UserCtx, suite.Client.DB)
+	ctx := th.SharedTestUser1.UserCtx
 
 	const sharedDefinitionID = "def_catclaimgone"
 
@@ -311,7 +313,7 @@ func TestCatalogClaimGoneOtherInstallationRepoints(t *testing.T) {
 // TestCatalogIntegrationRunsEdgeOnChangedRow verifies a material catalog ingest change adds the
 // ingesting run to the row's integration_runs edge, not just its scalar integration_run_id field
 func TestCatalogIntegrationRunsEdgeOnChangedRow(t *testing.T) {
-	ctx := th.SetInternalContext(th.SharedTestUser1.UserCtx, suite.Client.DB)
+	ctx := th.SharedTestUser1.UserCtx
 
 	integration, err := suite.Client.DB.Integration.Create().
 		SetName("Catalog Run Edge Test").
@@ -342,6 +344,8 @@ func TestCatalogIntegrationRunsEdgeOnChangedRow(t *testing.T) {
 	def := catalogIngestTestDefinition(integration.DefinitionID)
 	reg := intregistry.New()
 	th.RequireNoError(t, reg.Register(def))
+
+	ctx = th.SetUserContext(auth.EnsureIntegrationCaller(ctx, integration.OwnerID), suite.Client.DB)
 
 	result, err := operations.ProcessPayloadSets(ctx, operations.IngestContext{
 		Registry:    reg,

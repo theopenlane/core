@@ -17,6 +17,7 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/common/storagetypes"
+
 	fgamodel "github.com/theopenlane/core/v2/fga/model"
 
 	"github.com/theopenlane/utils/passwd"
@@ -95,6 +96,13 @@ type AuthData struct {
 	TokenType string `json:"token_type,omitempty" description:"The type of token being returned" example:"bearer"`
 }
 
+type AuthSecurityRequirements struct {
+	// NeedsSSO is the needs_sso value
+	NeedsSSO bool `json:"needs_sso,omitempty"`
+	// TFASetupRequired is the tfa_required value
+	TFASetupRequired bool `json:"tfa_required,omitempty"`
+}
+
 // =========
 // LOGIN
 // =========
@@ -117,10 +125,9 @@ type LoginResponse struct {
 	rout.Reply
 	// AuthData is the authdata value
 	AuthData
+	AuthSecurityRequirements
 	// TFAEnabled is the tfa_enabled value
 	TFAEnabled bool `json:"tfa_enabled,omitempty"`
-	// TFASetupRequired is the tfa_required value
-	TFASetupRequired bool `json:"tfa_required,omitempty"`
 	// RedirectURI directs the caller to a second factor identity provider; set for the Openlane support login path
 	RedirectURI string `json:"redirect_uri,omitempty"`
 	// Message is the message value
@@ -130,17 +137,13 @@ type LoginResponse struct {
 // ExampleResponse returns an example LoginResponse for OpenAPI documentation
 func (r *LoginResponse) ExampleResponse() any {
 	return LoginResponse{
-		Reply: rout.Reply{
-			Success: true,
-		},
-		TFAEnabled: true,
-		AuthData: AuthData{
-			AccessToken:  "access_token",
-			RefreshToken: "refresh_token",
-			Session:      "session",
-			TokenType:    "bearer",
-		},
-		Message: "Login successful",
+		Success:      true,
+		TFAEnabled:   true,
+		AccessToken:  "access_token",
+		RefreshToken: "refresh_token",
+		Session:      "session",
+		TokenType:    "bearer",
+		Message:      "Login successful",
 	}
 }
 
@@ -179,7 +182,7 @@ type AvailableAuthTypeResponse struct {
 // ExampleResponse returns an example AvailableAuthTypeResponse for OpenAPI documentation
 func (r *AvailableAuthTypeResponse) ExampleResponse() any {
 	return AvailableAuthTypeResponse{
-		Reply:   rout.Reply{Success: true},
+		Success: true,
 		Methods: []enums.AuthProvider{enums.AuthProviderCredentials, enums.AuthProviderWebauthn},
 	}
 }
@@ -221,9 +224,7 @@ func (LoginRequest) ExampleSet() map[string]any {
 
 // ExampleAvailableAuthTypeSuccessResponse is an example of a successful available auth methods check response for OpenAPI documentation
 var ExampleAvailableAuthTypeSuccessResponse = AvailableAuthTypeResponse{
-	Reply: rout.Reply{
-		Success: true,
-	},
+	Success: true,
 	Methods: []enums.AuthProvider{
 		enums.AuthProviderCredentials,
 		enums.AuthProviderWebauthn,
@@ -271,16 +272,12 @@ type RefreshResponse struct {
 // ExampleResponse returns an example RefreshResponse for OpenAPI documentation
 func (r *RefreshResponse) ExampleResponse() any {
 	return RefreshResponse{
-		Reply: rout.Reply{
-			Success: true,
-		},
-		Message: "Token refreshed successfully",
-		AuthData: AuthData{
-			AccessToken:  "new_access_token",
-			RefreshToken: "new_refresh_token",
-			Session:      "session",
-			TokenType:    "bearer",
-		},
+		Success:      true,
+		Message:      "Token refreshed successfully",
+		AccessToken:  "new_access_token",
+		RefreshToken: "new_refresh_token",
+		Session:      "session",
+		TokenType:    "bearer",
 	}
 }
 
@@ -339,7 +336,7 @@ type LogoutResponse struct {
 // ExampleResponse returns an example LogoutResponse for OpenAPI documentation
 func (r *LogoutResponse) ExampleResponse() any {
 	return LogoutResponse{
-		Reply:   rout.Reply{Success: true},
+		Success: true,
 		Message: "logged out successfully",
 	}
 }
@@ -399,21 +396,16 @@ type UserInfoResponse struct {
 
 // ExampleUserInfoSuccessResponse is an example of a successful userinfo response for OpenAPI documentation
 var ExampleUserInfoSuccessResponse = UserInfoResponse{
-	Reply:           rout.Reply{Success: true},
+	Success:         true,
 	ID:              "01J4EXD5MM60CX4YNYN0DEE3Y1",
 	Email:           "jsnow@example.com",
 	FirstName:       "Jon",
 	LastName:        "Snow",
 	DisplayName:     "Jon Snow",
-	AvatarRemoteURL: stringPtr("https://example.com/avatar.jpg"),
-	LastSeen:        stringPtr("2023-01-01T00:00:00Z"),
+	AvatarRemoteURL: new("https://example.com/avatar.jpg"),
+	LastSeen:        new("2023-01-01T00:00:00Z"),
 	Role:            "ADMIN",
 	Sub:             "user123",
-}
-
-// Helper function for string pointer
-func stringPtr(s string) *string {
-	return &s
 }
 
 // =========
@@ -451,7 +443,7 @@ type RegisterResponse struct {
 // ExampleResponse returns an example RegisterResponse for OpenAPI documentation
 func (r *RegisterResponse) ExampleResponse() any {
 	return RegisterResponse{
-		Reply:   rout.Reply{Success: true},
+		Success: true,
 		ID:      exampleULID("user"),
 		Email:   "jsnow@example.com",
 		Message: "User registered successfully",
@@ -491,7 +483,7 @@ func (RegisterRequest) ExampleSet() map[string]any {
 			LastName:  "Funk",
 			Email:     "sfunky@theopenlane.io",
 			Password:  "mitb!",
-			Token:     stringPtr("invite_token_example"),
+			Token:     new("invite_token_example"),
 		},
 	}
 }
@@ -524,8 +516,7 @@ type SwitchOrganizationResponse struct {
 	rout.Reply
 	// AuthData is the authdata value
 	AuthData
-	// NeedsSSO is the needs_sso value
-	NeedsSSO bool `json:"needs_sso,omitempty"`
+	AuthSecurityRequirements
 	// NeedsTFA is the needs_tfa value
 	NeedsTFA bool `json:"needs_tfa,omitempty"`
 	// RedirectURI is the redirect_uri value
@@ -535,13 +526,11 @@ type SwitchOrganizationResponse struct {
 // ExampleResponse returns an example SwitchOrganizationResponse for OpenAPI documentation
 func (r *SwitchOrganizationResponse) ExampleResponse() any {
 	return SwitchOrganizationResponse{
-		Reply: rout.Reply{Success: true},
-		AuthData: AuthData{
-			AccessToken:  "new_access_token",
-			RefreshToken: "new_refresh_token",
-			Session:      "new_session",
-			TokenType:    "bearer",
-		},
+		Success:      true,
+		AccessToken:  "new_access_token",
+		RefreshToken: "new_refresh_token",
+		Session:      "new_session",
+		TokenType:    "bearer",
 	}
 }
 
@@ -602,21 +591,20 @@ type VerifyResponse struct {
 	Message string `json:"message,omitempty"`
 	// AuthData is the authdata value
 	AuthData
+	AuthSecurityRequirements
 }
 
 // ExampleResponse returns an example VerifyResponse for OpenAPI documentation
 func (r *VerifyResponse) ExampleResponse() any {
 	return VerifyResponse{
-		Reply:   rout.Reply{Success: true},
-		ID:      exampleULID("user"),
-		Email:   "jsnow@example.com",
-		Message: "Email verified successfully",
-		AuthData: AuthData{
-			AccessToken:  "access_token",
-			RefreshToken: "refresh_token",
-			Session:      "session",
-			TokenType:    "bearer",
-		},
+		Success:      true,
+		ID:           exampleULID("user"),
+		Email:        "jsnow@example.com",
+		Message:      "Email verified successfully",
+		AccessToken:  "access_token",
+		RefreshToken: "refresh_token",
+		Session:      "session",
+		TokenType:    "bearer",
 	}
 }
 
@@ -685,6 +673,240 @@ var ExampleFileDownloadRequest = FileDownload{
 	Token: "token",
 }
 
+// =========
+// SHARELINK
+// =========
+
+// Reasons a share link download is refused, reported by the `/share/:id/consume` endpoint
+const (
+	// ShareLinkConsumeReasonRevoked means the share link was revoked
+	ShareLinkConsumeReasonRevoked = "revoked"
+	// ShareLinkConsumeReasonExpired means the share link is past its expiry
+	ShareLinkConsumeReasonExpired = "expired"
+	// ShareLinkConsumeReasonExhausted means the share link has no downloads left
+	ShareLinkConsumeReasonExhausted = "exhausted"
+	// ShareLinkConsumeReasonUnknownFile means the file is not part of the share link
+	ShareLinkConsumeReasonUnknownFile = "unknown_file"
+	// ShareLinkConsumeReasonVerificationRequired means the recipient has not verified their email for the share link
+	ShareLinkConsumeReasonVerificationRequired = "verification_required"
+	// ShareLinkConsumeReasonSessionRequired means the share link requires a session and no usable credential was presented
+	ShareLinkConsumeReasonSessionRequired = "session_required"
+	// ShareLinkConsumeReasonForbidden means the presented credential is not allowed to download through the share link
+	ShareLinkConsumeReasonForbidden = "forbidden"
+)
+
+// ShareLinkResolveRequest contains the fields of a request to the `/share/:id/resolve` endpoint describing a share link
+type ShareLinkResolveRequest struct {
+	// ID is the share link ID in the path
+	ID string `param:"id" json:"-" description:"the share link ID" example:"01J4HMNDSZCCQBTY93BF9CBF5D"`
+	// Token is the share token from the share URL
+	Token string `json:"token" description:"the share token from the share URL" example:"token"`
+	// VerifiedToken is the share-verified token returned by the verify endpoint, required to list the files of a recipient-bound share link
+	VerifiedToken string `json:"verified_token,omitempty" description:"the share-verified token returned by the verify endpoint, required to list the files of a recipient-bound share link"`
+}
+
+// Validate ensures the required fields are set on the ShareLinkResolveRequest
+func (r *ShareLinkResolveRequest) Validate() error {
+	if r.Token == "" {
+		return rout.NewMissingRequiredFieldError("token")
+	}
+
+	return nil
+}
+
+// ExampleShareLinkResolveRequest is an example of a share link resolve request for OpenAPI documentation
+var ExampleShareLinkResolveRequest = ShareLinkResolveRequest{
+	Token: "token",
+}
+
+// ShareLinkResolveFile describes one file listed on a response to the `/share/:id/resolve` endpoint
+type ShareLinkResolveFile struct {
+	// ID is the file ID
+	ID string `json:"id" description:"the file ID" example:"01J4HMNDSZCCQBTY93BF9CBF5D"`
+	// Name is the file name provided at upload
+	Name string `json:"name" description:"the file name provided at upload" example:"report.pdf"`
+	// ContentType is the detected content type of the file
+	ContentType string `json:"content_type" description:"the detected content type of the file" example:"application/pdf"`
+}
+
+// ShareLinkResolveResponse holds the fields that are sent on a response to the `/share/:id/resolve` endpoint
+type ShareLinkResolveResponse struct {
+	// Name is the display name of the share link, empty when unnamed
+	Name string `json:"name" description:"the display name of the share link"`
+	// Organization is the display name of the organization owning the share link
+	Organization string `json:"organization" description:"the display name of the organization owning the share link"`
+	// ExpiresAt is when the share link stops serving downloads
+	ExpiresAt time.Time `json:"expires_at" description:"when the share link stops serving downloads"`
+	// LandingPage reports whether the share URL opens the landing page instead of serving the file directly
+	LandingPage bool `json:"landing_page" description:"whether the share URL opens the landing page instead of serving the file directly"`
+	// RecipientBound reports whether a recipient must verify their email before downloading
+	RecipientBound bool `json:"recipient_bound" description:"whether a recipient must verify their email before downloading"`
+	// Files are the files the share link grants downloads of, empty for a recipient-bound share link until the recipient has verified
+	Files []ShareLinkResolveFile `json:"files" description:"the files the share link grants downloads of, empty for a recipient-bound share link until the recipient has verified"`
+}
+
+// ExampleResponse returns an example ShareLinkResolveResponse for OpenAPI documentation
+func (r *ShareLinkResolveResponse) ExampleResponse() any {
+	return ShareLinkResolveResponse{
+		Name:         "Audit evidence",
+		Organization: "Acme Corp",
+		ExpiresAt:    exampleTime(time.Hour),
+		Files:        []ShareLinkResolveFile{{ID: "01J4HMNDSZCCQBTY93BF9CBF5D", Name: "report.pdf", ContentType: "application/pdf"}},
+	}
+}
+
+// ShareLinkGoneResponse holds the fields that are sent on a 410 response to the `/share/:id/resolve` endpoint
+type ShareLinkGoneResponse struct {
+	// Reason explains why the share link is no longer usable: revoked, expired, or exhausted
+	Reason string `json:"reason" description:"why the share link is no longer usable: revoked, expired, or exhausted" example:"expired"`
+	// LandingPage is whether the share URL opens the landing page instead of serving the file directly
+	LandingPage bool `json:"landing_page" description:"whether the share URL opens the landing page instead of serving the file directly"`
+}
+
+// ShareLinkCodeRequest contains the fields of a request to the `/share/:id/code` endpoint asking for a verification
+// code to be emailed to the recipient of a share link
+type ShareLinkCodeRequest struct {
+	// ID is the share link ID in the path
+	ID string `param:"id" json:"-" description:"the share link ID" example:"01J4HMNDSZCCQBTY93BF9CBF5D"`
+	// Token is the share token from the share URL
+	Token string `json:"token" description:"the share token from the share URL" example:"token"`
+	// Email is the address claiming to be the recipient of the share link
+	Email string `json:"email" description:"the email address claiming to be the share link recipient" example:"recipient@example.com"`
+}
+
+// Validate ensures the required fields are set on the ShareLinkCodeRequest
+func (r *ShareLinkCodeRequest) Validate() error {
+	if r.Token == "" {
+		return rout.NewMissingRequiredFieldError("token")
+	}
+
+	if r.Email == "" {
+		return rout.NewMissingRequiredFieldError("email")
+	}
+
+	return nil
+}
+
+// ExampleShareLinkCodeRequest is an example of a share link code request for OpenAPI documentation
+var ExampleShareLinkCodeRequest = ShareLinkCodeRequest{
+	Token: "token",
+	Email: "recipient@example.com",
+}
+
+// ShareLinkVerifyRequest contains the fields of a request to the `/share/:id/verify` endpoint presenting the
+// verification code emailed to the recipient of a share link
+type ShareLinkVerifyRequest struct {
+	// ID is the share link ID in the path
+	ID string `param:"id" json:"-" description:"the share link ID" example:"01J4HMNDSZCCQBTY93BF9CBF5D"`
+	// Token is the share token from the share URL
+	Token string `json:"token" description:"the share token from the share URL" example:"token"`
+	// Email is the address the code was sent to
+	Email string `json:"email" description:"the email address the verification code was sent to" example:"recipient@example.com"`
+	// Code is the verification code from the email
+	Code string `json:"code" description:"the verification code from the email" example:"123456"`
+}
+
+// Validate ensures the required fields are set on the ShareLinkVerifyRequest
+func (r *ShareLinkVerifyRequest) Validate() error {
+	if r.Token == "" {
+		return rout.NewMissingRequiredFieldError("token")
+	}
+
+	if r.Email == "" {
+		return rout.NewMissingRequiredFieldError("email")
+	}
+
+	if r.Code == "" {
+		return rout.NewMissingRequiredFieldError("code")
+	}
+
+	return nil
+}
+
+// ExampleShareLinkVerifyRequest is an example of a share link verify request for OpenAPI documentation
+var ExampleShareLinkVerifyRequest = ShareLinkVerifyRequest{
+	Token: "token",
+	Email: "recipient@example.com",
+	Code:  "123456",
+}
+
+// ShareLinkVerifyResponse holds the fields that are sent on a response to the `/share/:id/verify` endpoint
+type ShareLinkVerifyResponse struct {
+	// Token is the share-verified token proving the recipient verified their email
+	Token string `json:"token" description:"the share-verified token proving the recipient verified their email"`
+}
+
+// ExampleResponse returns an example ShareLinkVerifyResponse for OpenAPI documentation
+func (r *ShareLinkVerifyResponse) ExampleResponse() any {
+	return ShareLinkVerifyResponse{Token: "token"}
+}
+
+// ShareLinkConsumeRequest contains the fields of a request to the `/share/:id/consume` endpoint recording a download
+// through a share link
+type ShareLinkConsumeRequest struct {
+	// ID is the share link ID in the path
+	ID string `param:"id" json:"-" description:"the share link ID" example:"01J4HMNDSZCCQBTY93BF9CBF5D"`
+	// Token is the share token from the share URL
+	Token string `json:"token" description:"the share token from the share URL" example:"token"`
+	// FileID is the file being downloaded
+	FileID string `json:"file_id" description:"the file being downloaded" example:"01J4HMNDSZCCQBTY93BF9CBF5D"`
+	// VerifiedToken is the share-verified token returned by the verify endpoint, required for recipient-bound share links
+	VerifiedToken string `json:"verified_token,omitempty" description:"the share-verified token returned by the verify endpoint, required for recipient-bound share links"`
+	// IP is the client address the download is served to
+	IP string `json:"ip_address" description:"the client address the download is served to" example:"203.0.113.10"`
+	// UserAgent is the client user agent the download is served to
+	UserAgent string `json:"user_agent" description:"the client user agent the download is served to" example:"Mozilla/5.0"`
+}
+
+// Validate ensures the required fields are set on the ShareLinkConsumeRequest
+func (r *ShareLinkConsumeRequest) Validate() error {
+	if r.Token == "" {
+		return rout.NewMissingRequiredFieldError("token")
+	}
+
+	if r.FileID == "" {
+		return rout.NewMissingRequiredFieldError("file_id")
+	}
+
+	return nil
+}
+
+// ExampleShareLinkConsumeRequest is an example of a share link consume request for OpenAPI documentation
+var ExampleShareLinkConsumeRequest = ShareLinkConsumeRequest{
+	Token:     "token",
+	FileID:    "01J4HMNDSZCCQBTY93BF9CBF5D",
+	IP:        "203.0.113.10",
+	UserAgent: "Mozilla/5.0",
+}
+
+// ShareLinkConsumeFile names the stored object served for an allowed download through a share link
+type ShareLinkConsumeFile struct {
+	// Key is the object key of the file
+	Key string `json:"key" description:"the object key of the file" example:"org/object/report.pdf"`
+	// ContentType is the detected content type of the file
+	ContentType string `json:"content_type" description:"the detected content type of the file" example:"application/pdf"`
+	// FileName is the file name provided at upload
+	FileName string `json:"file_name" description:"the file name provided at upload" example:"report.pdf"`
+}
+
+// ShareLinkConsumeResponse holds the fields that are sent on a response to the `/share/:id/consume` endpoint
+type ShareLinkConsumeResponse struct {
+	// Allowed reports whether the download may be served
+	Allowed bool `json:"allowed" description:"whether the download may be served"`
+	// Reason explains a refused download: revoked, expired, exhausted, unknown_file, verification_required, session_required, or forbidden
+	Reason string `json:"reason" description:"why the download was refused: revoked, expired, exhausted, unknown_file, verification_required, session_required, or forbidden" example:"exhausted"`
+	// File is the stored object to serve, present only when the download is allowed
+	File *ShareLinkConsumeFile `json:"file,omitempty" description:"the stored object to serve, present only when the download is allowed"`
+}
+
+// ExampleResponse returns an example ShareLinkConsumeResponse for OpenAPI documentation
+func (r *ShareLinkConsumeResponse) ExampleResponse() any {
+	return ShareLinkConsumeResponse{
+		Allowed: true,
+		File:    &ShareLinkConsumeFile{Key: "org/object/report.pdf", ContentType: "application/pdf", FileName: "report.pdf"},
+	}
+}
+
 // UploadFilesResponse holds the fields that are sent on a response to the `/upload` endpoint
 type FileDownloadResponse struct {
 	// Reply is the reply value
@@ -698,7 +920,7 @@ type FileDownloadResponse struct {
 // ExampleResponse returns an example UploadFilesResponse for OpenAPI documentation
 func (r *FileDownloadResponse) ExampleResponse() any {
 	return FileDownloadResponse{
-		Reply:   rout.Reply{Success: true},
+		Success: true,
 		Message: "Files uploaded successfully",
 		File:    File{OriginalName: "example1.pdf"}, //nolint:mnd
 	}
@@ -725,7 +947,7 @@ type ResendResponse struct {
 // ExampleResponse returns an example ResendResponse for OpenAPI documentation
 func (r *ResendResponse) ExampleResponse() any {
 	return ResendResponse{
-		Reply:   rout.Reply{Success: true},
+		Success: true,
 		Message: "Verification email resent successfully",
 	}
 }
@@ -788,7 +1010,7 @@ type ForgotPasswordResponse struct {
 // ExampleResponse returns an example ForgotPasswordResponse for OpenAPI documentation
 func (r *ForgotPasswordResponse) ExampleResponse() any {
 	return ForgotPasswordResponse{
-		Reply:   rout.Reply{Success: true},
+		Success: true,
 		Message: "Password reset email sent successfully",
 	}
 }
@@ -847,7 +1069,7 @@ type ResetPasswordResponse struct {
 // ExampleResponse returns an example ResetPasswordResponse for OpenAPI documentation
 func (r *ResetPasswordResponse) ExampleResponse() any {
 	return ResetPasswordResponse{
-		Reply:   rout.Reply{Success: true},
+		Success: true,
 		Message: "Password reset successfully",
 	}
 }
@@ -969,7 +1191,7 @@ type WebauthnRegistrationFinishRequest struct {
 	// AuthenticatorAttachment is the authenticatorAttachment value
 	AuthenticatorAttachment string `json:"authenticatorAttachment,omitempty" description:"How the authenticator is attached"`
 	// ClientExtensionResults is the clientExtensionResults value
-	ClientExtensionResults map[string]interface{} `json:"clientExtensionResults,omitempty" description:"Extension results"`
+	ClientExtensionResults map[string]any `json:"clientExtensionResults,omitempty" description:"Extension results"`
 	// Response is the response value
 	Response struct {
 		AttestationObject  string   `json:"attestationObject" description:"The attestation object"`
@@ -987,7 +1209,7 @@ var ExampleWebauthnRegistrationFinishRequest = WebauthnRegistrationFinishRequest
 	RawID:                   "JBqvfKoo_U-McTi9NxkpDTncmL2Lg6fczz6PD7WesCHQPg",
 	Type:                    "public-key",
 	AuthenticatorAttachment: "platform",
-	ClientExtensionResults:  map[string]interface{}{},
+	ClientExtensionResults:  map[string]any{},
 	Response: struct {
 		AttestationObject  string   `json:"attestationObject" description:"The attestation object"`
 		ClientDataJSON     string   `json:"clientDataJSON" description:"The client data JSON"`
@@ -1011,21 +1233,13 @@ type WebauthnRegistrationResponse struct {
 	rout.Reply
 	// Message is the message value
 	Message string `json:"message,omitempty"`
-	// AuthData is the authdata value
-	AuthData
 }
 
 // ExampleResponse returns an example WebauthnRegistrationResponse for OpenAPI documentation
 func (r *WebauthnRegistrationResponse) ExampleResponse() any {
 	return WebauthnRegistrationResponse{
-		Reply:   rout.Reply{Success: true},
+		Success: true,
 		Message: "WebAuthn registration successful",
-		AuthData: AuthData{
-			AccessToken:  "access_token",
-			RefreshToken: "refresh_token",
-			Session:      "session",
-			TokenType:    "bearer",
-		},
 	}
 }
 
@@ -1069,7 +1283,7 @@ type WebauthnLoginFinishRequest struct {
 	// AuthenticatorAttachment is the authenticatorAttachment value
 	AuthenticatorAttachment string `json:"authenticatorAttachment,omitempty" description:"How the authenticator is attached"`
 	// ClientExtensionResults is the clientExtensionResults value
-	ClientExtensionResults map[string]interface{} `json:"clientExtensionResults,omitempty" description:"Extension results"`
+	ClientExtensionResults map[string]any `json:"clientExtensionResults,omitempty" description:"Extension results"`
 	// Response is the response value
 	Response struct {
 		AuthenticatorData string `json:"authenticatorData" description:"The authenticator data"`
@@ -1106,12 +1320,10 @@ var ExampleWebauthnBeginLoginResponse = WebauthnBeginLoginResponse{
 // ExampleResponse returns an example WebauthnLoginResponse for OpenAPI documentation
 func (r *WebauthnLoginResponse) ExampleResponse() any {
 	return WebauthnLoginResponse{
-		Reply:   rout.Reply{Success: true},
-		Message: "Authentication successful",
-		AuthData: AuthData{
-			AccessToken:  "access_token_here",
-			RefreshToken: "refresh_token_here",
-		},
+		Success:      true,
+		Message:      "Authentication successful",
+		AccessToken:  "access_token_here",
+		RefreshToken: "refresh_token_here",
 	}
 }
 
@@ -1121,7 +1333,7 @@ var ExampleWebauthnLoginFinishRequest = WebauthnLoginFinishRequest{
 	RawID:                   "JBqvfKoo_U-McTi9NxkpDTncmL2Lg6fczz6PD7WesCHQPg",
 	Type:                    "public-key",
 	AuthenticatorAttachment: "platform",
-	ClientExtensionResults:  map[string]interface{}{},
+	ClientExtensionResults:  map[string]any{},
 	Response: struct {
 		AuthenticatorData string `json:"authenticatorData" description:"The authenticator data"`
 		ClientDataJSON    string `json:"clientDataJSON" description:"The client data JSON"`
@@ -1137,22 +1349,16 @@ var ExampleWebauthnLoginFinishRequest = WebauthnLoginFinishRequest{
 
 // ExampleWebauthnLoginResponse is an example WebAuthn login response for OpenAPI documentation
 var ExampleWebauthnLoginResponse = WebauthnLoginResponse{
-	Reply:   rout.Reply{Success: true},
-	Message: "Authentication successful",
-	AuthData: AuthData{
-		AccessToken:  "access_token_here",
-		RefreshToken: "refresh_token_here",
-	},
+	Success:      true,
+	Message:      "Authentication successful",
+	AccessToken:  "access_token_here",
+	RefreshToken: "refresh_token_here",
 }
 
 // ExampleWebauthnRegistrationResponse is an example WebAuthn registration response for OpenAPI documentation
 var ExampleWebauthnRegistrationResponse = WebauthnRegistrationResponse{
-	Reply:   rout.Reply{Success: true},
+	Success: true,
 	Message: "Registration successful",
-	AuthData: AuthData{
-		AccessToken:  "access_token_here",
-		RefreshToken: "refresh_token_here",
-	},
 }
 
 // =========
@@ -1277,27 +1483,24 @@ type InviteResponse struct {
 	JoinedOrgID string `json:"joined_org_id" description:"The ID of the organization the user joined" example:"01JJFVMGENQS9ZG3GVA50QVX5E"`
 	// Role is the role value
 	Role string `json:"role" description:"The role the user has in the organization" example:"admin"`
-	// NeedsSSO is the needs_sso value
-	NeedsSSO bool `json:"needs_sso,omitempty"`
 	// AuthData is the authdata value
 	AuthData
+	AuthSecurityRequirements
 }
 
 // ExampleResponse returns an example InviteResponse for OpenAPI documentation
 func (r *InviteResponse) ExampleResponse() any {
 	return InviteResponse{
-		Reply:       rout.Reply{Success: true},
-		ID:          exampleULID("user"),
-		Email:       "jsnow@example.com",
-		Message:     "Invitation accepted successfully",
-		JoinedOrgID: exampleULID("joined_org"),
-		Role:        "admin",
-		AuthData: AuthData{
-			AccessToken:  "access_token",
-			RefreshToken: "refresh_token",
-			Session:      "session",
-			TokenType:    "bearer",
-		},
+		Success:      true,
+		ID:           exampleULID("user"),
+		Email:        "jsnow@example.com",
+		Message:      "Invitation accepted successfully",
+		JoinedOrgID:  exampleULID("joined_org"),
+		Role:         "admin",
+		AccessToken:  "access_token",
+		RefreshToken: "refresh_token",
+		Session:      "session",
+		TokenType:    "bearer",
 	}
 }
 
@@ -1401,7 +1604,7 @@ type AccountAccessResponse struct {
 // ExampleResponse returns an example AccountAccessResponse for OpenAPI documentation
 func (r *AccountAccessResponse) ExampleResponse() any {
 	return AccountAccessResponse{
-		Reply:   rout.Reply{Success: true},
+		Success: true,
 		Allowed: true,
 	}
 }
@@ -1441,7 +1644,7 @@ func (AccountAccessRequest) ExampleSet() map[string]any {
 
 // ExampleAccountAccessResponse is an example of a successful `/account/access` response for OpenAPI documentation
 var ExampleAccountAccessResponse = AccountAccessResponse{
-	Reply:   rout.Reply{Success: true},
+	Success: true,
 	Allowed: true,
 }
 
@@ -1477,8 +1680,8 @@ type AccountRolesResponse struct {
 // ExampleResponse returns an example AccountRolesResponse for OpenAPI documentation
 func (r *AccountRolesResponse) ExampleResponse() any {
 	return AccountRolesResponse{
-		Reply: rout.Reply{Success: true},
-		Roles: []string{"admin", "member"},
+		Success: true,
+		Roles:   []string{"admin", "member"},
 	}
 }
 
@@ -1512,8 +1715,8 @@ func (AccountRolesRequest) ExampleSet() map[string]any {
 
 // ExampleAccountRolesResponse is an example of a successful `/account/roles` response for OpenAPI documentation
 var ExampleAccountRolesResponse = AccountRolesResponse{
-	Reply: rout.Reply{Success: true},
-	Roles: []string{"can_view", "can_edit", "audit_log_viewer"},
+	Success: true,
+	Roles:   []string{"can_view", "can_edit", "audit_log_viewer"},
 }
 
 // =========
@@ -1539,7 +1742,7 @@ type AccountRolesOrganizationResponse struct {
 // ExampleResponse returns an example AccountRolesOrganizationResponse for OpenAPI documentation
 func (r *AccountRolesOrganizationResponse) ExampleResponse() any {
 	return AccountRolesOrganizationResponse{
-		Reply:          rout.Reply{Success: true},
+		Success:        true,
 		Roles:          []string{"can_view", "can_edit"},
 		OrganizationID: exampleULID("organization"),
 	}
@@ -1594,7 +1797,7 @@ type AccountFeaturesResponse struct {
 // ExampleResponse returns an example AccountFeaturesResponse for OpenAPI documentation
 func (r *AccountFeaturesResponse) ExampleResponse() any {
 	return AccountFeaturesResponse{
-		Reply:          rout.Reply{Success: true},
+		Success:        true,
 		Features:       []string{"policy-and-procedure-module", "compliance-module"},
 		OrganizationID: exampleULID("organization"),
 	}
@@ -1656,7 +1859,7 @@ type UploadFilesResponse struct {
 // ExampleResponse returns an example UploadFilesResponse for OpenAPI documentation
 func (r *UploadFilesResponse) ExampleResponse() any {
 	return UploadFilesResponse{
-		Reply:     rout.Reply{Success: true},
+		Success:   true,
 		Message:   "Files uploaded successfully",
 		FileCount: 2, //nolint:mnd
 		Files: []File{
@@ -1679,9 +1882,7 @@ var ExampleUploadFileRequest = UploadFilesRequest{
 
 // ExampleUploadFilesSuccessResponse is an example of a successful upload response for OpenAPI documentation
 var ExampleUploadFilesSuccessResponse = UploadFilesResponse{
-	Reply: rout.Reply{
-		Success: true,
-	},
+	Success:   true,
 	Message:   "file(s) uploaded successfully",
 	FileCount: 1,
 	Files: []File{
@@ -1718,7 +1919,7 @@ type TFAResponse struct {
 // ExampleResponse returns an example TFAResponse for OpenAPI documentation
 func (r *TFAResponse) ExampleResponse() any {
 	return TFAResponse{
-		Reply:   rout.Reply{Success: true},
+		Success: true,
 		Message: "Two-factor authentication validated successfully",
 	}
 }
@@ -1739,9 +1940,7 @@ var ExampleTFASuccessRequest = TFARequest{
 
 // ExampleLoginSuccessResponse is an example of a successful tfa validation response for OpenAPI documentation
 var ExampleTFASSuccessResponse = TFAResponse{
-	Reply: rout.Reply{
-		Success: true,
-	},
+	Success: true,
 }
 
 // =========
@@ -1964,7 +2163,7 @@ type SSOStatusResponse struct {
 // ExampleResponse returns an example SSOStatusResponse for OpenAPI documentation
 func (r *SSOStatusResponse) ExampleResponse() any {
 	return SSOStatusResponse{
-		Reply:          rout.Reply{Success: true},
+		Success:        true,
 		Enforced:       true,
 		Provider:       enums.SSOProviderOkta,
 		DiscoveryURL:   "https://accounts.example.com/.well-known/openid_configuration",
@@ -1982,7 +2181,7 @@ var ExampleSSOStatusRequest = SSOStatusRequest{
 
 // ExampleSSOStatusResponse is an example response for OpenAPI documentation
 var ExampleSSOStatusResponse = SSOStatusResponse{
-	Reply:          rout.Reply{Success: true},
+	Success:        true,
 	Enforced:       true,
 	Provider:       enums.SSOProviderOkta,
 	DiscoveryURL:   "https://id.example.com/.well-known/openid-configuration",
@@ -2037,7 +2236,7 @@ type SSOTokenAuthorizeResponse struct {
 // ExampleResponse returns an example SSOTokenAuthorizeResponse for OpenAPI documentation
 func (r *SSOTokenAuthorizeResponse) ExampleResponse() any {
 	return SSOTokenAuthorizeResponse{
-		Reply:          rout.Reply{Success: true},
+		Success:        true,
 		OrganizationID: exampleULID("organization"),
 		TokenID:        exampleULID("token"),
 		Message:        "Token authorized successfully",
@@ -2053,7 +2252,7 @@ var ExampleSSOTokenAuthorizeRequest = SSOTokenAuthorizeRequest{
 
 // ExampleSSOTokenAuthorizeResponse is an example response for OpenAPI documentation
 var ExampleSSOTokenAuthorizeResponse = SSOTokenAuthorizeResponse{
-	Reply:          rout.Reply{Success: true},
+	Success:        true,
 	OrganizationID: exampleULID("organization"),
 	TokenID:        exampleULID("token"),
 	Message:        "success",
@@ -2068,19 +2267,23 @@ type CreateTrustCenterAnonymousJWTResponse struct {
 // ExampleResponse returns an example CreateTrustCenterAnonymousJWTResponse for OpenAPI documentation
 func (r *CreateTrustCenterAnonymousJWTResponse) ExampleResponse() any {
 	return CreateTrustCenterAnonymousJWTResponse{
-		AuthData: AuthData{
-			AccessToken: "anonymous_jwt_token",
-			TokenType:   "bearer",
-		},
+		AccessToken: "anonymous_jwt_token",
+		TokenType:   "bearer",
 	}
 }
 
 // ExampleCreateTrustCenterAnonymousJWTResponse is an example trust center anonymous JWT response for OpenAPI documentation
 var ExampleCreateTrustCenterAnonymousJWTResponse = CreateTrustCenterAnonymousJWTResponse{
-	AuthData: AuthData{
-		AccessToken:  "access_token_here",
-		RefreshToken: "refresh_token_here",
-	},
+	AccessToken:  "access_token_here",
+	RefreshToken: "refresh_token_here",
+}
+
+// AssessmentLogo returns the logo setting configuration for an org
+type AssessmentLogo struct {
+	// LogoRemoteURL is the remote URL of the organization's logo
+	LogoRemoteURL string `json:"logo_remote_url,omitempty"`
+	// LogoURL is the presigned URL of the organization's uploaded logo file
+	LogoURL string `json:"logo_url,omitempty"`
 }
 
 // GetQuestionnaireResponse is the response containing the questionnaire template's JSON configuration
@@ -2091,6 +2294,10 @@ type GetQuestionnaireResponse struct {
 	UISchema map[string]any `json:"uischema,omitempty"`
 	// SavedData is the previously saved draft data, if any.
 	SavedData map[string]any `json:"saved_data,omitempty"`
+	// RemoveBranding is used to configure if the Openlane branding on the rendered questionnaire page
+	RemoveBranding bool `json:"remove_branding,omitempty"`
+	// Logo contains organization logo URLs for the questionnaire
+	Logo AssessmentLogo `json:"logo,omitzero"`
 }
 
 // ExampleResponse returns an example GetQuestionnaireResponse for OpenAPI documentation
@@ -2251,7 +2458,7 @@ type StartImpersonationResponse struct {
 // ExampleResponse returns an example StartImpersonationResponse for OpenAPI documentation
 func (r *StartImpersonationResponse) ExampleResponse() any {
 	return StartImpersonationResponse{
-		Reply:     rout.Reply{Success: true},
+		Success:   true,
 		Token:     "impersonation_token_example",
 		ExpiresAt: exampleTime(time.Hour),
 		SessionID: exampleULID("session"),
@@ -2278,7 +2485,7 @@ type EndImpersonationResponse struct {
 // ExampleResponse returns an example EndImpersonationResponse for OpenAPI documentation
 func (r *EndImpersonationResponse) ExampleResponse() any {
 	return EndImpersonationResponse{
-		Reply:   rout.Reply{Success: true},
+		Success: true,
 		Message: "Impersonation session ended successfully",
 	}
 }
@@ -2355,8 +2562,8 @@ type SupportAccessResponse struct {
 // ExampleResponse returns an example SupportAccessResponse for OpenAPI documentation
 func (r *SupportAccessResponse) ExampleResponse() any {
 	return SupportAccessResponse{
-		Reply:     rout.Reply{Success: true},
-		AuthData:  AuthData{Session: "session"},
+		Success:   true,
+		Session:   "session",
 		Token:     "imp_" + exampleULID("token"),
 		ExpiresAt: exampleTime(time.Hour),
 		SessionID: exampleULID("session"),
@@ -2366,8 +2573,8 @@ func (r *SupportAccessResponse) ExampleResponse() any {
 
 // ExampleSupportAccessResponse is an example response for OpenAPI documentation
 var ExampleSupportAccessResponse = SupportAccessResponse{
-	Reply:     rout.Reply{Success: true},
-	AuthData:  AuthData{Session: "session"},
+	Success:   true,
+	Session:   "session",
 	Token:     "imp_" + exampleULID("token"),
 	ExpiresAt: exampleTime(time.Hour),
 	SessionID: exampleULID("session"),
@@ -2502,7 +2709,7 @@ type OAuthFlowResponse struct {
 // ExampleResponse returns an example OAuthFlowResponse for OpenAPI documentation
 func (r *OAuthFlowResponse) ExampleResponse() any {
 	return OAuthFlowResponse{
-		Reply:         rout.Reply{Success: true},
+		Success:       true,
 		AuthURL:       "https://github.com/login/oauth/authorize?client_id=example&state=eyJvcmdJRCI6IjAxSE",
 		State:         "eyJvcmdJRCI6IjAxSE",
 		Message:       "",
@@ -2520,7 +2727,7 @@ var ExampleStartImpersonationRequest = StartImpersonationRequest{
 
 // ExampleStartImpersonationResponse is an example response for OpenAPI documentation
 var ExampleStartImpersonationResponse = StartImpersonationResponse{
-	Reply:     rout.Reply{Success: true},
+	Success:   true,
 	Token:     "imp_" + exampleULID("token"),
 	ExpiresAt: exampleTime(time.Hour),
 	SessionID: exampleULID("session"),
@@ -2535,13 +2742,13 @@ var ExampleEndImpersonationRequest = EndImpersonationRequest{
 
 // ExampleEndImpersonationResponse is an example response for OpenAPI documentation
 var ExampleEndImpersonationResponse = EndImpersonationResponse{
-	Reply:   rout.Reply{Success: true},
+	Success: true,
 	Message: "Impersonation session ended successfully",
 }
 
 // ExampleOAuthFlowResponse is an example OAuth flow response for OpenAPI documentation
 var ExampleOAuthFlowResponse = OAuthFlowResponse{
-	Reply:         rout.Reply{Success: true},
+	Success:       true,
 	AuthURL:       "https://github.com/login/oauth/authorize?client_id=...&state=eyJvcmdJRCI6IjAxSE...",
 	State:         "eyJvcmdJRCI6IjAxSE...",
 	Message:       "",
@@ -2559,7 +2766,7 @@ type GitHubAppWebhookResponse struct {
 // ExampleResponse returns an example GitHubAppWebhookResponse.
 func (r *GitHubAppWebhookResponse) ExampleResponse() any {
 	return GitHubAppWebhookResponse{
-		Reply: rout.Reply{Success: true},
+		Success: true,
 		Persisted: map[string]any{
 			"created": 1,
 			"updated": 0,
@@ -2750,7 +2957,7 @@ var ExampleSnapshotSuccessRequest = SnapshotRequest{
 
 // ExampleSnapshotSuccessResponse is an example of a successful snapshot response for OpenAPI documentation
 var ExampleSnapshotSuccessResponse = SnapshotResponse{
-	Reply:    rout.Reply{Success: true},
+	Success:  true,
 	Message:  "Snapshot taken successfully",
 	Image:    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO3Zf6kAAAAASUVORK5CYII=",
 	MIMEType: "image/png",
@@ -2788,7 +2995,7 @@ func (ScopesRequest) ExampleSet() map[string]any {
 
 // ExampleScopesResponse is an example of a successful `/scopes` response for OpenAPI documentation
 var ExampleScopesResponse = ScopesResponse{
-	Reply: rout.Reply{Success: true},
+	Success: true,
 	Scopes: map[string][]string{
 		"internal_policy": {"read", "write", "delete"},
 		"procedure":       {"read", "write", "delete"},
@@ -2835,7 +3042,7 @@ func (RolesRequest) ExampleSet() map[string]any {
 
 // ExampleRolesResponse is an example of a successful `/roles` response for OpenAPI documentation
 var ExampleRolesResponse = RolesResponse{
-	Reply: rout.Reply{Success: true},
+	Success: true,
 	Roles: []OrganizationRole{
 		{
 			ID:          "policy_manager",

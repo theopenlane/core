@@ -7,6 +7,7 @@ extend type organization
     # admin have specific create + view permissions but not always edit access to objects that were created
     define admin: [user] or admin from parent
     # member role gives view access to objects that are organization-wide or inherited from the organization, but not edit access
+    # @create: report
     define member: [user] or owner or admin or member from parent
     # super_admin role has full access to all objects and permissions, it is equivalent to the owner except no access to delete the organization itself
     define super_admin: [user] or super_admin from parent
@@ -53,6 +54,17 @@ extend type organization
     define can_manage_workflows: workflow_manager or full_access
     # @role: Workflow Manager | Manage workflows, jobs, integrations, and webhook configuration
     define workflow_manager: [service, user, group#member]
+
+    # @view: integration_run
+    define can_manage_integrations: integration_manager or can_edit or can_manage_workflows
+    # @role: Integration Manager | Manage integrations and run integration operations
+    define integration_manager: [service, user, group#member]
+
+    # @crud: share_link
+    # @view: share_link_access_event
+    define can_manage_share_link: share_link_manager or can_edit
+    # @role: Share Link Manager | Create and manage external share links and view their downloads
+    define share_link_manager: [service, user, group#member]
 
     # @crud: campaign, assessment, template, email_template, email_branding, notification_template
     # @view: document_data, assessment_response

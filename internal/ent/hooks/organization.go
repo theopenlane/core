@@ -9,7 +9,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
-	"github.com/stoewer/go-strcase"
 	"github.com/stripe/stripe-go/v86"
 
 	"github.com/theopenlane/iam/auth"
@@ -27,8 +26,9 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/entitlements/reconciler"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/core/v2/pkg/objects"
+	"github.com/theopenlane/core/v2/pkg/urlx"
+	"github.com/theopenlane/logx"
 )
 
 // HookOrganization runs on org mutations to set default values that are not provided
@@ -136,11 +136,22 @@ func preOrgCreateMutation(ctx context.Context, m *generated.OrganizationMutation
 		return err
 	}
 
-	// trim trailing whitespace from the name and derive the SSO slug from it
+	// trim trailing whitespace from the name and derive the SSO slug from it; slug_name has no
+	// unique index, so names that reduce to the same slug are kept apart with the random suffix
 	if name, ok := m.Name(); ok {
 		trimmed := strings.TrimSpace(name)
 		m.SetName(trimmed)
-		m.SetSlugName(strcase.KebabCase(trimmed))
+
+		slug, err := urlx.UniqueSlug(urlx.Slug(trimmed), func(candidate string) (bool, error) {
+			return m.Client().Organization.Query().
+				Where(organization.SlugName(candidate)).
+				Exist(auth.WithInternalReadCrossOrgContext(ctx))
+		})
+		if err != nil {
+			return err
+		}
+
+		m.SetSlugName(slug)
 	}
 
 	return nil
@@ -165,6 +176,10 @@ func postOrgCreateMutation(ctx context.Context, v *generated.Organization, m *ge
 	// create the admin organization member if not using an API token (which is not associated with a user)
 	// otherwise add the API token for admin access to the newly created organization
 	if err := createOrgMemberOwner(ctx, v.ID, m); err != nil {
+		return ctx, err
+	}
+
+	if err := createDefaultBrandingSettings(ctx, v.ID, m); err != nil {
 		return ctx, err
 	}
 
@@ -258,6 +273,19 @@ func createOrgSettings(ctx context.Context, m *generated.OrganizationMutation) e
 
 		// add the org setting ID to the input
 		m.SetSettingID(orgSettingID)
+	}
+
+	return nil
+}
+
+func createDefaultBrandingSettings(ctx context.Context, orgID string, m *generated.OrganizationMutation) error {
+	err := m.Client().OrganizationBrandingSetting.Create().
+		SetOrganizationID(orgID).
+		Exec(ctx)
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("error creating default organization branding settings")
+
+		return err
 	}
 
 	return nil
@@ -553,7 +581,7 @@ func defaultOrganizationSettings(ctx context.Context, m *generated.OrganizationM
 		emailDomain := strings.SplitAfter(user.Email, "@")[1]
 
 		input.AllowedEmailDomains = []string{emailDomain}
-		input.AllowMatchingDomainsAutojoin = lo.ToPtr(true)
+		input.AllowMatchingDomainsAutojoin = new(true)
 	}
 
 	organizationSetting, err := m.Client().OrganizationSetting.Create().SetInput(input).Save(ctx)

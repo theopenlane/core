@@ -54,6 +54,10 @@ const (
 	FieldManagedBy = "managed_by"
 	// FieldIntegrationRunID holds the string denoting the integration_run_id field in the database.
 	FieldIntegrationRunID = "integration_run_id"
+	// FieldSourceKey holds the string denoting the source_key field in the database.
+	FieldSourceKey = "source_key"
+	// FieldExternalID holds the string denoting the external_id field in the database.
+	FieldExternalID = "external_id"
 	// FieldOwnerID holds the string denoting the owner_id field in the database.
 	FieldOwnerID = "owner_id"
 	// FieldStakeholderName holds the string denoting the stakeholder_name field in the database.
@@ -90,8 +94,6 @@ const (
 	FieldScopeID = "scope_id"
 	// FieldWorkflowEligibleMarker holds the string denoting the workflow_eligible_marker field in the database.
 	FieldWorkflowEligibleMarker = "workflow_eligible_marker"
-	// FieldExternalID holds the string denoting the external_id field in the database.
-	FieldExternalID = "external_id"
 	// FieldIntegrationID holds the string denoting the integration_id field in the database.
 	FieldIntegrationID = "integration_id"
 	// FieldObservedAt holds the string denoting the observed_at field in the database.
@@ -138,6 +140,10 @@ const (
 	FieldNextReviewDueAt = "next_review_due_at"
 	// FieldResidualScore holds the string denoting the residual_score field in the database.
 	FieldResidualScore = "residual_score"
+	// FieldResidualImpact holds the string denoting the residual_impact field in the database.
+	FieldResidualImpact = "residual_impact"
+	// FieldResidualLikelihood holds the string denoting the residual_likelihood field in the database.
+	FieldResidualLikelihood = "residual_likelihood"
 	// FieldRiskDecision holds the string denoting the risk_decision field in the database.
 	FieldRiskDecision = "risk_decision"
 	// Table holds the table name of the riskhistory in the database.
@@ -164,6 +170,8 @@ var Columns = []string{
 	FieldSourceInstanceID,
 	FieldManagedBy,
 	FieldIntegrationRunID,
+	FieldSourceKey,
+	FieldExternalID,
 	FieldOwnerID,
 	FieldStakeholderName,
 	FieldStakeholderUserID,
@@ -182,7 +190,6 @@ var Columns = []string{
 	FieldScopeName,
 	FieldScopeID,
 	FieldWorkflowEligibleMarker,
-	FieldExternalID,
 	FieldIntegrationID,
 	FieldObservedAt,
 	FieldExternalUUID,
@@ -206,6 +213,8 @@ var Columns = []string{
 	FieldDueDate,
 	FieldNextReviewDueAt,
 	FieldResidualScore,
+	FieldResidualImpact,
+	FieldResidualLikelihood,
 	FieldRiskDecision,
 }
 
@@ -279,7 +288,7 @@ const DefaultLikelihood enums.RiskLikelihood = "LIKELY"
 // LikelihoodValidator is a validator for the "likelihood" field enum values. It is called by the builders before save.
 func LikelihoodValidator(l enums.RiskLikelihood) error {
 	switch l.String() {
-	case "UNLIKELY", "LIKELY", "HIGHLY_LIKELY":
+	case "RARE", "UNLIKELY", "LIKELY", "HIGHLY_LIKELY", "ALMOST_CERTAIN":
 		return nil
 	default:
 		return fmt.Errorf("riskhistory: invalid enum value for likelihood field: %q", l)
@@ -295,6 +304,26 @@ func ReviewFrequencyValidator(rf enums.Frequency) error {
 		return nil
 	default:
 		return fmt.Errorf("riskhistory: invalid enum value for review_frequency field: %q", rf)
+	}
+}
+
+// ResidualImpactValidator is a validator for the "residual_impact" field enum values. It is called by the builders before save.
+func ResidualImpactValidator(ri enums.RiskImpact) error {
+	switch ri.String() {
+	case "LOW", "MODERATE", "HIGH", "CRITICAL":
+		return nil
+	default:
+		return fmt.Errorf("riskhistory: invalid enum value for residual_impact field: %q", ri)
+	}
+}
+
+// ResidualLikelihoodValidator is a validator for the "residual_likelihood" field enum values. It is called by the builders before save.
+func ResidualLikelihoodValidator(rl enums.RiskLikelihood) error {
+	switch rl.String() {
+	case "RARE", "UNLIKELY", "LIKELY", "HIGHLY_LIKELY", "ALMOST_CERTAIN":
+		return nil
+	default:
+		return fmt.Errorf("riskhistory: invalid enum value for residual_likelihood field: %q", rl)
 	}
 }
 
@@ -398,6 +427,16 @@ func ByIntegrationRunID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIntegrationRunID, opts...).ToFunc()
 }
 
+// BySourceKey orders the results by the source_key field.
+func BySourceKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSourceKey, opts...).ToFunc()
+}
+
+// ByExternalID orders the results by the external_id field.
+func ByExternalID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExternalID, opts...).ToFunc()
+}
+
 // ByOwnerID orders the results by the owner_id field.
 func ByOwnerID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOwnerID, opts...).ToFunc()
@@ -486,11 +525,6 @@ func ByScopeID(opts ...sql.OrderTermOption) OrderOption {
 // ByWorkflowEligibleMarker orders the results by the workflow_eligible_marker field.
 func ByWorkflowEligibleMarker(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldWorkflowEligibleMarker, opts...).ToFunc()
-}
-
-// ByExternalID orders the results by the external_id field.
-func ByExternalID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldExternalID, opts...).ToFunc()
 }
 
 // ByIntegrationID orders the results by the integration_id field.
@@ -593,6 +627,16 @@ func ByResidualScore(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldResidualScore, opts...).ToFunc()
 }
 
+// ByResidualImpact orders the results by the residual_impact field.
+func ByResidualImpact(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldResidualImpact, opts...).ToFunc()
+}
+
+// ByResidualLikelihood orders the results by the residual_likelihood field.
+func ByResidualLikelihood(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldResidualLikelihood, opts...).ToFunc()
+}
+
 // ByRiskDecision orders the results by the risk_decision field.
 func ByRiskDecision(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRiskDecision, opts...).ToFunc()
@@ -631,6 +675,20 @@ var (
 	_ graphql.Marshaler = (*enums.Frequency)(nil)
 	// enums.Frequency must implement graphql.Unmarshaler.
 	_ graphql.Unmarshaler = (*enums.Frequency)(nil)
+)
+
+var (
+	// enums.RiskImpact must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.RiskImpact)(nil)
+	// enums.RiskImpact must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.RiskImpact)(nil)
+)
+
+var (
+	// enums.RiskLikelihood must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.RiskLikelihood)(nil)
+	// enums.RiskLikelihood must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.RiskLikelihood)(nil)
 )
 
 var (

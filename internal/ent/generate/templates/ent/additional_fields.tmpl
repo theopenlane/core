@@ -2,6 +2,8 @@
 	{{- if eq $.Name "Assessment" }}
 		// AccessURL is the anonymous questionnaire access URL for system-owned assessments
 		AccessURL string `json:"accessURL,omitempty"`
+		// RemoveBranding determines whether to hide the Openlane branding on the assessment page
+		RemoveBranding bool `json:"removeBranding,omitempty"`
 	{{- end }}
 	{{- if eq $.Name "OrgSubscription" }}
 		// ManagePaymentMethods is the URL to manage payment methods for the subscription
@@ -13,9 +15,15 @@
 		// Base64 is the base64 representation of the file when using database storage
 		Base64 string `json:"base64,omitempty"`
 	{{- end }}
+	{{- if eq $.Name "ShareLink" }}
+		// URL is the share landing URL carrying the share token
+		URL string `json:"url,omitempty"`
+	{{- end }}
 	{{- if eq $.Name "OrgMembership" }}
 		// AdditionalRoles are the additional functional roles the user is assigned on top of their
 		// base organization role
 		AdditionalRoles []string `json:"additionalRoles,omitempty"`
+		// IsDeleted indicates whether the org membership record was retrieved from history
+		IsDeleted bool `json:"isDeleted,omitempty"`
 	{{- end }}
 {{ end }}

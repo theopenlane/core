@@ -7,7 +7,6 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/stretchr/testify/require"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
 	"gotest.tools/v3/assert"
@@ -109,6 +108,10 @@ func (suite *GraphTestSuite) UserBuilder(ctx context.Context, t *testing.T, feat
 	testUser.GroupID = testGroup.ID
 
 	return testUser
+}
+
+func (suite *GraphTestSuite) WorkflowUserBuilder(ctx context.Context, t *testing.T) TestUserDetails {
+	return suite.UserBuilder(ctx, t, models.CatalogBaseModule, models.CatalogComplianceModule, models.CatalogWorkflowAddon)
 }
 
 var seedOnce sync.Once
@@ -410,7 +413,7 @@ func (suite *GraphTestSuite) AddFunctionalRoleForUser(ctx context.Context, t *te
 	}
 
 	_, err := suite.Client.DB.Authz.WriteTupleKeys(ctx, tuples, nil)
-	require.NoError(t, err)
+	assert.NilError(t, err)
 }
 
 // OrgMemberWithFunctionalRoles creates a user, adds them to the owner's organization as a member,

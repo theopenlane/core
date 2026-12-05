@@ -5,10 +5,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stretchr/testify/assert"
+	"gotest.tools/v3/assert"
+	is "gotest.tools/v3/assert/cmp"
 
 	generated "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/utils/rout"
 )
 
 // TestAPITokenRevocation verifies that an inactive or revoked API token is rejected at authentication
@@ -33,7 +35,7 @@ func TestAPITokenRevocation(t *testing.T) {
 		}
 
 		_, _, err := isValidAPIToken(context.Background(), (*generated.Client)(nil), "tola")
-		assert.ErrorIs(t, err, ErrTokenRevoked)
+		assert.Check(t, is.ErrorIs(err, ErrTokenRevoked))
 	})
 
 	t.Run("revoked token is rejected", func(t *testing.T) {
@@ -44,7 +46,7 @@ func TestAPITokenRevocation(t *testing.T) {
 		}
 
 		_, _, err := isValidAPIToken(context.Background(), (*generated.Client)(nil), "tola")
-		assert.ErrorIs(t, err, ErrTokenRevoked)
+		assert.Check(t, is.ErrorIs(err, ErrTokenRevoked))
 	})
 
 	t.Run("active token passes the revocation check", func(t *testing.T) {
@@ -53,9 +55,9 @@ func TestAPITokenRevocation(t *testing.T) {
 		}
 
 		au, id, err := isValidAPIToken(context.Background(), (*generated.Client)(nil), "tola")
-		assert.NoError(t, err)
-		assert.Equal(t, "t1", id)
-		assert.Equal(t, "org", au.OrganizationID)
+		assert.Check(t, err)
+		assert.Check(t, is.Equal("t1", id))
+		assert.Check(t, is.Equal("org", au.OrganizationID))
 	})
 }
 
@@ -76,10 +78,20 @@ func TestPATRevocation(t *testing.T) {
 
 	userMustSSOFunc = func(context.Context, *generated.Client, string, string) (bool, error) { return false, nil }
 	isSystemAdminFunc = func(context.Context, *generated.Client, string, string) (bool, error) { return false, nil }
-	getOrgRoleFunc = func(context.Context, *generated.Client, string, string) *auth.OrganizationRoleType { return nil }
 
 	user := &generated.User{ID: "u1", Email: "u@example.com", DisplayName: "u"}
 	org := &generated.Organization{ID: "org", Name: "org"}
+	otherOrg := &generated.Organization{ID: "other-org", Name: "other-org"}
+
+	getOrgRoleFunc = func(_ context.Context, _ *generated.Client, _ string, orgID string) *auth.OrganizationRoleType {
+		if orgID != org.ID {
+			return nil
+		}
+
+		role := auth.MemberRole
+
+		return &role
+	}
 
 	newPAT := func() *generated.PersonalAccessToken {
 		return &generated.PersonalAccessToken{
@@ -102,7 +114,7 @@ func TestPATRevocation(t *testing.T) {
 		}
 
 		_, _, err := isValidPersonalAccessToken(context.Background(), (*generated.Client)(nil), pat.Token, "")
-		assert.ErrorIs(t, err, ErrTokenRevoked)
+		assert.Check(t, is.ErrorIs(err, ErrTokenRevoked))
 	})
 
 	t.Run("revoked token is rejected", func(t *testing.T) {
@@ -116,7 +128,7 @@ func TestPATRevocation(t *testing.T) {
 		}
 
 		_, _, err := isValidPersonalAccessToken(context.Background(), (*generated.Client)(nil), pat.Token, "")
-		assert.ErrorIs(t, err, ErrTokenRevoked)
+		assert.Check(t, is.ErrorIs(err, ErrTokenRevoked))
 	})
 
 	t.Run("active token passes the revocation check", func(t *testing.T) {
@@ -128,8 +140,36 @@ func TestPATRevocation(t *testing.T) {
 		}
 
 		au, id, err := isValidPersonalAccessToken(context.Background(), (*generated.Client)(nil), pat.Token, "")
-		assert.NoError(t, err)
-		assert.Equal(t, pat.ID, id)
-		assert.Equal(t, user.ID, au.SubjectID)
+		assert.Check(t, err)
+		assert.Check(t, is.Equal(pat.ID, id))
+		assert.Check(t, is.Equal(user.ID, au.SubjectID))
+	})
+
+	t.Run("orgs the owner is not a member of are dropped", func(t *testing.T) {
+		pat := newPAT()
+		pat.IsActive = true
+		pat.Edges.Organizations = []*generated.Organization{org, otherOrg}
+
+		fetchPATFunc = func(context.Context, *generated.Client, string) (*generated.PersonalAccessToken, error) {
+			return pat, nil
+		}
+
+		au, _, err := isValidPersonalAccessToken(context.Background(), (*generated.Client)(nil), pat.Token, "")
+		assert.Check(t, err)
+		assert.Check(t, is.DeepEqual([]string{org.ID}, au.OrganizationIDs))
+		assert.Check(t, is.Equal(auth.MemberRole, au.OrganizationRole))
+	})
+
+	t.Run("token with no member orgs is rejected", func(t *testing.T) {
+		pat := newPAT()
+		pat.IsActive = true
+		pat.Edges.Organizations = []*generated.Organization{otherOrg}
+
+		fetchPATFunc = func(context.Context, *generated.Client, string) (*generated.PersonalAccessToken, error) {
+			return pat, nil
+		}
+
+		_, _, err := isValidPersonalAccessToken(context.Background(), (*generated.Client)(nil), pat.Token, "")
+		assert.Check(t, is.ErrorIs(err, rout.ErrInvalidCredentials))
 	})
 }

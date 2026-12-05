@@ -15,6 +15,7 @@ import (
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
+	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
 )
 
@@ -100,10 +101,10 @@ func (n Note) Mixin() []ent.Mixin {
 		additionalMixins: []ent.Mixin{
 			newObjectOwnedMixin[generated.Note](
 				n,
-				withParents(InternalPolicy{}, Procedure{}, Control{}, Subcontrol{}, ControlObjective{}, Program{}, Task{}, TrustCenter{}, Risk{}, Evidence{}, Discussion{}, TrustCenterFAQ{}, Review{}),
+				withParents(InternalPolicy{}, Procedure{}, Control{}, Subcontrol{}, ControlObjective{}, ControlImplementation{}, Program{}, Task{}, TrustCenter{}, Risk{}, Evidence{}, Discussion{}, TrustCenterFAQ{}, Review{}, Vulnerability{}, Finding{}),
 				withOrganizationOwner(),
 				withOwnerRelation(fgax.OwnerRelation),
-				withAllowAnonymousTrustCenterAccess(true),
+				withAnonymousTrustCenterScope(interceptors.AnonScopeNote),
 			),
 		},
 	}.getMixins(n)
@@ -176,6 +177,30 @@ func (n Note) Edges() []ent.Edge {
 		}),
 		uniqueEdgeFrom(&edgeDefinition{
 			fromSchema: n,
+			edgeSchema: Vulnerability{},
+			ref:        "comments",
+			annotations: []schema.Annotation{
+				accessmap.EdgeViewCheck(Vulnerability{}.Name()),
+			},
+		}),
+		uniqueEdgeFrom(&edgeDefinition{
+			fromSchema: n,
+			edgeSchema: Finding{},
+			ref:        "comments",
+			annotations: []schema.Annotation{
+				accessmap.EdgeViewCheck(Finding{}.Name()),
+			},
+		}),
+		uniqueEdgeFrom(&edgeDefinition{
+			fromSchema: n,
+			edgeSchema: ControlImplementation{},
+			ref:        "comments",
+			annotations: []schema.Annotation{
+				accessmap.EdgeViewCheck(ControlImplementation{}.Name()),
+			},
+		}),
+		uniqueEdgeFrom(&edgeDefinition{
+			fromSchema: n,
 			edgeSchema: Evidence{},
 			ref:        "comments",
 			annotations: []schema.Annotation{
@@ -237,7 +262,7 @@ func (n Note) Policy() ent.Policy {
 // Hooks of the Note
 func (Note) Hooks() []ent.Hook {
 	return []ent.Hook{
-		hooks.HookNoteFiles(),
+		hooks.HookFiles("noteFiles"),
 		hooks.HookSlateJSON(),
 		hooks.HookDeleteDiscussion(),
 	}

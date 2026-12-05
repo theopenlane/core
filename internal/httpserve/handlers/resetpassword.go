@@ -9,8 +9,6 @@ import (
 	"github.com/oklog/ulid/v2"
 	echo "github.com/theopenlane/echox"
 
-	"github.com/theopenlane/utils/rout"
-
 	"github.com/theopenlane/iam/tokens"
 
 	"github.com/theopenlane/utils/passwd"
@@ -19,7 +17,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/token"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/email"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // ResetPassword allows the user (after requesting a password reset) to
@@ -116,12 +114,25 @@ func (h *Handler) ResetPassword(ctx echo.Context) error {
 		return h.BadRequest(ctx, err)
 	}
 
+	// invalidate every token issued before the reset and every server-side session of the account; a
+	// failure is returned as an error so the transaction rolls back the password change and the consumed
+	// reset token, leaving the reset retryable rather than applied with the old credentials still valid
+	if err := h.TokenManager.RevokeUserTokensIssuedBefore(userCtx, entUser.ID, time.Now()); err != nil && !errors.Is(err, tokens.ErrRevocationNotConfigured) {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("error revoking user tokens after password reset")
+
+		return ErrProcessingRequest
+	}
+
+	if err := h.SessionConfig.DestroyUserSessions(userCtx, entUser.ID); err != nil {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("error destroying user sessions after password reset")
+
+		return ErrProcessingRequest
+	}
+
 	if err := h.sendEmail(userCtx, email.ResetSuccessOp.Name(), email.PasswordResetSuccessRequest{
-		RecipientInfo: email.RecipientInfo{
-			Email:     entUser.Email,
-			FirstName: entUser.FirstName,
-			LastName:  entUser.LastName,
-		},
+		Email:     entUser.Email,
+		FirstName: entUser.FirstName,
+		LastName:  entUser.LastName,
 	}); err != nil {
 		logx.FromContext(reqCtx).Error().Err(err).Msg("error sending password reset success email")
 
@@ -129,7 +140,7 @@ func (h *Handler) ResetPassword(ctx echo.Context) error {
 	}
 
 	out := &models.ResetPasswordResponse{
-		Reply:   rout.Reply{Success: true},
+		Success: true,
 		Message: "password has been re-set successfully",
 	}
 

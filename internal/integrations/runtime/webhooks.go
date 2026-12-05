@@ -20,7 +20,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/integrations/registry"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
 	"github.com/theopenlane/core/v2/pkg/gala"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
+	"github.com/theopenlane/utils/jsonx"
 )
 
 // reconcileInstallationWebhooks ensures the persisted webhook rows match the definition contract for one integration through db
@@ -30,15 +30,16 @@ func (r *Runtime) reconcileInstallationWebhooks(ctx context.Context, db *ent.Cli
 		return err
 	}
 
-	existing, err := db.IntegrationWebhook.Query().Where(integrationwebhook.IntegrationIDEQ(integration.ID), integrationwebhook.ExternalEventIDIsNil()).All(ctx)
+	existing, err := db.IntegrationWebhook.Query().Where(integrationwebhook.IntegrationIDEQ(integration.ID), integrationwebhook.ExternalEventIDIsNil()).All(auth.WithInternalReadContext(ctx))
 	if err != nil {
 		return err
 	}
 
+	// runtime-owned webhooks are received on static routes with no installation, so any row for one is stale
 	staleIDs := lo.FilterMap(existing, func(row *ent.IntegrationWebhook, _ int) (string, bool) {
-		_, _, current := def.ResolveWebhook(row.Name)
+		registration, _, current := def.ResolveWebhook(row.Name)
 
-		return row.ID, !current
+		return row.ID, !current || registration.RuntimeOwned()
 	})
 
 	if len(staleIDs) > 0 {
@@ -48,6 +49,10 @@ func (r *Runtime) reconcileInstallationWebhooks(ctx context.Context, db *ent.Cli
 	}
 
 	for _, webhook := range def.Webhooks {
+		if webhook.RuntimeOwned() {
+			continue
+		}
+
 		if _, err := r.ensureWebhook(ctx, db, integration, webhook, previousIntegrationID); err != nil {
 			return err
 		}
@@ -220,12 +225,15 @@ func (r *Runtime) HandleWebhookEvent(ctx context.Context, envelope operations.We
 		Webhook:     webhook,
 		Event:       event,
 		Ingest: func(ingestCtx context.Context, payloadSets []types.IngestPayloadSet) error {
+			options := operations.IngestOptionsFromOperationContext(oc)
+			options.FilterOperation, _ = r.Registry().IngestOperationFor(src.DefinitionID, registration.Ingest)
+
 			_, ingestErr := operations.ProcessPayloadSets(ingestCtx, operations.IngestContext{
 				Registry:    r.Registry(),
 				DB:          r.DB(),
 				Runtime:     r.Gala(),
 				Integration: integration,
-			}, src.Webhook, registration.Ingest, types.ExecutionPolicy{}, payloadSets, operations.IngestOptionsFromOperationContext(oc))
+			}, src.Webhook, registration.Ingest, types.ExecutionPolicy{}, payloadSets, options)
 
 			return ingestErr
 		},
@@ -263,7 +271,7 @@ func (r *Runtime) ensureWebhook(ctx context.Context, db *ent.Client, intg *ent.I
 			integrationwebhook.ExternalEventIDIsNil(),
 		).
 		Order(integrationwebhook.ByCreatedAt()).
-		All(ctx)
+		All(auth.WithInternalReadContext(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -272,22 +280,15 @@ func (r *Runtime) ensureWebhook(ctx context.Context, db *ent.Client, intg *ent.I
 		endpointID := keygen.PrefixedSecret("tolwh")
 		endpointURL := webhookEndpointURL(registration, endpointID)
 
-		create := db.IntegrationWebhook.Create().
+		return db.IntegrationWebhook.Create().
 			SetOwnerID(intg.OwnerID).
 			SetIntegrationID(intg.ID).
 			SetProvider(intg.DefinitionID).
 			SetName(registration.Name).
 			SetAllowedEvents(allowedEvents).
 			SetEndpointID(endpointID).
-			SetEndpointURL(endpointURL)
-
-		if registration.SecretSource != nil {
-			if secret := registration.SecretSource(); secret != "" {
-				create.SetSecretToken(secret)
-			}
-		}
-
-		return create.Save(ctx)
+			SetEndpointURL(endpointURL).
+			Save(ctx)
 	}
 
 	row, renamed := lo.Find(rows, func(candidate *ent.IntegrationWebhook) bool {

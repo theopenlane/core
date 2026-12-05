@@ -15,7 +15,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/integrations/templatekit"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 const (
@@ -48,7 +48,7 @@ type SendBrandedCampaignRequest struct {
 type SendBrandedCampaign struct{}
 
 // SendCampaignOp is the operation ref for the branded campaign dispatch operation
-var SendCampaignOp = types.OperationPayloadOf[SendBrandedCampaignRequest]().Handles(SendBrandedCampaign{}.Run).Policy(types.ExecutionPolicy{SkipRunRecord: true}) //nolint:revive
+var SendCampaignOp = types.OperationPayloadOf[SendBrandedCampaignRequest]().Handles(SendBrandedCampaign{}.Run).Policy(types.ExecutionPolicy{SkipRunRecord: true})
 
 // brandedCampaignEdges eager-loads the email template and its inline files
 func brandedCampaignEdges(q *generated.CampaignQuery) {
@@ -147,7 +147,7 @@ func sendBrandedCampaignTestEmail(ctx context.Context, db *generated.Client, cli
 	}
 
 	msg := messages[0]
-	msg.Tags = []newman.Tag{{Name: TagIsTest, Value: "true"}}
+	msg.Tags = []newman.Tag{{Name: TagIsTest, Value: TagTrueValue}}
 
 	if template != nil {
 		msg.Attachments = append(msg.Attachments, staticAttachmentsFromFiles(ctx, template.Edges.Files)...)
@@ -170,6 +170,10 @@ func campaignDispatcher(camp *generated.Campaign) (Dispatcher, error) {
 		template := camp.Edges.EmailTemplate
 		if template == nil {
 			return nil, fmt.Errorf("%w: no email template linked to campaign", ErrDispatcherNotFound)
+		}
+
+		if err := ValidateCampaignTemplateKey(camp.CampaignType, template.Key); err != nil {
+			return nil, err
 		}
 
 		key = template.Key
@@ -285,7 +289,12 @@ func sendCampaignIndividual(ctx context.Context, db *generated.Client, client *C
 
 	for i, msg := range messages {
 		if i > 0 {
-			<-ticker.C
+			select {
+			case <-ticker.C:
+			case <-ctx.Done():
+				// unsent targets are picked up when the job is retried
+				return sent, failed + len(messages) - i
+			}
 		}
 
 		msg.Attachments = append(msg.Attachments, attachments...)
@@ -321,4 +330,16 @@ func formatCampaignDueDate(d *models.DateTime) string {
 	}
 
 	return time.Time(*d).Format("January 2, 2006")
+}
+
+// ValidateCampaignTemplateKey reports whether an email template key may be linked to a campaign of the given type
+// questionnaire campaigns only accept the questionnaire access template, and other campaigns never accept it
+func ValidateCampaignTemplateKey(campaignType enums.CampaignType, key string) error {
+	isQuestionnaireKey := key == QuestionnaireAccessOp.Name()
+
+	if (campaignType == enums.CampaignTypeQuestionnaire) != isQuestionnaireKey {
+		return fmt.Errorf("%w: %s template cannot be used for a %s campaign", ErrCampaignTemplateKeyMismatch, key, campaignType)
+	}
+
+	return nil
 }

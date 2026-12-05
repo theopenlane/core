@@ -6,7 +6,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/integrations/registry"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
 	"github.com/theopenlane/core/v2/pkg/gala"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
+	"github.com/theopenlane/utils/jsonx"
 )
 
 // Builder returns the GitHub App definition builder with the supplied operator config applied
@@ -50,8 +50,8 @@ func Builder(cfg Config) registry.Builder {
 					// TODO: remove with providerkit.UpgradeFromSection once every installation has been upgraded off main's client config
 					Upgraded(providerkit.UpgradeFromSection[VulnerabilitySync](mainFindingSyncKey)).
 					Policy(types.ExecutionPolicy{Reconcile: true}).
-					Ingest(types.IngestContract{Schema: entityops.SchemaVulnerability.Name}).
-					Description("Collect vulnerability alerts from the installation").
+					Ingest(types.IngestContract{Schema: entityops.SchemaVulnerability.Name}, types.IngestContract{Schema: entityops.SchemaFinding.Name}).
+					Description("Collect vulnerability and code scanning alerts from the installation").
 					Registration(),
 				types.OperationRefOf[providerkit.DirectorySync]().
 					Ingests(runDirectorySync).
@@ -80,7 +80,7 @@ func Builder(cfg Config) registry.Builder {
 					},
 				},
 				{
-					Schema:  entityops.SchemaVulnerability.Name,
+					Schema:  entityops.SchemaFinding.Name,
 					Variant: githubAlertTypeCodeScanning,
 					Spec: types.MappingOverride{
 						FilterExpr: "true",
@@ -88,7 +88,7 @@ func Builder(cfg Config) registry.Builder {
 					},
 				},
 				{
-					Schema:  entityops.SchemaVulnerability.Name,
+					Schema:  entityops.SchemaFinding.Name,
 					Variant: githubAlertTypeSecretScan,
 					Spec: types.MappingOverride{
 						FilterExpr: "true",
@@ -107,7 +107,6 @@ func Builder(cfg Config) registry.Builder {
 			Webhooks: []types.WebhookRegistration{
 				InstallationEventsWebhook.Registration(types.WebhookRegistration{
 					StaticRoute:        "/github/app/webhook",
-					SecretSource:       func() string { return cfg.WebhookSecret },
 					ResolveIntegration: ResolveWebhookIntegration,
 					Verify:             app.Verify,
 					Event:              app.Event,
@@ -132,7 +131,7 @@ func Builder(cfg Config) registry.Builder {
 						codeScanningAlertWebhookEvent.Registration(types.WebhookEventRegistration{
 							Ingest: []types.IngestContract{
 								{
-									Schema: entityops.SchemaVulnerability.Name,
+									Schema: entityops.SchemaFinding.Name,
 								},
 							},
 							Handle: CodeScanningAlertWebhook{}.Handle,
@@ -140,7 +139,7 @@ func Builder(cfg Config) registry.Builder {
 						secretScanningAlertWebhookEvent.Registration(types.WebhookEventRegistration{
 							Ingest: []types.IngestContract{
 								{
-									Schema: entityops.SchemaVulnerability.Name,
+									Schema: entityops.SchemaFinding.Name,
 								},
 							},
 							Handle: SecretScanningAlertWebhook{}.Handle,

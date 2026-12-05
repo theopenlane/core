@@ -162,6 +162,15 @@ func (o Organization) Edges() []ent.Edge {
 			},
 		}),
 		defaultEdgeToWithPagination(o, PersonalAccessToken{}),
+		uniqueEdgeTo(&edgeDefinition{
+			fromSchema:    o,
+			name:          "branding_setting",
+			t:             OrganizationBrandingSetting.Type,
+			cascadeDelete: "Organization",
+			annotations: []schema.Annotation{
+				accessmap.EdgeNoAuthCheck(),
+			},
+		}),
 		hiddenOwnerEdge(o, APIToken{}),
 		hiddenOwnerEdge(o, EmailTemplate{}),
 		hiddenOwnerEdge(o, IntegrationWebhook{}),
@@ -227,6 +236,7 @@ func (o Organization) Edges() []ent.Edge {
 		hiddenOwnerEdge(o, Note{}),
 		hiddenOwnerEdge(o, Task{}),
 		hiddenOwnerEdge(o, Program{}),
+		hiddenOwnerEdge(o, Report{}),
 		hiddenOwnerEdge(o, SystemDetail{}),
 		hiddenOwnerEdge(o, Procedure{}),
 		hiddenOwnerEdge(o, InternalPolicy{}),
@@ -274,6 +284,9 @@ func (o Organization) Edges() []ent.Edge {
 		hiddenOwnerEdge(o, Discussion{}),
 		hiddenOwnerEdge(o, VendorScoringConfig{}),
 		hiddenOwnerEdge(o, VendorRiskScore{}),
+		hiddenOwnerEdge(o, CheckResult{}),
+		hiddenOwnerEdge(o, ShareLink{}),
+		hiddenOwnerEdge(o, ShareLinkAccessEvent{}),
 	}
 }
 
@@ -283,6 +296,11 @@ func (Organization) Indexes() []ent.Index {
 		index.Fields("name").
 			Unique().Annotations(
 			entsql.IndexWhere("deleted_at is NULL"),
+		),
+		// sso slugs must be unique among live organizations that have one
+		index.Fields("slug_name").
+			Unique().Annotations(
+			entsql.IndexWhere("deleted_at is NULL AND slug_name <> ''"),
 		),
 	}
 }

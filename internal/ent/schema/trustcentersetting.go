@@ -51,6 +51,7 @@ func (TrustCenterSetting) Fields() []ent.Field {
 		field.String("trust_center_id").
 			Comment("the ID of the trust center the settings belong to").
 			NotEmpty(). // validate its not empty
+			Immutable().
 			Optional(),
 		field.String("title").
 			Comment("title of the trust center").
@@ -197,6 +198,23 @@ func (TrustCenterSetting) Fields() []ent.Field {
 			Comment("allow trustcenter to be indexed on google").
 			Default(true).
 			Optional(),
+		field.Bool("enable_auto_approval").
+			Comment("enable auto approval rules provides configurable settings to skip manual approvals").
+			Optional(),
+		field.JSON("auto_approval_rules", models.TrustCenterNDARequestSetting{}).
+			Comment("rules for approving trust center NDA requests").
+			Default(models.TrustCenterNDARequestSetting{
+				WorkEmailOnly:                    true,
+				ApproveFromExistingRequestDomain: true,
+				ApproveIfContactExists:           true,
+				ManualApprovalOnFailure:          true,
+			}).
+			Optional().
+			Annotations(entgql.Skip(entgql.SkipWhereInput, entgql.SkipOrderField)),
+		field.Bool("disable_default_domain").
+			Default(true).
+			Comment("if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing").
+			Optional(),
 	}
 }
 
@@ -207,6 +225,7 @@ func (t TrustCenterSetting) Mixin() []ent.Mixin {
 		additionalMixins: []ent.Mixin{
 			newObjectOwnedMixin[generated.TrustCenterSetting](t,
 				withParents(TrustCenter{}),
+				withAnonymousTrustCenterAccess(),
 			),
 			newGroupPermissionsMixin(withSkipViewPermissions()),
 		},
@@ -265,8 +284,11 @@ func (t TrustCenterSetting) Interceptors() []ent.Interceptor {
 // Hooks of the TrustCenterSetting
 func (TrustCenterSetting) Hooks() []ent.Hook {
 	return []ent.Hook{
+		hooks.HookSingleFile("logoFile", "logo_local_file_id"),
+		hooks.HookSingleFile("faviconFile", "favicon_local_file_id"),
+		hooks.HookSingleFile("heroImageFile", "hero_image_local_file_id"),
+		hooks.HookTrustCenterSettingSanitize(),
 		hooks.HookTrustCenterSetting(),
-		hooks.HookTrustCenterSettingCreatePreview(),
 	}
 }
 

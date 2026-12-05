@@ -13,8 +13,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	emaildef "github.com/theopenlane/core/v2/internal/integrations/definitions/email"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/logx"
 )
 
 // HookOrganizationCreatePolicy is used on organization and organization setting creation mutations
@@ -168,7 +168,7 @@ func sendBillingEmailChangeNotifications(ctx context.Context, orgName, previousE
 		}
 
 		if err := sendSystemEmail(ctx, emaildef.BillingEmailChangedOp.Name(), emaildef.BillingEmailChangedEmail{
-			RecipientInfo:   emaildef.RecipientInfo{Email: currentEmail},
+			Email:           currentEmail,
 			OrgName:         orgName,
 			OldBillingEmail: previousEmail,
 			NewBillingEmail: newEmail,

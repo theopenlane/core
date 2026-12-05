@@ -3,15 +3,16 @@ package ratelimit
 import (
 	"context"
 	"math"
-	"net"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/rs/zerolog"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	echo "github.com/theopenlane/echox"
+	"github.com/theopenlane/logx"
+
+	"github.com/theopenlane/core/v2/pkg/middleware/clientip"
 )
 
 const (
@@ -22,11 +23,15 @@ const (
 	rateLimitLogComponent    = "ratelimit"
 )
 
-// DefaultClientIPHeaders is the header precedence used to derive the originating client IP. It prefers Cloudflare's
-// real-client-IP headers - CF-Connecting-IP (all plans) then the Enterprise True-Client-IP - and falls back to the
-// socket peer (RemoteAddr). These forwarded headers are only trustworthy when the origin is locked to Cloudflare
-// (authenticated origin pulls or firewalling to Cloudflare IP ranges); otherwise a direct-to-origin request can spoof them
-var DefaultClientIPHeaders = []string{"CF-Connecting-IP", "True-Client-IP", "RemoteAddr"}
+// DefaultClientIPHeaders aliases clientip.DefaultHeaders, the header precedence used to derive the originating client IP
+var DefaultClientIPHeaders = clientip.DefaultHeaders
+
+const (
+	// ForwardedClientIPHeader aliases clientip.ForwardedClientIPHeader
+	ForwardedClientIPHeader = clientip.ForwardedClientIPHeader
+	// ForwarderSecretHeader aliases clientip.ForwarderSecretHeader
+	ForwarderSecretHeader = clientip.ForwarderSecretHeader
+)
 
 // RateOption defines a distinct rate limiting window and request allowance.
 type RateOption struct {
@@ -53,6 +58,8 @@ type Config struct {
 	// ForwardedIndexFromBehind selects which IP from X-Forwarded-For should be used.
 	// 0 means the closest client, 1 the proxy behind it, etc.
 	ForwardedIndexFromBehind int `json:"forwardedindexfrombehind" koanf:"forwardedindexfrombehind" default:"0"`
+	// ForwarderSecret is the shared secret a trusted forwarding proxy presents in X-Openlane-Forwarder-Secret
+	ForwarderSecret string `json:"forwardersecret" koanf:"forwardersecret" default:"" sensitive:"true"`
 	// IncludePath appends the request path to the limiter key when true.
 	IncludePath bool `json:"includepath" koanf:"includepath" default:"false"`
 	// IncludeMethod appends the request method to the limiter key when true.
@@ -240,7 +247,7 @@ func buildLimiters(conf *Config) []*RateLimiter {
 }
 
 func buildLimiterKey(c echo.Context, headers []string, conf *Config) string {
-	ip := extractIP(c, headers, conf.ForwardedIndexFromBehind)
+	ip := extractIP(c, headers, conf)
 	if ip == "" {
 		return ""
 	}
@@ -272,7 +279,7 @@ func deriveRateLimitLogger(c echo.Context, key string) zerolog.Logger {
 		Str("request_path", c.Path()).
 		Str("request_method", c.Request().Method).
 		Str("remote_ip", c.RealIP()).
-		Str("cf_connecting_ip", c.Request().Header.Get("CF-Connecting-IP")).
+		Str("cf_connecting_ip", c.Request().Header.Get(clientip.HeaderCFConnectingIP)).
 		Logger()
 }
 
@@ -307,44 +314,11 @@ func logRateLimitDecision(input limitDecisionLogInput) {
 	event.Msg("rate limit exceeded")
 }
 
-func extractIP(c echo.Context, headers []string, forwardedIndex int) string {
-	req := c.Request()
-
-	for _, header := range headers {
-		switch strings.ToLower(header) {
-		case "remoteaddr":
-			if req.RemoteAddr == "" {
-				continue
-			}
-
-			ip, _, err := net.SplitHostPort(req.RemoteAddr)
-			if err != nil {
-				return req.RemoteAddr
-			}
-
-			return ip
-		case "x-forwarded-for":
-			forwarded := req.Header.Get("X-Forwarded-For")
-			if forwarded == "" {
-				continue
-			}
-
-			parts := strings.Split(forwarded, ",")
-			for i, part := range parts {
-				parts[i] = strings.TrimSpace(part)
-			}
-
-			index := max(len(parts)-1-forwardedIndex, 0)
-
-			if parts[index] != "" {
-				return parts[index]
-			}
-		default:
-			if value := req.Header.Get(header); value != "" {
-				return value
-			}
-		}
-	}
-
-	return ""
+// extractIP derives the client IP for the limiter key using the same resolution as the server's IP extractor
+func extractIP(c echo.Context, headers []string, conf *Config) string {
+	return clientip.Resolve(c.Request(), clientip.Options{
+		ForwarderSecret:          conf.ForwarderSecret,
+		Headers:                  headers,
+		ForwardedIndexFromBehind: conf.ForwardedIndexFromBehind,
+	})
 }

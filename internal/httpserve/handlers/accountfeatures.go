@@ -6,13 +6,11 @@ import (
 	"github.com/samber/lo"
 	echo "github.com/theopenlane/echox"
 
-	"github.com/theopenlane/utils/rout"
-
 	"github.com/theopenlane/iam/auth"
 
 	models "github.com/theopenlane/core/common/openapi"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // AccountFeaturesHandler lists all features the authenticated user has access to in relation to an organization
@@ -56,7 +54,7 @@ func (h *Handler) AccountFeaturesHandler(ctx echo.Context) error {
 	sort.Strings(features)
 
 	return h.Success(ctx, models.AccountFeaturesResponse{
-		Reply:          rout.Reply{Success: true},
+		Success:        true,
 		Features:       features,
 		OrganizationID: in.ID,
 	})

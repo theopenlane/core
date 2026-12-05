@@ -38,6 +38,24 @@ const (
 	PresignModeProxy    = storagetypes.PresignModeProxy
 )
 
+// Scheme returns the URI scheme a provider type writes into FullURI and reports from GetScheme
+func Scheme(provider ProviderType) string {
+	switch provider {
+	case S3Provider:
+		return "s3://"
+	case R2Provider:
+		return "r2://"
+	case GCSProvider:
+		return "gs://"
+	case DiskProvider:
+		return "file://"
+	case DatabaseProvider:
+		return "database://"
+	default:
+		return ""
+	}
+}
+
 // Configuration constants
 const (
 	DefaultMaxFileSize   = 32 << 20 // 32MB
@@ -124,6 +142,16 @@ type ProviderCommon struct {
 	Bucket string `json:"bucket" koanf:"bucket"`
 	// Backup optionally replicates this provider's objects to another provider asynchronously
 	Backup *BackupConfig `json:"backup" koanf:"backup"`
+}
+
+// LinksConfig configures signed download and share link URLs served by the storage worker
+type LinksConfig struct {
+	// Enabled toggles minting of signed download URLs and share links
+	Enabled bool `json:"enabled" koanf:"enabled" default:"false"`
+	// BaseURL is the prefix the storage worker serves download and share URLs under (e.g., https://api.theopenlane.io/v1/storage)
+	BaseURL string `json:"baseurl" koanf:"baseurl" default:"http://localhost:17608/v1/storage"`
+	// ForwarderSecret is the shared secret the storage worker presents on share link callbacks
+	ForwarderSecret string `json:"forwardersecret" koanf:"forwardersecret" default:"" sensitive:"true"`
 }
 
 // ProxyPresign holds the proxy-signed download URL settings
@@ -464,6 +492,15 @@ func WithExtra(key string, value any) ProviderOption {
 		}
 		p.extras[key] = value
 	}
+}
+
+// BucketFor returns bucket, or the provider's own bucket when it is empty
+func (p *ProviderOptions) BucketFor(bucket string) string {
+	if bucket != "" {
+		return bucket
+	}
+
+	return p.Bucket
 }
 
 // Extra returns provider specific metadata

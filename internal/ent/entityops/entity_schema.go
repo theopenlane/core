@@ -24,6 +24,8 @@ type SchemaDescriptor struct {
 	Snake string `json:"-"`
 	// Lower is the lowercase no-separator form used for fuzzy lookup
 	Lower string `json:"-"`
+	// Plural is the plural snake_case form, the schema's table name
+	Plural string `json:"-"`
 	// WorkflowEligible reports whether this schema participates in workflow operations
 	WorkflowEligible bool `json:"-"`
 }
@@ -104,8 +106,6 @@ type FieldDescriptor struct {
 	MatchKey bool `json:"matchKey,omitempty"`
 	// InputKey is the integration mapping create-input key (lowerCamel); empty for non-mapped fields
 	InputKey string `json:"inputKey,omitempty"`
-	// LookupKey reports whether the field is the ingest upsert lookup column for its schema
-	LookupKey bool `json:"lookupKey,omitempty"`
 	// DisplayKey reports whether the field is the schema's display-name source
 	DisplayKey bool `json:"displayKey,omitempty"`
 	// Clearable reports whether update inputs support explicitly clearing this field
@@ -120,6 +120,8 @@ type FieldDescriptor struct {
 	Volatile bool `json:"volatile,omitempty"`
 	// CaseInsensitive compares the field case-insensitively in ingest change detection
 	CaseInsensitive bool `json:"caseInsensitive,omitempty"`
+	// MatchAlternatives lists the other columns a lookup on this field also matches against
+	MatchAlternatives []string `json:"matchAlternatives,omitempty"`
 	// TaskRules are suggested-task rules declared on this field via entx.FieldTaskRule
 	TaskRules []TaskRuleDescriptor `json:"taskRules,omitempty"`
 }
@@ -241,6 +243,12 @@ type EdgeDescriptor struct {
 	// LinkThrough creates the join entity rows binding the source to each target, skipping pairs
 	// that already exist; nil for plain edges
 	LinkThrough func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) error `json:"-"`
+	// ManyToMany reports whether the edge is a many-to-many relation, where re-adding an existing link is a no-op;
+	// re-adding an existing one-to-many link fails with a constraint error
+	ManyToMany bool `json:"manyToMany,omitempty"`
+	// LinkedIDs returns which of the candidate target ids the source is already linked to over this to-many edge,
+	// so re-ingest can drop links that already exist instead of reporting them as a change, nil for unique edges
+	LinkedIDs func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) `json:"-"`
 	// WorkflowEligible reports whether the edge may drive workflow conditions and triggers
 	WorkflowEligible bool `json:"workflowEligible,omitempty"`
 }
@@ -261,7 +269,7 @@ type KeyMatch struct {
 type TargetSelector struct {
 	// Schema is the target entity schema
 	Schema SchemaDescriptor `json:"schema"`
-	// SourceSchema is the schema of the source entity in SourceContext; when set, selectTargets binds
+	// SourceSchema is the schema of the source entity in SourceContext; when set, SelectTargets binds
 	// "source" as that schema's native projection type so source-aware expressions resolve typed fields
 	SourceSchema SchemaDescriptor `json:"source_schema,omitempty"`
 	// KeyMatch, when set, resolves candidates with an indexed key query before any Expression filtering
@@ -277,7 +285,7 @@ type TargetSelector struct {
 }
 
 // LinkSpec describes one edge-linking operation: the named edge to link over and a target selector
-// resolving which entities to link. Resolved through selectTargets and applied by InjectCreateLinks,
+// resolving which entities to link. Resolved through SelectTargets and applied by InjectCreateLinks,
 // which sets the edge in the create mutation itself; shared by the integration ingest engine and the
 // workflow CREATE_OBJECT action so both set edges identically at create time
 type LinkSpec struct {

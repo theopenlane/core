@@ -113,7 +113,7 @@ func ValidColumn(column string) bool {
 //	import _ "github.com/theopenlane/core/v2/internal/ent/generated/runtime"
 var (
 	Hooks        [7]ent.Hook
-	Interceptors [2]ent.Interceptor
+	Interceptors [3]ent.Interceptor
 	Policy       ent.Policy
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
@@ -148,7 +148,7 @@ func NotificationTypeValidator(nt enums.NotificationType) error {
 // TopicValidator is a validator for the "topic" field enum values. It is called by the builders before save.
 func TopicValidator(t enums.NotificationTopic) error {
 	switch t.String() {
-	case "TASK_ASSIGNMENT", "APPROVAL", "MENTION", "EXPORT", "STANDARD_UPDATE", "DOMAIN_SCAN", "IMPORT_COMPLETE", "ORGANIZATION_READY", "INTEGRATION":
+	case "TASK_ASSIGNMENT", "REPORT_MEMBERSHIP", "APPROVAL", "MENTION", "EXPORT", "STANDARD_UPDATE", "DOMAIN_SCAN", "IMPORT_COMPLETE", "ORGANIZATION_READY", "INTEGRATION":
 		return nil
 	default:
 		return fmt.Errorf("notification: invalid enum value for topic field: %q", t)

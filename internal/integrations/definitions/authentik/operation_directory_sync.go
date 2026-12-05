@@ -7,7 +7,7 @@ import (
 
 	"github.com/theopenlane/core/v2/internal/integrations/providerkit"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // directoryDefaultPageSize is the number of records requested per Authentik API page
@@ -86,7 +86,7 @@ func listDirectoryUsers(ctx context.Context, c *authentikSDK.APIClient) ([]authe
 			return nil, err
 		}
 
-		result, resp, err := c.CoreApi.CoreUsersList(ctx).
+		result, resp, err := c.CoreAPI.CoreUsersList(ctx).
 			Page(page).
 			PageSize(directoryDefaultPageSize).
 			Execute()
@@ -122,7 +122,7 @@ func listDirectoryGroups(ctx context.Context, c *authentikSDK.APIClient) ([]auth
 			return nil, err
 		}
 
-		result, resp, err := c.CoreApi.CoreGroupsList(ctx).
+		result, resp, err := c.CoreAPI.CoreGroupsList(ctx).
 			Page(page).
 			PageSize(directoryDefaultPageSize).
 			IncludeUsers(true).

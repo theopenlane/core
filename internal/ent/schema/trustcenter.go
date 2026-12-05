@@ -22,6 +22,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
+	"github.com/theopenlane/core/v2/internal/graphapi/directives"
 )
 
 const (
@@ -73,12 +74,21 @@ func (TrustCenter) Fields() []ent.Field {
 			Optional(),
 		field.String("pirsch_domain_id").
 			Comment("Pirsch domain ID").
+			Annotations(
+				directives.ReadOnlyDirectiveAnnotation,
+			).
 			Optional(),
 		field.String("pirsch_identification_code").
 			Comment("Pirsch ID code").
+			Annotations(
+				directives.ReadOnlyDirectiveAnnotation,
+			).
 			Optional(),
 		field.String("pirsch_access_link").
 			Comment("Pirsch access link").
+			Annotations(
+				directives.ReadOnlyDirectiveAnnotation,
+			).
 			Validate(validator.ValidateURL()).
 			Optional(),
 		field.Enum("preview_status").
@@ -98,7 +108,7 @@ func (t TrustCenter) Mixin() []ent.Mixin {
 	return mixinConfig{
 		additionalMixins: []ent.Mixin{
 			newOrgOwnedMixin(t,
-				withAllowAnonymousTrustCenterAccess(true),
+				withAnonymousTrustCenterScope(interceptors.AnonScopeTrustCenter),
 				withSkipForSystemAdmin(),
 			),
 			// allow for group group permissions to be assigned to trust centers, to give users full edit access
@@ -138,6 +148,8 @@ func (t TrustCenter) Edges() []ent.Edge {
 			t:          TrustCenterSetting.Type,
 			annotations: []schema.Annotation{
 				accessmap.EdgeNoAuthCheck(),
+				// settings are created by the trust center hook, never attached by id
+				entgql.Skip(entgql.SkipMutationCreateInput, entgql.SkipMutationUpdateInput),
 			},
 			cascadeDelete: "TrustCenterID",
 		}),
@@ -147,6 +159,7 @@ func (t TrustCenter) Edges() []ent.Edge {
 			t:          TrustCenterSetting.Type,
 			annotations: []schema.Annotation{
 				accessmap.EdgeNoAuthCheck(),
+				entgql.Skip(entgql.SkipMutationCreateInput, entgql.SkipMutationUpdateInput),
 			},
 			cascadeDelete: "TrustCenterID",
 		}),

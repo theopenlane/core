@@ -8,6 +8,7 @@ import (
 
 	echo "github.com/theopenlane/echox"
 
+	"github.com/theopenlane/core/v2/pkg/middleware/clientip"
 	"github.com/theopenlane/core/v2/pkg/middleware/ratelimit"
 )
 
@@ -18,7 +19,7 @@ func TestRateLimiterWithConfigBlocksAfterLimit(t *testing.T) {
 
 	config := &ratelimit.Config{
 		Enabled:              true,
-		Headers:              []string{"True-Client-IP"},
+		Headers:              []string{clientip.HeaderTrueClientIP},
 		SendRetryAfterHeader: true,
 		Options: []ratelimit.RateOption{
 			{
@@ -33,9 +34,9 @@ func TestRateLimiterWithConfigBlocksAfterLimit(t *testing.T) {
 		return c.NoContent(http.StatusOK)
 	})
 
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		req := httptest.NewRequest(http.MethodGet, "/", nil)
-		req.Header.Set("True-Client-IP", "10.0.0.1")
+		req.Header.Set(clientip.HeaderTrueClientIP, "10.0.0.1")
 		rec := httptest.NewRecorder()
 
 		e.ServeHTTP(rec, req)
@@ -60,7 +61,7 @@ func TestRateLimiterWithConfigIncludesPathWhenConfigured(t *testing.T) {
 
 	config := &ratelimit.Config{
 		Enabled:     true,
-		Headers:     []string{"True-Client-IP"},
+		Headers:     []string{clientip.HeaderTrueClientIP},
 		IncludePath: true,
 		DenyStatus:  http.StatusTooManyRequests,
 		DenyMessage: "Too many requests",
@@ -82,7 +83,7 @@ func TestRateLimiterWithConfigIncludesPathWhenConfigured(t *testing.T) {
 
 	request := func(path string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(http.MethodGet, path, nil)
-		req.Header.Set("True-Client-IP", "10.0.0.2")
+		req.Header.Set(clientip.HeaderTrueClientIP, "10.0.0.2")
 		rec := httptest.NewRecorder()
 		e.ServeHTTP(rec, req)
 		return rec
@@ -109,7 +110,7 @@ func TestRateLimiterWithDryRunAllowsRequests(t *testing.T) {
 	config := &ratelimit.Config{
 		Enabled:              true,
 		DryRun:               true,
-		Headers:              []string{"True-Client-IP"},
+		Headers:              []string{clientip.HeaderTrueClientIP},
 		SendRetryAfterHeader: true,
 		Options: []ratelimit.RateOption{
 			{
@@ -124,9 +125,9 @@ func TestRateLimiterWithDryRunAllowsRequests(t *testing.T) {
 		return c.NoContent(http.StatusOK)
 	})
 
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		req := httptest.NewRequest(http.MethodGet, "/", nil)
-		req.Header.Set("True-Client-IP", "192.0.2.1")
+		req.Header.Set(clientip.HeaderTrueClientIP, "192.0.2.1")
 		rec := httptest.NewRecorder()
 
 		e.ServeHTTP(rec, req)
@@ -138,5 +139,93 @@ func TestRateLimiterWithDryRunAllowsRequests(t *testing.T) {
 		if rec.Header().Get(echo.HeaderRetryAfter) != "" {
 			t.Fatalf("expected Retry-After header to be omitted during dry-run")
 		}
+	}
+}
+
+const (
+	testForwarderSecret = "forwarder-secret"
+	testEdgeIP          = "198.51.100.10"
+)
+
+// newForwarderEcho builds an echo instance with a single-request limiter that trusts testForwarderSecret
+func newForwarderEcho() *echo.Echo {
+	e := echo.New()
+
+	config := &ratelimit.Config{
+		Enabled:         true,
+		Headers:         []string{clientip.HeaderCFConnectingIP},
+		ForwarderSecret: testForwarderSecret,
+		Options: []ratelimit.RateOption{
+			{
+				Requests: 1,
+				Window:   time.Minute,
+			},
+		},
+	}
+
+	e.Use(ratelimit.RateLimiterWithConfig(config))
+	e.GET("/", func(c echo.Context) error {
+		return c.NoContent(http.StatusOK)
+	})
+
+	return e
+}
+
+// forwardedRequest issues a request through the shared edge IP carrying the supplied forwarder secret and client IP
+func forwardedRequest(e *echo.Echo, secret, clientIP string) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req.RemoteAddr = testEdgeIP + ":443"
+	req.Header.Set(clientip.HeaderCFConnectingIP, testEdgeIP)
+	req.Header.Set(ratelimit.ForwarderSecretHeader, secret)
+	req.Header.Set(ratelimit.ForwardedClientIPHeader, clientIP)
+	rec := httptest.NewRecorder()
+	e.ServeHTTP(rec, req)
+
+	return rec
+}
+
+func TestRateLimiterTrustedForwarderKeysOnClientIP(t *testing.T) {
+	t.Parallel()
+
+	e := newForwarderEcho()
+
+	if status := forwardedRequest(e, testForwarderSecret, "203.0.113.1").Code; status != http.StatusOK {
+		t.Fatalf("expected first forwarded client to succeed, got status %d", status)
+	}
+
+	if status := forwardedRequest(e, testForwarderSecret, "203.0.113.2").Code; status != http.StatusOK {
+		t.Fatalf("expected second forwarded client to land in its own bucket, got status %d", status)
+	}
+
+	if status := forwardedRequest(e, testForwarderSecret, "203.0.113.1").Code; status != http.StatusTooManyRequests {
+		t.Fatalf("expected repeat request from the first forwarded client to be rate limited, got status %d", status)
+	}
+}
+
+func TestRateLimiterWrongForwarderSecretIgnoresClientIP(t *testing.T) {
+	t.Parallel()
+
+	e := newForwarderEcho()
+
+	if status := forwardedRequest(e, "wrong-secret", "203.0.113.1").Code; status != http.StatusOK {
+		t.Fatalf("expected first request to succeed, got status %d", status)
+	}
+
+	if status := forwardedRequest(e, "wrong-secret", "203.0.113.2").Code; status != http.StatusTooManyRequests {
+		t.Fatalf("expected requests with a wrong secret to share the CF-Connecting-IP bucket, got status %d", status)
+	}
+}
+
+func TestRateLimiterUnparsableForwardedClientIPFallsThrough(t *testing.T) {
+	t.Parallel()
+
+	e := newForwarderEcho()
+
+	if status := forwardedRequest(e, testForwarderSecret, "not-an-ip").Code; status != http.StatusOK {
+		t.Fatalf("expected first request to succeed, got status %d", status)
+	}
+
+	if status := forwardedRequest(e, testForwarderSecret, "also-not-an-ip").Code; status != http.StatusTooManyRequests {
+		t.Fatalf("expected unparsable client IPs to share the CF-Connecting-IP bucket, got status %d", status)
 	}
 }

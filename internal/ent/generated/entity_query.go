@@ -35,6 +35,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/remediation"
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
+	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subprocessor"
@@ -43,7 +44,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/vendorriskscore"
 	"github.com/theopenlane/core/v2/internal/ent/generated/vulnerability"
 
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // EntityQuery is the builder for querying Entity entities.
@@ -63,11 +64,12 @@ type EntityQuery struct {
 	withReviewedByUser                    *UserQuery
 	withReviewedByGroup                   *GroupQuery
 	withReviewedByIdentityHolder          *IdentityHolderQuery
-	withCatalogEntity                     *EntityQuery
-	withAdoptedEntities                   *EntityQuery
+	withCatalog                           *EntityQuery
+	withAdopted                           *EntityQuery
 	withEntityRelationshipState           *CustomTypeEnumQuery
 	withEntitySecurityQuestionnaireStatus *CustomTypeEnumQuery
 	withEntitySourceType                  *CustomTypeEnumQuery
+	withEntityCategory                    *CustomTypeEnumQuery
 	withEnvironment                       *CustomTypeEnumQuery
 	withScope                             *CustomTypeEnumQuery
 	withContacts                          *ContactQuery
@@ -88,6 +90,7 @@ type EntityQuery struct {
 	withControls                          *ControlQuery
 	withSubcontrols                       *SubcontrolQuery
 	withFindings                          *FindingQuery
+	withRisks                             *RiskQuery
 	withVulnerabilities                   *VulnerabilityQuery
 	withReviews                           *ReviewQuery
 	withRemediations                      *RemediationQuery
@@ -103,7 +106,7 @@ type EntityQuery struct {
 	withNamedIntegrationRuns              map[string]*IntegrationRunQuery
 	withNamedBlockedGroups                map[string]*GroupQuery
 	withNamedEditors                      map[string]*GroupQuery
-	withNamedAdoptedEntities              map[string]*EntityQuery
+	withNamedAdopted                      map[string]*EntityQuery
 	withNamedContacts                     map[string]*ContactQuery
 	withNamedDocuments                    map[string]*DocumentDataQuery
 	withNamedNotes                        map[string]*NoteQuery
@@ -122,6 +125,7 @@ type EntityQuery struct {
 	withNamedControls                     map[string]*ControlQuery
 	withNamedSubcontrols                  map[string]*SubcontrolQuery
 	withNamedFindings                     map[string]*FindingQuery
+	withNamedRisks                        map[string]*RiskQuery
 	withNamedVulnerabilities              map[string]*VulnerabilityQuery
 	withNamedReviews                      map[string]*ReviewQuery
 	withNamedRemediations                 map[string]*RemediationQuery
@@ -385,8 +389,8 @@ func (_q *EntityQuery) QueryReviewedByIdentityHolder() *IdentityHolderQuery {
 	return query
 }
 
-// QueryCatalogEntity chains the current query on the "catalog_entity" edge.
-func (_q *EntityQuery) QueryCatalogEntity() *EntityQuery {
+// QueryCatalog chains the current query on the "catalog" edge.
+func (_q *EntityQuery) QueryCatalog() *EntityQuery {
 	query := (&EntityClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -399,7 +403,7 @@ func (_q *EntityQuery) QueryCatalogEntity() *EntityQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(entity.Table, entity.FieldID, selector),
 			sqlgraph.To(entity.Table, entity.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, entity.CatalogEntityTable, entity.CatalogEntityColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, entity.CatalogTable, entity.CatalogColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -407,8 +411,8 @@ func (_q *EntityQuery) QueryCatalogEntity() *EntityQuery {
 	return query
 }
 
-// QueryAdoptedEntities chains the current query on the "adopted_entities" edge.
-func (_q *EntityQuery) QueryAdoptedEntities() *EntityQuery {
+// QueryAdopted chains the current query on the "adopted" edge.
+func (_q *EntityQuery) QueryAdopted() *EntityQuery {
 	query := (&EntityClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -421,7 +425,7 @@ func (_q *EntityQuery) QueryAdoptedEntities() *EntityQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(entity.Table, entity.FieldID, selector),
 			sqlgraph.To(entity.Table, entity.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, entity.AdoptedEntitiesTable, entity.AdoptedEntitiesColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, entity.AdoptedTable, entity.AdoptedColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -488,6 +492,28 @@ func (_q *EntityQuery) QueryEntitySourceType() *CustomTypeEnumQuery {
 			sqlgraph.From(entity.Table, entity.FieldID, selector),
 			sqlgraph.To(customtypeenum.Table, customtypeenum.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, entity.EntitySourceTypeTable, entity.EntitySourceTypeColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryEntityCategory chains the current query on the "entity_category" edge.
+func (_q *EntityQuery) QueryEntityCategory() *CustomTypeEnumQuery {
+	query := (&CustomTypeEnumClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entity.Table, entity.FieldID, selector),
+			sqlgraph.To(customtypeenum.Table, customtypeenum.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, entity.EntityCategoryTable, entity.EntityCategoryColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -935,6 +961,28 @@ func (_q *EntityQuery) QueryFindings() *FindingQuery {
 	return query
 }
 
+// QueryRisks chains the current query on the "risks" edge.
+func (_q *EntityQuery) QueryRisks() *RiskQuery {
+	query := (&RiskClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entity.Table, entity.FieldID, selector),
+			sqlgraph.To(risk.Table, risk.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, entity.RisksTable, entity.RisksPrimaryKey...),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryVulnerabilities chains the current query on the "vulnerabilities" edge.
 func (_q *EntityQuery) QueryVulnerabilities() *VulnerabilityQuery {
 	query := (&VulnerabilityClient{config: _q.config}).Query()
@@ -1335,11 +1383,12 @@ func (_q *EntityQuery) Clone() *EntityQuery {
 		withReviewedByUser:                    _q.withReviewedByUser.Clone(),
 		withReviewedByGroup:                   _q.withReviewedByGroup.Clone(),
 		withReviewedByIdentityHolder:          _q.withReviewedByIdentityHolder.Clone(),
-		withCatalogEntity:                     _q.withCatalogEntity.Clone(),
-		withAdoptedEntities:                   _q.withAdoptedEntities.Clone(),
+		withCatalog:                           _q.withCatalog.Clone(),
+		withAdopted:                           _q.withAdopted.Clone(),
 		withEntityRelationshipState:           _q.withEntityRelationshipState.Clone(),
 		withEntitySecurityQuestionnaireStatus: _q.withEntitySecurityQuestionnaireStatus.Clone(),
 		withEntitySourceType:                  _q.withEntitySourceType.Clone(),
+		withEntityCategory:                    _q.withEntityCategory.Clone(),
 		withEnvironment:                       _q.withEnvironment.Clone(),
 		withScope:                             _q.withScope.Clone(),
 		withContacts:                          _q.withContacts.Clone(),
@@ -1360,6 +1409,7 @@ func (_q *EntityQuery) Clone() *EntityQuery {
 		withControls:                          _q.withControls.Clone(),
 		withSubcontrols:                       _q.withSubcontrols.Clone(),
 		withFindings:                          _q.withFindings.Clone(),
+		withRisks:                             _q.withRisks.Clone(),
 		withVulnerabilities:                   _q.withVulnerabilities.Clone(),
 		withReviews:                           _q.withReviews.Clone(),
 		withRemediations:                      _q.withRemediations.Clone(),
@@ -1486,25 +1536,25 @@ func (_q *EntityQuery) WithReviewedByIdentityHolder(opts ...func(*IdentityHolder
 	return _q
 }
 
-// WithCatalogEntity tells the query-builder to eager-load the nodes that are connected to
-// the "catalog_entity" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *EntityQuery) WithCatalogEntity(opts ...func(*EntityQuery)) *EntityQuery {
+// WithCatalog tells the query-builder to eager-load the nodes that are connected to
+// the "catalog" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *EntityQuery) WithCatalog(opts ...func(*EntityQuery)) *EntityQuery {
 	query := (&EntityClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withCatalogEntity = query
+	_q.withCatalog = query
 	return _q
 }
 
-// WithAdoptedEntities tells the query-builder to eager-load the nodes that are connected to
-// the "adopted_entities" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *EntityQuery) WithAdoptedEntities(opts ...func(*EntityQuery)) *EntityQuery {
+// WithAdopted tells the query-builder to eager-load the nodes that are connected to
+// the "adopted" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *EntityQuery) WithAdopted(opts ...func(*EntityQuery)) *EntityQuery {
 	query := (&EntityClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withAdoptedEntities = query
+	_q.withAdopted = query
 	return _q
 }
 
@@ -1538,6 +1588,17 @@ func (_q *EntityQuery) WithEntitySourceType(opts ...func(*CustomTypeEnumQuery)) 
 		opt(query)
 	}
 	_q.withEntitySourceType = query
+	return _q
+}
+
+// WithEntityCategory tells the query-builder to eager-load the nodes that are connected to
+// the "entity_category" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *EntityQuery) WithEntityCategory(opts ...func(*CustomTypeEnumQuery)) *EntityQuery {
+	query := (&CustomTypeEnumClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withEntityCategory = query
 	return _q
 }
 
@@ -1761,6 +1822,17 @@ func (_q *EntityQuery) WithFindings(opts ...func(*FindingQuery)) *EntityQuery {
 	return _q
 }
 
+// WithRisks tells the query-builder to eager-load the nodes that are connected to
+// the "risks" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *EntityQuery) WithRisks(opts ...func(*RiskQuery)) *EntityQuery {
+	query := (&RiskClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withRisks = query
+	return _q
+}
+
 // WithVulnerabilities tells the query-builder to eager-load the nodes that are connected to
 // the "vulnerabilities" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *EntityQuery) WithVulnerabilities(opts ...func(*VulnerabilityQuery)) *EntityQuery {
@@ -1945,7 +2017,7 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 		nodes       = []*Entity{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [44]bool{
+		loadedTypes = [46]bool{
 			_q.withIntegrationRuns != nil,
 			_q.withOwner != nil,
 			_q.withBlockedGroups != nil,
@@ -1956,11 +2028,12 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 			_q.withReviewedByUser != nil,
 			_q.withReviewedByGroup != nil,
 			_q.withReviewedByIdentityHolder != nil,
-			_q.withCatalogEntity != nil,
-			_q.withAdoptedEntities != nil,
+			_q.withCatalog != nil,
+			_q.withAdopted != nil,
 			_q.withEntityRelationshipState != nil,
 			_q.withEntitySecurityQuestionnaireStatus != nil,
 			_q.withEntitySourceType != nil,
+			_q.withEntityCategory != nil,
 			_q.withEnvironment != nil,
 			_q.withScope != nil,
 			_q.withContacts != nil,
@@ -1981,6 +2054,7 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 			_q.withControls != nil,
 			_q.withSubcontrols != nil,
 			_q.withFindings != nil,
+			_q.withRisks != nil,
 			_q.withVulnerabilities != nil,
 			_q.withReviews != nil,
 			_q.withRemediations != nil,
@@ -2079,16 +2153,16 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 			return nil, err
 		}
 	}
-	if query := _q.withCatalogEntity; query != nil {
-		if err := _q.loadCatalogEntity(ctx, query, nodes, nil,
-			func(n *Entity, e *Entity) { n.Edges.CatalogEntity = e }); err != nil {
+	if query := _q.withCatalog; query != nil {
+		if err := _q.loadCatalog(ctx, query, nodes, nil,
+			func(n *Entity, e *Entity) { n.Edges.Catalog = e }); err != nil {
 			return nil, err
 		}
 	}
-	if query := _q.withAdoptedEntities; query != nil {
-		if err := _q.loadAdoptedEntities(ctx, query, nodes,
-			func(n *Entity) { n.Edges.AdoptedEntities = []*Entity{} },
-			func(n *Entity, e *Entity) { n.Edges.AdoptedEntities = append(n.Edges.AdoptedEntities, e) }); err != nil {
+	if query := _q.withAdopted; query != nil {
+		if err := _q.loadAdopted(ctx, query, nodes,
+			func(n *Entity) { n.Edges.Adopted = []*Entity{} },
+			func(n *Entity, e *Entity) { n.Edges.Adopted = append(n.Edges.Adopted, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -2107,6 +2181,12 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 	if query := _q.withEntitySourceType; query != nil {
 		if err := _q.loadEntitySourceType(ctx, query, nodes, nil,
 			func(n *Entity, e *CustomTypeEnum) { n.Edges.EntitySourceType = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withEntityCategory; query != nil {
+		if err := _q.loadEntityCategory(ctx, query, nodes, nil,
+			func(n *Entity, e *CustomTypeEnum) { n.Edges.EntityCategory = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -2252,6 +2332,13 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 			return nil, err
 		}
 	}
+	if query := _q.withRisks; query != nil {
+		if err := _q.loadRisks(ctx, query, nodes,
+			func(n *Entity) { n.Edges.Risks = []*Risk{} },
+			func(n *Entity, e *Risk) { n.Edges.Risks = append(n.Edges.Risks, e) }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withVulnerabilities; query != nil {
 		if err := _q.loadVulnerabilities(ctx, query, nodes,
 			func(n *Entity) { n.Edges.Vulnerabilities = []*Vulnerability{} },
@@ -2334,10 +2421,10 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 			return nil, err
 		}
 	}
-	for name, query := range _q.withNamedAdoptedEntities {
-		if err := _q.loadAdoptedEntities(ctx, query, nodes,
-			func(n *Entity) { n.appendNamedAdoptedEntities(name) },
-			func(n *Entity, e *Entity) { n.appendNamedAdoptedEntities(name, e) }); err != nil {
+	for name, query := range _q.withNamedAdopted {
+		if err := _q.loadAdopted(ctx, query, nodes,
+			func(n *Entity) { n.appendNamedAdopted(name) },
+			func(n *Entity, e *Entity) { n.appendNamedAdopted(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -2464,6 +2551,13 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 		if err := _q.loadFindings(ctx, query, nodes,
 			func(n *Entity) { n.appendNamedFindings(name) },
 			func(n *Entity, e *Finding) { n.appendNamedFindings(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedRisks {
+		if err := _q.loadRisks(ctx, query, nodes,
+			func(n *Entity) { n.appendNamedRisks(name) },
+			func(n *Entity, e *Risk) { n.appendNamedRisks(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -2910,11 +3004,11 @@ func (_q *EntityQuery) loadReviewedByIdentityHolder(ctx context.Context, query *
 	}
 	return nil
 }
-func (_q *EntityQuery) loadCatalogEntity(ctx context.Context, query *EntityQuery, nodes []*Entity, init func(*Entity), assign func(*Entity, *Entity)) error {
+func (_q *EntityQuery) loadCatalog(ctx context.Context, query *EntityQuery, nodes []*Entity, init func(*Entity), assign func(*Entity, *Entity)) error {
 	ids := make([]string, 0, len(nodes))
 	nodeids := make(map[string][]*Entity)
 	for i := range nodes {
-		fk := nodes[i].CatalogEntityID
+		fk := nodes[i].CatalogID
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -2931,7 +3025,7 @@ func (_q *EntityQuery) loadCatalogEntity(ctx context.Context, query *EntityQuery
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "catalog_entity_id" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "catalog_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -2939,7 +3033,7 @@ func (_q *EntityQuery) loadCatalogEntity(ctx context.Context, query *EntityQuery
 	}
 	return nil
 }
-func (_q *EntityQuery) loadAdoptedEntities(ctx context.Context, query *EntityQuery, nodes []*Entity, init func(*Entity), assign func(*Entity, *Entity)) error {
+func (_q *EntityQuery) loadAdopted(ctx context.Context, query *EntityQuery, nodes []*Entity, init func(*Entity), assign func(*Entity, *Entity)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Entity)
 	for i := range nodes {
@@ -2951,20 +3045,20 @@ func (_q *EntityQuery) loadAdoptedEntities(ctx context.Context, query *EntityQue
 	}
 	query.withFKs = true
 	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(entity.FieldCatalogEntityID)
+		query.ctx.AppendFieldOnce(entity.FieldCatalogID)
 	}
 	query.Where(predicate.Entity(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(entity.AdoptedEntitiesColumn), fks...))
+		s.Where(sql.InValues(s.C(entity.AdoptedColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.CatalogEntityID
+		fk := n.CatalogID
 		node, ok := nodeids[fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "catalog_entity_id" returned %v for node %v`, fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "catalog_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}
@@ -3050,6 +3144,35 @@ func (_q *EntityQuery) loadEntitySourceType(ctx context.Context, query *CustomTy
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "entity_source_type_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *EntityQuery) loadEntityCategory(ctx context.Context, query *CustomTypeEnumQuery, nodes []*Entity, init func(*Entity), assign func(*Entity, *CustomTypeEnum)) error {
+	ids := make([]string, 0, len(nodes))
+	nodeids := make(map[string][]*Entity)
+	for i := range nodes {
+		fk := nodes[i].EntityCategoryID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(customtypeenum.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "entity_category_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -4030,6 +4153,67 @@ func (_q *EntityQuery) loadFindings(ctx context.Context, query *FindingQuery, no
 	}
 	return nil
 }
+func (_q *EntityQuery) loadRisks(ctx context.Context, query *RiskQuery, nodes []*Entity, init func(*Entity), assign func(*Entity, *Risk)) error {
+	edgeIDs := make([]driver.Value, len(nodes))
+	byID := make(map[string]*Entity)
+	nids := make(map[string]map[*Entity]struct{})
+	for i, node := range nodes {
+		edgeIDs[i] = node.ID
+		byID[node.ID] = node
+		if init != nil {
+			init(node)
+		}
+	}
+	query.Where(func(s *sql.Selector) {
+		joinT := sql.Table(entity.RisksTable)
+		s.Join(joinT).On(s.C(risk.FieldID), joinT.C(entity.RisksPrimaryKey[0]))
+		s.Where(sql.InValues(joinT.C(entity.RisksPrimaryKey[1]), edgeIDs...))
+		columns := s.SelectedColumns()
+		s.Select(joinT.C(entity.RisksPrimaryKey[1]))
+		s.AppendSelect(columns...)
+		s.SetDistinct(false)
+	})
+	if err := query.prepareQuery(ctx); err != nil {
+		return err
+	}
+	qr := QuerierFunc(func(ctx context.Context, q Query) (Value, error) {
+		return query.sqlAll(ctx, func(_ context.Context, spec *sqlgraph.QuerySpec) {
+			assign := spec.Assign
+			values := spec.ScanValues
+			spec.ScanValues = func(columns []string) ([]any, error) {
+				values, err := values(columns[1:])
+				if err != nil {
+					return nil, err
+				}
+				return append([]any{new(sql.NullString)}, values...), nil
+			}
+			spec.Assign = func(columns []string, values []any) error {
+				outValue := values[0].(*sql.NullString).String
+				inValue := values[1].(*sql.NullString).String
+				if nids[inValue] == nil {
+					nids[inValue] = map[*Entity]struct{}{byID[outValue]: {}}
+					return assign(columns[1:], values[1:])
+				}
+				nids[inValue][byID[outValue]] = struct{}{}
+				return nil
+			}
+		})
+	})
+	neighbors, err := withInterceptors[[]*Risk](ctx, query, qr, query.inters)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected "risks" node returned %v`, n.ID)
+		}
+		for kn := range nodes {
+			assign(kn, n)
+		}
+	}
+	return nil
+}
 func (_q *EntityQuery) loadVulnerabilities(ctx context.Context, query *VulnerabilityQuery, nodes []*Entity, init func(*Entity), assign func(*Entity, *Vulnerability)) error {
 	edgeIDs := make([]driver.Value, len(nodes))
 	byID := make(map[string]*Entity)
@@ -4568,8 +4752,8 @@ func (_q *EntityQuery) querySpec() *sqlgraph.QuerySpec {
 		if _q.withReviewedByIdentityHolder != nil {
 			_spec.Node.AddColumnOnce(entity.FieldReviewedByIdentityHolderID)
 		}
-		if _q.withCatalogEntity != nil {
-			_spec.Node.AddColumnOnce(entity.FieldCatalogEntityID)
+		if _q.withCatalog != nil {
+			_spec.Node.AddColumnOnce(entity.FieldCatalogID)
 		}
 		if _q.withEntityRelationshipState != nil {
 			_spec.Node.AddColumnOnce(entity.FieldEntityRelationshipStateID)
@@ -4579,6 +4763,9 @@ func (_q *EntityQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withEntitySourceType != nil {
 			_spec.Node.AddColumnOnce(entity.FieldEntitySourceTypeID)
+		}
+		if _q.withEntityCategory != nil {
+			_spec.Node.AddColumnOnce(entity.FieldEntityCategoryID)
 		}
 		if _q.withEnvironment != nil {
 			_spec.Node.AddColumnOnce(entity.FieldEnvironmentID)
@@ -4700,17 +4887,17 @@ func (_q *EntityQuery) WithNamedEditors(name string, opts ...func(*GroupQuery)) 
 	return _q
 }
 
-// WithNamedAdoptedEntities tells the query-builder to eager-load the nodes that are connected to the "adopted_entities"
+// WithNamedAdopted tells the query-builder to eager-load the nodes that are connected to the "adopted"
 // edge with the given name. The optional arguments are used to configure the query builder of the edge.
-func (_q *EntityQuery) WithNamedAdoptedEntities(name string, opts ...func(*EntityQuery)) *EntityQuery {
+func (_q *EntityQuery) WithNamedAdopted(name string, opts ...func(*EntityQuery)) *EntityQuery {
 	query := (&EntityClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	if _q.withNamedAdoptedEntities == nil {
-		_q.withNamedAdoptedEntities = make(map[string]*EntityQuery)
+	if _q.withNamedAdopted == nil {
+		_q.withNamedAdopted = make(map[string]*EntityQuery)
 	}
-	_q.withNamedAdoptedEntities[name] = query
+	_q.withNamedAdopted[name] = query
 	return _q
 }
 
@@ -4963,6 +5150,20 @@ func (_q *EntityQuery) WithNamedFindings(name string, opts ...func(*FindingQuery
 		_q.withNamedFindings = make(map[string]*FindingQuery)
 	}
 	_q.withNamedFindings[name] = query
+	return _q
+}
+
+// WithNamedRisks tells the query-builder to eager-load the nodes that are connected to the "risks"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *EntityQuery) WithNamedRisks(name string, opts ...func(*RiskQuery)) *EntityQuery {
+	query := (&RiskClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedRisks == nil {
+		_q.withNamedRisks = make(map[string]*RiskQuery)
+	}
+	_q.withNamedRisks[name] = query
 	return _q
 }
 

@@ -252,6 +252,34 @@ func (_c *InternalPolicyHistoryCreate) SetNillableIntegrationRunID(v *string) *I
 	return _c
 }
 
+// SetSourceKey sets the "source_key" field.
+func (_c *InternalPolicyHistoryCreate) SetSourceKey(v string) *InternalPolicyHistoryCreate {
+	_c.mutation.SetSourceKey(v)
+	return _c
+}
+
+// SetNillableSourceKey sets the "source_key" field if the given value is not nil.
+func (_c *InternalPolicyHistoryCreate) SetNillableSourceKey(v *string) *InternalPolicyHistoryCreate {
+	if v != nil {
+		_c.SetSourceKey(*v)
+	}
+	return _c
+}
+
+// SetExternalID sets the "external_id" field.
+func (_c *InternalPolicyHistoryCreate) SetExternalID(v string) *InternalPolicyHistoryCreate {
+	_c.mutation.SetExternalID(v)
+	return _c
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_c *InternalPolicyHistoryCreate) SetNillableExternalID(v *string) *InternalPolicyHistoryCreate {
+	if v != nil {
+		_c.SetExternalID(*v)
+	}
+	return _c
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (_c *InternalPolicyHistoryCreate) SetOwnerID(v string) *InternalPolicyHistoryCreate {
 	_c.mutation.SetOwnerID(v)
@@ -747,7 +775,10 @@ func (_c *InternalPolicyHistoryCreate) defaults() error {
 		_c.mutation.SetApprovalRequired(v)
 	}
 	if _, ok := _c.mutation.ReviewDue(); !ok {
-		v := internalpolicyhistory.DefaultReviewDue
+		if internalpolicyhistory.DefaultReviewDue == nil {
+			return fmt.Errorf("historygenerated: uninitialized internalpolicyhistory.DefaultReviewDue (forgotten import historygenerated/runtime?)")
+		}
+		v := internalpolicyhistory.DefaultReviewDue()
 		_c.mutation.SetReviewDue(v)
 	}
 	if _, ok := _c.mutation.ReviewFrequency(); !ok {
@@ -932,6 +963,14 @@ func (_c *InternalPolicyHistoryCreate) createSpec() (*InternalPolicyHistory, *sq
 	if value, ok := _c.mutation.IntegrationRunID(); ok {
 		_spec.SetField(internalpolicyhistory.FieldIntegrationRunID, field.TypeString, value)
 		_node.IntegrationRunID = value
+	}
+	if value, ok := _c.mutation.SourceKey(); ok {
+		_spec.SetField(internalpolicyhistory.FieldSourceKey, field.TypeString, value)
+		_node.SourceKey = value
+	}
+	if value, ok := _c.mutation.ExternalID(); ok {
+		_spec.SetField(internalpolicyhistory.FieldExternalID, field.TypeString, value)
+		_node.ExternalID = value
 	}
 	if value, ok := _c.mutation.OwnerID(); ok {
 		_spec.SetField(internalpolicyhistory.FieldOwnerID, field.TypeString, value)

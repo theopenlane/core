@@ -14,7 +14,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/tagdefinition"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
 )
 
@@ -86,12 +86,7 @@ func (r *mutationResolver) CreateBulkCSVTagDefinition(ctx context.Context, input
 		return nil, err
 	}
 
-	inputs := make([]*generated.CreateTagDefinitionInput, 0, len(data))
-	for i := range data {
-		inputs = append(inputs, &data[i].Input)
-	}
-
-	return r.bulkCreateTagDefinition(ctx, inputs)
+	return r.bulkCreateCSVTagDefinition(ctx, data)
 }
 
 // UpdateTagDefinition is the resolver for the updateTagDefinition field.

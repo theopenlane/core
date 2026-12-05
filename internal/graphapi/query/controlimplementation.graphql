@@ -3,16 +3,32 @@ mutation CreateBulkCSVControlImplementation ($input: Upload!) {
 		controlImplementations {
 			createdAt
 			createdBy
+			delegateGroupID
+			delegateIdentityHolderID
+			delegateName
+			delegateUserID
 			details
 			detailsJSON
+			externalID
 			id
 			implementationDate
+			integrationRunID
 			internalNotes
+			internalOwner
+			internalOwnerGroupID
+			internalOwnerIdentityHolderID
+			internalOwnerUserID
+			managedBy
 			ownerID
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			status
 			systemInternalID
 			systemOwned
 			tags
+			title
 			updatedAt
 			updatedBy
 			updatedByImpersonator
@@ -44,16 +60,32 @@ mutation CreateBulkControlImplementation ($input: [CreateControlImplementationIn
 		controlImplementations {
 			createdAt
 			createdBy
+			delegateGroupID
+			delegateIdentityHolderID
+			delegateName
+			delegateUserID
 			details
 			detailsJSON
+			externalID
 			id
 			implementationDate
+			integrationRunID
 			internalNotes
+			internalOwner
+			internalOwnerGroupID
+			internalOwnerIdentityHolderID
+			internalOwnerUserID
+			managedBy
 			ownerID
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			status
 			systemInternalID
 			systemOwned
 			tags
+			title
 			updatedAt
 			updatedBy
 			updatedByImpersonator
@@ -85,16 +117,32 @@ mutation CreateControlImplementation ($input: CreateControlImplementationInput!)
 		controlImplementation {
 			createdAt
 			createdBy
+			delegateGroupID
+			delegateIdentityHolderID
+			delegateName
+			delegateUserID
 			details
 			detailsJSON
+			externalID
 			id
 			implementationDate
+			integrationRunID
 			internalNotes
+			internalOwner
+			internalOwnerGroupID
+			internalOwnerIdentityHolderID
+			internalOwnerUserID
+			managedBy
 			ownerID
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			status
 			systemInternalID
 			systemOwned
 			tags
+			title
 			updatedAt
 			updatedBy
 			updatedByImpersonator
@@ -174,16 +222,32 @@ query GetControlImplementationByID ($controlImplementationId: ID!) {
 	controlImplementation(id: $controlImplementationId) {
 		createdAt
 		createdBy
+		delegateGroupID
+		delegateIdentityHolderID
+		delegateName
+		delegateUserID
 		details
 		detailsJSON
+		externalID
 		id
 		implementationDate
+		integrationRunID
 		internalNotes
+		internalOwner
+		internalOwnerGroupID
+		internalOwnerIdentityHolderID
+		internalOwnerUserID
+		managedBy
 		ownerID
+		sourceDefinitionID
+		sourceDefinitionVersion
+		sourceInstanceID
+		sourceKey
 		status
 		systemInternalID
 		systemOwned
 		tags
+		title
 		updatedAt
 		updatedBy
 		updatedByImpersonator
@@ -258,16 +322,32 @@ mutation UpdateControlImplementation ($updateControlImplementationId: ID!, $inpu
 		controlImplementation {
 			createdAt
 			createdBy
+			delegateGroupID
+			delegateIdentityHolderID
+			delegateName
+			delegateUserID
 			details
 			detailsJSON
+			externalID
 			id
 			implementationDate
+			integrationRunID
 			internalNotes
+			internalOwner
+			internalOwnerGroupID
+			internalOwnerIdentityHolderID
+			internalOwnerUserID
+			managedBy
 			ownerID
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			status
 			systemInternalID
 			systemOwned
 			tags
+			title
 			updatedAt
 			updatedBy
 			updatedByImpersonator

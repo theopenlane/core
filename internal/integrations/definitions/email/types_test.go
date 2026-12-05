@@ -3,8 +3,8 @@ package email
 import (
 	"testing"
 
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
+	"gotest.tools/v3/assert"
+	is "gotest.tools/v3/assert/cmp"
 )
 
 func TestRuntimeEmailConfig_Provisioned(t *testing.T) {
@@ -14,24 +14,34 @@ func TestRuntimeEmailConfig_Provisioned(t *testing.T) {
 		expected bool
 	}{
 		{
-			name:     "all fields present",
-			cfg:      RuntimeEmailConfig{APIKey: "key", Provider: "resend", FromEmail: "test@example.com"},
+			name:     "resend with its key",
+			cfg:      RuntimeEmailConfig{Provider: "resend", Resend: ResendConfig{ResendCredential: ResendCredential{APIKey: "key"}}, FromEmail: "test@example.com"},
 			expected: true,
 		},
 		{
-			name:     "missing api key",
-			cfg:      RuntimeEmailConfig{Provider: "resend", FromEmail: "test@example.com"},
+			name:     "postmark with its token",
+			cfg:      RuntimeEmailConfig{Provider: "postmark", Postmark: PostmarkConfig{PostmarkCredential: PostmarkCredential{ServerToken: "token"}}, FromEmail: "test@example.com"},
+			expected: true,
+		},
+		{
+			name:     "resend selected but only postmark configured",
+			cfg:      RuntimeEmailConfig{Provider: "resend", Postmark: PostmarkConfig{PostmarkCredential: PostmarkCredential{ServerToken: "token"}}, FromEmail: "test@example.com"},
 			expected: false,
 		},
 		{
 			name:     "missing provider",
-			cfg:      RuntimeEmailConfig{APIKey: "key", FromEmail: "test@example.com"},
+			cfg:      RuntimeEmailConfig{Resend: ResendConfig{ResendCredential: ResendCredential{APIKey: "key"}}, FromEmail: "test@example.com"},
 			expected: false,
 		},
 		{
 			name:     "missing from email",
-			cfg:      RuntimeEmailConfig{APIKey: "key", Provider: "resend"},
+			cfg:      RuntimeEmailConfig{Provider: "resend", Resend: ResendConfig{ResendCredential: ResendCredential{APIKey: "key"}}},
 			expected: false,
+		},
+		{
+			name:     "mock needs no credential",
+			cfg:      RuntimeEmailConfig{Provider: ProviderMock, FromEmail: "test@example.com"},
+			expected: true,
 		},
 		{
 			name:     "zero value",
@@ -42,7 +52,7 @@ func TestRuntimeEmailConfig_Provisioned(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			assert.Equal(t, tc.expected, tc.cfg.Provisioned())
+			assert.Check(t, is.Equal(tc.expected, tc.cfg.Provisioned()))
 		})
 	}
 }
@@ -56,7 +66,7 @@ func TestUserInput_ToRuntimeConfig(t *testing.T) {
 
 	cfg := input.ToRuntimeConfig()
 
-	require.Equal(t, input.FromEmail, cfg.FromEmail)
-	assert.Equal(t, input.CompanyName, cfg.CompanyName)
-	assert.Equal(t, input.CompanyAddress, cfg.CompanyAddress)
+	assert.Assert(t, is.Equal(input.FromEmail, cfg.FromEmail))
+	assert.Check(t, is.Equal(input.CompanyName, cfg.CompanyName))
+	assert.Check(t, is.Equal(input.CompanyAddress, cfg.CompanyAddress))
 }

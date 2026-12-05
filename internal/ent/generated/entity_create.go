@@ -32,6 +32,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/platform"
 	"github.com/theopenlane/core/v2/internal/ent/generated/remediation"
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
+	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subprocessor"
@@ -222,6 +223,34 @@ func (_c *EntityCreate) SetNillableIntegrationRunID(v *string) *EntityCreate {
 	return _c
 }
 
+// SetSourceKey sets the "source_key" field.
+func (_c *EntityCreate) SetSourceKey(v string) *EntityCreate {
+	_c.mutation.SetSourceKey(v)
+	return _c
+}
+
+// SetNillableSourceKey sets the "source_key" field if the given value is not nil.
+func (_c *EntityCreate) SetNillableSourceKey(v *string) *EntityCreate {
+	if v != nil {
+		_c.SetSourceKey(*v)
+	}
+	return _c
+}
+
+// SetExternalID sets the "external_id" field.
+func (_c *EntityCreate) SetExternalID(v string) *EntityCreate {
+	_c.mutation.SetExternalID(v)
+	return _c
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_c *EntityCreate) SetNillableExternalID(v *string) *EntityCreate {
+	if v != nil {
+		_c.SetExternalID(*v)
+	}
+	return _c
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (_c *EntityCreate) SetOwnerID(v string) *EntityCreate {
 	_c.mutation.SetOwnerID(v)
@@ -404,16 +433,16 @@ func (_c *EntityCreate) SetNillableSystemInternalID(v *string) *EntityCreate {
 	return _c
 }
 
-// SetCatalogEntityID sets the "catalog_entity_id" field.
-func (_c *EntityCreate) SetCatalogEntityID(v string) *EntityCreate {
-	_c.mutation.SetCatalogEntityID(v)
+// SetCatalogID sets the "catalog_id" field.
+func (_c *EntityCreate) SetCatalogID(v string) *EntityCreate {
+	_c.mutation.SetCatalogID(v)
 	return _c
 }
 
-// SetNillableCatalogEntityID sets the "catalog_entity_id" field if the given value is not nil.
-func (_c *EntityCreate) SetNillableCatalogEntityID(v *string) *EntityCreate {
+// SetNillableCatalogID sets the "catalog_id" field if the given value is not nil.
+func (_c *EntityCreate) SetNillableCatalogID(v *string) *EntityCreate {
 	if v != nil {
-		_c.SetCatalogEntityID(*v)
+		_c.SetCatalogID(*v)
 	}
 	return _c
 }
@@ -432,17 +461,23 @@ func (_c *EntityCreate) SetNillableExternallyVisible(v *bool) *EntityCreate {
 	return _c
 }
 
-// SetCatalogEntityKey sets the "catalog_entity_key" field.
-func (_c *EntityCreate) SetCatalogEntityKey(v string) *EntityCreate {
-	_c.mutation.SetCatalogEntityKey(v)
+// SetCatalogKey sets the "catalog_key" field.
+func (_c *EntityCreate) SetCatalogKey(v string) *EntityCreate {
+	_c.mutation.SetCatalogKey(v)
 	return _c
 }
 
-// SetNillableCatalogEntityKey sets the "catalog_entity_key" field if the given value is not nil.
-func (_c *EntityCreate) SetNillableCatalogEntityKey(v *string) *EntityCreate {
+// SetNillableCatalogKey sets the "catalog_key" field if the given value is not nil.
+func (_c *EntityCreate) SetNillableCatalogKey(v *string) *EntityCreate {
 	if v != nil {
-		_c.SetCatalogEntityKey(*v)
+		_c.SetCatalogKey(*v)
 	}
+	return _c
+}
+
+// SetRawIngestPayload sets the "raw_ingest_payload" field.
+func (_c *EntityCreate) SetRawIngestPayload(v map[string]interface{}) *EntityCreate {
+	_c.mutation.SetRawIngestPayload(v)
 	return _c
 }
 
@@ -526,6 +561,34 @@ func (_c *EntityCreate) SetEntitySourceTypeID(v string) *EntityCreate {
 func (_c *EntityCreate) SetNillableEntitySourceTypeID(v *string) *EntityCreate {
 	if v != nil {
 		_c.SetEntitySourceTypeID(*v)
+	}
+	return _c
+}
+
+// SetEntityCategoryName sets the "entity_category_name" field.
+func (_c *EntityCreate) SetEntityCategoryName(v string) *EntityCreate {
+	_c.mutation.SetEntityCategoryName(v)
+	return _c
+}
+
+// SetNillableEntityCategoryName sets the "entity_category_name" field if the given value is not nil.
+func (_c *EntityCreate) SetNillableEntityCategoryName(v *string) *EntityCreate {
+	if v != nil {
+		_c.SetEntityCategoryName(*v)
+	}
+	return _c
+}
+
+// SetEntityCategoryID sets the "entity_category_id" field.
+func (_c *EntityCreate) SetEntityCategoryID(v string) *EntityCreate {
+	_c.mutation.SetEntityCategoryID(v)
+	return _c
+}
+
+// SetNillableEntityCategoryID sets the "entity_category_id" field if the given value is not nil.
+func (_c *EntityCreate) SetNillableEntityCategoryID(v *string) *EntityCreate {
+	if v != nil {
+		_c.SetEntityCategoryID(*v)
 	}
 	return _c
 }
@@ -1028,20 +1091,6 @@ func (_c *EntityCreate) SetNillableLogoFileID(v *string) *EntityCreate {
 	return _c
 }
 
-// SetExternalID sets the "external_id" field.
-func (_c *EntityCreate) SetExternalID(v string) *EntityCreate {
-	_c.mutation.SetExternalID(v)
-	return _c
-}
-
-// SetNillableExternalID sets the "external_id" field if the given value is not nil.
-func (_c *EntityCreate) SetNillableExternalID(v *string) *EntityCreate {
-	if v != nil {
-		_c.SetExternalID(*v)
-	}
-	return _c
-}
-
 // SetObservedAt sets the "observed_at" field.
 func (_c *EntityCreate) SetObservedAt(v models.DateTime) *EntityCreate {
 	_c.mutation.SetObservedAt(v)
@@ -1052,6 +1101,34 @@ func (_c *EntityCreate) SetObservedAt(v models.DateTime) *EntityCreate {
 func (_c *EntityCreate) SetNillableObservedAt(v *models.DateTime) *EntityCreate {
 	if v != nil {
 		_c.SetObservedAt(*v)
+	}
+	return _c
+}
+
+// SetVatNumber sets the "vat_number" field.
+func (_c *EntityCreate) SetVatNumber(v string) *EntityCreate {
+	_c.mutation.SetVatNumber(v)
+	return _c
+}
+
+// SetNillableVatNumber sets the "vat_number" field if the given value is not nil.
+func (_c *EntityCreate) SetNillableVatNumber(v *string) *EntityCreate {
+	if v != nil {
+		_c.SetVatNumber(*v)
+	}
+	return _c
+}
+
+// SetAddress sets the "address" field.
+func (_c *EntityCreate) SetAddress(v models.Address) *EntityCreate {
+	_c.mutation.SetAddress(v)
+	return _c
+}
+
+// SetNillableAddress sets the "address" field if the given value is not nil.
+func (_c *EntityCreate) SetNillableAddress(v *models.Address) *EntityCreate {
+	if v != nil {
+		_c.SetAddress(*v)
 	}
 	return _c
 }
@@ -1150,24 +1227,24 @@ func (_c *EntityCreate) SetReviewedByIdentityHolder(v *IdentityHolder) *EntityCr
 	return _c.SetReviewedByIdentityHolderID(v.ID)
 }
 
-// SetCatalogEntity sets the "catalog_entity" edge to the Entity entity.
-func (_c *EntityCreate) SetCatalogEntity(v *Entity) *EntityCreate {
-	return _c.SetCatalogEntityID(v.ID)
+// SetCatalog sets the "catalog" edge to the Entity entity.
+func (_c *EntityCreate) SetCatalog(v *Entity) *EntityCreate {
+	return _c.SetCatalogID(v.ID)
 }
 
-// AddAdoptedEntityIDs adds the "adopted_entities" edge to the Entity entity by IDs.
-func (_c *EntityCreate) AddAdoptedEntityIDs(ids ...string) *EntityCreate {
-	_c.mutation.AddAdoptedEntityIDs(ids...)
+// AddAdoptedIDs adds the "adopted" edge to the Entity entity by IDs.
+func (_c *EntityCreate) AddAdoptedIDs(ids ...string) *EntityCreate {
+	_c.mutation.AddAdoptedIDs(ids...)
 	return _c
 }
 
-// AddAdoptedEntities adds the "adopted_entities" edges to the Entity entity.
-func (_c *EntityCreate) AddAdoptedEntities(v ...*Entity) *EntityCreate {
+// AddAdopted adds the "adopted" edges to the Entity entity.
+func (_c *EntityCreate) AddAdopted(v ...*Entity) *EntityCreate {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddAdoptedEntityIDs(ids...)
+	return _c.AddAdoptedIDs(ids...)
 }
 
 // SetEntityRelationshipState sets the "entity_relationship_state" edge to the CustomTypeEnum entity.
@@ -1183,6 +1260,11 @@ func (_c *EntityCreate) SetEntitySecurityQuestionnaireStatus(v *CustomTypeEnum) 
 // SetEntitySourceType sets the "entity_source_type" edge to the CustomTypeEnum entity.
 func (_c *EntityCreate) SetEntitySourceType(v *CustomTypeEnum) *EntityCreate {
 	return _c.SetEntitySourceTypeID(v.ID)
+}
+
+// SetEntityCategory sets the "entity_category" edge to the CustomTypeEnum entity.
+func (_c *EntityCreate) SetEntityCategory(v *CustomTypeEnum) *EntityCreate {
+	return _c.SetEntityCategoryID(v.ID)
 }
 
 // SetEnvironment sets the "environment" edge to the CustomTypeEnum entity.
@@ -1463,6 +1545,21 @@ func (_c *EntityCreate) AddFindings(v ...*Finding) *EntityCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddFindingIDs(ids...)
+}
+
+// AddRiskIDs adds the "risks" edge to the Risk entity by IDs.
+func (_c *EntityCreate) AddRiskIDs(ids ...string) *EntityCreate {
+	_c.mutation.AddRiskIDs(ids...)
+	return _c
+}
+
+// AddRisks adds the "risks" edges to the Risk entity.
+func (_c *EntityCreate) AddRisks(v ...*Risk) *EntityCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddRiskIDs(ids...)
 }
 
 // AddVulnerabilityIDs adds the "vulnerabilities" edge to the Vulnerability entity by IDs.
@@ -1757,6 +1854,11 @@ func (_c *EntityCreate) check() error {
 			return &ValidationError{Name: "logo_remote_url", err: fmt.Errorf(`generated: validator failed for field "Entity.logo_remote_url": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.VatNumber(); ok {
+		if err := entity.VatNumberValidator(v); err != nil {
+			return &ValidationError{Name: "vat_number", err: fmt.Errorf(`generated: validator failed for field "Entity.vat_number": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -1844,6 +1946,14 @@ func (_c *EntityCreate) createSpec() (*Entity, *sqlgraph.CreateSpec) {
 		_spec.SetField(entity.FieldIntegrationRunID, field.TypeString, value)
 		_node.IntegrationRunID = value
 	}
+	if value, ok := _c.mutation.SourceKey(); ok {
+		_spec.SetField(entity.FieldSourceKey, field.TypeString, value)
+		_node.SourceKey = value
+	}
+	if value, ok := _c.mutation.ExternalID(); ok {
+		_spec.SetField(entity.FieldExternalID, field.TypeString, value)
+		_node.ExternalID = value
+	}
 	if value, ok := _c.mutation.InternalOwner(); ok {
 		_spec.SetField(entity.FieldInternalOwner, field.TypeString, value)
 		_node.InternalOwner = value
@@ -1872,9 +1982,13 @@ func (_c *EntityCreate) createSpec() (*Entity, *sqlgraph.CreateSpec) {
 		_spec.SetField(entity.FieldExternallyVisible, field.TypeBool, value)
 		_node.ExternallyVisible = value
 	}
-	if value, ok := _c.mutation.CatalogEntityKey(); ok {
-		_spec.SetField(entity.FieldCatalogEntityKey, field.TypeString, value)
-		_node.CatalogEntityKey = value
+	if value, ok := _c.mutation.CatalogKey(); ok {
+		_spec.SetField(entity.FieldCatalogKey, field.TypeString, value)
+		_node.CatalogKey = value
+	}
+	if value, ok := _c.mutation.RawIngestPayload(); ok {
+		_spec.SetField(entity.FieldRawIngestPayload, field.TypeJSON, value)
+		_node.RawIngestPayload = value
 	}
 	if value, ok := _c.mutation.EntityRelationshipStateName(); ok {
 		_spec.SetField(entity.FieldEntityRelationshipStateName, field.TypeString, value)
@@ -1887,6 +2001,10 @@ func (_c *EntityCreate) createSpec() (*Entity, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.EntitySourceTypeName(); ok {
 		_spec.SetField(entity.FieldEntitySourceTypeName, field.TypeString, value)
 		_node.EntitySourceTypeName = value
+	}
+	if value, ok := _c.mutation.EntityCategoryName(); ok {
+		_spec.SetField(entity.FieldEntityCategoryName, field.TypeString, value)
+		_node.EntityCategoryName = value
 	}
 	if value, ok := _c.mutation.EnvironmentName(); ok {
 		_spec.SetField(entity.FieldEnvironmentName, field.TypeString, value)
@@ -2028,13 +2146,17 @@ func (_c *EntityCreate) createSpec() (*Entity, *sqlgraph.CreateSpec) {
 		_spec.SetField(entity.FieldLogoRemoteURL, field.TypeString, value)
 		_node.LogoRemoteURL = &value
 	}
-	if value, ok := _c.mutation.ExternalID(); ok {
-		_spec.SetField(entity.FieldExternalID, field.TypeString, value)
-		_node.ExternalID = value
-	}
 	if value, ok := _c.mutation.ObservedAt(); ok {
 		_spec.SetField(entity.FieldObservedAt, field.TypeTime, value)
 		_node.ObservedAt = &value
+	}
+	if value, ok := _c.mutation.VatNumber(); ok {
+		_spec.SetField(entity.FieldVatNumber, field.TypeString, value)
+		_node.VatNumber = value
+	}
+	if value, ok := _c.mutation.Address(); ok {
+		_spec.SetField(entity.FieldAddress, field.TypeJSON, value)
+		_node.Address = value
 	}
 	if nodes := _c.mutation.IntegrationRunsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -2203,12 +2325,12 @@ func (_c *EntityCreate) createSpec() (*Entity, *sqlgraph.CreateSpec) {
 		_node.ReviewedByIdentityHolderID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.CatalogEntityIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.CatalogIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   entity.CatalogEntityTable,
-			Columns: []string{entity.CatalogEntityColumn},
+			Table:   entity.CatalogTable,
+			Columns: []string{entity.CatalogColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -2217,15 +2339,15 @@ func (_c *EntityCreate) createSpec() (*Entity, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.CatalogEntityID = nodes[0]
+		_node.CatalogID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.AdoptedEntitiesIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.AdoptedIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   entity.AdoptedEntitiesTable,
-			Columns: []string{entity.AdoptedEntitiesColumn},
+			Table:   entity.AdoptedTable,
+			Columns: []string{entity.AdoptedColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -2285,6 +2407,23 @@ func (_c *EntityCreate) createSpec() (*Entity, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.EntitySourceTypeID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EntityCategoryIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entity.EntityCategoryTable,
+			Columns: []string{entity.EntityCategoryColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(customtypeenum.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.EntityCategoryID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.EnvironmentIDs(); len(nodes) > 0 {
@@ -2602,6 +2741,22 @@ func (_c *EntityCreate) createSpec() (*Entity, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(finding.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.RisksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   entity.RisksTable,
+			Columns: entity.RisksPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(risk.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

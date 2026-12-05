@@ -15,8 +15,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
 )
 
@@ -85,12 +85,7 @@ func (r *mutationResolver) CreateBulkCSVTrustCenterNDARequest(ctx context.Contex
 		return nil, err
 	}
 
-	inputs := make([]*generated.CreateTrustCenterNDARequestInput, 0, len(data))
-	for i := range data {
-		inputs = append(inputs, &data[i].Input)
-	}
-
-	return r.bulkCreateTrustCenterNDARequest(ctx, inputs)
+	return r.bulkCreateCSVTrustCenterNDARequest(ctx, data)
 }
 
 // UpdateTrustCenterNDARequest is the resolver for the updateTrustCenterNDARequest field.
@@ -175,7 +170,7 @@ func (r *mutationResolver) RequestNewTrustCenterToken(ctx context.Context, email
 
 	existing, err := withTransactionalMutation(ctx).TrustCenterNDARequest.Query().Where(
 		trustcenterndarequest.And(
-			trustcenterndarequest.Email(email),
+			trustcenterndarequest.EmailEqualFold(email),
 			trustcenterndarequest.TrustCenterIDEQ(tcID),
 		),
 	).Only(ctx)

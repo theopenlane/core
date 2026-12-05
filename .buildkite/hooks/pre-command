@@ -2,33 +2,77 @@
 
 set -euo pipefail
 
-OPENLANE_BUILDKITE_JOB_PRIORITY=0
-if [[ -n "${BUILDKITE_TAG:-}" ]]; then
-  OPENLANE_BUILDKITE_JOB_PRIORITY=100
-elif [[ -n "${BUILDKITE_PULL_REQUEST:-}" && "${BUILDKITE_PULL_REQUEST}" != "false" ]]; then
-  renovate=false
-  [[ "${BUILDKITE_BRANCH:-}" =~ ^renovate/ ]] && renovate=true
-  fork=false
-  [[ "${BUILDKITE_BRANCH:-}" =~ : ]] && fork=true
-  if [[ "$renovate" == true || "$fork" == true ]]; then
-    OPENLANE_BUILDKITE_JOB_PRIORITY=-10
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/cleanup.sh"
+
+renovate_or_fork=false
+[[ "${BUILDKITE_BRANCH:-}" =~ ^renovate/ || "${BUILDKITE_BRANCH:-}" =~ : ]] && renovate_or_fork=true
+
+# a pipeline or build can force the build type, to test priority and limits without a real pr or tag
+build_type="${OPENLANE_BUILD_TYPE:-}"
+if [[ -z "$build_type" ]]; then
+  if [[ -n "${BUILDKITE_TAG:-}" ]]; then
+    build_type=tag
+  elif [[ -n "${BUILDKITE_PULL_REQUEST:-}" && "${BUILDKITE_PULL_REQUEST}" != "false" && "$renovate_or_fork" == false ]]; then
+    build_type=pr
+  elif [[ "${BUILDKITE_BRANCH:-}" == "main" ]]; then
+    build_type=main
   else
-    OPENLANE_BUILDKITE_JOB_PRIORITY=80
+    build_type=other
   fi
-elif [[ "${BUILDKITE_BRANCH:-}" == "main" ]]; then
-  OPENLANE_BUILDKITE_JOB_PRIORITY=50
-elif [[ "${BUILDKITE_BRANCH:-}" =~ ^renovate/ ]]; then
-  OPENLANE_BUILDKITE_JOB_PRIORITY=-10
 fi
 
+case "$build_type" in
+  tag) OPENLANE_BUILDKITE_JOB_PRIORITY=100 ;;
+  pr) OPENLANE_BUILDKITE_JOB_PRIORITY=80 ;;
+  main) OPENLANE_BUILDKITE_JOB_PRIORITY=50 ;;
+  *)
+    OPENLANE_BUILDKITE_JOB_PRIORITY=0
+    if [[ "$renovate_or_fork" == true ]]; then
+      OPENLANE_BUILDKITE_JOB_PRIORITY=-10
+    fi
+    ;;
+esac
+
 export OPENLANE_BUILDKITE_JOB_PRIORITY
+
+# namespace shares one instance limit across every build, so each build type gets its own concurrency groups
+# lower types are capped so they cannot crowd out tags and pull requests, values are large medium small
+limits=()
+if [[ "${LARGE_RUNNER_QUEUE:-}" == "namespace" ]]; then
+  pool=namespace
+  case "$build_type" in
+    tag) limits=(100 100 100) ;;
+    pr) limits=(3 4 2) ;;
+    main) limits=(1 2 1) ;;
+    *) limits=(1 1 1) ;;
+  esac
+else
+  pool=self-hosted
+  # self-hosted agents already pick waiting jobs by priority, only cap the lowest type so it cannot hold every agent
+  case "$build_type" in
+    other) limits=(2 2 2) ;;
+  esac
+fi
+
+if [[ ${#limits[@]} -eq 3 ]]; then
+  export LARGE_CONCURRENCY_GROUP="${pool}/${build_type}/large"
+  export LARGE_CONCURRENCY="${limits[0]}"
+  export MEDIUM_CONCURRENCY_GROUP="${pool}/${build_type}/medium"
+  export MEDIUM_CONCURRENCY="${limits[1]}"
+  export SMALL_CONCURRENCY_GROUP="${pool}/${build_type}/small"
+  export SMALL_CONCURRENCY="${limits[2]}"
+fi
+
+# step tiers within a build, generate first then lint and tests, kept below the gaps between build types
+export OPENLANE_BUILDKITE_PRIORITY_TOP=$((OPENLANE_BUILDKITE_JOB_PRIORITY + 4))
+export OPENLANE_BUILDKITE_PRIORITY_HIGH=$((OPENLANE_BUILDKITE_JOB_PRIORITY + 3))
+export OPENLANE_BUILDKITE_PRIORITY_MEDIUM=$((OPENLANE_BUILDKITE_JOB_PRIORITY + 2))
+export OPENLANE_BUILDKITE_PRIORITY_LOW=$((OPENLANE_BUILDKITE_JOB_PRIORITY + 1))
 
 echo "🔧 Setting up build environment..."
 
 # Create cache directories (tools may not be available yet)
-mkdir -p $HOME/.cache/go-build 2>/dev/null || true
-mkdir -p $HOME/.cache/golangci-lint 2>/dev/null || true
-mkdir -p $HOME/.cache/go/pkg/mod 2>/dev/null || true
+ensure_cache_dirs
 
 # Docker layer caching setup (Docker handled via plugins)
 export DOCKER_BUILDKIT=1
@@ -46,46 +90,23 @@ if [[ -z "${BUILDKITE_BUILD_ID:-}" ]]; then
   echo "⚠️  Not running in Buildkite environment"
 fi
 
-# Create temporary directories for build artifacts
-mkdir -p "${BUILDKITE_BUILD_PATH:-/tmp}/artifacts"
-mkdir -p "${BUILDKITE_BUILD_PATH:-/tmp}/test-results"
-
 # Check disk space before starting build
 echo "📊 Checking disk space..."
-if disk_usage=$(df -h . 2>/dev/null | tail -1 | awk '{print $5}' 2>/dev/null | sed 's/%//' 2>/dev/null) && [[ -n "$disk_usage" ]] && [[ "$disk_usage" =~ ^[0-9]+$ ]]; then
+if is_hosted_runner; then
+  echo "☁️  Hosted runner, skipping disk cleanup"
+elif disk_usage=$(disk_usage_percent); then
   echo "📊 Current disk usage: ${disk_usage}%"
 
-  if [[ $disk_usage -gt 80 ]]; then
-    echo "🚨 CRITICAL: Disk usage is ${disk_usage}% - build may fail due to lack of space!"
-    echo "🧹 Running emergency go and docker cleanup..."
+  if [[ $disk_usage -ge $CACHE_CLEANUP_THRESHOLD ]]; then
+    echo "🧹 Disk usage is at or over ${CACHE_CLEANUP_THRESHOLD}%, pruning caches oldest first..."
 
-    if command -v go >/dev/null 2>&1; then
-      echo "🧹 Running Go build cache cleanup..."
-      go clean -cache >/dev/null 2>&1 || true
+    free_disk_to_threshold
+    report_disk_after "$disk_usage"
+
+    if disk_usage=$(disk_usage_percent) && [[ $disk_usage -ge $DISK_RETRY_THRESHOLD ]]; then
+      echo "🚨 Disk usage is still ${disk_usage}% after cleanup, exiting ${DISK_RETRY_EXIT_CODE} so the pipeline retries the job"
+      exit "$DISK_RETRY_EXIT_CODE"
     fi
-
-    if command -v docker >/dev/null 2>&1; then
-      # Emergency cleanup - remove stopped containers and dangling images only
-      echo "🧹 Emergency cleanup..."
-      docker container prune -f >/dev/null 2>&1 || true
-      docker image prune -f >/dev/null 2>&1 || true
-
-      # Check if cleanup helped
-      if new_usage=$(df -h . 2>/dev/null | tail -1 | awk '{print $5}' 2>/dev/null | sed 's/%//' 2>/dev/null) && [[ -n "$new_usage" ]] && [[ "$new_usage" =~ ^[0-9]+$ ]]; then
-        echo "📊 Disk usage after emergency cleanup: ${new_usage}%"
-
-        if [[ $new_usage -gt 85 ]]; then
-          echo "❌ Disk usage still critically high after cleanup"
-          echo "⚠️  Build may fail due to insufficient disk space"
-        else
-          echo "✅ Emergency cleanup successful"
-        fi
-      else
-        echo "⚠️  Could not determine disk usage after cleanup"
-      fi
-    fi
-  elif [[ $disk_usage -gt 70 ]]; then
-    echo "⚠️  WARNING: Disk usage is ${disk_usage}% - cleanup recommended"
   fi
 else
   echo "⚠️  Could not determine disk usage, skipping disk space check"

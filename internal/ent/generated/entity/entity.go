@@ -44,6 +44,10 @@ const (
 	FieldManagedBy = "managed_by"
 	// FieldIntegrationRunID holds the string denoting the integration_run_id field in the database.
 	FieldIntegrationRunID = "integration_run_id"
+	// FieldSourceKey holds the string denoting the source_key field in the database.
+	FieldSourceKey = "source_key"
+	// FieldExternalID holds the string denoting the external_id field in the database.
+	FieldExternalID = "external_id"
 	// FieldOwnerID holds the string denoting the owner_id field in the database.
 	FieldOwnerID = "owner_id"
 	// FieldInternalOwner holds the string denoting the internal_owner field in the database.
@@ -70,12 +74,14 @@ const (
 	FieldInternalNotes = "internal_notes"
 	// FieldSystemInternalID holds the string denoting the system_internal_id field in the database.
 	FieldSystemInternalID = "system_internal_id"
-	// FieldCatalogEntityID holds the string denoting the catalog_entity_id field in the database.
-	FieldCatalogEntityID = "catalog_entity_id"
+	// FieldCatalogID holds the string denoting the catalog_id field in the database.
+	FieldCatalogID = "catalog_id"
 	// FieldExternallyVisible holds the string denoting the externally_visible field in the database.
 	FieldExternallyVisible = "externally_visible"
-	// FieldCatalogEntityKey holds the string denoting the catalog_entity_key field in the database.
-	FieldCatalogEntityKey = "catalog_entity_key"
+	// FieldCatalogKey holds the string denoting the catalog_key field in the database.
+	FieldCatalogKey = "catalog_key"
+	// FieldRawIngestPayload holds the string denoting the raw_ingest_payload field in the database.
+	FieldRawIngestPayload = "raw_ingest_payload"
 	// FieldEntityRelationshipStateName holds the string denoting the entity_relationship_state_name field in the database.
 	FieldEntityRelationshipStateName = "entity_relationship_state_name"
 	// FieldEntityRelationshipStateID holds the string denoting the entity_relationship_state_id field in the database.
@@ -88,6 +94,10 @@ const (
 	FieldEntitySourceTypeName = "entity_source_type_name"
 	// FieldEntitySourceTypeID holds the string denoting the entity_source_type_id field in the database.
 	FieldEntitySourceTypeID = "entity_source_type_id"
+	// FieldEntityCategoryName holds the string denoting the entity_category_name field in the database.
+	FieldEntityCategoryName = "entity_category_name"
+	// FieldEntityCategoryID holds the string denoting the entity_category_id field in the database.
+	FieldEntityCategoryID = "entity_category_id"
 	// FieldEnvironmentName holds the string denoting the environment_name field in the database.
 	FieldEnvironmentName = "environment_name"
 	// FieldEnvironmentID holds the string denoting the environment_id field in the database.
@@ -166,10 +176,12 @@ const (
 	FieldLogoRemoteURL = "logo_remote_url"
 	// FieldLogoFileID holds the string denoting the logo_file_id field in the database.
 	FieldLogoFileID = "logo_file_id"
-	// FieldExternalID holds the string denoting the external_id field in the database.
-	FieldExternalID = "external_id"
 	// FieldObservedAt holds the string denoting the observed_at field in the database.
 	FieldObservedAt = "observed_at"
+	// FieldVatNumber holds the string denoting the vat_number field in the database.
+	FieldVatNumber = "vat_number"
+	// FieldAddress holds the string denoting the address field in the database.
+	FieldAddress = "address"
 	// EdgeIntegrationRuns holds the string denoting the integration_runs edge name in mutations.
 	EdgeIntegrationRuns = "integration_runs"
 	// EdgeOwner holds the string denoting the owner edge name in mutations.
@@ -190,16 +202,18 @@ const (
 	EdgeReviewedByGroup = "reviewed_by_group"
 	// EdgeReviewedByIdentityHolder holds the string denoting the reviewed_by_identity_holder edge name in mutations.
 	EdgeReviewedByIdentityHolder = "reviewed_by_identity_holder"
-	// EdgeCatalogEntity holds the string denoting the catalog_entity edge name in mutations.
-	EdgeCatalogEntity = "catalog_entity"
-	// EdgeAdoptedEntities holds the string denoting the adopted_entities edge name in mutations.
-	EdgeAdoptedEntities = "adopted_entities"
+	// EdgeCatalog holds the string denoting the catalog edge name in mutations.
+	EdgeCatalog = "catalog"
+	// EdgeAdopted holds the string denoting the adopted edge name in mutations.
+	EdgeAdopted = "adopted"
 	// EdgeEntityRelationshipState holds the string denoting the entity_relationship_state edge name in mutations.
 	EdgeEntityRelationshipState = "entity_relationship_state"
 	// EdgeEntitySecurityQuestionnaireStatus holds the string denoting the entity_security_questionnaire_status edge name in mutations.
 	EdgeEntitySecurityQuestionnaireStatus = "entity_security_questionnaire_status"
 	// EdgeEntitySourceType holds the string denoting the entity_source_type edge name in mutations.
 	EdgeEntitySourceType = "entity_source_type"
+	// EdgeEntityCategory holds the string denoting the entity_category edge name in mutations.
+	EdgeEntityCategory = "entity_category"
 	// EdgeEnvironment holds the string denoting the environment edge name in mutations.
 	EdgeEnvironment = "environment"
 	// EdgeScope holds the string denoting the scope edge name in mutations.
@@ -240,6 +254,8 @@ const (
 	EdgeSubcontrols = "subcontrols"
 	// EdgeFindings holds the string denoting the findings edge name in mutations.
 	EdgeFindings = "findings"
+	// EdgeRisks holds the string denoting the risks edge name in mutations.
+	EdgeRisks = "risks"
 	// EdgeVulnerabilities holds the string denoting the vulnerabilities edge name in mutations.
 	EdgeVulnerabilities = "vulnerabilities"
 	// EdgeReviews holds the string denoting the reviews edge name in mutations.
@@ -324,14 +340,14 @@ const (
 	ReviewedByIdentityHolderInverseTable = "identity_holders"
 	// ReviewedByIdentityHolderColumn is the table column denoting the reviewed_by_identity_holder relation/edge.
 	ReviewedByIdentityHolderColumn = "reviewed_by_identity_holder_id"
-	// CatalogEntityTable is the table that holds the catalog_entity relation/edge.
-	CatalogEntityTable = "entities"
-	// CatalogEntityColumn is the table column denoting the catalog_entity relation/edge.
-	CatalogEntityColumn = "catalog_entity_id"
-	// AdoptedEntitiesTable is the table that holds the adopted_entities relation/edge.
-	AdoptedEntitiesTable = "entities"
-	// AdoptedEntitiesColumn is the table column denoting the adopted_entities relation/edge.
-	AdoptedEntitiesColumn = "catalog_entity_id"
+	// CatalogTable is the table that holds the catalog relation/edge.
+	CatalogTable = "entities"
+	// CatalogColumn is the table column denoting the catalog relation/edge.
+	CatalogColumn = "catalog_id"
+	// AdoptedTable is the table that holds the adopted relation/edge.
+	AdoptedTable = "entities"
+	// AdoptedColumn is the table column denoting the adopted relation/edge.
+	AdoptedColumn = "catalog_id"
 	// EntityRelationshipStateTable is the table that holds the entity_relationship_state relation/edge.
 	EntityRelationshipStateTable = "entities"
 	// EntityRelationshipStateInverseTable is the table name for the CustomTypeEnum entity.
@@ -353,6 +369,13 @@ const (
 	EntitySourceTypeInverseTable = "custom_type_enums"
 	// EntitySourceTypeColumn is the table column denoting the entity_source_type relation/edge.
 	EntitySourceTypeColumn = "entity_source_type_id"
+	// EntityCategoryTable is the table that holds the entity_category relation/edge.
+	EntityCategoryTable = "entities"
+	// EntityCategoryInverseTable is the table name for the CustomTypeEnum entity.
+	// It exists in this package in order to avoid circular dependency with the "customtypeenum" package.
+	EntityCategoryInverseTable = "custom_type_enums"
+	// EntityCategoryColumn is the table column denoting the entity_category relation/edge.
+	EntityCategoryColumn = "entity_category_id"
 	// EnvironmentTable is the table that holds the environment relation/edge.
 	EnvironmentTable = "entities"
 	// EnvironmentInverseTable is the table name for the CustomTypeEnum entity.
@@ -469,6 +492,11 @@ const (
 	// FindingsInverseTable is the table name for the Finding entity.
 	// It exists in this package in order to avoid circular dependency with the "finding" package.
 	FindingsInverseTable = "findings"
+	// RisksTable is the table that holds the risks relation/edge. The primary key declared below.
+	RisksTable = "risk_entities"
+	// RisksInverseTable is the table name for the Risk entity.
+	// It exists in this package in order to avoid circular dependency with the "risk" package.
+	RisksInverseTable = "risks"
 	// VulnerabilitiesTable is the table that holds the vulnerabilities relation/edge. The primary key declared below.
 	VulnerabilitiesTable = "vulnerability_entities"
 	// VulnerabilitiesInverseTable is the table name for the Vulnerability entity.
@@ -536,6 +564,8 @@ var Columns = []string{
 	FieldSourceInstanceID,
 	FieldManagedBy,
 	FieldIntegrationRunID,
+	FieldSourceKey,
+	FieldExternalID,
 	FieldOwnerID,
 	FieldInternalOwner,
 	FieldInternalOwnerUserID,
@@ -549,15 +579,18 @@ var Columns = []string{
 	FieldSystemOwned,
 	FieldInternalNotes,
 	FieldSystemInternalID,
-	FieldCatalogEntityID,
+	FieldCatalogID,
 	FieldExternallyVisible,
-	FieldCatalogEntityKey,
+	FieldCatalogKey,
+	FieldRawIngestPayload,
 	FieldEntityRelationshipStateName,
 	FieldEntityRelationshipStateID,
 	FieldEntitySecurityQuestionnaireStatusName,
 	FieldEntitySecurityQuestionnaireStatusID,
 	FieldEntitySourceTypeName,
 	FieldEntitySourceTypeID,
+	FieldEntityCategoryName,
+	FieldEntityCategoryID,
 	FieldEnvironmentName,
 	FieldEnvironmentID,
 	FieldScopeName,
@@ -597,8 +630,9 @@ var Columns = []string{
 	FieldVendorMetadata,
 	FieldLogoRemoteURL,
 	FieldLogoFileID,
-	FieldExternalID,
 	FieldObservedAt,
+	FieldVatNumber,
+	FieldAddress,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "entities"
@@ -654,6 +688,9 @@ var (
 	// FindingsPrimaryKey and FindingsColumn2 are the table columns denoting the
 	// primary key for the findings relation (M2M).
 	FindingsPrimaryKey = []string{"finding_id", "entity_id"}
+	// RisksPrimaryKey and RisksColumn2 are the table columns denoting the
+	// primary key for the risks relation (M2M).
+	RisksPrimaryKey = []string{"risk_id", "entity_id"}
 	// VulnerabilitiesPrimaryKey and VulnerabilitiesColumn2 are the table columns denoting the
 	// primary key for the vulnerabilities relation (M2M).
 	VulnerabilitiesPrimaryKey = []string{"vulnerability_id", "entity_id"}
@@ -698,8 +735,8 @@ func ValidColumn(column string) bool {
 //
 //	import _ "github.com/theopenlane/core/v2/internal/ent/generated/runtime"
 var (
-	Hooks        [20]ent.Hook
-	Interceptors [4]ent.Interceptor
+	Hooks        [21]ent.Hook
+	Interceptors [5]ent.Interceptor
 	Policy       ent.Policy
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
@@ -747,6 +784,8 @@ var (
 	LinksValidator func([]string) error
 	// LogoRemoteURLValidator is a validator for the "logo_remote_url" field. It is called by the builders before save.
 	LogoRemoteURLValidator func(string) error
+	// VatNumberValidator is a validator for the "vat_number" field. It is called by the builders before save.
+	VatNumberValidator func(string) error
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() string
 )
@@ -855,6 +894,16 @@ func ByIntegrationRunID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIntegrationRunID, opts...).ToFunc()
 }
 
+// BySourceKey orders the results by the source_key field.
+func BySourceKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSourceKey, opts...).ToFunc()
+}
+
+// ByExternalID orders the results by the external_id field.
+func ByExternalID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExternalID, opts...).ToFunc()
+}
+
 // ByOwnerID orders the results by the owner_id field.
 func ByOwnerID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOwnerID, opts...).ToFunc()
@@ -920,9 +969,9 @@ func BySystemInternalID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSystemInternalID, opts...).ToFunc()
 }
 
-// ByCatalogEntityID orders the results by the catalog_entity_id field.
-func ByCatalogEntityID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCatalogEntityID, opts...).ToFunc()
+// ByCatalogID orders the results by the catalog_id field.
+func ByCatalogID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCatalogID, opts...).ToFunc()
 }
 
 // ByExternallyVisible orders the results by the externally_visible field.
@@ -930,9 +979,9 @@ func ByExternallyVisible(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExternallyVisible, opts...).ToFunc()
 }
 
-// ByCatalogEntityKey orders the results by the catalog_entity_key field.
-func ByCatalogEntityKey(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCatalogEntityKey, opts...).ToFunc()
+// ByCatalogKey orders the results by the catalog_key field.
+func ByCatalogKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCatalogKey, opts...).ToFunc()
 }
 
 // ByEntityRelationshipStateName orders the results by the entity_relationship_state_name field.
@@ -963,6 +1012,16 @@ func ByEntitySourceTypeName(opts ...sql.OrderTermOption) OrderOption {
 // ByEntitySourceTypeID orders the results by the entity_source_type_id field.
 func ByEntitySourceTypeID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEntitySourceTypeID, opts...).ToFunc()
+}
+
+// ByEntityCategoryName orders the results by the entity_category_name field.
+func ByEntityCategoryName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEntityCategoryName, opts...).ToFunc()
+}
+
+// ByEntityCategoryID orders the results by the entity_category_id field.
+func ByEntityCategoryID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEntityCategoryID, opts...).ToFunc()
 }
 
 // ByEnvironmentName orders the results by the environment_name field.
@@ -1130,14 +1189,14 @@ func ByLogoFileID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLogoFileID, opts...).ToFunc()
 }
 
-// ByExternalID orders the results by the external_id field.
-func ByExternalID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldExternalID, opts...).ToFunc()
-}
-
 // ByObservedAt orders the results by the observed_at field.
 func ByObservedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldObservedAt, opts...).ToFunc()
+}
+
+// ByVatNumber orders the results by the vat_number field.
+func ByVatNumber(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldVatNumber, opts...).ToFunc()
 }
 
 // ByIntegrationRunsCount orders the results by integration_runs count.
@@ -1231,24 +1290,24 @@ func ByReviewedByIdentityHolderField(field string, opts ...sql.OrderTermOption) 
 	}
 }
 
-// ByCatalogEntityField orders the results by catalog_entity field.
-func ByCatalogEntityField(field string, opts ...sql.OrderTermOption) OrderOption {
+// ByCatalogField orders the results by catalog field.
+func ByCatalogField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCatalogEntityStep(), sql.OrderByField(field, opts...))
+		sqlgraph.OrderByNeighborTerms(s, newCatalogStep(), sql.OrderByField(field, opts...))
 	}
 }
 
-// ByAdoptedEntitiesCount orders the results by adopted_entities count.
-func ByAdoptedEntitiesCount(opts ...sql.OrderTermOption) OrderOption {
+// ByAdoptedCount orders the results by adopted count.
+func ByAdoptedCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newAdoptedEntitiesStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newAdoptedStep(), opts...)
 	}
 }
 
-// ByAdoptedEntities orders the results by adopted_entities terms.
-func ByAdoptedEntities(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByAdopted orders the results by adopted terms.
+func ByAdopted(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newAdoptedEntitiesStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newAdoptedStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -1270,6 +1329,13 @@ func ByEntitySecurityQuestionnaireStatusField(field string, opts ...sql.OrderTer
 func ByEntitySourceTypeField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newEntitySourceTypeStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByEntityCategoryField orders the results by entity_category field.
+func ByEntityCategoryField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEntityCategoryStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -1539,6 +1605,20 @@ func ByFindings(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByRisksCount orders the results by risks count.
+func ByRisksCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newRisksStep(), opts...)
+	}
+}
+
+// ByRisks orders the results by risks terms.
+func ByRisks(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newRisksStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByVulnerabilitiesCount orders the results by vulnerabilities count.
 func ByVulnerabilitiesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1720,18 +1800,18 @@ func newReviewedByIdentityHolderStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, ReviewedByIdentityHolderTable, ReviewedByIdentityHolderColumn),
 	)
 }
-func newCatalogEntityStep() *sqlgraph.Step {
+func newCatalogStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(Table, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, CatalogEntityTable, CatalogEntityColumn),
+		sqlgraph.Edge(sqlgraph.M2O, true, CatalogTable, CatalogColumn),
 	)
 }
-func newAdoptedEntitiesStep() *sqlgraph.Step {
+func newAdoptedStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(Table, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, AdoptedEntitiesTable, AdoptedEntitiesColumn),
+		sqlgraph.Edge(sqlgraph.O2M, false, AdoptedTable, AdoptedColumn),
 	)
 }
 func newEntityRelationshipStateStep() *sqlgraph.Step {
@@ -1753,6 +1833,13 @@ func newEntitySourceTypeStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(EntitySourceTypeInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, false, EntitySourceTypeTable, EntitySourceTypeColumn),
+	)
+}
+func newEntityCategoryStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EntityCategoryInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, EntityCategoryTable, EntityCategoryColumn),
 	)
 }
 func newEnvironmentStep() *sqlgraph.Step {
@@ -1893,6 +1980,13 @@ func newFindingsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(FindingsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2M, true, FindingsTable, FindingsPrimaryKey...),
+	)
+}
+func newRisksStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(RisksInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2M, true, RisksTable, RisksPrimaryKey...),
 	)
 }
 func newVulnerabilitiesStep() *sqlgraph.Step {

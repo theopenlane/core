@@ -9,6 +9,7 @@ import (
 	"errors"
 	"os"
 	"sync"
+	"text/template"
 
 	"github.com/rs/zerolog/log"
 
@@ -19,6 +20,8 @@ import (
 	"gocloud.dev/secrets"
 
 	"github.com/theopenlane/core/common/enums/exportenums"
+	"github.com/theopenlane/core/v2/fga/generate/schemainfo"
+	"github.com/theopenlane/core/v2/fga/generate/schemaparse"
 	"github.com/theopenlane/core/v2/internal/ent/entconfig"
 	"github.com/theopenlane/core/v2/internal/ent/filecategorygen"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated"
@@ -69,6 +72,9 @@ const (
 	templateDir   = "./internal/ent/generate/templates/ent"
 	featureMapDir = "./internal/entitlements/features/"
 
+	fgaSchemaSnapshotPath = "./fga/generate/schemas.json"
+	fgaSchemaParsePath    = "./fga/generate/schemaparse"
+
 	entGeneratedPath        = "internal/ent/generated"
 	entGeneratedHistoryPath = "internal/ent/historygenerated"
 	entGeneratedAuthzPath   = "internal/ent/authzgenerated"
@@ -88,6 +94,7 @@ var (
 		entTemplatesPath,
 		entGenerateConfigDir,
 		enumsDir,
+		fgaSchemaParsePath,
 	}
 
 	// changes to these paths should trigger history schema generation
@@ -102,10 +109,12 @@ var (
 var enabledBaseFeatures = []gen.Feature{
 	gen.FeatureVersionedMigration,
 	gen.FeaturePrivacy,
-	gen.FeatureEntQL,
 	gen.FeatureNamedEdges,
 	gen.FeatureIntercept,
 }
+
+// history policies and interceptors never use entql filters, so only the main schema generates them
+var enabledMainFeatures = append(enabledBaseFeatures, gen.FeatureEntQL, gen.FeatureModifier)
 
 func main() {
 	// setup logging
@@ -187,7 +196,7 @@ func main() {
 // 12/18/2025 MKA - This was modified to remove the use of prepareQuery and withInterceptors to prevent duplicate query execution
 func WithGqlWithTemplates() entgql.ExtensionOption {
 	paginationTmpl := gen.MustParse(gen.NewTemplate("node").
-		Funcs(entgql.TemplateFuncs).ParseFS(_entqlTemplates, "templates/entgql/gql_where.tmpl", "templates/entgql/pagination.tmpl", "templates/entgql/collection.tmpl", "templates/entgql/gql_mutation_input.tmpl"))
+		Funcs(entgql.TemplateFuncs).Funcs(template.FuncMap{"isHistoryWhereField": genhelpers.IsHistoryWhereField}).ParseFS(_entqlTemplates, "templates/entgql/gql_where.tmpl", "templates/entgql/pagination.tmpl", "templates/entgql/collection.tmpl", "templates/entgql/gql_mutation_input.tmpl"))
 	return entgql.WithTemplates(append(entgql.AllTemplates, paginationTmpl)...)
 }
 
@@ -260,7 +269,7 @@ func getEntHistoryGqlExtension() *entgql.Extension {
 		entgql.WithSchemaPath(graphHistorySchemaDir+"ent.graphql"),
 		entgql.WithConfigPath(graphDir+"/generate/.gqlgen_history.yml"),
 		entgql.WithWhereInputs(true),
-		entgql.WithSchemaHook(genhelpers.PruneWhereInputOps()),
+		entgql.WithSchemaHook(genhelpers.PruneWhereInputOps(), genhelpers.PruneHistoryWhereInputs()),
 		WithGqlWithTemplates(),
 	)
 	if err != nil {
@@ -347,21 +356,6 @@ func runParallelPostGenHooks(g *gen.Graph) {
 
 	fileCategoryGen := filecategorygen.New(schemaPath, "internal/objects/store/file_category_generated.go")
 
-	entityOpsExt := entityops.New(
-		entityops.WithOutputDir(entityOpsGeneratedPath),
-		entityops.WithPackageName("entityops"),
-		entityops.WithEntPackage("github.com/theopenlane/core/v2/"+entGeneratedPath),
-		entityops.WithGalaPackage("github.com/theopenlane/core/v2/pkg/gala"),
-		entityops.WithJsonxPackage("github.com/theopenlane/core/v2/pkg/jsonx"),
-		entityops.WithLogxPackage("github.com/theopenlane/core/v2/pkg/logx"),
-		entityops.WithCelxPackage("github.com/theopenlane/core/v2/pkg/celx"),
-		entityops.WithMapxPackage("github.com/theopenlane/core/v2/pkg/mapx"),
-		entityops.WithEnumsPackage("github.com/theopenlane/core/common/enums"),
-		entityops.WithSlateparserPackage("github.com/theopenlane/core/v2/pkg/slateparser"),
-		entityops.WithEnumsOutputDir(enumsDir),
-		entityops.WithEnumsPackageName("enums"),
-	)
-
 	hooks := []gen.Hook{
 		genhooks.GenCSVSchema(
 			genhooks.WithCSVOutputDir(csvGeneratedPath),
@@ -371,7 +365,6 @@ func runParallelPostGenHooks(g *gen.Graph) {
 		accessMapExt.Hook(),
 		fileCategoryGen.Hook(),
 		exportenums.New().Hook(),
-		entityOpsExt.Hook(),
 	}
 
 	noopGen := gen.GenerateFunc(func(*gen.Graph) error { return nil })
@@ -402,7 +395,7 @@ func runParallelPostGenHooks(g *gen.Graph) {
 	wg.Go(func() {
 		log.Info().Msg("generating module per schema for entitlements")
 
-		if err := genfeatures.GenerateModulePerSchema(schemaPath, featureMapDir); err != nil {
+		if err := genfeatures.GenerateModulePerSchema(schemaPath, featureMapDir, g); err != nil {
 			log.Fatal().Err(err).Msg("generating module per schema")
 		}
 	})
@@ -414,6 +407,17 @@ func runParallelPostGenHooks(g *gen.Graph) {
 	}
 
 	log.Info().Msg("parallel post-generation hooks completed")
+}
+
+// fgaSchemaSnapshotHook writes the schema settings read by the fga generator, so it does not load the schemas itself
+func fgaSchemaSnapshotHook(next gen.Generator) gen.Generator {
+	return gen.GenerateFunc(func(g *gen.Graph) error {
+		if err := schemainfo.Write(fgaSchemaSnapshotPath, schemaparse.GetSchemas(g.Schemas)); err != nil {
+			return err
+		}
+
+		return next.Generate(g)
+	})
 }
 
 // schemaGenerate runs the core ent code generation with pipeline hooks that produce
@@ -431,10 +435,30 @@ func schemaGenerate(extensions ...entc.Extension) *gen.Graph {
 		})
 	}
 
+	// the entityops registry is compiled whenever the schema graph is loaded, through hooks; it is
+	// regenerated first in the chain so the extensions that reload the graph after ent has written
+	// its files (oscalgen) compile a registry that matches the regenerated ent package
+	entityOpsExt := entityops.New(
+		entityops.WithOutputDir(entityOpsGeneratedPath),
+		entityops.WithPackageName("entityops"),
+		entityops.WithEntPackage("github.com/theopenlane/core/v2/"+entGeneratedPath),
+		entityops.WithGalaPackage("github.com/theopenlane/core/v2/pkg/gala"),
+		entityops.WithJsonxPackage("github.com/theopenlane/utils/jsonx"),
+		entityops.WithLogxPackage("github.com/theopenlane/logx"),
+		entityops.WithCelxPackage("github.com/theopenlane/core/v2/pkg/celx"),
+		entityops.WithMapxPackage("github.com/theopenlane/utils/mapx"),
+		entityops.WithEnumsPackage("github.com/theopenlane/core/common/enums"),
+		entityops.WithSlateparserPackage("github.com/theopenlane/core/v2/pkg/slateparser"),
+		entityops.WithEnumsOutputDir(enumsDir),
+		entityops.WithEnumsPackageName("enums"),
+	)
+
 	if err := entc.Generate(schemaPath, &gen.Config{
 		Target: "./" + entGeneratedPath,
 		Header: "// Code generated by ent, DO NOT EDIT.\n",
 		Hooks: []gen.Hook{
+			fgaSchemaSnapshotHook,
+			entityOpsExt.Hook(),
 			// pipeline hooks - produce graphql schema files needed by generate:graphql:smart
 			genhooks.GenSchema(graphSchemaDir),
 			genhooks.GenQuery(graphQueryDir, graphSchemaDir),
@@ -449,7 +473,7 @@ func schemaGenerate(extensions ...entc.Extension) *gen.Graph {
 			captureGraphHook,
 		},
 		Package:    "github.com/theopenlane/core/v2/" + entGeneratedPath,
-		Features:   append(enabledBaseFeatures, gen.FeatureModifier),
+		Features:   enabledMainFeatures,
 		BuildFlags: []string{buildFlags},
 	},
 		entc.Dependency(

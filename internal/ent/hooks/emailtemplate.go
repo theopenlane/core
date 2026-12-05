@@ -17,16 +17,28 @@ import (
 func HookEmailTemplateSanitize() ent.Hook {
 	return hook.On(func(next ent.Mutator) ent.Mutator {
 		return hook.EmailTemplateFunc(func(ctx context.Context, m *generated.EmailTemplateMutation) (generated.Value, error) {
-			if defaults, ok := m.Defaults(); ok && len(defaults) > 0 {
+			defaults, hasDefaults := m.Defaults()
+			if hasDefaults || m.Op().Is(ent.OpCreate) {
+				key, err := emailTemplateKey(ctx, m)
+				if err != nil {
+					return nil, err
+				}
+
+				if err := emaildef.ValidateTemplateDefaults(key, defaults); err != nil {
+					return nil, err
+				}
+			}
+
+			if len(defaults) > 0 {
 				m.SetDefaults(scrubMapStrings(defaults))
 			}
 
 			if name, ok := m.Name(); ok {
-				m.SetName(emaildef.EmailScrubber().Scrub(name))
+				m.SetName(emaildef.Scrubber().Scrub(name))
 			}
 
 			if desc, ok := m.Description(); ok {
-				m.SetDescription(emaildef.EmailScrubber().Scrub(desc))
+				m.SetDescription(emaildef.Scrubber().Scrub(desc))
 			}
 
 			return next.Mutate(ctx, m)
@@ -34,10 +46,23 @@ func HookEmailTemplateSanitize() ent.Hook {
 	}, ent.OpCreate|ent.OpUpdateOne|ent.OpUpdate)
 }
 
+// emailTemplateKey returns the catalog key being set, or the stored key for a single-row update
+func emailTemplateKey(ctx context.Context, m *generated.EmailTemplateMutation) (string, error) {
+	if key, ok := m.Key(); ok {
+		return key, nil
+	}
+
+	if !m.Op().Is(ent.OpUpdateOne) {
+		return "", nil
+	}
+
+	return m.OldKey(ctx)
+}
+
 // scrubMapStrings recursively scrubs all string values in a map using the email
 // HTML scrubber. Nested maps are traversed; non-string values are left untouched
 func scrubMapStrings(m map[string]any) map[string]any {
-	scrubber := emaildef.EmailScrubber()
+	scrubber := emaildef.Scrubber()
 
 	for k, v := range m {
 		switch val := v.(type) {

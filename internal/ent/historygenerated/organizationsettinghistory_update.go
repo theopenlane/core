@@ -127,6 +127,9 @@ func (_u *OrganizationSettingHistoryUpdate) sqlSave(ctx context.Context) (_node 
 	if _u.mutation.AllowMatchingDomainsAutojoinCleared() {
 		_spec.ClearField(organizationsettinghistory.FieldAllowMatchingDomainsAutojoin, field.TypeBool)
 	}
+	if _u.mutation.ExternalSharingEnabledCleared() {
+		_spec.ClearField(organizationsettinghistory.FieldExternalSharingEnabled, field.TypeBool)
+	}
 	if _u.mutation.IdentityProviderCleared() {
 		_spec.ClearField(organizationsettinghistory.FieldIdentityProvider, field.TypeEnum)
 	}
@@ -165,9 +168,6 @@ func (_u *OrganizationSettingHistoryUpdate) sqlSave(ctx context.Context) (_node 
 	}
 	if _u.mutation.AllowSupportAccessCleared() {
 		_spec.ClearField(organizationsettinghistory.FieldAllowSupportAccess, field.TypeBool)
-	}
-	if _u.mutation.ComplianceWebhookTokenCleared() {
-		_spec.ClearField(organizationsettinghistory.FieldComplianceWebhookToken, field.TypeString)
 	}
 	if _u.mutation.PendingDeletionAtCleared() {
 		_spec.ClearField(organizationsettinghistory.FieldPendingDeletionAt, field.TypeTime)
@@ -320,6 +320,9 @@ func (_u *OrganizationSettingHistoryUpdateOne) sqlSave(ctx context.Context) (_no
 	if _u.mutation.AllowMatchingDomainsAutojoinCleared() {
 		_spec.ClearField(organizationsettinghistory.FieldAllowMatchingDomainsAutojoin, field.TypeBool)
 	}
+	if _u.mutation.ExternalSharingEnabledCleared() {
+		_spec.ClearField(organizationsettinghistory.FieldExternalSharingEnabled, field.TypeBool)
+	}
 	if _u.mutation.IdentityProviderCleared() {
 		_spec.ClearField(organizationsettinghistory.FieldIdentityProvider, field.TypeEnum)
 	}
@@ -358,9 +361,6 @@ func (_u *OrganizationSettingHistoryUpdateOne) sqlSave(ctx context.Context) (_no
 	}
 	if _u.mutation.AllowSupportAccessCleared() {
 		_spec.ClearField(organizationsettinghistory.FieldAllowSupportAccess, field.TypeBool)
-	}
-	if _u.mutation.ComplianceWebhookTokenCleared() {
-		_spec.ClearField(organizationsettinghistory.FieldComplianceWebhookToken, field.TypeString)
 	}
 	if _u.mutation.PendingDeletionAtCleared() {
 		_spec.ClearField(organizationsettinghistory.FieldPendingDeletionAt, field.TypeTime)

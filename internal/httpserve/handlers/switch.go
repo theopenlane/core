@@ -3,13 +3,11 @@ package handlers
 import (
 	echo "github.com/theopenlane/echox"
 
-	"github.com/theopenlane/utils/rout"
-
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/sessions"
 
 	models "github.com/theopenlane/core/common/openapi"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // SwitchHandler is responsible for handling requests to the `/switch` endpoint, and changing the user's logged in organization context
@@ -21,11 +19,10 @@ func (h *Handler) SwitchHandler(ctx echo.Context) error {
 
 	reqCtx := ctx.Request().Context()
 
-	caller, ok := auth.CallerFromContext(reqCtx)
+	// only a user signed in with their own session can switch, tokens and impersonation sessions cannot mint a new session
+	caller, ok := auth.InteractiveUserCallerFromContext(reqCtx)
 	if !ok {
-		logx.FromContext(reqCtx).Error().Msg("unable to get user id from context")
-
-		return h.BadRequest(ctx, auth.ErrNoAuthUser)
+		return h.Unauthorized(ctx, ErrAuthenticationRequired)
 	}
 
 	// ensure the user is not already in the target organization
@@ -62,9 +59,11 @@ func (h *Handler) SwitchHandler(ctx echo.Context) error {
 		sessions.SetCookie(ctx.Response().Writer, authenticatedUserSSOCookieValue, authenticatedUserSSOCookieName, *h.SessionConfig.CookieConfig)
 
 		out := &models.SwitchOrganizationResponse{
-			Reply:       rout.Reply{Success: true},
-			NeedsSSO:    true,
+			Success:     true,
 			RedirectURI: authURL,
+			AuthSecurityRequirements: models.AuthSecurityRequirements{
+				NeedsSSO: true,
+			},
 		}
 
 		return h.Success(ctx, out)
@@ -75,7 +74,7 @@ func (h *Handler) SwitchHandler(ctx echo.Context) error {
 		// Check if user has TFA enabled
 		if user.Edges.Setting == nil || !user.Edges.Setting.IsTfaEnabled {
 			out := &models.SwitchOrganizationResponse{
-				Reply:    rout.Reply{Success: true},
+				Success:  true,
 				NeedsTFA: true,
 			}
 
@@ -84,7 +83,7 @@ func (h *Handler) SwitchHandler(ctx echo.Context) error {
 	}
 
 	// create new claims for the user
-	authData, err := h.AuthManager.GenerateUserAuthSessionWithOrg(reqCtx, ctx.Response().Writer, user, in.TargetOrganizationID)
+	authData, err := h.AuthManager.GenerateUserAuthSessionWithOrg(reqCtx, ctx.Response().Writer, user, in.TargetOrganizationID, false)
 	if err != nil {
 		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to create new auth session")
 
@@ -93,7 +92,7 @@ func (h *Handler) SwitchHandler(ctx echo.Context) error {
 
 	// set the out attributes we send back to the client only on success
 	out := &models.SwitchOrganizationResponse{
-		Reply:    rout.Reply{Success: true},
+		Success:  true,
 		AuthData: *authData,
 	}
 

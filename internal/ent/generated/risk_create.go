@@ -226,6 +226,34 @@ func (_c *RiskCreate) SetNillableIntegrationRunID(v *string) *RiskCreate {
 	return _c
 }
 
+// SetSourceKey sets the "source_key" field.
+func (_c *RiskCreate) SetSourceKey(v string) *RiskCreate {
+	_c.mutation.SetSourceKey(v)
+	return _c
+}
+
+// SetNillableSourceKey sets the "source_key" field if the given value is not nil.
+func (_c *RiskCreate) SetNillableSourceKey(v *string) *RiskCreate {
+	if v != nil {
+		_c.SetSourceKey(*v)
+	}
+	return _c
+}
+
+// SetExternalID sets the "external_id" field.
+func (_c *RiskCreate) SetExternalID(v string) *RiskCreate {
+	_c.mutation.SetExternalID(v)
+	return _c
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_c *RiskCreate) SetNillableExternalID(v *string) *RiskCreate {
+	if v != nil {
+		_c.SetExternalID(*v)
+	}
+	return _c
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (_c *RiskCreate) SetOwnerID(v string) *RiskCreate {
 	_c.mutation.SetOwnerID(v)
@@ -478,20 +506,6 @@ func (_c *RiskCreate) SetNillableWorkflowEligibleMarker(v *bool) *RiskCreate {
 	return _c
 }
 
-// SetExternalID sets the "external_id" field.
-func (_c *RiskCreate) SetExternalID(v string) *RiskCreate {
-	_c.mutation.SetExternalID(v)
-	return _c
-}
-
-// SetNillableExternalID sets the "external_id" field if the given value is not nil.
-func (_c *RiskCreate) SetNillableExternalID(v *string) *RiskCreate {
-	if v != nil {
-		_c.SetExternalID(*v)
-	}
-	return _c
-}
-
 // SetIntegrationID sets the "integration_id" field.
 func (_c *RiskCreate) SetIntegrationID(v string) *RiskCreate {
 	_c.mutation.SetIntegrationID(v)
@@ -583,13 +597,13 @@ func (_c *RiskCreate) SetNillableLikelihood(v *enums.RiskLikelihood) *RiskCreate
 }
 
 // SetScore sets the "score" field.
-func (_c *RiskCreate) SetScore(v int) *RiskCreate {
+func (_c *RiskCreate) SetScore(v float64) *RiskCreate {
 	_c.mutation.SetScore(v)
 	return _c
 }
 
 // SetNillableScore sets the "score" field if the given value is not nil.
-func (_c *RiskCreate) SetNillableScore(v *int) *RiskCreate {
+func (_c *RiskCreate) SetNillableScore(v *float64) *RiskCreate {
 	if v != nil {
 		_c.SetScore(*v)
 	}
@@ -769,15 +783,43 @@ func (_c *RiskCreate) SetNillableNextReviewDueAt(v *models.DateTime) *RiskCreate
 }
 
 // SetResidualScore sets the "residual_score" field.
-func (_c *RiskCreate) SetResidualScore(v int) *RiskCreate {
+func (_c *RiskCreate) SetResidualScore(v float64) *RiskCreate {
 	_c.mutation.SetResidualScore(v)
 	return _c
 }
 
 // SetNillableResidualScore sets the "residual_score" field if the given value is not nil.
-func (_c *RiskCreate) SetNillableResidualScore(v *int) *RiskCreate {
+func (_c *RiskCreate) SetNillableResidualScore(v *float64) *RiskCreate {
 	if v != nil {
 		_c.SetResidualScore(*v)
+	}
+	return _c
+}
+
+// SetResidualImpact sets the "residual_impact" field.
+func (_c *RiskCreate) SetResidualImpact(v enums.RiskImpact) *RiskCreate {
+	_c.mutation.SetResidualImpact(v)
+	return _c
+}
+
+// SetNillableResidualImpact sets the "residual_impact" field if the given value is not nil.
+func (_c *RiskCreate) SetNillableResidualImpact(v *enums.RiskImpact) *RiskCreate {
+	if v != nil {
+		_c.SetResidualImpact(*v)
+	}
+	return _c
+}
+
+// SetResidualLikelihood sets the "residual_likelihood" field.
+func (_c *RiskCreate) SetResidualLikelihood(v enums.RiskLikelihood) *RiskCreate {
+	_c.mutation.SetResidualLikelihood(v)
+	return _c
+}
+
+// SetNillableResidualLikelihood sets the "residual_likelihood" field if the given value is not nil.
+func (_c *RiskCreate) SetNillableResidualLikelihood(v *enums.RiskLikelihood) *RiskCreate {
+	if v != nil {
+		_c.SetResidualLikelihood(*v)
 	}
 	return _c
 }
@@ -1075,6 +1117,21 @@ func (_c *RiskCreate) AddEntities(v ...*Entity) *RiskCreate {
 	return _c.AddEntityIDs(ids...)
 }
 
+// AddLegacyEntityIDs adds the "legacy_entities" edge to the Entity entity by IDs.
+func (_c *RiskCreate) AddLegacyEntityIDs(ids ...string) *RiskCreate {
+	_c.mutation.AddLegacyEntityIDs(ids...)
+	return _c
+}
+
+// AddLegacyEntities adds the "legacy_entities" edges to the Entity entity.
+func (_c *RiskCreate) AddLegacyEntities(v ...*Entity) *RiskCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddLegacyEntityIDs(ids...)
+}
+
 // AddScanIDs adds the "scans" edge to the Scan entity by IDs.
 func (_c *RiskCreate) AddScanIDs(ids ...string) *RiskCreate {
 	_c.mutation.AddScanIDs(ids...)
@@ -1333,6 +1390,16 @@ func (_c *RiskCreate) check() error {
 			return &ValidationError{Name: "review_frequency", err: fmt.Errorf(`generated: validator failed for field "Risk.review_frequency": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.ResidualImpact(); ok {
+		if err := risk.ResidualImpactValidator(v); err != nil {
+			return &ValidationError{Name: "residual_impact", err: fmt.Errorf(`generated: validator failed for field "Risk.residual_impact": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.ResidualLikelihood(); ok {
+		if err := risk.ResidualLikelihoodValidator(v); err != nil {
+			return &ValidationError{Name: "residual_likelihood", err: fmt.Errorf(`generated: validator failed for field "Risk.residual_likelihood": %w`, err)}
+		}
+	}
 	if v, ok := _c.mutation.RiskDecision(); ok {
 		if err := risk.RiskDecisionValidator(v); err != nil {
 			return &ValidationError{Name: "risk_decision", err: fmt.Errorf(`generated: validator failed for field "Risk.risk_decision": %w`, err)}
@@ -1429,6 +1496,14 @@ func (_c *RiskCreate) createSpec() (*Risk, *sqlgraph.CreateSpec) {
 		_spec.SetField(risk.FieldIntegrationRunID, field.TypeString, value)
 		_node.IntegrationRunID = value
 	}
+	if value, ok := _c.mutation.SourceKey(); ok {
+		_spec.SetField(risk.FieldSourceKey, field.TypeString, value)
+		_node.SourceKey = value
+	}
+	if value, ok := _c.mutation.ExternalID(); ok {
+		_spec.SetField(risk.FieldExternalID, field.TypeString, value)
+		_node.ExternalID = value
+	}
 	if value, ok := _c.mutation.StakeholderName(); ok {
 		_spec.SetField(risk.FieldStakeholderName, field.TypeString, value)
 		_node.StakeholderName = value
@@ -1456,10 +1531,6 @@ func (_c *RiskCreate) createSpec() (*Risk, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.WorkflowEligibleMarker(); ok {
 		_spec.SetField(risk.FieldWorkflowEligibleMarker, field.TypeBool, value)
 		_node.WorkflowEligibleMarker = value
-	}
-	if value, ok := _c.mutation.ExternalID(); ok {
-		_spec.SetField(risk.FieldExternalID, field.TypeString, value)
-		_node.ExternalID = value
 	}
 	if value, ok := _c.mutation.IntegrationID(); ok {
 		_spec.SetField(risk.FieldIntegrationID, field.TypeString, value)
@@ -1490,7 +1561,7 @@ func (_c *RiskCreate) createSpec() (*Risk, *sqlgraph.CreateSpec) {
 		_node.Likelihood = value
 	}
 	if value, ok := _c.mutation.Score(); ok {
-		_spec.SetField(risk.FieldScore, field.TypeInt, value)
+		_spec.SetField(risk.FieldScore, field.TypeFloat64, value)
 		_node.Score = value
 	}
 	if value, ok := _c.mutation.Mitigation(); ok {
@@ -1542,8 +1613,16 @@ func (_c *RiskCreate) createSpec() (*Risk, *sqlgraph.CreateSpec) {
 		_node.NextReviewDueAt = &value
 	}
 	if value, ok := _c.mutation.ResidualScore(); ok {
-		_spec.SetField(risk.FieldResidualScore, field.TypeInt, value)
-		_node.ResidualScore = value
+		_spec.SetField(risk.FieldResidualScore, field.TypeFloat64, value)
+		_node.ResidualScore = &value
+	}
+	if value, ok := _c.mutation.ResidualImpact(); ok {
+		_spec.SetField(risk.FieldResidualImpact, field.TypeEnum, value)
+		_node.ResidualImpact = &value
+	}
+	if value, ok := _c.mutation.ResidualLikelihood(); ok {
+		_spec.SetField(risk.FieldResidualLikelihood, field.TypeEnum, value)
+		_node.ResidualLikelihood = &value
 	}
 	if value, ok := _c.mutation.RiskDecision(); ok {
 		_spec.SetField(risk.FieldRiskDecision, field.TypeEnum, value)
@@ -1946,10 +2025,26 @@ func (_c *RiskCreate) createSpec() (*Risk, *sqlgraph.CreateSpec) {
 	}
 	if nodes := _c.mutation.EntitiesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   risk.EntitiesTable,
-			Columns: []string{risk.EntitiesColumn},
+			Columns: risk.EntitiesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.LegacyEntitiesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   risk.LegacyEntitiesTable,
+			Columns: []string{risk.LegacyEntitiesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),

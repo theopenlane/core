@@ -5,6 +5,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 	"github.com/gertd/go-pluralize"
@@ -52,13 +53,6 @@ func (Risk) PluralName() string {
 // Fields returns risk fields.
 func (Risk) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("external_id").
-			Comment("stable identifier assigned by the source system, used for integration ingest deduplication").
-			Optional().
-			Annotations(
-				entgql.OrderField("external_id"),
-				entx.IntegrationMappingField().LookupKey(),
-			),
 		field.String("integration_id").
 			Comment("integration that surfaced this risk, when sourced via integration ingest").
 			Optional().
@@ -123,14 +117,14 @@ func (Risk) Fields() []ent.Field {
 				entx.FieldWorkflowEligible(),
 			).
 			Comment("likelihood of the risk occurring; unlikely, likely, highly likely"),
-		field.Int("score").
+		field.Float("score").
 			Optional().
 			Annotations(
 				entgql.OrderField("score"),
 				entx.FieldSearchable(),
 				entx.FieldWorkflowEligible(),
 			).
-			Comment("score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)"),
+			Comment("score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided"),
 		field.Text("mitigation").
 			Optional().
 			Comment("mitigation for the risk"),
@@ -236,13 +230,32 @@ func (Risk) Fields() []ent.Field {
 				entx.FieldWorkflowEligible(),
 			).
 			Comment("the time when the next review is due for the risk"),
-		field.Int("residual_score").
+		field.Float("residual_score").
 			Optional().
+			Nillable().
 			Annotations(
 				entgql.OrderField("residual_score"),
 				entx.FieldWorkflowEligible(),
 			).
-			Comment("score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)"),
+			Comment("score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided"),
+		field.Enum("residual_impact").
+			GoType(enums.RiskImpact("")).
+			Optional().
+			Nillable().
+			Annotations(
+				entgql.OrderField("residual_impact"),
+				entx.FieldWorkflowEligible(),
+			).
+			Comment("impact of the risk after mitigation"),
+		field.Enum("residual_likelihood").
+			GoType(enums.RiskLikelihood("")).
+			Optional().
+			Nillable().
+			Annotations(
+				entgql.OrderField("residual_likelihood"),
+				entx.FieldWorkflowEligible(),
+			).
+			Comment("likelihood of the risk occurring after mitigation"),
 		field.Enum("risk_decision").
 			GoType(enums.RiskDecision("")).
 			Default(enums.RiskDecisionNone.String()).
@@ -312,6 +325,13 @@ func (r Risk) Edges() []ent.Edge {
 				accessmap.EdgeViewCheck(Entity{}.Name()),
 			},
 		}),
+		edge.To("legacy_entities", Entity.Type).
+			StorageKey(edge.Column("risk_entities"), edge.Symbol("entities_risks_entities")).
+			Annotations(
+				entgql.RelayConnection(),
+				accessmap.EdgeViewCheck(Entity{}.Name()),
+				entgql.Directives(entgql.Deprecated("use entities instead")),
+			),
 		defaultEdgeToWithPagination(r, Scan{}),
 		uniqueEdgeTo(&edgeDefinition{
 			fromSchema: r,
@@ -342,6 +362,7 @@ func (r Risk) Edges() []ent.Edge {
 			comment:    "conversations related to the risk",
 			annotations: []schema.Annotation{
 				accessmap.EdgeAuthCheck(Note{}.Name()),
+				entx.CSVRef().FromColumn("Comment").CreateChild("text"),
 			},
 		}),
 		edgeToWithPagination(&edgeDefinition{
@@ -394,7 +415,7 @@ func (Risk) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("external_uuid", ownerFieldName).
 			Unique().Annotations(entsql.IndexWhere("deleted_at is NULL")),
-		index.Fields("external_id", ownerFieldName).
+		index.Fields(externalIDFieldName, ownerFieldName).
 			Annotations(entsql.IndexWhere("deleted_at is NULL")),
 	}
 }
@@ -406,13 +427,13 @@ func (Risk) Hooks() []ent.Hook {
 			hooks.HookRelationTuples(map[string]string{
 				"stakeholder": "group",
 			}, "stakeholder"),
-			ent.OpCreate|ent.OpUpdateOne|ent.OpUpdateOne,
+			ent.OpCreate|ent.OpUpdateOne,
 		),
 		hook.On(
 			hooks.HookRelationTuples(map[string]string{
 				"delegate": "group",
 			}, "delegate"),
-			ent.OpCreate|ent.OpUpdateOne|ent.OpUpdateOne,
+			ent.OpCreate|ent.OpUpdateOne,
 		),
 		hooks.HookSlateJSON(),
 		hooks.HookRisks(),
@@ -424,7 +445,7 @@ func (r Risk) Mixin() []ent.Mixin {
 	return mixinConfig{
 		prefix: "RSK",
 		additionalMixins: []ent.Mixin{
-			ProvenanceMixin{SchemaType: r},
+			newProvenanceMixin(r, withoutExternalIDIndex()),
 			// risks inherit permissions from the associated programs, but must have an organization as well
 			// this mixin will add the owner_id field using the OrgHook but not organization tuples are created
 			// it will also create program parent tuples for the risk when a program is associated to the risk

@@ -3,7 +3,8 @@ package enums
 import (
 	"testing"
 
-	"github.com/stretchr/testify/assert"
+	"gotest.tools/v3/assert"
+	is "gotest.tools/v3/assert/cmp"
 )
 
 func TestToRiskLikelihood(t *testing.T) {
@@ -14,6 +15,8 @@ func TestToRiskLikelihood(t *testing.T) {
 		{"UNLIKELY", RiskLikelihoodLow},
 		{"LIKELY", RiskLikelihoodMid},
 		{"HIGHLY_LIKELY", RiskLikelihoodHigh},
+		{"RARE", RiskLikelihoodVeryLow},
+		{"ALMOST_CERTAIN", RiskLikelihoodVeryHigh},
 		{"unknown", RiskLikelihoodInvalid},
 		{"", RiskLikelihoodInvalid},
 		{"unlikely", RiskLikelihoodLow},
@@ -23,6 +26,6 @@ func TestToRiskLikelihood(t *testing.T) {
 
 	for _, test := range tests {
 		result := ToRiskLikelihood(test.input)
-		assert.Equal(t, test.expected, *result, "ToRiskLikelihood(%q)", test.input)
+		assert.Check(t, is.Equal(test.expected, *result), "ToRiskLikelihood(%q)", test.input)
 	}
 }

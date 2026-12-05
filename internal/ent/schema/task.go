@@ -164,9 +164,6 @@ func (Task) Fields() []ent.Field {
 		field.String("source").
 			Comment("the system or workflow that created or suggested the task").
 			Optional(),
-		field.String("source_key").
-			Comment("stable source-specific key for the task").
-			Optional(),
 		field.String("idempotency_key").
 			Comment("key to prevent duplicates for auto-generated task based on rules").
 			Annotations(
@@ -201,6 +198,7 @@ func (t Task) Mixin() []ent.Mixin {
 	return mixinConfig{
 		prefix: "TSK",
 		additionalMixins: []ent.Mixin{
+			newProvenanceMixin(t),
 			newObjectOwnedMixin[generated.Task](t,
 				// ensure these are added to the fga model so that permissions can be set properly
 				withParents(InternalPolicy{}, Procedure{}, Control{}, Subcontrol{}, ControlObjective{},
@@ -246,6 +244,7 @@ func (t Task) Edges() []ent.Edge {
 			comment:    "conversations related to the task",
 			annotations: []schema.Annotation{
 				accessmap.EdgeAuthCheck(Note{}.Name()),
+				entx.CSVRef().FromColumn("Comment").CreateChild("text"),
 			},
 		}),
 		edgeFromWithPagination(&edgeDefinition{
@@ -392,6 +391,8 @@ func (Task) Annotations() []schema.Annotation {
 			oscalgen.WithOSCALModels(oscalgen.OSCALModelSSP, oscalgen.OSCALModelPOAM),
 			oscalgen.WithOSCALAssembly("poam-item"),
 		),
+		entx.IntegrationMappingSchema().
+			StockPersist(),
 	}
 }
 

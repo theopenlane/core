@@ -49,6 +49,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/notehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/notificationpreferencehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/notificationtemplatehistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/organizationbrandingsettinghistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/organizationhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/organizationsettinghistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/orgmembershiphistory"
@@ -57,6 +58,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/programhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/programmembershiphistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/remediationhistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/reporthistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/reportmembershiphistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/reviewhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/riskhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/sladefinitionhistory"
@@ -464,6 +467,20 @@ var (
 			}
 		},
 	}
+	// ActionPlanHistoryOrderFieldExternalID orders ActionPlanHistory by external_id.
+	ActionPlanHistoryOrderFieldExternalID = &ActionPlanHistoryOrderField{
+		Value: func(_m *ActionPlanHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: actionplanhistory.FieldExternalID,
+		toTerm: actionplanhistory.ByExternalID,
+		toCursor: func(_m *ActionPlanHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// ActionPlanHistoryOrderFieldName orders ActionPlanHistory by name.
 	ActionPlanHistoryOrderFieldName = &ActionPlanHistoryOrderField{
 		Value: func(_m *ActionPlanHistory) (ent.Value, error) {
@@ -531,6 +548,20 @@ var (
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.ReviewFrequency,
+			}
+		},
+	}
+	// ActionPlanHistoryOrderFieldInternalOwner orders ActionPlanHistory by internal_owner.
+	ActionPlanHistoryOrderFieldInternalOwner = &ActionPlanHistoryOrderField{
+		Value: func(_m *ActionPlanHistory) (ent.Value, error) {
+			return _m.InternalOwner, nil
+		},
+		column: actionplanhistory.FieldInternalOwner,
+		toTerm: actionplanhistory.ByInternalOwner,
+		toCursor: func(_m *ActionPlanHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.InternalOwner,
 			}
 		},
 	}
@@ -604,6 +635,8 @@ func (f ActionPlanHistoryOrderField) String() string {
 		str = "updated_at"
 	case ActionPlanHistoryOrderFieldRevision.column:
 		str = "revision"
+	case ActionPlanHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case ActionPlanHistoryOrderFieldName.column:
 		str = "name"
 	case ActionPlanHistoryOrderFieldStatus.column:
@@ -614,6 +647,8 @@ func (f ActionPlanHistoryOrderField) String() string {
 		str = "review_due"
 	case ActionPlanHistoryOrderFieldReviewFrequency.column:
 		str = "REVIEW_FREQUENCY"
+	case ActionPlanHistoryOrderFieldInternalOwner.column:
+		str = "internal_owner"
 	case ActionPlanHistoryOrderFieldTitle.column:
 		str = "title"
 	case ActionPlanHistoryOrderFieldDueDate.column:
@@ -646,6 +681,8 @@ func (f *ActionPlanHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ActionPlanHistoryOrderFieldUpdatedAt
 	case "revision":
 		*f = *ActionPlanHistoryOrderFieldRevision
+	case "external_id":
+		*f = *ActionPlanHistoryOrderFieldExternalID
 	case "name":
 		*f = *ActionPlanHistoryOrderFieldName
 	case "STATUS":
@@ -656,6 +693,8 @@ func (f *ActionPlanHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ActionPlanHistoryOrderFieldReviewDue
 	case "REVIEW_FREQUENCY":
 		*f = *ActionPlanHistoryOrderFieldReviewFrequency
+	case "internal_owner":
+		*f = *ActionPlanHistoryOrderFieldInternalOwner
 	case "title":
 		*f = *ActionPlanHistoryOrderFieldTitle
 	case "due_date":
@@ -974,6 +1013,20 @@ var (
 			}
 		},
 	}
+	// AssessmentHistoryOrderFieldExternalID orders AssessmentHistory by external_id.
+	AssessmentHistoryOrderFieldExternalID = &AssessmentHistoryOrderField{
+		Value: func(_m *AssessmentHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: assessmenthistory.FieldExternalID,
+		toTerm: assessmenthistory.ByExternalID,
+		toCursor: func(_m *AssessmentHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// AssessmentHistoryOrderFieldName orders AssessmentHistory by name.
 	AssessmentHistoryOrderFieldName = &AssessmentHistoryOrderField{
 		Value: func(_m *AssessmentHistory) (ent.Value, error) {
@@ -1028,6 +1081,8 @@ func (f AssessmentHistoryOrderField) String() string {
 		str = "created_at"
 	case AssessmentHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case AssessmentHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case AssessmentHistoryOrderFieldName.column:
 		str = "name"
 	case AssessmentHistoryOrderFieldAssessmentType.column:
@@ -1056,6 +1111,8 @@ func (f *AssessmentHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *AssessmentHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *AssessmentHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *AssessmentHistoryOrderFieldExternalID
 	case "name":
 		*f = *AssessmentHistoryOrderFieldName
 	case "assessment_type":
@@ -1372,6 +1429,20 @@ var (
 			}
 		},
 	}
+	// AssessmentPolicyHistoryOrderFieldExternalID orders AssessmentPolicyHistory by external_id.
+	AssessmentPolicyHistoryOrderFieldExternalID = &AssessmentPolicyHistoryOrderField{
+		Value: func(_m *AssessmentPolicyHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: assessmentpolicyhistory.FieldExternalID,
+		toTerm: assessmentpolicyhistory.ByExternalID,
+		toCursor: func(_m *AssessmentPolicyHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 )
 
 // String implement fmt.Stringer interface.
@@ -1384,6 +1455,8 @@ func (f AssessmentPolicyHistoryOrderField) String() string {
 		str = "created_at"
 	case AssessmentPolicyHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case AssessmentPolicyHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	}
 	return str
 }
@@ -1406,6 +1479,8 @@ func (f *AssessmentPolicyHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *AssessmentPolicyHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *AssessmentPolicyHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *AssessmentPolicyHistoryOrderFieldExternalID
 	default:
 		return fmt.Errorf("%s is not a valid AssessmentPolicyHistoryOrderField", str)
 	}
@@ -2330,6 +2405,20 @@ var (
 			}
 		},
 	}
+	// AssetHistoryOrderFieldExternalID orders AssetHistory by external_id.
+	AssetHistoryOrderFieldExternalID = &AssetHistoryOrderField{
+		Value: func(_m *AssetHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: assethistory.FieldExternalID,
+		toTerm: assethistory.ByExternalID,
+		toCursor: func(_m *AssetHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// AssetHistoryOrderFieldInternalOwner orders AssetHistory by internal_owner.
 	AssetHistoryOrderFieldInternalOwner = &AssetHistoryOrderField{
 		Value: func(_m *AssetHistory) (ent.Value, error) {
@@ -2550,6 +2639,8 @@ func (f AssetHistoryOrderField) String() string {
 		str = "created_at"
 	case AssetHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case AssetHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case AssetHistoryOrderFieldInternalOwner.column:
 		str = "internal_owner"
 	case AssetHistoryOrderFieldAssetType.column:
@@ -2598,6 +2689,8 @@ func (f *AssetHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *AssetHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *AssetHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *AssetHistoryOrderFieldExternalID
 	case "internal_owner":
 		*f = *AssetHistoryOrderFieldInternalOwner
 	case "ASSET_TYPE":
@@ -2931,6 +3024,20 @@ var (
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.UpdatedAt,
+			}
+		},
+	}
+	// CampaignHistoryOrderFieldExternalID orders CampaignHistory by external_id.
+	CampaignHistoryOrderFieldExternalID = &CampaignHistoryOrderField{
+		Value: func(_m *CampaignHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: campaignhistory.FieldExternalID,
+		toTerm: campaignhistory.ByExternalID,
+		toCursor: func(_m *CampaignHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
 			}
 		},
 	}
@@ -3316,6 +3423,8 @@ func (f CampaignHistoryOrderField) String() string {
 		str = "created_at"
 	case CampaignHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case CampaignHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case CampaignHistoryOrderFieldInternalOwner.column:
 		str = "internal_owner"
 	case CampaignHistoryOrderFieldName.column:
@@ -3376,6 +3485,8 @@ func (f *CampaignHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *CampaignHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *CampaignHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *CampaignHistoryOrderFieldExternalID
 	case "internal_owner":
 		*f = *CampaignHistoryOrderFieldInternalOwner
 	case "name":
@@ -4184,6 +4295,20 @@ var (
 			}
 		},
 	}
+	// ContactHistoryOrderFieldExternalID orders ContactHistory by external_id.
+	ContactHistoryOrderFieldExternalID = &ContactHistoryOrderField{
+		Value: func(_m *ContactHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: contacthistory.FieldExternalID,
+		toTerm: contacthistory.ByExternalID,
+		toCursor: func(_m *ContactHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// ContactHistoryOrderFieldFullName orders ContactHistory by full_name.
 	ContactHistoryOrderFieldFullName = &ContactHistoryOrderField{
 		Value: func(_m *ContactHistory) (ent.Value, error) {
@@ -4254,20 +4379,6 @@ var (
 			}
 		},
 	}
-	// ContactHistoryOrderFieldExternalID orders ContactHistory by external_id.
-	ContactHistoryOrderFieldExternalID = &ContactHistoryOrderField{
-		Value: func(_m *ContactHistory) (ent.Value, error) {
-			return _m.ExternalID, nil
-		},
-		column: contacthistory.FieldExternalID,
-		toTerm: contacthistory.ByExternalID,
-		toCursor: func(_m *ContactHistory) Cursor {
-			return Cursor{
-				ID:    _m.ID,
-				Value: _m.ExternalID,
-			}
-		},
-	}
 	// ContactHistoryOrderFieldObservedAt orders ContactHistory by observed_at.
 	ContactHistoryOrderFieldObservedAt = &ContactHistoryOrderField{
 		Value: func(_m *ContactHistory) (ent.Value, error) {
@@ -4307,6 +4418,8 @@ func (f ContactHistoryOrderField) String() string {
 		str = "created_at"
 	case ContactHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case ContactHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case ContactHistoryOrderFieldFullName.column:
 		str = "full_name"
 	case ContactHistoryOrderFieldTitle.column:
@@ -4317,8 +4430,6 @@ func (f ContactHistoryOrderField) String() string {
 		str = "email"
 	case ContactHistoryOrderFieldStatus.column:
 		str = "STATUS"
-	case ContactHistoryOrderFieldExternalID.column:
-		str = "external_id"
 	case ContactHistoryOrderFieldObservedAt.column:
 		str = "observed_at"
 	}
@@ -4343,6 +4454,8 @@ func (f *ContactHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ContactHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *ContactHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *ContactHistoryOrderFieldExternalID
 	case "full_name":
 		*f = *ContactHistoryOrderFieldFullName
 	case "title":
@@ -4353,8 +4466,6 @@ func (f *ContactHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ContactHistoryOrderFieldEmail
 	case "STATUS":
 		*f = *ContactHistoryOrderFieldStatus
-	case "external_id":
-		*f = *ContactHistoryOrderFieldExternalID
 	case "observed_at":
 		*f = *ContactHistoryOrderFieldObservedAt
 	default:
@@ -4667,6 +4778,20 @@ var (
 			}
 		},
 	}
+	// ControlHistoryOrderFieldExternalID orders ControlHistory by external_id.
+	ControlHistoryOrderFieldExternalID = &ControlHistoryOrderField{
+		Value: func(_m *ControlHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: controlhistory.FieldExternalID,
+		toTerm: controlhistory.ByExternalID,
+		toCursor: func(_m *ControlHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// ControlHistoryOrderFieldTitle orders ControlHistory by title.
 	ControlHistoryOrderFieldTitle = &ControlHistoryOrderField{
 		Value: func(_m *ControlHistory) (ent.Value, error) {
@@ -4790,6 +4915,8 @@ func (f ControlHistoryOrderField) String() string {
 		str = "created_at"
 	case ControlHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case ControlHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case ControlHistoryOrderFieldTitle.column:
 		str = "title"
 	case ControlHistoryOrderFieldStatus.column:
@@ -4826,6 +4953,8 @@ func (f *ControlHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ControlHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *ControlHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *ControlHistoryOrderFieldExternalID
 	case "title":
 		*f = *ControlHistoryOrderFieldTitle
 	case "STATUS":
@@ -5150,6 +5279,62 @@ var (
 			}
 		},
 	}
+	// ControlImplementationHistoryOrderFieldExternalID orders ControlImplementationHistory by external_id.
+	ControlImplementationHistoryOrderFieldExternalID = &ControlImplementationHistoryOrderField{
+		Value: func(_m *ControlImplementationHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: controlimplementationhistory.FieldExternalID,
+		toTerm: controlimplementationhistory.ByExternalID,
+		toCursor: func(_m *ControlImplementationHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
+	// ControlImplementationHistoryOrderFieldInternalOwner orders ControlImplementationHistory by internal_owner.
+	ControlImplementationHistoryOrderFieldInternalOwner = &ControlImplementationHistoryOrderField{
+		Value: func(_m *ControlImplementationHistory) (ent.Value, error) {
+			return _m.InternalOwner, nil
+		},
+		column: controlimplementationhistory.FieldInternalOwner,
+		toTerm: controlimplementationhistory.ByInternalOwner,
+		toCursor: func(_m *ControlImplementationHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.InternalOwner,
+			}
+		},
+	}
+	// ControlImplementationHistoryOrderFieldDelegateName orders ControlImplementationHistory by delegate_name.
+	ControlImplementationHistoryOrderFieldDelegateName = &ControlImplementationHistoryOrderField{
+		Value: func(_m *ControlImplementationHistory) (ent.Value, error) {
+			return _m.DelegateName, nil
+		},
+		column: controlimplementationhistory.FieldDelegateName,
+		toTerm: controlimplementationhistory.ByDelegateName,
+		toCursor: func(_m *ControlImplementationHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.DelegateName,
+			}
+		},
+	}
+	// ControlImplementationHistoryOrderFieldTitle orders ControlImplementationHistory by title.
+	ControlImplementationHistoryOrderFieldTitle = &ControlImplementationHistoryOrderField{
+		Value: func(_m *ControlImplementationHistory) (ent.Value, error) {
+			return _m.Title, nil
+		},
+		column: controlimplementationhistory.FieldTitle,
+		toTerm: controlimplementationhistory.ByTitle,
+		toCursor: func(_m *ControlImplementationHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Title,
+			}
+		},
+	}
 	// ControlImplementationHistoryOrderFieldStatus orders ControlImplementationHistory by status.
 	ControlImplementationHistoryOrderFieldStatus = &ControlImplementationHistoryOrderField{
 		Value: func(_m *ControlImplementationHistory) (ent.Value, error) {
@@ -5218,6 +5403,14 @@ func (f ControlImplementationHistoryOrderField) String() string {
 		str = "created_at"
 	case ControlImplementationHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case ControlImplementationHistoryOrderFieldExternalID.column:
+		str = "external_id"
+	case ControlImplementationHistoryOrderFieldInternalOwner.column:
+		str = "internal_owner"
+	case ControlImplementationHistoryOrderFieldDelegateName.column:
+		str = "delegate_name"
+	case ControlImplementationHistoryOrderFieldTitle.column:
+		str = "title"
 	case ControlImplementationHistoryOrderFieldStatus.column:
 		str = "STATUS"
 	case ControlImplementationHistoryOrderFieldImplementationDate.column:
@@ -5248,6 +5441,14 @@ func (f *ControlImplementationHistoryOrderField) UnmarshalGQL(v interface{}) err
 		*f = *ControlImplementationHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *ControlImplementationHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *ControlImplementationHistoryOrderFieldExternalID
+	case "internal_owner":
+		*f = *ControlImplementationHistoryOrderFieldInternalOwner
+	case "delegate_name":
+		*f = *ControlImplementationHistoryOrderFieldDelegateName
+	case "title":
+		*f = *ControlImplementationHistoryOrderFieldTitle
 	case "STATUS":
 		*f = *ControlImplementationHistoryOrderFieldStatus
 	case "implementation_date":
@@ -5580,6 +5781,20 @@ var (
 			}
 		},
 	}
+	// ControlObjectiveHistoryOrderFieldExternalID orders ControlObjectiveHistory by external_id.
+	ControlObjectiveHistoryOrderFieldExternalID = &ControlObjectiveHistoryOrderField{
+		Value: func(_m *ControlObjectiveHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: controlobjectivehistory.FieldExternalID,
+		toTerm: controlobjectivehistory.ByExternalID,
+		toCursor: func(_m *ControlObjectiveHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// ControlObjectiveHistoryOrderFieldName orders ControlObjectiveHistory by name.
 	ControlObjectiveHistoryOrderFieldName = &ControlObjectiveHistoryOrderField{
 		Value: func(_m *ControlObjectiveHistory) (ent.Value, error) {
@@ -5678,6 +5893,8 @@ func (f ControlObjectiveHistoryOrderField) String() string {
 		str = "updated_at"
 	case ControlObjectiveHistoryOrderFieldRevision.column:
 		str = "revision"
+	case ControlObjectiveHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case ControlObjectiveHistoryOrderFieldName.column:
 		str = "name"
 	case ControlObjectiveHistoryOrderFieldStatus.column:
@@ -5714,6 +5931,8 @@ func (f *ControlObjectiveHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ControlObjectiveHistoryOrderFieldUpdatedAt
 	case "revision":
 		*f = *ControlObjectiveHistoryOrderFieldRevision
+	case "external_id":
+		*f = *ControlObjectiveHistoryOrderFieldExternalID
 	case "name":
 		*f = *ControlObjectiveHistoryOrderFieldName
 	case "status":
@@ -7100,6 +7319,20 @@ var (
 			}
 		},
 	}
+	// EmailTemplateHistoryOrderFieldExternalID orders EmailTemplateHistory by external_id.
+	EmailTemplateHistoryOrderFieldExternalID = &EmailTemplateHistoryOrderField{
+		Value: func(_m *EmailTemplateHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: emailtemplatehistory.FieldExternalID,
+		toTerm: emailtemplatehistory.ByExternalID,
+		toCursor: func(_m *EmailTemplateHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// EmailTemplateHistoryOrderFieldKey orders EmailTemplateHistory by key.
 	EmailTemplateHistoryOrderFieldKey = &EmailTemplateHistoryOrderField{
 		Value: func(_m *EmailTemplateHistory) (ent.Value, error) {
@@ -7212,6 +7445,8 @@ func (f EmailTemplateHistoryOrderField) String() string {
 		str = "updated_at"
 	case EmailTemplateHistoryOrderFieldRevision.column:
 		str = "revision"
+	case EmailTemplateHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case EmailTemplateHistoryOrderFieldKey.column:
 		str = "KEY"
 	case EmailTemplateHistoryOrderFieldName.column:
@@ -7250,6 +7485,8 @@ func (f *EmailTemplateHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *EmailTemplateHistoryOrderFieldUpdatedAt
 	case "revision":
 		*f = *EmailTemplateHistoryOrderFieldRevision
+	case "external_id":
+		*f = *EmailTemplateHistoryOrderFieldExternalID
 	case "KEY":
 		*f = *EmailTemplateHistoryOrderFieldKey
 	case "NAME":
@@ -7571,6 +7808,20 @@ var (
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.UpdatedAt,
+			}
+		},
+	}
+	// EntityHistoryOrderFieldExternalID orders EntityHistory by external_id.
+	EntityHistoryOrderFieldExternalID = &EntityHistoryOrderField{
+		Value: func(_m *EntityHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: entityhistory.FieldExternalID,
+		toTerm: entityhistory.ByExternalID,
+		toCursor: func(_m *EntityHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
 			}
 		},
 	}
@@ -8044,20 +8295,6 @@ var (
 			}
 		},
 	}
-	// EntityHistoryOrderFieldExternalID orders EntityHistory by external_id.
-	EntityHistoryOrderFieldExternalID = &EntityHistoryOrderField{
-		Value: func(_m *EntityHistory) (ent.Value, error) {
-			return _m.ExternalID, nil
-		},
-		column: entityhistory.FieldExternalID,
-		toTerm: entityhistory.ByExternalID,
-		toCursor: func(_m *EntityHistory) Cursor {
-			return Cursor{
-				ID:    _m.ID,
-				Value: _m.ExternalID,
-			}
-		},
-	}
 	// EntityHistoryOrderFieldObservedAt orders EntityHistory by observed_at.
 	EntityHistoryOrderFieldObservedAt = &EntityHistoryOrderField{
 		Value: func(_m *EntityHistory) (ent.Value, error) {
@@ -8085,6 +8322,20 @@ var (
 			}
 		},
 	}
+	// EntityHistoryOrderFieldVatNumber orders EntityHistory by vat_number.
+	EntityHistoryOrderFieldVatNumber = &EntityHistoryOrderField{
+		Value: func(_m *EntityHistory) (ent.Value, error) {
+			return _m.VatNumber, nil
+		},
+		column: entityhistory.FieldVatNumber,
+		toTerm: entityhistory.ByVatNumber,
+		toCursor: func(_m *EntityHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.VatNumber,
+			}
+		},
+	}
 )
 
 // String implement fmt.Stringer interface.
@@ -8097,6 +8348,8 @@ func (f EntityHistoryOrderField) String() string {
 		str = "created_at"
 	case EntityHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case EntityHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case EntityHistoryOrderFieldInternalOwner.column:
 		str = "internal_owner"
 	case EntityHistoryOrderFieldReviewedBy.column:
@@ -8153,10 +8406,10 @@ func (f EntityHistoryOrderField) String() string {
 		str = "next_review_at"
 	case EntityHistoryOrderFieldContractRenewalAt.column:
 		str = "contract_renewal_at"
-	case EntityHistoryOrderFieldExternalID.column:
-		str = "external_id"
 	case EntityHistoryOrderFieldObservedAt.column:
 		str = "observed_at"
+	case EntityHistoryOrderFieldVatNumber.column:
+		str = "vat_number"
 	}
 	return str
 }
@@ -8179,6 +8432,8 @@ func (f *EntityHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *EntityHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *EntityHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *EntityHistoryOrderFieldExternalID
 	case "internal_owner":
 		*f = *EntityHistoryOrderFieldInternalOwner
 	case "reviewed_by":
@@ -8235,10 +8490,10 @@ func (f *EntityHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *EntityHistoryOrderFieldNextReviewAt
 	case "contract_renewal_at":
 		*f = *EntityHistoryOrderFieldContractRenewalAt
-	case "external_id":
-		*f = *EntityHistoryOrderFieldExternalID
 	case "observed_at":
 		*f = *EntityHistoryOrderFieldObservedAt
+	case "vat_number":
+		*f = *EntityHistoryOrderFieldVatNumber
 	default:
 		return fmt.Errorf("%s is not a valid EntityHistoryOrderField", str)
 	}
@@ -8911,6 +9166,20 @@ var (
 			}
 		},
 	}
+	// EvidenceHistoryOrderFieldExternalID orders EvidenceHistory by external_id.
+	EvidenceHistoryOrderFieldExternalID = &EvidenceHistoryOrderField{
+		Value: func(_m *EvidenceHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: evidencehistory.FieldExternalID,
+		toTerm: evidencehistory.ByExternalID,
+		toCursor: func(_m *EvidenceHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// EvidenceHistoryOrderFieldName orders EvidenceHistory by name.
 	EvidenceHistoryOrderFieldName = &EvidenceHistoryOrderField{
 		Value: func(_m *EvidenceHistory) (ent.Value, error) {
@@ -9019,6 +9288,8 @@ func (f EvidenceHistoryOrderField) String() string {
 		str = "created_at"
 	case EvidenceHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case EvidenceHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case EvidenceHistoryOrderFieldName.column:
 		str = "name"
 	case EvidenceHistoryOrderFieldCreationDate.column:
@@ -9051,6 +9322,8 @@ func (f *EvidenceHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *EvidenceHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *EvidenceHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *EvidenceHistoryOrderFieldExternalID
 	case "name":
 		*f = *EvidenceHistoryOrderFieldName
 	case "creation_date":
@@ -10090,20 +10363,6 @@ var (
 			}
 		},
 	}
-	// FindingHistoryOrderFieldInternalOwner orders FindingHistory by internal_owner.
-	FindingHistoryOrderFieldInternalOwner = &FindingHistoryOrderField{
-		Value: func(_m *FindingHistory) (ent.Value, error) {
-			return _m.InternalOwner, nil
-		},
-		column: findinghistory.FieldInternalOwner,
-		toTerm: findinghistory.ByInternalOwner,
-		toCursor: func(_m *FindingHistory) Cursor {
-			return Cursor{
-				ID:    _m.ID,
-				Value: _m.InternalOwner,
-			}
-		},
-	}
 	// FindingHistoryOrderFieldExternalID orders FindingHistory by external_id.
 	FindingHistoryOrderFieldExternalID = &FindingHistoryOrderField{
 		Value: func(_m *FindingHistory) (ent.Value, error) {
@@ -10115,6 +10374,20 @@ var (
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.ExternalID,
+			}
+		},
+	}
+	// FindingHistoryOrderFieldInternalOwner orders FindingHistory by internal_owner.
+	FindingHistoryOrderFieldInternalOwner = &FindingHistoryOrderField{
+		Value: func(_m *FindingHistory) (ent.Value, error) {
+			return _m.InternalOwner, nil
+		},
+		column: findinghistory.FieldInternalOwner,
+		toTerm: findinghistory.ByInternalOwner,
+		toCursor: func(_m *FindingHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.InternalOwner,
 			}
 		},
 	}
@@ -10240,10 +10513,10 @@ func (f FindingHistoryOrderField) String() string {
 		str = "created_at"
 	case FindingHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
-	case FindingHistoryOrderFieldInternalOwner.column:
-		str = "internal_owner"
 	case FindingHistoryOrderFieldExternalID.column:
 		str = "external_id"
+	case FindingHistoryOrderFieldInternalOwner.column:
+		str = "internal_owner"
 	case FindingHistoryOrderFieldSecurityLevel.column:
 		str = "security_level"
 	case FindingHistoryOrderFieldExternalOwnerID.column:
@@ -10278,10 +10551,10 @@ func (f *FindingHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *FindingHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *FindingHistoryOrderFieldUpdatedAt
-	case "internal_owner":
-		*f = *FindingHistoryOrderFieldInternalOwner
 	case "external_id":
 		*f = *FindingHistoryOrderFieldExternalID
+	case "internal_owner":
+		*f = *FindingHistoryOrderFieldInternalOwner
 	case "security_level":
 		*f = *FindingHistoryOrderFieldSecurityLevel
 	case "external_owner_id":
@@ -10604,6 +10877,20 @@ var (
 			}
 		},
 	}
+	// GroupHistoryOrderFieldExternalID orders GroupHistory by external_id.
+	GroupHistoryOrderFieldExternalID = &GroupHistoryOrderField{
+		Value: func(_m *GroupHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: grouphistory.FieldExternalID,
+		toTerm: grouphistory.ByExternalID,
+		toCursor: func(_m *GroupHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// GroupHistoryOrderFieldName orders GroupHistory by name.
 	GroupHistoryOrderFieldName = &GroupHistoryOrderField{
 		Value: func(_m *GroupHistory) (ent.Value, error) {
@@ -10644,6 +10931,8 @@ func (f GroupHistoryOrderField) String() string {
 		str = "created_at"
 	case GroupHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case GroupHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case GroupHistoryOrderFieldName.column:
 		str = "name"
 	case GroupHistoryOrderFieldDisplayName.column:
@@ -10670,6 +10959,8 @@ func (f *GroupHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *GroupHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *GroupHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *GroupHistoryOrderFieldExternalID
 	case "name":
 		*f = *GroupHistoryOrderFieldName
 	case "display_name":
@@ -12132,6 +12423,20 @@ var (
 			}
 		},
 	}
+	// IdentityHolderHistoryOrderFieldExternalID orders IdentityHolderHistory by external_id.
+	IdentityHolderHistoryOrderFieldExternalID = &IdentityHolderHistoryOrderField{
+		Value: func(_m *IdentityHolderHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: identityholderhistory.FieldExternalID,
+		toTerm: identityholderhistory.ByExternalID,
+		toCursor: func(_m *IdentityHolderHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// IdentityHolderHistoryOrderFieldInternalOwner orders IdentityHolderHistory by internal_owner.
 	IdentityHolderHistoryOrderFieldInternalOwner = &IdentityHolderHistoryOrderField{
 		Value: func(_m *IdentityHolderHistory) (ent.Value, error) {
@@ -12394,6 +12699,8 @@ func (f IdentityHolderHistoryOrderField) String() string {
 		str = "created_at"
 	case IdentityHolderHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case IdentityHolderHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case IdentityHolderHistoryOrderFieldInternalOwner.column:
 		str = "internal_owner"
 	case IdentityHolderHistoryOrderFieldFullName.column:
@@ -12448,6 +12755,8 @@ func (f *IdentityHolderHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *IdentityHolderHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *IdentityHolderHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *IdentityHolderHistoryOrderFieldExternalID
 	case "internal_owner":
 		*f = *IdentityHolderHistoryOrderFieldInternalOwner
 	case "full_name":
@@ -12804,6 +13113,20 @@ var (
 			}
 		},
 	}
+	// InternalPolicyHistoryOrderFieldExternalID orders InternalPolicyHistory by external_id.
+	InternalPolicyHistoryOrderFieldExternalID = &InternalPolicyHistoryOrderField{
+		Value: func(_m *InternalPolicyHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: internalpolicyhistory.FieldExternalID,
+		toTerm: internalpolicyhistory.ByExternalID,
+		toCursor: func(_m *InternalPolicyHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// InternalPolicyHistoryOrderFieldName orders InternalPolicyHistory by name.
 	InternalPolicyHistoryOrderFieldName = &InternalPolicyHistoryOrderField{
 		Value: func(_m *InternalPolicyHistory) (ent.Value, error) {
@@ -12888,6 +13211,8 @@ func (f InternalPolicyHistoryOrderField) String() string {
 		str = "updated_at"
 	case InternalPolicyHistoryOrderFieldRevision.column:
 		str = "revision"
+	case InternalPolicyHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case InternalPolicyHistoryOrderFieldName.column:
 		str = "name"
 	case InternalPolicyHistoryOrderFieldStatus.column:
@@ -12922,6 +13247,8 @@ func (f *InternalPolicyHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *InternalPolicyHistoryOrderFieldUpdatedAt
 	case "revision":
 		*f = *InternalPolicyHistoryOrderFieldRevision
+	case "external_id":
+		*f = *InternalPolicyHistoryOrderFieldExternalID
 	case "name":
 		*f = *InternalPolicyHistoryOrderFieldName
 	case "STATUS":
@@ -13604,6 +13931,20 @@ var (
 			}
 		},
 	}
+	// MappedControlHistoryOrderFieldExternalID orders MappedControlHistory by external_id.
+	MappedControlHistoryOrderFieldExternalID = &MappedControlHistoryOrderField{
+		Value: func(_m *MappedControlHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: mappedcontrolhistory.FieldExternalID,
+		toTerm: mappedcontrolhistory.ByExternalID,
+		toCursor: func(_m *MappedControlHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// MappedControlHistoryOrderFieldMappingType orders MappedControlHistory by mapping_type.
 	MappedControlHistoryOrderFieldMappingType = &MappedControlHistoryOrderField{
 		Value: func(_m *MappedControlHistory) (ent.Value, error) {
@@ -13644,6 +13985,8 @@ func (f MappedControlHistoryOrderField) String() string {
 		str = "created_at"
 	case MappedControlHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case MappedControlHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case MappedControlHistoryOrderFieldMappingType.column:
 		str = "MAPPING_TYPE"
 	case MappedControlHistoryOrderFieldSource.column:
@@ -13670,6 +14013,8 @@ func (f *MappedControlHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *MappedControlHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *MappedControlHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *MappedControlHistoryOrderFieldExternalID
 	case "MAPPING_TYPE":
 		*f = *MappedControlHistoryOrderFieldMappingType
 	case "SOURCE":
@@ -13984,6 +14329,20 @@ var (
 			}
 		},
 	}
+	// NarrativeHistoryOrderFieldExternalID orders NarrativeHistory by external_id.
+	NarrativeHistoryOrderFieldExternalID = &NarrativeHistoryOrderField{
+		Value: func(_m *NarrativeHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: narrativehistory.FieldExternalID,
+		toTerm: narrativehistory.ByExternalID,
+		toCursor: func(_m *NarrativeHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// NarrativeHistoryOrderFieldName orders NarrativeHistory by name.
 	NarrativeHistoryOrderFieldName = &NarrativeHistoryOrderField{
 		Value: func(_m *NarrativeHistory) (ent.Value, error) {
@@ -14010,6 +14369,8 @@ func (f NarrativeHistoryOrderField) String() string {
 		str = "created_at"
 	case NarrativeHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case NarrativeHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case NarrativeHistoryOrderFieldName.column:
 		str = "name"
 	}
@@ -14034,6 +14395,8 @@ func (f *NarrativeHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *NarrativeHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *NarrativeHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *NarrativeHistoryOrderFieldExternalID
 	case "name":
 		*f = *NarrativeHistoryOrderFieldName
 	default:
@@ -15711,6 +16074,350 @@ func (_m *OrgMembershipHistory) ToEdge(order *OrgMembershipHistoryOrder) *OrgMem
 	}
 }
 
+// OrganizationBrandingSettingHistoryEdge is the edge representation of OrganizationBrandingSettingHistory.
+type OrganizationBrandingSettingHistoryEdge struct {
+	Node   *OrganizationBrandingSettingHistory `json:"node"`
+	Cursor Cursor                              `json:"cursor"`
+}
+
+// OrganizationBrandingSettingHistoryConnection is the connection containing edges to OrganizationBrandingSettingHistory.
+type OrganizationBrandingSettingHistoryConnection struct {
+	Edges      []*OrganizationBrandingSettingHistoryEdge `json:"edges"`
+	PageInfo   PageInfo                                  `json:"pageInfo"`
+	TotalCount int                                       `json:"totalCount"`
+}
+
+func (c *OrganizationBrandingSettingHistoryConnection) build(nodes []*OrganizationBrandingSettingHistory, pager *organizationbrandingsettinghistoryPager, after *Cursor, first *int, before *Cursor, last *int) {
+	c.PageInfo.HasNextPage = before != nil
+	c.PageInfo.HasPreviousPage = after != nil
+	if first != nil && len(nodes) >= *first+1 {
+		c.PageInfo.HasNextPage = true
+		nodes = nodes[:*first]
+	} else if last != nil && len(nodes) >= *last+1 {
+		c.PageInfo.HasPreviousPage = true
+		nodes = nodes[:*last]
+	}
+	var nodeAt func(int) *OrganizationBrandingSettingHistory
+	if last != nil {
+		n := len(nodes) - 1
+		nodeAt = func(i int) *OrganizationBrandingSettingHistory {
+			return nodes[n-i]
+		}
+	} else {
+		nodeAt = func(i int) *OrganizationBrandingSettingHistory {
+			return nodes[i]
+		}
+	}
+	c.Edges = make([]*OrganizationBrandingSettingHistoryEdge, len(nodes))
+	for i := range nodes {
+		node := nodeAt(i)
+		c.Edges[i] = &OrganizationBrandingSettingHistoryEdge{
+			Node:   node,
+			Cursor: pager.toCursor(node),
+		}
+	}
+	if l := len(c.Edges); l > 0 {
+		c.PageInfo.StartCursor = &c.Edges[0].Cursor
+		c.PageInfo.EndCursor = &c.Edges[l-1].Cursor
+	}
+	if c.TotalCount == 0 {
+		c.TotalCount = len(nodes)
+	}
+}
+
+// OrganizationBrandingSettingHistoryPaginateOption enables pagination customization.
+type OrganizationBrandingSettingHistoryPaginateOption func(*organizationbrandingsettinghistoryPager) error
+
+// WithOrganizationBrandingSettingHistoryOrder configures pagination ordering.
+func WithOrganizationBrandingSettingHistoryOrder(order *OrganizationBrandingSettingHistoryOrder) OrganizationBrandingSettingHistoryPaginateOption {
+	if order == nil {
+		order = DefaultOrganizationBrandingSettingHistoryOrder
+	}
+	o := *order
+	return func(pager *organizationbrandingsettinghistoryPager) error {
+		if err := o.Direction.Validate(); err != nil {
+			return err
+		}
+		if o.Field == nil {
+			o.Field = DefaultOrganizationBrandingSettingHistoryOrder.Field
+		}
+		pager.order = &o
+		return nil
+	}
+}
+
+// WithOrganizationBrandingSettingHistoryFilter configures pagination filter.
+func WithOrganizationBrandingSettingHistoryFilter(filter func(*OrganizationBrandingSettingHistoryQuery) (*OrganizationBrandingSettingHistoryQuery, error)) OrganizationBrandingSettingHistoryPaginateOption {
+	return func(pager *organizationbrandingsettinghistoryPager) error {
+		if filter == nil {
+			return errors.New("OrganizationBrandingSettingHistoryQuery filter cannot be nil")
+		}
+		pager.filter = filter
+		return nil
+	}
+}
+
+type organizationbrandingsettinghistoryPager struct {
+	reverse bool
+	order   *OrganizationBrandingSettingHistoryOrder
+	filter  func(*OrganizationBrandingSettingHistoryQuery) (*OrganizationBrandingSettingHistoryQuery, error)
+}
+
+func newOrganizationBrandingSettingHistoryPager(opts []OrganizationBrandingSettingHistoryPaginateOption, reverse bool) (*organizationbrandingsettinghistoryPager, error) {
+	pager := &organizationbrandingsettinghistoryPager{reverse: reverse}
+	for _, opt := range opts {
+		if err := opt(pager); err != nil {
+			return nil, err
+		}
+	}
+	if pager.order == nil {
+		pager.order = DefaultOrganizationBrandingSettingHistoryOrder
+	}
+	return pager, nil
+}
+
+func (p *organizationbrandingsettinghistoryPager) applyFilter(query *OrganizationBrandingSettingHistoryQuery) (*OrganizationBrandingSettingHistoryQuery, error) {
+	if p.filter != nil {
+		return p.filter(query)
+	}
+	return query, nil
+}
+
+func (p *organizationbrandingsettinghistoryPager) toCursor(_m *OrganizationBrandingSettingHistory) Cursor {
+	return p.order.Field.toCursor(_m)
+}
+
+func (p *organizationbrandingsettinghistoryPager) applyCursors(query *OrganizationBrandingSettingHistoryQuery, after, before *Cursor) (*OrganizationBrandingSettingHistoryQuery, error) {
+	direction := p.order.Direction
+	if p.reverse {
+		direction = direction.Reverse()
+	}
+	for _, predicate := range entgql.CursorsPredicate(after, before, DefaultOrganizationBrandingSettingHistoryOrder.Field.column, p.order.Field.column, direction) {
+		query = query.Where(predicate)
+	}
+	return query, nil
+}
+
+func (p *organizationbrandingsettinghistoryPager) applyOrder(query *OrganizationBrandingSettingHistoryQuery) *OrganizationBrandingSettingHistoryQuery {
+	direction := p.order.Direction
+	if p.reverse {
+		direction = direction.Reverse()
+	}
+	query = query.Order(p.order.Field.toTerm(direction.OrderTermOption()))
+	if p.order.Field != DefaultOrganizationBrandingSettingHistoryOrder.Field {
+		query = query.Order(DefaultOrganizationBrandingSettingHistoryOrder.Field.toTerm(direction.OrderTermOption()))
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(p.order.Field.column)
+	}
+	return query
+}
+
+func (p *organizationbrandingsettinghistoryPager) orderExpr(query *OrganizationBrandingSettingHistoryQuery) sql.Querier {
+	direction := p.order.Direction
+	if p.reverse {
+		direction = direction.Reverse()
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(p.order.Field.column)
+	}
+	return sql.ExprFunc(func(b *sql.Builder) {
+		b.Ident(p.order.Field.column).Pad().WriteString(string(direction))
+		if p.order.Field != DefaultOrganizationBrandingSettingHistoryOrder.Field {
+			b.Comma().Ident(DefaultOrganizationBrandingSettingHistoryOrder.Field.column).Pad().WriteString(string(direction))
+		}
+	})
+}
+
+// Paginate executes the query and returns a relay based cursor connection to OrganizationBrandingSettingHistory.
+func (_m *OrganizationBrandingSettingHistoryQuery) Paginate(
+	ctx context.Context, after *Cursor, first *int,
+	before *Cursor, last *int, opts ...OrganizationBrandingSettingHistoryPaginateOption,
+) (*OrganizationBrandingSettingHistoryConnection, error) {
+	if err := validateFirstLast(first, last); err != nil {
+		return nil, err
+	}
+	pager, err := newOrganizationBrandingSettingHistoryPager(opts, last != nil)
+	if err != nil {
+		return nil, err
+	}
+	if _m, err = pager.applyFilter(_m); err != nil {
+		return nil, err
+	}
+	conn := &OrganizationBrandingSettingHistoryConnection{Edges: []*OrganizationBrandingSettingHistoryEdge{}}
+	ignoredEdges := !hasCollectedField(ctx, edgesField)
+	if hasCollectedField(ctx, totalCountField) {
+		hasPagination := after != nil || first != nil || before != nil || last != nil
+		if hasPagination || ignoredEdges {
+			c := _m.Clone()
+			c.ctx.Fields = nil
+			if conn.TotalCount, err = c.CountIDs(ctx); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if (first != nil && *first == 0) || (last != nil && *last == 0) {
+		return conn, nil
+	}
+	if _m, err = pager.applyCursors(_m, after, before); err != nil {
+		return nil, err
+	}
+	limit := paginateLimitSingle(first, last)
+	if field := collectedField(ctx, edgesField, nodeField); field != nil {
+		if err := _m.collectField(ctx, limit == 1, graphql.GetOperationContext(ctx), *field, []string{edgesField, nodeField}); err != nil {
+			return nil, err
+		}
+	}
+	_m = pager.applyOrder(_m)
+	var nodes []*OrganizationBrandingSettingHistory
+	if limit == 0 {
+		if nodes, err = _m.All(ctx); err != nil {
+			return nil, err
+		}
+	} else {
+		window, offset := limit, 0
+		for len(nodes) < limit {
+			fetchCtx, rawCount := contextx.WithRawCount(ctx)
+			batch, err := _m.clonePage().Limit(window).Offset(offset).All(fetchCtx)
+			if err != nil {
+				return nil, err
+			}
+			nodes = append(nodes, batch...)
+			if rawCount.Value(len(batch)) < window {
+				break
+			}
+			offset += window
+			window *= 2
+		}
+	}
+	conn.build(nodes, pager, after, first, before, last)
+	return conn, nil
+}
+
+var (
+	// OrganizationBrandingSettingHistoryOrderFieldHistoryTime orders OrganizationBrandingSettingHistory by history_time.
+	OrganizationBrandingSettingHistoryOrderFieldHistoryTime = &OrganizationBrandingSettingHistoryOrderField{
+		Value: func(_m *OrganizationBrandingSettingHistory) (ent.Value, error) {
+			return _m.HistoryTime, nil
+		},
+		column: organizationbrandingsettinghistory.FieldHistoryTime,
+		toTerm: organizationbrandingsettinghistory.ByHistoryTime,
+		toCursor: func(_m *OrganizationBrandingSettingHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.HistoryTime,
+			}
+		},
+	}
+	// OrganizationBrandingSettingHistoryOrderFieldCreatedAt orders OrganizationBrandingSettingHistory by created_at.
+	OrganizationBrandingSettingHistoryOrderFieldCreatedAt = &OrganizationBrandingSettingHistoryOrderField{
+		Value: func(_m *OrganizationBrandingSettingHistory) (ent.Value, error) {
+			return _m.CreatedAt, nil
+		},
+		column: organizationbrandingsettinghistory.FieldCreatedAt,
+		toTerm: organizationbrandingsettinghistory.ByCreatedAt,
+		toCursor: func(_m *OrganizationBrandingSettingHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.CreatedAt,
+			}
+		},
+	}
+	// OrganizationBrandingSettingHistoryOrderFieldUpdatedAt orders OrganizationBrandingSettingHistory by updated_at.
+	OrganizationBrandingSettingHistoryOrderFieldUpdatedAt = &OrganizationBrandingSettingHistoryOrderField{
+		Value: func(_m *OrganizationBrandingSettingHistory) (ent.Value, error) {
+			return _m.UpdatedAt, nil
+		},
+		column: organizationbrandingsettinghistory.FieldUpdatedAt,
+		toTerm: organizationbrandingsettinghistory.ByUpdatedAt,
+		toCursor: func(_m *OrganizationBrandingSettingHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.UpdatedAt,
+			}
+		},
+	}
+)
+
+// String implement fmt.Stringer interface.
+func (f OrganizationBrandingSettingHistoryOrderField) String() string {
+	var str string
+	switch f.column {
+	case OrganizationBrandingSettingHistoryOrderFieldHistoryTime.column:
+		str = "history_time"
+	case OrganizationBrandingSettingHistoryOrderFieldCreatedAt.column:
+		str = "created_at"
+	case OrganizationBrandingSettingHistoryOrderFieldUpdatedAt.column:
+		str = "updated_at"
+	}
+	return str
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (f OrganizationBrandingSettingHistoryOrderField) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(f.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (f *OrganizationBrandingSettingHistoryOrderField) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("OrganizationBrandingSettingHistoryOrderField %T must be a string", v)
+	}
+	switch str {
+	case "history_time":
+		*f = *OrganizationBrandingSettingHistoryOrderFieldHistoryTime
+	case "created_at":
+		*f = *OrganizationBrandingSettingHistoryOrderFieldCreatedAt
+	case "updated_at":
+		*f = *OrganizationBrandingSettingHistoryOrderFieldUpdatedAt
+	default:
+		return fmt.Errorf("%s is not a valid OrganizationBrandingSettingHistoryOrderField", str)
+	}
+	return nil
+}
+
+// OrganizationBrandingSettingHistoryOrderField defines the ordering field of OrganizationBrandingSettingHistory.
+type OrganizationBrandingSettingHistoryOrderField struct {
+	// Value extracts the ordering value from the given OrganizationBrandingSettingHistory.
+	Value    func(*OrganizationBrandingSettingHistory) (ent.Value, error)
+	column   string // field or computed.
+	toTerm   func(...sql.OrderTermOption) organizationbrandingsettinghistory.OrderOption
+	toCursor func(*OrganizationBrandingSettingHistory) Cursor
+}
+
+// OrganizationBrandingSettingHistoryOrder defines the ordering of OrganizationBrandingSettingHistory.
+type OrganizationBrandingSettingHistoryOrder struct {
+	Direction OrderDirection                                `json:"direction"`
+	Field     *OrganizationBrandingSettingHistoryOrderField `json:"field"`
+}
+
+// DefaultOrganizationBrandingSettingHistoryOrder is the default ordering of OrganizationBrandingSettingHistory.
+var DefaultOrganizationBrandingSettingHistoryOrder = &OrganizationBrandingSettingHistoryOrder{
+	Direction: entgql.OrderDirectionAsc,
+	Field: &OrganizationBrandingSettingHistoryOrderField{
+		Value: func(_m *OrganizationBrandingSettingHistory) (ent.Value, error) {
+			return _m.ID, nil
+		},
+		column: organizationbrandingsettinghistory.FieldID,
+		toTerm: organizationbrandingsettinghistory.ByID,
+		toCursor: func(_m *OrganizationBrandingSettingHistory) Cursor {
+			return Cursor{ID: _m.ID}
+		},
+	},
+}
+
+// ToEdge converts OrganizationBrandingSettingHistory into OrganizationBrandingSettingHistoryEdge.
+func (_m *OrganizationBrandingSettingHistory) ToEdge(order *OrganizationBrandingSettingHistoryOrder) *OrganizationBrandingSettingHistoryEdge {
+	if order == nil {
+		order = DefaultOrganizationBrandingSettingHistoryOrder
+	}
+	return &OrganizationBrandingSettingHistoryEdge{
+		Node:   _m,
+		Cursor: order.Field.toCursor(_m),
+	}
+}
+
 // OrganizationHistoryEdge is the edge representation of OrganizationHistory.
 type OrganizationHistoryEdge struct {
 	Node   *OrganizationHistory `json:"node"`
@@ -16698,6 +17405,20 @@ var (
 			}
 		},
 	}
+	// PlatformHistoryOrderFieldExternalID orders PlatformHistory by external_id.
+	PlatformHistoryOrderFieldExternalID = &PlatformHistoryOrderField{
+		Value: func(_m *PlatformHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: platformhistory.FieldExternalID,
+		toTerm: platformhistory.ByExternalID,
+		toCursor: func(_m *PlatformHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// PlatformHistoryOrderFieldInternalOwner orders PlatformHistory by internal_owner.
 	PlatformHistoryOrderFieldInternalOwner = &PlatformHistoryOrderField{
 		Value: func(_m *PlatformHistory) (ent.Value, error) {
@@ -16947,6 +17668,8 @@ func (f PlatformHistoryOrderField) String() string {
 		str = "created_at"
 	case PlatformHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case PlatformHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case PlatformHistoryOrderFieldInternalOwner.column:
 		str = "internal_owner"
 	case PlatformHistoryOrderFieldBusinessOwner.column:
@@ -17001,6 +17724,8 @@ func (f *PlatformHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *PlatformHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *PlatformHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *PlatformHistoryOrderFieldExternalID
 	case "internal_owner":
 		*f = *PlatformHistoryOrderFieldInternalOwner
 	case "business_owner":
@@ -17357,6 +18082,20 @@ var (
 			}
 		},
 	}
+	// ProcedureHistoryOrderFieldExternalID orders ProcedureHistory by external_id.
+	ProcedureHistoryOrderFieldExternalID = &ProcedureHistoryOrderField{
+		Value: func(_m *ProcedureHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: procedurehistory.FieldExternalID,
+		toTerm: procedurehistory.ByExternalID,
+		toCursor: func(_m *ProcedureHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// ProcedureHistoryOrderFieldName orders ProcedureHistory by name.
 	ProcedureHistoryOrderFieldName = &ProcedureHistoryOrderField{
 		Value: func(_m *ProcedureHistory) (ent.Value, error) {
@@ -17441,6 +18180,8 @@ func (f ProcedureHistoryOrderField) String() string {
 		str = "updated_at"
 	case ProcedureHistoryOrderFieldRevision.column:
 		str = "revision"
+	case ProcedureHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case ProcedureHistoryOrderFieldName.column:
 		str = "name"
 	case ProcedureHistoryOrderFieldStatus.column:
@@ -17475,6 +18216,8 @@ func (f *ProcedureHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ProcedureHistoryOrderFieldUpdatedAt
 	case "revision":
 		*f = *ProcedureHistoryOrderFieldRevision
+	case "external_id":
+		*f = *ProcedureHistoryOrderFieldExternalID
 	case "name":
 		*f = *ProcedureHistoryOrderFieldName
 	case "STATUS":
@@ -17795,6 +18538,20 @@ var (
 			}
 		},
 	}
+	// ProgramHistoryOrderFieldExternalID orders ProgramHistory by external_id.
+	ProgramHistoryOrderFieldExternalID = &ProgramHistoryOrderField{
+		Value: func(_m *ProgramHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: programhistory.FieldExternalID,
+		toTerm: programhistory.ByExternalID,
+		toCursor: func(_m *ProgramHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// ProgramHistoryOrderFieldName orders ProgramHistory by name.
 	ProgramHistoryOrderFieldName = &ProgramHistoryOrderField{
 		Value: func(_m *ProgramHistory) (ent.Value, error) {
@@ -17933,6 +18690,8 @@ func (f ProgramHistoryOrderField) String() string {
 		str = "created_at"
 	case ProgramHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case ProgramHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case ProgramHistoryOrderFieldName.column:
 		str = "name"
 	case ProgramHistoryOrderFieldStatus.column:
@@ -17973,6 +18732,8 @@ func (f *ProgramHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ProgramHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *ProgramHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *ProgramHistoryOrderFieldExternalID
 	case "name":
 		*f = *ProgramHistoryOrderFieldName
 	case "STATUS":
@@ -18834,6 +19595,766 @@ func (_m *RemediationHistory) ToEdge(order *RemediationHistoryOrder) *Remediatio
 	}
 }
 
+// ReportHistoryEdge is the edge representation of ReportHistory.
+type ReportHistoryEdge struct {
+	Node   *ReportHistory `json:"node"`
+	Cursor Cursor         `json:"cursor"`
+}
+
+// ReportHistoryConnection is the connection containing edges to ReportHistory.
+type ReportHistoryConnection struct {
+	Edges      []*ReportHistoryEdge `json:"edges"`
+	PageInfo   PageInfo             `json:"pageInfo"`
+	TotalCount int                  `json:"totalCount"`
+}
+
+func (c *ReportHistoryConnection) build(nodes []*ReportHistory, pager *reporthistoryPager, after *Cursor, first *int, before *Cursor, last *int) {
+	c.PageInfo.HasNextPage = before != nil
+	c.PageInfo.HasPreviousPage = after != nil
+	if first != nil && len(nodes) >= *first+1 {
+		c.PageInfo.HasNextPage = true
+		nodes = nodes[:*first]
+	} else if last != nil && len(nodes) >= *last+1 {
+		c.PageInfo.HasPreviousPage = true
+		nodes = nodes[:*last]
+	}
+	var nodeAt func(int) *ReportHistory
+	if last != nil {
+		n := len(nodes) - 1
+		nodeAt = func(i int) *ReportHistory {
+			return nodes[n-i]
+		}
+	} else {
+		nodeAt = func(i int) *ReportHistory {
+			return nodes[i]
+		}
+	}
+	c.Edges = make([]*ReportHistoryEdge, len(nodes))
+	for i := range nodes {
+		node := nodeAt(i)
+		c.Edges[i] = &ReportHistoryEdge{
+			Node:   node,
+			Cursor: pager.toCursor(node),
+		}
+	}
+	if l := len(c.Edges); l > 0 {
+		c.PageInfo.StartCursor = &c.Edges[0].Cursor
+		c.PageInfo.EndCursor = &c.Edges[l-1].Cursor
+	}
+	if c.TotalCount == 0 {
+		c.TotalCount = len(nodes)
+	}
+}
+
+// ReportHistoryPaginateOption enables pagination customization.
+type ReportHistoryPaginateOption func(*reporthistoryPager) error
+
+// WithReportHistoryOrder configures pagination ordering.
+func WithReportHistoryOrder(order *ReportHistoryOrder) ReportHistoryPaginateOption {
+	if order == nil {
+		order = DefaultReportHistoryOrder
+	}
+	o := *order
+	return func(pager *reporthistoryPager) error {
+		if err := o.Direction.Validate(); err != nil {
+			return err
+		}
+		if o.Field == nil {
+			o.Field = DefaultReportHistoryOrder.Field
+		}
+		pager.order = &o
+		return nil
+	}
+}
+
+// WithReportHistoryFilter configures pagination filter.
+func WithReportHistoryFilter(filter func(*ReportHistoryQuery) (*ReportHistoryQuery, error)) ReportHistoryPaginateOption {
+	return func(pager *reporthistoryPager) error {
+		if filter == nil {
+			return errors.New("ReportHistoryQuery filter cannot be nil")
+		}
+		pager.filter = filter
+		return nil
+	}
+}
+
+type reporthistoryPager struct {
+	reverse bool
+	order   *ReportHistoryOrder
+	filter  func(*ReportHistoryQuery) (*ReportHistoryQuery, error)
+}
+
+func newReportHistoryPager(opts []ReportHistoryPaginateOption, reverse bool) (*reporthistoryPager, error) {
+	pager := &reporthistoryPager{reverse: reverse}
+	for _, opt := range opts {
+		if err := opt(pager); err != nil {
+			return nil, err
+		}
+	}
+	if pager.order == nil {
+		pager.order = DefaultReportHistoryOrder
+	}
+	return pager, nil
+}
+
+func (p *reporthistoryPager) applyFilter(query *ReportHistoryQuery) (*ReportHistoryQuery, error) {
+	if p.filter != nil {
+		return p.filter(query)
+	}
+	return query, nil
+}
+
+func (p *reporthistoryPager) toCursor(_m *ReportHistory) Cursor {
+	return p.order.Field.toCursor(_m)
+}
+
+func (p *reporthistoryPager) applyCursors(query *ReportHistoryQuery, after, before *Cursor) (*ReportHistoryQuery, error) {
+	direction := p.order.Direction
+	if p.reverse {
+		direction = direction.Reverse()
+	}
+	for _, predicate := range entgql.CursorsPredicate(after, before, DefaultReportHistoryOrder.Field.column, p.order.Field.column, direction) {
+		query = query.Where(predicate)
+	}
+	return query, nil
+}
+
+func (p *reporthistoryPager) applyOrder(query *ReportHistoryQuery) *ReportHistoryQuery {
+	direction := p.order.Direction
+	if p.reverse {
+		direction = direction.Reverse()
+	}
+	query = query.Order(p.order.Field.toTerm(direction.OrderTermOption()))
+	if p.order.Field != DefaultReportHistoryOrder.Field {
+		query = query.Order(DefaultReportHistoryOrder.Field.toTerm(direction.OrderTermOption()))
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(p.order.Field.column)
+	}
+	return query
+}
+
+func (p *reporthistoryPager) orderExpr(query *ReportHistoryQuery) sql.Querier {
+	direction := p.order.Direction
+	if p.reverse {
+		direction = direction.Reverse()
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(p.order.Field.column)
+	}
+	return sql.ExprFunc(func(b *sql.Builder) {
+		b.Ident(p.order.Field.column).Pad().WriteString(string(direction))
+		if p.order.Field != DefaultReportHistoryOrder.Field {
+			b.Comma().Ident(DefaultReportHistoryOrder.Field.column).Pad().WriteString(string(direction))
+		}
+	})
+}
+
+// Paginate executes the query and returns a relay based cursor connection to ReportHistory.
+func (_m *ReportHistoryQuery) Paginate(
+	ctx context.Context, after *Cursor, first *int,
+	before *Cursor, last *int, opts ...ReportHistoryPaginateOption,
+) (*ReportHistoryConnection, error) {
+	if err := validateFirstLast(first, last); err != nil {
+		return nil, err
+	}
+	pager, err := newReportHistoryPager(opts, last != nil)
+	if err != nil {
+		return nil, err
+	}
+	if _m, err = pager.applyFilter(_m); err != nil {
+		return nil, err
+	}
+	conn := &ReportHistoryConnection{Edges: []*ReportHistoryEdge{}}
+	ignoredEdges := !hasCollectedField(ctx, edgesField)
+	if hasCollectedField(ctx, totalCountField) {
+		hasPagination := after != nil || first != nil || before != nil || last != nil
+		if hasPagination || ignoredEdges {
+			c := _m.Clone()
+			c.ctx.Fields = nil
+			if conn.TotalCount, err = c.CountIDs(ctx); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if (first != nil && *first == 0) || (last != nil && *last == 0) {
+		return conn, nil
+	}
+	if _m, err = pager.applyCursors(_m, after, before); err != nil {
+		return nil, err
+	}
+	limit := paginateLimitSingle(first, last)
+	if field := collectedField(ctx, edgesField, nodeField); field != nil {
+		if err := _m.collectField(ctx, limit == 1, graphql.GetOperationContext(ctx), *field, []string{edgesField, nodeField}); err != nil {
+			return nil, err
+		}
+	}
+	_m = pager.applyOrder(_m)
+	var nodes []*ReportHistory
+	if limit == 0 {
+		if nodes, err = _m.All(ctx); err != nil {
+			return nil, err
+		}
+	} else {
+		window, offset := limit, 0
+		for len(nodes) < limit {
+			fetchCtx, rawCount := contextx.WithRawCount(ctx)
+			batch, err := _m.clonePage().Limit(window).Offset(offset).All(fetchCtx)
+			if err != nil {
+				return nil, err
+			}
+			nodes = append(nodes, batch...)
+			if rawCount.Value(len(batch)) < window {
+				break
+			}
+			offset += window
+			window *= 2
+		}
+	}
+	conn.build(nodes, pager, after, first, before, last)
+	return conn, nil
+}
+
+var (
+	// ReportHistoryOrderFieldHistoryTime orders ReportHistory by history_time.
+	ReportHistoryOrderFieldHistoryTime = &ReportHistoryOrderField{
+		Value: func(_m *ReportHistory) (ent.Value, error) {
+			return _m.HistoryTime, nil
+		},
+		column: reporthistory.FieldHistoryTime,
+		toTerm: reporthistory.ByHistoryTime,
+		toCursor: func(_m *ReportHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.HistoryTime,
+			}
+		},
+	}
+	// ReportHistoryOrderFieldCreatedAt orders ReportHistory by created_at.
+	ReportHistoryOrderFieldCreatedAt = &ReportHistoryOrderField{
+		Value: func(_m *ReportHistory) (ent.Value, error) {
+			return _m.CreatedAt, nil
+		},
+		column: reporthistory.FieldCreatedAt,
+		toTerm: reporthistory.ByCreatedAt,
+		toCursor: func(_m *ReportHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.CreatedAt,
+			}
+		},
+	}
+	// ReportHistoryOrderFieldUpdatedAt orders ReportHistory by updated_at.
+	ReportHistoryOrderFieldUpdatedAt = &ReportHistoryOrderField{
+		Value: func(_m *ReportHistory) (ent.Value, error) {
+			return _m.UpdatedAt, nil
+		},
+		column: reporthistory.FieldUpdatedAt,
+		toTerm: reporthistory.ByUpdatedAt,
+		toCursor: func(_m *ReportHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.UpdatedAt,
+			}
+		},
+	}
+	// ReportHistoryOrderFieldName orders ReportHistory by name.
+	ReportHistoryOrderFieldName = &ReportHistoryOrderField{
+		Value: func(_m *ReportHistory) (ent.Value, error) {
+			return _m.Name, nil
+		},
+		column: reporthistory.FieldName,
+		toTerm: reporthistory.ByName,
+		toCursor: func(_m *ReportHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Name,
+			}
+		},
+	}
+	// ReportHistoryOrderFieldStatus orders ReportHistory by status.
+	ReportHistoryOrderFieldStatus = &ReportHistoryOrderField{
+		Value: func(_m *ReportHistory) (ent.Value, error) {
+			return _m.Status, nil
+		},
+		column: reporthistory.FieldStatus,
+		toTerm: reporthistory.ByStatus,
+		toCursor: func(_m *ReportHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Status,
+			}
+		},
+	}
+	// ReportHistoryOrderFieldVisibility orders ReportHistory by visibility.
+	ReportHistoryOrderFieldVisibility = &ReportHistoryOrderField{
+		Value: func(_m *ReportHistory) (ent.Value, error) {
+			return _m.Visibility, nil
+		},
+		column: reporthistory.FieldVisibility,
+		toTerm: reporthistory.ByVisibility,
+		toCursor: func(_m *ReportHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Visibility,
+			}
+		},
+	}
+)
+
+// String implement fmt.Stringer interface.
+func (f ReportHistoryOrderField) String() string {
+	var str string
+	switch f.column {
+	case ReportHistoryOrderFieldHistoryTime.column:
+		str = "history_time"
+	case ReportHistoryOrderFieldCreatedAt.column:
+		str = "created_at"
+	case ReportHistoryOrderFieldUpdatedAt.column:
+		str = "updated_at"
+	case ReportHistoryOrderFieldName.column:
+		str = "name"
+	case ReportHistoryOrderFieldStatus.column:
+		str = "STATUS"
+	case ReportHistoryOrderFieldVisibility.column:
+		str = "VISIBILITY"
+	}
+	return str
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (f ReportHistoryOrderField) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(f.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (f *ReportHistoryOrderField) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("ReportHistoryOrderField %T must be a string", v)
+	}
+	switch str {
+	case "history_time":
+		*f = *ReportHistoryOrderFieldHistoryTime
+	case "created_at":
+		*f = *ReportHistoryOrderFieldCreatedAt
+	case "updated_at":
+		*f = *ReportHistoryOrderFieldUpdatedAt
+	case "name":
+		*f = *ReportHistoryOrderFieldName
+	case "STATUS":
+		*f = *ReportHistoryOrderFieldStatus
+	case "VISIBILITY":
+		*f = *ReportHistoryOrderFieldVisibility
+	default:
+		return fmt.Errorf("%s is not a valid ReportHistoryOrderField", str)
+	}
+	return nil
+}
+
+// ReportHistoryOrderField defines the ordering field of ReportHistory.
+type ReportHistoryOrderField struct {
+	// Value extracts the ordering value from the given ReportHistory.
+	Value    func(*ReportHistory) (ent.Value, error)
+	column   string // field or computed.
+	toTerm   func(...sql.OrderTermOption) reporthistory.OrderOption
+	toCursor func(*ReportHistory) Cursor
+}
+
+// ReportHistoryOrder defines the ordering of ReportHistory.
+type ReportHistoryOrder struct {
+	Direction OrderDirection           `json:"direction"`
+	Field     *ReportHistoryOrderField `json:"field"`
+}
+
+// DefaultReportHistoryOrder is the default ordering of ReportHistory.
+var DefaultReportHistoryOrder = &ReportHistoryOrder{
+	Direction: entgql.OrderDirectionAsc,
+	Field: &ReportHistoryOrderField{
+		Value: func(_m *ReportHistory) (ent.Value, error) {
+			return _m.ID, nil
+		},
+		column: reporthistory.FieldID,
+		toTerm: reporthistory.ByID,
+		toCursor: func(_m *ReportHistory) Cursor {
+			return Cursor{ID: _m.ID}
+		},
+	},
+}
+
+// ToEdge converts ReportHistory into ReportHistoryEdge.
+func (_m *ReportHistory) ToEdge(order *ReportHistoryOrder) *ReportHistoryEdge {
+	if order == nil {
+		order = DefaultReportHistoryOrder
+	}
+	return &ReportHistoryEdge{
+		Node:   _m,
+		Cursor: order.Field.toCursor(_m),
+	}
+}
+
+// ReportMembershipHistoryEdge is the edge representation of ReportMembershipHistory.
+type ReportMembershipHistoryEdge struct {
+	Node   *ReportMembershipHistory `json:"node"`
+	Cursor Cursor                   `json:"cursor"`
+}
+
+// ReportMembershipHistoryConnection is the connection containing edges to ReportMembershipHistory.
+type ReportMembershipHistoryConnection struct {
+	Edges      []*ReportMembershipHistoryEdge `json:"edges"`
+	PageInfo   PageInfo                       `json:"pageInfo"`
+	TotalCount int                            `json:"totalCount"`
+}
+
+func (c *ReportMembershipHistoryConnection) build(nodes []*ReportMembershipHistory, pager *reportmembershiphistoryPager, after *Cursor, first *int, before *Cursor, last *int) {
+	c.PageInfo.HasNextPage = before != nil
+	c.PageInfo.HasPreviousPage = after != nil
+	if first != nil && len(nodes) >= *first+1 {
+		c.PageInfo.HasNextPage = true
+		nodes = nodes[:*first]
+	} else if last != nil && len(nodes) >= *last+1 {
+		c.PageInfo.HasPreviousPage = true
+		nodes = nodes[:*last]
+	}
+	var nodeAt func(int) *ReportMembershipHistory
+	if last != nil {
+		n := len(nodes) - 1
+		nodeAt = func(i int) *ReportMembershipHistory {
+			return nodes[n-i]
+		}
+	} else {
+		nodeAt = func(i int) *ReportMembershipHistory {
+			return nodes[i]
+		}
+	}
+	c.Edges = make([]*ReportMembershipHistoryEdge, len(nodes))
+	for i := range nodes {
+		node := nodeAt(i)
+		c.Edges[i] = &ReportMembershipHistoryEdge{
+			Node:   node,
+			Cursor: pager.toCursor(node),
+		}
+	}
+	if l := len(c.Edges); l > 0 {
+		c.PageInfo.StartCursor = &c.Edges[0].Cursor
+		c.PageInfo.EndCursor = &c.Edges[l-1].Cursor
+	}
+	if c.TotalCount == 0 {
+		c.TotalCount = len(nodes)
+	}
+}
+
+// ReportMembershipHistoryPaginateOption enables pagination customization.
+type ReportMembershipHistoryPaginateOption func(*reportmembershiphistoryPager) error
+
+// WithReportMembershipHistoryOrder configures pagination ordering.
+func WithReportMembershipHistoryOrder(order *ReportMembershipHistoryOrder) ReportMembershipHistoryPaginateOption {
+	if order == nil {
+		order = DefaultReportMembershipHistoryOrder
+	}
+	o := *order
+	return func(pager *reportmembershiphistoryPager) error {
+		if err := o.Direction.Validate(); err != nil {
+			return err
+		}
+		if o.Field == nil {
+			o.Field = DefaultReportMembershipHistoryOrder.Field
+		}
+		pager.order = &o
+		return nil
+	}
+}
+
+// WithReportMembershipHistoryFilter configures pagination filter.
+func WithReportMembershipHistoryFilter(filter func(*ReportMembershipHistoryQuery) (*ReportMembershipHistoryQuery, error)) ReportMembershipHistoryPaginateOption {
+	return func(pager *reportmembershiphistoryPager) error {
+		if filter == nil {
+			return errors.New("ReportMembershipHistoryQuery filter cannot be nil")
+		}
+		pager.filter = filter
+		return nil
+	}
+}
+
+type reportmembershiphistoryPager struct {
+	reverse bool
+	order   *ReportMembershipHistoryOrder
+	filter  func(*ReportMembershipHistoryQuery) (*ReportMembershipHistoryQuery, error)
+}
+
+func newReportMembershipHistoryPager(opts []ReportMembershipHistoryPaginateOption, reverse bool) (*reportmembershiphistoryPager, error) {
+	pager := &reportmembershiphistoryPager{reverse: reverse}
+	for _, opt := range opts {
+		if err := opt(pager); err != nil {
+			return nil, err
+		}
+	}
+	if pager.order == nil {
+		pager.order = DefaultReportMembershipHistoryOrder
+	}
+	return pager, nil
+}
+
+func (p *reportmembershiphistoryPager) applyFilter(query *ReportMembershipHistoryQuery) (*ReportMembershipHistoryQuery, error) {
+	if p.filter != nil {
+		return p.filter(query)
+	}
+	return query, nil
+}
+
+func (p *reportmembershiphistoryPager) toCursor(_m *ReportMembershipHistory) Cursor {
+	return p.order.Field.toCursor(_m)
+}
+
+func (p *reportmembershiphistoryPager) applyCursors(query *ReportMembershipHistoryQuery, after, before *Cursor) (*ReportMembershipHistoryQuery, error) {
+	direction := p.order.Direction
+	if p.reverse {
+		direction = direction.Reverse()
+	}
+	for _, predicate := range entgql.CursorsPredicate(after, before, DefaultReportMembershipHistoryOrder.Field.column, p.order.Field.column, direction) {
+		query = query.Where(predicate)
+	}
+	return query, nil
+}
+
+func (p *reportmembershiphistoryPager) applyOrder(query *ReportMembershipHistoryQuery) *ReportMembershipHistoryQuery {
+	direction := p.order.Direction
+	if p.reverse {
+		direction = direction.Reverse()
+	}
+	query = query.Order(p.order.Field.toTerm(direction.OrderTermOption()))
+	if p.order.Field != DefaultReportMembershipHistoryOrder.Field {
+		query = query.Order(DefaultReportMembershipHistoryOrder.Field.toTerm(direction.OrderTermOption()))
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(p.order.Field.column)
+	}
+	return query
+}
+
+func (p *reportmembershiphistoryPager) orderExpr(query *ReportMembershipHistoryQuery) sql.Querier {
+	direction := p.order.Direction
+	if p.reverse {
+		direction = direction.Reverse()
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(p.order.Field.column)
+	}
+	return sql.ExprFunc(func(b *sql.Builder) {
+		b.Ident(p.order.Field.column).Pad().WriteString(string(direction))
+		if p.order.Field != DefaultReportMembershipHistoryOrder.Field {
+			b.Comma().Ident(DefaultReportMembershipHistoryOrder.Field.column).Pad().WriteString(string(direction))
+		}
+	})
+}
+
+// Paginate executes the query and returns a relay based cursor connection to ReportMembershipHistory.
+func (_m *ReportMembershipHistoryQuery) Paginate(
+	ctx context.Context, after *Cursor, first *int,
+	before *Cursor, last *int, opts ...ReportMembershipHistoryPaginateOption,
+) (*ReportMembershipHistoryConnection, error) {
+	if err := validateFirstLast(first, last); err != nil {
+		return nil, err
+	}
+	pager, err := newReportMembershipHistoryPager(opts, last != nil)
+	if err != nil {
+		return nil, err
+	}
+	if _m, err = pager.applyFilter(_m); err != nil {
+		return nil, err
+	}
+	conn := &ReportMembershipHistoryConnection{Edges: []*ReportMembershipHistoryEdge{}}
+	ignoredEdges := !hasCollectedField(ctx, edgesField)
+	if hasCollectedField(ctx, totalCountField) {
+		hasPagination := after != nil || first != nil || before != nil || last != nil
+		if hasPagination || ignoredEdges {
+			c := _m.Clone()
+			c.ctx.Fields = nil
+			if conn.TotalCount, err = c.CountIDs(ctx); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if (first != nil && *first == 0) || (last != nil && *last == 0) {
+		return conn, nil
+	}
+	if _m, err = pager.applyCursors(_m, after, before); err != nil {
+		return nil, err
+	}
+	limit := paginateLimitSingle(first, last)
+	if field := collectedField(ctx, edgesField, nodeField); field != nil {
+		if err := _m.collectField(ctx, limit == 1, graphql.GetOperationContext(ctx), *field, []string{edgesField, nodeField}); err != nil {
+			return nil, err
+		}
+	}
+	_m = pager.applyOrder(_m)
+	var nodes []*ReportMembershipHistory
+	if limit == 0 {
+		if nodes, err = _m.All(ctx); err != nil {
+			return nil, err
+		}
+	} else {
+		window, offset := limit, 0
+		for len(nodes) < limit {
+			fetchCtx, rawCount := contextx.WithRawCount(ctx)
+			batch, err := _m.clonePage().Limit(window).Offset(offset).All(fetchCtx)
+			if err != nil {
+				return nil, err
+			}
+			nodes = append(nodes, batch...)
+			if rawCount.Value(len(batch)) < window {
+				break
+			}
+			offset += window
+			window *= 2
+		}
+	}
+	conn.build(nodes, pager, after, first, before, last)
+	return conn, nil
+}
+
+var (
+	// ReportMembershipHistoryOrderFieldHistoryTime orders ReportMembershipHistory by history_time.
+	ReportMembershipHistoryOrderFieldHistoryTime = &ReportMembershipHistoryOrderField{
+		Value: func(_m *ReportMembershipHistory) (ent.Value, error) {
+			return _m.HistoryTime, nil
+		},
+		column: reportmembershiphistory.FieldHistoryTime,
+		toTerm: reportmembershiphistory.ByHistoryTime,
+		toCursor: func(_m *ReportMembershipHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.HistoryTime,
+			}
+		},
+	}
+	// ReportMembershipHistoryOrderFieldCreatedAt orders ReportMembershipHistory by created_at.
+	ReportMembershipHistoryOrderFieldCreatedAt = &ReportMembershipHistoryOrderField{
+		Value: func(_m *ReportMembershipHistory) (ent.Value, error) {
+			return _m.CreatedAt, nil
+		},
+		column: reportmembershiphistory.FieldCreatedAt,
+		toTerm: reportmembershiphistory.ByCreatedAt,
+		toCursor: func(_m *ReportMembershipHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.CreatedAt,
+			}
+		},
+	}
+	// ReportMembershipHistoryOrderFieldUpdatedAt orders ReportMembershipHistory by updated_at.
+	ReportMembershipHistoryOrderFieldUpdatedAt = &ReportMembershipHistoryOrderField{
+		Value: func(_m *ReportMembershipHistory) (ent.Value, error) {
+			return _m.UpdatedAt, nil
+		},
+		column: reportmembershiphistory.FieldUpdatedAt,
+		toTerm: reportmembershiphistory.ByUpdatedAt,
+		toCursor: func(_m *ReportMembershipHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.UpdatedAt,
+			}
+		},
+	}
+	// ReportMembershipHistoryOrderFieldRole orders ReportMembershipHistory by role.
+	ReportMembershipHistoryOrderFieldRole = &ReportMembershipHistoryOrderField{
+		Value: func(_m *ReportMembershipHistory) (ent.Value, error) {
+			return _m.Role, nil
+		},
+		column: reportmembershiphistory.FieldRole,
+		toTerm: reportmembershiphistory.ByRole,
+		toCursor: func(_m *ReportMembershipHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Role,
+			}
+		},
+	}
+)
+
+// String implement fmt.Stringer interface.
+func (f ReportMembershipHistoryOrderField) String() string {
+	var str string
+	switch f.column {
+	case ReportMembershipHistoryOrderFieldHistoryTime.column:
+		str = "history_time"
+	case ReportMembershipHistoryOrderFieldCreatedAt.column:
+		str = "created_at"
+	case ReportMembershipHistoryOrderFieldUpdatedAt.column:
+		str = "updated_at"
+	case ReportMembershipHistoryOrderFieldRole.column:
+		str = "ROLE"
+	}
+	return str
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (f ReportMembershipHistoryOrderField) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(f.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (f *ReportMembershipHistoryOrderField) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("ReportMembershipHistoryOrderField %T must be a string", v)
+	}
+	switch str {
+	case "history_time":
+		*f = *ReportMembershipHistoryOrderFieldHistoryTime
+	case "created_at":
+		*f = *ReportMembershipHistoryOrderFieldCreatedAt
+	case "updated_at":
+		*f = *ReportMembershipHistoryOrderFieldUpdatedAt
+	case "ROLE":
+		*f = *ReportMembershipHistoryOrderFieldRole
+	default:
+		return fmt.Errorf("%s is not a valid ReportMembershipHistoryOrderField", str)
+	}
+	return nil
+}
+
+// ReportMembershipHistoryOrderField defines the ordering field of ReportMembershipHistory.
+type ReportMembershipHistoryOrderField struct {
+	// Value extracts the ordering value from the given ReportMembershipHistory.
+	Value    func(*ReportMembershipHistory) (ent.Value, error)
+	column   string // field or computed.
+	toTerm   func(...sql.OrderTermOption) reportmembershiphistory.OrderOption
+	toCursor func(*ReportMembershipHistory) Cursor
+}
+
+// ReportMembershipHistoryOrder defines the ordering of ReportMembershipHistory.
+type ReportMembershipHistoryOrder struct {
+	Direction OrderDirection                     `json:"direction"`
+	Field     *ReportMembershipHistoryOrderField `json:"field"`
+}
+
+// DefaultReportMembershipHistoryOrder is the default ordering of ReportMembershipHistory.
+var DefaultReportMembershipHistoryOrder = &ReportMembershipHistoryOrder{
+	Direction: entgql.OrderDirectionAsc,
+	Field: &ReportMembershipHistoryOrderField{
+		Value: func(_m *ReportMembershipHistory) (ent.Value, error) {
+			return _m.ID, nil
+		},
+		column: reportmembershiphistory.FieldID,
+		toTerm: reportmembershiphistory.ByID,
+		toCursor: func(_m *ReportMembershipHistory) Cursor {
+			return Cursor{ID: _m.ID}
+		},
+	},
+}
+
+// ToEdge converts ReportMembershipHistory into ReportMembershipHistoryEdge.
+func (_m *ReportMembershipHistory) ToEdge(order *ReportMembershipHistoryOrder) *ReportMembershipHistoryEdge {
+	if order == nil {
+		order = DefaultReportMembershipHistoryOrder
+	}
+	return &ReportMembershipHistoryEdge{
+		Node:   _m,
+		Cursor: order.Field.toCursor(_m),
+	}
+}
+
 // ReviewHistoryEdge is the edge representation of ReviewHistory.
 type ReviewHistoryEdge struct {
 	Node   *ReviewHistory `json:"node"`
@@ -19111,6 +20632,34 @@ var (
 			}
 		},
 	}
+	// ReviewHistoryOrderFieldInternalOwner orders ReviewHistory by internal_owner.
+	ReviewHistoryOrderFieldInternalOwner = &ReviewHistoryOrderField{
+		Value: func(_m *ReviewHistory) (ent.Value, error) {
+			return _m.InternalOwner, nil
+		},
+		column: reviewhistory.FieldInternalOwner,
+		toTerm: reviewhistory.ByInternalOwner,
+		toCursor: func(_m *ReviewHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.InternalOwner,
+			}
+		},
+	}
+	// ReviewHistoryOrderFieldDelegateName orders ReviewHistory by delegate_name.
+	ReviewHistoryOrderFieldDelegateName = &ReviewHistoryOrderField{
+		Value: func(_m *ReviewHistory) (ent.Value, error) {
+			return _m.DelegateName, nil
+		},
+		column: reviewhistory.FieldDelegateName,
+		toTerm: reviewhistory.ByDelegateName,
+		toCursor: func(_m *ReviewHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.DelegateName,
+			}
+		},
+	}
 	// ReviewHistoryOrderFieldExternalOwnerID orders ReviewHistory by external_owner_id.
 	ReviewHistoryOrderFieldExternalOwnerID = &ReviewHistoryOrderField{
 		Value: func(_m *ReviewHistory) (ent.Value, error) {
@@ -19167,6 +20716,10 @@ func (f ReviewHistoryOrderField) String() string {
 		str = "updated_at"
 	case ReviewHistoryOrderFieldExternalID.column:
 		str = "external_id"
+	case ReviewHistoryOrderFieldInternalOwner.column:
+		str = "internal_owner"
+	case ReviewHistoryOrderFieldDelegateName.column:
+		str = "delegate_name"
 	case ReviewHistoryOrderFieldExternalOwnerID.column:
 		str = "external_owner_id"
 	case ReviewHistoryOrderFieldTitle.column:
@@ -19197,6 +20750,10 @@ func (f *ReviewHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ReviewHistoryOrderFieldUpdatedAt
 	case "external_id":
 		*f = *ReviewHistoryOrderFieldExternalID
+	case "internal_owner":
+		*f = *ReviewHistoryOrderFieldInternalOwner
+	case "delegate_name":
+		*f = *ReviewHistoryOrderFieldDelegateName
 	case "external_owner_id":
 		*f = *ReviewHistoryOrderFieldExternalOwnerID
 	case "title":
@@ -19513,6 +21070,20 @@ var (
 			}
 		},
 	}
+	// RiskHistoryOrderFieldExternalID orders RiskHistory by external_id.
+	RiskHistoryOrderFieldExternalID = &RiskHistoryOrderField{
+		Value: func(_m *RiskHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: riskhistory.FieldExternalID,
+		toTerm: riskhistory.ByExternalID,
+		toCursor: func(_m *RiskHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// RiskHistoryOrderFieldStakeholderName orders RiskHistory by stakeholder_name.
 	RiskHistoryOrderFieldStakeholderName = &RiskHistoryOrderField{
 		Value: func(_m *RiskHistory) (ent.Value, error) {
@@ -19538,20 +21109,6 @@ var (
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.DelegateName,
-			}
-		},
-	}
-	// RiskHistoryOrderFieldExternalID orders RiskHistory by external_id.
-	RiskHistoryOrderFieldExternalID = &RiskHistoryOrderField{
-		Value: func(_m *RiskHistory) (ent.Value, error) {
-			return _m.ExternalID, nil
-		},
-		column: riskhistory.FieldExternalID,
-		toTerm: riskhistory.ByExternalID,
-		toCursor: func(_m *RiskHistory) Cursor {
-			return Cursor{
-				ID:    _m.ID,
-				Value: _m.ExternalID,
 			}
 		},
 	}
@@ -19805,14 +21362,81 @@ var (
 	// RiskHistoryOrderFieldResidualScore orders RiskHistory by residual_score.
 	RiskHistoryOrderFieldResidualScore = &RiskHistoryOrderField{
 		Value: func(_m *RiskHistory) (ent.Value, error) {
+			// allow for nil values for fields
+			if _m.ResidualScore == nil {
+				return nil, nil
+			}
 			return _m.ResidualScore, nil
 		},
 		column: riskhistory.FieldResidualScore,
-		toTerm: riskhistory.ByResidualScore,
+		toTerm: func(opts ...sql.OrderTermOption) riskhistory.OrderOption {
+			opts = append(opts, sql.OrderNullsLast())
+			return riskhistory.ByResidualScore(opts...)
+		},
 		toCursor: func(_m *RiskHistory) Cursor {
+			if _m.ResidualScore == nil {
+				return Cursor{
+					ID:    _m.ID,
+					Value: nil, // handle nil values for fields
+				}
+			}
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.ResidualScore,
+			}
+		},
+	}
+	// RiskHistoryOrderFieldResidualImpact orders RiskHistory by residual_impact.
+	RiskHistoryOrderFieldResidualImpact = &RiskHistoryOrderField{
+		Value: func(_m *RiskHistory) (ent.Value, error) {
+			// allow for nil values for fields
+			if _m.ResidualImpact == nil {
+				return nil, nil
+			}
+			return _m.ResidualImpact, nil
+		},
+		column: riskhistory.FieldResidualImpact,
+		toTerm: func(opts ...sql.OrderTermOption) riskhistory.OrderOption {
+			opts = append(opts, sql.OrderNullsLast())
+			return riskhistory.ByResidualImpact(opts...)
+		},
+		toCursor: func(_m *RiskHistory) Cursor {
+			if _m.ResidualImpact == nil {
+				return Cursor{
+					ID:    _m.ID,
+					Value: nil, // handle nil values for fields
+				}
+			}
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ResidualImpact,
+			}
+		},
+	}
+	// RiskHistoryOrderFieldResidualLikelihood orders RiskHistory by residual_likelihood.
+	RiskHistoryOrderFieldResidualLikelihood = &RiskHistoryOrderField{
+		Value: func(_m *RiskHistory) (ent.Value, error) {
+			// allow for nil values for fields
+			if _m.ResidualLikelihood == nil {
+				return nil, nil
+			}
+			return _m.ResidualLikelihood, nil
+		},
+		column: riskhistory.FieldResidualLikelihood,
+		toTerm: func(opts ...sql.OrderTermOption) riskhistory.OrderOption {
+			opts = append(opts, sql.OrderNullsLast())
+			return riskhistory.ByResidualLikelihood(opts...)
+		},
+		toCursor: func(_m *RiskHistory) Cursor {
+			if _m.ResidualLikelihood == nil {
+				return Cursor{
+					ID:    _m.ID,
+					Value: nil, // handle nil values for fields
+				}
+			}
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ResidualLikelihood,
 			}
 		},
 	}
@@ -19842,12 +21466,12 @@ func (f RiskHistoryOrderField) String() string {
 		str = "created_at"
 	case RiskHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case RiskHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case RiskHistoryOrderFieldStakeholderName.column:
 		str = "stakeholder_name"
 	case RiskHistoryOrderFieldDelegateName.column:
 		str = "delegate_name"
-	case RiskHistoryOrderFieldExternalID.column:
-		str = "external_id"
 	case RiskHistoryOrderFieldObservedAt.column:
 		str = "observed_at"
 	case RiskHistoryOrderFieldName.column:
@@ -19876,6 +21500,10 @@ func (f RiskHistoryOrderField) String() string {
 		str = "next_review_due_at"
 	case RiskHistoryOrderFieldResidualScore.column:
 		str = "residual_score"
+	case RiskHistoryOrderFieldResidualImpact.column:
+		str = "residual_impact"
+	case RiskHistoryOrderFieldResidualLikelihood.column:
+		str = "residual_likelihood"
 	case RiskHistoryOrderFieldRiskDecision.column:
 		str = "risk_decision"
 	}
@@ -19900,12 +21528,12 @@ func (f *RiskHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *RiskHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *RiskHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *RiskHistoryOrderFieldExternalID
 	case "stakeholder_name":
 		*f = *RiskHistoryOrderFieldStakeholderName
 	case "delegate_name":
 		*f = *RiskHistoryOrderFieldDelegateName
-	case "external_id":
-		*f = *RiskHistoryOrderFieldExternalID
 	case "observed_at":
 		*f = *RiskHistoryOrderFieldObservedAt
 	case "name":
@@ -19934,6 +21562,10 @@ func (f *RiskHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *RiskHistoryOrderFieldNextReviewDueAt
 	case "residual_score":
 		*f = *RiskHistoryOrderFieldResidualScore
+	case "residual_impact":
+		*f = *RiskHistoryOrderFieldResidualImpact
+	case "residual_likelihood":
+		*f = *RiskHistoryOrderFieldResidualLikelihood
 	case "risk_decision":
 		*f = *RiskHistoryOrderFieldRiskDecision
 	default:
@@ -21096,6 +22728,20 @@ var (
 			}
 		},
 	}
+	// SubcontrolHistoryOrderFieldExternalID orders SubcontrolHistory by external_id.
+	SubcontrolHistoryOrderFieldExternalID = &SubcontrolHistoryOrderField{
+		Value: func(_m *SubcontrolHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: subcontrolhistory.FieldExternalID,
+		toTerm: subcontrolhistory.ByExternalID,
+		toCursor: func(_m *SubcontrolHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// SubcontrolHistoryOrderFieldTitle orders SubcontrolHistory by title.
 	SubcontrolHistoryOrderFieldTitle = &SubcontrolHistoryOrderField{
 		Value: func(_m *SubcontrolHistory) (ent.Value, error) {
@@ -21219,6 +22865,8 @@ func (f SubcontrolHistoryOrderField) String() string {
 		str = "created_at"
 	case SubcontrolHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case SubcontrolHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case SubcontrolHistoryOrderFieldTitle.column:
 		str = "title"
 	case SubcontrolHistoryOrderFieldStatus.column:
@@ -21255,6 +22903,8 @@ func (f *SubcontrolHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *SubcontrolHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *SubcontrolHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *SubcontrolHistoryOrderFieldExternalID
 	case "title":
 		*f = *SubcontrolHistoryOrderFieldTitle
 	case "STATUS":
@@ -21941,6 +23591,20 @@ var (
 			}
 		},
 	}
+	// SystemDetailHistoryOrderFieldExternalID orders SystemDetailHistory by external_id.
+	SystemDetailHistoryOrderFieldExternalID = &SystemDetailHistoryOrderField{
+		Value: func(_m *SystemDetailHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: systemdetailhistory.FieldExternalID,
+		toTerm: systemdetailhistory.ByExternalID,
+		toCursor: func(_m *SystemDetailHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// SystemDetailHistoryOrderFieldSystemName orders SystemDetailHistory by system_name.
 	SystemDetailHistoryOrderFieldSystemName = &SystemDetailHistoryOrderField{
 		Value: func(_m *SystemDetailHistory) (ent.Value, error) {
@@ -21967,6 +23631,8 @@ func (f SystemDetailHistoryOrderField) String() string {
 		str = "created_at"
 	case SystemDetailHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case SystemDetailHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case SystemDetailHistoryOrderFieldSystemName.column:
 		str = "system_name"
 	}
@@ -21991,6 +23657,8 @@ func (f *SystemDetailHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *SystemDetailHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *SystemDetailHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *SystemDetailHistoryOrderFieldExternalID
 	case "system_name":
 		*f = *SystemDetailHistoryOrderFieldSystemName
 	default:
@@ -22303,6 +23971,20 @@ var (
 			}
 		},
 	}
+	// TaskHistoryOrderFieldExternalID orders TaskHistory by external_id.
+	TaskHistoryOrderFieldExternalID = &TaskHistoryOrderField{
+		Value: func(_m *TaskHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: taskhistory.FieldExternalID,
+		toTerm: taskhistory.ByExternalID,
+		toCursor: func(_m *TaskHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// TaskHistoryOrderFieldTitle orders TaskHistory by title.
 	TaskHistoryOrderFieldTitle = &TaskHistoryOrderField{
 		Value: func(_m *TaskHistory) (ent.Value, error) {
@@ -22439,6 +24121,8 @@ func (f TaskHistoryOrderField) String() string {
 		str = "created_at"
 	case TaskHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case TaskHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case TaskHistoryOrderFieldTitle.column:
 		str = "title"
 	case TaskHistoryOrderFieldStatus.column:
@@ -22475,6 +24159,8 @@ func (f *TaskHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *TaskHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *TaskHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *TaskHistoryOrderFieldExternalID
 	case "title":
 		*f = *TaskHistoryOrderFieldTitle
 	case "STATUS":
@@ -22799,6 +24485,20 @@ var (
 			}
 		},
 	}
+	// TemplateHistoryOrderFieldExternalID orders TemplateHistory by external_id.
+	TemplateHistoryOrderFieldExternalID = &TemplateHistoryOrderField{
+		Value: func(_m *TemplateHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: templatehistory.FieldExternalID,
+		toTerm: templatehistory.ByExternalID,
+		toCursor: func(_m *TemplateHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// TemplateHistoryOrderFieldName orders TemplateHistory by name.
 	TemplateHistoryOrderFieldName = &TemplateHistoryOrderField{
 		Value: func(_m *TemplateHistory) (ent.Value, error) {
@@ -22853,6 +24553,8 @@ func (f TemplateHistoryOrderField) String() string {
 		str = "created_at"
 	case TemplateHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case TemplateHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case TemplateHistoryOrderFieldName.column:
 		str = "name"
 	case TemplateHistoryOrderFieldTemplateType.column:
@@ -22881,6 +24583,8 @@ func (f *TemplateHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *TemplateHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *TemplateHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *TemplateHistoryOrderFieldExternalID
 	case "name":
 		*f = *TemplateHistoryOrderFieldName
 	case "TEMPLATE_TYPE":
@@ -27071,6 +28775,20 @@ var (
 			}
 		},
 	}
+	// VendorRiskScoreHistoryOrderFieldExternalID orders VendorRiskScoreHistory by external_id.
+	VendorRiskScoreHistoryOrderFieldExternalID = &VendorRiskScoreHistoryOrderField{
+		Value: func(_m *VendorRiskScoreHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: vendorriskscorehistory.FieldExternalID,
+		toTerm: vendorriskscorehistory.ByExternalID,
+		toCursor: func(_m *VendorRiskScoreHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// VendorRiskScoreHistoryOrderFieldQuestionKey orders VendorRiskScoreHistory by question_key.
 	VendorRiskScoreHistoryOrderFieldQuestionKey = &VendorRiskScoreHistoryOrderField{
 		Value: func(_m *VendorRiskScoreHistory) (ent.Value, error) {
@@ -27153,6 +28871,8 @@ func (f VendorRiskScoreHistoryOrderField) String() string {
 		str = "created_at"
 	case VendorRiskScoreHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case VendorRiskScoreHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case VendorRiskScoreHistoryOrderFieldQuestionKey.column:
 		str = "question_key"
 	case VendorRiskScoreHistoryOrderFieldQuestionCategory.column:
@@ -27185,6 +28905,8 @@ func (f *VendorRiskScoreHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *VendorRiskScoreHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *VendorRiskScoreHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *VendorRiskScoreHistoryOrderFieldExternalID
 	case "question_key":
 		*f = *VendorRiskScoreHistoryOrderFieldQuestionKey
 	case "question_category":
@@ -27867,6 +29589,20 @@ var (
 			}
 		},
 	}
+	// VulnerabilityHistoryOrderFieldExternalID orders VulnerabilityHistory by external_id.
+	VulnerabilityHistoryOrderFieldExternalID = &VulnerabilityHistoryOrderField{
+		Value: func(_m *VulnerabilityHistory) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: vulnerabilityhistory.FieldExternalID,
+		toTerm: vulnerabilityhistory.ByExternalID,
+		toCursor: func(_m *VulnerabilityHistory) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// VulnerabilityHistoryOrderFieldInternalOwner orders VulnerabilityHistory by internal_owner.
 	VulnerabilityHistoryOrderFieldInternalOwner = &VulnerabilityHistoryOrderField{
 		Value: func(_m *VulnerabilityHistory) (ent.Value, error) {
@@ -27906,20 +29642,6 @@ var (
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.SecurityLevel,
-			}
-		},
-	}
-	// VulnerabilityHistoryOrderFieldExternalID orders VulnerabilityHistory by external_id.
-	VulnerabilityHistoryOrderFieldExternalID = &VulnerabilityHistoryOrderField{
-		Value: func(_m *VulnerabilityHistory) (ent.Value, error) {
-			return _m.ExternalID, nil
-		},
-		column: vulnerabilityhistory.FieldExternalID,
-		toTerm: vulnerabilityhistory.ByExternalID,
-		toCursor: func(_m *VulnerabilityHistory) Cursor {
-			return Cursor{
-				ID:    _m.ID,
-				Value: _m.ExternalID,
 			}
 		},
 	}
@@ -27991,14 +29713,14 @@ func (f VulnerabilityHistoryOrderField) String() string {
 		str = "created_at"
 	case VulnerabilityHistoryOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case VulnerabilityHistoryOrderFieldExternalID.column:
+		str = "external_id"
 	case VulnerabilityHistoryOrderFieldInternalOwner.column:
 		str = "internal_owner"
 	case VulnerabilityHistoryOrderFieldExternalOwnerID.column:
 		str = "external_owner_id"
 	case VulnerabilityHistoryOrderFieldSecurityLevel.column:
 		str = "security_level"
-	case VulnerabilityHistoryOrderFieldExternalID.column:
-		str = "external_id"
 	case VulnerabilityHistoryOrderFieldCveID.column:
 		str = "cve_id"
 	case VulnerabilityHistoryOrderFieldCategory.column:
@@ -28029,14 +29751,14 @@ func (f *VulnerabilityHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *VulnerabilityHistoryOrderFieldCreatedAt
 	case "updated_at":
 		*f = *VulnerabilityHistoryOrderFieldUpdatedAt
+	case "external_id":
+		*f = *VulnerabilityHistoryOrderFieldExternalID
 	case "internal_owner":
 		*f = *VulnerabilityHistoryOrderFieldInternalOwner
 	case "external_owner_id":
 		*f = *VulnerabilityHistoryOrderFieldExternalOwnerID
 	case "security_level":
 		*f = *VulnerabilityHistoryOrderFieldSecurityLevel
-	case "external_id":
-		*f = *VulnerabilityHistoryOrderFieldExternalID
 	case "cve_id":
 		*f = *VulnerabilityHistoryOrderFieldCveID
 	case "category":
@@ -29465,6 +31187,16 @@ func (_q *OrgMembershipHistoryQuery) clonePage() *OrgMembershipHistoryQuery {
 }
 
 // clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
+func (_q *OrganizationBrandingSettingHistoryQuery) clonePage() *OrganizationBrandingSettingHistoryQuery {
+	if _q == nil {
+		return nil
+	}
+	c := _q.Clone()
+	c.loadTotal = _q.loadTotal
+	return c
+}
+
+// clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
 func (_q *OrganizationHistoryQuery) clonePage() *OrganizationHistoryQuery {
 	if _q == nil {
 		return nil
@@ -29526,6 +31258,26 @@ func (_q *ProgramMembershipHistoryQuery) clonePage() *ProgramMembershipHistoryQu
 
 // clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
 func (_q *RemediationHistoryQuery) clonePage() *RemediationHistoryQuery {
+	if _q == nil {
+		return nil
+	}
+	c := _q.Clone()
+	c.loadTotal = _q.loadTotal
+	return c
+}
+
+// clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
+func (_q *ReportHistoryQuery) clonePage() *ReportHistoryQuery {
+	if _q == nil {
+		return nil
+	}
+	c := _q.Clone()
+	c.loadTotal = _q.loadTotal
+	return c
+}
+
+// clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
+func (_q *ReportMembershipHistoryQuery) clonePage() *ReportMembershipHistoryQuery {
 	if _q == nil {
 		return nil
 	}

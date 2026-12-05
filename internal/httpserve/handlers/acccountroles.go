@@ -5,13 +5,11 @@ import (
 
 	echo "github.com/theopenlane/echox"
 
-	"github.com/theopenlane/utils/rout"
-
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
 
 	models "github.com/theopenlane/core/common/openapi"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // AccountAccessHandler list roles a subject has access to in relation an object
@@ -44,7 +42,7 @@ func (h *Handler) AccountRolesHandler(ctx echo.Context) error {
 			}
 
 			resp := &models.AccountRolesResponse{
-				Reply:       rout.Reply{Success: true},
+				Success:     true,
 				ObjectRoles: objectRoles,
 			}
 

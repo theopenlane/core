@@ -14,7 +14,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationpreference"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
 )
 
@@ -86,12 +86,7 @@ func (r *mutationResolver) CreateBulkCSVNotificationPreference(ctx context.Conte
 		return nil, err
 	}
 
-	inputs := make([]*generated.CreateNotificationPreferenceInput, 0, len(data))
-	for i := range data {
-		inputs = append(inputs, &data[i].Input)
-	}
-
-	return r.bulkCreateNotificationPreference(ctx, inputs)
+	return r.bulkCreateCSVNotificationPreference(ctx, data)
 }
 
 // UpdateBulkNotificationPreference is the resolver for the updateBulkNotificationPreference field.

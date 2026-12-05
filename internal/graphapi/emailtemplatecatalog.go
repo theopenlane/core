@@ -1,18 +1,25 @@
 package graphapi
 
 import (
+	"slices"
+
+	"github.com/samber/lo"
+
+	"github.com/theopenlane/core/common/models"
+	"github.com/theopenlane/core/v2/internal/graphapi/model"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/email"
-	integrationsruntime "github.com/theopenlane/core/v2/internal/integrations/runtime"
 )
+
+// catalogVariables combines the shared template variables with one catalog entry's own variables
+func catalogVariables(shared, entry []models.TemplateVariable) []*model.TemplateVariable {
+	return lo.Map(slices.Concat(shared, entry), func(v models.TemplateVariable, _ int) *model.TemplateVariable {
+		return &model.TemplateVariable{Name: v.Name, Description: v.Description}
+	})
+}
 
 // emailRuntimeClient resolves the runtime email client from the process-wide integrations runtime
 func (r *queryResolver) emailRuntimeClient() (*email.Client, error) {
-	rt := integrationsruntime.Default()
-	if rt == nil {
-		return nil, ErrEmailClientNotAvailable
-	}
-
-	client, ok := rt.Registry().RuntimeClient(email.DefinitionID.ID())
+	_, client, ok := runtimeClient(email.DefinitionID.ID())
 	if !ok {
 		return nil, ErrEmailClientNotAvailable
 	}

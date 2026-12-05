@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"reflect"
 	"strings"
 
@@ -20,7 +21,6 @@ import (
 	"github.com/theopenlane/echox/middleware/echocontext"
 	"github.com/theopenlane/gqlgen-plugins/graphutils"
 	"github.com/theopenlane/iam/auth"
-	"github.com/theopenlane/iam/fgax"
 	"github.com/theopenlane/utils/rout"
 
 	"github.com/theopenlane/core/common/enums"
@@ -29,9 +29,9 @@ import (
 	"github.com/theopenlane/core/v2/internal/objects"
 	"github.com/theopenlane/core/v2/internal/objects/store"
 	"github.com/theopenlane/core/v2/internal/objects/upload"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	pkgobjects "github.com/theopenlane/core/v2/pkg/objects"
+	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/jsonx"
 )
 
 // CSV and GraphQL defaults used across helper functions.
@@ -442,8 +442,8 @@ func walkCSVStructFields(t reflect.Type, prefixes []string, visitor csvFieldVisi
 		prefixes = []string{""}
 	}
 
-	for i := 0; i < t.NumField(); i++ {
-		field := t.Field(i)
+	for field := range t.Fields() {
+		field := field
 		if field.PkgPath != "" {
 			continue
 		}
@@ -547,8 +547,8 @@ func csvEmbeddedHeaderSet(t reflect.Type) map[string]struct{} {
 		return set
 	}
 
-	for i := 0; i < t.NumField(); i++ {
-		field := t.Field(i)
+	for field := range t.Fields() {
+		field := field
 		if field.Anonymous {
 			collectCSVHeaderNames(field.Type, set, []string{""})
 			continue
@@ -742,8 +742,8 @@ func normalizeCSVEnumValue(v reflect.Value, cache map[reflect.Type]enumInfo) {
 		return
 	}
 
-	for i := 0; i < v.NumField(); i++ {
-		field := v.Field(i)
+	for _, field := range v.Fields() {
+		field := field
 		if !field.CanSet() {
 			// Skip unexported or non-settable fields to avoid reflection panics
 			continue
@@ -1120,21 +1120,6 @@ func SetOrganizationInAuthContext(ctx context.Context, inputOrgID *string) (cont
 	return auth.ResolveOrganizationForContext(ctx, inputOrgID)
 }
 
-// CheckCallerOrgMembership checks if the caller in context holds any role in orgID
-func CheckCallerOrgMembership(ctx context.Context, authz fgax.Client, orgID string) (bool, error) {
-	caller, ok := auth.CallerFromContext(ctx)
-	if !ok {
-		return false, auth.ErrNoAuthUser
-	}
-
-	return authz.CheckOrgAccess(ctx, fgax.AccessCheck{
-		SubjectID:   caller.SubjectID,
-		SubjectType: caller.SubjectType(),
-		ObjectID:    orgID,
-		Relation:    fgax.CanViewOrg,
-	})
-}
-
 // SetOrganizationInAuthContextBulkRequest sets the organization in the auth context based on the input if it is not already set.
 // In most cases this is a no-op because the organization id is set in the auth middleware.
 // In the case of personal access tokens, this is necessary to ensure the organization id is set.
@@ -1235,9 +1220,7 @@ func applyUploadMetadataFromVariables(variables map[string]any, uploadArg string
 	}
 
 	if rawMetadata, ok := metadata["metadata"].(map[string]any); ok {
-		for k, v := range rawMetadata {
-			upload.Metadata[k] = v
-		}
+		maps.Copy(upload.Metadata, rawMetadata)
 	}
 }
 

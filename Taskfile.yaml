@@ -33,6 +33,8 @@ env:
   TEST_DB_CONTAINER_EXPIRY: "20" # in minutes
   TEST_FGA_URL: "localhost:8080"
   ENV: config
+  # match the server, which runs in UTC
+  TZ: UTC
   # go build
   GOFLAGS: -buildvcs=false
   # for test container settings
@@ -79,7 +81,7 @@ tasks:
       - task: go:fmt
 
   generate:checksums:
-    desc: Generate with checksum tracking for CI optimization
+    desc: Generate with checksum tracking optimization
     aliases: [generate]
     env:
       GOFLAGS: "{{.GO_INLINE_FLAG}}"
@@ -87,10 +89,55 @@ tasks:
       - task: generate:onboarding:smart
       - task: generate:core
       - task: generate:catalog:smart
-      - task: fga:generate
     cmds:
+      # after generate:core, which writes the schema snapshot it reads
+      - task: fga:generate
       - task: generate:openapi:smart
       - task: tidy
+
+  generate:core:ci:
+    desc: CI check that ent and graphql generated code is up to date
+    env:
+      GOFLAGS: "{{.GO_INLINE_FLAG}}"
+    cmds:
+      - task: generate:core
+      - task: tidy
+      - task: check:clean
+
+  generate:other:ci:
+    desc: CI check that catalog and onboarding generated code is up to date, openapi is covered by config:ci
+    env:
+      GOFLAGS: "{{.GO_INLINE_FLAG}}"
+    deps:
+      - task: generate:onboarding:smart
+      - task: generate:catalog:smart
+    cmds:
+      - task: tidy
+      - task: check:clean
+
+  check:clean:
+    desc: fails when generate left changes in the working tree
+    cmds:
+      - "git config --global --add safe.directory /workdir"
+      - |
+        status=$(git status --porcelain)
+        if [ -n "$status" ]; then
+        echo "detected git diff after running generate; please re-run tasks"
+        echo "$status"
+        if [ -n "${BUILDKITE_STEP_KEY:-}" ]; then
+        mkdir -p generated-patches
+        git add -A
+        git diff --cached --binary > "generated-patches/${BUILDKITE_STEP_KEY}.patch"
+        pr_repo=$(echo "${BUILDKITE_PULL_REQUEST_REPO:-}" | sed -E 's#^.*github.com[:/]##; s#\.git$##')
+        repo=$(echo "${BUILDKITE_REPO:-}" | sed -E 's#^.*github.com[:/]##; s#\.git$##')
+        # commit_generated commits the patch on our own branches, forks main and tags still fail
+        if [ "${BUILDKITE_BRANCH:-}" != "main" ] && [ -z "${BUILDKITE_TAG:-}" ] && { [ -z "$pr_repo" ] || [ "$pr_repo" = "$repo" ]; }; then
+        echo "saved patch for commit_generated"
+        exit 0
+        fi
+        fi
+        exit 1
+        fi
 
   generate:core:
     desc: Run ent and graphql code generation (serial dependency chain)
@@ -109,8 +156,11 @@ tasks:
       - internal/ent/schema/**/*.go
       - internal/ent/generate/**/*.go
       - internal/ent/mixin/**/*.go
-      - internal/ent/templates/**/*
+      - internal/ent/generate/templates/**/*
       - internal/ent/taskrules/**/*.go
+      - common/enums/**/*.go
+      - fga/generate/schemaparse/**/*.go
+      - exclude: '**/*_test.go'
     generates:
       - internal/ent/generated/**/*.go
       - internal/ent/entityops/**/*.go
@@ -149,6 +199,7 @@ tasks:
       - pkg/catalog/**/*.go
       - pkg/catalog/**/*.yaml
       - common/models/catalog.go
+      - exclude: '**/*_test.go'
     generates:
       - pkg/catalog/gencatalog/*.go
       - pkg/catalog/**/*.json
@@ -180,6 +231,7 @@ tasks:
     sources:
       - internal/httpserve/**/*.go
       - common/openapi/*.go
+      - exclude: internal/httpserve/**/*_test.go
     generates:
       - internal/httpserve/specs/openlane.openapi.json
       - internal/httpserve/specs/openlane.openapi.yaml
@@ -316,7 +368,14 @@ tasks:
     deps:
       - go:lint:custom
     cmds:
-      - ./bin/custom-gcl run --config=.golangci.yaml --verbose
+      - |
+        ./bin/custom-gcl run --config=.golangci.yaml --verbose $(
+          go list ./... \
+          | grep -v generated \
+          | grep -vE '^github.com/theopenlane/core(/v[0-9]+)?$' \
+          | sed -E 's|^github.com/theopenlane/core(/v[0-9]+)?/||' \
+          | sed 's|^|./|'
+        )
 
   go:lint:local:
     desc: runs all the ci linter tasks in parallel for local linting equivalent to ci
@@ -357,6 +416,15 @@ tasks:
           | sed -E 's|^github.com/theopenlane/core(/v[0-9]+)?/||' \
           | sed 's|^|./|'
         )
+
+  go:lint:ci:common:
+    silent: true
+    desc: runs golangci-lint on the common module for CI, it is a separate module so the root lint does not cover it
+    deps:
+      - go:lint:custom
+    dir: common
+    cmds:
+      - ../bin/custom-gcl run --config=../.golangci.yaml --verbose ./...
 
   go:test:
     desc: runs and outputs results of created go tests
@@ -418,16 +486,21 @@ tasks:
       GOFLAGS: "{{.GO_INLINE_FLAG}}"
     aliases: ['testsum:ci']
     cmds:
-      - go run gotest.tools/gotestsum@latest --junitfile junit.xml --junitfile-hide-empty-pkg --packages "./..." --format-hide-empty-pkg --format-icons hivis --rerun-fails=3 --rerun-fails-run-root-test  --hide-summary output -- -p 20 -timeout 20m -coverprofile=coverage.out -tags test
+      - go tool gotestsum --junitfile junit.xml --junitfile-hide-empty-pkg --packages "./..." --format-hide-empty-pkg --format-icons hivis --rerun-fails=3 --hide-summary output -- -p 20 -timeout 20m -coverprofile=coverage.out -tags test
 
   go:testsum:ci:graph:
-    desc: runs tests only graph tests using gotestsum for CI
+    desc: runs tests only graph tests using gotestsum for CI, sharded by BUILDKITE_PARALLEL_JOB / BUILDKITE_PARALLEL_JOB_COUNT
     silent: true
     env:
       GOFLAGS: "{{.GO_INLINE_FLAG}}"
     aliases: ['testsum:ci:graph']
     cmds:
-      - go run gotest.tools/gotestsum@latest --format standard-verbose --junitfile junit-graph.xml --junitfile-hide-empty-pkg --packages "github.com/theopenlane/core/v2/internal/graphapi/" --format-hide-empty-pkg --rerun-fails=3 --rerun-fails-run-root-test  --hide-summary output -- -p 20 -timeout 20m -coverprofile=coverage-graph.out -tags test
+      - |
+        SHARD="${BUILDKITE_PARALLEL_JOB:-0}"
+        SHARDS="${BUILDKITE_PARALLEL_JOB_COUNT:-1}"
+        TESTS=$(ls internal/graphapi/*_test.go | grep -v '/_' | xargs grep -hoE '^func Test[A-Za-z0-9_]+\(t \*testing\.T\)' | sed -E 's/^func (Test[^(]+).*/\1/' | sort | awk -v n="$SHARDS" -v i="$SHARD" 'NR % n == i' | paste -sd'|' -)
+        echo "graphapi shard $SHARD of $SHARDS: $(echo "$TESTS" | tr '|' '\n' | grep -c .) tests"
+        go tool gotestsum --format standard-verbose --junitfile "junit-graph-${SHARD}.xml" --junitfile-hide-empty-pkg --packages "github.com/theopenlane/core/v2/internal/graphapi/" --format-hide-empty-pkg --rerun-fails=3 --hide-summary output -- -run "^(${TESTS})$" -timeout 20m -coverprofile="coverage-graph-${SHARD}.out" -tags test
 
   go:testsum:ci:events:
     desc: runs only the event driven (listener + integrations) graphapi tests using gotestsum for CI
@@ -436,16 +509,21 @@ tasks:
       GOFLAGS: "{{.GO_INLINE_FLAG}}"
     aliases: ['testsum:ci:events']
     cmds:
-      - go run gotest.tools/gotestsum@latest --format standard-verbose --junitfile junit-events.xml --junitfile-hide-empty-pkg --packages "github.com/theopenlane/core/v2/internal/graphapi/eventstest" --format-hide-empty-pkg --rerun-fails=3 --rerun-fails-run-root-test  --hide-summary output -- -p 20 -timeout 20m -coverprofile=coverage-events.out -tags test
+      - go tool gotestsum --format standard-verbose --junitfile junit-events.xml --junitfile-hide-empty-pkg --packages "github.com/theopenlane/core/v2/internal/graphapi/eventstest" --format-hide-empty-pkg --rerun-fails=3 --hide-summary output -- -p 20 -timeout 20m -coverprofile=coverage-events.out -tags test
 
   go:testsum:ci:handlers:
-    desc: runs tests only graph tests using gotestsum for CI
+    desc: runs only handlers tests using gotestsum for CI, sharded by BUILDKITE_PARALLEL_JOB / BUILDKITE_PARALLEL_JOB_COUNT
     silent: true
     env:
       GOFLAGS: "{{.GO_INLINE_FLAG}}"
     aliases: ['testsum:ci:handlers']
     cmds:
-      - go run gotest.tools/gotestsum@latest --format standard-verbose --junitfile junit-handlers.xml --junitfile-hide-empty-pkg --packages "github.com/theopenlane/core/v2/internal/httpserve/handlers" --format-hide-empty-pkg --rerun-fails=3 --rerun-fails-run-root-test  --hide-summary output -- -p 20 -timeout 20m -coverprofile=coverage-handlers.out -tags test
+      - |
+        SHARD="${BUILDKITE_PARALLEL_JOB:-0}"
+        SHARDS="${BUILDKITE_PARALLEL_JOB_COUNT:-1}"
+        TESTS=$(ls internal/httpserve/handlers/*_test.go | grep -v '/_' | xargs grep -hoE '^func Test[A-Za-z0-9_]+\(t \*testing\.T\)' | sed -E 's/^func (Test[^(]+).*/\1/' | sort | awk -v n="$SHARDS" -v i="$SHARD" 'NR % n == i' | paste -sd'|' -)
+        echo "handlers shard $SHARD of $SHARDS: $(echo "$TESTS" | tr '|' '\n' | grep -c .) tests"
+        go tool gotestsum --format standard-verbose --junitfile "junit-handlers-${SHARD}.xml" --junitfile-hide-empty-pkg --packages "github.com/theopenlane/core/v2/internal/httpserve/handlers" --format-hide-empty-pkg --rerun-fails=3 --hide-summary output -- -run "^(${TESTS})$" -p 20 -timeout 20m -coverprofile="coverage-handlers-${SHARD}.out" -tags test
 
   go:testsum:ci:no-api:
     desc: runs tests using gotestsum for CI
@@ -454,7 +532,29 @@ tasks:
       GOFLAGS: "{{.GO_INLINE_FLAG}}"
     aliases: ['testsum:ci:no-api', 'testsum:ci:no-graph', 'go:testsum:ci:no-graph']
     cmds:
-      - go run gotest.tools/gotestsum@latest --format standard-verbose --junitfile junit-no-api.xml --junitfile-hide-empty-pkg --packages "$(go list ./... | grep -v /internal/graphapi | grep -v /internal/httpserve/handlers)" --format-hide-empty-pkg --rerun-fails=3 --rerun-fails-run-root-test  --hide-summary output -- -p 20 -timeout 20m -coverprofile=coverage-no-api.out -tags test
+      - |
+        # only packages with tests, -coverprofile would otherwise instrument every generated package
+        PACKAGES=$(go list -tags test -f '{{ `{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}}{{end}}` }}' ./... | grep . | grep -v /internal/graphapi | grep -v /internal/httpserve/handlers)
+        if [ -z "$PACKAGES" ]; then
+          echo "no test packages found"
+          exit 1
+        fi
+        go tool gotestsum --format standard-verbose --junitfile junit-no-api.xml --junitfile-hide-empty-pkg --packages "$PACKAGES" --format-hide-empty-pkg --rerun-fails=3 --hide-summary output -- -p 20 -timeout 20m -coverprofile=coverage-no-api.out -tags test
+
+  go:testsum:ci:common:
+    desc: runs the common module tests using gotestsum for CI, it is a separate module so the root tests do not cover it
+    silent: true
+    env:
+      GOFLAGS: "{{.GO_INLINE_FLAG}}"
+    dir: common
+    cmds:
+      - |
+        PACKAGES=$(go list -tags test -f '{{ `{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}}{{end}}` }}' ./... | grep .)
+        if [ -z "$PACKAGES" ]; then
+          echo "no test packages found"
+          exit 1
+        fi
+        go tool gotestsum --format standard-verbose --junitfile ../junit-common.xml --junitfile-hide-empty-pkg --packages "$PACKAGES" --format-hide-empty-pkg --rerun-fails=3 --hide-summary output -- -p 20 -timeout 20m -coverprofile=../coverage-common.out -tags test
 
   go:testsum:ci:cover:
     desc: pushes test results to buildkite using gotestsum
@@ -644,14 +744,7 @@ tasks:
     cmds:
       - task: generate:ci
       - task: tidy
-      - "git config --global --add safe.directory /workdir"
-      - |
-        status=$(git status --porcelain)
-        if [ -n "$status" ]; then
-        echo "detected git diff after running generate; please re-run tasks"
-        echo "$status"
-        exit 1
-        fi
+      - task: check:clean
 
   clean:local:
     desc: cleans up core.db and openlane-cli local
@@ -769,5 +862,4 @@ tasks:
   generate:openapi:
     desc: Generate OpenAPI spec file
     cmds:
-      - go run ./internal/httpserve/specs/generate --emit-types
       - go run ./internal/httpserve/specs/generate

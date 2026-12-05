@@ -5,13 +5,12 @@ import (
 
 	"github.com/samber/lo"
 	echo "github.com/theopenlane/echox"
-	"github.com/theopenlane/utils/rout"
 
 	"github.com/theopenlane/iam/auth"
 
 	models "github.com/theopenlane/core/common/openapi"
 	integrationsruntime "github.com/theopenlane/core/v2/internal/integrations/runtime"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // DisconnectIntegration executes the definition-driven teardown flow for one installed integration
@@ -61,7 +60,7 @@ func (h *Handler) DisconnectIntegration(ctx echo.Context) error {
 	}
 
 	resp := models.DeleteIntegrationResponse{
-		Reply:   rout.Reply{Success: true},
+		Success: true,
 		Message: lo.CoalesceOrEmpty(result.Message, fmt.Sprintf("%s integration disconnected", def.DisplayName)),
 	}
 

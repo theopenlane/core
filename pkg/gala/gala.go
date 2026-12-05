@@ -14,8 +14,8 @@ import (
 	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/do/v2"
 	"github.com/samber/lo"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/riverboat/pkg/riverqueue"
 )
 
@@ -31,6 +31,9 @@ const (
 
 // defaultWaitIdleTimeout bounds WaitIdle when the caller's context has no deadline, so a stuck job fails fast
 const defaultWaitIdleTimeout = 2 * time.Minute
+
+// defaultStopWorkersTimeout bounds StopWorkers when the caller's context has no deadline, so a job ignoring cancellation cannot block shutdown
+const defaultStopWorkersTimeout = 2 * DefaultSoftStopTimeout
 
 // Config configures cohesive Gala startup
 type Config struct {
@@ -52,6 +55,11 @@ type Config struct {
 	// FetchPollInterval is the fallback polling interval when LISTEN/NOTIFY misses events (default 1s)
 	// This is only used when LISTEN/NOTIFY fails to deliver notifications.
 	FetchPollInterval time.Duration
+	// WaitIdlePollInterval is how often WaitIdle polls durable queues (default 50ms)
+	WaitIdlePollInterval time.Duration
+	// CompleteJobsInline marks finished jobs completed straight away rather than on River's
+	// 250ms completer flush, so WaitIdle returns promptly (use for tests only)
+	CompleteJobsInline bool
 	// Kinds are the envelope kind namespaces this runtime registers; each kind gets a
 	// dedicated queue and shares the envelope worker
 	Kinds []Namespace
@@ -86,6 +94,10 @@ type Gala struct {
 	dispatchMode DispatchMode
 	// inMemoryPool backs in-process dispatch when DispatchModeInMemory is enabled.
 	inMemoryPool *Pool
+	// waitIdlePollInterval overrides the durable WaitIdle poll interval when greater than zero
+	waitIdlePollInterval time.Duration
+	// completeJobsInline completes finished jobs in the worker instead of on River's completer flush
+	completeJobsInline bool
 }
 
 // NewGala initializes your gala, initializes dependencies, and starts workers
@@ -127,10 +139,11 @@ func NewGala(ctx context.Context, config Config) (app *Gala, err error) {
 	}
 
 	riverConf := river.Config{
-		Workers:         workers,
-		Queues:          queues,
-		JobTimeout:      config.JobTimeout,
-		SoftStopTimeout: config.SoftStopTimeout,
+		Workers:              workers,
+		Queues:               queues,
+		JobTimeout:           config.JobTimeout,
+		SoftStopTimeout:      config.SoftStopTimeout,
+		RescueStuckJobsAfter: config.JobTimeout + rescueStuckJobsGrace,
 	}
 
 	if config.MaxRetries > 0 {
@@ -175,6 +188,8 @@ func NewGala(ctx context.Context, config Config) (app *Gala, err error) {
 	app.jobController = jobClient.GetRiverClient()
 	app.kindQueues = kindQueues
 	app.durableQueues = lo.Values(kindQueues)
+	app.waitIdlePollInterval = config.WaitIdlePollInterval
+	app.completeJobsInline = config.CompleteJobsInline
 
 	return app, nil
 }
@@ -407,7 +422,7 @@ func (g *Gala) dispatch(ctx context.Context, envelope Envelope) error {
 }
 
 // dispatchEnvelope dispatches one envelope to all listeners on the topic
-func (g *Gala) dispatchEnvelope(ctx context.Context, envelope Envelope) error {
+func (g *Gala) dispatchEnvelope(ctx context.Context, envelope Envelope, lastAttempt bool) error {
 	registration, err := g.registry.topicRegistration(envelope.Topic)
 	if err != nil {
 		return err
@@ -428,9 +443,10 @@ func (g *Gala) dispatchEnvelope(ctx context.Context, envelope Envelope) error {
 	logx.FromContext(restoredContext).Debug().Str("event_id", string(envelope.ID)).Str("topic", string(envelope.Topic)).Str("operation", operation).Msg("gala processing event")
 
 	handlerContext := HandlerContext{
-		Context:  restoredContext,
-		Envelope: envelope,
-		Injector: g.injector,
+		Context:     restoredContext,
+		Envelope:    envelope,
+		Injector:    g.injector,
+		lastAttempt: lastAttempt,
 	}
 
 	listeners := g.registry.registeredListeners(envelope.Topic)
@@ -535,6 +551,13 @@ func (g *Gala) StopWorkers(ctx context.Context) error {
 		return nil
 	}
 
+	if _, hasDeadline := ctx.Deadline(); !hasDeadline {
+		var cancel context.CancelFunc
+
+		ctx, cancel = context.WithTimeout(ctx, defaultStopWorkersTimeout)
+		defer cancel()
+	}
+
 	if err := g.jobClient.GetRiverClient().Stop(ctx); err != nil &&
 		!errors.Is(err, context.Canceled) &&
 		!errors.Is(err, context.DeadlineExceeded) {
@@ -586,6 +609,11 @@ func (g *Gala) waitDurableIdle(ctx context.Context) error {
 		return nil
 	}
 
+	pollInterval := durableWaitPollInterval
+	if g.waitIdlePollInterval > 0 {
+		pollInterval = g.waitIdlePollInterval
+	}
+
 	return waitStable(ctx, func() (bool, error) {
 		params := river.NewJobListParams().
 			States(rivertype.JobStateAvailable, rivertype.JobStatePending, rivertype.JobStateRunning).
@@ -628,7 +656,7 @@ func (g *Gala) waitDurableIdle(ctx context.Context) error {
 		}
 
 		return true, nil
-	}, durableWaitPollInterval, durableIdleThreshold)
+	}, pollInterval, durableIdleThreshold)
 }
 
 const (
@@ -701,6 +729,36 @@ func (g *Gala) CountActiveJobsWithMetadata(ctx context.Context, metadataFragment
 	}
 
 	return len(jobs), nil
+}
+
+// TriggerActiveJobsWithMetadata makes every queued River job matching a JSONB metadata fragment available to run now
+// Running jobs are left untouched
+// Returns how many jobs were moved up and zero without error when Gala is not in durable mode
+func (g *Gala) TriggerActiveJobsWithMetadata(ctx context.Context, metadataFragment string) (int, error) {
+	if g.jobController == nil {
+		return 0, nil
+	}
+
+	jobs, err := g.activeJobsWithMetadata(ctx, metadataFragment)
+	if err != nil {
+		return 0, err
+	}
+
+	triggered := 0
+
+	for _, job := range jobs {
+		if job.State == rivertype.JobStateRunning {
+			continue
+		}
+
+		if _, err := g.jobController.JobRetry(ctx, job.ID); err != nil {
+			return triggered, err
+		}
+
+		triggered++
+	}
+
+	return triggered, nil
 }
 
 // PauseQueues pauses the queues of the namespaces' job kinds on every pod

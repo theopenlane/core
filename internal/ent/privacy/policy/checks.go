@@ -13,6 +13,7 @@ import (
 
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/authzgenerated"
+	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/privacy"
@@ -21,8 +22,8 @@ import (
 	access "github.com/theopenlane/core/v2/internal/ent/privacy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
-	"github.com/theopenlane/core/v2/pkg/logx"
-	"github.com/theopenlane/core/v2/pkg/mapx"
+	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/mapx"
 )
 
 // CheckCreateAccess checks if the user has access to create an object in the org
@@ -132,6 +133,31 @@ func CanEditObjectUnderParents(parents []string, fetch func(ctx context.Context,
 	})
 }
 
+// ParentIDFromMutation returns the stored value of a parent id field on the object being mutated
+func ParentIDFromMutation(ctx context.Context, m generated.Mutation, field string) (string, error) {
+	gm, ok := m.(utils.GenericMutation)
+	if !ok {
+		return "", nil
+	}
+
+	objectID, ok := gm.ID()
+	if !ok {
+		return "", nil
+	}
+
+	schema, ok := entityops.LookupSchema(gm.Type())
+	if !ok || schema.Load == nil {
+		return "", nil
+	}
+
+	row, err := schema.Load(ctx, gm.Client(), objectID)
+	if err != nil {
+		return "", err
+	}
+
+	return entityops.FieldValue(row, field), nil
+}
+
 // CheckOrgReadAccess checks if the requestor has access to read the organization
 func CheckOrgReadAccess() privacy.QueryRule {
 	return privacy.QueryRuleFunc(func(ctx context.Context, q ent.Query) error {
@@ -177,6 +203,22 @@ func CheckOrgEditAccess() privacy.QueryRule {
 	})
 }
 
+// CheckOrgRelationAccess checks if the requestor has the given relation on the current organization
+func CheckOrgRelationAccess(relation string) privacy.QueryMutationRule {
+	return privacy.ContextQueryMutationRule(func(ctx context.Context) error {
+		if auth.IsInternalRequest(ctx) {
+			return privacy.Allow
+		}
+
+		// without an organization CheckCurrentOrgAccess falls through to allow, so require one here
+		if _, err := auth.GetOrganizationIDFromContext(ctx); err != nil {
+			return privacy.Denyf("organization required to check %s access", relation)
+		}
+
+		return rule.CheckCurrentOrgAccess(ctx, nil, relation)
+	})
+}
+
 // CheckOrgWriteAccess checks if the requestor has access to edit the organization
 func CheckOrgWriteAccess() privacy.MutationRule {
 	return privacy.MutationRuleFunc(func(ctx context.Context, m ent.Mutation) error {
@@ -187,10 +229,7 @@ func CheckOrgWriteAccess() privacy.MutationRule {
 
 // CheckOrgAuditorAccess checks if the requestor has auditor access the organization
 func CheckOrgAuditorAccess() privacy.QueryRule {
-	return privacy.QueryRuleFunc(func(ctx context.Context, _ ent.Query) error {
-		logx.FromContext(ctx).Debug().Msg("checking org auditor access")
-		return rule.CheckCurrentOrgAccess(ctx, nil, fgax.AuditorRelation)
-	})
+	return CheckOrgRelationAccess(fgax.AuditorRelation)
 }
 
 // CheckOrgAccess checks if the requestor has access to read the organization
@@ -360,7 +399,7 @@ func checkEdgesEditAccess(ctx context.Context, m ent.Mutation, edges []string, a
 				SubjectType: actor.SubjectType(),
 			}
 
-			if allow, err := utils.AuthzClient(ctx, m).CheckAccess(ctx, ac); err != nil || !allow {
+			if allow, err := utils.CheckAccess(ctx, utils.AuthzClient(ctx, m), ac); err != nil || !allow {
 				logx.FromContext(ctx).Error().Err(err).Str("edge", edge).Str("relation", ac.Relation).Str("object_id", ac.ObjectID).Str("object_type", edgeMap.ObjectType).Msg("user does not have access to the object for edge permissions")
 
 				if confirmedInOrganization {

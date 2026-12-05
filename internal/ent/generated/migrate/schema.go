@@ -76,6 +76,8 @@ var (
 		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
 		{Name: "managed_by", Type: field.TypeString, Nullable: true},
 		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "name", Type: field.TypeString},
 		{Name: "status", Type: field.TypeEnum, Nullable: true, Enums: []string{"PUBLISHED", "DRAFT", "NEEDS_APPROVAL", "APPROVED", "ARCHIVED", "PENDING"}, Default: "DRAFT"},
 		{Name: "management_mode", Type: field.TypeEnum, Nullable: true, Enums: []string{"OPENLANE_MANAGED", "EXTERNAL_REFERENCE", "INTEGRATION"}, Default: "OPENLANE_MANAGED"},
@@ -99,6 +101,7 @@ var (
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
 		{Name: "action_plan_kind_name", Type: field.TypeString, Nullable: true},
 		{Name: "workflow_eligible_marker", Type: field.TypeBool, Nullable: true, Default: true},
+		{Name: "internal_owner", Type: field.TypeString, Nullable: true},
 		{Name: "title", Type: field.TypeString},
 		{Name: "description", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "due_date", Type: field.TypeTime, Nullable: true},
@@ -113,6 +116,9 @@ var (
 		{Name: "approver_id", Type: field.TypeString, Nullable: true},
 		{Name: "delegate_id", Type: field.TypeString, Nullable: true},
 		{Name: "action_plan_kind_id", Type: field.TypeString, Nullable: true},
+		{Name: "internal_owner_user_id", Type: field.TypeString, Nullable: true},
+		{Name: "internal_owner_group_id", Type: field.TypeString, Nullable: true},
+		{Name: "internal_owner_identity_holder_id", Type: field.TypeString, Nullable: true},
 		{Name: "file_id", Type: field.TypeString, Nullable: true},
 		{Name: "custom_type_enum_action_plans", Type: field.TypeString, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
@@ -127,49 +133,67 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "action_plans_groups_approver",
-				Columns:    []*schema.Column{ActionPlansColumns[49]},
+				Columns:    []*schema.Column{ActionPlansColumns[52]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "action_plans_groups_delegate",
-				Columns:    []*schema.Column{ActionPlansColumns[50]},
+				Columns:    []*schema.Column{ActionPlansColumns[53]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "action_plans_custom_type_enums_action_plan_kind",
-				Columns:    []*schema.Column{ActionPlansColumns[51]},
+				Columns:    []*schema.Column{ActionPlansColumns[54]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
+				Symbol:     "action_plans_users_internal_owner_user",
+				Columns:    []*schema.Column{ActionPlansColumns[55]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "action_plans_groups_internal_owner_group",
+				Columns:    []*schema.Column{ActionPlansColumns[56]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "action_plans_identity_holders_internal_owner_identity_holder",
+				Columns:    []*schema.Column{ActionPlansColumns[57]},
+				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
 				Symbol:     "action_plans_files_file",
-				Columns:    []*schema.Column{ActionPlansColumns[52]},
+				Columns:    []*schema.Column{ActionPlansColumns[58]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "action_plans_custom_type_enums_action_plans",
-				Columns:    []*schema.Column{ActionPlansColumns[53]},
+				Columns:    []*schema.Column{ActionPlansColumns[59]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "action_plans_organizations_action_plans",
-				Columns:    []*schema.Column{ActionPlansColumns[54]},
+				Columns:    []*schema.Column{ActionPlansColumns[60]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "action_plans_subcontrols_action_plans",
-				Columns:    []*schema.Column{ActionPlansColumns[55]},
+				Columns:    []*schema.Column{ActionPlansColumns[61]},
 				RefColumns: []*schema.Column{SubcontrolsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "action_plans_users_action_plans",
-				Columns:    []*schema.Column{ActionPlansColumns[56]},
+				Columns:    []*schema.Column{ActionPlansColumns[62]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -178,7 +202,7 @@ var (
 			{
 				Name:    "action_plan_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ActionPlansColumns[52]},
+				Columns: []*schema.Column{ActionPlansColumns[58]},
 			},
 			{
 				Name:    "actionplan_source_instance_id",
@@ -191,9 +215,22 @@ var (
 				Columns: []*schema.Column{ActionPlansColumns[14]},
 			},
 			{
+				Name:    "actionplan_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{ActionPlansColumns[15]},
+			},
+			{
+				Name:    "actionplan_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{ActionPlansColumns[16], ActionPlansColumns[60]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
+			},
+			{
 				Name:    "actionplan_external_file_id_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{ActionPlansColumns[31], ActionPlansColumns[54]},
+				Columns: []*schema.Column{ActionPlansColumns[33], ActionPlansColumns[60]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -201,7 +238,7 @@ var (
 			{
 				Name:    "action_plan_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ActionPlansColumns[54]},
+				Columns: []*schema.Column{ActionPlansColumns[60]},
 			},
 		},
 	}
@@ -216,6 +253,13 @@ var (
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "system_owned", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
@@ -236,13 +280,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "assessments_organizations_assessments",
-				Columns:    []*schema.Column{AssessmentsColumns[18]},
+				Columns:    []*schema.Column{AssessmentsColumns[25]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "assessments_templates_assessments",
-				Columns:    []*schema.Column{AssessmentsColumns[19]},
+				Columns:    []*schema.Column{AssessmentsColumns[26]},
 				RefColumns: []*schema.Column{TemplatesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -251,17 +295,40 @@ var (
 			{
 				Name:    "assessment_template_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{AssessmentsColumns[19]},
+				Columns: []*schema.Column{AssessmentsColumns[26]},
+			},
+			{
+				Name:    "assessment_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{AssessmentsColumns[11]},
+			},
+			{
+				Name:    "assessment_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{AssessmentsColumns[13]},
+			},
+			{
+				Name:    "assessment_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{AssessmentsColumns[14]},
+			},
+			{
+				Name:    "assessment_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{AssessmentsColumns[15], AssessmentsColumns[25]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
 			},
 			{
 				Name:    "assessment_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{AssessmentsColumns[18]},
+				Columns: []*schema.Column{AssessmentsColumns[25]},
 			},
 			{
 				Name:    "assessment_name_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{AssessmentsColumns[13], AssessmentsColumns[18]},
+				Columns: []*schema.Column{AssessmentsColumns[20], AssessmentsColumns[25]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -276,6 +343,13 @@ var (
 		{Name: "created_by", Type: field.TypeString, Nullable: true},
 		{Name: "updated_by", Type: field.TypeString, Nullable: true},
 		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "policy_revision", Type: field.TypeString, Nullable: true},
 		{Name: "assessment_id", Type: field.TypeString},
 		{Name: "internal_policy_id", Type: field.TypeString},
@@ -289,19 +363,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "assessment_policies_assessments_assessment",
-				Columns:    []*schema.Column{AssessmentPoliciesColumns[7]},
+				Columns:    []*schema.Column{AssessmentPoliciesColumns[14]},
 				RefColumns: []*schema.Column{AssessmentsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "assessment_policies_internal_policies_internal_policy",
-				Columns:    []*schema.Column{AssessmentPoliciesColumns[8]},
+				Columns:    []*schema.Column{AssessmentPoliciesColumns[15]},
 				RefColumns: []*schema.Column{InternalPoliciesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "assessment_policies_organizations_assessment_policies",
-				Columns:    []*schema.Column{AssessmentPoliciesColumns[9]},
+				Columns:    []*schema.Column{AssessmentPoliciesColumns[16]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -310,17 +384,37 @@ var (
 			{
 				Name:    "assessment_policy_internal_policy_id_idx",
 				Unique:  false,
+				Columns: []*schema.Column{AssessmentPoliciesColumns[15]},
+			},
+			{
+				Name:    "assessmentpolicy_source_instance_id",
+				Unique:  false,
 				Columns: []*schema.Column{AssessmentPoliciesColumns[8]},
+			},
+			{
+				Name:    "assessmentpolicy_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{AssessmentPoliciesColumns[10]},
+			},
+			{
+				Name:    "assessmentpolicy_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{AssessmentPoliciesColumns[11]},
 			},
 			{
 				Name:    "assessment_policy_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{AssessmentPoliciesColumns[9]},
+				Columns: []*schema.Column{AssessmentPoliciesColumns[16]},
 			},
 			{
 				Name:    "assessmentpolicy_assessment_id_internal_policy_id",
 				Unique:  true,
-				Columns: []*schema.Column{AssessmentPoliciesColumns[7], AssessmentPoliciesColumns[8]},
+				Columns: []*schema.Column{AssessmentPoliciesColumns[14], AssessmentPoliciesColumns[15]},
+			},
+			{
+				Name:    "assessmentpolicy_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{AssessmentPoliciesColumns[12], AssessmentPoliciesColumns[16]},
 			},
 		},
 	}
@@ -482,6 +576,8 @@ var (
 		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
 		{Name: "managed_by", Type: field.TypeString, Nullable: true},
 		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "internal_owner", Type: field.TypeString, Nullable: true},
 		{Name: "asset_subtype_name", Type: field.TypeString, Nullable: true},
 		{Name: "asset_data_classification_name", Type: field.TypeString, Nullable: true},
@@ -535,91 +631,91 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "assets_users_internal_owner_user",
-				Columns:    []*schema.Column{AssetsColumns[43]},
+				Columns:    []*schema.Column{AssetsColumns[45]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "assets_groups_internal_owner_group",
-				Columns:    []*schema.Column{AssetsColumns[44]},
+				Columns:    []*schema.Column{AssetsColumns[46]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "assets_identity_holders_internal_owner_identity_holder",
-				Columns:    []*schema.Column{AssetsColumns[45]},
+				Columns:    []*schema.Column{AssetsColumns[47]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "assets_custom_type_enums_asset_subtype",
-				Columns:    []*schema.Column{AssetsColumns[46]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "assets_custom_type_enums_asset_data_classification",
-				Columns:    []*schema.Column{AssetsColumns[47]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "assets_custom_type_enums_environment",
 				Columns:    []*schema.Column{AssetsColumns[48]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "assets_custom_type_enums_scope",
+				Symbol:     "assets_custom_type_enums_asset_data_classification",
 				Columns:    []*schema.Column{AssetsColumns[49]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "assets_custom_type_enums_access_model",
+				Symbol:     "assets_custom_type_enums_environment",
 				Columns:    []*schema.Column{AssetsColumns[50]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "assets_custom_type_enums_encryption_status",
+				Symbol:     "assets_custom_type_enums_scope",
 				Columns:    []*schema.Column{AssetsColumns[51]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "assets_custom_type_enums_security_tier",
+				Symbol:     "assets_custom_type_enums_access_model",
 				Columns:    []*schema.Column{AssetsColumns[52]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "assets_custom_type_enums_criticality",
+				Symbol:     "assets_custom_type_enums_encryption_status",
 				Columns:    []*schema.Column{AssetsColumns[53]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "assets_integrations_assets",
+				Symbol:     "assets_custom_type_enums_security_tier",
 				Columns:    []*schema.Column{AssetsColumns[54]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "assets_custom_type_enums_criticality",
+				Columns:    []*schema.Column{AssetsColumns[55]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "assets_integrations_assets",
+				Columns:    []*schema.Column{AssetsColumns[56]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "assets_organizations_assets",
-				Columns:    []*schema.Column{AssetsColumns[55]},
+				Columns:    []*schema.Column{AssetsColumns[57]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "assets_platforms_source_assets",
-				Columns:    []*schema.Column{AssetsColumns[56]},
+				Columns:    []*schema.Column{AssetsColumns[58]},
 				RefColumns: []*schema.Column{PlatformsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "assets_risks_assets",
-				Columns:    []*schema.Column{AssetsColumns[57]},
+				Columns:    []*schema.Column{AssetsColumns[59]},
 				RefColumns: []*schema.Column{RisksColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -628,12 +724,12 @@ var (
 			{
 				Name:    "asset_source_platform_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{AssetsColumns[56]},
+				Columns: []*schema.Column{AssetsColumns[58]},
 			},
 			{
 				Name:    "asset_integration_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{AssetsColumns[54]},
+				Columns: []*schema.Column{AssetsColumns[56]},
 			},
 			{
 				Name:    "asset_source_instance_id",
@@ -646,14 +742,27 @@ var (
 				Columns: []*schema.Column{AssetsColumns[13]},
 			},
 			{
+				Name:    "asset_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{AssetsColumns[14]},
+			},
+			{
+				Name:    "asset_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{AssetsColumns[15], AssetsColumns[57]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
+			},
+			{
 				Name:    "asset_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{AssetsColumns[55]},
+				Columns: []*schema.Column{AssetsColumns[57]},
 			},
 			{
 				Name:    "asset_source_identifier_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{AssetsColumns[36], AssetsColumns[55]},
+				Columns: []*schema.Column{AssetsColumns[38], AssetsColumns[57]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -672,6 +781,13 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "internal_owner", Type: field.TypeString, Nullable: true},
 		{Name: "workflow_eligible_marker", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "name", Type: field.TypeString},
@@ -715,61 +831,61 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "campaigns_assessments_campaigns",
-				Columns:    []*schema.Column{CampaignsColumns[34]},
+				Columns:    []*schema.Column{CampaignsColumns[41]},
 				RefColumns: []*schema.Column{AssessmentsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "campaigns_users_internal_owner_user",
-				Columns:    []*schema.Column{CampaignsColumns[35]},
+				Columns:    []*schema.Column{CampaignsColumns[42]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "campaigns_groups_internal_owner_group",
-				Columns:    []*schema.Column{CampaignsColumns[36]},
+				Columns:    []*schema.Column{CampaignsColumns[43]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "campaigns_identity_holders_internal_owner_identity_holder",
-				Columns:    []*schema.Column{CampaignsColumns[37]},
+				Columns:    []*schema.Column{CampaignsColumns[44]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "campaigns_email_templates_campaigns",
-				Columns:    []*schema.Column{CampaignsColumns[38]},
+				Columns:    []*schema.Column{CampaignsColumns[45]},
 				RefColumns: []*schema.Column{EmailTemplatesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "campaigns_entities_campaigns",
-				Columns:    []*schema.Column{CampaignsColumns[39]},
+				Columns:    []*schema.Column{CampaignsColumns[46]},
 				RefColumns: []*schema.Column{EntitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "campaigns_integrations_campaigns",
-				Columns:    []*schema.Column{CampaignsColumns[40]},
+				Columns:    []*schema.Column{CampaignsColumns[47]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "campaigns_organizations_campaigns",
-				Columns:    []*schema.Column{CampaignsColumns[41]},
+				Columns:    []*schema.Column{CampaignsColumns[48]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "campaigns_templates_campaigns",
-				Columns:    []*schema.Column{CampaignsColumns[42]},
+				Columns:    []*schema.Column{CampaignsColumns[49]},
 				RefColumns: []*schema.Column{TemplatesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "campaigns_trust_centers_campaigns",
-				Columns:    []*schema.Column{CampaignsColumns[43]},
+				Columns:    []*schema.Column{CampaignsColumns[50]},
 				RefColumns: []*schema.Column{TrustCentersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -778,42 +894,65 @@ var (
 			{
 				Name:    "campaign_assessment_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{CampaignsColumns[34]},
+				Columns: []*schema.Column{CampaignsColumns[41]},
 			},
 			{
 				Name:    "campaign_template_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{CampaignsColumns[42]},
+				Columns: []*schema.Column{CampaignsColumns[49]},
 			},
 			{
 				Name:    "campaign_integration_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{CampaignsColumns[40]},
+				Columns: []*schema.Column{CampaignsColumns[47]},
 			},
 			{
 				Name:    "campaign_email_template_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{CampaignsColumns[38]},
+				Columns: []*schema.Column{CampaignsColumns[45]},
 			},
 			{
 				Name:    "campaign_trust_center_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{CampaignsColumns[43]},
+				Columns: []*schema.Column{CampaignsColumns[50]},
 			},
 			{
 				Name:    "campaign_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{CampaignsColumns[8], CampaignsColumns[41]},
+				Columns: []*schema.Column{CampaignsColumns[8], CampaignsColumns[48]},
+			},
+			{
+				Name:    "campaign_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{CampaignsColumns[12]},
+			},
+			{
+				Name:    "campaign_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{CampaignsColumns[14]},
+			},
+			{
+				Name:    "campaign_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{CampaignsColumns[15]},
+			},
+			{
+				Name:    "campaign_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{CampaignsColumns[16], CampaignsColumns[48]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
 			},
 			{
 				Name:    "campaign_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{CampaignsColumns[41]},
+				Columns: []*schema.Column{CampaignsColumns[48]},
 			},
 			{
 				Name:    "campaign_name_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{CampaignsColumns[12], CampaignsColumns[41]},
+				Columns: []*schema.Column{CampaignsColumns[19], CampaignsColumns[48]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -821,7 +960,7 @@ var (
 			{
 				Name:    "campaign_entity_id",
 				Unique:  false,
-				Columns: []*schema.Column{CampaignsColumns[39]},
+				Columns: []*schema.Column{CampaignsColumns[46]},
 			},
 		},
 	}
@@ -949,6 +1088,7 @@ var (
 		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
 		{Name: "managed_by", Type: field.TypeString, Nullable: true},
 		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"PASS", "FAIL", "UNKNOWN"}, Default: "UNKNOWN"},
 		{Name: "source", Type: field.TypeString},
 		{Name: "last_observed_at", Type: field.TypeTime, Nullable: true},
@@ -956,6 +1096,7 @@ var (
 		{Name: "details", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "parent_external_id", Type: field.TypeString, Nullable: true},
 		{Name: "integration_id", Type: field.TypeString, Nullable: true},
+		{Name: "owner_id", Type: field.TypeString, Nullable: true},
 	}
 	// CheckResultsTable holds the schema information for the "check_results" table.
 	CheckResultsTable = &schema.Table{
@@ -965,8 +1106,14 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "check_results_integrations_check_results",
-				Columns:    []*schema.Column{CheckResultsColumns[20]},
+				Columns:    []*schema.Column{CheckResultsColumns[21]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "check_results_organizations_check_results",
+				Columns:    []*schema.Column{CheckResultsColumns[22]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
@@ -974,7 +1121,7 @@ var (
 			{
 				Name:    "check_result_integration_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{CheckResultsColumns[20]},
+				Columns: []*schema.Column{CheckResultsColumns[21]},
 			},
 			{
 				Name:    "checkresult_source_instance_id",
@@ -985,6 +1132,16 @@ var (
 				Name:    "checkresult_integration_run_id",
 				Unique:  false,
 				Columns: []*schema.Column{CheckResultsColumns[13]},
+			},
+			{
+				Name:    "checkresult_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{CheckResultsColumns[14]},
+			},
+			{
+				Name:    "check_result_owner_id_idx",
+				Unique:  false,
+				Columns: []*schema.Column{CheckResultsColumns[22]},
 			},
 		},
 	}
@@ -1004,6 +1161,8 @@ var (
 		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
 		{Name: "managed_by", Type: field.TypeString, Nullable: true},
 		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "full_name", Type: field.TypeString, Nullable: true, Size: 64},
 		{Name: "title", Type: field.TypeString, Nullable: true},
 		{Name: "company", Type: field.TypeString, Nullable: true},
@@ -1011,7 +1170,6 @@ var (
 		{Name: "phone_number", Type: field.TypeString, Nullable: true},
 		{Name: "address", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"ACTIVE", "INACTIVE", "DEACTIVATED", "SUSPENDED", "ONBOARDING", "UNKNOWN"}, Default: "ACTIVE"},
-		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "integration_id", Type: field.TypeString, Nullable: true},
 		{Name: "observed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
@@ -1024,7 +1182,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "contacts_organizations_contacts",
-				Columns:    []*schema.Column{ContactsColumns[24]},
+				Columns:    []*schema.Column{ContactsColumns[25]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -1041,9 +1199,22 @@ var (
 				Columns: []*schema.Column{ContactsColumns[13]},
 			},
 			{
+				Name:    "contact_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{ContactsColumns[14]},
+			},
+			{
+				Name:    "contact_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{ContactsColumns[15], ContactsColumns[25]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
+			},
+			{
 				Name:    "contact_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[24]},
+				Columns: []*schema.Column{ContactsColumns[25]},
 			},
 		},
 	}
@@ -1059,6 +1230,13 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "external_uuid", Type: field.TypeString, Nullable: true},
 		{Name: "title", Type: field.TypeString, Nullable: true},
 		{Name: "description", Type: field.TypeString, Nullable: true, Size: 2147483647},
@@ -1090,6 +1268,7 @@ var (
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
 		{Name: "control_kind_name", Type: field.TypeString, Nullable: true},
+		{Name: "control_origin_name", Type: field.TypeString, Nullable: true},
 		{Name: "environment_name", Type: field.TypeString, Nullable: true},
 		{Name: "scope_name", Type: field.TypeString, Nullable: true},
 		{Name: "workflow_eligible_marker", Type: field.TypeBool, Nullable: true, Default: true},
@@ -1100,6 +1279,7 @@ var (
 		{Name: "delegate_id", Type: field.TypeString, Nullable: true},
 		{Name: "responsible_party_id", Type: field.TypeString, Nullable: true},
 		{Name: "control_kind_id", Type: field.TypeString, Nullable: true},
+		{Name: "control_origin_id", Type: field.TypeString, Nullable: true},
 		{Name: "environment_id", Type: field.TypeString, Nullable: true},
 		{Name: "scope_id", Type: field.TypeString, Nullable: true},
 		{Name: "custom_type_enum_controls", Type: field.TypeString, Nullable: true},
@@ -1114,55 +1294,61 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "controls_groups_control_owner",
-				Columns:    []*schema.Column{ControlsColumns[47]},
+				Columns:    []*schema.Column{ControlsColumns[55]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "controls_groups_delegate",
-				Columns:    []*schema.Column{ControlsColumns[48]},
+				Columns:    []*schema.Column{ControlsColumns[56]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "controls_entities_responsible_party",
-				Columns:    []*schema.Column{ControlsColumns[49]},
+				Columns:    []*schema.Column{ControlsColumns[57]},
 				RefColumns: []*schema.Column{EntitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "controls_custom_type_enums_control_kind",
-				Columns:    []*schema.Column{ControlsColumns[50]},
+				Columns:    []*schema.Column{ControlsColumns[58]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "controls_custom_type_enums_control_origin",
+				Columns:    []*schema.Column{ControlsColumns[59]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "controls_custom_type_enums_environment",
-				Columns:    []*schema.Column{ControlsColumns[51]},
+				Columns:    []*schema.Column{ControlsColumns[60]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "controls_custom_type_enums_scope",
-				Columns:    []*schema.Column{ControlsColumns[52]},
+				Columns:    []*schema.Column{ControlsColumns[61]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "controls_custom_type_enums_controls",
-				Columns:    []*schema.Column{ControlsColumns[53]},
+				Columns:    []*schema.Column{ControlsColumns[62]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "controls_organizations_controls",
-				Columns:    []*schema.Column{ControlsColumns[54]},
+				Columns:    []*schema.Column{ControlsColumns[63]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "controls_standards_controls",
-				Columns:    []*schema.Column{ControlsColumns[55]},
+				Columns:    []*schema.Column{ControlsColumns[64]},
 				RefColumns: []*schema.Column{StandardsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -1171,12 +1357,35 @@ var (
 			{
 				Name:    "control_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{ControlsColumns[8], ControlsColumns[54]},
+				Columns: []*schema.Column{ControlsColumns[8], ControlsColumns[63]},
+			},
+			{
+				Name:    "control_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{ControlsColumns[12]},
+			},
+			{
+				Name:    "control_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{ControlsColumns[14]},
+			},
+			{
+				Name:    "control_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{ControlsColumns[15]},
+			},
+			{
+				Name:    "control_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{ControlsColumns[16], ControlsColumns[63]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
 			},
 			{
 				Name:    "control_external_uuid_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{ControlsColumns[10], ControlsColumns[54]},
+				Columns: []*schema.Column{ControlsColumns[17], ControlsColumns[63]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -1184,12 +1393,12 @@ var (
 			{
 				Name:    "control_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ControlsColumns[54]},
+				Columns: []*schema.Column{ControlsColumns[63]},
 			},
 			{
 				Name:    "control_standard_id_ref_code",
 				Unique:  true,
-				Columns: []*schema.Column{ControlsColumns[55], ControlsColumns[44]},
+				Columns: []*schema.Column{ControlsColumns[64], ControlsColumns[52]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL AND owner_id is NULL",
 				},
@@ -1197,7 +1406,7 @@ var (
 			{
 				Name:    "control_standard_id_ref_code_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{ControlsColumns[55], ControlsColumns[44], ControlsColumns[54]},
+				Columns: []*schema.Column{ControlsColumns[64], ControlsColumns[52], ControlsColumns[63]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL AND owner_id is not NULL and standard_id is not NULL",
 				},
@@ -1205,7 +1414,7 @@ var (
 			{
 				Name:    "control_ref_code_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{ControlsColumns[44], ControlsColumns[54]},
+				Columns: []*schema.Column{ControlsColumns[52], ControlsColumns[63]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL AND owner_id is not NULL AND standard_id is NULL",
 				},
@@ -1213,7 +1422,7 @@ var (
 			{
 				Name:    "control_ref_code",
 				Unique:  false,
-				Columns: []*schema.Column{ControlsColumns[44]},
+				Columns: []*schema.Column{ControlsColumns[52]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at IS NULL AND owner_id IS NOT NULL AND status != 'ARCHIVED'",
 				},
@@ -1221,7 +1430,7 @@ var (
 			{
 				Name:    "control_reference_id",
 				Unique:  false,
-				Columns: []*schema.Column{ControlsColumns[15]},
+				Columns: []*schema.Column{ControlsColumns[22]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -1229,7 +1438,7 @@ var (
 			{
 				Name:    "control_auditor_reference_id",
 				Unique:  false,
-				Columns: []*schema.Column{ControlsColumns[16]},
+				Columns: []*schema.Column{ControlsColumns[23]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -1247,16 +1456,31 @@ var (
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
+		{Name: "internal_owner", Type: field.TypeString, Nullable: true},
+		{Name: "delegate_name", Type: field.TypeString, Nullable: true},
 		{Name: "system_owned", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
+		{Name: "title", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Nullable: true, Enums: []string{"PUBLISHED", "DRAFT", "NEEDS_APPROVAL", "APPROVED", "ARCHIVED", "PENDING"}, Default: "DRAFT"},
 		{Name: "implementation_date", Type: field.TypeTime, Nullable: true},
 		{Name: "verified", Type: field.TypeBool, Nullable: true},
 		{Name: "verification_date", Type: field.TypeTime, Nullable: true},
 		{Name: "details", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "details_json", Type: field.TypeJSON, Nullable: true},
-		{Name: "evidence_control_implementations", Type: field.TypeString, Nullable: true},
+		{Name: "internal_owner_user_id", Type: field.TypeString, Nullable: true},
+		{Name: "internal_owner_group_id", Type: field.TypeString, Nullable: true},
+		{Name: "internal_owner_identity_holder_id", Type: field.TypeString, Nullable: true},
+		{Name: "delegate_user_id", Type: field.TypeString, Nullable: true},
+		{Name: "delegate_group_id", Type: field.TypeString, Nullable: true},
+		{Name: "delegate_identity_holder_id", Type: field.TypeString, Nullable: true},
 		{Name: "internal_policy_control_implementations", Type: field.TypeString, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
 	}
@@ -1267,29 +1491,82 @@ var (
 		PrimaryKey: []*schema.Column{ControlImplementationsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "control_implementations_evidences_control_implementations",
-				Columns:    []*schema.Column{ControlImplementationsColumns[18]},
-				RefColumns: []*schema.Column{EvidencesColumns[0]},
+				Symbol:     "control_implementations_users_internal_owner_user",
+				Columns:    []*schema.Column{ControlImplementationsColumns[28]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "control_implementations_groups_internal_owner_group",
+				Columns:    []*schema.Column{ControlImplementationsColumns[29]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "control_implementations_identity_holders_internal_owner_identity_holder",
+				Columns:    []*schema.Column{ControlImplementationsColumns[30]},
+				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "control_implementations_users_delegate_user",
+				Columns:    []*schema.Column{ControlImplementationsColumns[31]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "control_implementations_groups_delegate_group",
+				Columns:    []*schema.Column{ControlImplementationsColumns[32]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "control_implementations_identity_holders_delegate_identity_holder",
+				Columns:    []*schema.Column{ControlImplementationsColumns[33]},
+				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "control_implementations_internal_policies_control_implementations",
-				Columns:    []*schema.Column{ControlImplementationsColumns[19]},
+				Columns:    []*schema.Column{ControlImplementationsColumns[34]},
 				RefColumns: []*schema.Column{InternalPoliciesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "control_implementations_organizations_control_implementations",
-				Columns:    []*schema.Column{ControlImplementationsColumns[20]},
+				Columns:    []*schema.Column{ControlImplementationsColumns[35]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "controlimplementation_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{ControlImplementationsColumns[11]},
+			},
+			{
+				Name:    "controlimplementation_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{ControlImplementationsColumns[13]},
+			},
+			{
+				Name:    "controlimplementation_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{ControlImplementationsColumns[14]},
+			},
+			{
+				Name:    "controlimplementation_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{ControlImplementationsColumns[15], ControlImplementationsColumns[35]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
+			},
+			{
 				Name:    "control_implementation_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ControlImplementationsColumns[20]},
+				Columns: []*schema.Column{ControlImplementationsColumns[35]},
 			},
 		},
 	}
@@ -1306,6 +1583,13 @@ var (
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
 		{Name: "revision", Type: field.TypeString, Nullable: true, Default: "v0.0.1"},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "system_owned", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
@@ -1327,7 +1611,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "control_objectives_organizations_control_objectives",
-				Columns:    []*schema.Column{ControlObjectivesColumns[22]},
+				Columns:    []*schema.Column{ControlObjectivesColumns[29]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -1336,12 +1620,35 @@ var (
 			{
 				Name:    "controlobjective_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{ControlObjectivesColumns[8], ControlObjectivesColumns[22]},
+				Columns: []*schema.Column{ControlObjectivesColumns[8], ControlObjectivesColumns[29]},
+			},
+			{
+				Name:    "controlobjective_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{ControlObjectivesColumns[13]},
+			},
+			{
+				Name:    "controlobjective_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{ControlObjectivesColumns[15]},
+			},
+			{
+				Name:    "controlobjective_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{ControlObjectivesColumns[16]},
+			},
+			{
+				Name:    "controlobjective_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{ControlObjectivesColumns[17], ControlObjectivesColumns[29]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
 			},
 			{
 				Name:    "control_objective_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ControlObjectivesColumns[22]},
+				Columns: []*schema.Column{ControlObjectivesColumns[29]},
 			},
 		},
 	}
@@ -1362,6 +1669,7 @@ var (
 		{Name: "cname_record", Type: field.TypeString, Size: 255},
 		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
 		{Name: "domain_type", Type: field.TypeEnum, Enums: []string{"PREVIEW", "EXTERNAL", "UNKNOWN"}, Default: "UNKNOWN"},
+		{Name: "purpose", Type: field.TypeEnum, Nullable: true, Enums: []string{"TRUSTCENTER", "ASSESSMENT"}, Default: "TRUSTCENTER"},
 		{Name: "mappable_domain_id", Type: field.TypeString},
 		{Name: "dns_verification_id", Type: field.TypeString, Nullable: true},
 		{Name: "dns_verification_custom_domains", Type: field.TypeString, Nullable: true},
@@ -1376,31 +1684,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "custom_domains_mappable_domains_mappable_domain",
-				Columns:    []*schema.Column{CustomDomainsColumns[15]},
+				Columns:    []*schema.Column{CustomDomainsColumns[16]},
 				RefColumns: []*schema.Column{MappableDomainsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "custom_domains_dns_verifications_dns_verification",
-				Columns:    []*schema.Column{CustomDomainsColumns[16]},
-				RefColumns: []*schema.Column{DNSVerificationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "custom_domains_dns_verifications_custom_domains",
 				Columns:    []*schema.Column{CustomDomainsColumns[17]},
 				RefColumns: []*schema.Column{DNSVerificationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "custom_domains_mappable_domains_custom_domains",
+				Symbol:     "custom_domains_dns_verifications_custom_domains",
 				Columns:    []*schema.Column{CustomDomainsColumns[18]},
+				RefColumns: []*schema.Column{DNSVerificationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "custom_domains_mappable_domains_custom_domains",
+				Columns:    []*schema.Column{CustomDomainsColumns[19]},
 				RefColumns: []*schema.Column{MappableDomainsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "custom_domains_organizations_custom_domains",
-				Columns:    []*schema.Column{CustomDomainsColumns[19]},
+				Columns:    []*schema.Column{CustomDomainsColumns[20]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -1409,22 +1717,30 @@ var (
 			{
 				Name:    "custom_domain_mappable_domain_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{CustomDomainsColumns[15]},
+				Columns: []*schema.Column{CustomDomainsColumns[16]},
 			},
 			{
 				Name:    "custom_domain_dns_verification_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{CustomDomainsColumns[16]},
+				Columns: []*schema.Column{CustomDomainsColumns[17]},
 			},
 			{
 				Name:    "custom_domain_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{CustomDomainsColumns[19]},
+				Columns: []*schema.Column{CustomDomainsColumns[20]},
 			},
 			{
 				Name:    "customdomain_cname_record",
 				Unique:  true,
 				Columns: []*schema.Column{CustomDomainsColumns[12]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
+			},
+			{
+				Name:    "customdomain_purpose_domain_type_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{CustomDomainsColumns[15], CustomDomainsColumns[14], CustomDomainsColumns[20]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -1441,6 +1757,13 @@ var (
 		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "system_owned", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
@@ -1461,27 +1784,50 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "custom_type_enums_entities_auth_methods",
-				Columns:    []*schema.Column{CustomTypeEnumsColumns[17]},
+				Columns:    []*schema.Column{CustomTypeEnumsColumns[24]},
 				RefColumns: []*schema.Column{EntitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "custom_type_enums_organizations_custom_type_enums",
-				Columns:    []*schema.Column{CustomTypeEnumsColumns[18]},
+				Columns:    []*schema.Column{CustomTypeEnumsColumns[25]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "customtypeenum_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{CustomTypeEnumsColumns[10]},
+			},
+			{
+				Name:    "customtypeenum_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{CustomTypeEnumsColumns[12]},
+			},
+			{
+				Name:    "customtypeenum_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{CustomTypeEnumsColumns[13]},
+			},
+			{
+				Name:    "customtypeenum_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{CustomTypeEnumsColumns[14], CustomTypeEnumsColumns[25]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
+			},
+			{
 				Name:    "custom_type_enum_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{CustomTypeEnumsColumns[18]},
+				Columns: []*schema.Column{CustomTypeEnumsColumns[25]},
 			},
 			{
 				Name:    "customtypeenum_name_object_type_field_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{CustomTypeEnumsColumns[13], CustomTypeEnumsColumns[11], CustomTypeEnumsColumns[12], CustomTypeEnumsColumns[18]},
+				Columns: []*schema.Column{CustomTypeEnumsColumns[20], CustomTypeEnumsColumns[18], CustomTypeEnumsColumns[19], CustomTypeEnumsColumns[25]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -1489,7 +1835,7 @@ var (
 			{
 				Name:    "customtypeenum_object_type",
 				Unique:  false,
-				Columns: []*schema.Column{CustomTypeEnumsColumns[11]},
+				Columns: []*schema.Column{CustomTypeEnumsColumns[18]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -1497,7 +1843,7 @@ var (
 			{
 				Name:    "customtypeenum_name_field",
 				Unique:  false,
-				Columns: []*schema.Column{CustomTypeEnumsColumns[13], CustomTypeEnumsColumns[12]},
+				Columns: []*schema.Column{CustomTypeEnumsColumns[20], CustomTypeEnumsColumns[19]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -1570,10 +1916,11 @@ var (
 		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
 		{Name: "managed_by", Type: field.TypeString, Nullable: true},
 		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString},
 		{Name: "environment_name", Type: field.TypeString, Nullable: true},
 		{Name: "scope_name", Type: field.TypeString, Nullable: true},
 		{Name: "directory_name", Type: field.TypeString, Nullable: true},
-		{Name: "external_id", Type: field.TypeString},
 		{Name: "secondary_key", Type: field.TypeString, Nullable: true},
 		{Name: "canonical_email", Type: field.TypeString, Nullable: true},
 		{Name: "email_aliases", Type: field.TypeJSON, Nullable: true},
@@ -1614,43 +1961,43 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "directory_accounts_custom_type_enums_environment",
-				Columns:    []*schema.Column{DirectoryAccountsColumns[41]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "directory_accounts_custom_type_enums_scope",
 				Columns:    []*schema.Column{DirectoryAccountsColumns[42]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "directory_accounts_files_avatar_file",
+				Symbol:     "directory_accounts_custom_type_enums_scope",
 				Columns:    []*schema.Column{DirectoryAccountsColumns[43]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "directory_accounts_files_avatar_file",
+				Columns:    []*schema.Column{DirectoryAccountsColumns[44]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "directory_accounts_identity_holders_directory_accounts",
-				Columns:    []*schema.Column{DirectoryAccountsColumns[44]},
+				Columns:    []*schema.Column{DirectoryAccountsColumns[45]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "directory_accounts_integrations_directory_accounts",
-				Columns:    []*schema.Column{DirectoryAccountsColumns[45]},
+				Columns:    []*schema.Column{DirectoryAccountsColumns[46]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "directory_accounts_organizations_directory_accounts",
-				Columns:    []*schema.Column{DirectoryAccountsColumns[46]},
+				Columns:    []*schema.Column{DirectoryAccountsColumns[47]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "directory_accounts_platforms_directory_accounts",
-				Columns:    []*schema.Column{DirectoryAccountsColumns[47]},
+				Columns:    []*schema.Column{DirectoryAccountsColumns[48]},
 				RefColumns: []*schema.Column{PlatformsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -1659,12 +2006,12 @@ var (
 			{
 				Name:    "directory_account_avatar_local_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryAccountsColumns[43]},
+				Columns: []*schema.Column{DirectoryAccountsColumns[44]},
 			},
 			{
 				Name:    "directoryaccount_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{DirectoryAccountsColumns[6], DirectoryAccountsColumns[46]},
+				Columns: []*schema.Column{DirectoryAccountsColumns[6], DirectoryAccountsColumns[47]},
 			},
 			{
 				Name:    "directoryaccount_source_instance_id",
@@ -1677,39 +2024,44 @@ var (
 				Columns: []*schema.Column{DirectoryAccountsColumns[12]},
 			},
 			{
+				Name:    "directoryaccount_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{DirectoryAccountsColumns[13]},
+			},
+			{
 				Name:    "directory_account_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryAccountsColumns[46]},
+				Columns: []*schema.Column{DirectoryAccountsColumns[47]},
 			},
 			{
 				Name:    "directoryaccount_platform_id_external_id",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryAccountsColumns[47], DirectoryAccountsColumns[16]},
+				Columns: []*schema.Column{DirectoryAccountsColumns[48], DirectoryAccountsColumns[14]},
 			},
 			{
 				Name:    "directoryaccount_integration_id_canonical_email",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryAccountsColumns[45], DirectoryAccountsColumns[18]},
+				Columns: []*schema.Column{DirectoryAccountsColumns[46], DirectoryAccountsColumns[19]},
 			},
 			{
 				Name:    "directoryaccount_platform_id_canonical_email",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryAccountsColumns[47], DirectoryAccountsColumns[18]},
+				Columns: []*schema.Column{DirectoryAccountsColumns[48], DirectoryAccountsColumns[19]},
 			},
 			{
 				Name:    "directoryaccount_identity_holder_id",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryAccountsColumns[44]},
+				Columns: []*schema.Column{DirectoryAccountsColumns[45]},
 			},
 			{
 				Name:    "directoryaccount_identity_holder_id_directory_name",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryAccountsColumns[44], DirectoryAccountsColumns[15]},
+				Columns: []*schema.Column{DirectoryAccountsColumns[45], DirectoryAccountsColumns[17]},
 			},
 			{
 				Name:    "directoryaccount_owner_id_canonical_email",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryAccountsColumns[46], DirectoryAccountsColumns[18]},
+				Columns: []*schema.Column{DirectoryAccountsColumns[47], DirectoryAccountsColumns[19]},
 			},
 		},
 	}
@@ -1728,9 +2080,10 @@ var (
 		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
 		{Name: "managed_by", Type: field.TypeString, Nullable: true},
 		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString},
 		{Name: "environment_name", Type: field.TypeString, Nullable: true},
 		{Name: "scope_name", Type: field.TypeString, Nullable: true},
-		{Name: "external_id", Type: field.TypeString},
 		{Name: "email", Type: field.TypeString, Nullable: true},
 		{Name: "display_name", Type: field.TypeString, Nullable: true},
 		{Name: "description", Type: field.TypeString, Nullable: true},
@@ -1760,31 +2113,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "directory_groups_custom_type_enums_environment",
-				Columns:    []*schema.Column{DirectoryGroupsColumns[31]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "directory_groups_custom_type_enums_scope",
 				Columns:    []*schema.Column{DirectoryGroupsColumns[32]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "directory_groups_integrations_directory_groups",
+				Symbol:     "directory_groups_custom_type_enums_scope",
 				Columns:    []*schema.Column{DirectoryGroupsColumns[33]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "directory_groups_integrations_directory_groups",
+				Columns:    []*schema.Column{DirectoryGroupsColumns[34]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "directory_groups_organizations_directory_groups",
-				Columns:    []*schema.Column{DirectoryGroupsColumns[34]},
+				Columns:    []*schema.Column{DirectoryGroupsColumns[35]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "directory_groups_platforms_directory_groups",
-				Columns:    []*schema.Column{DirectoryGroupsColumns[35]},
+				Columns:    []*schema.Column{DirectoryGroupsColumns[36]},
 				RefColumns: []*schema.Column{PlatformsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -1793,7 +2146,7 @@ var (
 			{
 				Name:    "directorygroup_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{DirectoryGroupsColumns[6], DirectoryGroupsColumns[34]},
+				Columns: []*schema.Column{DirectoryGroupsColumns[6], DirectoryGroupsColumns[35]},
 			},
 			{
 				Name:    "directorygroup_source_instance_id",
@@ -1806,29 +2159,34 @@ var (
 				Columns: []*schema.Column{DirectoryGroupsColumns[12]},
 			},
 			{
+				Name:    "directorygroup_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{DirectoryGroupsColumns[13]},
+			},
+			{
 				Name:    "directory_group_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryGroupsColumns[34]},
+				Columns: []*schema.Column{DirectoryGroupsColumns[35]},
 			},
 			{
 				Name:    "directorygroup_platform_id_external_id",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryGroupsColumns[35], DirectoryGroupsColumns[15]},
+				Columns: []*schema.Column{DirectoryGroupsColumns[36], DirectoryGroupsColumns[14]},
 			},
 			{
 				Name:    "directorygroup_integration_id_email",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryGroupsColumns[33], DirectoryGroupsColumns[16]},
+				Columns: []*schema.Column{DirectoryGroupsColumns[34], DirectoryGroupsColumns[17]},
 			},
 			{
 				Name:    "directorygroup_platform_id_email",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryGroupsColumns[35], DirectoryGroupsColumns[16]},
+				Columns: []*schema.Column{DirectoryGroupsColumns[36], DirectoryGroupsColumns[17]},
 			},
 			{
 				Name:    "directorygroup_owner_id_email",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryGroupsColumns[34], DirectoryGroupsColumns[16]},
+				Columns: []*schema.Column{DirectoryGroupsColumns[35], DirectoryGroupsColumns[17]},
 			},
 		},
 	}
@@ -1846,6 +2204,7 @@ var (
 		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
 		{Name: "managed_by", Type: field.TypeString, Nullable: true},
 		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
 		{Name: "environment_name", Type: field.TypeString, Nullable: true},
 		{Name: "scope_name", Type: field.TypeString, Nullable: true},
 		{Name: "role", Type: field.TypeEnum, Nullable: true, Enums: []string{"MEMBER", "MAINTAINER", "MANAGER", "OWNER"}, Default: "MEMBER"},
@@ -1871,43 +2230,43 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "directory_memberships_custom_type_enums_environment",
-				Columns:    []*schema.Column{DirectoryMembershipsColumns[21]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "directory_memberships_custom_type_enums_scope",
 				Columns:    []*schema.Column{DirectoryMembershipsColumns[22]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "directory_memberships_directory_accounts_directory_account",
+				Symbol:     "directory_memberships_custom_type_enums_scope",
 				Columns:    []*schema.Column{DirectoryMembershipsColumns[23]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "directory_memberships_directory_accounts_directory_account",
+				Columns:    []*schema.Column{DirectoryMembershipsColumns[24]},
 				RefColumns: []*schema.Column{DirectoryAccountsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "directory_memberships_directory_groups_directory_group",
-				Columns:    []*schema.Column{DirectoryMembershipsColumns[24]},
+				Columns:    []*schema.Column{DirectoryMembershipsColumns[25]},
 				RefColumns: []*schema.Column{DirectoryGroupsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "directory_memberships_integrations_directory_memberships",
-				Columns:    []*schema.Column{DirectoryMembershipsColumns[25]},
+				Columns:    []*schema.Column{DirectoryMembershipsColumns[26]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "directory_memberships_organizations_directory_memberships",
-				Columns:    []*schema.Column{DirectoryMembershipsColumns[26]},
+				Columns:    []*schema.Column{DirectoryMembershipsColumns[27]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "directory_memberships_platforms_directory_memberships",
-				Columns:    []*schema.Column{DirectoryMembershipsColumns[27]},
+				Columns:    []*schema.Column{DirectoryMembershipsColumns[28]},
 				RefColumns: []*schema.Column{PlatformsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -1916,22 +2275,22 @@ var (
 			{
 				Name:    "directory_membership_integration_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryMembershipsColumns[25]},
+				Columns: []*schema.Column{DirectoryMembershipsColumns[26]},
 			},
 			{
 				Name:    "directory_membership_platform_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryMembershipsColumns[27]},
+				Columns: []*schema.Column{DirectoryMembershipsColumns[28]},
 			},
 			{
 				Name:    "directory_membership_directory_group_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryMembershipsColumns[24]},
+				Columns: []*schema.Column{DirectoryMembershipsColumns[25]},
 			},
 			{
 				Name:    "directorymembership_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{DirectoryMembershipsColumns[6], DirectoryMembershipsColumns[26]},
+				Columns: []*schema.Column{DirectoryMembershipsColumns[6], DirectoryMembershipsColumns[27]},
 			},
 			{
 				Name:    "directorymembership_source_instance_id",
@@ -1944,14 +2303,19 @@ var (
 				Columns: []*schema.Column{DirectoryMembershipsColumns[11]},
 			},
 			{
+				Name:    "directorymembership_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{DirectoryMembershipsColumns[12]},
+			},
+			{
 				Name:    "directory_membership_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryMembershipsColumns[26]},
+				Columns: []*schema.Column{DirectoryMembershipsColumns[27]},
 			},
 			{
 				Name:    "directorymembership_directory_account_id_directory_group_id",
 				Unique:  true,
-				Columns: []*schema.Column{DirectoryMembershipsColumns[23], DirectoryMembershipsColumns[24]},
+				Columns: []*schema.Column{DirectoryMembershipsColumns[24], DirectoryMembershipsColumns[25]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "removed_at is NULL",
 				},
@@ -1959,7 +2323,7 @@ var (
 			{
 				Name:    "directorymembership_owner_id_managed_by_source_definition_id_source_instance_id",
 				Unique:  false,
-				Columns: []*schema.Column{DirectoryMembershipsColumns[26], DirectoryMembershipsColumns[10], DirectoryMembershipsColumns[7], DirectoryMembershipsColumns[9]},
+				Columns: []*schema.Column{DirectoryMembershipsColumns[27], DirectoryMembershipsColumns[10], DirectoryMembershipsColumns[7], DirectoryMembershipsColumns[9]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "removed_at is NULL",
 				},
@@ -2110,6 +2474,13 @@ var (
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "revision", Type: field.TypeString, Nullable: true, Default: "v0.0.1"},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "system_owned", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
@@ -2143,31 +2514,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "email_templates_integrations_email_templates",
-				Columns:    []*schema.Column{EmailTemplatesColumns[28]},
+				Columns:    []*schema.Column{EmailTemplatesColumns[35]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "email_templates_organizations_email_templates",
-				Columns:    []*schema.Column{EmailTemplatesColumns[29]},
+				Columns:    []*schema.Column{EmailTemplatesColumns[36]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "email_templates_trust_centers_email_templates",
-				Columns:    []*schema.Column{EmailTemplatesColumns[30]},
+				Columns:    []*schema.Column{EmailTemplatesColumns[37]},
 				RefColumns: []*schema.Column{TrustCentersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "email_templates_workflow_definitions_email_templates",
-				Columns:    []*schema.Column{EmailTemplatesColumns[31]},
+				Columns:    []*schema.Column{EmailTemplatesColumns[38]},
 				RefColumns: []*schema.Column{WorkflowDefinitionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "email_templates_workflow_instances_email_templates",
-				Columns:    []*schema.Column{EmailTemplatesColumns[32]},
+				Columns:    []*schema.Column{EmailTemplatesColumns[39]},
 				RefColumns: []*schema.Column{WorkflowInstancesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -2176,32 +2547,55 @@ var (
 			{
 				Name:    "email_template_integration_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{EmailTemplatesColumns[28]},
+				Columns: []*schema.Column{EmailTemplatesColumns[35]},
 			},
 			{
 				Name:    "email_template_workflow_definition_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{EmailTemplatesColumns[31]},
+				Columns: []*schema.Column{EmailTemplatesColumns[38]},
 			},
 			{
 				Name:    "email_template_workflow_instance_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{EmailTemplatesColumns[32]},
+				Columns: []*schema.Column{EmailTemplatesColumns[39]},
 			},
 			{
 				Name:    "email_template_trust_center_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{EmailTemplatesColumns[30]},
+				Columns: []*schema.Column{EmailTemplatesColumns[37]},
+			},
+			{
+				Name:    "emailtemplate_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{EmailTemplatesColumns[11]},
+			},
+			{
+				Name:    "emailtemplate_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{EmailTemplatesColumns[13]},
+			},
+			{
+				Name:    "emailtemplate_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{EmailTemplatesColumns[14]},
+			},
+			{
+				Name:    "emailtemplate_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{EmailTemplatesColumns[15], EmailTemplatesColumns[36]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
 			},
 			{
 				Name:    "email_template_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{EmailTemplatesColumns[29]},
+				Columns: []*schema.Column{EmailTemplatesColumns[36]},
 			},
 			{
 				Name:    "emailtemplate_owner_id_key",
 				Unique:  false,
-				Columns: []*schema.Column{EmailTemplatesColumns[29], EmailTemplatesColumns[12]},
+				Columns: []*schema.Column{EmailTemplatesColumns[36], EmailTemplatesColumns[19]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -2268,6 +2662,8 @@ var (
 		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
 		{Name: "managed_by", Type: field.TypeString, Nullable: true},
 		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "internal_owner", Type: field.TypeString, Nullable: true},
 		{Name: "reviewed_by", Type: field.TypeString, Nullable: true},
 		{Name: "last_reviewed_at", Type: field.TypeTime, Nullable: true},
@@ -2275,10 +2671,12 @@ var (
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
 		{Name: "externally_visible", Type: field.TypeBool, Nullable: true, Default: false},
-		{Name: "catalog_entity_key", Type: field.TypeString, Nullable: true},
+		{Name: "catalog_key", Type: field.TypeString, Nullable: true},
+		{Name: "raw_ingest_payload", Type: field.TypeJSON, Nullable: true},
 		{Name: "entity_relationship_state_name", Type: field.TypeString, Nullable: true},
 		{Name: "entity_security_questionnaire_status_name", Type: field.TypeString, Nullable: true},
 		{Name: "entity_source_type_name", Type: field.TypeString, Nullable: true},
+		{Name: "entity_category_name", Type: field.TypeString, Nullable: true},
 		{Name: "environment_name", Type: field.TypeString, Nullable: true},
 		{Name: "scope_name", Type: field.TypeString, Nullable: true},
 		{Name: "name", Type: field.TypeString, Nullable: true, SchemaType: map[string]string{"postgres": "citext"}},
@@ -2314,18 +2712,20 @@ var (
 		{Name: "contract_renewal_at", Type: field.TypeTime, Nullable: true},
 		{Name: "vendor_metadata", Type: field.TypeJSON, Nullable: true},
 		{Name: "logo_remote_url", Type: field.TypeString, Nullable: true, Size: 2048},
-		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "observed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "vat_number", Type: field.TypeString, Nullable: true},
+		{Name: "address", Type: field.TypeJSON, Nullable: true},
 		{Name: "internal_owner_user_id", Type: field.TypeString, Nullable: true},
 		{Name: "internal_owner_group_id", Type: field.TypeString, Nullable: true},
 		{Name: "internal_owner_identity_holder_id", Type: field.TypeString, Nullable: true},
 		{Name: "reviewed_by_user_id", Type: field.TypeString, Nullable: true},
 		{Name: "reviewed_by_group_id", Type: field.TypeString, Nullable: true},
 		{Name: "reviewed_by_identity_holder_id", Type: field.TypeString, Nullable: true},
-		{Name: "catalog_entity_id", Type: field.TypeString, Nullable: true},
+		{Name: "catalog_id", Type: field.TypeString, Nullable: true},
 		{Name: "entity_relationship_state_id", Type: field.TypeString, Nullable: true},
 		{Name: "entity_security_questionnaire_status_id", Type: field.TypeString, Nullable: true},
 		{Name: "entity_source_type_id", Type: field.TypeString, Nullable: true},
+		{Name: "entity_category_id", Type: field.TypeString, Nullable: true},
 		{Name: "environment_id", Type: field.TypeString, Nullable: true},
 		{Name: "scope_id", Type: field.TypeString, Nullable: true},
 		{Name: "entity_type_id", Type: field.TypeString, Nullable: true},
@@ -2342,103 +2742,109 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "entities_users_internal_owner_user",
-				Columns:    []*schema.Column{EntitiesColumns[62]},
+				Columns:    []*schema.Column{EntitiesColumns[67]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_groups_internal_owner_group",
-				Columns:    []*schema.Column{EntitiesColumns[63]},
+				Columns:    []*schema.Column{EntitiesColumns[68]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_identity_holders_internal_owner_identity_holder",
-				Columns:    []*schema.Column{EntitiesColumns[64]},
+				Columns:    []*schema.Column{EntitiesColumns[69]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_users_reviewed_by_user",
-				Columns:    []*schema.Column{EntitiesColumns[65]},
+				Columns:    []*schema.Column{EntitiesColumns[70]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_groups_reviewed_by_group",
-				Columns:    []*schema.Column{EntitiesColumns[66]},
+				Columns:    []*schema.Column{EntitiesColumns[71]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_identity_holders_reviewed_by_identity_holder",
-				Columns:    []*schema.Column{EntitiesColumns[67]},
+				Columns:    []*schema.Column{EntitiesColumns[72]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "entities_entities_adopted_entities",
-				Columns:    []*schema.Column{EntitiesColumns[68]},
+				Symbol:     "entities_entities_adopted",
+				Columns:    []*schema.Column{EntitiesColumns[73]},
 				RefColumns: []*schema.Column{EntitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_custom_type_enums_entity_relationship_state",
-				Columns:    []*schema.Column{EntitiesColumns[69]},
+				Columns:    []*schema.Column{EntitiesColumns[74]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_custom_type_enums_entity_security_questionnaire_status",
-				Columns:    []*schema.Column{EntitiesColumns[70]},
+				Columns:    []*schema.Column{EntitiesColumns[75]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_custom_type_enums_entity_source_type",
-				Columns:    []*schema.Column{EntitiesColumns[71]},
+				Columns:    []*schema.Column{EntitiesColumns[76]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "entities_custom_type_enums_entity_category",
+				Columns:    []*schema.Column{EntitiesColumns[77]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_custom_type_enums_environment",
-				Columns:    []*schema.Column{EntitiesColumns[72]},
+				Columns:    []*schema.Column{EntitiesColumns[78]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_custom_type_enums_scope",
-				Columns:    []*schema.Column{EntitiesColumns[73]},
+				Columns:    []*schema.Column{EntitiesColumns[79]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_entity_types_entity_type",
-				Columns:    []*schema.Column{EntitiesColumns[74]},
+				Columns:    []*schema.Column{EntitiesColumns[80]},
 				RefColumns: []*schema.Column{EntityTypesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_files_logo_file",
-				Columns:    []*schema.Column{EntitiesColumns[75]},
+				Columns:    []*schema.Column{EntitiesColumns[81]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_entity_types_entities",
-				Columns:    []*schema.Column{EntitiesColumns[76]},
+				Columns:    []*schema.Column{EntitiesColumns[82]},
 				RefColumns: []*schema.Column{EntityTypesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_organizations_entities",
-				Columns:    []*schema.Column{EntitiesColumns[77]},
+				Columns:    []*schema.Column{EntitiesColumns[83]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "entities_risks_entities",
-				Columns:    []*schema.Column{EntitiesColumns[78]},
+				Columns:    []*schema.Column{EntitiesColumns[84]},
 				RefColumns: []*schema.Column{RisksColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -2447,12 +2853,12 @@ var (
 			{
 				Name:    "entity_entity_type_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{EntitiesColumns[74]},
+				Columns: []*schema.Column{EntitiesColumns[80]},
 			},
 			{
 				Name:    "entity_logo_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{EntitiesColumns[75]},
+				Columns: []*schema.Column{EntitiesColumns[81]},
 			},
 			{
 				Name:    "entity_source_instance_id",
@@ -2465,22 +2871,27 @@ var (
 				Columns: []*schema.Column{EntitiesColumns[13]},
 			},
 			{
-				Name:    "entity_owner_id_idx",
+				Name:    "entity_source_key",
 				Unique:  false,
-				Columns: []*schema.Column{EntitiesColumns[77]},
+				Columns: []*schema.Column{EntitiesColumns[14]},
 			},
 			{
-				Name:    "entity_catalog_entity_id_owner_id",
+				Name:    "entity_owner_id_idx",
+				Unique:  false,
+				Columns: []*schema.Column{EntitiesColumns[83]},
+			},
+			{
+				Name:    "entity_catalog_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{EntitiesColumns[68], EntitiesColumns[77]},
+				Columns: []*schema.Column{EntitiesColumns[73], EntitiesColumns[83]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
 			},
 			{
 				Name:    "entity_name_owner_id",
-				Unique:  true,
-				Columns: []*schema.Column{EntitiesColumns[27], EntitiesColumns[77]},
+				Unique:  false,
+				Columns: []*schema.Column{EntitiesColumns[31], EntitiesColumns[83]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -2488,14 +2899,14 @@ var (
 			{
 				Name:    "entity_reviewed_by_user_id",
 				Unique:  false,
-				Columns: []*schema.Column{EntitiesColumns[65]},
+				Columns: []*schema.Column{EntitiesColumns[70]},
 			},
 			{
 				Name:    "entity_external_id_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{EntitiesColumns[60], EntitiesColumns[77]},
+				Columns: []*schema.Column{EntitiesColumns[15], EntitiesColumns[83]},
 				Annotation: &entsql.IndexAnnotation{
-					Where: "deleted_at is NULL",
+					Where: "deleted_at is NULL AND external_id IS NOT NULL",
 				},
 			},
 		},
@@ -2593,6 +3004,13 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "environment_name", Type: field.TypeString, Nullable: true},
 		{Name: "scope_name", Type: field.TypeString, Nullable: true},
 		{Name: "workflow_eligible_marker", Type: field.TypeBool, Nullable: true, Default: true},
@@ -2620,19 +3038,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "evidences_custom_type_enums_environment",
-				Columns:    []*schema.Column{EvidencesColumns[25]},
+				Columns:    []*schema.Column{EvidencesColumns[32]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "evidences_custom_type_enums_scope",
-				Columns:    []*schema.Column{EvidencesColumns[26]},
+				Columns:    []*schema.Column{EvidencesColumns[33]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "evidences_organizations_evidence",
-				Columns:    []*schema.Column{EvidencesColumns[27]},
+				Columns:    []*schema.Column{EvidencesColumns[34]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -2641,17 +3059,40 @@ var (
 			{
 				Name:    "evidence_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{EvidencesColumns[8], EvidencesColumns[27]},
+				Columns: []*schema.Column{EvidencesColumns[8], EvidencesColumns[34]},
+			},
+			{
+				Name:    "evidence_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{EvidencesColumns[12]},
+			},
+			{
+				Name:    "evidence_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{EvidencesColumns[14]},
+			},
+			{
+				Name:    "evidence_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{EvidencesColumns[15]},
+			},
+			{
+				Name:    "evidence_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{EvidencesColumns[16], EvidencesColumns[34]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
 			},
 			{
 				Name:    "evidence_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{EvidencesColumns[27]},
+				Columns: []*schema.Column{EvidencesColumns[34]},
 			},
 			{
 				Name:    "evidence_external_uuid_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{EvidencesColumns[13], EvidencesColumns[27]},
+				Columns: []*schema.Column{EvidencesColumns[20], EvidencesColumns[34]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -2670,7 +3111,7 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "requestor_id", Type: field.TypeString, Nullable: true},
 		{Name: "export_type", Type: field.TypeEnum, Enums: []string{"ASSESSMENT", "ASSET", "CAMPAIGN", "CHECK_RESULT", "CONTACT", "CONTROL", "DIRECTORY_MEMBERSHIP", "ENTITY", "EVIDENCE", "FINDING", "IDENTITY_HOLDER", "INTERNAL_POLICY", "PROCEDURE", "REMEDIATION", "REVIEW", "RISK", "SUBPROCESSOR", "SUBSCRIBER", "SYSTEM_DETAIL", "TASK", "TRUST_CENTER_FAQ", "TRUST_CENTER_SUBPROCESSOR", "VENDOR_RISK_SCORE", "VENDOR_SCORING_CONFIG", "VULNERABILITY"}},
-		{Name: "format", Type: field.TypeEnum, Enums: []string{"CSV", "MARKDOWN", "DOCX", "PDF"}, Default: "CSV"},
+		{Name: "format", Type: field.TypeEnum, Enums: []string{"CSV", "MARKDOWN", "HTML", "DOCX", "PDF"}, Default: "CSV"},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "FAILED", "READY", "NODATA"}, Default: "PENDING"},
 		{Name: "fields", Type: field.TypeJSON, Nullable: true},
 		{Name: "filters", Type: field.TypeString, Nullable: true},
@@ -2924,6 +3365,8 @@ var (
 		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
 		{Name: "managed_by", Type: field.TypeString, Nullable: true},
 		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "internal_owner", Type: field.TypeString, Nullable: true},
 		{Name: "reviewed_by", Type: field.TypeString, Nullable: true},
 		{Name: "assigned_to", Type: field.TypeString, Nullable: true},
@@ -2934,7 +3377,6 @@ var (
 		{Name: "scope_name", Type: field.TypeString, Nullable: true},
 		{Name: "finding_status_name", Type: field.TypeString, Nullable: true},
 		{Name: "workflow_eligible_marker", Type: field.TypeBool, Nullable: true, Default: true},
-		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "security_level", Type: field.TypeEnum, Nullable: true, Enums: []string{"NONE", "LOW", "MEDIUM", "HIGH", "CRITICAL"}, Default: "NONE"},
 		{Name: "external_owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "source", Type: field.TypeString, Nullable: true},
@@ -2993,79 +3435,79 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "findings_users_internal_owner_user",
-				Columns:    []*schema.Column{FindingsColumns[62]},
+				Columns:    []*schema.Column{FindingsColumns[63]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "findings_groups_internal_owner_group",
-				Columns:    []*schema.Column{FindingsColumns[63]},
+				Columns:    []*schema.Column{FindingsColumns[64]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "findings_identity_holders_internal_owner_identity_holder",
-				Columns:    []*schema.Column{FindingsColumns[64]},
+				Columns:    []*schema.Column{FindingsColumns[65]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "findings_users_reviewed_by_user",
-				Columns:    []*schema.Column{FindingsColumns[65]},
+				Columns:    []*schema.Column{FindingsColumns[66]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "findings_groups_reviewed_by_group",
-				Columns:    []*schema.Column{FindingsColumns[66]},
+				Columns:    []*schema.Column{FindingsColumns[67]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "findings_identity_holders_reviewed_by_identity_holder",
-				Columns:    []*schema.Column{FindingsColumns[67]},
+				Columns:    []*schema.Column{FindingsColumns[68]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "findings_users_assigned_to_user",
-				Columns:    []*schema.Column{FindingsColumns[68]},
+				Columns:    []*schema.Column{FindingsColumns[69]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "findings_groups_assigned_to_group",
-				Columns:    []*schema.Column{FindingsColumns[69]},
+				Columns:    []*schema.Column{FindingsColumns[70]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "findings_identity_holders_assigned_to_identity_holder",
-				Columns:    []*schema.Column{FindingsColumns[70]},
+				Columns:    []*schema.Column{FindingsColumns[71]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "findings_custom_type_enums_environment",
-				Columns:    []*schema.Column{FindingsColumns[71]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "findings_custom_type_enums_scope",
 				Columns:    []*schema.Column{FindingsColumns[72]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "findings_custom_type_enums_finding_status",
+				Symbol:     "findings_custom_type_enums_scope",
 				Columns:    []*schema.Column{FindingsColumns[73]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "findings_organizations_findings",
+				Symbol:     "findings_custom_type_enums_finding_status",
 				Columns:    []*schema.Column{FindingsColumns[74]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "findings_organizations_findings",
+				Columns:    []*schema.Column{FindingsColumns[75]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -3074,7 +3516,7 @@ var (
 			{
 				Name:    "finding_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{FindingsColumns[8], FindingsColumns[74]},
+				Columns: []*schema.Column{FindingsColumns[8], FindingsColumns[75]},
 			},
 			{
 				Name:    "finding_source_instance_id",
@@ -3087,16 +3529,29 @@ var (
 				Columns: []*schema.Column{FindingsColumns[14]},
 			},
 			{
+				Name:    "finding_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{FindingsColumns[15]},
+			},
+			{
 				Name:    "finding_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{FindingsColumns[74]},
+				Columns: []*schema.Column{FindingsColumns[75]},
 			},
 			{
 				Name:    "finding_external_id_external_owner_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{FindingsColumns[25], FindingsColumns[27], FindingsColumns[74]},
+				Columns: []*schema.Column{FindingsColumns[16], FindingsColumns[28], FindingsColumns[75]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
+				},
+			},
+			{
+				Name:    "finding_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{FindingsColumns[16], FindingsColumns[75]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL AND external_owner_id is NULL",
 				},
 			},
 		},
@@ -3186,6 +3641,13 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "name", Type: field.TypeString, SchemaType: map[string]string{"postgres": "citext"}},
 		{Name: "description", Type: field.TypeString, Nullable: true},
 		{Name: "is_managed", Type: field.TypeBool, Nullable: true, Default: false},
@@ -3258,9 +3720,12 @@ var (
 		{Name: "organization_program_creators", Type: field.TypeString, Nullable: true},
 		{Name: "organization_program_membership_creators", Type: field.TypeString, Nullable: true},
 		{Name: "organization_remediation_creators", Type: field.TypeString, Nullable: true},
+		{Name: "organization_report_creators", Type: field.TypeString, Nullable: true},
+		{Name: "organization_report_membership_creators", Type: field.TypeString, Nullable: true},
 		{Name: "organization_review_creators", Type: field.TypeString, Nullable: true},
 		{Name: "organization_risk_creators", Type: field.TypeString, Nullable: true},
 		{Name: "organization_scan_creators", Type: field.TypeString, Nullable: true},
+		{Name: "organization_share_link_creators", Type: field.TypeString, Nullable: true},
 		{Name: "organization_sla_definition_creators", Type: field.TypeString, Nullable: true},
 		{Name: "organization_standard_creators", Type: field.TypeString, Nullable: true},
 		{Name: "organization_subcontrol_creators", Type: field.TypeString, Nullable: true},
@@ -3282,14 +3747,16 @@ var (
 		{Name: "organization_vendor_scoring_config_creators", Type: field.TypeString, Nullable: true},
 		{Name: "organization_vulnerability_creators", Type: field.TypeString, Nullable: true},
 		{Name: "organization_workflow_definition_creators", Type: field.TypeString, Nullable: true},
-		{Name: "organization_campaigns_manager", Type: field.TypeString, Nullable: true},
+		{Name: "organization_campaign_manager", Type: field.TypeString, Nullable: true},
 		{Name: "organization_compliance_manager", Type: field.TypeString, Nullable: true},
 		{Name: "organization_group_manager", Type: field.TypeString, Nullable: true},
-		{Name: "organization_policies_manager", Type: field.TypeString, Nullable: true},
+		{Name: "organization_integration_manager", Type: field.TypeString, Nullable: true},
+		{Name: "organization_policy_manager", Type: field.TypeString, Nullable: true},
 		{Name: "organization_registry_manager", Type: field.TypeString, Nullable: true},
 		{Name: "organization_risk_manager", Type: field.TypeString, Nullable: true},
+		{Name: "organization_share_link_manager", Type: field.TypeString, Nullable: true},
 		{Name: "organization_trust_center_manager", Type: field.TypeString, Nullable: true},
-		{Name: "organization_workflows_manager", Type: field.TypeString, Nullable: true},
+		{Name: "organization_workflow_manager", Type: field.TypeString, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "sla_definition_blocked_groups", Type: field.TypeString, Nullable: true},
 		{Name: "sla_definition_editors", Type: field.TypeString, Nullable: true},
@@ -3327,715 +3794,745 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "groups_assessments_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[23]},
+				Columns:    []*schema.Column{GroupsColumns[30]},
 				RefColumns: []*schema.Column{AssessmentsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_assessments_editors",
-				Columns:    []*schema.Column{GroupsColumns[24]},
+				Columns:    []*schema.Column{GroupsColumns[31]},
 				RefColumns: []*schema.Column{AssessmentsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_assessments_viewers",
-				Columns:    []*schema.Column{GroupsColumns[25]},
+				Columns:    []*schema.Column{GroupsColumns[32]},
 				RefColumns: []*schema.Column{AssessmentsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_assets_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[26]},
+				Columns:    []*schema.Column{GroupsColumns[33]},
 				RefColumns: []*schema.Column{AssetsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_assets_editors",
-				Columns:    []*schema.Column{GroupsColumns[27]},
+				Columns:    []*schema.Column{GroupsColumns[34]},
 				RefColumns: []*schema.Column{AssetsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_assets_viewers",
-				Columns:    []*schema.Column{GroupsColumns[28]},
+				Columns:    []*schema.Column{GroupsColumns[35]},
 				RefColumns: []*schema.Column{AssetsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_check_results_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[29]},
+				Columns:    []*schema.Column{GroupsColumns[36]},
 				RefColumns: []*schema.Column{CheckResultsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_check_results_editors",
-				Columns:    []*schema.Column{GroupsColumns[30]},
+				Columns:    []*schema.Column{GroupsColumns[37]},
 				RefColumns: []*schema.Column{CheckResultsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_check_results_viewers",
-				Columns:    []*schema.Column{GroupsColumns[31]},
+				Columns:    []*schema.Column{GroupsColumns[38]},
 				RefColumns: []*schema.Column{CheckResultsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_email_templates_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[32]},
+				Columns:    []*schema.Column{GroupsColumns[39]},
 				RefColumns: []*schema.Column{EmailTemplatesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_email_templates_editors",
-				Columns:    []*schema.Column{GroupsColumns[33]},
+				Columns:    []*schema.Column{GroupsColumns[40]},
 				RefColumns: []*schema.Column{EmailTemplatesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_email_templates_viewers",
-				Columns:    []*schema.Column{GroupsColumns[34]},
+				Columns:    []*schema.Column{GroupsColumns[41]},
 				RefColumns: []*schema.Column{EmailTemplatesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_files_avatar_file",
-				Columns:    []*schema.Column{GroupsColumns[35]},
+				Columns:    []*schema.Column{GroupsColumns[42]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_identity_holders_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[36]},
+				Columns:    []*schema.Column{GroupsColumns[43]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_identity_holders_editors",
-				Columns:    []*schema.Column{GroupsColumns[37]},
+				Columns:    []*schema.Column{GroupsColumns[44]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_identity_holders_viewers",
-				Columns:    []*schema.Column{GroupsColumns[38]},
+				Columns:    []*schema.Column{GroupsColumns[45]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_organizations_action_plan_creators",
-				Columns:    []*schema.Column{GroupsColumns[39]},
-				RefColumns: []*schema.Column{OrganizationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "groups_organizations_api_token_creators",
-				Columns:    []*schema.Column{GroupsColumns[40]},
-				RefColumns: []*schema.Column{OrganizationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "groups_organizations_assessment_creators",
-				Columns:    []*schema.Column{GroupsColumns[41]},
-				RefColumns: []*schema.Column{OrganizationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "groups_organizations_assessment_policy_creators",
-				Columns:    []*schema.Column{GroupsColumns[42]},
-				RefColumns: []*schema.Column{OrganizationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "groups_organizations_asset_creators",
-				Columns:    []*schema.Column{GroupsColumns[43]},
-				RefColumns: []*schema.Column{OrganizationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "groups_organizations_campaign_creators",
-				Columns:    []*schema.Column{GroupsColumns[44]},
-				RefColumns: []*schema.Column{OrganizationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "groups_organizations_campaign_target_creators",
-				Columns:    []*schema.Column{GroupsColumns[45]},
-				RefColumns: []*schema.Column{OrganizationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "groups_organizations_check_result_creators",
 				Columns:    []*schema.Column{GroupsColumns[46]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_contact_creators",
+				Symbol:     "groups_organizations_api_token_creators",
 				Columns:    []*schema.Column{GroupsColumns[47]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_control_creators",
+				Symbol:     "groups_organizations_assessment_creators",
 				Columns:    []*schema.Column{GroupsColumns[48]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_control_implementation_creators",
+				Symbol:     "groups_organizations_assessment_policy_creators",
 				Columns:    []*schema.Column{GroupsColumns[49]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_control_objective_creators",
+				Symbol:     "groups_organizations_asset_creators",
 				Columns:    []*schema.Column{GroupsColumns[50]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_custom_domain_creators",
+				Symbol:     "groups_organizations_campaign_creators",
 				Columns:    []*schema.Column{GroupsColumns[51]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_custom_type_enum_creators",
+				Symbol:     "groups_organizations_campaign_target_creators",
 				Columns:    []*schema.Column{GroupsColumns[52]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_directory_account_creators",
+				Symbol:     "groups_organizations_check_result_creators",
 				Columns:    []*schema.Column{GroupsColumns[53]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_directory_group_creators",
+				Symbol:     "groups_organizations_contact_creators",
 				Columns:    []*schema.Column{GroupsColumns[54]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_directory_membership_creators",
+				Symbol:     "groups_organizations_control_creators",
 				Columns:    []*schema.Column{GroupsColumns[55]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_discussion_creators",
+				Symbol:     "groups_organizations_control_implementation_creators",
 				Columns:    []*schema.Column{GroupsColumns[56]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_document_data_creators",
+				Symbol:     "groups_organizations_control_objective_creators",
 				Columns:    []*schema.Column{GroupsColumns[57]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_email_template_creators",
+				Symbol:     "groups_organizations_custom_domain_creators",
 				Columns:    []*schema.Column{GroupsColumns[58]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_entity_creators",
+				Symbol:     "groups_organizations_custom_type_enum_creators",
 				Columns:    []*schema.Column{GroupsColumns[59]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_entity_type_creators",
+				Symbol:     "groups_organizations_directory_account_creators",
 				Columns:    []*schema.Column{GroupsColumns[60]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_evidence_creators",
+				Symbol:     "groups_organizations_directory_group_creators",
 				Columns:    []*schema.Column{GroupsColumns[61]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_file_creators",
+				Symbol:     "groups_organizations_directory_membership_creators",
 				Columns:    []*schema.Column{GroupsColumns[62]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_finding_creators",
+				Symbol:     "groups_organizations_discussion_creators",
 				Columns:    []*schema.Column{GroupsColumns[63]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_finding_control_creators",
+				Symbol:     "groups_organizations_document_data_creators",
 				Columns:    []*schema.Column{GroupsColumns[64]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_group_creators",
+				Symbol:     "groups_organizations_email_template_creators",
 				Columns:    []*schema.Column{GroupsColumns[65]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_group_membership_creators",
+				Symbol:     "groups_organizations_entity_creators",
 				Columns:    []*schema.Column{GroupsColumns[66]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_group_setting_creators",
+				Symbol:     "groups_organizations_entity_type_creators",
 				Columns:    []*schema.Column{GroupsColumns[67]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_hush_creators",
+				Symbol:     "groups_organizations_evidence_creators",
 				Columns:    []*schema.Column{GroupsColumns[68]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_identity_holder_creators",
+				Symbol:     "groups_organizations_file_creators",
 				Columns:    []*schema.Column{GroupsColumns[69]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_internal_policy_creators",
+				Symbol:     "groups_organizations_finding_creators",
 				Columns:    []*schema.Column{GroupsColumns[70]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_invite_creators",
+				Symbol:     "groups_organizations_finding_control_creators",
 				Columns:    []*schema.Column{GroupsColumns[71]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_mapped_control_creators",
+				Symbol:     "groups_organizations_group_creators",
 				Columns:    []*schema.Column{GroupsColumns[72]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_narrative_creators",
+				Symbol:     "groups_organizations_group_membership_creators",
 				Columns:    []*schema.Column{GroupsColumns[73]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_note_creators",
+				Symbol:     "groups_organizations_group_setting_creators",
 				Columns:    []*schema.Column{GroupsColumns[74]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_notification_template_creators",
+				Symbol:     "groups_organizations_hush_creators",
 				Columns:    []*schema.Column{GroupsColumns[75]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_org_membership_creators",
+				Symbol:     "groups_organizations_identity_holder_creators",
 				Columns:    []*schema.Column{GroupsColumns[76]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_platform_creators",
+				Symbol:     "groups_organizations_internal_policy_creators",
 				Columns:    []*schema.Column{GroupsColumns[77]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_procedure_creators",
+				Symbol:     "groups_organizations_invite_creators",
 				Columns:    []*schema.Column{GroupsColumns[78]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_program_creators",
+				Symbol:     "groups_organizations_mapped_control_creators",
 				Columns:    []*schema.Column{GroupsColumns[79]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_program_membership_creators",
+				Symbol:     "groups_organizations_narrative_creators",
 				Columns:    []*schema.Column{GroupsColumns[80]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_remediation_creators",
+				Symbol:     "groups_organizations_note_creators",
 				Columns:    []*schema.Column{GroupsColumns[81]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_review_creators",
+				Symbol:     "groups_organizations_notification_template_creators",
 				Columns:    []*schema.Column{GroupsColumns[82]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_risk_creators",
+				Symbol:     "groups_organizations_org_membership_creators",
 				Columns:    []*schema.Column{GroupsColumns[83]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_scan_creators",
+				Symbol:     "groups_organizations_platform_creators",
 				Columns:    []*schema.Column{GroupsColumns[84]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_sla_definition_creators",
+				Symbol:     "groups_organizations_procedure_creators",
 				Columns:    []*schema.Column{GroupsColumns[85]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_standard_creators",
+				Symbol:     "groups_organizations_program_creators",
 				Columns:    []*schema.Column{GroupsColumns[86]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_subcontrol_creators",
+				Symbol:     "groups_organizations_program_membership_creators",
 				Columns:    []*schema.Column{GroupsColumns[87]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_subprocessor_creators",
+				Symbol:     "groups_organizations_remediation_creators",
 				Columns:    []*schema.Column{GroupsColumns[88]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_subscriber_creators",
+				Symbol:     "groups_organizations_report_creators",
 				Columns:    []*schema.Column{GroupsColumns[89]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_system_detail_creators",
+				Symbol:     "groups_organizations_report_membership_creators",
 				Columns:    []*schema.Column{GroupsColumns[90]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_tag_definition_creators",
+				Symbol:     "groups_organizations_review_creators",
 				Columns:    []*schema.Column{GroupsColumns[91]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_task_creators",
+				Symbol:     "groups_organizations_risk_creators",
 				Columns:    []*schema.Column{GroupsColumns[92]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_template_creators",
+				Symbol:     "groups_organizations_scan_creators",
 				Columns:    []*schema.Column{GroupsColumns[93]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_trust_center_creators",
+				Symbol:     "groups_organizations_share_link_creators",
 				Columns:    []*schema.Column{GroupsColumns[94]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_trust_center_compliance_creators",
+				Symbol:     "groups_organizations_sla_definition_creators",
 				Columns:    []*schema.Column{GroupsColumns[95]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_trust_center_doc_creators",
+				Symbol:     "groups_organizations_standard_creators",
 				Columns:    []*schema.Column{GroupsColumns[96]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_trust_center_entity_creators",
+				Symbol:     "groups_organizations_subcontrol_creators",
 				Columns:    []*schema.Column{GroupsColumns[97]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_trust_center_faq_creators",
+				Symbol:     "groups_organizations_subprocessor_creators",
 				Columns:    []*schema.Column{GroupsColumns[98]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_trust_center_nda_request_creators",
+				Symbol:     "groups_organizations_subscriber_creators",
 				Columns:    []*schema.Column{GroupsColumns[99]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_trust_center_subprocessor_creators",
+				Symbol:     "groups_organizations_system_detail_creators",
 				Columns:    []*schema.Column{GroupsColumns[100]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_trust_center_watermark_config_creators",
+				Symbol:     "groups_organizations_tag_definition_creators",
 				Columns:    []*schema.Column{GroupsColumns[101]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_vendor_risk_score_creators",
+				Symbol:     "groups_organizations_task_creators",
 				Columns:    []*schema.Column{GroupsColumns[102]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_vendor_scoring_config_creators",
+				Symbol:     "groups_organizations_template_creators",
 				Columns:    []*schema.Column{GroupsColumns[103]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_vulnerability_creators",
+				Symbol:     "groups_organizations_trust_center_creators",
 				Columns:    []*schema.Column{GroupsColumns[104]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_workflow_definition_creators",
+				Symbol:     "groups_organizations_trust_center_compliance_creators",
 				Columns:    []*schema.Column{GroupsColumns[105]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_campaigns_manager",
+				Symbol:     "groups_organizations_trust_center_doc_creators",
 				Columns:    []*schema.Column{GroupsColumns[106]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_compliance_manager",
+				Symbol:     "groups_organizations_trust_center_entity_creators",
 				Columns:    []*schema.Column{GroupsColumns[107]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_group_manager",
+				Symbol:     "groups_organizations_trust_center_faq_creators",
 				Columns:    []*schema.Column{GroupsColumns[108]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_policies_manager",
+				Symbol:     "groups_organizations_trust_center_nda_request_creators",
 				Columns:    []*schema.Column{GroupsColumns[109]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_registry_manager",
+				Symbol:     "groups_organizations_trust_center_subprocessor_creators",
 				Columns:    []*schema.Column{GroupsColumns[110]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_risk_manager",
+				Symbol:     "groups_organizations_trust_center_watermark_config_creators",
 				Columns:    []*schema.Column{GroupsColumns[111]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_trust_center_manager",
+				Symbol:     "groups_organizations_vendor_risk_score_creators",
 				Columns:    []*schema.Column{GroupsColumns[112]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_workflows_manager",
+				Symbol:     "groups_organizations_vendor_scoring_config_creators",
 				Columns:    []*schema.Column{GroupsColumns[113]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_organizations_groups",
+				Symbol:     "groups_organizations_vulnerability_creators",
 				Columns:    []*schema.Column{GroupsColumns[114]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "groups_sla_definitions_blocked_groups",
+				Symbol:     "groups_organizations_workflow_definition_creators",
 				Columns:    []*schema.Column{GroupsColumns[115]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "groups_organizations_campaign_manager",
+				Columns:    []*schema.Column{GroupsColumns[116]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "groups_organizations_compliance_manager",
+				Columns:    []*schema.Column{GroupsColumns[117]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "groups_organizations_group_manager",
+				Columns:    []*schema.Column{GroupsColumns[118]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "groups_organizations_integration_manager",
+				Columns:    []*schema.Column{GroupsColumns[119]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "groups_organizations_policy_manager",
+				Columns:    []*schema.Column{GroupsColumns[120]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "groups_organizations_registry_manager",
+				Columns:    []*schema.Column{GroupsColumns[121]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "groups_organizations_risk_manager",
+				Columns:    []*schema.Column{GroupsColumns[122]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "groups_organizations_share_link_manager",
+				Columns:    []*schema.Column{GroupsColumns[123]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "groups_organizations_trust_center_manager",
+				Columns:    []*schema.Column{GroupsColumns[124]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "groups_organizations_workflow_manager",
+				Columns:    []*schema.Column{GroupsColumns[125]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "groups_organizations_groups",
+				Columns:    []*schema.Column{GroupsColumns[126]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "groups_sla_definitions_blocked_groups",
+				Columns:    []*schema.Column{GroupsColumns[127]},
 				RefColumns: []*schema.Column{SLADefinitionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_sla_definitions_editors",
-				Columns:    []*schema.Column{GroupsColumns[116]},
+				Columns:    []*schema.Column{GroupsColumns[128]},
 				RefColumns: []*schema.Column{SLADefinitionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_centers_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[117]},
+				Columns:    []*schema.Column{GroupsColumns[129]},
 				RefColumns: []*schema.Column{TrustCentersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_centers_editors",
-				Columns:    []*schema.Column{GroupsColumns[118]},
+				Columns:    []*schema.Column{GroupsColumns[130]},
 				RefColumns: []*schema.Column{TrustCentersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_compliances_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[119]},
+				Columns:    []*schema.Column{GroupsColumns[131]},
 				RefColumns: []*schema.Column{TrustCenterCompliancesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_compliances_editors",
-				Columns:    []*schema.Column{GroupsColumns[120]},
+				Columns:    []*schema.Column{GroupsColumns[132]},
 				RefColumns: []*schema.Column{TrustCenterCompliancesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_docs_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[121]},
+				Columns:    []*schema.Column{GroupsColumns[133]},
 				RefColumns: []*schema.Column{TrustCenterDocsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_docs_editors",
-				Columns:    []*schema.Column{GroupsColumns[122]},
+				Columns:    []*schema.Column{GroupsColumns[134]},
 				RefColumns: []*schema.Column{TrustCenterDocsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_entities_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[123]},
+				Columns:    []*schema.Column{GroupsColumns[135]},
 				RefColumns: []*schema.Column{TrustCenterEntitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_entities_editors",
-				Columns:    []*schema.Column{GroupsColumns[124]},
+				Columns:    []*schema.Column{GroupsColumns[136]},
 				RefColumns: []*schema.Column{TrustCenterEntitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_faqs_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[125]},
+				Columns:    []*schema.Column{GroupsColumns[137]},
 				RefColumns: []*schema.Column{TrustCenterFaqsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_faqs_editors",
-				Columns:    []*schema.Column{GroupsColumns[126]},
+				Columns:    []*schema.Column{GroupsColumns[138]},
 				RefColumns: []*schema.Column{TrustCenterFaqsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_nda_requests_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[127]},
+				Columns:    []*schema.Column{GroupsColumns[139]},
 				RefColumns: []*schema.Column{TrustCenterNdaRequestsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_nda_requests_editors",
-				Columns:    []*schema.Column{GroupsColumns[128]},
+				Columns:    []*schema.Column{GroupsColumns[140]},
 				RefColumns: []*schema.Column{TrustCenterNdaRequestsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_settings_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[129]},
+				Columns:    []*schema.Column{GroupsColumns[141]},
 				RefColumns: []*schema.Column{TrustCenterSettingsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_settings_editors",
-				Columns:    []*schema.Column{GroupsColumns[130]},
+				Columns:    []*schema.Column{GroupsColumns[142]},
 				RefColumns: []*schema.Column{TrustCenterSettingsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_subprocessors_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[131]},
+				Columns:    []*schema.Column{GroupsColumns[143]},
 				RefColumns: []*schema.Column{TrustCenterSubprocessorsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_subprocessors_editors",
-				Columns:    []*schema.Column{GroupsColumns[132]},
+				Columns:    []*schema.Column{GroupsColumns[144]},
 				RefColumns: []*schema.Column{TrustCenterSubprocessorsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_watermark_configs_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[133]},
+				Columns:    []*schema.Column{GroupsColumns[145]},
 				RefColumns: []*schema.Column{TrustCenterWatermarkConfigsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_trust_center_watermark_configs_editors",
-				Columns:    []*schema.Column{GroupsColumns[134]},
+				Columns:    []*schema.Column{GroupsColumns[146]},
 				RefColumns: []*schema.Column{TrustCenterWatermarkConfigsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_vulnerabilities_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[135]},
+				Columns:    []*schema.Column{GroupsColumns[147]},
 				RefColumns: []*schema.Column{VulnerabilitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_vulnerabilities_editors",
-				Columns:    []*schema.Column{GroupsColumns[136]},
+				Columns:    []*schema.Column{GroupsColumns[148]},
 				RefColumns: []*schema.Column{VulnerabilitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_vulnerabilities_viewers",
-				Columns:    []*schema.Column{GroupsColumns[137]},
+				Columns:    []*schema.Column{GroupsColumns[149]},
 				RefColumns: []*schema.Column{VulnerabilitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_workflow_definitions_blocked_groups",
-				Columns:    []*schema.Column{GroupsColumns[138]},
+				Columns:    []*schema.Column{GroupsColumns[150]},
 				RefColumns: []*schema.Column{WorkflowDefinitionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_workflow_definitions_editors",
-				Columns:    []*schema.Column{GroupsColumns[139]},
+				Columns:    []*schema.Column{GroupsColumns[151]},
 				RefColumns: []*schema.Column{WorkflowDefinitionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_workflow_definitions_viewers",
-				Columns:    []*schema.Column{GroupsColumns[140]},
+				Columns:    []*schema.Column{GroupsColumns[152]},
 				RefColumns: []*schema.Column{WorkflowDefinitionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "groups_workflow_definitions_groups",
-				Columns:    []*schema.Column{GroupsColumns[141]},
+				Columns:    []*schema.Column{GroupsColumns[153]},
 				RefColumns: []*schema.Column{WorkflowDefinitionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -4044,22 +4541,45 @@ var (
 			{
 				Name:    "group_avatar_local_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{GroupsColumns[35]},
+				Columns: []*schema.Column{GroupsColumns[42]},
 			},
 			{
 				Name:    "group_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{GroupsColumns[8], GroupsColumns[114]},
+				Columns: []*schema.Column{GroupsColumns[8], GroupsColumns[126]},
+			},
+			{
+				Name:    "group_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{GroupsColumns[12]},
+			},
+			{
+				Name:    "group_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{GroupsColumns[14]},
+			},
+			{
+				Name:    "group_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{GroupsColumns[15]},
 			},
 			{
 				Name:    "group_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{GroupsColumns[114]},
+				Columns: []*schema.Column{GroupsColumns[126]},
 			},
 			{
 				Name:    "group_name_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{GroupsColumns[10], GroupsColumns[114]},
+				Columns: []*schema.Column{GroupsColumns[17], GroupsColumns[126]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
+			},
+			{
+				Name:    "group_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{GroupsColumns[16], GroupsColumns[126]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -4211,6 +4731,13 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "internal_owner", Type: field.TypeString, Nullable: true},
 		{Name: "environment_name", Type: field.TypeString, Nullable: true},
 		{Name: "scope_name", Type: field.TypeString, Nullable: true},
@@ -4251,49 +4778,49 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "identity_holders_users_internal_owner_user",
-				Columns:    []*schema.Column{IdentityHoldersColumns[33]},
+				Columns:    []*schema.Column{IdentityHoldersColumns[40]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "identity_holders_groups_internal_owner_group",
-				Columns:    []*schema.Column{IdentityHoldersColumns[34]},
+				Columns:    []*schema.Column{IdentityHoldersColumns[41]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "identity_holders_identity_holders_internal_owner_identity_holder",
-				Columns:    []*schema.Column{IdentityHoldersColumns[35]},
+				Columns:    []*schema.Column{IdentityHoldersColumns[42]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "identity_holders_custom_type_enums_environment",
-				Columns:    []*schema.Column{IdentityHoldersColumns[36]},
+				Columns:    []*schema.Column{IdentityHoldersColumns[43]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "identity_holders_custom_type_enums_scope",
-				Columns:    []*schema.Column{IdentityHoldersColumns[37]},
+				Columns:    []*schema.Column{IdentityHoldersColumns[44]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "identity_holders_entities_employer",
-				Columns:    []*schema.Column{IdentityHoldersColumns[38]},
+				Columns:    []*schema.Column{IdentityHoldersColumns[45]},
 				RefColumns: []*schema.Column{EntitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "identity_holders_organizations_identity_holders",
-				Columns:    []*schema.Column{IdentityHoldersColumns[39]},
+				Columns:    []*schema.Column{IdentityHoldersColumns[46]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "identity_holders_users_identity_holder_profiles",
-				Columns:    []*schema.Column{IdentityHoldersColumns[40]},
+				Columns:    []*schema.Column{IdentityHoldersColumns[47]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -4302,22 +4829,45 @@ var (
 			{
 				Name:    "identity_holder_employer_entity_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{IdentityHoldersColumns[38]},
+				Columns: []*schema.Column{IdentityHoldersColumns[45]},
 			},
 			{
 				Name:    "identityholder_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{IdentityHoldersColumns[8], IdentityHoldersColumns[39]},
+				Columns: []*schema.Column{IdentityHoldersColumns[8], IdentityHoldersColumns[46]},
+			},
+			{
+				Name:    "identityholder_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{IdentityHoldersColumns[12]},
+			},
+			{
+				Name:    "identityholder_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{IdentityHoldersColumns[14]},
+			},
+			{
+				Name:    "identityholder_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{IdentityHoldersColumns[15]},
+			},
+			{
+				Name:    "identityholder_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{IdentityHoldersColumns[16], IdentityHoldersColumns[46]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
 			},
 			{
 				Name:    "identity_holder_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{IdentityHoldersColumns[39]},
+				Columns: []*schema.Column{IdentityHoldersColumns[46]},
 			},
 			{
 				Name:    "identityholder_email_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{IdentityHoldersColumns[15], IdentityHoldersColumns[39]},
+				Columns: []*schema.Column{IdentityHoldersColumns[22], IdentityHoldersColumns[46]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -4325,12 +4875,12 @@ var (
 			{
 				Name:    "identityholder_user_id",
 				Unique:  false,
-				Columns: []*schema.Column{IdentityHoldersColumns[40]},
+				Columns: []*schema.Column{IdentityHoldersColumns[47]},
 			},
 			{
 				Name:    "identityholder_external_user_id",
 				Unique:  false,
-				Columns: []*schema.Column{IdentityHoldersColumns[29]},
+				Columns: []*schema.Column{IdentityHoldersColumns[36]},
 			},
 		},
 	}
@@ -4519,8 +5069,32 @@ var (
 		{Name: "summary", Type: field.TypeString, Nullable: true},
 		{Name: "error", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "metrics", Type: field.TypeJSON, Nullable: true},
+		{Name: "assessment_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "assessment_policy_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "campaign_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "control_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "control_implementation_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "control_objective_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "custom_type_enum_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "email_template_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "evidence_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "group_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "identity_holder_integration_runs", Type: field.TypeString, Nullable: true},
 		{Name: "integration_id", Type: field.TypeString, Nullable: true},
+		{Name: "mapped_control_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "narrative_integration_runs", Type: field.TypeString, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
+		{Name: "platform_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "program_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "remediation_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "review_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "scan_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "subcontrol_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "system_detail_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "tag_definition_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "task_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "template_integration_runs", Type: field.TypeString, Nullable: true},
+		{Name: "vendor_risk_score_integration_runs", Type: field.TypeString, Nullable: true},
 	}
 	// IntegrationRunsTable holds the schema information for the "integration_runs" table.
 	IntegrationRunsTable = &schema.Table{
@@ -4529,15 +5103,159 @@ var (
 		PrimaryKey: []*schema.Column{IntegrationRunsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "integration_runs_integrations_integration_runs",
+				Symbol:     "integration_runs_assessments_integration_runs",
 				Columns:    []*schema.Column{IntegrationRunsColumns[19]},
+				RefColumns: []*schema.Column{AssessmentsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_assessment_policies_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[20]},
+				RefColumns: []*schema.Column{AssessmentPoliciesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_campaigns_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[21]},
+				RefColumns: []*schema.Column{CampaignsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_controls_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[22]},
+				RefColumns: []*schema.Column{ControlsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_control_implementations_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[23]},
+				RefColumns: []*schema.Column{ControlImplementationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_control_objectives_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[24]},
+				RefColumns: []*schema.Column{ControlObjectivesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_custom_type_enums_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[25]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_email_templates_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[26]},
+				RefColumns: []*schema.Column{EmailTemplatesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_evidences_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[27]},
+				RefColumns: []*schema.Column{EvidencesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_groups_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[28]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_identity_holders_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[29]},
+				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_integrations_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[30]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
+				Symbol:     "integration_runs_mapped_controls_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[31]},
+				RefColumns: []*schema.Column{MappedControlsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_narratives_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[32]},
+				RefColumns: []*schema.Column{NarrativesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
 				Symbol:     "integration_runs_organizations_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[20]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[33]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_platforms_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[34]},
+				RefColumns: []*schema.Column{PlatformsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_programs_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[35]},
+				RefColumns: []*schema.Column{ProgramsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_remediations_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[36]},
+				RefColumns: []*schema.Column{RemediationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_reviews_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[37]},
+				RefColumns: []*schema.Column{ReviewsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_scans_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[38]},
+				RefColumns: []*schema.Column{ScansColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_subcontrols_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[39]},
+				RefColumns: []*schema.Column{SubcontrolsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_system_details_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[40]},
+				RefColumns: []*schema.Column{SystemDetailsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_tag_definitions_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[41]},
+				RefColumns: []*schema.Column{TagDefinitionsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_tasks_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[42]},
+				RefColumns: []*schema.Column{TasksColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_templates_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[43]},
+				RefColumns: []*schema.Column{TemplatesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_vendor_risk_scores_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[44]},
+				RefColumns: []*schema.Column{VendorRiskScoresColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
@@ -4545,12 +5263,12 @@ var (
 			{
 				Name:    "integration_run_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationRunsColumns[20]},
+				Columns: []*schema.Column{IntegrationRunsColumns[33]},
 			},
 			{
 				Name:    "integrationrun_integration_id_started_at",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationRunsColumns[19], IntegrationRunsColumns[13]},
+				Columns: []*schema.Column{IntegrationRunsColumns[30], IntegrationRunsColumns[13]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -4558,7 +5276,7 @@ var (
 			{
 				Name:    "integrationrun_integration_id_operation_name_finished_at",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationRunsColumns[19], IntegrationRunsColumns[8], IntegrationRunsColumns[14]},
+				Columns: []*schema.Column{IntegrationRunsColumns[30], IntegrationRunsColumns[8], IntegrationRunsColumns[14]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL AND status = 'SUCCESS' AND finished_at IS NOT NULL",
 				},
@@ -4652,6 +5370,8 @@ var (
 		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
 		{Name: "managed_by", Type: field.TypeString, Nullable: true},
 		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "system_owned", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
@@ -4696,55 +5416,55 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "internal_policies_custom_type_enums_internal_policies",
-				Columns:    []*schema.Column{InternalPoliciesColumns[42]},
+				Columns:    []*schema.Column{InternalPoliciesColumns[44]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "internal_policies_evidences_internal_policies",
-				Columns:    []*schema.Column{InternalPoliciesColumns[43]},
+				Columns:    []*schema.Column{InternalPoliciesColumns[45]},
 				RefColumns: []*schema.Column{EvidencesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "internal_policies_groups_approver",
-				Columns:    []*schema.Column{InternalPoliciesColumns[44]},
+				Columns:    []*schema.Column{InternalPoliciesColumns[46]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "internal_policies_groups_delegate",
-				Columns:    []*schema.Column{InternalPoliciesColumns[45]},
+				Columns:    []*schema.Column{InternalPoliciesColumns[47]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "internal_policies_custom_type_enums_internal_policy_kind",
-				Columns:    []*schema.Column{InternalPoliciesColumns[46]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "internal_policies_custom_type_enums_environment",
-				Columns:    []*schema.Column{InternalPoliciesColumns[47]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "internal_policies_custom_type_enums_scope",
 				Columns:    []*schema.Column{InternalPoliciesColumns[48]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "internal_policies_files_file",
+				Symbol:     "internal_policies_custom_type_enums_environment",
 				Columns:    []*schema.Column{InternalPoliciesColumns[49]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "internal_policies_custom_type_enums_scope",
+				Columns:    []*schema.Column{InternalPoliciesColumns[50]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "internal_policies_files_file",
+				Columns:    []*schema.Column{InternalPoliciesColumns[51]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "internal_policies_organizations_internal_policies",
-				Columns:    []*schema.Column{InternalPoliciesColumns[50]},
+				Columns:    []*schema.Column{InternalPoliciesColumns[52]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -4753,12 +5473,12 @@ var (
 			{
 				Name:    "internal_policy_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{InternalPoliciesColumns[49]},
+				Columns: []*schema.Column{InternalPoliciesColumns[51]},
 			},
 			{
 				Name:    "internalpolicy_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{InternalPoliciesColumns[8], InternalPoliciesColumns[50]},
+				Columns: []*schema.Column{InternalPoliciesColumns[8], InternalPoliciesColumns[52]},
 			},
 			{
 				Name:    "internalpolicy_source_instance_id",
@@ -4771,14 +5491,27 @@ var (
 				Columns: []*schema.Column{InternalPoliciesColumns[15]},
 			},
 			{
+				Name:    "internalpolicy_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{InternalPoliciesColumns[16]},
+			},
+			{
+				Name:    "internalpolicy_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{InternalPoliciesColumns[17], InternalPoliciesColumns[52]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
+			},
+			{
 				Name:    "internal_policy_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{InternalPoliciesColumns[50]},
+				Columns: []*schema.Column{InternalPoliciesColumns[52]},
 			},
 			{
 				Name:    "internalpolicy_external_file_id_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{InternalPoliciesColumns[35], InternalPoliciesColumns[50]},
+				Columns: []*schema.Column{InternalPoliciesColumns[37], InternalPoliciesColumns[52]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -4786,7 +5519,7 @@ var (
 			{
 				Name:    "internalpolicy_external_uuid_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{InternalPoliciesColumns[41], InternalPoliciesColumns[50]},
+				Columns: []*schema.Column{InternalPoliciesColumns[43], InternalPoliciesColumns[52]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -4885,6 +5618,13 @@ var (
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "system_owned", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
@@ -4902,16 +5642,39 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "mapped_controls_organizations_mapped_controls",
-				Columns:    []*schema.Column{MappedControlsColumns[16]},
+				Columns:    []*schema.Column{MappedControlsColumns[23]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "mappedcontrol_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{MappedControlsColumns[11]},
+			},
+			{
+				Name:    "mappedcontrol_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{MappedControlsColumns[13]},
+			},
+			{
+				Name:    "mappedcontrol_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{MappedControlsColumns[14]},
+			},
+			{
+				Name:    "mappedcontrol_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{MappedControlsColumns[15], MappedControlsColumns[23]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
+			},
+			{
 				Name:    "mapped_control_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{MappedControlsColumns[16]},
+				Columns: []*schema.Column{MappedControlsColumns[23]},
 			},
 		},
 	}
@@ -4927,6 +5690,13 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "system_owned", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
@@ -4945,19 +5715,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "narratives_control_objectives_narratives",
-				Columns:    []*schema.Column{NarrativesColumns[16]},
+				Columns:    []*schema.Column{NarrativesColumns[23]},
 				RefColumns: []*schema.Column{ControlObjectivesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "narratives_organizations_narratives",
-				Columns:    []*schema.Column{NarrativesColumns[17]},
+				Columns:    []*schema.Column{NarrativesColumns[24]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "narratives_subcontrols_narratives",
-				Columns:    []*schema.Column{NarrativesColumns[18]},
+				Columns:    []*schema.Column{NarrativesColumns[25]},
 				RefColumns: []*schema.Column{SubcontrolsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -4966,12 +5736,35 @@ var (
 			{
 				Name:    "narrative_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{NarrativesColumns[8], NarrativesColumns[17]},
+				Columns: []*schema.Column{NarrativesColumns[8], NarrativesColumns[24]},
+			},
+			{
+				Name:    "narrative_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{NarrativesColumns[12]},
+			},
+			{
+				Name:    "narrative_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{NarrativesColumns[14]},
+			},
+			{
+				Name:    "narrative_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{NarrativesColumns[15]},
+			},
+			{
+				Name:    "narrative_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{NarrativesColumns[16], NarrativesColumns[24]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
 			},
 			{
 				Name:    "narrative_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{NarrativesColumns[17]},
+				Columns: []*schema.Column{NarrativesColumns[24]},
 			},
 		},
 	}
@@ -4994,6 +5787,7 @@ var (
 		{Name: "notify_subscribers", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "notified_at", Type: field.TypeTime, Nullable: true},
 		{Name: "control_comments", Type: field.TypeString, Nullable: true},
+		{Name: "control_implementation_comments", Type: field.TypeString, Nullable: true},
 		{Name: "discussion_id", Type: field.TypeString, Nullable: true},
 		{Name: "entity_notes", Type: field.TypeString, Nullable: true},
 		{Name: "evidence_comments", Type: field.TypeString, Nullable: true},
@@ -5023,92 +5817,98 @@ var (
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "notes_discussions_comments",
+				Symbol:     "notes_control_implementations_comments",
 				Columns:    []*schema.Column{NotesColumns[17]},
+				RefColumns: []*schema.Column{ControlImplementationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "notes_discussions_comments",
+				Columns:    []*schema.Column{NotesColumns[18]},
 				RefColumns: []*schema.Column{DiscussionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_entities_notes",
-				Columns:    []*schema.Column{NotesColumns[18]},
+				Columns:    []*schema.Column{NotesColumns[19]},
 				RefColumns: []*schema.Column{EntitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_evidences_comments",
-				Columns:    []*schema.Column{NotesColumns[19]},
+				Columns:    []*schema.Column{NotesColumns[20]},
 				RefColumns: []*schema.Column{EvidencesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_findings_comments",
-				Columns:    []*schema.Column{NotesColumns[20]},
+				Columns:    []*schema.Column{NotesColumns[21]},
 				RefColumns: []*schema.Column{FindingsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_internal_policies_comments",
-				Columns:    []*schema.Column{NotesColumns[21]},
+				Columns:    []*schema.Column{NotesColumns[22]},
 				RefColumns: []*schema.Column{InternalPoliciesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_organizations_notes",
-				Columns:    []*schema.Column{NotesColumns[22]},
+				Columns:    []*schema.Column{NotesColumns[23]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_procedures_comments",
-				Columns:    []*schema.Column{NotesColumns[23]},
+				Columns:    []*schema.Column{NotesColumns[24]},
 				RefColumns: []*schema.Column{ProceduresColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_programs_notes",
-				Columns:    []*schema.Column{NotesColumns[24]},
+				Columns:    []*schema.Column{NotesColumns[25]},
 				RefColumns: []*schema.Column{ProgramsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_remediations_comments",
-				Columns:    []*schema.Column{NotesColumns[25]},
+				Columns:    []*schema.Column{NotesColumns[26]},
 				RefColumns: []*schema.Column{RemediationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_reviews_comments",
-				Columns:    []*schema.Column{NotesColumns[26]},
+				Columns:    []*schema.Column{NotesColumns[27]},
 				RefColumns: []*schema.Column{ReviewsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_risks_comments",
-				Columns:    []*schema.Column{NotesColumns[27]},
+				Columns:    []*schema.Column{NotesColumns[28]},
 				RefColumns: []*schema.Column{RisksColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_subcontrols_comments",
-				Columns:    []*schema.Column{NotesColumns[28]},
+				Columns:    []*schema.Column{NotesColumns[29]},
 				RefColumns: []*schema.Column{SubcontrolsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_tasks_comments",
-				Columns:    []*schema.Column{NotesColumns[29]},
+				Columns:    []*schema.Column{NotesColumns[30]},
 				RefColumns: []*schema.Column{TasksColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_trust_centers_posts",
-				Columns:    []*schema.Column{NotesColumns[30]},
+				Columns:    []*schema.Column{NotesColumns[31]},
 				RefColumns: []*schema.Column{TrustCentersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_vulnerabilities_comments",
-				Columns:    []*schema.Column{NotesColumns[31]},
+				Columns:    []*schema.Column{NotesColumns[32]},
 				RefColumns: []*schema.Column{VulnerabilitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -5117,22 +5917,22 @@ var (
 			{
 				Name:    "note_trust_center_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{NotesColumns[30]},
+				Columns: []*schema.Column{NotesColumns[31]},
 			},
 			{
 				Name:    "note_discussion_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{NotesColumns[17]},
+				Columns: []*schema.Column{NotesColumns[18]},
 			},
 			{
 				Name:    "note_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{NotesColumns[8], NotesColumns[22]},
+				Columns: []*schema.Column{NotesColumns[8], NotesColumns[23]},
 			},
 			{
 				Name:    "note_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{NotesColumns[22]},
+				Columns: []*schema.Column{NotesColumns[23]},
 			},
 		},
 	}
@@ -5153,7 +5953,7 @@ var (
 		{Name: "data", Type: field.TypeJSON, Nullable: true},
 		{Name: "read_at", Type: field.TypeTime, Nullable: true},
 		{Name: "channels", Type: field.TypeJSON, Nullable: true},
-		{Name: "topic", Type: field.TypeEnum, Nullable: true, Enums: []string{"TASK_ASSIGNMENT", "APPROVAL", "MENTION", "EXPORT", "STANDARD_UPDATE", "DOMAIN_SCAN", "IMPORT_COMPLETE", "ORGANIZATION_READY", "INTEGRATION"}},
+		{Name: "topic", Type: field.TypeEnum, Nullable: true, Enums: []string{"TASK_ASSIGNMENT", "REPORT_MEMBERSHIP", "APPROVAL", "MENTION", "EXPORT", "STANDARD_UPDATE", "DOMAIN_SCAN", "IMPORT_COMPLETE", "ORGANIZATION_READY", "INTEGRATION"}},
 		{Name: "template_id", Type: field.TypeString, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
 	}
@@ -5397,6 +6197,8 @@ var (
 		{Name: "user_details", Type: field.TypeJSON, Nullable: true},
 		{Name: "compliance", Type: field.TypeJSON, Nullable: true},
 		{Name: "demo_requested", Type: field.TypeBool, Nullable: true, Default: false},
+		{Name: "seed_demo_data", Type: field.TypeBool, Nullable: true},
+		{Name: "demo_dataset", Type: field.TypeString, Nullable: true, Default: "soc2"},
 		{Name: "organization_id", Type: field.TypeString, Nullable: true},
 	}
 	// OnboardingsTable holds the schema information for the "onboardings" table.
@@ -5407,7 +6209,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "onboardings_organizations_organization",
-				Columns:    []*schema.Column{OnboardingsColumns[9]},
+				Columns:    []*schema.Column{OnboardingsColumns[11]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -5735,6 +6537,57 @@ var (
 					Where: "deleted_at is NULL",
 				},
 			},
+			{
+				Name:    "organization_slug_name",
+				Unique:  true,
+				Columns: []*schema.Column{OrganizationsColumns[16]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL AND slug_name <> ''",
+				},
+			},
+		},
+	}
+	// OrganizationBrandingSettingsColumns holds the columns for the "organization_branding_settings" table.
+	OrganizationBrandingSettingsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
+		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "remove_assessment_branding", Type: field.TypeBool, Nullable: true, Default: false},
+		{Name: "primary_color", Type: field.TypeString, Nullable: true},
+		{Name: "secondary_color", Type: field.TypeString, Nullable: true},
+		{Name: "background_color", Type: field.TypeString, Nullable: true},
+		{Name: "text_color", Type: field.TypeString, Nullable: true},
+		{Name: "font_family", Type: field.TypeString, Nullable: true},
+		{Name: "organization_id", Type: field.TypeString, Unique: true, Nullable: true},
+	}
+	// OrganizationBrandingSettingsTable holds the schema information for the "organization_branding_settings" table.
+	OrganizationBrandingSettingsTable = &schema.Table{
+		Name:       "organization_branding_settings",
+		Columns:    OrganizationBrandingSettingsColumns,
+		PrimaryKey: []*schema.Column{OrganizationBrandingSettingsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "organization_branding_settings_organizations_branding_setting",
+				Columns:    []*schema.Column{OrganizationBrandingSettingsColumns[15]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "organizationbrandingsetting_organization_id",
+				Unique:  true,
+				Columns: []*schema.Column{OrganizationBrandingSettingsColumns[15]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
+			},
 		},
 	}
 	// OrganizationSettingsColumns holds the columns for the "organization_settings" table.
@@ -5758,6 +6611,7 @@ var (
 		{Name: "billing_notifications_enabled", Type: field.TypeBool, Default: true},
 		{Name: "allowed_email_domains", Type: field.TypeJSON, Nullable: true},
 		{Name: "allow_matching_domains_autojoin", Type: field.TypeBool, Nullable: true, Default: false},
+		{Name: "external_sharing_enabled", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "identity_provider", Type: field.TypeEnum, Nullable: true, Enums: []string{"OKTA", "ONE_LOGIN", "GOOGLE_WORKSPACE", "SLACK", "GITHUB", "MICROSOFT_ENTRA_ID", "GENERIC_OIDC", "NONE"}, Default: "NONE"},
 		{Name: "identity_provider_client_id", Type: field.TypeString, Nullable: true},
 		{Name: "identity_provider_client_secret", Type: field.TypeString, Nullable: true},
@@ -5774,7 +6628,6 @@ var (
 		{Name: "multifactor_auth_enforced", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "sso_exempt_domains", Type: field.TypeJSON, Nullable: true},
 		{Name: "allow_support_access", Type: field.TypeBool, Nullable: true, Default: false},
-		{Name: "compliance_webhook_token", Type: field.TypeString, Unique: true, Nullable: true},
 		{Name: "payment_method_added", Type: field.TypeBool, Default: false},
 		{Name: "pending_deletion_at", Type: field.TypeTime, Nullable: true},
 		{Name: "organization_id", Type: field.TypeString, Unique: true, Nullable: true},
@@ -5906,6 +6759,13 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "internal_owner", Type: field.TypeString, Nullable: true},
 		{Name: "business_owner", Type: field.TypeString, Nullable: true},
 		{Name: "technical_owner", Type: field.TypeString, Nullable: true},
@@ -5970,145 +6830,145 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "platforms_custom_type_enums_platforms",
-				Columns:    []*schema.Column{PlatformsColumns[41]},
+				Columns:    []*schema.Column{PlatformsColumns[48]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "platforms_identity_holders_access_platforms",
-				Columns:    []*schema.Column{PlatformsColumns[42]},
-				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "platforms_organizations_platforms",
-				Columns:    []*schema.Column{PlatformsColumns[43]},
-				RefColumns: []*schema.Column{OrganizationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "platforms_users_internal_owner_user",
-				Columns:    []*schema.Column{PlatformsColumns[44]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "platforms_groups_internal_owner_group",
-				Columns:    []*schema.Column{PlatformsColumns[45]},
-				RefColumns: []*schema.Column{GroupsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "platforms_identity_holders_internal_owner_identity_holder",
-				Columns:    []*schema.Column{PlatformsColumns[46]},
-				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "platforms_users_business_owner_user",
-				Columns:    []*schema.Column{PlatformsColumns[47]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "platforms_groups_business_owner_group",
-				Columns:    []*schema.Column{PlatformsColumns[48]},
-				RefColumns: []*schema.Column{GroupsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "platforms_identity_holders_business_owner_identity_holder",
 				Columns:    []*schema.Column{PlatformsColumns[49]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "platforms_users_technical_owner_user",
+				Symbol:     "platforms_organizations_platforms",
 				Columns:    []*schema.Column{PlatformsColumns[50]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "platforms_users_internal_owner_user",
+				Columns:    []*schema.Column{PlatformsColumns[51]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "platforms_groups_internal_owner_group",
+				Columns:    []*schema.Column{PlatformsColumns[52]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "platforms_identity_holders_internal_owner_identity_holder",
+				Columns:    []*schema.Column{PlatformsColumns[53]},
+				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "platforms_users_business_owner_user",
+				Columns:    []*schema.Column{PlatformsColumns[54]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "platforms_groups_business_owner_group",
+				Columns:    []*schema.Column{PlatformsColumns[55]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "platforms_identity_holders_business_owner_identity_holder",
+				Columns:    []*schema.Column{PlatformsColumns[56]},
+				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "platforms_users_technical_owner_user",
+				Columns:    []*schema.Column{PlatformsColumns[57]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "platforms_groups_technical_owner_group",
-				Columns:    []*schema.Column{PlatformsColumns[51]},
+				Columns:    []*schema.Column{PlatformsColumns[58]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "platforms_identity_holders_technical_owner_identity_holder",
-				Columns:    []*schema.Column{PlatformsColumns[52]},
+				Columns:    []*schema.Column{PlatformsColumns[59]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "platforms_users_security_owner_user",
-				Columns:    []*schema.Column{PlatformsColumns[53]},
+				Columns:    []*schema.Column{PlatformsColumns[60]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "platforms_groups_security_owner_group",
-				Columns:    []*schema.Column{PlatformsColumns[54]},
+				Columns:    []*schema.Column{PlatformsColumns[61]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "platforms_identity_holders_security_owner_identity_holder",
-				Columns:    []*schema.Column{PlatformsColumns[55]},
+				Columns:    []*schema.Column{PlatformsColumns[62]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "platforms_custom_type_enums_platform_kind",
-				Columns:    []*schema.Column{PlatformsColumns[56]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "platforms_custom_type_enums_platform_data_classification",
-				Columns:    []*schema.Column{PlatformsColumns[57]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "platforms_custom_type_enums_environment",
-				Columns:    []*schema.Column{PlatformsColumns[58]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "platforms_custom_type_enums_scope",
-				Columns:    []*schema.Column{PlatformsColumns[59]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "platforms_custom_type_enums_access_model",
-				Columns:    []*schema.Column{PlatformsColumns[60]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "platforms_custom_type_enums_encryption_status",
-				Columns:    []*schema.Column{PlatformsColumns[61]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "platforms_custom_type_enums_security_tier",
-				Columns:    []*schema.Column{PlatformsColumns[62]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "platforms_custom_type_enums_criticality",
 				Columns:    []*schema.Column{PlatformsColumns[63]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "platforms_users_platforms_owned",
+				Symbol:     "platforms_custom_type_enums_platform_data_classification",
 				Columns:    []*schema.Column{PlatformsColumns[64]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "platforms_custom_type_enums_environment",
+				Columns:    []*schema.Column{PlatformsColumns[65]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "platforms_custom_type_enums_scope",
+				Columns:    []*schema.Column{PlatformsColumns[66]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "platforms_custom_type_enums_access_model",
+				Columns:    []*schema.Column{PlatformsColumns[67]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "platforms_custom_type_enums_encryption_status",
+				Columns:    []*schema.Column{PlatformsColumns[68]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "platforms_custom_type_enums_security_tier",
+				Columns:    []*schema.Column{PlatformsColumns[69]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "platforms_custom_type_enums_criticality",
+				Columns:    []*schema.Column{PlatformsColumns[70]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "platforms_users_platforms_owned",
+				Columns:    []*schema.Column{PlatformsColumns[71]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -6117,22 +6977,45 @@ var (
 			{
 				Name:    "platform_platform_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{PlatformsColumns[64]},
+				Columns: []*schema.Column{PlatformsColumns[71]},
 			},
 			{
 				Name:    "platform_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{PlatformsColumns[8], PlatformsColumns[43]},
+				Columns: []*schema.Column{PlatformsColumns[8], PlatformsColumns[50]},
+			},
+			{
+				Name:    "platform_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{PlatformsColumns[12]},
+			},
+			{
+				Name:    "platform_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{PlatformsColumns[14]},
+			},
+			{
+				Name:    "platform_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{PlatformsColumns[15]},
+			},
+			{
+				Name:    "platform_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{PlatformsColumns[16], PlatformsColumns[50]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
 			},
 			{
 				Name:    "platform_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{PlatformsColumns[43]},
+				Columns: []*schema.Column{PlatformsColumns[50]},
 			},
 			{
 				Name:    "platform_name_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{PlatformsColumns[24], PlatformsColumns[43]},
+				Columns: []*schema.Column{PlatformsColumns[31], PlatformsColumns[50]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -6140,7 +7023,7 @@ var (
 			{
 				Name:    "platform_external_uuid_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{PlatformsColumns[23], PlatformsColumns[43]},
+				Columns: []*schema.Column{PlatformsColumns[30], PlatformsColumns[50]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -6165,6 +7048,8 @@ var (
 		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
 		{Name: "managed_by", Type: field.TypeString, Nullable: true},
 		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "name", Type: field.TypeString},
 		{Name: "status", Type: field.TypeEnum, Nullable: true, Enums: []string{"PUBLISHED", "DRAFT", "NEEDS_APPROVAL", "APPROVED", "ARCHIVED", "PENDING"}, Default: "DRAFT"},
 		{Name: "management_mode", Type: field.TypeEnum, Nullable: true, Enums: []string{"OPENLANE_MANAGED", "EXTERNAL_REFERENCE", "INTEGRATION"}, Default: "OPENLANE_MANAGED"},
@@ -6209,61 +7094,61 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "procedures_control_objectives_procedures",
-				Columns:    []*schema.Column{ProceduresColumns[41]},
+				Columns:    []*schema.Column{ProceduresColumns[43]},
 				RefColumns: []*schema.Column{ControlObjectivesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "procedures_custom_type_enums_procedures",
-				Columns:    []*schema.Column{ProceduresColumns[42]},
+				Columns:    []*schema.Column{ProceduresColumns[44]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "procedures_evidences_procedures",
-				Columns:    []*schema.Column{ProceduresColumns[43]},
+				Columns:    []*schema.Column{ProceduresColumns[45]},
 				RefColumns: []*schema.Column{EvidencesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "procedures_organizations_procedures",
-				Columns:    []*schema.Column{ProceduresColumns[44]},
+				Columns:    []*schema.Column{ProceduresColumns[46]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "procedures_groups_approver",
-				Columns:    []*schema.Column{ProceduresColumns[45]},
+				Columns:    []*schema.Column{ProceduresColumns[47]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "procedures_groups_delegate",
-				Columns:    []*schema.Column{ProceduresColumns[46]},
+				Columns:    []*schema.Column{ProceduresColumns[48]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "procedures_custom_type_enums_procedure_kind",
-				Columns:    []*schema.Column{ProceduresColumns[47]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "procedures_custom_type_enums_environment",
-				Columns:    []*schema.Column{ProceduresColumns[48]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "procedures_custom_type_enums_scope",
 				Columns:    []*schema.Column{ProceduresColumns[49]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "procedures_files_file",
+				Symbol:     "procedures_custom_type_enums_environment",
 				Columns:    []*schema.Column{ProceduresColumns[50]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "procedures_custom_type_enums_scope",
+				Columns:    []*schema.Column{ProceduresColumns[51]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "procedures_files_file",
+				Columns:    []*schema.Column{ProceduresColumns[52]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -6272,12 +7157,12 @@ var (
 			{
 				Name:    "procedure_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ProceduresColumns[50]},
+				Columns: []*schema.Column{ProceduresColumns[52]},
 			},
 			{
 				Name:    "procedure_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{ProceduresColumns[8], ProceduresColumns[44]},
+				Columns: []*schema.Column{ProceduresColumns[8], ProceduresColumns[46]},
 			},
 			{
 				Name:    "procedure_source_instance_id",
@@ -6290,14 +7175,27 @@ var (
 				Columns: []*schema.Column{ProceduresColumns[15]},
 			},
 			{
+				Name:    "procedure_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{ProceduresColumns[16]},
+			},
+			{
+				Name:    "procedure_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{ProceduresColumns[17], ProceduresColumns[46]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
+			},
+			{
 				Name:    "procedure_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ProceduresColumns[44]},
+				Columns: []*schema.Column{ProceduresColumns[46]},
 			},
 			{
 				Name:    "procedure_external_file_id_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{ProceduresColumns[32], ProceduresColumns[44]},
+				Columns: []*schema.Column{ProceduresColumns[34], ProceduresColumns[46]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -6316,6 +7214,13 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "program_kind_name", Type: field.TypeString, Nullable: true},
 		{Name: "external_uuid", Type: field.TypeString, Nullable: true},
 		{Name: "name", Type: field.TypeString},
@@ -6347,25 +7252,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "programs_custom_type_enums_programs",
-				Columns:    []*schema.Column{ProgramsColumns[28]},
+				Columns:    []*schema.Column{ProgramsColumns[35]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "programs_organizations_programs",
-				Columns:    []*schema.Column{ProgramsColumns[29]},
+				Columns:    []*schema.Column{ProgramsColumns[36]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "programs_custom_type_enums_program_kind",
-				Columns:    []*schema.Column{ProgramsColumns[30]},
+				Columns:    []*schema.Column{ProgramsColumns[37]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "programs_users_programs_owned",
-				Columns:    []*schema.Column{ProgramsColumns[31]},
+				Columns:    []*schema.Column{ProgramsColumns[38]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -6374,22 +7279,45 @@ var (
 			{
 				Name:    "program_program_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ProgramsColumns[31]},
+				Columns: []*schema.Column{ProgramsColumns[38]},
 			},
 			{
 				Name:    "program_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{ProgramsColumns[8], ProgramsColumns[29]},
+				Columns: []*schema.Column{ProgramsColumns[8], ProgramsColumns[36]},
+			},
+			{
+				Name:    "program_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{ProgramsColumns[12]},
+			},
+			{
+				Name:    "program_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{ProgramsColumns[14]},
+			},
+			{
+				Name:    "program_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{ProgramsColumns[15]},
+			},
+			{
+				Name:    "program_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{ProgramsColumns[16], ProgramsColumns[36]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
 			},
 			{
 				Name:    "program_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ProgramsColumns[29]},
+				Columns: []*schema.Column{ProgramsColumns[36]},
 			},
 			{
 				Name:    "program_external_uuid_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{ProgramsColumns[11], ProgramsColumns[29]},
+				Columns: []*schema.Column{ProgramsColumns[18], ProgramsColumns[36]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -6459,13 +7387,19 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "system_owned", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
 		{Name: "environment_name", Type: field.TypeString, Nullable: true},
 		{Name: "scope_name", Type: field.TypeString, Nullable: true},
 		{Name: "workflow_eligible_marker", Type: field.TypeBool, Nullable: true, Default: true},
-		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "external_owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "title", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Nullable: true, Enums: []string{"OPEN", "IN_PROGRESS", "IN_REVIEW", "COMPLETED", "WONT_DO"}, Default: "IN_PROGRESS"},
@@ -6497,19 +7431,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "remediations_organizations_remediations",
-				Columns:    []*schema.Column{RemediationsColumns[36]},
+				Columns:    []*schema.Column{RemediationsColumns[42]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "remediations_custom_type_enums_environment",
-				Columns:    []*schema.Column{RemediationsColumns[37]},
+				Columns:    []*schema.Column{RemediationsColumns[43]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "remediations_custom_type_enums_scope",
-				Columns:    []*schema.Column{RemediationsColumns[38]},
+				Columns:    []*schema.Column{RemediationsColumns[44]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -6518,20 +7452,160 @@ var (
 			{
 				Name:    "remediation_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{RemediationsColumns[8], RemediationsColumns[36]},
+				Columns: []*schema.Column{RemediationsColumns[8], RemediationsColumns[42]},
+			},
+			{
+				Name:    "remediation_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{RemediationsColumns[12]},
+			},
+			{
+				Name:    "remediation_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{RemediationsColumns[14]},
+			},
+			{
+				Name:    "remediation_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{RemediationsColumns[15]},
 			},
 			{
 				Name:    "remediation_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{RemediationsColumns[36]},
+				Columns: []*schema.Column{RemediationsColumns[42]},
 			},
 			{
 				Name:    "remediation_external_id_external_owner_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{RemediationsColumns[16], RemediationsColumns[17], RemediationsColumns[36]},
+				Columns: []*schema.Column{RemediationsColumns[16], RemediationsColumns[23], RemediationsColumns[42]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
+			},
+			{
+				Name:    "remediation_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{RemediationsColumns[16], RemediationsColumns[42]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL AND external_owner_id is NULL",
+				},
+			},
+		},
+	}
+	// ReportsColumns holds the columns for the "reports" table.
+	ReportsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
+		{Name: "display_id", Type: field.TypeString},
+		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "requestor_id", Type: field.TypeString, Nullable: true},
+		{Name: "report_kind_name", Type: field.TypeString, Nullable: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "query", Type: field.TypeString, Size: 2147483647},
+		{Name: "variables", Type: field.TypeJSON, Nullable: true},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"DRAFT", "SAVED"}, Default: "DRAFT"},
+		{Name: "visibility", Type: field.TypeEnum, Nullable: true, Enums: []string{"PRIVATE", "RESTRICTED", "ORGANIZATION"}},
+		{Name: "owner_id", Type: field.TypeString, Nullable: true},
+		{Name: "report_kind_id", Type: field.TypeString, Nullable: true},
+		{Name: "report_owner_id", Type: field.TypeString, Nullable: true},
+	}
+	// ReportsTable holds the schema information for the "reports" table.
+	ReportsTable = &schema.Table{
+		Name:       "reports",
+		Columns:    ReportsColumns,
+		PrimaryKey: []*schema.Column{ReportsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "reports_organizations_reports",
+				Columns:    []*schema.Column{ReportsColumns[17]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "reports_custom_type_enums_report_kind",
+				Columns:    []*schema.Column{ReportsColumns[18]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "reports_users_reports_owned",
+				Columns:    []*schema.Column{ReportsColumns[19]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "report_report_owner_id_idx",
+				Unique:  false,
+				Columns: []*schema.Column{ReportsColumns[19]},
+			},
+			{
+				Name:    "report_display_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{ReportsColumns[8], ReportsColumns[17]},
+			},
+			{
+				Name:    "report_owner_id_idx",
+				Unique:  false,
+				Columns: []*schema.Column{ReportsColumns[17]},
+			},
+		},
+	}
+	// ReportMembershipsColumns holds the columns for the "report_memberships" table.
+	ReportMembershipsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "role", Type: field.TypeEnum, Enums: []string{"ADMIN", "MEMBER", "OWNER"}, Default: "MEMBER"},
+		{Name: "report_id", Type: field.TypeString},
+		{Name: "user_id", Type: field.TypeString},
+		{Name: "report_membership_org_membership", Type: field.TypeString, Nullable: true},
+	}
+	// ReportMembershipsTable holds the schema information for the "report_memberships" table.
+	ReportMembershipsTable = &schema.Table{
+		Name:       "report_memberships",
+		Columns:    ReportMembershipsColumns,
+		PrimaryKey: []*schema.Column{ReportMembershipsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "report_memberships_reports_report",
+				Columns:    []*schema.Column{ReportMembershipsColumns[7]},
+				RefColumns: []*schema.Column{ReportsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "report_memberships_users_user",
+				Columns:    []*schema.Column{ReportMembershipsColumns[8]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "report_memberships_org_memberships_org_membership",
+				Columns:    []*schema.Column{ReportMembershipsColumns[9]},
+				RefColumns: []*schema.Column{OrgMembershipsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "report_membership_report_id_idx",
+				Unique:  false,
+				Columns: []*schema.Column{ReportMembershipsColumns[7]},
+			},
+			{
+				Name:    "reportmembership_user_id_report_id",
+				Unique:  true,
+				Columns: []*schema.Column{ReportMembershipsColumns[8], ReportMembershipsColumns[7]},
 			},
 		},
 	}
@@ -6546,12 +7620,24 @@ var (
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
+		{Name: "internal_owner", Type: field.TypeString, Nullable: true},
+		{Name: "reviewed_by", Type: field.TypeString, Nullable: true},
+		{Name: "delegate_name", Type: field.TypeString, Nullable: true},
 		{Name: "system_owned", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
+		{Name: "review_kind_name", Type: field.TypeString, Nullable: true},
+		{Name: "review_classification_name", Type: field.TypeString, Nullable: true},
+		{Name: "review_state_name", Type: field.TypeString, Nullable: true},
 		{Name: "environment_name", Type: field.TypeString, Nullable: true},
 		{Name: "scope_name", Type: field.TypeString, Nullable: true},
-		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "external_owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "title", Type: field.TypeString},
 		{Name: "state", Type: field.TypeString, Nullable: true},
@@ -6570,6 +7656,18 @@ var (
 		{Name: "metadata", Type: field.TypeJSON, Nullable: true},
 		{Name: "raw_payload", Type: field.TypeJSON, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
+		{Name: "internal_owner_user_id", Type: field.TypeString, Nullable: true},
+		{Name: "internal_owner_group_id", Type: field.TypeString, Nullable: true},
+		{Name: "internal_owner_identity_holder_id", Type: field.TypeString, Nullable: true},
+		{Name: "reviewed_by_user_id", Type: field.TypeString, Nullable: true},
+		{Name: "reviewed_by_group_id", Type: field.TypeString, Nullable: true},
+		{Name: "reviewed_by_identity_holder_id", Type: field.TypeString, Nullable: true},
+		{Name: "delegate_user_id", Type: field.TypeString, Nullable: true},
+		{Name: "delegate_group_id", Type: field.TypeString, Nullable: true},
+		{Name: "delegate_identity_holder_id", Type: field.TypeString, Nullable: true},
+		{Name: "review_kind_id", Type: field.TypeString, Nullable: true},
+		{Name: "review_classification_id", Type: field.TypeString, Nullable: true},
+		{Name: "review_state_id", Type: field.TypeString, Nullable: true},
 		{Name: "environment_id", Type: field.TypeString, Nullable: true},
 		{Name: "scope_id", Type: field.TypeString, Nullable: true},
 		{Name: "reviewer_id", Type: field.TypeString, Nullable: true},
@@ -6582,25 +7680,97 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "reviews_organizations_reviews",
-				Columns:    []*schema.Column{ReviewsColumns[32]},
+				Columns:    []*schema.Column{ReviewsColumns[44]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
+				Symbol:     "reviews_users_internal_owner_user",
+				Columns:    []*schema.Column{ReviewsColumns[45]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "reviews_groups_internal_owner_group",
+				Columns:    []*schema.Column{ReviewsColumns[46]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "reviews_identity_holders_internal_owner_identity_holder",
+				Columns:    []*schema.Column{ReviewsColumns[47]},
+				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "reviews_users_reviewed_by_user",
+				Columns:    []*schema.Column{ReviewsColumns[48]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "reviews_groups_reviewed_by_group",
+				Columns:    []*schema.Column{ReviewsColumns[49]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "reviews_identity_holders_reviewed_by_identity_holder",
+				Columns:    []*schema.Column{ReviewsColumns[50]},
+				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "reviews_users_delegate_user",
+				Columns:    []*schema.Column{ReviewsColumns[51]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "reviews_groups_delegate_group",
+				Columns:    []*schema.Column{ReviewsColumns[52]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "reviews_identity_holders_delegate_identity_holder",
+				Columns:    []*schema.Column{ReviewsColumns[53]},
+				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "reviews_custom_type_enums_review_kind",
+				Columns:    []*schema.Column{ReviewsColumns[54]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "reviews_custom_type_enums_review_classification",
+				Columns:    []*schema.Column{ReviewsColumns[55]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "reviews_custom_type_enums_review_state",
+				Columns:    []*schema.Column{ReviewsColumns[56]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
 				Symbol:     "reviews_custom_type_enums_environment",
-				Columns:    []*schema.Column{ReviewsColumns[33]},
+				Columns:    []*schema.Column{ReviewsColumns[57]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "reviews_custom_type_enums_scope",
-				Columns:    []*schema.Column{ReviewsColumns[34]},
+				Columns:    []*schema.Column{ReviewsColumns[58]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "reviews_users_reviewer",
-				Columns:    []*schema.Column{ReviewsColumns[35]},
+				Columns:    []*schema.Column{ReviewsColumns[59]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -6609,19 +7779,42 @@ var (
 			{
 				Name:    "review_reviewer_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ReviewsColumns[35]},
+				Columns: []*schema.Column{ReviewsColumns[59]},
+			},
+			{
+				Name:    "review_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{ReviewsColumns[11]},
+			},
+			{
+				Name:    "review_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{ReviewsColumns[13]},
+			},
+			{
+				Name:    "review_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{ReviewsColumns[14]},
 			},
 			{
 				Name:    "review_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ReviewsColumns[32]},
+				Columns: []*schema.Column{ReviewsColumns[44]},
 			},
 			{
 				Name:    "review_external_id_external_owner_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{ReviewsColumns[14], ReviewsColumns[15], ReviewsColumns[32]},
+				Columns: []*schema.Column{ReviewsColumns[15], ReviewsColumns[27], ReviewsColumns[44]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
+				},
+			},
+			{
+				Name:    "review_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{ReviewsColumns[15], ReviewsColumns[44]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL AND external_owner_id is NULL",
 				},
 			},
 		},
@@ -6643,6 +7836,8 @@ var (
 		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
 		{Name: "managed_by", Type: field.TypeString, Nullable: true},
 		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "stakeholder_name", Type: field.TypeString, Nullable: true},
 		{Name: "delegate_name", Type: field.TypeString, Nullable: true},
 		{Name: "risk_kind_name", Type: field.TypeString, Nullable: true},
@@ -6650,15 +7845,14 @@ var (
 		{Name: "environment_name", Type: field.TypeString, Nullable: true},
 		{Name: "scope_name", Type: field.TypeString, Nullable: true},
 		{Name: "workflow_eligible_marker", Type: field.TypeBool, Nullable: true, Default: true},
-		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "integration_id", Type: field.TypeString, Nullable: true},
 		{Name: "observed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "external_uuid", Type: field.TypeString, Nullable: true},
 		{Name: "name", Type: field.TypeString},
 		{Name: "status", Type: field.TypeEnum, Nullable: true, Enums: []string{"OPEN", "IN_PROGRESS", "ONGOING", "IDENTIFIED", "MITIGATED", "ACCEPTED", "CLOSED", "TRANSFERRED", "ARCHIVED"}},
 		{Name: "impact", Type: field.TypeEnum, Nullable: true, Enums: []string{"LOW", "MODERATE", "HIGH", "CRITICAL"}},
-		{Name: "likelihood", Type: field.TypeEnum, Nullable: true, Enums: []string{"UNLIKELY", "LIKELY", "HIGHLY_LIKELY"}, Default: "LIKELY"},
-		{Name: "score", Type: field.TypeInt, Nullable: true},
+		{Name: "likelihood", Type: field.TypeEnum, Nullable: true, Enums: []string{"RARE", "UNLIKELY", "LIKELY", "HIGHLY_LIKELY", "ALMOST_CERTAIN"}, Default: "LIKELY"},
+		{Name: "score", Type: field.TypeFloat64, Nullable: true},
 		{Name: "mitigation", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "mitigation_json", Type: field.TypeJSON, Nullable: true},
 		{Name: "details", Type: field.TypeString, Nullable: true, Size: 2147483647},
@@ -6671,7 +7865,9 @@ var (
 		{Name: "review_frequency", Type: field.TypeEnum, Nullable: true, Enums: []string{"YEARLY", "QUARTERLY", "BIANNUALLY", "MONTHLY", "NONE", "BIENNIALLY", "TRIENNIALLY"}, Default: "YEARLY"},
 		{Name: "due_date", Type: field.TypeTime, Nullable: true},
 		{Name: "next_review_due_at", Type: field.TypeTime, Nullable: true},
-		{Name: "residual_score", Type: field.TypeInt, Nullable: true},
+		{Name: "residual_score", Type: field.TypeFloat64, Nullable: true},
+		{Name: "residual_impact", Type: field.TypeEnum, Nullable: true, Enums: []string{"LOW", "MODERATE", "HIGH", "CRITICAL"}},
+		{Name: "residual_likelihood", Type: field.TypeEnum, Nullable: true, Enums: []string{"RARE", "UNLIKELY", "LIKELY", "HIGHLY_LIKELY", "ALMOST_CERTAIN"}},
 		{Name: "risk_decision", Type: field.TypeEnum, Nullable: true, Enums: []string{"AVOID", "MITIGATE", "ACCEPT", "TRANSFER", "NONE"}, Default: "NONE"},
 		{Name: "control_objective_risks", Type: field.TypeString, Nullable: true},
 		{Name: "custom_type_enum_risks", Type: field.TypeString, Nullable: true},
@@ -6698,97 +7894,97 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "risks_control_objectives_risks",
-				Columns:    []*schema.Column{RisksColumns[45]},
+				Columns:    []*schema.Column{RisksColumns[48]},
 				RefColumns: []*schema.Column{ControlObjectivesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "risks_custom_type_enums_risks",
-				Columns:    []*schema.Column{RisksColumns[46]},
+				Columns:    []*schema.Column{RisksColumns[49]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "risks_custom_type_enums_risk_categories",
-				Columns:    []*schema.Column{RisksColumns[47]},
+				Columns:    []*schema.Column{RisksColumns[50]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "risks_organizations_risks",
-				Columns:    []*schema.Column{RisksColumns[48]},
+				Columns:    []*schema.Column{RisksColumns[51]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "risks_users_stakeholder_user",
-				Columns:    []*schema.Column{RisksColumns[49]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "risks_groups_stakeholder_group",
-				Columns:    []*schema.Column{RisksColumns[50]},
-				RefColumns: []*schema.Column{GroupsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "risks_identity_holders_stakeholder_identity_holder",
-				Columns:    []*schema.Column{RisksColumns[51]},
-				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "risks_users_delegate_user",
 				Columns:    []*schema.Column{RisksColumns[52]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "risks_groups_delegate_group",
+				Symbol:     "risks_groups_stakeholder_group",
 				Columns:    []*schema.Column{RisksColumns[53]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "risks_identity_holders_delegate_identity_holder",
+				Symbol:     "risks_identity_holders_stakeholder_identity_holder",
 				Columns:    []*schema.Column{RisksColumns[54]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "risks_custom_type_enums_risk_kind",
+				Symbol:     "risks_users_delegate_user",
 				Columns:    []*schema.Column{RisksColumns[55]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "risks_custom_type_enums_risk_category",
+				Symbol:     "risks_groups_delegate_group",
 				Columns:    []*schema.Column{RisksColumns[56]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "risks_custom_type_enums_environment",
+				Symbol:     "risks_identity_holders_delegate_identity_holder",
 				Columns:    []*schema.Column{RisksColumns[57]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "risks_custom_type_enums_scope",
+				Symbol:     "risks_custom_type_enums_risk_kind",
 				Columns:    []*schema.Column{RisksColumns[58]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "risks_groups_stakeholder",
+				Symbol:     "risks_custom_type_enums_risk_category",
 				Columns:    []*schema.Column{RisksColumns[59]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "risks_custom_type_enums_environment",
+				Columns:    []*schema.Column{RisksColumns[60]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "risks_custom_type_enums_scope",
+				Columns:    []*schema.Column{RisksColumns[61]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "risks_groups_stakeholder",
+				Columns:    []*schema.Column{RisksColumns[62]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "risks_groups_delegate",
-				Columns:    []*schema.Column{RisksColumns[60]},
+				Columns:    []*schema.Column{RisksColumns[63]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -6797,17 +7993,17 @@ var (
 			{
 				Name:    "risk_stakeholder_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{RisksColumns[59]},
+				Columns: []*schema.Column{RisksColumns[62]},
 			},
 			{
 				Name:    "risk_delegate_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{RisksColumns[60]},
+				Columns: []*schema.Column{RisksColumns[63]},
 			},
 			{
 				Name:    "risk_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{RisksColumns[8], RisksColumns[48]},
+				Columns: []*schema.Column{RisksColumns[8], RisksColumns[51]},
 			},
 			{
 				Name:    "risk_source_instance_id",
@@ -6820,14 +8016,19 @@ var (
 				Columns: []*schema.Column{RisksColumns[14]},
 			},
 			{
+				Name:    "risk_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{RisksColumns[15]},
+			},
+			{
 				Name:    "risk_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{RisksColumns[48]},
+				Columns: []*schema.Column{RisksColumns[51]},
 			},
 			{
 				Name:    "risk_external_uuid_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{RisksColumns[25], RisksColumns[48]},
+				Columns: []*schema.Column{RisksColumns[26], RisksColumns[51]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -6835,7 +8036,7 @@ var (
 			{
 				Name:    "risk_external_id_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{RisksColumns[22], RisksColumns[48]},
+				Columns: []*schema.Column{RisksColumns[16], RisksColumns[51]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -6903,6 +8104,13 @@ var (
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "system_owned", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
@@ -6941,79 +8149,79 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "scans_organizations_scans",
-				Columns:    []*schema.Column{ScansColumns[25]},
+				Columns:    []*schema.Column{ScansColumns[32]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "scans_platforms_generated_scans",
-				Columns:    []*schema.Column{ScansColumns[26]},
+				Columns:    []*schema.Column{ScansColumns[33]},
 				RefColumns: []*schema.Column{PlatformsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "scans_risks_scans",
-				Columns:    []*schema.Column{ScansColumns[27]},
+				Columns:    []*schema.Column{ScansColumns[34]},
 				RefColumns: []*schema.Column{RisksColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "scans_users_reviewed_by_user",
-				Columns:    []*schema.Column{ScansColumns[28]},
+				Columns:    []*schema.Column{ScansColumns[35]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "scans_groups_reviewed_by_group",
-				Columns:    []*schema.Column{ScansColumns[29]},
+				Columns:    []*schema.Column{ScansColumns[36]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "scans_identity_holders_reviewed_by_identity_holder",
-				Columns:    []*schema.Column{ScansColumns[30]},
+				Columns:    []*schema.Column{ScansColumns[37]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "scans_users_assigned_to_user",
-				Columns:    []*schema.Column{ScansColumns[31]},
+				Columns:    []*schema.Column{ScansColumns[38]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "scans_groups_assigned_to_group",
-				Columns:    []*schema.Column{ScansColumns[32]},
+				Columns:    []*schema.Column{ScansColumns[39]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "scans_identity_holders_assigned_to_identity_holder",
-				Columns:    []*schema.Column{ScansColumns[33]},
+				Columns:    []*schema.Column{ScansColumns[40]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "scans_custom_type_enums_environment",
-				Columns:    []*schema.Column{ScansColumns[34]},
+				Columns:    []*schema.Column{ScansColumns[41]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "scans_custom_type_enums_scope",
-				Columns:    []*schema.Column{ScansColumns[35]},
+				Columns:    []*schema.Column{ScansColumns[42]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "scans_users_performed_by_user",
-				Columns:    []*schema.Column{ScansColumns[36]},
+				Columns:    []*schema.Column{ScansColumns[43]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "scans_groups_performed_by_group",
-				Columns:    []*schema.Column{ScansColumns[37]},
+				Columns:    []*schema.Column{ScansColumns[44]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -7022,22 +8230,139 @@ var (
 			{
 				Name:    "scan_generated_by_platform_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ScansColumns[26]},
+				Columns: []*schema.Column{ScansColumns[33]},
 			},
 			{
 				Name:    "scan_performed_by_user_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ScansColumns[36]},
+				Columns: []*schema.Column{ScansColumns[43]},
 			},
 			{
 				Name:    "scan_performed_by_group_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ScansColumns[37]},
+				Columns: []*schema.Column{ScansColumns[44]},
+			},
+			{
+				Name:    "scan_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{ScansColumns[11]},
+			},
+			{
+				Name:    "scan_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{ScansColumns[13]},
+			},
+			{
+				Name:    "scan_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{ScansColumns[14]},
+			},
+			{
+				Name:    "scan_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{ScansColumns[15], ScansColumns[32]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
 			},
 			{
 				Name:    "scan_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ScansColumns[25]},
+				Columns: []*schema.Column{ScansColumns[32]},
+			},
+		},
+	}
+	// ShareLinksColumns holds the columns for the "share_links" table.
+	ShareLinksColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
+		{Name: "name", Type: field.TypeString, Nullable: true},
+		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
+		{Name: "max_uses", Type: field.TypeInt, Nullable: true, Default: 0},
+		{Name: "use_count", Type: field.TypeInt, Default: 0},
+		{Name: "recipient_emails", Type: field.TypeJSON, Nullable: true},
+		{Name: "landing_page", Type: field.TypeBool, Nullable: true, Default: false},
+		{Name: "require_session", Type: field.TypeBool, Nullable: true, Default: false},
+		{Name: "code_hash", Type: field.TypeBytes, Nullable: true},
+		{Name: "code_expires_at", Type: field.TypeTime, Nullable: true},
+		{Name: "code_attempts", Type: field.TypeInt, Default: 0},
+		{Name: "revoked_at", Type: field.TypeTime, Nullable: true},
+		{Name: "token", Type: field.TypeString},
+		{Name: "secret", Type: field.TypeBytes, Nullable: true},
+		{Name: "owner_id", Type: field.TypeString, Nullable: true},
+	}
+	// ShareLinksTable holds the schema information for the "share_links" table.
+	ShareLinksTable = &schema.Table{
+		Name:       "share_links",
+		Columns:    ShareLinksColumns,
+		PrimaryKey: []*schema.Column{ShareLinksColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "share_links_organizations_share_links",
+				Columns:    []*schema.Column{ShareLinksColumns[21]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "share_link_owner_id_idx",
+				Unique:  false,
+				Columns: []*schema.Column{ShareLinksColumns[21]},
+			},
+		},
+	}
+	// ShareLinkAccessEventsColumns holds the columns for the "share_link_access_events" table.
+	ShareLinkAccessEventsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
+		{Name: "file_id", Type: field.TypeString},
+		{Name: "ip_address", Type: field.TypeString, Nullable: true},
+		{Name: "user_agent", Type: field.TypeString, Nullable: true},
+		{Name: "owner_id", Type: field.TypeString, Nullable: true},
+		{Name: "share_link_id", Type: field.TypeString},
+	}
+	// ShareLinkAccessEventsTable holds the schema information for the "share_link_access_events" table.
+	ShareLinkAccessEventsTable = &schema.Table{
+		Name:       "share_link_access_events",
+		Columns:    ShareLinkAccessEventsColumns,
+		PrimaryKey: []*schema.Column{ShareLinkAccessEventsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "share_link_access_events_organizations_share_link_access_events",
+				Columns:    []*schema.Column{ShareLinkAccessEventsColumns[11]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "share_link_access_events_share_links_share_link_access_events",
+				Columns:    []*schema.Column{ShareLinkAccessEventsColumns[12]},
+				RefColumns: []*schema.Column{ShareLinksColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "share_link_access_event_share_link_id_idx",
+				Unique:  false,
+				Columns: []*schema.Column{ShareLinkAccessEventsColumns[12]},
+			},
+			{
+				Name:    "share_link_access_event_owner_id_idx",
+				Unique:  false,
+				Columns: []*schema.Column{ShareLinkAccessEventsColumns[11]},
 			},
 		},
 	}
@@ -7116,6 +8441,13 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "external_uuid", Type: field.TypeString, Nullable: true},
 		{Name: "title", Type: field.TypeString, Nullable: true},
 		{Name: "description", Type: field.TypeString, Nullable: true, Size: 2147483647},
@@ -7147,6 +8479,7 @@ var (
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
 		{Name: "subcontrol_kind_name", Type: field.TypeString, Nullable: true},
+		{Name: "control_origin_name", Type: field.TypeString, Nullable: true},
 		{Name: "workflow_eligible_marker", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "ref_code", Type: field.TypeString},
 		{Name: "control_id", Type: field.TypeString},
@@ -7157,6 +8490,7 @@ var (
 		{Name: "delegate_id", Type: field.TypeString, Nullable: true},
 		{Name: "responsible_party_id", Type: field.TypeString, Nullable: true},
 		{Name: "subcontrol_kind_id", Type: field.TypeString, Nullable: true},
+		{Name: "control_origin_id", Type: field.TypeString, Nullable: true},
 		{Name: "user_subcontrols", Type: field.TypeString, Nullable: true},
 	}
 	// SubcontrolsTable holds the schema information for the "subcontrols" table.
@@ -7167,55 +8501,61 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "subcontrols_controls_subcontrols",
-				Columns:    []*schema.Column{SubcontrolsColumns[43]},
+				Columns:    []*schema.Column{SubcontrolsColumns[51]},
 				RefColumns: []*schema.Column{ControlsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "subcontrols_custom_type_enums_subcontrols",
-				Columns:    []*schema.Column{SubcontrolsColumns[44]},
+				Columns:    []*schema.Column{SubcontrolsColumns[52]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "subcontrols_organizations_subcontrols",
-				Columns:    []*schema.Column{SubcontrolsColumns[45]},
+				Columns:    []*schema.Column{SubcontrolsColumns[53]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "subcontrols_programs_subcontrols",
-				Columns:    []*schema.Column{SubcontrolsColumns[46]},
+				Columns:    []*schema.Column{SubcontrolsColumns[54]},
 				RefColumns: []*schema.Column{ProgramsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "subcontrols_groups_control_owner",
-				Columns:    []*schema.Column{SubcontrolsColumns[47]},
+				Columns:    []*schema.Column{SubcontrolsColumns[55]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "subcontrols_groups_delegate",
-				Columns:    []*schema.Column{SubcontrolsColumns[48]},
+				Columns:    []*schema.Column{SubcontrolsColumns[56]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "subcontrols_entities_responsible_party",
-				Columns:    []*schema.Column{SubcontrolsColumns[49]},
+				Columns:    []*schema.Column{SubcontrolsColumns[57]},
 				RefColumns: []*schema.Column{EntitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "subcontrols_custom_type_enums_subcontrol_kind",
-				Columns:    []*schema.Column{SubcontrolsColumns[50]},
+				Columns:    []*schema.Column{SubcontrolsColumns[58]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "subcontrols_custom_type_enums_control_origin",
+				Columns:    []*schema.Column{SubcontrolsColumns[59]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "subcontrols_users_subcontrols",
-				Columns:    []*schema.Column{SubcontrolsColumns[51]},
+				Columns:    []*schema.Column{SubcontrolsColumns[60]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -7224,12 +8564,35 @@ var (
 			{
 				Name:    "subcontrol_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{SubcontrolsColumns[8], SubcontrolsColumns[45]},
+				Columns: []*schema.Column{SubcontrolsColumns[8], SubcontrolsColumns[53]},
+			},
+			{
+				Name:    "subcontrol_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{SubcontrolsColumns[12]},
+			},
+			{
+				Name:    "subcontrol_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{SubcontrolsColumns[14]},
+			},
+			{
+				Name:    "subcontrol_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{SubcontrolsColumns[15]},
+			},
+			{
+				Name:    "subcontrol_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{SubcontrolsColumns[16], SubcontrolsColumns[53]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
 			},
 			{
 				Name:    "subcontrol_external_uuid_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{SubcontrolsColumns[10], SubcontrolsColumns[45]},
+				Columns: []*schema.Column{SubcontrolsColumns[17], SubcontrolsColumns[53]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -7237,12 +8600,12 @@ var (
 			{
 				Name:    "subcontrol_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{SubcontrolsColumns[45]},
+				Columns: []*schema.Column{SubcontrolsColumns[53]},
 			},
 			{
 				Name:    "subcontrol_control_id_ref_code",
 				Unique:  true,
-				Columns: []*schema.Column{SubcontrolsColumns[43], SubcontrolsColumns[42]},
+				Columns: []*schema.Column{SubcontrolsColumns[51], SubcontrolsColumns[50]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -7250,7 +8613,7 @@ var (
 			{
 				Name:    "subcontrol_control_id_ref_code_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{SubcontrolsColumns[43], SubcontrolsColumns[42], SubcontrolsColumns[45]},
+				Columns: []*schema.Column{SubcontrolsColumns[51], SubcontrolsColumns[50], SubcontrolsColumns[53]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -7258,12 +8621,12 @@ var (
 			{
 				Name:    "subcontrol_reference_id_deleted_at_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{SubcontrolsColumns[15], SubcontrolsColumns[6], SubcontrolsColumns[45]},
+				Columns: []*schema.Column{SubcontrolsColumns[22], SubcontrolsColumns[6], SubcontrolsColumns[53]},
 			},
 			{
 				Name:    "subcontrol_auditor_reference_id_deleted_at_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{SubcontrolsColumns[16], SubcontrolsColumns[6], SubcontrolsColumns[45]},
+				Columns: []*schema.Column{SubcontrolsColumns[23], SubcontrolsColumns[6], SubcontrolsColumns[53]},
 			},
 		},
 	}
@@ -7435,6 +8798,13 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "system_name", Type: field.TypeString},
 		{Name: "version", Type: field.TypeString, Nullable: true},
 		{Name: "description", Type: field.TypeString, Nullable: true, Size: 2147483647},
@@ -7453,7 +8823,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "system_details_organizations_system_details",
-				Columns:    []*schema.Column{SystemDetailsColumns[18]},
+				Columns:    []*schema.Column{SystemDetailsColumns[25]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -7462,12 +8832,35 @@ var (
 			{
 				Name:    "systemdetail_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{SystemDetailsColumns[8], SystemDetailsColumns[18]},
+				Columns: []*schema.Column{SystemDetailsColumns[8], SystemDetailsColumns[25]},
+			},
+			{
+				Name:    "systemdetail_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{SystemDetailsColumns[12]},
+			},
+			{
+				Name:    "systemdetail_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{SystemDetailsColumns[14]},
+			},
+			{
+				Name:    "systemdetail_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{SystemDetailsColumns[15]},
+			},
+			{
+				Name:    "systemdetail_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{SystemDetailsColumns[16], SystemDetailsColumns[25]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
 			},
 			{
 				Name:    "system_detail_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{SystemDetailsColumns[18]},
+				Columns: []*schema.Column{SystemDetailsColumns[25]},
 			},
 		},
 	}
@@ -7528,6 +8921,13 @@ var (
 		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "system_owned", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
@@ -7547,27 +8947,50 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "tag_definitions_organizations_tag_definitions",
-				Columns:    []*schema.Column{TagDefinitionsColumns[16]},
+				Columns:    []*schema.Column{TagDefinitionsColumns[23]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "tag_definitions_workflow_definitions_tag_definitions",
-				Columns:    []*schema.Column{TagDefinitionsColumns[17]},
+				Columns:    []*schema.Column{TagDefinitionsColumns[24]},
 				RefColumns: []*schema.Column{WorkflowDefinitionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "tagdefinition_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{TagDefinitionsColumns[10]},
+			},
+			{
+				Name:    "tagdefinition_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{TagDefinitionsColumns[12]},
+			},
+			{
+				Name:    "tagdefinition_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{TagDefinitionsColumns[13]},
+			},
+			{
+				Name:    "tagdefinition_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{TagDefinitionsColumns[14], TagDefinitionsColumns[23]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
+			},
+			{
 				Name:    "tag_definition_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TagDefinitionsColumns[16]},
+				Columns: []*schema.Column{TagDefinitionsColumns[23]},
 			},
 			{
 				Name:    "tagdefinition_slug_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{TagDefinitionsColumns[13], TagDefinitionsColumns[16]},
+				Columns: []*schema.Column{TagDefinitionsColumns[20], TagDefinitionsColumns[23]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -7575,7 +8998,7 @@ var (
 			{
 				Name:    "tagdefinition_name_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{TagDefinitionsColumns[11], TagDefinitionsColumns[16]},
+				Columns: []*schema.Column{TagDefinitionsColumns[18], TagDefinitionsColumns[23]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -7594,6 +9017,13 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "task_kind_name", Type: field.TypeString, Nullable: true},
 		{Name: "environment_name", Type: field.TypeString, Nullable: true},
 		{Name: "scope_name", Type: field.TypeString, Nullable: true},
@@ -7611,7 +9041,6 @@ var (
 		{Name: "is_suggested", Type: field.TypeBool, Default: false},
 		{Name: "priority", Type: field.TypeInt, Default: 0},
 		{Name: "source", Type: field.TypeString, Nullable: true},
-		{Name: "source_key", Type: field.TypeString, Nullable: true},
 		{Name: "idempotency_key", Type: field.TypeString, Nullable: true},
 		{Name: "external_reference_url", Type: field.TypeJSON, Nullable: true},
 		{Name: "custom_type_enum_tasks", Type: field.TypeString, Nullable: true},
@@ -7634,67 +9063,67 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "tasks_custom_type_enums_tasks",
-				Columns:    []*schema.Column{TasksColumns[30]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "tasks_integrations_tasks",
-				Columns:    []*schema.Column{TasksColumns[31]},
-				RefColumns: []*schema.Column{IntegrationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "tasks_organizations_tasks",
-				Columns:    []*schema.Column{TasksColumns[32]},
-				RefColumns: []*schema.Column{OrganizationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "tasks_remediations_tasks",
-				Columns:    []*schema.Column{TasksColumns[33]},
-				RefColumns: []*schema.Column{RemediationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "tasks_reviews_tasks",
-				Columns:    []*schema.Column{TasksColumns[34]},
-				RefColumns: []*schema.Column{ReviewsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "tasks_custom_type_enums_task_kind",
-				Columns:    []*schema.Column{TasksColumns[35]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "tasks_custom_type_enums_environment",
 				Columns:    []*schema.Column{TasksColumns[36]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "tasks_custom_type_enums_scope",
+				Symbol:     "tasks_integrations_tasks",
 				Columns:    []*schema.Column{TasksColumns[37]},
+				RefColumns: []*schema.Column{IntegrationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "tasks_organizations_tasks",
+				Columns:    []*schema.Column{TasksColumns[38]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "tasks_remediations_tasks",
+				Columns:    []*schema.Column{TasksColumns[39]},
+				RefColumns: []*schema.Column{RemediationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "tasks_reviews_tasks",
+				Columns:    []*schema.Column{TasksColumns[40]},
+				RefColumns: []*schema.Column{ReviewsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "tasks_custom_type_enums_task_kind",
+				Columns:    []*schema.Column{TasksColumns[41]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "tasks_custom_type_enums_environment",
+				Columns:    []*schema.Column{TasksColumns[42]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "tasks_custom_type_enums_scope",
+				Columns:    []*schema.Column{TasksColumns[43]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "tasks_tasks_tasks",
-				Columns:    []*schema.Column{TasksColumns[38]},
+				Columns:    []*schema.Column{TasksColumns[44]},
 				RefColumns: []*schema.Column{TasksColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "tasks_users_assigner_tasks",
-				Columns:    []*schema.Column{TasksColumns[39]},
+				Columns:    []*schema.Column{TasksColumns[45]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "tasks_users_assignee_tasks",
-				Columns:    []*schema.Column{TasksColumns[40]},
+				Columns:    []*schema.Column{TasksColumns[46]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -7703,32 +9132,55 @@ var (
 			{
 				Name:    "task_assigner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TasksColumns[39]},
+				Columns: []*schema.Column{TasksColumns[45]},
 			},
 			{
 				Name:    "task_assignee_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TasksColumns[40]},
+				Columns: []*schema.Column{TasksColumns[46]},
 			},
 			{
 				Name:    "task_parent_task_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TasksColumns[38]},
+				Columns: []*schema.Column{TasksColumns[44]},
 			},
 			{
 				Name:    "task_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{TasksColumns[8], TasksColumns[32]},
+				Columns: []*schema.Column{TasksColumns[8], TasksColumns[38]},
+			},
+			{
+				Name:    "task_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{TasksColumns[12]},
+			},
+			{
+				Name:    "task_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{TasksColumns[14]},
+			},
+			{
+				Name:    "task_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{TasksColumns[15]},
+			},
+			{
+				Name:    "task_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{TasksColumns[16], TasksColumns[38]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
 			},
 			{
 				Name:    "task_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TasksColumns[32]},
+				Columns: []*schema.Column{TasksColumns[38]},
 			},
 			{
 				Name:    "task_external_uuid_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{TasksColumns[14], TasksColumns[32]},
+				Columns: []*schema.Column{TasksColumns[21], TasksColumns[38]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -7736,7 +9188,7 @@ var (
 			{
 				Name:    "task_owner_id_idempotency_key",
 				Unique:  true,
-				Columns: []*schema.Column{TasksColumns[32], TasksColumns[28]},
+				Columns: []*schema.Column{TasksColumns[38], TasksColumns[34]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL AND idempotency_key IS NOT NULL",
 				},
@@ -7744,7 +9196,7 @@ var (
 			{
 				Name:    "task_owner_id_is_suggested_priority",
 				Unique:  false,
-				Columns: []*schema.Column{TasksColumns[32], TasksColumns[24], TasksColumns[25]},
+				Columns: []*schema.Column{TasksColumns[38], TasksColumns[31], TasksColumns[32]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -7762,6 +9214,13 @@ var (
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "system_owned", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "internal_notes", Type: field.TypeString, Nullable: true},
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
@@ -7787,39 +9246,62 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "templates_organizations_templates",
-				Columns:    []*schema.Column{TemplatesColumns[21]},
+				Columns:    []*schema.Column{TemplatesColumns[28]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "templates_custom_type_enums_environment",
-				Columns:    []*schema.Column{TemplatesColumns[22]},
+				Columns:    []*schema.Column{TemplatesColumns[29]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "templates_custom_type_enums_scope",
-				Columns:    []*schema.Column{TemplatesColumns[23]},
+				Columns:    []*schema.Column{TemplatesColumns[30]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "templates_trust_centers_templates",
-				Columns:    []*schema.Column{TemplatesColumns[24]},
+				Columns:    []*schema.Column{TemplatesColumns[31]},
 				RefColumns: []*schema.Column{TrustCentersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "template_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{TemplatesColumns[11]},
+			},
+			{
+				Name:    "template_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{TemplatesColumns[13]},
+			},
+			{
+				Name:    "template_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{TemplatesColumns[14]},
+			},
+			{
+				Name:    "template_external_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{TemplatesColumns[15], TemplatesColumns[28]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
+			},
+			{
 				Name:    "template_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TemplatesColumns[21]},
+				Columns: []*schema.Column{TemplatesColumns[28]},
 			},
 			{
 				Name:    "template_name_owner_id_template_type",
 				Unique:  true,
-				Columns: []*schema.Column{TemplatesColumns[14], TemplatesColumns[21], TemplatesColumns[15]},
+				Columns: []*schema.Column{TemplatesColumns[21], TemplatesColumns[28], TemplatesColumns[22]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -7827,7 +9309,7 @@ var (
 			{
 				Name:    "template_trust_center_id",
 				Unique:  true,
-				Columns: []*schema.Column{TemplatesColumns[24]},
+				Columns: []*schema.Column{TemplatesColumns[31]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL and kind = 'TRUSTCENTER_NDA'",
 				},
@@ -8208,6 +9690,7 @@ var (
 		{Name: "access_level", Type: field.TypeEnum, Nullable: true, Enums: []string{"FULL", "LIMITED"}, Default: "FULL"},
 		{Name: "status", Type: field.TypeEnum, Nullable: true, Enums: []string{"REQUESTED", "NEEDS_APPROVAL", "APPROVED", "SIGNED", "DECLINED"}, Default: "REQUESTED"},
 		{Name: "approved_at", Type: field.TypeTime, Nullable: true},
+		{Name: "auto_approved", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "signed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
 		{Name: "document_data_id", Type: field.TypeString, Nullable: true},
@@ -8222,25 +9705,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "trust_center_nda_requests_trust_centers_trust_center_nda_requests",
-				Columns:    []*schema.Column{TrustCenterNdaRequestsColumns[18]},
+				Columns:    []*schema.Column{TrustCenterNdaRequestsColumns[19]},
 				RefColumns: []*schema.Column{TrustCentersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_nda_requests_document_data_document",
-				Columns:    []*schema.Column{TrustCenterNdaRequestsColumns[19]},
+				Columns:    []*schema.Column{TrustCenterNdaRequestsColumns[20]},
 				RefColumns: []*schema.Column{DocumentDataColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_nda_requests_files_file",
-				Columns:    []*schema.Column{TrustCenterNdaRequestsColumns[20]},
+				Columns:    []*schema.Column{TrustCenterNdaRequestsColumns[21]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_nda_requests_users_approved_by_user",
-				Columns:    []*schema.Column{TrustCenterNdaRequestsColumns[21]},
+				Columns:    []*schema.Column{TrustCenterNdaRequestsColumns[22]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -8249,22 +9732,22 @@ var (
 			{
 				Name:    "trust_center_nda_request_trust_center_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterNdaRequestsColumns[18]},
+				Columns: []*schema.Column{TrustCenterNdaRequestsColumns[19]},
 			},
 			{
 				Name:    "trust_center_nda_request_document_data_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterNdaRequestsColumns[19]},
+				Columns: []*schema.Column{TrustCenterNdaRequestsColumns[20]},
 			},
 			{
 				Name:    "trust_center_nda_request_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterNdaRequestsColumns[20]},
+				Columns: []*schema.Column{TrustCenterNdaRequestsColumns[21]},
 			},
 			{
 				Name:    "trust_center_nda_request_approved_by_user_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterNdaRequestsColumns[21]},
+				Columns: []*schema.Column{TrustCenterNdaRequestsColumns[22]},
 			},
 		},
 	}
@@ -8303,6 +9786,9 @@ var (
 		{Name: "subprocessors_notified_at", Type: field.TypeTime, Nullable: true},
 		{Name: "status_page_url", Type: field.TypeString, Nullable: true, Size: 2048},
 		{Name: "noindex_default_domain", Type: field.TypeBool, Nullable: true, Default: true},
+		{Name: "enable_auto_approval", Type: field.TypeBool, Nullable: true},
+		{Name: "auto_approval_rules", Type: field.TypeJSON, Nullable: true},
+		{Name: "disable_default_domain", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "logo_local_file_id", Type: field.TypeString, Nullable: true},
 		{Name: "favicon_local_file_id", Type: field.TypeString, Nullable: true},
 		{Name: "hero_image_local_file_id", Type: field.TypeString, Nullable: true},
@@ -8316,25 +9802,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "trust_center_settings_files_logo_file",
-				Columns:    []*schema.Column{TrustCenterSettingsColumns[33]},
+				Columns:    []*schema.Column{TrustCenterSettingsColumns[36]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_settings_files_favicon_file",
-				Columns:    []*schema.Column{TrustCenterSettingsColumns[34]},
+				Columns:    []*schema.Column{TrustCenterSettingsColumns[37]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_settings_files_hero_image_file",
-				Columns:    []*schema.Column{TrustCenterSettingsColumns[35]},
+				Columns:    []*schema.Column{TrustCenterSettingsColumns[38]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_settings_groups_nda_approver_group",
-				Columns:    []*schema.Column{TrustCenterSettingsColumns[36]},
+				Columns:    []*schema.Column{TrustCenterSettingsColumns[39]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -8343,22 +9829,22 @@ var (
 			{
 				Name:    "trust_center_setting_logo_local_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[33]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[36]},
 			},
 			{
 				Name:    "trust_center_setting_favicon_local_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[34]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[37]},
 			},
 			{
 				Name:    "trust_center_setting_hero_image_local_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[35]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[38]},
 			},
 			{
 				Name:    "trust_center_setting_nda_approver_group_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[36]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[39]},
 			},
 			{
 				Name:    "trustcentersetting_trust_center_id_environment",
@@ -8605,6 +10091,13 @@ var (
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString, Nullable: true},
 		{Name: "question_key", Type: field.TypeString},
 		{Name: "question_name", Type: field.TypeString},
 		{Name: "question_description", Type: field.TypeString, Nullable: true},
@@ -8631,43 +10124,43 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "vendor_risk_scores_assessment_responses_vendor_risk_scores",
-				Columns:    []*schema.Column{VendorRiskScoresColumns[19]},
+				Columns:    []*schema.Column{VendorRiskScoresColumns[26]},
 				RefColumns: []*schema.Column{AssessmentResponsesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "vendor_risk_scores_entities_vendor_risk_scores",
-				Columns:    []*schema.Column{VendorRiskScoresColumns[20]},
+				Columns:    []*schema.Column{VendorRiskScoresColumns[27]},
 				RefColumns: []*schema.Column{EntitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "vendor_risk_scores_organizations_vendor_risk_scores",
-				Columns:    []*schema.Column{VendorRiskScoresColumns[21]},
+				Columns:    []*schema.Column{VendorRiskScoresColumns[28]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "vendor_risk_scores_vendor_scoring_configs_vendor_scoring_config",
-				Columns:    []*schema.Column{VendorRiskScoresColumns[22]},
+				Columns:    []*schema.Column{VendorRiskScoresColumns[29]},
 				RefColumns: []*schema.Column{VendorScoringConfigsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "vendor_risk_scores_entities_entity",
-				Columns:    []*schema.Column{VendorRiskScoresColumns[23]},
+				Columns:    []*schema.Column{VendorRiskScoresColumns[30]},
 				RefColumns: []*schema.Column{EntitiesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "vendor_risk_scores_assessment_responses_assessment_response",
-				Columns:    []*schema.Column{VendorRiskScoresColumns[24]},
+				Columns:    []*schema.Column{VendorRiskScoresColumns[31]},
 				RefColumns: []*schema.Column{AssessmentResponsesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "vendor_risk_scores_vendor_scoring_configs_vendor_risk_scores",
-				Columns:    []*schema.Column{VendorRiskScoresColumns[25]},
+				Columns:    []*schema.Column{VendorRiskScoresColumns[32]},
 				RefColumns: []*schema.Column{VendorScoringConfigsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -8676,22 +10169,37 @@ var (
 			{
 				Name:    "vendor_risk_score_vendor_scoring_config_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{VendorRiskScoresColumns[22]},
+				Columns: []*schema.Column{VendorRiskScoresColumns[29]},
 			},
 			{
 				Name:    "vendor_risk_score_entity_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{VendorRiskScoresColumns[23]},
+				Columns: []*schema.Column{VendorRiskScoresColumns[30]},
 			},
 			{
 				Name:    "vendor_risk_score_assessment_response_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{VendorRiskScoresColumns[24]},
+				Columns: []*schema.Column{VendorRiskScoresColumns[31]},
 			},
 			{
 				Name:    "vendor_risk_score_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{VendorRiskScoresColumns[21]},
+				Columns: []*schema.Column{VendorRiskScoresColumns[28]},
+			},
+			{
+				Name:    "vendorriskscore_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{VendorRiskScoresColumns[11]},
+			},
+			{
+				Name:    "vendorriskscore_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{VendorRiskScoresColumns[13]},
+			},
+			{
+				Name:    "vendorriskscore_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{VendorRiskScoresColumns[14]},
 			},
 		},
 	}
@@ -8749,6 +10257,8 @@ var (
 		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
 		{Name: "managed_by", Type: field.TypeString, Nullable: true},
 		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
+		{Name: "external_id", Type: field.TypeString},
 		{Name: "internal_owner", Type: field.TypeString, Nullable: true},
 		{Name: "reviewed_by", Type: field.TypeString, Nullable: true},
 		{Name: "assigned_to", Type: field.TypeString, Nullable: true},
@@ -8761,7 +10271,6 @@ var (
 		{Name: "workflow_eligible_marker", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "external_owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "security_level", Type: field.TypeEnum, Nullable: true, Enums: []string{"NONE", "LOW", "MEDIUM", "HIGH", "CRITICAL"}, Default: "NONE"},
-		{Name: "external_id", Type: field.TypeString},
 		{Name: "cve_id", Type: field.TypeString, Nullable: true},
 		{Name: "source", Type: field.TypeString, Nullable: true},
 		{Name: "display_name", Type: field.TypeString, Nullable: true},
@@ -8823,79 +10332,79 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "vulnerabilities_organizations_vulnerabilities",
-				Columns:    []*schema.Column{VulnerabilitiesColumns[67]},
+				Columns:    []*schema.Column{VulnerabilitiesColumns[68]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "vulnerabilities_users_internal_owner_user",
-				Columns:    []*schema.Column{VulnerabilitiesColumns[68]},
+				Columns:    []*schema.Column{VulnerabilitiesColumns[69]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "vulnerabilities_groups_internal_owner_group",
-				Columns:    []*schema.Column{VulnerabilitiesColumns[69]},
+				Columns:    []*schema.Column{VulnerabilitiesColumns[70]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "vulnerabilities_identity_holders_internal_owner_identity_holder",
-				Columns:    []*schema.Column{VulnerabilitiesColumns[70]},
+				Columns:    []*schema.Column{VulnerabilitiesColumns[71]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "vulnerabilities_users_reviewed_by_user",
-				Columns:    []*schema.Column{VulnerabilitiesColumns[71]},
+				Columns:    []*schema.Column{VulnerabilitiesColumns[72]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "vulnerabilities_groups_reviewed_by_group",
-				Columns:    []*schema.Column{VulnerabilitiesColumns[72]},
+				Columns:    []*schema.Column{VulnerabilitiesColumns[73]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "vulnerabilities_identity_holders_reviewed_by_identity_holder",
-				Columns:    []*schema.Column{VulnerabilitiesColumns[73]},
+				Columns:    []*schema.Column{VulnerabilitiesColumns[74]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "vulnerabilities_users_assigned_to_user",
-				Columns:    []*schema.Column{VulnerabilitiesColumns[74]},
+				Columns:    []*schema.Column{VulnerabilitiesColumns[75]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "vulnerabilities_groups_assigned_to_group",
-				Columns:    []*schema.Column{VulnerabilitiesColumns[75]},
+				Columns:    []*schema.Column{VulnerabilitiesColumns[76]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "vulnerabilities_identity_holders_assigned_to_identity_holder",
-				Columns:    []*schema.Column{VulnerabilitiesColumns[76]},
+				Columns:    []*schema.Column{VulnerabilitiesColumns[77]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "vulnerabilities_custom_type_enums_environment",
-				Columns:    []*schema.Column{VulnerabilitiesColumns[77]},
-				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "vulnerabilities_custom_type_enums_scope",
 				Columns:    []*schema.Column{VulnerabilitiesColumns[78]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "vulnerabilities_custom_type_enums_vulnerability_status",
+				Symbol:     "vulnerabilities_custom_type_enums_scope",
 				Columns:    []*schema.Column{VulnerabilitiesColumns[79]},
+				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "vulnerabilities_custom_type_enums_vulnerability_status",
+				Columns:    []*schema.Column{VulnerabilitiesColumns[80]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -8904,7 +10413,7 @@ var (
 			{
 				Name:    "vulnerability_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{VulnerabilitiesColumns[8], VulnerabilitiesColumns[67]},
+				Columns: []*schema.Column{VulnerabilitiesColumns[8], VulnerabilitiesColumns[68]},
 			},
 			{
 				Name:    "vulnerability_source_instance_id",
@@ -8917,22 +10426,27 @@ var (
 				Columns: []*schema.Column{VulnerabilitiesColumns[14]},
 			},
 			{
-				Name:    "vulnerability_owner_id_idx",
+				Name:    "vulnerability_source_key",
 				Unique:  false,
-				Columns: []*schema.Column{VulnerabilitiesColumns[67]},
+				Columns: []*schema.Column{VulnerabilitiesColumns[15]},
 			},
 			{
 				Name:    "vulnerability_external_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{VulnerabilitiesColumns[27], VulnerabilitiesColumns[67]},
+				Columns: []*schema.Column{VulnerabilitiesColumns[16], VulnerabilitiesColumns[68]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
 			},
 			{
+				Name:    "vulnerability_owner_id_idx",
+				Unique:  false,
+				Columns: []*schema.Column{VulnerabilitiesColumns[68]},
+			},
+			{
 				Name:    "vulnerability_cve_id_owner_id",
 				Unique:  false,
-				Columns: []*schema.Column{VulnerabilitiesColumns[28], VulnerabilitiesColumns[67]},
+				Columns: []*schema.Column{VulnerabilitiesColumns[29], VulnerabilitiesColumns[68]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -11464,6 +12978,31 @@ var (
 			},
 		},
 	}
+	// EvidenceControlImplementationsColumns holds the columns for the "evidence_control_implementations" table.
+	EvidenceControlImplementationsColumns = []*schema.Column{
+		{Name: "evidence_id", Type: field.TypeString},
+		{Name: "control_implementation_id", Type: field.TypeString},
+	}
+	// EvidenceControlImplementationsTable holds the schema information for the "evidence_control_implementations" table.
+	EvidenceControlImplementationsTable = &schema.Table{
+		Name:       "evidence_control_implementations",
+		Columns:    EvidenceControlImplementationsColumns,
+		PrimaryKey: []*schema.Column{EvidenceControlImplementationsColumns[0], EvidenceControlImplementationsColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "evidence_control_implementations_evidence_id",
+				Columns:    []*schema.Column{EvidenceControlImplementationsColumns[0]},
+				RefColumns: []*schema.Column{EvidencesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "evidence_control_implementations_control_implementation_id",
+				Columns:    []*schema.Column{EvidenceControlImplementationsColumns[1]},
+				RefColumns: []*schema.Column{ControlImplementationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// EvidenceFilesColumns holds the columns for the "evidence_files" table.
 	EvidenceFilesColumns = []*schema.Column{
 		{Name: "evidence_id", Type: field.TypeString},
@@ -13439,6 +14978,56 @@ var (
 			},
 		},
 	}
+	// PlatformControlImplementationsColumns holds the columns for the "platform_control_implementations" table.
+	PlatformControlImplementationsColumns = []*schema.Column{
+		{Name: "platform_id", Type: field.TypeString},
+		{Name: "control_implementation_id", Type: field.TypeString},
+	}
+	// PlatformControlImplementationsTable holds the schema information for the "platform_control_implementations" table.
+	PlatformControlImplementationsTable = &schema.Table{
+		Name:       "platform_control_implementations",
+		Columns:    PlatformControlImplementationsColumns,
+		PrimaryKey: []*schema.Column{PlatformControlImplementationsColumns[0], PlatformControlImplementationsColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "platform_control_implementations_platform_id",
+				Columns:    []*schema.Column{PlatformControlImplementationsColumns[0]},
+				RefColumns: []*schema.Column{PlatformsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "platform_control_implementations_control_implementation_id",
+				Columns:    []*schema.Column{PlatformControlImplementationsColumns[1]},
+				RefColumns: []*schema.Column{ControlImplementationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
+	// PlatformReviewsColumns holds the columns for the "platform_reviews" table.
+	PlatformReviewsColumns = []*schema.Column{
+		{Name: "platform_id", Type: field.TypeString},
+		{Name: "review_id", Type: field.TypeString},
+	}
+	// PlatformReviewsTable holds the schema information for the "platform_reviews" table.
+	PlatformReviewsTable = &schema.Table{
+		Name:       "platform_reviews",
+		Columns:    PlatformReviewsColumns,
+		PrimaryKey: []*schema.Column{PlatformReviewsColumns[0], PlatformReviewsColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "platform_reviews_platform_id",
+				Columns:    []*schema.Column{PlatformReviewsColumns[0]},
+				RefColumns: []*schema.Column{PlatformsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "platform_reviews_review_id",
+				Columns:    []*schema.Column{PlatformReviewsColumns[1]},
+				RefColumns: []*schema.Column{ReviewsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// PlatformAssessmentsColumns holds the columns for the "platform_assessments" table.
 	PlatformAssessmentsColumns = []*schema.Column{
 		{Name: "platform_id", Type: field.TypeString},
@@ -14439,6 +16028,81 @@ var (
 			},
 		},
 	}
+	// ReportBlockedGroupsColumns holds the columns for the "report_blocked_groups" table.
+	ReportBlockedGroupsColumns = []*schema.Column{
+		{Name: "report_id", Type: field.TypeString},
+		{Name: "group_id", Type: field.TypeString},
+	}
+	// ReportBlockedGroupsTable holds the schema information for the "report_blocked_groups" table.
+	ReportBlockedGroupsTable = &schema.Table{
+		Name:       "report_blocked_groups",
+		Columns:    ReportBlockedGroupsColumns,
+		PrimaryKey: []*schema.Column{ReportBlockedGroupsColumns[0], ReportBlockedGroupsColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "report_blocked_groups_report_id",
+				Columns:    []*schema.Column{ReportBlockedGroupsColumns[0]},
+				RefColumns: []*schema.Column{ReportsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "report_blocked_groups_group_id",
+				Columns:    []*schema.Column{ReportBlockedGroupsColumns[1]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
+	// ReportEditorsColumns holds the columns for the "report_editors" table.
+	ReportEditorsColumns = []*schema.Column{
+		{Name: "report_id", Type: field.TypeString},
+		{Name: "group_id", Type: field.TypeString},
+	}
+	// ReportEditorsTable holds the schema information for the "report_editors" table.
+	ReportEditorsTable = &schema.Table{
+		Name:       "report_editors",
+		Columns:    ReportEditorsColumns,
+		PrimaryKey: []*schema.Column{ReportEditorsColumns[0], ReportEditorsColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "report_editors_report_id",
+				Columns:    []*schema.Column{ReportEditorsColumns[0]},
+				RefColumns: []*schema.Column{ReportsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "report_editors_group_id",
+				Columns:    []*schema.Column{ReportEditorsColumns[1]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
+	// ReportViewersColumns holds the columns for the "report_viewers" table.
+	ReportViewersColumns = []*schema.Column{
+		{Name: "report_id", Type: field.TypeString},
+		{Name: "group_id", Type: field.TypeString},
+	}
+	// ReportViewersTable holds the schema information for the "report_viewers" table.
+	ReportViewersTable = &schema.Table{
+		Name:       "report_viewers",
+		Columns:    ReportViewersColumns,
+		PrimaryKey: []*schema.Column{ReportViewersColumns[0], ReportViewersColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "report_viewers_report_id",
+				Columns:    []*schema.Column{ReportViewersColumns[0]},
+				RefColumns: []*schema.Column{ReportsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "report_viewers_group_id",
+				Columns:    []*schema.Column{ReportViewersColumns[1]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// ReviewBlockedGroupsColumns holds the columns for the "review_blocked_groups" table.
 	ReviewBlockedGroupsColumns = []*schema.Column{
 		{Name: "review_id", Type: field.TypeString},
@@ -14914,6 +16578,31 @@ var (
 			},
 		},
 	}
+	// RiskEntitiesColumns holds the columns for the "risk_entities" table.
+	RiskEntitiesColumns = []*schema.Column{
+		{Name: "risk_id", Type: field.TypeString},
+		{Name: "entity_id", Type: field.TypeString},
+	}
+	// RiskEntitiesTable holds the schema information for the "risk_entities" table.
+	RiskEntitiesTable = &schema.Table{
+		Name:       "risk_entities",
+		Columns:    RiskEntitiesColumns,
+		PrimaryKey: []*schema.Column{RiskEntitiesColumns[0], RiskEntitiesColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "risk_entities_risk_id",
+				Columns:    []*schema.Column{RiskEntitiesColumns[0]},
+				RefColumns: []*schema.Column{RisksColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "risk_entities_entity_id",
+				Columns:    []*schema.Column{RiskEntitiesColumns[1]},
+				RefColumns: []*schema.Column{EntitiesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// ScanBlockedGroupsColumns holds the columns for the "scan_blocked_groups" table.
 	ScanBlockedGroupsColumns = []*schema.Column{
 		{Name: "scan_id", Type: field.TypeString},
@@ -15135,6 +16824,31 @@ var (
 				Symbol:     "scan_tasks_task_id",
 				Columns:    []*schema.Column{ScanTasksColumns[1]},
 				RefColumns: []*schema.Column{TasksColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
+	// ShareLinkFilesColumns holds the columns for the "share_link_files" table.
+	ShareLinkFilesColumns = []*schema.Column{
+		{Name: "share_link_id", Type: field.TypeString},
+		{Name: "file_id", Type: field.TypeString},
+	}
+	// ShareLinkFilesTable holds the schema information for the "share_link_files" table.
+	ShareLinkFilesTable = &schema.Table{
+		Name:       "share_link_files",
+		Columns:    ShareLinkFilesColumns,
+		PrimaryKey: []*schema.Column{ShareLinkFilesColumns[0], ShareLinkFilesColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "share_link_files_share_link_id",
+				Columns:    []*schema.Column{ShareLinkFilesColumns[0]},
+				RefColumns: []*schema.Column{ShareLinksColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "share_link_files_file_id",
+				Columns:    []*schema.Column{ShareLinkFilesColumns[1]},
+				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
@@ -15410,6 +17124,56 @@ var (
 				Symbol:     "system_detail_assets_asset_id",
 				Columns:    []*schema.Column{SystemDetailAssetsColumns[1]},
 				RefColumns: []*schema.Column{AssetsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
+	// SystemDetailControlImplementationsColumns holds the columns for the "system_detail_control_implementations" table.
+	SystemDetailControlImplementationsColumns = []*schema.Column{
+		{Name: "system_detail_id", Type: field.TypeString},
+		{Name: "control_implementation_id", Type: field.TypeString},
+	}
+	// SystemDetailControlImplementationsTable holds the schema information for the "system_detail_control_implementations" table.
+	SystemDetailControlImplementationsTable = &schema.Table{
+		Name:       "system_detail_control_implementations",
+		Columns:    SystemDetailControlImplementationsColumns,
+		PrimaryKey: []*schema.Column{SystemDetailControlImplementationsColumns[0], SystemDetailControlImplementationsColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "system_detail_control_implementations_system_detail_id",
+				Columns:    []*schema.Column{SystemDetailControlImplementationsColumns[0]},
+				RefColumns: []*schema.Column{SystemDetailsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "system_detail_control_implementations_control_implementation_id",
+				Columns:    []*schema.Column{SystemDetailControlImplementationsColumns[1]},
+				RefColumns: []*schema.Column{ControlImplementationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
+	// SystemDetailReviewsColumns holds the columns for the "system_detail_reviews" table.
+	SystemDetailReviewsColumns = []*schema.Column{
+		{Name: "system_detail_id", Type: field.TypeString},
+		{Name: "review_id", Type: field.TypeString},
+	}
+	// SystemDetailReviewsTable holds the schema information for the "system_detail_reviews" table.
+	SystemDetailReviewsTable = &schema.Table{
+		Name:       "system_detail_reviews",
+		Columns:    SystemDetailReviewsColumns,
+		PrimaryKey: []*schema.Column{SystemDetailReviewsColumns[0], SystemDetailReviewsColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "system_detail_reviews_system_detail_id",
+				Columns:    []*schema.Column{SystemDetailReviewsColumns[0]},
+				RefColumns: []*schema.Column{SystemDetailsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "system_detail_reviews_review_id",
+				Columns:    []*schema.Column{SystemDetailReviewsColumns[1]},
+				RefColumns: []*schema.Column{ReviewsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
@@ -15798,6 +17562,7 @@ var (
 		OrgProductsTable,
 		OrgSubscriptionsTable,
 		OrganizationsTable,
+		OrganizationBrandingSettingsTable,
 		OrganizationSettingsTable,
 		PasswordResetTokensTable,
 		PersonalAccessTokensTable,
@@ -15806,10 +17571,14 @@ var (
 		ProgramsTable,
 		ProgramMembershipsTable,
 		RemediationsTable,
+		ReportsTable,
+		ReportMembershipsTable,
 		ReviewsTable,
 		RisksTable,
 		SLADefinitionsTable,
 		ScansTable,
+		ShareLinksTable,
+		ShareLinkAccessEventsTable,
 		StandardsTable,
 		SubcontrolsTable,
 		SubprocessorsTable,
@@ -15898,6 +17667,7 @@ var (
 		EvidenceControlsTable,
 		EvidenceSubcontrolsTable,
 		EvidenceControlObjectivesTable,
+		EvidenceControlImplementationsTable,
 		EvidenceFilesTable,
 		FileEventsTable,
 		FileSecretsTable,
@@ -15977,6 +17747,8 @@ var (
 		PlatformFilesTable,
 		PlatformRisksTable,
 		PlatformControlsTable,
+		PlatformControlImplementationsTable,
+		PlatformReviewsTable,
 		PlatformAssessmentsTable,
 		PlatformScansTable,
 		PlatformTasksTable,
@@ -16017,6 +17789,9 @@ var (
 		RemediationProgramsTable,
 		RemediationAssetsTable,
 		RemediationEntitiesTable,
+		ReportBlockedGroupsTable,
+		ReportEditorsTable,
+		ReportViewersTable,
 		ReviewBlockedGroupsTable,
 		ReviewEditorsTable,
 		ReviewFindingsTable,
@@ -16036,6 +17811,7 @@ var (
 		RiskViewersTable,
 		RiskActionPlansTable,
 		RiskTasksTable,
+		RiskEntitiesTable,
 		ScanBlockedGroupsTable,
 		ScanEditorsTable,
 		ScanAssetsTable,
@@ -16045,6 +17821,7 @@ var (
 		ScanRemediationsTable,
 		ScanActionPlansTable,
 		ScanTasksTable,
+		ShareLinkFilesTable,
 		SubcontrolControlObjectivesTable,
 		SubcontrolTasksTable,
 		SubcontrolRisksTable,
@@ -16056,6 +17833,8 @@ var (
 		SubcontrolIdentityHoldersTable,
 		SubscriberEventsTable,
 		SystemDetailAssetsTable,
+		SystemDetailControlImplementationsTable,
+		SystemDetailReviewsTable,
 		TaskEvidenceTable,
 		TemplateFilesTable,
 		UserEventsTable,
@@ -16077,11 +17856,14 @@ func init() {
 	ActionPlansTable.ForeignKeys[0].RefTable = GroupsTable
 	ActionPlansTable.ForeignKeys[1].RefTable = GroupsTable
 	ActionPlansTable.ForeignKeys[2].RefTable = CustomTypeEnumsTable
-	ActionPlansTable.ForeignKeys[3].RefTable = FilesTable
-	ActionPlansTable.ForeignKeys[4].RefTable = CustomTypeEnumsTable
-	ActionPlansTable.ForeignKeys[5].RefTable = OrganizationsTable
-	ActionPlansTable.ForeignKeys[6].RefTable = SubcontrolsTable
-	ActionPlansTable.ForeignKeys[7].RefTable = UsersTable
+	ActionPlansTable.ForeignKeys[3].RefTable = UsersTable
+	ActionPlansTable.ForeignKeys[4].RefTable = GroupsTable
+	ActionPlansTable.ForeignKeys[5].RefTable = IdentityHoldersTable
+	ActionPlansTable.ForeignKeys[6].RefTable = FilesTable
+	ActionPlansTable.ForeignKeys[7].RefTable = CustomTypeEnumsTable
+	ActionPlansTable.ForeignKeys[8].RefTable = OrganizationsTable
+	ActionPlansTable.ForeignKeys[9].RefTable = SubcontrolsTable
+	ActionPlansTable.ForeignKeys[10].RefTable = UsersTable
 	AssessmentsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	AssessmentsTable.ForeignKeys[1].RefTable = TemplatesTable
 	AssessmentPoliciesTable.ForeignKeys[0].RefTable = AssessmentsTable
@@ -16125,6 +17907,7 @@ func init() {
 	CampaignTargetsTable.ForeignKeys[4].RefTable = SubscribersTable
 	CampaignTargetsTable.ForeignKeys[5].RefTable = UsersTable
 	CheckResultsTable.ForeignKeys[0].RefTable = IntegrationsTable
+	CheckResultsTable.ForeignKeys[1].RefTable = OrganizationsTable
 	ContactsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	ControlsTable.ForeignKeys[0].RefTable = GroupsTable
 	ControlsTable.ForeignKeys[1].RefTable = GroupsTable
@@ -16133,11 +17916,17 @@ func init() {
 	ControlsTable.ForeignKeys[4].RefTable = CustomTypeEnumsTable
 	ControlsTable.ForeignKeys[5].RefTable = CustomTypeEnumsTable
 	ControlsTable.ForeignKeys[6].RefTable = CustomTypeEnumsTable
-	ControlsTable.ForeignKeys[7].RefTable = OrganizationsTable
-	ControlsTable.ForeignKeys[8].RefTable = StandardsTable
-	ControlImplementationsTable.ForeignKeys[0].RefTable = EvidencesTable
-	ControlImplementationsTable.ForeignKeys[1].RefTable = InternalPoliciesTable
-	ControlImplementationsTable.ForeignKeys[2].RefTable = OrganizationsTable
+	ControlsTable.ForeignKeys[7].RefTable = CustomTypeEnumsTable
+	ControlsTable.ForeignKeys[8].RefTable = OrganizationsTable
+	ControlsTable.ForeignKeys[9].RefTable = StandardsTable
+	ControlImplementationsTable.ForeignKeys[0].RefTable = UsersTable
+	ControlImplementationsTable.ForeignKeys[1].RefTable = GroupsTable
+	ControlImplementationsTable.ForeignKeys[2].RefTable = IdentityHoldersTable
+	ControlImplementationsTable.ForeignKeys[3].RefTable = UsersTable
+	ControlImplementationsTable.ForeignKeys[4].RefTable = GroupsTable
+	ControlImplementationsTable.ForeignKeys[5].RefTable = IdentityHoldersTable
+	ControlImplementationsTable.ForeignKeys[6].RefTable = InternalPoliciesTable
+	ControlImplementationsTable.ForeignKeys[7].RefTable = OrganizationsTable
 	ControlObjectivesTable.ForeignKeys[0].RefTable = OrganizationsTable
 	CustomDomainsTable.ForeignKeys[0].RefTable = MappableDomainsTable
 	CustomDomainsTable.ForeignKeys[1].RefTable = DNSVerificationsTable
@@ -16194,11 +17983,12 @@ func init() {
 	EntitiesTable.ForeignKeys[9].RefTable = CustomTypeEnumsTable
 	EntitiesTable.ForeignKeys[10].RefTable = CustomTypeEnumsTable
 	EntitiesTable.ForeignKeys[11].RefTable = CustomTypeEnumsTable
-	EntitiesTable.ForeignKeys[12].RefTable = EntityTypesTable
-	EntitiesTable.ForeignKeys[13].RefTable = FilesTable
-	EntitiesTable.ForeignKeys[14].RefTable = EntityTypesTable
-	EntitiesTable.ForeignKeys[15].RefTable = OrganizationsTable
-	EntitiesTable.ForeignKeys[16].RefTable = RisksTable
+	EntitiesTable.ForeignKeys[12].RefTable = CustomTypeEnumsTable
+	EntitiesTable.ForeignKeys[13].RefTable = EntityTypesTable
+	EntitiesTable.ForeignKeys[14].RefTable = FilesTable
+	EntitiesTable.ForeignKeys[15].RefTable = EntityTypesTable
+	EntitiesTable.ForeignKeys[16].RefTable = OrganizationsTable
+	EntitiesTable.ForeignKeys[17].RefTable = RisksTable
 	EntityTypesTable.ForeignKeys[0].RefTable = OrganizationsTable
 	EventsTable.ForeignKeys[0].RefTable = DirectoryMembershipsTable
 	EventsTable.ForeignKeys[1].RefTable = ExportsTable
@@ -16330,33 +18120,38 @@ func init() {
 	GroupsTable.ForeignKeys[89].RefTable = OrganizationsTable
 	GroupsTable.ForeignKeys[90].RefTable = OrganizationsTable
 	GroupsTable.ForeignKeys[91].RefTable = OrganizationsTable
-	GroupsTable.ForeignKeys[92].RefTable = SLADefinitionsTable
-	GroupsTable.ForeignKeys[93].RefTable = SLADefinitionsTable
-	GroupsTable.ForeignKeys[94].RefTable = TrustCentersTable
-	GroupsTable.ForeignKeys[95].RefTable = TrustCentersTable
-	GroupsTable.ForeignKeys[96].RefTable = TrustCenterCompliancesTable
-	GroupsTable.ForeignKeys[97].RefTable = TrustCenterCompliancesTable
-	GroupsTable.ForeignKeys[98].RefTable = TrustCenterDocsTable
-	GroupsTable.ForeignKeys[99].RefTable = TrustCenterDocsTable
-	GroupsTable.ForeignKeys[100].RefTable = TrustCenterEntitiesTable
-	GroupsTable.ForeignKeys[101].RefTable = TrustCenterEntitiesTable
-	GroupsTable.ForeignKeys[102].RefTable = TrustCenterFaqsTable
-	GroupsTable.ForeignKeys[103].RefTable = TrustCenterFaqsTable
-	GroupsTable.ForeignKeys[104].RefTable = TrustCenterNdaRequestsTable
-	GroupsTable.ForeignKeys[105].RefTable = TrustCenterNdaRequestsTable
-	GroupsTable.ForeignKeys[106].RefTable = TrustCenterSettingsTable
-	GroupsTable.ForeignKeys[107].RefTable = TrustCenterSettingsTable
-	GroupsTable.ForeignKeys[108].RefTable = TrustCenterSubprocessorsTable
-	GroupsTable.ForeignKeys[109].RefTable = TrustCenterSubprocessorsTable
-	GroupsTable.ForeignKeys[110].RefTable = TrustCenterWatermarkConfigsTable
-	GroupsTable.ForeignKeys[111].RefTable = TrustCenterWatermarkConfigsTable
-	GroupsTable.ForeignKeys[112].RefTable = VulnerabilitiesTable
-	GroupsTable.ForeignKeys[113].RefTable = VulnerabilitiesTable
-	GroupsTable.ForeignKeys[114].RefTable = VulnerabilitiesTable
-	GroupsTable.ForeignKeys[115].RefTable = WorkflowDefinitionsTable
-	GroupsTable.ForeignKeys[116].RefTable = WorkflowDefinitionsTable
-	GroupsTable.ForeignKeys[117].RefTable = WorkflowDefinitionsTable
-	GroupsTable.ForeignKeys[118].RefTable = WorkflowDefinitionsTable
+	GroupsTable.ForeignKeys[92].RefTable = OrganizationsTable
+	GroupsTable.ForeignKeys[93].RefTable = OrganizationsTable
+	GroupsTable.ForeignKeys[94].RefTable = OrganizationsTable
+	GroupsTable.ForeignKeys[95].RefTable = OrganizationsTable
+	GroupsTable.ForeignKeys[96].RefTable = OrganizationsTable
+	GroupsTable.ForeignKeys[97].RefTable = SLADefinitionsTable
+	GroupsTable.ForeignKeys[98].RefTable = SLADefinitionsTable
+	GroupsTable.ForeignKeys[99].RefTable = TrustCentersTable
+	GroupsTable.ForeignKeys[100].RefTable = TrustCentersTable
+	GroupsTable.ForeignKeys[101].RefTable = TrustCenterCompliancesTable
+	GroupsTable.ForeignKeys[102].RefTable = TrustCenterCompliancesTable
+	GroupsTable.ForeignKeys[103].RefTable = TrustCenterDocsTable
+	GroupsTable.ForeignKeys[104].RefTable = TrustCenterDocsTable
+	GroupsTable.ForeignKeys[105].RefTable = TrustCenterEntitiesTable
+	GroupsTable.ForeignKeys[106].RefTable = TrustCenterEntitiesTable
+	GroupsTable.ForeignKeys[107].RefTable = TrustCenterFaqsTable
+	GroupsTable.ForeignKeys[108].RefTable = TrustCenterFaqsTable
+	GroupsTable.ForeignKeys[109].RefTable = TrustCenterNdaRequestsTable
+	GroupsTable.ForeignKeys[110].RefTable = TrustCenterNdaRequestsTable
+	GroupsTable.ForeignKeys[111].RefTable = TrustCenterSettingsTable
+	GroupsTable.ForeignKeys[112].RefTable = TrustCenterSettingsTable
+	GroupsTable.ForeignKeys[113].RefTable = TrustCenterSubprocessorsTable
+	GroupsTable.ForeignKeys[114].RefTable = TrustCenterSubprocessorsTable
+	GroupsTable.ForeignKeys[115].RefTable = TrustCenterWatermarkConfigsTable
+	GroupsTable.ForeignKeys[116].RefTable = TrustCenterWatermarkConfigsTable
+	GroupsTable.ForeignKeys[117].RefTable = VulnerabilitiesTable
+	GroupsTable.ForeignKeys[118].RefTable = VulnerabilitiesTable
+	GroupsTable.ForeignKeys[119].RefTable = VulnerabilitiesTable
+	GroupsTable.ForeignKeys[120].RefTable = WorkflowDefinitionsTable
+	GroupsTable.ForeignKeys[121].RefTable = WorkflowDefinitionsTable
+	GroupsTable.ForeignKeys[122].RefTable = WorkflowDefinitionsTable
+	GroupsTable.ForeignKeys[123].RefTable = WorkflowDefinitionsTable
 	GroupMembershipsTable.ForeignKeys[0].RefTable = GroupsTable
 	GroupMembershipsTable.ForeignKeys[1].RefTable = UsersTable
 	GroupMembershipsTable.ForeignKeys[2].RefTable = OrgMembershipsTable
@@ -16379,8 +18174,32 @@ func init() {
 	IntegrationsTable.ForeignKeys[3].RefTable = CustomTypeEnumsTable
 	IntegrationsTable.ForeignKeys[4].RefTable = OrganizationsTable
 	IntegrationsTable.ForeignKeys[5].RefTable = PlatformsTable
-	IntegrationRunsTable.ForeignKeys[0].RefTable = IntegrationsTable
-	IntegrationRunsTable.ForeignKeys[1].RefTable = OrganizationsTable
+	IntegrationRunsTable.ForeignKeys[0].RefTable = AssessmentsTable
+	IntegrationRunsTable.ForeignKeys[1].RefTable = AssessmentPoliciesTable
+	IntegrationRunsTable.ForeignKeys[2].RefTable = CampaignsTable
+	IntegrationRunsTable.ForeignKeys[3].RefTable = ControlsTable
+	IntegrationRunsTable.ForeignKeys[4].RefTable = ControlImplementationsTable
+	IntegrationRunsTable.ForeignKeys[5].RefTable = ControlObjectivesTable
+	IntegrationRunsTable.ForeignKeys[6].RefTable = CustomTypeEnumsTable
+	IntegrationRunsTable.ForeignKeys[7].RefTable = EmailTemplatesTable
+	IntegrationRunsTable.ForeignKeys[8].RefTable = EvidencesTable
+	IntegrationRunsTable.ForeignKeys[9].RefTable = GroupsTable
+	IntegrationRunsTable.ForeignKeys[10].RefTable = IdentityHoldersTable
+	IntegrationRunsTable.ForeignKeys[11].RefTable = IntegrationsTable
+	IntegrationRunsTable.ForeignKeys[12].RefTable = MappedControlsTable
+	IntegrationRunsTable.ForeignKeys[13].RefTable = NarrativesTable
+	IntegrationRunsTable.ForeignKeys[14].RefTable = OrganizationsTable
+	IntegrationRunsTable.ForeignKeys[15].RefTable = PlatformsTable
+	IntegrationRunsTable.ForeignKeys[16].RefTable = ProgramsTable
+	IntegrationRunsTable.ForeignKeys[17].RefTable = RemediationsTable
+	IntegrationRunsTable.ForeignKeys[18].RefTable = ReviewsTable
+	IntegrationRunsTable.ForeignKeys[19].RefTable = ScansTable
+	IntegrationRunsTable.ForeignKeys[20].RefTable = SubcontrolsTable
+	IntegrationRunsTable.ForeignKeys[21].RefTable = SystemDetailsTable
+	IntegrationRunsTable.ForeignKeys[22].RefTable = TagDefinitionsTable
+	IntegrationRunsTable.ForeignKeys[23].RefTable = TasksTable
+	IntegrationRunsTable.ForeignKeys[24].RefTable = TemplatesTable
+	IntegrationRunsTable.ForeignKeys[25].RefTable = VendorRiskScoresTable
 	IntegrationWebhooksTable.ForeignKeys[0].RefTable = IntegrationsTable
 	IntegrationWebhooksTable.ForeignKeys[1].RefTable = OrganizationsTable
 	InternalPoliciesTable.ForeignKeys[0].RefTable = CustomTypeEnumsTable
@@ -16398,21 +18217,22 @@ func init() {
 	NarrativesTable.ForeignKeys[1].RefTable = OrganizationsTable
 	NarrativesTable.ForeignKeys[2].RefTable = SubcontrolsTable
 	NotesTable.ForeignKeys[0].RefTable = ControlsTable
-	NotesTable.ForeignKeys[1].RefTable = DiscussionsTable
-	NotesTable.ForeignKeys[2].RefTable = EntitiesTable
-	NotesTable.ForeignKeys[3].RefTable = EvidencesTable
-	NotesTable.ForeignKeys[4].RefTable = FindingsTable
-	NotesTable.ForeignKeys[5].RefTable = InternalPoliciesTable
-	NotesTable.ForeignKeys[6].RefTable = OrganizationsTable
-	NotesTable.ForeignKeys[7].RefTable = ProceduresTable
-	NotesTable.ForeignKeys[8].RefTable = ProgramsTable
-	NotesTable.ForeignKeys[9].RefTable = RemediationsTable
-	NotesTable.ForeignKeys[10].RefTable = ReviewsTable
-	NotesTable.ForeignKeys[11].RefTable = RisksTable
-	NotesTable.ForeignKeys[12].RefTable = SubcontrolsTable
-	NotesTable.ForeignKeys[13].RefTable = TasksTable
-	NotesTable.ForeignKeys[14].RefTable = TrustCentersTable
-	NotesTable.ForeignKeys[15].RefTable = VulnerabilitiesTable
+	NotesTable.ForeignKeys[1].RefTable = ControlImplementationsTable
+	NotesTable.ForeignKeys[2].RefTable = DiscussionsTable
+	NotesTable.ForeignKeys[3].RefTable = EntitiesTable
+	NotesTable.ForeignKeys[4].RefTable = EvidencesTable
+	NotesTable.ForeignKeys[5].RefTable = FindingsTable
+	NotesTable.ForeignKeys[6].RefTable = InternalPoliciesTable
+	NotesTable.ForeignKeys[7].RefTable = OrganizationsTable
+	NotesTable.ForeignKeys[8].RefTable = ProceduresTable
+	NotesTable.ForeignKeys[9].RefTable = ProgramsTable
+	NotesTable.ForeignKeys[10].RefTable = RemediationsTable
+	NotesTable.ForeignKeys[11].RefTable = ReviewsTable
+	NotesTable.ForeignKeys[12].RefTable = RisksTable
+	NotesTable.ForeignKeys[13].RefTable = SubcontrolsTable
+	NotesTable.ForeignKeys[14].RefTable = TasksTable
+	NotesTable.ForeignKeys[15].RefTable = TrustCentersTable
+	NotesTable.ForeignKeys[16].RefTable = VulnerabilitiesTable
 	NotificationsTable.ForeignKeys[0].RefTable = NotificationTemplatesTable
 	NotificationsTable.ForeignKeys[1].RefTable = OrganizationsTable
 	NotificationPreferencesTable.ForeignKeys[0].RefTable = UsersTable
@@ -16436,6 +18256,7 @@ func init() {
 	OrgSubscriptionsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	OrganizationsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	OrganizationsTable.ForeignKeys[1].RefTable = FilesTable
+	OrganizationBrandingSettingsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	OrganizationSettingsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	PasswordResetTokensTable.ForeignKeys[0].RefTable = UsersTable
 	PersonalAccessTokensTable.ForeignKeys[0].RefTable = UsersTable
@@ -16483,10 +18304,28 @@ func init() {
 	RemediationsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	RemediationsTable.ForeignKeys[1].RefTable = CustomTypeEnumsTable
 	RemediationsTable.ForeignKeys[2].RefTable = CustomTypeEnumsTable
+	ReportsTable.ForeignKeys[0].RefTable = OrganizationsTable
+	ReportsTable.ForeignKeys[1].RefTable = CustomTypeEnumsTable
+	ReportsTable.ForeignKeys[2].RefTable = UsersTable
+	ReportMembershipsTable.ForeignKeys[0].RefTable = ReportsTable
+	ReportMembershipsTable.ForeignKeys[1].RefTable = UsersTable
+	ReportMembershipsTable.ForeignKeys[2].RefTable = OrgMembershipsTable
 	ReviewsTable.ForeignKeys[0].RefTable = OrganizationsTable
-	ReviewsTable.ForeignKeys[1].RefTable = CustomTypeEnumsTable
-	ReviewsTable.ForeignKeys[2].RefTable = CustomTypeEnumsTable
-	ReviewsTable.ForeignKeys[3].RefTable = UsersTable
+	ReviewsTable.ForeignKeys[1].RefTable = UsersTable
+	ReviewsTable.ForeignKeys[2].RefTable = GroupsTable
+	ReviewsTable.ForeignKeys[3].RefTable = IdentityHoldersTable
+	ReviewsTable.ForeignKeys[4].RefTable = UsersTable
+	ReviewsTable.ForeignKeys[5].RefTable = GroupsTable
+	ReviewsTable.ForeignKeys[6].RefTable = IdentityHoldersTable
+	ReviewsTable.ForeignKeys[7].RefTable = UsersTable
+	ReviewsTable.ForeignKeys[8].RefTable = GroupsTable
+	ReviewsTable.ForeignKeys[9].RefTable = IdentityHoldersTable
+	ReviewsTable.ForeignKeys[10].RefTable = CustomTypeEnumsTable
+	ReviewsTable.ForeignKeys[11].RefTable = CustomTypeEnumsTable
+	ReviewsTable.ForeignKeys[12].RefTable = CustomTypeEnumsTable
+	ReviewsTable.ForeignKeys[13].RefTable = CustomTypeEnumsTable
+	ReviewsTable.ForeignKeys[14].RefTable = CustomTypeEnumsTable
+	ReviewsTable.ForeignKeys[15].RefTable = UsersTable
 	RisksTable.ForeignKeys[0].RefTable = ControlObjectivesTable
 	RisksTable.ForeignKeys[1].RefTable = CustomTypeEnumsTable
 	RisksTable.ForeignKeys[2].RefTable = CustomTypeEnumsTable
@@ -16517,6 +18356,9 @@ func init() {
 	ScansTable.ForeignKeys[10].RefTable = CustomTypeEnumsTable
 	ScansTable.ForeignKeys[11].RefTable = UsersTable
 	ScansTable.ForeignKeys[12].RefTable = GroupsTable
+	ShareLinksTable.ForeignKeys[0].RefTable = OrganizationsTable
+	ShareLinkAccessEventsTable.ForeignKeys[0].RefTable = OrganizationsTable
+	ShareLinkAccessEventsTable.ForeignKeys[1].RefTable = ShareLinksTable
 	StandardsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	StandardsTable.ForeignKeys[1].RefTable = FilesTable
 	SubcontrolsTable.ForeignKeys[0].RefTable = ControlsTable
@@ -16527,7 +18369,8 @@ func init() {
 	SubcontrolsTable.ForeignKeys[5].RefTable = GroupsTable
 	SubcontrolsTable.ForeignKeys[6].RefTable = EntitiesTable
 	SubcontrolsTable.ForeignKeys[7].RefTable = CustomTypeEnumsTable
-	SubcontrolsTable.ForeignKeys[8].RefTable = UsersTable
+	SubcontrolsTable.ForeignKeys[8].RefTable = CustomTypeEnumsTable
+	SubcontrolsTable.ForeignKeys[9].RefTable = UsersTable
 	SubprocessorsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	SubprocessorsTable.ForeignKeys[1].RefTable = FilesTable
 	SubscribersTable.ForeignKeys[0].RefTable = ContactsTable
@@ -16797,6 +18640,8 @@ func init() {
 	EvidenceSubcontrolsTable.ForeignKeys[1].RefTable = SubcontrolsTable
 	EvidenceControlObjectivesTable.ForeignKeys[0].RefTable = EvidencesTable
 	EvidenceControlObjectivesTable.ForeignKeys[1].RefTable = ControlObjectivesTable
+	EvidenceControlImplementationsTable.ForeignKeys[0].RefTable = EvidencesTable
+	EvidenceControlImplementationsTable.ForeignKeys[1].RefTable = ControlImplementationsTable
 	EvidenceFilesTable.ForeignKeys[0].RefTable = EvidencesTable
 	EvidenceFilesTable.ForeignKeys[1].RefTable = FilesTable
 	FileEventsTable.ForeignKeys[0].RefTable = FilesTable
@@ -16955,6 +18800,10 @@ func init() {
 	PlatformRisksTable.ForeignKeys[1].RefTable = RisksTable
 	PlatformControlsTable.ForeignKeys[0].RefTable = PlatformsTable
 	PlatformControlsTable.ForeignKeys[1].RefTable = ControlsTable
+	PlatformControlImplementationsTable.ForeignKeys[0].RefTable = PlatformsTable
+	PlatformControlImplementationsTable.ForeignKeys[1].RefTable = ControlImplementationsTable
+	PlatformReviewsTable.ForeignKeys[0].RefTable = PlatformsTable
+	PlatformReviewsTable.ForeignKeys[1].RefTable = ReviewsTable
 	PlatformAssessmentsTable.ForeignKeys[0].RefTable = PlatformsTable
 	PlatformAssessmentsTable.ForeignKeys[1].RefTable = AssessmentsTable
 	PlatformScansTable.ForeignKeys[0].RefTable = PlatformsTable
@@ -17035,6 +18884,12 @@ func init() {
 	RemediationAssetsTable.ForeignKeys[1].RefTable = AssetsTable
 	RemediationEntitiesTable.ForeignKeys[0].RefTable = RemediationsTable
 	RemediationEntitiesTable.ForeignKeys[1].RefTable = EntitiesTable
+	ReportBlockedGroupsTable.ForeignKeys[0].RefTable = ReportsTable
+	ReportBlockedGroupsTable.ForeignKeys[1].RefTable = GroupsTable
+	ReportEditorsTable.ForeignKeys[0].RefTable = ReportsTable
+	ReportEditorsTable.ForeignKeys[1].RefTable = GroupsTable
+	ReportViewersTable.ForeignKeys[0].RefTable = ReportsTable
+	ReportViewersTable.ForeignKeys[1].RefTable = GroupsTable
 	ReviewBlockedGroupsTable.ForeignKeys[0].RefTable = ReviewsTable
 	ReviewBlockedGroupsTable.ForeignKeys[1].RefTable = GroupsTable
 	ReviewEditorsTable.ForeignKeys[0].RefTable = ReviewsTable
@@ -17073,6 +18928,8 @@ func init() {
 	RiskActionPlansTable.ForeignKeys[1].RefTable = ActionPlansTable
 	RiskTasksTable.ForeignKeys[0].RefTable = RisksTable
 	RiskTasksTable.ForeignKeys[1].RefTable = TasksTable
+	RiskEntitiesTable.ForeignKeys[0].RefTable = RisksTable
+	RiskEntitiesTable.ForeignKeys[1].RefTable = EntitiesTable
 	ScanBlockedGroupsTable.ForeignKeys[0].RefTable = ScansTable
 	ScanBlockedGroupsTable.ForeignKeys[1].RefTable = GroupsTable
 	ScanEditorsTable.ForeignKeys[0].RefTable = ScansTable
@@ -17091,6 +18948,8 @@ func init() {
 	ScanActionPlansTable.ForeignKeys[1].RefTable = ActionPlansTable
 	ScanTasksTable.ForeignKeys[0].RefTable = ScansTable
 	ScanTasksTable.ForeignKeys[1].RefTable = TasksTable
+	ShareLinkFilesTable.ForeignKeys[0].RefTable = ShareLinksTable
+	ShareLinkFilesTable.ForeignKeys[1].RefTable = FilesTable
 	SubcontrolControlObjectivesTable.ForeignKeys[0].RefTable = SubcontrolsTable
 	SubcontrolControlObjectivesTable.ForeignKeys[1].RefTable = ControlObjectivesTable
 	SubcontrolTasksTable.ForeignKeys[0].RefTable = SubcontrolsTable
@@ -17113,6 +18972,10 @@ func init() {
 	SubscriberEventsTable.ForeignKeys[1].RefTable = EventsTable
 	SystemDetailAssetsTable.ForeignKeys[0].RefTable = SystemDetailsTable
 	SystemDetailAssetsTable.ForeignKeys[1].RefTable = AssetsTable
+	SystemDetailControlImplementationsTable.ForeignKeys[0].RefTable = SystemDetailsTable
+	SystemDetailControlImplementationsTable.ForeignKeys[1].RefTable = ControlImplementationsTable
+	SystemDetailReviewsTable.ForeignKeys[0].RefTable = SystemDetailsTable
+	SystemDetailReviewsTable.ForeignKeys[1].RefTable = ReviewsTable
 	TaskEvidenceTable.ForeignKeys[0].RefTable = TasksTable
 	TaskEvidenceTable.ForeignKeys[1].RefTable = EvidencesTable
 	TemplateFilesTable.ForeignKeys[0].RefTable = TemplatesTable

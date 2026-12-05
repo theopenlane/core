@@ -9,8 +9,8 @@ import (
 
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/email"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/core/v2/pkg/shortlinks"
+	"github.com/theopenlane/logx"
 )
 
 // EmailTestSendRequest is the request body for the test email send endpoint
@@ -19,9 +19,9 @@ type EmailTestSendRequest struct {
 	To string `json:"to" jsonschema:"required,description=Recipient email address"`
 	// Name filters to a single dispatcher; empty sends all registered dispatchers
 	Name string `json:"name,omitempty" jsonschema:"description=Dispatcher name to send (empty sends all)"`
-	// Branding selects the trust center branding variant for trust-center emails: "default" renders the
-	// Openlane fallback (no configured branding); any other value renders the configured trust center branding
-	Branding string `json:"branding,omitempty" jsonschema:"description=Trust center branding variant: default or trustcenter"`
+	// Branding selects the branding variant for brandable emails: "default" renders the Openlane fallback
+	// and any other value renders the configured branding
+	Branding string `json:"branding,omitempty" jsonschema:"description=Branding variant: default or branded"`
 }
 
 // EmailTestSendResult is the per-dispatcher outcome in the response
@@ -95,7 +95,7 @@ func (h *Handler) EmailTestSendHandler(ctx echo.Context) error {
 		}
 	}
 
-	testTag := newman.Tag{Name: email.TagIsTest, Value: "true"}
+	testTag := newman.Tag{Name: email.TagIsTest, Value: email.TagTrueValue}
 	results := make([]EmailTestSendResult, 0, len(ops))
 
 	for _, op := range ops {

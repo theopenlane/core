@@ -1,9 +1,9 @@
 package handlers
 
 import (
-	echo "github.com/theopenlane/echox"
+	"slices"
 
-	"github.com/theopenlane/utils/rout"
+	echo "github.com/theopenlane/echox"
 
 	"github.com/theopenlane/iam/auth"
 
@@ -11,7 +11,7 @@ import (
 	models "github.com/theopenlane/core/common/openapi"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // RefreshHandler allows users to refresh their access token using their refresh token
@@ -29,6 +29,20 @@ func (h *Handler) RefreshHandler(ctx echo.Context) error {
 		logx.FromContext(reqCtx).Error().Err(err).Msg("error verifying token")
 
 		return h.BadRequest(ctx, ErrUnableToVerifyToken)
+	}
+
+	// only refresh tokens carry the refresh audience, access and impersonation tokens cannot be exchanged for a new pair
+	if !slices.Contains(claims.Audience, h.TokenManager.RefreshAudience()) {
+		logx.FromContext(reqCtx).Info().Str("userID", claims.Subject).Msg("token presented for refresh is not a refresh token")
+
+		return h.BadRequest(ctx, ErrUnableToVerifyToken)
+	}
+
+	// an enrollment-only session is never exchanged for a full one
+	if claims.TFAEnrollmentRequired {
+		logx.FromContext(reqCtx).Info().Str("userID", claims.Subject).Msg("token presented for refresh belongs to an enrollment-only session")
+
+		return h.Unauthorized(ctx, auth.ErrTFAEnrollmentRequired)
 	}
 
 	// check user in the database, sub == claims subject and ensure only one record is returned
@@ -80,12 +94,10 @@ func (h *Handler) RefreshHandler(ctx echo.Context) error {
 	}
 
 	out := &models.RefreshResponse{
-		Reply:   rout.Reply{Success: true},
-		Message: "success",
-		AuthData: models.AuthData{
-			AccessToken:  accessToken,
-			RefreshToken: refreshToken,
-		},
+		Success:      true,
+		Message:      "success",
+		AccessToken:  accessToken,
+		RefreshToken: refreshToken,
 	}
 
 	return h.Success(ctx, out)

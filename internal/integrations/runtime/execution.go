@@ -22,8 +22,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/integrations/types"
 	"github.com/theopenlane/core/v2/internal/keystore"
 	"github.com/theopenlane/core/v2/pkg/gala"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/jsonx"
 )
 
 // operationCompletedSummary is the run summary for a successful operation that ingests no records
@@ -88,7 +88,8 @@ func (r *Runtime) HandleReconcile(ctx context.Context, envelope operations.Recon
 		return 0, operations.ErrOperationDisabled
 	}
 
-	runRecord, err := operations.CreatePendingRun(ctx, db, installation, operation, enums.IntegrationRunTypeReconcile, nil)
+	// scheduled cycles were authorized when the loop was seeded, so the run record is an internal write
+	runRecord, err := operations.CreatePendingRun(auth.WithInternalOperationContext(ctx), db, installation, operation, enums.IntegrationRunTypeReconcile, nil)
 	if err != nil {
 		return 0, err
 	}
@@ -256,13 +257,6 @@ func IngestRunSummary(result operations.IngestResult) string {
 	return fmt.Sprintf("attempted %d, persisted %d, changed %d, failed %d, removed %d, excluded %d", result.Attempted, result.Persisted, result.Changed, result.Failed, result.Removed, result.Excluded)
 }
 
-// RecordFailureSummary renders a compact summary of a run's failed records
-func RecordFailureSummary(result operations.IngestResult) string {
-	first := result.Failures[0]
-
-	return fmt.Sprintf("%d of %d records failed to import; first failure: %s %s: %v", result.Failed, result.Attempted, first.Schema, first.Resource, first.Err)
-}
-
 // executionRunResult renders one execution's terminal run result from its response and error
 func executionRunResult(ingest bool, response json.RawMessage, ingestResult operations.IngestResult, execErr error) operations.RunResult {
 	metrics := IngestMetrics(ingestResult)
@@ -279,7 +273,7 @@ func executionRunResult(ingest bool, response json.RawMessage, ingestResult oper
 	}
 
 	if ingestResult.Failed > 0 {
-		result.Error = RecordFailureSummary(ingestResult)
+		result.Error = ingestResult.FailureSummary()
 	}
 
 	return result
@@ -338,7 +332,7 @@ func (r *Runtime) executeOperationInline(ctx context.Context, integration *ent.I
 }
 
 // HandleOperation executes one queued operation envelope through the runtime-managed dependencies
-func (r *Runtime) HandleOperation(ctx context.Context, envelope operations.Envelope) error {
+func (r *Runtime) HandleOperation(ctx context.Context, envelope operations.Envelope, policy types.ExecutionPolicy) error {
 	oc := envelope.OperationContext
 	src := types.IntegrationSourceFrom(oc)
 	ctx = intobvs.WithContext(ctx, oc)
@@ -367,8 +361,19 @@ func (r *Runtime) HandleOperation(ctx context.Context, envelope operations.Envel
 			}
 		}
 
-		if r.postExecutionHook != nil {
-			r.postExecutionHook(ctx, envelope, execErr)
+		if r.postExecutionHook == nil {
+			return execErr
+		}
+
+		outcome := OperationOutcome{
+			Envelope: envelope,
+			Response: response,
+			Err:      execErr,
+			Final:    execErr == nil || cancelsRetry(policy, execErr),
+		}
+
+		if hookErr := r.postExecutionHook(ctx, outcome); hookErr != nil {
+			logx.FromContext(ctx).Error().Err(hookErr).Bool("final", outcome.Final).Msg("post execution hook failed")
 		}
 
 		return execErr
@@ -414,13 +419,14 @@ func (r *Runtime) HandleOperation(ctx context.Context, envelope operations.Envel
 func (r *Runtime) resumeTrackedRun(ctx context.Context, oc *gala.OperationContext, src *types.IntegrationSource) (context.Context, error) {
 	db := r.DB()
 
-	run, err := db.IntegrationRun.Get(ctx, src.RunID)
+	run, err := db.IntegrationRun.Get(auth.WithInternalReadContext(ctx), src.RunID)
 	if err != nil {
 		return ctx, err
 	}
 
 	if run.Status != enums.IntegrationRunStatusPending {
-		retry, err := operations.RetryRun(ctx, db, run)
+		// retries continue an already authorized run, so the new run record is an internal write
+		retry, err := operations.RetryRun(auth.WithInternalOperationContext(ctx), db, run)
 		if err != nil {
 			return ctx, err
 		}
@@ -489,7 +495,7 @@ func (r *Runtime) executeResolvedOperation(ctx context.Context, integration *ent
 	if db := r.DB(); db != nil && db.IntegrationRun != nil && integration != nil {
 		var lastRunErr error
 
-		lastRunAt, lastRunErr = operations.LastSuccessfulRunAt(ctx, db, integration.ID, operation.Name)
+		lastRunAt, lastRunErr = operations.LastSuccessfulRunAt(auth.WithInternalReadContext(ctx), db, integration.ID, operation.Name)
 		if lastRunErr != nil {
 			logx.FromContext(ctx).Warn().Err(lastRunErr).Msg("could not resolve last successful run time, proceeding without incremental filter")
 		}
@@ -507,6 +513,24 @@ func (r *Runtime) executeResolvedOperation(ctx context.Context, integration *ent
 
 	if !allowed {
 		return nil, operations.IngestResult{}, ErrOperationRateLimited
+	}
+
+	var definitionID, ownerID string
+
+	if integration == nil {
+		oc, _ := gala.OperationContextFromContext(ctx)
+		definitionID = types.IntegrationSourceFrom(oc).DefinitionID
+		ownerID = oc.OwnerID
+
+		switch {
+		// runtime operations that do not ingest keep the caller they were dispatched with
+		case operation.IngestHandle == nil && len(operation.Ingest) == 0:
+		// runtime ingest dispatched on behalf of an organization writes as that organization
+		case ownerID != "":
+			ctx = auth.EnsureIntegrationCaller(ctx, ownerID)
+		default:
+			ctx = systemIngestContext(ctx)
+		}
 	}
 
 	req := types.OperationRequest{
@@ -533,10 +557,11 @@ func (r *Runtime) executeResolvedOperation(ctx context.Context, integration *ent
 	logx.FromContext(ctx).Info().Int("payload_sets", len(payloadSets)).Int("envelopes", lo.SumBy(payloadSets, func(ps types.IngestPayloadSet) int { return len(ps.Envelopes) })).Msg("ingest handle completed")
 
 	result, err := operations.ProcessPayloadSets(ctx, operations.IngestContext{
-		Registry:    r.Registry(),
-		DB:          r.DB(),
-		Runtime:     r.Gala(),
-		Integration: integration,
+		Registry:     r.Registry(),
+		DB:           r.DB(),
+		Runtime:      r.Gala(),
+		Integration:  integration,
+		DefinitionID: definitionID,
 	}, operation.Name, operation.Ingest, operation.Policy, payloadSets, ingestOptions)
 	if err != nil {
 		return nil, result, err
@@ -626,6 +651,15 @@ func (r *Runtime) PurgeInstallationJobs(ctx context.Context, integrationID strin
 	}
 
 	return purged, nil
+}
+
+// systemIngestContext installs the caller runtime ingest writes system-owned rows as: system admin so the
+// system-owned hook marks rows and no owner is stamped, with audit-log bypass matching integration callers
+func systemIngestContext(ctx context.Context) context.Context {
+	caller := auth.NewSystemAdminCaller(auth.IntegrationSubjectID, auth.IntegrationDisplayName, auth.IntegrationEmail)
+	caller.Capabilities |= auth.CapBypassAuditLog
+
+	return auth.WithCaller(ctx, caller)
 }
 
 // resolveOperationClient resolves the client an operation runs with

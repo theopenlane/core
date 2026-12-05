@@ -10,7 +10,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/hooks/contextx"
 	"github.com/theopenlane/core/v2/pkg/gala"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // init registers the organization cleanup listeners so gala setup picks them up automatically
@@ -25,7 +25,8 @@ func OrganizationCleanupListeners() []gala.Registration {
 			Schema:     entityops.SchemaOrganization,
 			Operations: []string{entityops.OpSoftDelete},
 			Caller: func(_ *auth.Caller, payload entityops.MutationPayload) *auth.Caller {
-				return auth.NewOrgInternalCaller(payload.EntityID)
+				return auth.NewOrgInternalCaller(payload.EntityID).
+					WithCapabilities(auth.CapSystemSweep)
 			},
 			ContextKeys: []func(context.Context) context.Context{
 				entx.SkipSoftDelete,

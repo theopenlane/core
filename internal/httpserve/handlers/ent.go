@@ -28,10 +28,10 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/webauthn"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/email"
 	"github.com/theopenlane/core/v2/internal/trustcenterurl"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/core/v2/pkg/metrics"
 	"github.com/theopenlane/core/v2/pkg/middleware/transaction"
 	sso "github.com/theopenlane/core/v2/pkg/ssoutils"
+	"github.com/theopenlane/logx"
 )
 
 // updateUserLastSeen updates the last seen timestamp of the user and login method used
@@ -725,6 +725,26 @@ func (h *Handler) getOrganizationSettingByOrgID(ctx context.Context, orgID strin
 	}
 
 	return setting, nil
+}
+
+// ssoExistingUserAllowed reports whether the email is new or belongs to a user who is already a member of the org
+// the caller has not signed in yet, so the user lookup is pinned to the email and the membership lookup is scoped to the org
+func (h *Handler) ssoExistingUserAllowed(ctx context.Context, email, orgID string) (bool, error) {
+	exists, err := transaction.FromContext(ctx).User.Query().Where(user.EmailEqualFold(email)).Exist(auth.WithInternalReadContext(ctx))
+	if err != nil {
+		return false, err
+	}
+
+	if !exists {
+		return true, nil
+	}
+
+	return transaction.FromContext(ctx).OrgMembership.Query().
+		Where(
+			orgmembership.OrganizationID(orgID),
+			orgmembership.HasUserWith(user.EmailEqualFold(email)),
+		).
+		Exist(auth.WithOrgInternalCaller(ctx, orgID))
 }
 
 // jitProvisionMembership adds an organization membership for a user who successfully authenticated against

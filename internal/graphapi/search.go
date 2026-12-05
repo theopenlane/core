@@ -17,6 +17,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaigntarget"
 	"github.com/theopenlane/core/v2/internal/ent/generated/contact"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
+	"github.com/theopenlane/core/v2/internal/ent/generated/controlimplementation"
 	"github.com/theopenlane/core/v2/internal/ent/generated/controlobjective"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
@@ -35,6 +36,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/procedure"
 	"github.com/theopenlane/core/v2/internal/ent/generated/program"
 	"github.com/theopenlane/core/v2/internal/ent/generated/remediation"
+	"github.com/theopenlane/core/v2/internal/ent/generated/report"
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
 	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
@@ -55,12 +57,13 @@ func searchActionPlans(ctx context.Context, query string, after *entgql.Cursor[s
 	request := withTransactionalMutation(ctx).ActionPlan.Query().
 		Where(
 			actionplan.Or(
-				actionplan.DetailsContainsFold(query), // search by Details
-				actionplan.ID(query),                  // search equal to ID
-				actionplan.NameContainsFold(query),    // search by Name
+				actionplan.DetailsContainsFold(query),       // search by Details
+				actionplan.ID(query),                        // search equal to ID
+				actionplan.InternalOwnerContainsFold(query), // search by InternalOwner
+				actionplan.NameContainsFold(query),          // search by Name
 				func(s *sql.Selector) {
 					likeQuery := "%" + query + "%"
-					s.Where(sql.ExprP("(tags)::text LIKE $4", likeQuery)) // search by Tags
+					s.Where(sql.ExprP("(tags)::text LIKE $5", likeQuery)) // search by Tags
 				},
 			),
 		)
@@ -204,6 +207,25 @@ func searchControls(ctx context.Context, query string, after *entgql.Cursor[stri
 	return request.Paginate(ctx, after, first, before, last)
 }
 
+// searchControlImplementation searches for ControlImplementation based on the query string looking for matches
+func searchControlImplementations(ctx context.Context, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) (*generated.ControlImplementationConnection, error) {
+	request := withTransactionalMutation(ctx).ControlImplementation.Query().
+		Where(
+			controlimplementation.Or(
+				controlimplementation.DelegateNameContainsFold(query),  // search by DelegateName
+				controlimplementation.ID(query),                        // search equal to ID
+				controlimplementation.InternalOwnerContainsFold(query), // search by InternalOwner
+				func(s *sql.Selector) {
+					likeQuery := "%" + query + "%"
+					s.Where(sql.ExprP("(tags)::text LIKE $4", likeQuery)) // search by Tags
+				},
+				controlimplementation.TitleContainsFold(query), // search by Title
+			),
+		)
+
+	return request.Paginate(ctx, after, first, before, last)
+}
+
 // searchControlObjective searches for ControlObjective based on the query string looking for matches
 func searchControlObjectives(ctx context.Context, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) (*generated.ControlObjectiveConnection, error) {
 	request := withTransactionalMutation(ctx).ControlObjective.Query().
@@ -270,6 +292,7 @@ func searchEntities(ctx context.Context, query string, after *entgql.Cursor[stri
 					likeQuery := "%" + query + "%"
 					s.Where(sql.ExprP("(tags)::text LIKE $7", likeQuery)) // search by Tags
 				},
+				entity.VatNumberContainsFold(query), // search by VatNumber
 			),
 		)
 
@@ -534,17 +557,37 @@ func searchRemediations(ctx context.Context, query string, after *entgql.Cursor[
 	return request.Paginate(ctx, after, first, before, last)
 }
 
+// searchReport searches for Report based on the query string looking for matches
+func searchReports(ctx context.Context, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) (*generated.ReportConnection, error) {
+	request := withTransactionalMutation(ctx).Report.Query().
+		Where(
+			report.Or(
+				report.DisplayID(query),        // search equal to DisplayID
+				report.ID(query),               // search equal to ID
+				report.NameContainsFold(query), // search by Name
+				func(s *sql.Selector) {
+					likeQuery := "%" + query + "%"
+					s.Where(sql.ExprP("(tags)::text LIKE $4", likeQuery)) // search by Tags
+				},
+			),
+		)
+
+	return request.Paginate(ctx, after, first, before, last)
+}
+
 // searchReview searches for Review based on the query string looking for matches
 func searchReviews(ctx context.Context, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) (*generated.ReviewConnection, error) {
 	request := withTransactionalMutation(ctx).Review.Query().
 		Where(
 			review.Or(
+				review.DelegateNameContainsFold(query),    // search by DelegateName
 				review.ExternalIDContainsFold(query),      // search by ExternalID
 				review.ExternalOwnerIDContainsFold(query), // search by ExternalOwnerID
 				review.ID(query),                          // search equal to ID
+				review.InternalOwnerContainsFold(query),   // search by InternalOwner
 				func(s *sql.Selector) {
 					likeQuery := "%" + query + "%"
-					s.Where(sql.ExprP("(tags)::text LIKE $4", likeQuery)) // search by Tags
+					s.Where(sql.ExprP("(tags)::text LIKE $6", likeQuery)) // search by Tags
 				},
 				review.TitleContainsFold(query), // search by Title
 			),

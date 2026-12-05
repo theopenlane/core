@@ -265,6 +265,46 @@ func (_u *RiskUpdate) ClearIntegrationRunID() *RiskUpdate {
 	return _u
 }
 
+// SetSourceKey sets the "source_key" field.
+func (_u *RiskUpdate) SetSourceKey(v string) *RiskUpdate {
+	_u.mutation.SetSourceKey(v)
+	return _u
+}
+
+// SetNillableSourceKey sets the "source_key" field if the given value is not nil.
+func (_u *RiskUpdate) SetNillableSourceKey(v *string) *RiskUpdate {
+	if v != nil {
+		_u.SetSourceKey(*v)
+	}
+	return _u
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (_u *RiskUpdate) ClearSourceKey() *RiskUpdate {
+	_u.mutation.ClearSourceKey()
+	return _u
+}
+
+// SetExternalID sets the "external_id" field.
+func (_u *RiskUpdate) SetExternalID(v string) *RiskUpdate {
+	_u.mutation.SetExternalID(v)
+	return _u
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_u *RiskUpdate) SetNillableExternalID(v *string) *RiskUpdate {
+	if v != nil {
+		_u.SetExternalID(*v)
+	}
+	return _u
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (_u *RiskUpdate) ClearExternalID() *RiskUpdate {
+	_u.mutation.ClearExternalID()
+	return _u
+}
+
 // SetStakeholderName sets the "stakeholder_name" field.
 func (_u *RiskUpdate) SetStakeholderName(v string) *RiskUpdate {
 	_u.mutation.SetStakeholderName(v)
@@ -605,26 +645,6 @@ func (_u *RiskUpdate) ClearWorkflowEligibleMarker() *RiskUpdate {
 	return _u
 }
 
-// SetExternalID sets the "external_id" field.
-func (_u *RiskUpdate) SetExternalID(v string) *RiskUpdate {
-	_u.mutation.SetExternalID(v)
-	return _u
-}
-
-// SetNillableExternalID sets the "external_id" field if the given value is not nil.
-func (_u *RiskUpdate) SetNillableExternalID(v *string) *RiskUpdate {
-	if v != nil {
-		_u.SetExternalID(*v)
-	}
-	return _u
-}
-
-// ClearExternalID clears the value of the "external_id" field.
-func (_u *RiskUpdate) ClearExternalID() *RiskUpdate {
-	_u.mutation.ClearExternalID()
-	return _u
-}
-
 // SetIntegrationID sets the "integration_id" field.
 func (_u *RiskUpdate) SetIntegrationID(v string) *RiskUpdate {
 	_u.mutation.SetIntegrationID(v)
@@ -760,14 +780,14 @@ func (_u *RiskUpdate) ClearLikelihood() *RiskUpdate {
 }
 
 // SetScore sets the "score" field.
-func (_u *RiskUpdate) SetScore(v int) *RiskUpdate {
+func (_u *RiskUpdate) SetScore(v float64) *RiskUpdate {
 	_u.mutation.ResetScore()
 	_u.mutation.SetScore(v)
 	return _u
 }
 
 // SetNillableScore sets the "score" field if the given value is not nil.
-func (_u *RiskUpdate) SetNillableScore(v *int) *RiskUpdate {
+func (_u *RiskUpdate) SetNillableScore(v *float64) *RiskUpdate {
 	if v != nil {
 		_u.SetScore(*v)
 	}
@@ -775,7 +795,7 @@ func (_u *RiskUpdate) SetNillableScore(v *int) *RiskUpdate {
 }
 
 // AddScore adds value to the "score" field.
-func (_u *RiskUpdate) AddScore(v int) *RiskUpdate {
+func (_u *RiskUpdate) AddScore(v float64) *RiskUpdate {
 	_u.mutation.AddScore(v)
 	return _u
 }
@@ -1061,14 +1081,14 @@ func (_u *RiskUpdate) ClearNextReviewDueAt() *RiskUpdate {
 }
 
 // SetResidualScore sets the "residual_score" field.
-func (_u *RiskUpdate) SetResidualScore(v int) *RiskUpdate {
+func (_u *RiskUpdate) SetResidualScore(v float64) *RiskUpdate {
 	_u.mutation.ResetResidualScore()
 	_u.mutation.SetResidualScore(v)
 	return _u
 }
 
 // SetNillableResidualScore sets the "residual_score" field if the given value is not nil.
-func (_u *RiskUpdate) SetNillableResidualScore(v *int) *RiskUpdate {
+func (_u *RiskUpdate) SetNillableResidualScore(v *float64) *RiskUpdate {
 	if v != nil {
 		_u.SetResidualScore(*v)
 	}
@@ -1076,7 +1096,7 @@ func (_u *RiskUpdate) SetNillableResidualScore(v *int) *RiskUpdate {
 }
 
 // AddResidualScore adds value to the "residual_score" field.
-func (_u *RiskUpdate) AddResidualScore(v int) *RiskUpdate {
+func (_u *RiskUpdate) AddResidualScore(v float64) *RiskUpdate {
 	_u.mutation.AddResidualScore(v)
 	return _u
 }
@@ -1084,6 +1104,46 @@ func (_u *RiskUpdate) AddResidualScore(v int) *RiskUpdate {
 // ClearResidualScore clears the value of the "residual_score" field.
 func (_u *RiskUpdate) ClearResidualScore() *RiskUpdate {
 	_u.mutation.ClearResidualScore()
+	return _u
+}
+
+// SetResidualImpact sets the "residual_impact" field.
+func (_u *RiskUpdate) SetResidualImpact(v enums.RiskImpact) *RiskUpdate {
+	_u.mutation.SetResidualImpact(v)
+	return _u
+}
+
+// SetNillableResidualImpact sets the "residual_impact" field if the given value is not nil.
+func (_u *RiskUpdate) SetNillableResidualImpact(v *enums.RiskImpact) *RiskUpdate {
+	if v != nil {
+		_u.SetResidualImpact(*v)
+	}
+	return _u
+}
+
+// ClearResidualImpact clears the value of the "residual_impact" field.
+func (_u *RiskUpdate) ClearResidualImpact() *RiskUpdate {
+	_u.mutation.ClearResidualImpact()
+	return _u
+}
+
+// SetResidualLikelihood sets the "residual_likelihood" field.
+func (_u *RiskUpdate) SetResidualLikelihood(v enums.RiskLikelihood) *RiskUpdate {
+	_u.mutation.SetResidualLikelihood(v)
+	return _u
+}
+
+// SetNillableResidualLikelihood sets the "residual_likelihood" field if the given value is not nil.
+func (_u *RiskUpdate) SetNillableResidualLikelihood(v *enums.RiskLikelihood) *RiskUpdate {
+	if v != nil {
+		_u.SetResidualLikelihood(*v)
+	}
+	return _u
+}
+
+// ClearResidualLikelihood clears the value of the "residual_likelihood" field.
+func (_u *RiskUpdate) ClearResidualLikelihood() *RiskUpdate {
+	_u.mutation.ClearResidualLikelihood()
 	return _u
 }
 
@@ -1365,6 +1425,21 @@ func (_u *RiskUpdate) AddEntities(v ...*Entity) *RiskUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddEntityIDs(ids...)
+}
+
+// AddLegacyEntityIDs adds the "legacy_entities" edge to the Entity entity by IDs.
+func (_u *RiskUpdate) AddLegacyEntityIDs(ids ...string) *RiskUpdate {
+	_u.mutation.AddLegacyEntityIDs(ids...)
+	return _u
+}
+
+// AddLegacyEntities adds the "legacy_entities" edges to the Entity entity.
+func (_u *RiskUpdate) AddLegacyEntities(v ...*Entity) *RiskUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddLegacyEntityIDs(ids...)
 }
 
 // AddScanIDs adds the "scans" edge to the Scan entity by IDs.
@@ -1856,6 +1931,27 @@ func (_u *RiskUpdate) RemoveEntities(v ...*Entity) *RiskUpdate {
 	return _u.RemoveEntityIDs(ids...)
 }
 
+// ClearLegacyEntities clears all "legacy_entities" edges to the Entity entity.
+func (_u *RiskUpdate) ClearLegacyEntities() *RiskUpdate {
+	_u.mutation.ClearLegacyEntities()
+	return _u
+}
+
+// RemoveLegacyEntityIDs removes the "legacy_entities" edge to Entity entities by IDs.
+func (_u *RiskUpdate) RemoveLegacyEntityIDs(ids ...string) *RiskUpdate {
+	_u.mutation.RemoveLegacyEntityIDs(ids...)
+	return _u
+}
+
+// RemoveLegacyEntities removes "legacy_entities" edges to Entity entities.
+func (_u *RiskUpdate) RemoveLegacyEntities(v ...*Entity) *RiskUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveLegacyEntityIDs(ids...)
+}
+
 // ClearScans clears all "scans" edges to the Scan entity.
 func (_u *RiskUpdate) ClearScans() *RiskUpdate {
 	_u.mutation.ClearScans()
@@ -2105,6 +2201,16 @@ func (_u *RiskUpdate) check() error {
 			return &ValidationError{Name: "review_frequency", err: fmt.Errorf(`generated: validator failed for field "Risk.review_frequency": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ResidualImpact(); ok {
+		if err := risk.ResidualImpactValidator(v); err != nil {
+			return &ValidationError{Name: "residual_impact", err: fmt.Errorf(`generated: validator failed for field "Risk.residual_impact": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ResidualLikelihood(); ok {
+		if err := risk.ResidualLikelihoodValidator(v); err != nil {
+			return &ValidationError{Name: "residual_likelihood", err: fmt.Errorf(`generated: validator failed for field "Risk.residual_likelihood": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.RiskDecision(); ok {
 		if err := risk.RiskDecisionValidator(v); err != nil {
 			return &ValidationError{Name: "risk_decision", err: fmt.Errorf(`generated: validator failed for field "Risk.risk_decision": %w`, err)}
@@ -2208,6 +2314,18 @@ func (_u *RiskUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.IntegrationRunIDCleared() {
 		_spec.ClearField(risk.FieldIntegrationRunID, field.TypeString)
 	}
+	if value, ok := _u.mutation.SourceKey(); ok {
+		_spec.SetField(risk.FieldSourceKey, field.TypeString, value)
+	}
+	if _u.mutation.SourceKeyCleared() {
+		_spec.ClearField(risk.FieldSourceKey, field.TypeString)
+	}
+	if value, ok := _u.mutation.ExternalID(); ok {
+		_spec.SetField(risk.FieldExternalID, field.TypeString, value)
+	}
+	if _u.mutation.ExternalIDCleared() {
+		_spec.ClearField(risk.FieldExternalID, field.TypeString)
+	}
 	if value, ok := _u.mutation.StakeholderName(); ok {
 		_spec.SetField(risk.FieldStakeholderName, field.TypeString, value)
 	}
@@ -2250,12 +2368,6 @@ func (_u *RiskUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.WorkflowEligibleMarkerCleared() {
 		_spec.ClearField(risk.FieldWorkflowEligibleMarker, field.TypeBool)
 	}
-	if value, ok := _u.mutation.ExternalID(); ok {
-		_spec.SetField(risk.FieldExternalID, field.TypeString, value)
-	}
-	if _u.mutation.ExternalIDCleared() {
-		_spec.ClearField(risk.FieldExternalID, field.TypeString)
-	}
 	if value, ok := _u.mutation.IntegrationID(); ok {
 		_spec.SetField(risk.FieldIntegrationID, field.TypeString, value)
 	}
@@ -2296,13 +2408,13 @@ func (_u *RiskUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		_spec.ClearField(risk.FieldLikelihood, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.Score(); ok {
-		_spec.SetField(risk.FieldScore, field.TypeInt, value)
+		_spec.SetField(risk.FieldScore, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.AddedScore(); ok {
-		_spec.AddField(risk.FieldScore, field.TypeInt, value)
+		_spec.AddField(risk.FieldScore, field.TypeFloat64, value)
 	}
 	if _u.mutation.ScoreCleared() {
-		_spec.ClearField(risk.FieldScore, field.TypeInt)
+		_spec.ClearField(risk.FieldScore, field.TypeFloat64)
 	}
 	if value, ok := _u.mutation.Mitigation(); ok {
 		_spec.SetField(risk.FieldMitigation, field.TypeString, value)
@@ -2392,13 +2504,25 @@ func (_u *RiskUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		_spec.ClearField(risk.FieldNextReviewDueAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ResidualScore(); ok {
-		_spec.SetField(risk.FieldResidualScore, field.TypeInt, value)
+		_spec.SetField(risk.FieldResidualScore, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.AddedResidualScore(); ok {
-		_spec.AddField(risk.FieldResidualScore, field.TypeInt, value)
+		_spec.AddField(risk.FieldResidualScore, field.TypeFloat64, value)
 	}
 	if _u.mutation.ResidualScoreCleared() {
-		_spec.ClearField(risk.FieldResidualScore, field.TypeInt)
+		_spec.ClearField(risk.FieldResidualScore, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.ResidualImpact(); ok {
+		_spec.SetField(risk.FieldResidualImpact, field.TypeEnum, value)
+	}
+	if _u.mutation.ResidualImpactCleared() {
+		_spec.ClearField(risk.FieldResidualImpact, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.ResidualLikelihood(); ok {
+		_spec.SetField(risk.FieldResidualLikelihood, field.TypeEnum, value)
+	}
+	if _u.mutation.ResidualLikelihoodCleared() {
+		_spec.ClearField(risk.FieldResidualLikelihood, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.RiskDecision(); ok {
 		_spec.SetField(risk.FieldRiskDecision, field.TypeEnum, value)
@@ -3283,10 +3407,10 @@ func (_u *RiskUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.EntitiesCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   risk.EntitiesTable,
-			Columns: []string{risk.EntitiesColumn},
+			Columns: risk.EntitiesPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -3296,10 +3420,10 @@ func (_u *RiskUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if nodes := _u.mutation.RemovedEntitiesIDs(); len(nodes) > 0 && !_u.mutation.EntitiesCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   risk.EntitiesTable,
-			Columns: []string{risk.EntitiesColumn},
+			Columns: risk.EntitiesPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -3312,10 +3436,55 @@ func (_u *RiskUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if nodes := _u.mutation.EntitiesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   risk.EntitiesTable,
-			Columns: []string{risk.EntitiesColumn},
+			Columns: risk.EntitiesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.LegacyEntitiesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   risk.LegacyEntitiesTable,
+			Columns: []string{risk.LegacyEntitiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedLegacyEntitiesIDs(); len(nodes) > 0 && !_u.mutation.LegacyEntitiesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   risk.LegacyEntitiesTable,
+			Columns: []string{risk.LegacyEntitiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.LegacyEntitiesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   risk.LegacyEntitiesTable,
+			Columns: []string{risk.LegacyEntitiesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -3976,6 +4145,46 @@ func (_u *RiskUpdateOne) ClearIntegrationRunID() *RiskUpdateOne {
 	return _u
 }
 
+// SetSourceKey sets the "source_key" field.
+func (_u *RiskUpdateOne) SetSourceKey(v string) *RiskUpdateOne {
+	_u.mutation.SetSourceKey(v)
+	return _u
+}
+
+// SetNillableSourceKey sets the "source_key" field if the given value is not nil.
+func (_u *RiskUpdateOne) SetNillableSourceKey(v *string) *RiskUpdateOne {
+	if v != nil {
+		_u.SetSourceKey(*v)
+	}
+	return _u
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (_u *RiskUpdateOne) ClearSourceKey() *RiskUpdateOne {
+	_u.mutation.ClearSourceKey()
+	return _u
+}
+
+// SetExternalID sets the "external_id" field.
+func (_u *RiskUpdateOne) SetExternalID(v string) *RiskUpdateOne {
+	_u.mutation.SetExternalID(v)
+	return _u
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_u *RiskUpdateOne) SetNillableExternalID(v *string) *RiskUpdateOne {
+	if v != nil {
+		_u.SetExternalID(*v)
+	}
+	return _u
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (_u *RiskUpdateOne) ClearExternalID() *RiskUpdateOne {
+	_u.mutation.ClearExternalID()
+	return _u
+}
+
 // SetStakeholderName sets the "stakeholder_name" field.
 func (_u *RiskUpdateOne) SetStakeholderName(v string) *RiskUpdateOne {
 	_u.mutation.SetStakeholderName(v)
@@ -4316,26 +4525,6 @@ func (_u *RiskUpdateOne) ClearWorkflowEligibleMarker() *RiskUpdateOne {
 	return _u
 }
 
-// SetExternalID sets the "external_id" field.
-func (_u *RiskUpdateOne) SetExternalID(v string) *RiskUpdateOne {
-	_u.mutation.SetExternalID(v)
-	return _u
-}
-
-// SetNillableExternalID sets the "external_id" field if the given value is not nil.
-func (_u *RiskUpdateOne) SetNillableExternalID(v *string) *RiskUpdateOne {
-	if v != nil {
-		_u.SetExternalID(*v)
-	}
-	return _u
-}
-
-// ClearExternalID clears the value of the "external_id" field.
-func (_u *RiskUpdateOne) ClearExternalID() *RiskUpdateOne {
-	_u.mutation.ClearExternalID()
-	return _u
-}
-
 // SetIntegrationID sets the "integration_id" field.
 func (_u *RiskUpdateOne) SetIntegrationID(v string) *RiskUpdateOne {
 	_u.mutation.SetIntegrationID(v)
@@ -4471,14 +4660,14 @@ func (_u *RiskUpdateOne) ClearLikelihood() *RiskUpdateOne {
 }
 
 // SetScore sets the "score" field.
-func (_u *RiskUpdateOne) SetScore(v int) *RiskUpdateOne {
+func (_u *RiskUpdateOne) SetScore(v float64) *RiskUpdateOne {
 	_u.mutation.ResetScore()
 	_u.mutation.SetScore(v)
 	return _u
 }
 
 // SetNillableScore sets the "score" field if the given value is not nil.
-func (_u *RiskUpdateOne) SetNillableScore(v *int) *RiskUpdateOne {
+func (_u *RiskUpdateOne) SetNillableScore(v *float64) *RiskUpdateOne {
 	if v != nil {
 		_u.SetScore(*v)
 	}
@@ -4486,7 +4675,7 @@ func (_u *RiskUpdateOne) SetNillableScore(v *int) *RiskUpdateOne {
 }
 
 // AddScore adds value to the "score" field.
-func (_u *RiskUpdateOne) AddScore(v int) *RiskUpdateOne {
+func (_u *RiskUpdateOne) AddScore(v float64) *RiskUpdateOne {
 	_u.mutation.AddScore(v)
 	return _u
 }
@@ -4772,14 +4961,14 @@ func (_u *RiskUpdateOne) ClearNextReviewDueAt() *RiskUpdateOne {
 }
 
 // SetResidualScore sets the "residual_score" field.
-func (_u *RiskUpdateOne) SetResidualScore(v int) *RiskUpdateOne {
+func (_u *RiskUpdateOne) SetResidualScore(v float64) *RiskUpdateOne {
 	_u.mutation.ResetResidualScore()
 	_u.mutation.SetResidualScore(v)
 	return _u
 }
 
 // SetNillableResidualScore sets the "residual_score" field if the given value is not nil.
-func (_u *RiskUpdateOne) SetNillableResidualScore(v *int) *RiskUpdateOne {
+func (_u *RiskUpdateOne) SetNillableResidualScore(v *float64) *RiskUpdateOne {
 	if v != nil {
 		_u.SetResidualScore(*v)
 	}
@@ -4787,7 +4976,7 @@ func (_u *RiskUpdateOne) SetNillableResidualScore(v *int) *RiskUpdateOne {
 }
 
 // AddResidualScore adds value to the "residual_score" field.
-func (_u *RiskUpdateOne) AddResidualScore(v int) *RiskUpdateOne {
+func (_u *RiskUpdateOne) AddResidualScore(v float64) *RiskUpdateOne {
 	_u.mutation.AddResidualScore(v)
 	return _u
 }
@@ -4795,6 +4984,46 @@ func (_u *RiskUpdateOne) AddResidualScore(v int) *RiskUpdateOne {
 // ClearResidualScore clears the value of the "residual_score" field.
 func (_u *RiskUpdateOne) ClearResidualScore() *RiskUpdateOne {
 	_u.mutation.ClearResidualScore()
+	return _u
+}
+
+// SetResidualImpact sets the "residual_impact" field.
+func (_u *RiskUpdateOne) SetResidualImpact(v enums.RiskImpact) *RiskUpdateOne {
+	_u.mutation.SetResidualImpact(v)
+	return _u
+}
+
+// SetNillableResidualImpact sets the "residual_impact" field if the given value is not nil.
+func (_u *RiskUpdateOne) SetNillableResidualImpact(v *enums.RiskImpact) *RiskUpdateOne {
+	if v != nil {
+		_u.SetResidualImpact(*v)
+	}
+	return _u
+}
+
+// ClearResidualImpact clears the value of the "residual_impact" field.
+func (_u *RiskUpdateOne) ClearResidualImpact() *RiskUpdateOne {
+	_u.mutation.ClearResidualImpact()
+	return _u
+}
+
+// SetResidualLikelihood sets the "residual_likelihood" field.
+func (_u *RiskUpdateOne) SetResidualLikelihood(v enums.RiskLikelihood) *RiskUpdateOne {
+	_u.mutation.SetResidualLikelihood(v)
+	return _u
+}
+
+// SetNillableResidualLikelihood sets the "residual_likelihood" field if the given value is not nil.
+func (_u *RiskUpdateOne) SetNillableResidualLikelihood(v *enums.RiskLikelihood) *RiskUpdateOne {
+	if v != nil {
+		_u.SetResidualLikelihood(*v)
+	}
+	return _u
+}
+
+// ClearResidualLikelihood clears the value of the "residual_likelihood" field.
+func (_u *RiskUpdateOne) ClearResidualLikelihood() *RiskUpdateOne {
+	_u.mutation.ClearResidualLikelihood()
 	return _u
 }
 
@@ -5076,6 +5305,21 @@ func (_u *RiskUpdateOne) AddEntities(v ...*Entity) *RiskUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.AddEntityIDs(ids...)
+}
+
+// AddLegacyEntityIDs adds the "legacy_entities" edge to the Entity entity by IDs.
+func (_u *RiskUpdateOne) AddLegacyEntityIDs(ids ...string) *RiskUpdateOne {
+	_u.mutation.AddLegacyEntityIDs(ids...)
+	return _u
+}
+
+// AddLegacyEntities adds the "legacy_entities" edges to the Entity entity.
+func (_u *RiskUpdateOne) AddLegacyEntities(v ...*Entity) *RiskUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddLegacyEntityIDs(ids...)
 }
 
 // AddScanIDs adds the "scans" edge to the Scan entity by IDs.
@@ -5567,6 +5811,27 @@ func (_u *RiskUpdateOne) RemoveEntities(v ...*Entity) *RiskUpdateOne {
 	return _u.RemoveEntityIDs(ids...)
 }
 
+// ClearLegacyEntities clears all "legacy_entities" edges to the Entity entity.
+func (_u *RiskUpdateOne) ClearLegacyEntities() *RiskUpdateOne {
+	_u.mutation.ClearLegacyEntities()
+	return _u
+}
+
+// RemoveLegacyEntityIDs removes the "legacy_entities" edge to Entity entities by IDs.
+func (_u *RiskUpdateOne) RemoveLegacyEntityIDs(ids ...string) *RiskUpdateOne {
+	_u.mutation.RemoveLegacyEntityIDs(ids...)
+	return _u
+}
+
+// RemoveLegacyEntities removes "legacy_entities" edges to Entity entities.
+func (_u *RiskUpdateOne) RemoveLegacyEntities(v ...*Entity) *RiskUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveLegacyEntityIDs(ids...)
+}
+
 // ClearScans clears all "scans" edges to the Scan entity.
 func (_u *RiskUpdateOne) ClearScans() *RiskUpdateOne {
 	_u.mutation.ClearScans()
@@ -5829,6 +6094,16 @@ func (_u *RiskUpdateOne) check() error {
 			return &ValidationError{Name: "review_frequency", err: fmt.Errorf(`generated: validator failed for field "Risk.review_frequency": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ResidualImpact(); ok {
+		if err := risk.ResidualImpactValidator(v); err != nil {
+			return &ValidationError{Name: "residual_impact", err: fmt.Errorf(`generated: validator failed for field "Risk.residual_impact": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ResidualLikelihood(); ok {
+		if err := risk.ResidualLikelihoodValidator(v); err != nil {
+			return &ValidationError{Name: "residual_likelihood", err: fmt.Errorf(`generated: validator failed for field "Risk.residual_likelihood": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.RiskDecision(); ok {
 		if err := risk.RiskDecisionValidator(v); err != nil {
 			return &ValidationError{Name: "risk_decision", err: fmt.Errorf(`generated: validator failed for field "Risk.risk_decision": %w`, err)}
@@ -5949,6 +6224,18 @@ func (_u *RiskUpdateOne) sqlSave(ctx context.Context) (_node *Risk, err error) {
 	if _u.mutation.IntegrationRunIDCleared() {
 		_spec.ClearField(risk.FieldIntegrationRunID, field.TypeString)
 	}
+	if value, ok := _u.mutation.SourceKey(); ok {
+		_spec.SetField(risk.FieldSourceKey, field.TypeString, value)
+	}
+	if _u.mutation.SourceKeyCleared() {
+		_spec.ClearField(risk.FieldSourceKey, field.TypeString)
+	}
+	if value, ok := _u.mutation.ExternalID(); ok {
+		_spec.SetField(risk.FieldExternalID, field.TypeString, value)
+	}
+	if _u.mutation.ExternalIDCleared() {
+		_spec.ClearField(risk.FieldExternalID, field.TypeString)
+	}
 	if value, ok := _u.mutation.StakeholderName(); ok {
 		_spec.SetField(risk.FieldStakeholderName, field.TypeString, value)
 	}
@@ -5991,12 +6278,6 @@ func (_u *RiskUpdateOne) sqlSave(ctx context.Context) (_node *Risk, err error) {
 	if _u.mutation.WorkflowEligibleMarkerCleared() {
 		_spec.ClearField(risk.FieldWorkflowEligibleMarker, field.TypeBool)
 	}
-	if value, ok := _u.mutation.ExternalID(); ok {
-		_spec.SetField(risk.FieldExternalID, field.TypeString, value)
-	}
-	if _u.mutation.ExternalIDCleared() {
-		_spec.ClearField(risk.FieldExternalID, field.TypeString)
-	}
 	if value, ok := _u.mutation.IntegrationID(); ok {
 		_spec.SetField(risk.FieldIntegrationID, field.TypeString, value)
 	}
@@ -6037,13 +6318,13 @@ func (_u *RiskUpdateOne) sqlSave(ctx context.Context) (_node *Risk, err error) {
 		_spec.ClearField(risk.FieldLikelihood, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.Score(); ok {
-		_spec.SetField(risk.FieldScore, field.TypeInt, value)
+		_spec.SetField(risk.FieldScore, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.AddedScore(); ok {
-		_spec.AddField(risk.FieldScore, field.TypeInt, value)
+		_spec.AddField(risk.FieldScore, field.TypeFloat64, value)
 	}
 	if _u.mutation.ScoreCleared() {
-		_spec.ClearField(risk.FieldScore, field.TypeInt)
+		_spec.ClearField(risk.FieldScore, field.TypeFloat64)
 	}
 	if value, ok := _u.mutation.Mitigation(); ok {
 		_spec.SetField(risk.FieldMitigation, field.TypeString, value)
@@ -6133,13 +6414,25 @@ func (_u *RiskUpdateOne) sqlSave(ctx context.Context) (_node *Risk, err error) {
 		_spec.ClearField(risk.FieldNextReviewDueAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ResidualScore(); ok {
-		_spec.SetField(risk.FieldResidualScore, field.TypeInt, value)
+		_spec.SetField(risk.FieldResidualScore, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.AddedResidualScore(); ok {
-		_spec.AddField(risk.FieldResidualScore, field.TypeInt, value)
+		_spec.AddField(risk.FieldResidualScore, field.TypeFloat64, value)
 	}
 	if _u.mutation.ResidualScoreCleared() {
-		_spec.ClearField(risk.FieldResidualScore, field.TypeInt)
+		_spec.ClearField(risk.FieldResidualScore, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.ResidualImpact(); ok {
+		_spec.SetField(risk.FieldResidualImpact, field.TypeEnum, value)
+	}
+	if _u.mutation.ResidualImpactCleared() {
+		_spec.ClearField(risk.FieldResidualImpact, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.ResidualLikelihood(); ok {
+		_spec.SetField(risk.FieldResidualLikelihood, field.TypeEnum, value)
+	}
+	if _u.mutation.ResidualLikelihoodCleared() {
+		_spec.ClearField(risk.FieldResidualLikelihood, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.RiskDecision(); ok {
 		_spec.SetField(risk.FieldRiskDecision, field.TypeEnum, value)
@@ -7024,10 +7317,10 @@ func (_u *RiskUpdateOne) sqlSave(ctx context.Context) (_node *Risk, err error) {
 	}
 	if _u.mutation.EntitiesCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   risk.EntitiesTable,
-			Columns: []string{risk.EntitiesColumn},
+			Columns: risk.EntitiesPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -7037,10 +7330,10 @@ func (_u *RiskUpdateOne) sqlSave(ctx context.Context) (_node *Risk, err error) {
 	}
 	if nodes := _u.mutation.RemovedEntitiesIDs(); len(nodes) > 0 && !_u.mutation.EntitiesCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   risk.EntitiesTable,
-			Columns: []string{risk.EntitiesColumn},
+			Columns: risk.EntitiesPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -7053,10 +7346,55 @@ func (_u *RiskUpdateOne) sqlSave(ctx context.Context) (_node *Risk, err error) {
 	}
 	if nodes := _u.mutation.EntitiesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   risk.EntitiesTable,
-			Columns: []string{risk.EntitiesColumn},
+			Columns: risk.EntitiesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.LegacyEntitiesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   risk.LegacyEntitiesTable,
+			Columns: []string{risk.LegacyEntitiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedLegacyEntitiesIDs(); len(nodes) > 0 && !_u.mutation.LegacyEntitiesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   risk.LegacyEntitiesTable,
+			Columns: []string{risk.LegacyEntitiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.LegacyEntitiesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   risk.LegacyEntitiesTable,
+			Columns: []string{risk.LegacyEntitiesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),

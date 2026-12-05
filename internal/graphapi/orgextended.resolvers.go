@@ -17,9 +17,9 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/hooks/contextx"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/gqlgen-plugins/graphutils"
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/logx"
 )
 
 // CreateOrganizationWithMembers is the resolver for the createOrganizationWithMembers field.
@@ -107,7 +107,7 @@ func (r *mutationResolver) TransferOrganizationOwnership(ctx context.Context, ne
 
 	// Step 4: Look up user by email to get their ID (if they exist)
 	newOwnerUser, err := c.User.Query().
-		Where(user.Email(newOwnerEmail)).
+		Where(user.EmailEqualFold(newOwnerEmail)).
 		Only(internalCtx)
 
 	// Step 5: Check if new owner is already a member
@@ -231,12 +231,19 @@ func (r *updateOrganizationInputResolver) RemoveOrgMembers(ctx context.Context, 
 
 	c := withTransactionalMutation(ctx)
 
-	_, err := c.OrgMembership.Delete().Where(
+	ids, err := c.OrgMembership.Query().Where(
 		orgmembership.OrganizationID(*orgID),
 		orgmembership.IDIn(data...),
-	).Exec(ctx)
+	).IDs(ctx)
 	if err != nil {
 		return parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "organization"})
+	}
+
+	// delete one at a time so the member delete hook applies owner protection and tuple cleanup to each
+	for _, id := range ids {
+		if err := c.OrgMembership.DeleteOneID(id).Exec(ctx); err != nil {
+			return parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "organization"})
+		}
 	}
 
 	return nil
@@ -253,23 +260,13 @@ func (r *updateOrganizationInputResolver) UpdateOrgSettings(ctx context.Context,
 
 	c := withTransactionalMutation(ctx)
 
-	// get setting ID to Update
-	settingID := obj.SettingID
-	if settingID == nil {
-		org, err := c.Organization.Get(ctx, *orgID)
-		if err != nil {
-			return parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "organization"})
-		}
-
-		setting, err := org.Setting(ctx)
-		if err != nil {
-			return parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "organization"})
-		}
-
-		settingID = &setting.ID
+	// get setting ID to Update, always the organization's own setting
+	settingID, err := orgSettingID(ctx, *orgID, obj.SettingID)
+	if err != nil {
+		return err
 	}
 
-	if err := c.OrganizationSetting.UpdateOneID(*settingID).SetInput(*data).Exec(ctx); err != nil {
+	if err := c.OrganizationSetting.UpdateOneID(settingID).SetInput(*data).Exec(ctx); err != nil {
 		return parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "organization"})
 	}
 

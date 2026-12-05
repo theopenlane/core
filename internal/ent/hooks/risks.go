@@ -20,7 +20,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
 	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sladefinition"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // HookRisks sets fields on the risk based on changes to fields
@@ -32,6 +32,10 @@ func HookRisks() ent.Hook {
 			// skip if delete op, we don't care about setting any fields
 			if isDeleteOp(ctx, m) {
 				return next.Mutate(ctx, m)
+			}
+
+			if len(m.LegacyEntitiesIDs()) > 0 || len(m.RemovedLegacyEntitiesIDs()) > 0 || m.LegacyEntitiesCleared() {
+				return nil, fmt.Errorf("%w: legacy_entities is deprecated; use entities instead", ErrInvalidInput) //nolint:err113
 			}
 
 			// set last reviewed at timestamp if a completed review is added
@@ -52,10 +56,17 @@ func HookRisks() ent.Hook {
 			// set next review date based on review edges
 			reviewUpdates := setNextReviewDate(ctx, m)
 
-			// set impact based on score
-			scoreUpdates := setImpactFromScore(ctx, m)
-			if len(scoreUpdates) > 0 {
-				return next.Mutate(ctx, m)
+			defaultImpactOnCreate(m)
+
+			// recalculate scores from impact and likelihood, otherwise set impact based on score for backwards compatibility
+			if !setScoreFromImpactAndLikelihood(ctx, m, inherentScoreFields(m)) {
+				setImpactFromScore(m)
+			}
+
+			if m.ResidualScoreCleared() {
+				clearResidualImpactAndLikelihood(m)
+			} else if !setScoreFromImpactAndLikelihood(ctx, m, residualScoreFields(m)) {
+				setResidualImpactFromScore(m)
 			}
 
 			// default the due date based on sla config, continue anyways, this should be best effort
@@ -75,11 +86,6 @@ func HookRisks() ent.Hook {
 
 			if err := updateNextReviewDate(ctx, m, reviewUpdates); err != nil {
 				logx.FromContext(ctx).Error().Err(err).Msg("failed to update next review due at timestamp for related risks after risk update")
-				return retVal, err
-			}
-
-			if err := updateLevelFromScore(ctx, m, scoreUpdates); err != nil {
-				logx.FromContext(ctx).Error().Err(err).Msg("failed to update impact level based on residual risk score for related risks after risk update")
 				return retVal, err
 			}
 
@@ -278,86 +284,173 @@ func riskToSeverityLevel(impact enums.RiskImpact) enums.SecurityLevel {
 }
 
 // setImpactFromScore sets the impact level based on the score
-// if the residual risk score is set, it will use that to set the impact level, otherwise it will use the inherent risk score
 // if the impact level is manually set, it will not override it
-func setImpactFromScore(ctx context.Context, m *generated.RiskMutation) []*generated.Risk {
-	// if residual risk is set, update severity level based on the residual risk score, instead of the inherent risk score
-	// do not overwrite an impact manually set
+func setImpactFromScore(m *generated.RiskMutation) {
 	impact, ok := m.Impact()
 	if ok && impact != enums.RiskImpactInvalid {
-		return nil
+		return
 	}
 
-	residualRiskScore, residualOK := m.ResidualScore()
-	score, scoreOk := m.Score()
-	cleared := m.ResidualScoreCleared()
-
-	if !residualOK && !scoreOk && !cleared {
-		if m.Op().Is(ent.OpCreate) {
-			m.SetImpact(enums.RiskImpactLow)
-		}
-
-		return nil
+	score, ok := m.Score()
+	if !ok || score == 0 {
+		return
 	}
 
-	if residualOK && residualRiskScore != 0 {
-		level := impactLevelFromScore(residualRiskScore)
-		m.SetImpact(level)
-
-		return nil
+	// reset a clear in the same mutation so the column is not assigned twice
+	if m.ImpactCleared() {
+		m.ResetImpact()
 	}
 
-	if scoreOk && score != 0 {
-		level := impactLevelFromScore(score)
-		m.SetImpact(level)
-
-		return nil
-	}
-
-	if !cleared {
-		return nil
-	}
-
-	switch m.Op() {
-	case ent.OpUpdateOne:
-		score, err := m.OldScore(ctx)
-		if err != nil {
-			logx.FromContext(ctx).Error().Err(err).Msg("failed to get old score from risk mutation")
-
-			return nil
-		}
-
-		level := impactLevelFromScore(score)
-		m.SetImpact(level)
-	case ent.OpUpdate:
-		updates, _ := determineUpdateAll(ctx, m, risk.FieldScore, "", false)
-
-		return updates
-	}
-
-	return nil
+	m.SetImpact(models.RiskImpactFromScore(score))
 }
 
-const (
-	riskScoreCriticalMin     = 17
-	riskScoreHighlyLikelyMin = 10
-	riskScoreHighlyLikelyMax = 16
-	riskScoreLikelyMin       = 5
-	riskScoreLikelyMax       = 9
-)
-
-// impactLevelFromScore maps a CVSS v4.0 score to a normalized impact level
-func impactLevelFromScore(score int) enums.RiskImpact {
-	switch {
-	case score >= riskScoreCriticalMin:
-		return enums.RiskImpactCritical
-	case score >= riskScoreHighlyLikelyMin && score <= riskScoreHighlyLikelyMax:
-		return enums.RiskImpactHigh
-	case score >= riskScoreLikelyMin && score <= riskScoreLikelyMax:
-		return enums.RiskImpactModerate
-	default:
-		return enums.RiskImpactLow
+// defaultImpactOnCreate defaults impact to low on create when neither impact nor score is provided
+func defaultImpactOnCreate(m *generated.RiskMutation) {
+	if !m.Op().Is(ent.OpCreate) {
+		return
 	}
+
+	if _, ok := m.Impact(); ok {
+		return
+	}
+
+	if _, ok := m.Score(); ok {
+		return
+	}
+
+	m.SetImpact(enums.RiskImpactLow)
+}
+
+// setResidualImpactFromScore sets the residual impact level based on the residual score
+// if the residual impact level is manually set, it will not override it
+func setResidualImpactFromScore(m *generated.RiskMutation) {
+	impact, ok := m.ResidualImpact()
+	if ok && impact != enums.RiskImpactInvalid {
+		return
+	}
+
+	score, ok := m.ResidualScore()
+	if !ok || score == 0 {
+		return
+	}
+
+	// reset a clear in the same mutation so the column is not assigned twice
+	if m.ResidualImpactCleared() {
+		m.ResetResidualImpact()
+	}
+
+	m.SetResidualImpact(models.RiskImpactFromScore(score))
+}
+
+// clearResidualImpactAndLikelihood clears the residual impact and likelihood so they stay in sync with a cleared residual score
+func clearResidualImpactAndLikelihood(m *generated.RiskMutation) {
+	m.ClearResidualImpact()
+	m.ClearResidualLikelihood()
+}
+
+// riskScoreFields are the mutation accessors for one impact, likelihood and score set, inherent or residual
+type riskScoreFields struct {
+	impact            func() (enums.RiskImpact, bool)
+	likelihood        func() (enums.RiskLikelihood, bool)
+	oldImpact         func(context.Context) (enums.RiskImpact, error)
+	oldLikelihood     func(context.Context) (enums.RiskLikelihood, error)
+	impactCleared     func() bool
+	likelihoodCleared func() bool
+	setScore          func(float64)
+}
+
+// inherentScoreFields returns the accessors for impact, likelihood and score
+func inherentScoreFields(m *generated.RiskMutation) riskScoreFields {
+	return riskScoreFields{
+		impact:            m.Impact,
+		likelihood:        m.Likelihood,
+		oldImpact:         m.OldImpact,
+		oldLikelihood:     m.OldLikelihood,
+		impactCleared:     m.ImpactCleared,
+		likelihoodCleared: m.LikelihoodCleared,
+		setScore:          m.SetScore,
+	}
+}
+
+// residualScoreFields returns the accessors for residual impact, residual likelihood and residual score
+func residualScoreFields(m *generated.RiskMutation) riskScoreFields {
+	old := oldResidualValues{m: m}
+
+	return riskScoreFields{
+		impact:            m.ResidualImpact,
+		likelihood:        m.ResidualLikelihood,
+		oldImpact:         old.impact,
+		oldLikelihood:     old.likelihood,
+		impactCleared:     m.ResidualImpactCleared,
+		likelihoodCleared: m.ResidualLikelihoodCleared,
+		setScore:          m.SetResidualScore,
+	}
+}
+
+// oldResidualValues reads the stored residual impact and likelihood, which are nillable
+type oldResidualValues struct {
+	m *generated.RiskMutation
+}
+
+// impact returns the stored residual impact, empty when unset
+func (o oldResidualValues) impact(ctx context.Context) (enums.RiskImpact, error) {
+	v, err := o.m.OldResidualImpact(ctx)
+	if err != nil || v == nil {
+		return "", err
+	}
+
+	return *v, nil
+}
+
+// likelihood returns the stored residual likelihood, empty when unset
+func (o oldResidualValues) likelihood(ctx context.Context) (enums.RiskLikelihood, error) {
+	v, err := o.m.OldResidualLikelihood(ctx)
+	if err != nil || v == nil {
+		return "", err
+	}
+
+	return *v, nil
+}
+
+// setScoreFromImpactAndLikelihood sets the score to impact x likelihood when both are known, using the stored value for the one not in the mutation
+// returns true if the score was set
+func setScoreFromImpactAndLikelihood(ctx context.Context, m *generated.RiskMutation, f riskScoreFields) bool {
+	if f.impactCleared() || f.likelihoodCleared() {
+		return false
+	}
+
+	impact, impactOK := f.impact()
+	likelihood, likelihoodOK := f.likelihood()
+
+	if !impactOK && !likelihoodOK {
+		return false
+	}
+
+	if m.Op().Is(ent.OpUpdateOne) {
+		var err error
+
+		switch {
+		case !impactOK:
+			impact, err = f.oldImpact(ctx)
+		case !likelihoodOK:
+			likelihood, err = f.oldLikelihood(ctx)
+		}
+
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to get old impact or likelihood from risk mutation")
+
+			return false
+		}
+	}
+
+	score := models.RiskScore(impact, likelihood)
+	if score == 0 {
+		return false
+	}
+
+	f.setScore(score)
+
+	return true
 }
 
 // setMitigatedTimestamp sets the mitigated at timestamp if the risk is being marked as mitigated, and clears it if it's being unmarked as mitigated
@@ -510,33 +603,6 @@ func updateNextReviewDate(ctx context.Context, m *generated.RiskMutation, update
 	return nil
 }
 
-// updateLevelFromScore updates the impact level based on the score for related risks after a risk update, if the score or residual score is being updated
-func updateLevelFromScore(ctx context.Context, m *generated.RiskMutation, updates []*generated.Risk) error {
-	if len(updates) == 0 {
-		return nil
-	}
-
-	for _, riskToUpdate := range updates {
-		score := riskToUpdate.Score
-		if riskToUpdate.ResidualScore != 0 {
-			score = riskToUpdate.ResidualScore
-		}
-
-		level := impactLevelFromScore(score)
-
-		err := m.Client().Risk.Update().Where(risk.IDEQ(riskToUpdate.ID)).
-			SetImpact(level).Exec(ctx)
-		if err != nil {
-			logx.FromContext(ctx).Error().Err(err).Msg("failed to update impact level based on residual risk score for related risks after risk update")
-
-			return err
-		}
-
-	}
-
-	return nil
-}
-
 // getDurationForFrequency returns the duration for a given frequency, defaulting to yearly if the frequency is not recognized
 func getDurationForFrequency(frequency enums.Frequency) time.Duration {
 	switch frequency {
@@ -571,10 +637,6 @@ func determineUpdateAll(ctx context.Context, m *generated.RiskMutation, field st
 			value = val.Status.String()
 		case risk.FieldReviewFrequency:
 			value = val.ReviewFrequency.String()
-		case risk.FieldScore:
-			value = fmt.Sprintf("%d", val.Score)
-		case risk.FieldResidualScore:
-			value = fmt.Sprintf("%d", val.ResidualScore)
 		default:
 			return nil, false
 		}

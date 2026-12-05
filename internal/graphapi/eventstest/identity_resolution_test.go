@@ -5,14 +5,12 @@ import (
 
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 
-	"github.com/samber/lo"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/directoryaccount"
-	"github.com/theopenlane/core/v2/internal/ent/generated/identityholder"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/graphapi"
 )
@@ -31,14 +29,14 @@ func TestIdentityResolution(t *testing.T) {
 			Client:         suite.Client,
 			CanonicalEmail: &email,
 			DisplayName:    "Single Create User",
-			GivenName:      lo.ToPtr("Single"),
-			FamilyName:     lo.ToPtr("Create"),
-			DirectoryName:  lo.ToPtr("googleworkspace"),
+			GivenName:      new("Single"),
+			FamilyName:     new("Create"),
+			DirectoryName:  new("googleworkspace"),
 			PrimarySource:  true,
 			Status:         enums.DirectoryAccountStatusActive,
-			JobTitle:       lo.ToPtr("Engineer"),
-			Department:     lo.ToPtr("Platform"),
-			PhoneNumber:    lo.ToPtr("800-867-5309"),
+			JobTitle:       new("Engineer"),
+			Department:     new("Platform"),
+			PhoneNumber:    new("800-867-5309"),
 			EmailAliases:   []string{"single-create@mail.testresolution.io"},
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 			ExternalID:     "1234871001",
@@ -76,11 +74,11 @@ func TestIdentityResolution(t *testing.T) {
 			Client:         suite.Client,
 			CanonicalEmail: &email,
 			DisplayName:    "Cross Dir User",
-			DirectoryName:  lo.ToPtr("googleworkspace"),
+			DirectoryName:  new("googleworkspace"),
 			PrimarySource:  true,
 			Status:         enums.DirectoryAccountStatusActive,
-			JobTitle:       lo.ToPtr("SRE"),
-			Department:     lo.ToPtr("Infra"),
+			JobTitle:       new("SRE"),
+			Department:     new("Infra"),
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
 
@@ -96,10 +94,10 @@ func TestIdentityResolution(t *testing.T) {
 			Client:         suite.Client,
 			CanonicalEmail: &email,
 			DisplayName:    "Cross Dir User (GitHub)",
-			DirectoryName:  lo.ToPtr("github"),
+			DirectoryName:  new("github"),
 			Status:         enums.DirectoryAccountStatusActive,
 			OwnerID:        th.SharedTestUser1.OrganizationID,
-			PhoneNumber:    lo.ToPtr("800-867-5309"),
+			PhoneNumber:    new("800-867-5309"),
 			EmailAliases:   []string{"single-create@mail.testresolution.io"},
 			ExternalID:     "1234871001",
 		}).MustNew(ctx, t)
@@ -131,7 +129,7 @@ func TestIdentityResolution(t *testing.T) {
 			Client:         suite.Client,
 			CanonicalEmail: &primaryEmail,
 			DisplayName:    "Alias Match User",
-			DirectoryName:  lo.ToPtr("googleworkspace"),
+			DirectoryName:  new("googleworkspace"),
 			PrimarySource:  true,
 			Status:         enums.DirectoryAccountStatusActive,
 			OwnerID:        th.SharedTestUser1.OrganizationID,
@@ -151,7 +149,7 @@ func TestIdentityResolution(t *testing.T) {
 			Client:         suite.Client,
 			CanonicalEmail: &aliasEmail,
 			DisplayName:    "Alias Match User (GitHub)",
-			DirectoryName:  lo.ToPtr("github"),
+			DirectoryName:  new("github"),
 			Status:         enums.DirectoryAccountStatusActive,
 			EmailAliases:   []string{primaryEmail},
 			OwnerID:        th.SharedTestUser1.OrganizationID,
@@ -172,53 +170,6 @@ func TestIdentityResolution(t *testing.T) {
 		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holderID}).MustDelete(ctx, t)
 	})
 
-	t.Run("cross directory name match different emails", func(t *testing.T) {
-		primaryEmail := "primary-alias@testresolution.io"
-		secondaryEmail := "secondary-alias@testresolution.io"
-
-		da1 := (&th.DirectoryAccountBuilder{
-			Client:         suite.Client,
-			CanonicalEmail: &primaryEmail,
-			GivenName:      lo.ToPtr("Alias"),
-			FamilyName:     lo.ToPtr("Tester"),
-			DirectoryName:  lo.ToPtr("googleworkspace"),
-			PrimarySource:  true,
-			Status:         enums.DirectoryAccountStatusActive,
-			OwnerID:        th.SharedTestUser1.OrganizationID,
-		}).MustNew(ctx, t)
-
-		waitForGala(t, irSetup.Runtime)
-
-		linked1, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da1.ID)
-		assert.NilError(t, err)
-
-		holderID := *linked1.IdentityHolderID
-
-		da2 := (&th.DirectoryAccountBuilder{
-			Client:         suite.Client,
-			CanonicalEmail: &secondaryEmail,
-			GivenName:      lo.ToPtr("Alias"),
-			FamilyName:     lo.ToPtr("Tester"),
-			DirectoryName:  lo.ToPtr("github"),
-			Status:         enums.DirectoryAccountStatusActive,
-			OwnerID:        th.SharedTestUser1.OrganizationID,
-		}).MustNew(ctx, t)
-
-		waitForGala(t, irSetup.Runtime)
-
-		linked2, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da2.ID)
-		assert.NilError(t, err)
-		assert.Assert(t, linked2.IdentityHolderID != nil)
-		assert.Check(t, is.Equal(holderID, *linked2.IdentityHolderID))
-
-		holder, err := suite.Client.DB.IdentityHolder.Get(ctx, holderID)
-		assert.NilError(t, err)
-		assert.Check(t, is.Contains(holder.EmailAliases, secondaryEmail))
-
-		(&th.Cleanup[*generated.DirectoryAccountDeleteOne]{Client: suite.Client.DB.DirectoryAccount, IDs: []string{da1.ID, da2.ID}}).MustDelete(ctx, t)
-		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holderID}).MustDelete(ctx, t)
-	})
-
 	t.Run("primary source enrichment overrides non-primary", func(t *testing.T) {
 		email := "primary-enrichment@testresolution.io"
 
@@ -226,11 +177,11 @@ func TestIdentityResolution(t *testing.T) {
 			Client:         suite.Client,
 			CanonicalEmail: &email,
 			DisplayName:    "Enrichment User",
-			DirectoryName:  lo.ToPtr("slack"),
+			DirectoryName:  new("slack"),
 			PrimarySource:  false,
 			Status:         enums.DirectoryAccountStatusActive,
-			JobTitle:       lo.ToPtr("Slack Title"),
-			Department:     lo.ToPtr("Slack Dept"),
+			JobTitle:       new("Slack Title"),
+			Department:     new("Slack Dept"),
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
 
@@ -249,13 +200,13 @@ func TestIdentityResolution(t *testing.T) {
 			Client:         suite.Client,
 			CanonicalEmail: &email,
 			DisplayName:    "Enrichment User (Primary)",
-			GivenName:      lo.ToPtr("Enrichment"),
-			FamilyName:     lo.ToPtr("User"),
-			DirectoryName:  lo.ToPtr("googleworkspace"),
+			GivenName:      new("Enrichment"),
+			FamilyName:     new("User"),
+			DirectoryName:  new("googleworkspace"),
 			PrimarySource:  true,
 			Status:         enums.DirectoryAccountStatusSuspended,
-			JobTitle:       lo.ToPtr("Staff Engineer"),
-			Department:     lo.ToPtr("Platform"),
+			JobTitle:       new("Staff Engineer"),
+			Department:     new("Platform"),
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
 
@@ -298,7 +249,7 @@ func TestIdentityResolution(t *testing.T) {
 					Client:         suite.Client,
 					CanonicalEmail: &email,
 					DisplayName:    "Status " + tc.dirStatus.String(),
-					DirectoryName:  lo.ToPtr("googleworkspace"),
+					DirectoryName:  new("googleworkspace"),
 					PrimarySource:  true,
 					Status:         tc.dirStatus,
 					OwnerID:        th.SharedTestUser1.OrganizationID,
@@ -326,7 +277,7 @@ func TestIdentityResolution(t *testing.T) {
 		da := (&th.DirectoryAccountBuilder{
 			Client:        suite.Client,
 			DisplayName:   "No Email User",
-			DirectoryName: lo.ToPtr("github"),
+			DirectoryName: new("github"),
 			Status:        enums.DirectoryAccountStatusActive,
 			OwnerID:       th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
@@ -347,9 +298,9 @@ func TestIdentityResolution(t *testing.T) {
 		da1 := (&th.DirectoryAccountBuilder{
 			Client:         suite.Client,
 			CanonicalEmail: &primaryEmail,
-			GivenName:      lo.ToPtr("Delete"),
-			FamilyName:     lo.ToPtr("Sync"),
-			DirectoryName:  lo.ToPtr("googleworkspace"),
+			GivenName:      new("Delete"),
+			FamilyName:     new("Sync"),
+			DirectoryName:  new("googleworkspace"),
 			PrimarySource:  true,
 			Status:         enums.DirectoryAccountStatusActive,
 			OwnerID:        th.SharedTestUser1.OrganizationID,
@@ -365,10 +316,11 @@ func TestIdentityResolution(t *testing.T) {
 		da2 := (&th.DirectoryAccountBuilder{
 			Client:         suite.Client,
 			CanonicalEmail: &secondaryEmail,
-			GivenName:      lo.ToPtr("Delete"),
-			FamilyName:     lo.ToPtr("Sync"),
-			DirectoryName:  lo.ToPtr("github"),
+			GivenName:      new("Delete"),
+			FamilyName:     new("Sync"),
+			DirectoryName:  new("github"),
 			Status:         enums.DirectoryAccountStatusActive,
+			EmailAliases:   []string{primaryEmail},
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
 
@@ -406,9 +358,9 @@ func TestIdentityResolution(t *testing.T) {
 		da1 := (&th.DirectoryAccountBuilder{
 			Client:         suite.Client,
 			CanonicalEmail: &email1,
-			GivenName:      lo.ToPtr("HolderDel"),
-			FamilyName:     lo.ToPtr("Test"),
-			DirectoryName:  lo.ToPtr("googleworkspace"),
+			GivenName:      new("HolderDel"),
+			FamilyName:     new("Test"),
+			DirectoryName:  new("googleworkspace"),
 			PrimarySource:  true,
 			Status:         enums.DirectoryAccountStatusActive,
 			OwnerID:        th.SharedTestUser1.OrganizationID,
@@ -424,10 +376,11 @@ func TestIdentityResolution(t *testing.T) {
 		da2 := (&th.DirectoryAccountBuilder{
 			Client:         suite.Client,
 			CanonicalEmail: &email2,
-			GivenName:      lo.ToPtr("HolderDel"),
-			FamilyName:     lo.ToPtr("Test"),
-			DirectoryName:  lo.ToPtr("github"),
+			GivenName:      new("HolderDel"),
+			FamilyName:     new("Test"),
+			DirectoryName:  new("github"),
 			Status:         enums.DirectoryAccountStatusActive,
+			EmailAliases:   []string{email1},
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
 
@@ -458,11 +411,11 @@ func TestIdentityResolution(t *testing.T) {
 			Client:         suite.Client,
 			CanonicalEmail: &email,
 			DisplayName:    "Update Enrich",
-			DirectoryName:  lo.ToPtr("googleworkspace"),
+			DirectoryName:  new("googleworkspace"),
 			PrimarySource:  true,
 			Status:         enums.DirectoryAccountStatusActive,
-			JobTitle:       lo.ToPtr("Engineer"),
-			Department:     lo.ToPtr("Platform"),
+			JobTitle:       new("Engineer"),
+			Department:     new("Platform"),
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
 
@@ -498,7 +451,7 @@ func TestIdentityResolution(t *testing.T) {
 		da := (&th.DirectoryAccountBuilder{
 			Client:        suite.Client,
 			DisplayName:   "Unlinked Update",
-			DirectoryName: lo.ToPtr("github"),
+			DirectoryName: new("github"),
 			Status:        enums.DirectoryAccountStatusActive,
 			OwnerID:       th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
@@ -544,7 +497,7 @@ func TestIdentityResolution(t *testing.T) {
 			Client:         suite.Client,
 			CanonicalEmail: &email,
 			DisplayName:    "Preexisting Match",
-			DirectoryName:  lo.ToPtr("googleworkspace"),
+			DirectoryName:  new("googleworkspace"),
 			Status:         enums.DirectoryAccountStatusActive,
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
@@ -565,8 +518,8 @@ func TestIdentityResolution(t *testing.T) {
 		da := (&th.DirectoryAccountBuilder{
 			Client:         suite.Client,
 			CanonicalEmail: &email,
-			GivenName:      lo.ToPtr("Madonna"),
-			DirectoryName:  lo.ToPtr("googleworkspace"),
+			GivenName:      new("Madonna"),
+			DirectoryName:  new("googleworkspace"),
 			PrimarySource:  true,
 			Status:         enums.DirectoryAccountStatusActive,
 			OwnerID:        th.SharedTestUser1.OrganizationID,
@@ -591,8 +544,8 @@ func TestIdentityResolution(t *testing.T) {
 		da := (&th.DirectoryAccountBuilder{
 			Client:         suite.Client,
 			CanonicalEmail: &email,
-			FamilyName:     lo.ToPtr("McLovin"),
-			DirectoryName:  lo.ToPtr("googleworkspace"),
+			FamilyName:     new("McLovin"),
+			DirectoryName:  new("googleworkspace"),
 			PrimarySource:  true,
 			Status:         enums.DirectoryAccountStatusActive,
 			OwnerID:        th.SharedTestUser1.OrganizationID,
@@ -618,9 +571,9 @@ func TestIdentityResolution(t *testing.T) {
 			Client:         suite.Client,
 			CanonicalEmail: &email,
 			DisplayName:    "Display Wins",
-			GivenName:      lo.ToPtr("Given"),
-			FamilyName:     lo.ToPtr("Family"),
-			DirectoryName:  lo.ToPtr("googleworkspace"),
+			GivenName:      new("Given"),
+			FamilyName:     new("Family"),
+			DirectoryName:  new("googleworkspace"),
 			PrimarySource:  true,
 			Status:         enums.DirectoryAccountStatusActive,
 			OwnerID:        th.SharedTestUser1.OrganizationID,
@@ -648,13 +601,13 @@ func TestIdentityResolution(t *testing.T) {
 			Client:         suite.Client,
 			CanonicalEmail: &primaryEmail,
 			DisplayName:    "Multi Source User",
-			GivenName:      lo.ToPtr("Multi"),
-			FamilyName:     lo.ToPtr("Source"),
-			DirectoryName:  lo.ToPtr("googleworkspace"),
+			GivenName:      new("Multi"),
+			FamilyName:     new("Source"),
+			DirectoryName:  new("googleworkspace"),
 			PrimarySource:  true,
 			Status:         enums.DirectoryAccountStatusActive,
-			JobTitle:       lo.ToPtr("Principal Engineer"),
-			Department:     lo.ToPtr("Engineering"),
+			JobTitle:       new("Principal Engineer"),
+			Department:     new("Engineering"),
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
 
@@ -668,10 +621,11 @@ func TestIdentityResolution(t *testing.T) {
 		da2 := (&th.DirectoryAccountBuilder{
 			Client:         suite.Client,
 			CanonicalEmail: &slackEmail,
-			GivenName:      lo.ToPtr("Multi"),
-			FamilyName:     lo.ToPtr("Source"),
-			DirectoryName:  lo.ToPtr("slack"),
+			GivenName:      new("Multi"),
+			FamilyName:     new("Source"),
+			DirectoryName:  new("slack"),
 			Status:         enums.DirectoryAccountStatusActive,
+			EmailAliases:   []string{primaryEmail},
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
 
@@ -684,10 +638,11 @@ func TestIdentityResolution(t *testing.T) {
 		da3 := (&th.DirectoryAccountBuilder{
 			Client:         suite.Client,
 			CanonicalEmail: &githubEmail,
-			GivenName:      lo.ToPtr("Multi"),
-			FamilyName:     lo.ToPtr("Source"),
-			DirectoryName:  lo.ToPtr("github"),
+			GivenName:      new("Multi"),
+			FamilyName:     new("Source"),
+			DirectoryName:  new("github"),
 			Status:         enums.DirectoryAccountStatusActive,
+			EmailAliases:   []string{primaryEmail},
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
 
@@ -719,17 +674,17 @@ func TestIdentityResolution(t *testing.T) {
 		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holderID}).MustDelete(ctx, t)
 	})
 
-	t.Run("ambiguous name match creates new holder", func(t *testing.T) {
-		email1 := "ambig-name-1@testresolution.io"
-		email2 := "ambig-name-2@testresolution.io"
-		email3 := "ambig-name-3@testresolution.io"
+	t.Run("same name different emails creates separate holders", func(t *testing.T) {
+		email1 := "same-name-1@testresolution.io"
+		email2 := "same-name-2@testresolution.io"
+		email3 := "same-name-3@testresolution.io"
 
 		da1 := (&th.DirectoryAccountBuilder{
 			Client:         suite.Client,
 			CanonicalEmail: &email1,
-			GivenName:      lo.ToPtr("John"),
-			FamilyName:     lo.ToPtr("Smith"),
-			DirectoryName:  lo.ToPtr("googleworkspace"),
+			GivenName:      new("John"),
+			FamilyName:     new("Smith"),
+			DirectoryName:  new("googleworkspace"),
 			PrimarySource:  true,
 			Status:         enums.DirectoryAccountStatusActive,
 			OwnerID:        th.SharedTestUser1.OrganizationID,
@@ -745,10 +700,9 @@ func TestIdentityResolution(t *testing.T) {
 		da2 := (&th.DirectoryAccountBuilder{
 			Client:         suite.Client,
 			CanonicalEmail: &email2,
-			GivenName:      lo.ToPtr("John"),
-			FamilyName:     lo.ToPtr("Smith"),
-			DirectoryName:  lo.ToPtr("slack"),
-			PrimarySource:  false,
+			GivenName:      new("John"),
+			FamilyName:     new("Smith"),
+			DirectoryName:  new("slack"),
 			Status:         enums.DirectoryAccountStatusActive,
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
@@ -759,25 +713,14 @@ func TestIdentityResolution(t *testing.T) {
 		assert.NilError(t, err)
 
 		holderID2 := *linked2.IdentityHolderID
-		assert.Check(t, is.Equal(holderID1, holderID2))
+		assert.Check(t, holderID2 != holderID1, "same name should not link to an existing holder")
 
-		// manually re-link da2 to a different holder to simulate ambiguity
-		holder2 := (&th.IdentityHolderBuilder{
-			Client: suite.Client,
-			Email:  email2,
-		}).MustNew(ctx, t)
-
-		err = suite.Client.DB.DirectoryAccount.UpdateOneID(da2.ID).SetIdentityHolderID(holder2.ID).Exec(ctx)
-		assert.NilError(t, err)
-
-		// third account with same name — two different holders exist, step 3 refuses to guess
 		da3 := (&th.DirectoryAccountBuilder{
 			Client:         suite.Client,
 			CanonicalEmail: &email3,
-			GivenName:      lo.ToPtr("John"),
-			FamilyName:     lo.ToPtr("Smith"),
-			DirectoryName:  lo.ToPtr("github"),
-			PrimarySource:  false,
+			GivenName:      new("John"),
+			FamilyName:     new("Smith"),
+			DirectoryName:  new("github"),
 			Status:         enums.DirectoryAccountStatusActive,
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
@@ -788,21 +731,56 @@ func TestIdentityResolution(t *testing.T) {
 		assert.NilError(t, err)
 
 		holderID3 := *linked3.IdentityHolderID
-		assert.Check(t, holderID3 != holderID1, "ambiguous name match should create a new holder")
-		assert.Check(t, holderID3 != holder2.ID, "ambiguous name match should not pick either existing")
+		assert.Check(t, holderID3 != holderID1, "same name should create a new holder")
+		assert.Check(t, holderID3 != holderID2, "same name should not pick either existing holder")
 
 		holder3, err := suite.Client.DB.IdentityHolder.Get(ctx, holderID3)
 		assert.NilError(t, err)
 		assert.Check(t, is.Equal(email3, holder3.Email))
 
 		(&th.Cleanup[*generated.DirectoryAccountDeleteOne]{Client: suite.Client.DB.DirectoryAccount, IDs: []string{da1.ID, da2.ID, da3.ID}}).MustDelete(ctx, t)
+		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, IDs: []string{holderID1, holderID2, holderID3}}).MustDelete(ctx, t)
+	})
 
-		for _, id := range []string{holderID1, holder2.ID, holderID3} {
-			exists, _ := suite.Client.DB.IdentityHolder.Query().Where(identityholder.IDEQ(id)).Exist(ctx)
-			if exists {
-				(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: id}).MustDelete(ctx, t)
-			}
-		}
+	t.Run("no email links by name to existing holder", func(t *testing.T) {
+		email := "name-fallback@testresolution.io"
+
+		da1 := (&th.DirectoryAccountBuilder{
+			Client:         suite.Client,
+			CanonicalEmail: &email,
+			GivenName:      new("Name"),
+			FamilyName:     new("Fallback"),
+			DirectoryName:  new("googleworkspace"),
+			PrimarySource:  true,
+			Status:         enums.DirectoryAccountStatusActive,
+			OwnerID:        th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked1, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da1.ID)
+		assert.NilError(t, err)
+
+		holderID := *linked1.IdentityHolderID
+
+		da2 := (&th.DirectoryAccountBuilder{
+			Client:        suite.Client,
+			GivenName:     new("Name"),
+			FamilyName:    new("Fallback"),
+			DirectoryName: new("github"),
+			Status:        enums.DirectoryAccountStatusActive,
+			OwnerID:       th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked2, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da2.ID)
+		assert.NilError(t, err)
+		assert.Assert(t, linked2.IdentityHolderID != nil)
+		assert.Check(t, is.Equal(holderID, *linked2.IdentityHolderID))
+
+		(&th.Cleanup[*generated.DirectoryAccountDeleteOne]{Client: suite.Client.DB.DirectoryAccount, IDs: []string{da1.ID, da2.ID}}).MustDelete(ctx, t)
+		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holderID}).MustDelete(ctx, t)
 	})
 
 	t.Run("non-primary source unknown status no metadata", func(t *testing.T) {
@@ -812,11 +790,11 @@ func TestIdentityResolution(t *testing.T) {
 			Client:         suite.Client,
 			CanonicalEmail: &email,
 			DisplayName:    "NonPrimary User",
-			DirectoryName:  lo.ToPtr("slack"),
+			DirectoryName:  new("slack"),
 			PrimarySource:  false,
 			Status:         enums.DirectoryAccountStatusActive,
-			JobTitle:       lo.ToPtr("Should Not Propagate"),
-			Department:     lo.ToPtr("Should Not Propagate"),
+			JobTitle:       new("Should Not Propagate"),
+			Department:     new("Should Not Propagate"),
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
 
@@ -834,5 +812,87 @@ func TestIdentityResolution(t *testing.T) {
 
 		(&th.Cleanup[*generated.DirectoryAccountDeleteOne]{Client: suite.Client.DB.DirectoryAccount, ID: da.ID}).MustDelete(ctx, t)
 		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holder.ID}).MustDelete(ctx, t)
+	})
+
+	t.Run("invalid email links by name to existing holder", func(t *testing.T) {
+		email := "invalid-fallback@testresolution.io"
+		invalidEmail := "not-an-email"
+
+		da1 := (&th.DirectoryAccountBuilder{
+			Client:         suite.Client,
+			CanonicalEmail: &email,
+			GivenName:      new("Invalid"),
+			FamilyName:     new("Fallback"),
+			DirectoryName:  new("googleworkspace"),
+			PrimarySource:  true,
+			Status:         enums.DirectoryAccountStatusActive,
+			OwnerID:        th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked1, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da1.ID)
+		assert.NilError(t, err)
+
+		holderID := *linked1.IdentityHolderID
+
+		da2 := (&th.DirectoryAccountBuilder{
+			Client:         suite.Client,
+			CanonicalEmail: &invalidEmail,
+			GivenName:      new("Invalid"),
+			FamilyName:     new("Fallback"),
+			DirectoryName:  new("github"),
+			Status:         enums.DirectoryAccountStatusActive,
+			OwnerID:        th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked2, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da2.ID)
+		assert.NilError(t, err)
+		assert.Assert(t, linked2.IdentityHolderID != nil)
+		assert.Check(t, is.Equal(holderID, *linked2.IdentityHolderID))
+
+		(&th.Cleanup[*generated.DirectoryAccountDeleteOne]{Client: suite.Client.DB.DirectoryAccount, IDs: []string{da1.ID, da2.ID}}).MustDelete(ctx, t)
+		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holderID}).MustDelete(ctx, t)
+	})
+
+	t.Run("display name email links by address to existing holder", func(t *testing.T) {
+		email := "display-name@testresolution.io"
+		displayNameEmail := "Display Name <display-name@testresolution.io>"
+
+		da1 := (&th.DirectoryAccountBuilder{
+			Client:         suite.Client,
+			CanonicalEmail: &email,
+			DirectoryName:  new("googleworkspace"),
+			PrimarySource:  true,
+			Status:         enums.DirectoryAccountStatusActive,
+			OwnerID:        th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked1, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da1.ID)
+		assert.NilError(t, err)
+
+		holderID := *linked1.IdentityHolderID
+
+		da2 := (&th.DirectoryAccountBuilder{
+			Client:         suite.Client,
+			CanonicalEmail: &displayNameEmail,
+			DirectoryName:  new("github"),
+			Status:         enums.DirectoryAccountStatusActive,
+			OwnerID:        th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked2, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da2.ID)
+		assert.NilError(t, err)
+		assert.Assert(t, linked2.IdentityHolderID != nil)
+		assert.Check(t, is.Equal(holderID, *linked2.IdentityHolderID))
+
+		(&th.Cleanup[*generated.DirectoryAccountDeleteOne]{Client: suite.Client.DB.DirectoryAccount, IDs: []string{da1.ID, da2.ID}}).MustDelete(ctx, t)
+		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holderID}).MustDelete(ctx, t)
 	})
 }

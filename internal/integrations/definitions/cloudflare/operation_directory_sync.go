@@ -13,11 +13,8 @@ import (
 
 	"github.com/theopenlane/core/v2/internal/integrations/providerkit"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
-
-// permissionGroupMetaLabelKey is the meta attribute holding a permission group's human readable label
-const permissionGroupMetaLabelKey = "label"
 
 // cloudflareMemberPayload is the normalized payload for a Cloudflare account member
 type cloudflareMemberPayload struct {
@@ -52,9 +49,9 @@ type cloudflareGroupPayload struct {
 	// Description is the description of the group
 	Description string `json:"description,omitempty"`
 	// LastModifiedTime is the last update timestamp of the group from the source
-	LastModifiedTime time.Time `json:"last_modified_time,omitempty"`
+	LastModifiedTime time.Time `json:"last_modified_time"`
 	// CreatedTime is the timestamp the group was created from the source
-	CreatedTime time.Time `json:"created_time,omitempty"`
+	CreatedTime time.Time `json:"created_time"`
 	// Payload is the full profile from the source
 	Payload any `json:"payload"`
 }
@@ -74,7 +71,7 @@ type cloudflareGroupMemberPayload struct {
 }
 
 // runDirectorySync collects Cloudflare account members and emits directory account ingest payloads
-func runDirectorySync(ctx context.Context, _ types.OperationRequest, client *CloudflareClient, _ DirectorySync) ([]types.IngestPayloadSet, error) {
+func runDirectorySync(ctx context.Context, _ types.OperationRequest, client *Client, _ DirectorySync) ([]types.IngestPayloadSet, error) {
 	accountID := client.Config.AccountID
 	if accountID == "" {
 		return nil, ErrAccountIDMissing
@@ -147,7 +144,7 @@ func isIncludedUserMember(member cloudflareMemberPayload, includedUsers map[stri
 }
 
 // listDirectoryUsers pages through all Cloudflare members for the given account
-func listDirectoryUsers(ctx context.Context, client *CloudflareClient, accountID string) ([]cloudflareMemberPayload, error) {
+func listDirectoryUsers(ctx context.Context, client *Client, accountID string) ([]cloudflareMemberPayload, error) {
 	iter := client.Accounts.Members.ListAutoPaging(ctx, accounts.MemberListParams{
 		AccountID: cf.F(accountID),
 	})
@@ -188,7 +185,7 @@ func listDirectoryUsers(ctx context.Context, client *CloudflareClient, accountID
 }
 
 // listDirectoryGroups pages through all Cloudflare user groups and permission groups
-func listDirectoryGroups(ctx context.Context, client *CloudflareClient, accountID string) ([]cloudflareGroupPayload, error) {
+func listDirectoryGroups(ctx context.Context, client *Client, accountID string) ([]cloudflareGroupPayload, error) {
 	iterUser := client.IAM.UserGroups.ListAutoPaging(ctx, iam.UserGroupListParams{
 		AccountID: cf.F(accountID),
 	})
@@ -215,7 +212,7 @@ func listDirectoryGroups(ctx context.Context, client *CloudflareClient, accountI
 		return cloudflareGroupPayload{
 			ID:          g.ID,
 			Name:        g.Name,
-			Description: permissionGroupLabel(g),
+			Description: g.Meta.Label,
 			Payload:     rawPayload(g.JSON.RawJSON(), g),
 		}
 	})
@@ -227,25 +224,6 @@ func listDirectoryGroups(ctx context.Context, client *CloudflareClient, accountI
 	groups = append(groups, permissionGroups...)
 
 	return groups, nil
-}
-
-// permissionGroupLabel pulls the human readable label out of a permission group's meta attributes
-func permissionGroupLabel(g iam.PermissionGroupListResponse) string {
-	if g.Meta.Key == permissionGroupMetaLabelKey {
-		return g.Meta.Value
-	}
-
-	var raw struct {
-		Meta struct {
-			Label string `json:"label"`
-		} `json:"meta"`
-	}
-
-	if err := json.Unmarshal([]byte(g.JSON.RawJSON()), &raw); err != nil {
-		return ""
-	}
-
-	return raw.Meta.Label
 }
 
 // rawPayload prefers the untouched API response so fields the typed SDK struct omits survive

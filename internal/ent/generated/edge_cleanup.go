@@ -9,6 +9,7 @@ import (
 
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/entfga"
+	"github.com/theopenlane/logx"
 
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
@@ -18,6 +19,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/asset"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaign"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaigntarget"
+	"github.com/theopenlane/core/v2/internal/ent/generated/checkresult"
 	"github.com/theopenlane/core/v2/internal/ent/generated/contact"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/controlimplementation"
@@ -57,6 +59,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationpreference"
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
+	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmodule"
@@ -70,9 +73,13 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/program"
 	"github.com/theopenlane/core/v2/internal/ent/generated/programmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/remediation"
+	"github.com/theopenlane/core/v2/internal/ent/generated/report"
+	"github.com/theopenlane/core/v2/internal/ent/generated/reportmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
 	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelink"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelinkaccessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sladefinition"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
@@ -106,7 +113,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/workflowobjectref"
 	"github.com/theopenlane/core/v2/internal/ent/generated/workflowproposal"
 	"github.com/theopenlane/core/v2/internal/ent/hooks/contextx"
-	"github.com/theopenlane/core/v2/pkg/logx"
 )
 
 func APITokenEdgeCleanup(ctx context.Context, id string) error {
@@ -672,6 +678,29 @@ func OrganizationEdgeCleanup(ctx context.Context, id string) error {
 		}
 		if organizationsettingCount, err := FromContext(ctx).OrganizationSetting.Delete().Where(organizationsetting.HasOrganizationWith(organization.ID(id))).Exec(ctx); err != nil {
 			logx.FromContext(ctx).Error().Err(err).Int("count", organizationsettingCount).Msg("error deleting organizationsetting")
+			return err
+		}
+	}
+
+	{
+		ids, err := FromContext(ctx).OrganizationBrandingSetting.Query().Where(organizationbrandingsetting.HasOrganizationWith(organization.ID(id))).IDs(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("error querying organizationbrandingsetting ids for cleanup")
+			return err
+		}
+		for _, edgeID := range ids {
+			if err := OrganizationBrandingSettingEdgeCleanup(ctx, edgeID); err != nil {
+				logx.FromContext(ctx).Error().Err(err).Str("id", edgeID).Msg("error cleaning up organizationbrandingsetting edges")
+				return err
+			}
+		}
+	}
+	if exists, err := FromContext(ctx).OrganizationBrandingSetting.Query().Where((organizationbrandingsetting.HasOrganizationWith(organization.ID(id)))).Exist(ctx); err == nil && exists {
+		if err := PurgeOrganizationBrandingSettingHistory(ctx, organizationbrandingsetting.HasOrganizationWith(organization.ID(id))); err != nil {
+			return err
+		}
+		if organizationbrandingsettingCount, err := FromContext(ctx).OrganizationBrandingSetting.Delete().Where(organizationbrandingsetting.HasOrganizationWith(organization.ID(id))).Exec(ctx); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Int("count", organizationbrandingsettingCount).Msg("error deleting organizationbrandingsetting")
 			return err
 		}
 	}
@@ -1286,6 +1315,29 @@ func OrganizationEdgeCleanup(ctx context.Context, id string) error {
 		}
 		if programCount, err := FromContext(ctx).Program.Delete().Where(program.HasOwnerWith(organization.ID(id))).Exec(ctx); err != nil {
 			logx.FromContext(ctx).Error().Err(err).Int("count", programCount).Msg("error deleting program")
+			return err
+		}
+	}
+
+	{
+		ids, err := FromContext(ctx).Report.Query().Where(report.HasOwnerWith(organization.ID(id))).IDs(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("error querying report ids for cleanup")
+			return err
+		}
+		for _, edgeID := range ids {
+			if err := ReportEdgeCleanup(ctx, edgeID); err != nil {
+				logx.FromContext(ctx).Error().Err(err).Str("id", edgeID).Msg("error cleaning up report edges")
+				return err
+			}
+		}
+	}
+	if exists, err := FromContext(ctx).Report.Query().Where((report.HasOwnerWith(organization.ID(id)))).Exist(ctx); err == nil && exists {
+		if err := PurgeReportHistory(ctx, report.HasOwnerWith(organization.ID(id))); err != nil {
+			return err
+		}
+		if reportCount, err := FromContext(ctx).Report.Delete().Where(report.HasOwnerWith(organization.ID(id))).Exec(ctx); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Int("count", reportCount).Msg("error deleting report")
 			return err
 		}
 	}
@@ -2309,6 +2361,66 @@ func OrganizationEdgeCleanup(ctx context.Context, id string) error {
 		}
 	}
 
+	{
+		ids, err := FromContext(ctx).CheckResult.Query().Where(checkresult.HasOwnerWith(organization.ID(id))).IDs(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("error querying checkresult ids for cleanup")
+			return err
+		}
+		for _, edgeID := range ids {
+			if err := CheckResultEdgeCleanup(ctx, edgeID); err != nil {
+				logx.FromContext(ctx).Error().Err(err).Str("id", edgeID).Msg("error cleaning up checkresult edges")
+				return err
+			}
+		}
+	}
+	if exists, err := FromContext(ctx).CheckResult.Query().Where((checkresult.HasOwnerWith(organization.ID(id)))).Exist(ctx); err == nil && exists {
+		if checkresultCount, err := FromContext(ctx).CheckResult.Delete().Where(checkresult.HasOwnerWith(organization.ID(id))).Exec(ctx); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Int("count", checkresultCount).Msg("error deleting checkresult")
+			return err
+		}
+	}
+
+	{
+		ids, err := FromContext(ctx).ShareLink.Query().Where(sharelink.HasOwnerWith(organization.ID(id))).IDs(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("error querying sharelink ids for cleanup")
+			return err
+		}
+		for _, edgeID := range ids {
+			if err := ShareLinkEdgeCleanup(ctx, edgeID); err != nil {
+				logx.FromContext(ctx).Error().Err(err).Str("id", edgeID).Msg("error cleaning up sharelink edges")
+				return err
+			}
+		}
+	}
+	if exists, err := FromContext(ctx).ShareLink.Query().Where((sharelink.HasOwnerWith(organization.ID(id)))).Exist(ctx); err == nil && exists {
+		if sharelinkCount, err := FromContext(ctx).ShareLink.Delete().Where(sharelink.HasOwnerWith(organization.ID(id))).Exec(ctx); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Int("count", sharelinkCount).Msg("error deleting sharelink")
+			return err
+		}
+	}
+
+	{
+		ids, err := FromContext(ctx).ShareLinkAccessEvent.Query().Where(sharelinkaccessevent.HasOwnerWith(organization.ID(id))).IDs(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("error querying sharelinkaccessevent ids for cleanup")
+			return err
+		}
+		for _, edgeID := range ids {
+			if err := ShareLinkAccessEventEdgeCleanup(ctx, edgeID); err != nil {
+				logx.FromContext(ctx).Error().Err(err).Str("id", edgeID).Msg("error cleaning up sharelinkaccessevent edges")
+				return err
+			}
+		}
+	}
+	if exists, err := FromContext(ctx).ShareLinkAccessEvent.Query().Where((sharelinkaccessevent.HasOwnerWith(organization.ID(id)))).Exist(ctx); err == nil && exists {
+		if sharelinkaccesseventCount, err := FromContext(ctx).ShareLinkAccessEvent.Delete().Where(sharelinkaccessevent.HasOwnerWith(organization.ID(id))).Exec(ctx); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Int("count", sharelinkaccesseventCount).Msg("error deleting sharelinkaccessevent")
+			return err
+		}
+	}
+
 	if exists, err := FromContext(ctx).OrgMembership.Query().Where((orgmembership.HasOrganizationWith(organization.ID(id)))).Exist(ctx); err == nil && exists {
 		if err := PurgeOrgMembershipHistory(ctx, orgmembership.HasOrganizationWith(organization.ID(id))); err != nil {
 			return err
@@ -2319,6 +2431,13 @@ func OrganizationEdgeCleanup(ctx context.Context, id string) error {
 			return err
 		}
 	}
+
+	return nil
+}
+
+func OrganizationBrandingSettingEdgeCleanup(ctx context.Context, id string) error {
+	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
+	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
 
 	return nil
 }
@@ -2390,6 +2509,31 @@ func RemediationEdgeCleanup(ctx context.Context, id string) error {
 	return nil
 }
 
+func ReportEdgeCleanup(ctx context.Context, id string) error {
+	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
+	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
+
+	if exists, err := FromContext(ctx).ReportMembership.Query().Where((reportmembership.HasReportWith(report.ID(id)))).Exist(ctx); err == nil && exists {
+		if err := PurgeReportMembershipHistory(ctx, reportmembership.HasReportWith(report.ID(id))); err != nil {
+			return err
+		}
+
+		if reportmembershipCount, err := FromContext(ctx).ReportMembership.Delete().Where(reportmembership.HasReportWith(report.ID(id))).Exec(ctx); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Int("count", reportmembershipCount).Msg("error deleting reportmembership")
+			return err
+		}
+	}
+
+	return nil
+}
+
+func ReportMembershipEdgeCleanup(ctx context.Context, id string) error {
+	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
+	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
+
+	return nil
+}
+
 func ReviewEdgeCleanup(ctx context.Context, id string) error {
 	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
 	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
@@ -2412,6 +2556,20 @@ func SLADefinitionEdgeCleanup(ctx context.Context, id string) error {
 }
 
 func ScanEdgeCleanup(ctx context.Context, id string) error {
+	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
+	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
+
+	return nil
+}
+
+func ShareLinkEdgeCleanup(ctx context.Context, id string) error {
+	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
+	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
+
+	return nil
+}
+
+func ShareLinkAccessEventEdgeCleanup(ctx context.Context, id string) error {
 	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
 	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
 
@@ -3118,6 +3276,17 @@ func UserEdgeCleanup(ctx context.Context, id string) error {
 		}
 	}
 
+	if exists, err := FromContext(ctx).ReportMembership.Query().Where((reportmembership.HasUserWith(user.ID(id)))).Exist(ctx); err == nil && exists {
+		if err := PurgeReportMembershipHistory(ctx, reportmembership.HasUserWith(user.ID(id))); err != nil {
+			return err
+		}
+
+		if reportmembershipCount, err := FromContext(ctx).ReportMembership.Delete().Where(reportmembership.HasUserWith(user.ID(id))).Exec(ctx); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Int("count", reportmembershipCount).Msg("error deleting reportmembership")
+			return err
+		}
+	}
+
 	return nil
 }
 
@@ -3251,4 +3420,113 @@ func WorkflowProposalEdgeCleanup(ctx context.Context, id string) error {
 	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
 
 	return nil
+}
+
+// registers each schema's edge cleanup for EdgeCleanupFor, outside of code generation only
+func init() {
+	edgeCleanups["APIToken"] = APITokenEdgeCleanup
+	edgeCleanups["ActionPlan"] = ActionPlanEdgeCleanup
+	edgeCleanups["Assessment"] = AssessmentEdgeCleanup
+	edgeCleanups["AssessmentPolicy"] = AssessmentPolicyEdgeCleanup
+	edgeCleanups["AssessmentResponse"] = AssessmentResponseEdgeCleanup
+	edgeCleanups["Asset"] = AssetEdgeCleanup
+	edgeCleanups["Campaign"] = CampaignEdgeCleanup
+	edgeCleanups["CampaignTarget"] = CampaignTargetEdgeCleanup
+	edgeCleanups["CheckResult"] = CheckResultEdgeCleanup
+	edgeCleanups["Contact"] = ContactEdgeCleanup
+	edgeCleanups["Control"] = ControlEdgeCleanup
+	edgeCleanups["ControlImplementation"] = ControlImplementationEdgeCleanup
+	edgeCleanups["ControlObjective"] = ControlObjectiveEdgeCleanup
+	edgeCleanups["CustomDomain"] = CustomDomainEdgeCleanup
+	edgeCleanups["CustomTypeEnum"] = CustomTypeEnumEdgeCleanup
+	edgeCleanups["DNSVerification"] = DNSVerificationEdgeCleanup
+	edgeCleanups["DirectoryAccount"] = DirectoryAccountEdgeCleanup
+	edgeCleanups["DirectoryGroup"] = DirectoryGroupEdgeCleanup
+	edgeCleanups["DirectoryMembership"] = DirectoryMembershipEdgeCleanup
+	edgeCleanups["Discussion"] = DiscussionEdgeCleanup
+	edgeCleanups["DocumentData"] = DocumentDataEdgeCleanup
+	edgeCleanups["EmailTemplate"] = EmailTemplateEdgeCleanup
+	edgeCleanups["EmailVerificationToken"] = EmailVerificationTokenEdgeCleanup
+	edgeCleanups["Entity"] = EntityEdgeCleanup
+	edgeCleanups["EntityType"] = EntityTypeEdgeCleanup
+	edgeCleanups["Event"] = EventEdgeCleanup
+	edgeCleanups["Evidence"] = EvidenceEdgeCleanup
+	edgeCleanups["Export"] = ExportEdgeCleanup
+	edgeCleanups["File"] = FileEdgeCleanup
+	edgeCleanups["FileDownloadToken"] = FileDownloadTokenEdgeCleanup
+	edgeCleanups["Finding"] = FindingEdgeCleanup
+	edgeCleanups["FindingControl"] = FindingControlEdgeCleanup
+	edgeCleanups["Group"] = GroupEdgeCleanup
+	edgeCleanups["GroupMembership"] = GroupMembershipEdgeCleanup
+	edgeCleanups["GroupSetting"] = GroupSettingEdgeCleanup
+	edgeCleanups["Hush"] = HushEdgeCleanup
+	edgeCleanups["IdentityHolder"] = IdentityHolderEdgeCleanup
+	edgeCleanups["ImpersonationEvent"] = ImpersonationEventEdgeCleanup
+	edgeCleanups["Integration"] = IntegrationEdgeCleanup
+	edgeCleanups["IntegrationRun"] = IntegrationRunEdgeCleanup
+	edgeCleanups["IntegrationWebhook"] = IntegrationWebhookEdgeCleanup
+	edgeCleanups["InternalPolicy"] = InternalPolicyEdgeCleanup
+	edgeCleanups["Invite"] = InviteEdgeCleanup
+	edgeCleanups["MappableDomain"] = MappableDomainEdgeCleanup
+	edgeCleanups["MappedControl"] = MappedControlEdgeCleanup
+	edgeCleanups["Narrative"] = NarrativeEdgeCleanup
+	edgeCleanups["Note"] = NoteEdgeCleanup
+	edgeCleanups["Notification"] = NotificationEdgeCleanup
+	edgeCleanups["NotificationPreference"] = NotificationPreferenceEdgeCleanup
+	edgeCleanups["NotificationTemplate"] = NotificationTemplateEdgeCleanup
+	edgeCleanups["Onboarding"] = OnboardingEdgeCleanup
+	edgeCleanups["OrgMembership"] = OrgMembershipEdgeCleanup
+	edgeCleanups["OrgModule"] = OrgModuleEdgeCleanup
+	edgeCleanups["OrgPrice"] = OrgPriceEdgeCleanup
+	edgeCleanups["OrgProduct"] = OrgProductEdgeCleanup
+	edgeCleanups["OrgSubscription"] = OrgSubscriptionEdgeCleanup
+	edgeCleanups["Organization"] = OrganizationEdgeCleanup
+	edgeCleanups["OrganizationBrandingSetting"] = OrganizationBrandingSettingEdgeCleanup
+	edgeCleanups["OrganizationSetting"] = OrganizationSettingEdgeCleanup
+	edgeCleanups["PasswordResetToken"] = PasswordResetTokenEdgeCleanup
+	edgeCleanups["PersonalAccessToken"] = PersonalAccessTokenEdgeCleanup
+	edgeCleanups["Platform"] = PlatformEdgeCleanup
+	edgeCleanups["Procedure"] = ProcedureEdgeCleanup
+	edgeCleanups["Program"] = ProgramEdgeCleanup
+	edgeCleanups["ProgramMembership"] = ProgramMembershipEdgeCleanup
+	edgeCleanups["Remediation"] = RemediationEdgeCleanup
+	edgeCleanups["Report"] = ReportEdgeCleanup
+	edgeCleanups["ReportMembership"] = ReportMembershipEdgeCleanup
+	edgeCleanups["Review"] = ReviewEdgeCleanup
+	edgeCleanups["Risk"] = RiskEdgeCleanup
+	edgeCleanups["SLADefinition"] = SLADefinitionEdgeCleanup
+	edgeCleanups["Scan"] = ScanEdgeCleanup
+	edgeCleanups["ShareLink"] = ShareLinkEdgeCleanup
+	edgeCleanups["ShareLinkAccessEvent"] = ShareLinkAccessEventEdgeCleanup
+	edgeCleanups["Standard"] = StandardEdgeCleanup
+	edgeCleanups["Subcontrol"] = SubcontrolEdgeCleanup
+	edgeCleanups["Subprocessor"] = SubprocessorEdgeCleanup
+	edgeCleanups["Subscriber"] = SubscriberEdgeCleanup
+	edgeCleanups["SystemDetail"] = SystemDetailEdgeCleanup
+	edgeCleanups["TFASetting"] = TFASettingEdgeCleanup
+	edgeCleanups["TagDefinition"] = TagDefinitionEdgeCleanup
+	edgeCleanups["Task"] = TaskEdgeCleanup
+	edgeCleanups["Template"] = TemplateEdgeCleanup
+	edgeCleanups["TrustCenter"] = TrustCenterEdgeCleanup
+	edgeCleanups["TrustCenterCompliance"] = TrustCenterComplianceEdgeCleanup
+	edgeCleanups["TrustCenterDoc"] = TrustCenterDocEdgeCleanup
+	edgeCleanups["TrustCenterEntity"] = TrustCenterEntityEdgeCleanup
+	edgeCleanups["TrustCenterFAQ"] = TrustCenterFAQEdgeCleanup
+	edgeCleanups["TrustCenterNDARequest"] = TrustCenterNDARequestEdgeCleanup
+	edgeCleanups["TrustCenterSetting"] = TrustCenterSettingEdgeCleanup
+	edgeCleanups["TrustCenterSubprocessor"] = TrustCenterSubprocessorEdgeCleanup
+	edgeCleanups["TrustCenterWatermarkConfig"] = TrustCenterWatermarkConfigEdgeCleanup
+	edgeCleanups["User"] = UserEdgeCleanup
+	edgeCleanups["UserSetting"] = UserSettingEdgeCleanup
+	edgeCleanups["VendorRiskScore"] = VendorRiskScoreEdgeCleanup
+	edgeCleanups["VendorScoringConfig"] = VendorScoringConfigEdgeCleanup
+	edgeCleanups["Vulnerability"] = VulnerabilityEdgeCleanup
+	edgeCleanups["Webauthn"] = WebauthnEdgeCleanup
+	edgeCleanups["WorkflowAssignment"] = WorkflowAssignmentEdgeCleanup
+	edgeCleanups["WorkflowAssignmentTarget"] = WorkflowAssignmentTargetEdgeCleanup
+	edgeCleanups["WorkflowDefinition"] = WorkflowDefinitionEdgeCleanup
+	edgeCleanups["WorkflowEvent"] = WorkflowEventEdgeCleanup
+	edgeCleanups["WorkflowInstance"] = WorkflowInstanceEdgeCleanup
+	edgeCleanups["WorkflowObjectRef"] = WorkflowObjectRefEdgeCleanup
+	edgeCleanups["WorkflowProposal"] = WorkflowProposalEdgeCleanup
 }

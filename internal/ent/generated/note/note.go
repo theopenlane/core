@@ -67,6 +67,12 @@ const (
 	EdgeInternalPolicy = "internal_policy"
 	// EdgeReview holds the string denoting the review edge name in mutations.
 	EdgeReview = "review"
+	// EdgeVulnerability holds the string denoting the vulnerability edge name in mutations.
+	EdgeVulnerability = "vulnerability"
+	// EdgeFinding holds the string denoting the finding edge name in mutations.
+	EdgeFinding = "finding"
+	// EdgeControlImplementation holds the string denoting the control_implementation edge name in mutations.
+	EdgeControlImplementation = "control_implementation"
 	// EdgeEvidence holds the string denoting the evidence edge name in mutations.
 	EdgeEvidence = "evidence"
 	// EdgeTrustCenter holds the string denoting the trust_center edge name in mutations.
@@ -135,6 +141,27 @@ const (
 	ReviewInverseTable = "reviews"
 	// ReviewColumn is the table column denoting the review relation/edge.
 	ReviewColumn = "review_comments"
+	// VulnerabilityTable is the table that holds the vulnerability relation/edge.
+	VulnerabilityTable = "notes"
+	// VulnerabilityInverseTable is the table name for the Vulnerability entity.
+	// It exists in this package in order to avoid circular dependency with the "vulnerability" package.
+	VulnerabilityInverseTable = "vulnerabilities"
+	// VulnerabilityColumn is the table column denoting the vulnerability relation/edge.
+	VulnerabilityColumn = "vulnerability_comments"
+	// FindingTable is the table that holds the finding relation/edge.
+	FindingTable = "notes"
+	// FindingInverseTable is the table name for the Finding entity.
+	// It exists in this package in order to avoid circular dependency with the "finding" package.
+	FindingInverseTable = "findings"
+	// FindingColumn is the table column denoting the finding relation/edge.
+	FindingColumn = "finding_comments"
+	// ControlImplementationTable is the table that holds the control_implementation relation/edge.
+	ControlImplementationTable = "notes"
+	// ControlImplementationInverseTable is the table name for the ControlImplementation entity.
+	// It exists in this package in order to avoid circular dependency with the "controlimplementation" package.
+	ControlImplementationInverseTable = "control_implementations"
+	// ControlImplementationColumn is the table column denoting the control_implementation relation/edge.
+	ControlImplementationColumn = "control_implementation_comments"
 	// EvidenceTable is the table that holds the evidence relation/edge.
 	EvidenceTable = "notes"
 	// EvidenceInverseTable is the table name for the Evidence entity.
@@ -199,6 +226,7 @@ var Columns = []string{
 // table and are not defined as standalone fields in the schema.
 var ForeignKeys = []string{
 	"control_comments",
+	"control_implementation_comments",
 	"entity_notes",
 	"evidence_comments",
 	"finding_comments",
@@ -235,7 +263,7 @@ func ValidColumn(column string) bool {
 //	import _ "github.com/theopenlane/core/v2/internal/ent/generated/runtime"
 var (
 	Hooks        [10]ent.Hook
-	Interceptors [3]ent.Interceptor
+	Interceptors [4]ent.Interceptor
 	Policy       ent.Policy
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
@@ -406,6 +434,27 @@ func ByReviewField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByVulnerabilityField orders the results by vulnerability field.
+func ByVulnerabilityField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newVulnerabilityStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByFindingField orders the results by finding field.
+func ByFindingField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newFindingStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByControlImplementationField orders the results by control_implementation field.
+func ByControlImplementationField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newControlImplementationStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByEvidenceField orders the results by evidence field.
 func ByEvidenceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -508,6 +557,27 @@ func newReviewStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ReviewInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, ReviewTable, ReviewColumn),
+	)
+}
+func newVulnerabilityStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(VulnerabilityInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, VulnerabilityTable, VulnerabilityColumn),
+	)
+}
+func newFindingStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(FindingInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, FindingTable, FindingColumn),
+	)
+}
+func newControlImplementationStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ControlImplementationInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, ControlImplementationTable, ControlImplementationColumn),
 	)
 }
 func newEvidenceStep() *sqlgraph.Step {

@@ -13,8 +13,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/logx"
 )
 
 // CreateOrganization is the resolver for the createOrganization field.
@@ -55,6 +55,13 @@ func (r *mutationResolver) UpdateOrganization(ctx context.Context, id string, in
 		logx.FromContext(ctx).Error().Str("organization_id", id).Err(err).Msg("failed to get organization")
 
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "organization"})
+	}
+
+	// the setting edge can only point at the organization's own setting
+	if input.SettingID != nil {
+		if _, err := orgSettingID(ctx, id, input.SettingID); err != nil {
+			return nil, err
+		}
 	}
 
 	// setup update request

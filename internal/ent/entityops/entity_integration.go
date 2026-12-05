@@ -45,10 +45,20 @@ var ActionPlanFields = struct {
 	ExternalContents FieldDescriptor
 	// ExternalFileID is the external_file_id field
 	ExternalFileID FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
 	// ImprovementSuggestions is the improvement_suggestions field
 	ImprovementSuggestions FieldDescriptor
 	// InternalNotes is the internal_notes field
 	InternalNotes FieldDescriptor
+	// InternalOwner is the internal_owner field
+	InternalOwner FieldDescriptor
+	// InternalOwnerGroupID is the internal_owner_group_id field
+	InternalOwnerGroupID FieldDescriptor
+	// InternalOwnerIdentityHolderID is the internal_owner_identity_holder_id field
+	InternalOwnerIdentityHolderID FieldDescriptor
+	// InternalOwnerUserID is the internal_owner_user_id field
+	InternalOwnerUserID FieldDescriptor
 	// ManagementMode is the management_mode field
 	ManagementMode FieldDescriptor
 	// Metadata is the metadata field
@@ -99,9 +109,14 @@ var ActionPlanFields = struct {
 	DismissedTagSuggestions:         FieldDescriptor{Name: "dismissed_tag_suggestions", Label: "DismissedTagSuggestions", Type: "[]string", InputKey: "dismissed_tag_suggestions", Clearable: true},
 	DueDate:                         FieldDescriptor{Name: "due_date", Label: "DueDate", Type: "time.Time", InputKey: "due_date", Clearable: true},
 	ExternalContents:                FieldDescriptor{Name: "external_contents", Label: "ExternalContents", Type: "string", MatchKey: true, InputKey: "external_contents", Clearable: true},
-	ExternalFileID:                  FieldDescriptor{Name: "external_file_id", Label: "ExternalFileID", Type: "string", MatchKey: true, InputKey: "external_file_id", LookupKey: true, Clearable: true},
+	ExternalFileID:                  FieldDescriptor{Name: "external_file_id", Label: "ExternalFileID", Type: "string", MatchKey: true, InputKey: "external_file_id", Clearable: true},
+	ExternalID:                      FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
 	ImprovementSuggestions:          FieldDescriptor{Name: "improvement_suggestions", Label: "ImprovementSuggestions", Type: "[]string", InputKey: "improvement_suggestions", Clearable: true},
 	InternalNotes:                   FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+	InternalOwner:                   FieldDescriptor{Name: "internal_owner", Label: "InternalOwner", Type: "string", MatchKey: true, InputKey: "internal_owner", Clearable: true},
+	InternalOwnerGroupID:            FieldDescriptor{Name: "internal_owner_group_id", Label: "InternalOwnerGroupID", Type: "string", MatchKey: true, InputKey: "internal_owner_group_id", Clearable: true},
+	InternalOwnerIdentityHolderID:   FieldDescriptor{Name: "internal_owner_identity_holder_id", Label: "InternalOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "internal_owner_identity_holder_id", Clearable: true},
+	InternalOwnerUserID:             FieldDescriptor{Name: "internal_owner_user_id", Label: "InternalOwnerUserID", Type: "string", MatchKey: true, InputKey: "internal_owner_user_id", Clearable: true},
 	ManagementMode:                  FieldDescriptor{Name: "management_mode", Label: "ManagementMode", Type: "enums.DocumentManagementMode", InputKey: "management_mode", Clearable: true},
 	Metadata:                        FieldDescriptor{Name: "metadata", Label: "Metadata", Type: "map[string]interface {}", InputKey: "metadata", Clearable: true, Volatile: true},
 	Name:                            FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name", DisplayKey: true},
@@ -118,6 +133,58 @@ var ActionPlanFields = struct {
 	Tags:                            FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
 	Title:                           FieldDescriptor{Name: "title", Label: "Title", Type: "string", MatchKey: true, InputKey: "title"},
 	URL:                             FieldDescriptor{Name: "url", Label: "URL", Type: "string", MatchKey: true, InputKey: "url", Clearable: true},
+}
+
+// AssessmentFields indexes the provider-mappable fields of Assessment
+var AssessmentFields = struct {
+	// AssessmentType is the assessment_type field
+	AssessmentType FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// InternalNotes is the internal_notes field
+	InternalNotes FieldDescriptor
+	// Jsonconfig is the jsonconfig field
+	Jsonconfig FieldDescriptor
+	// Name is the name field
+	Name FieldDescriptor
+	// ResponseDueDuration is the response_due_duration field
+	ResponseDueDuration FieldDescriptor
+	// SystemInternalID is the system_internal_id field
+	SystemInternalID FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+	// TemplateID is the template_id field
+	TemplateID FieldDescriptor
+	// Uischema is the uischema field
+	Uischema FieldDescriptor
+}{
+	AssessmentType:      FieldDescriptor{Name: "assessment_type", Label: "AssessmentType", Type: "enums.AssessmentType", InputKey: "assessment_type"},
+	ExternalID:          FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	InternalNotes:       FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+	Jsonconfig:          FieldDescriptor{Name: "jsonconfig", Label: "Jsonconfig", Type: "map[string]interface {}", InputKey: "jsonconfig", Clearable: true},
+	Name:                FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name"},
+	ResponseDueDuration: FieldDescriptor{Name: "response_due_duration", Label: "ResponseDueDuration", Type: "int64", WorkflowEligible: true, InputKey: "response_due_duration", Clearable: true},
+	SystemInternalID:    FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
+	Tags:                FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	TemplateID:          FieldDescriptor{Name: "template_id", Label: "TemplateID", Type: "string", MatchKey: true, InputKey: "template_id", Clearable: true},
+	Uischema:            FieldDescriptor{Name: "uischema", Label: "Uischema", Type: "map[string]interface {}", InputKey: "uischema", Clearable: true},
+}
+
+// AssessmentPolicyFields indexes the provider-mappable fields of AssessmentPolicy
+var AssessmentPolicyFields = struct {
+	// AssessmentID is the assessment_id field
+	AssessmentID FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// InternalPolicyID is the internal_policy_id field
+	InternalPolicyID FieldDescriptor
+	// PolicyRevision is the policy_revision field
+	PolicyRevision FieldDescriptor
+}{
+	AssessmentID:     FieldDescriptor{Name: "assessment_id", Label: "AssessmentID", Type: "string", MatchKey: true, InputKey: "assessment_id"},
+	ExternalID:       FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	InternalPolicyID: FieldDescriptor{Name: "internal_policy_id", Label: "InternalPolicyID", Type: "string", MatchKey: true, InputKey: "internal_policy_id"},
+	PolicyRevision:   FieldDescriptor{Name: "policy_revision", Label: "PolicyRevision", Type: "string", MatchKey: true, InputKey: "policy_revision", Clearable: true},
 }
 
 // AssetFields indexes the provider-mappable fields of Asset
@@ -160,6 +227,8 @@ var AssetFields = struct {
 	EnvironmentName FieldDescriptor
 	// EstimatedMonthlyCost is the estimated_monthly_cost field
 	EstimatedMonthlyCost FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
 	// Identifier is the identifier field
 	Identifier FieldDescriptor
 	// InternalNotes is the internal_notes field
@@ -220,6 +289,7 @@ var AssetFields = struct {
 	EnvironmentID:                 FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
 	EnvironmentName:               FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
 	EstimatedMonthlyCost:          FieldDescriptor{Name: "estimated_monthly_cost", Label: "EstimatedMonthlyCost", Type: "float64", InputKey: "estimated_monthly_cost", Clearable: true},
+	ExternalID:                    FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
 	Identifier:                    FieldDescriptor{Name: "identifier", Label: "Identifier", Type: "string", MatchKey: true, InputKey: "identifier", Clearable: true},
 	InternalNotes:                 FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
 	InternalOwner:                 FieldDescriptor{Name: "internal_owner", Label: "InternalOwner", Type: "string", MatchKey: true, InputKey: "internal_owner", Clearable: true},
@@ -235,11 +305,115 @@ var AssetFields = struct {
 	ScopeName:                     FieldDescriptor{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
 	SecurityTierID:                FieldDescriptor{Name: "security_tier_id", Label: "SecurityTierID", Type: "string", MatchKey: true, InputKey: "security_tier_id", Clearable: true},
 	SecurityTierName:              FieldDescriptor{Name: "security_tier_name", Label: "SecurityTierName", Type: "string", MatchKey: true, InputKey: "security_tier_name", Clearable: true, CaseInsensitive: true},
-	SourceIdentifier:              FieldDescriptor{Name: "source_identifier", Label: "SourceIdentifier", Type: "string", MatchKey: true, InputKey: "source_identifier", LookupKey: true, Clearable: true},
+	SourceIdentifier:              FieldDescriptor{Name: "source_identifier", Label: "SourceIdentifier", Type: "string", MatchKey: true, InputKey: "source_identifier", Clearable: true},
 	SourceType:                    FieldDescriptor{Name: "source_type", Label: "SourceType", Type: "enums.SourceType", InputKey: "source_type"},
 	SystemInternalID:              FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
 	Tags:                          FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
 	Website:                       FieldDescriptor{Name: "website", Label: "Website", Type: "string", MatchKey: true, InputKey: "website", Clearable: true},
+}
+
+// CampaignFields indexes the provider-mappable fields of Campaign
+var CampaignFields = struct {
+	// AssessmentID is the assessment_id field
+	AssessmentID FieldDescriptor
+	// CampaignType is the campaign_type field
+	CampaignType FieldDescriptor
+	// CompletedAt is the completed_at field
+	CompletedAt FieldDescriptor
+	// Description is the description field
+	Description FieldDescriptor
+	// DueDate is the due_date field
+	DueDate FieldDescriptor
+	// EmailBrandingID is the email_branding_id field
+	EmailBrandingID FieldDescriptor
+	// EmailTemplateID is the email_template_id field
+	EmailTemplateID FieldDescriptor
+	// EntityID is the entity_id field
+	EntityID FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// IntegrationID is the integration_id field
+	IntegrationID FieldDescriptor
+	// InternalOwner is the internal_owner field
+	InternalOwner FieldDescriptor
+	// InternalOwnerGroupID is the internal_owner_group_id field
+	InternalOwnerGroupID FieldDescriptor
+	// InternalOwnerIdentityHolderID is the internal_owner_identity_holder_id field
+	InternalOwnerIdentityHolderID FieldDescriptor
+	// InternalOwnerUserID is the internal_owner_user_id field
+	InternalOwnerUserID FieldDescriptor
+	// IsActive is the is_active field
+	IsActive FieldDescriptor
+	// IsRecurring is the is_recurring field
+	IsRecurring FieldDescriptor
+	// LastResentAt is the last_resent_at field
+	LastResentAt FieldDescriptor
+	// LastRunAt is the last_run_at field
+	LastRunAt FieldDescriptor
+	// LaunchedAt is the launched_at field
+	LaunchedAt FieldDescriptor
+	// Metadata is the metadata field
+	Metadata FieldDescriptor
+	// Name is the name field
+	Name FieldDescriptor
+	// NextRunAt is the next_run_at field
+	NextRunAt FieldDescriptor
+	// RecipientCount is the recipient_count field
+	RecipientCount FieldDescriptor
+	// RecurrenceEndAt is the recurrence_end_at field
+	RecurrenceEndAt FieldDescriptor
+	// RecurrenceFrequency is the recurrence_frequency field
+	RecurrenceFrequency FieldDescriptor
+	// RecurrenceInterval is the recurrence_interval field
+	RecurrenceInterval FieldDescriptor
+	// RecurrenceTimezone is the recurrence_timezone field
+	RecurrenceTimezone FieldDescriptor
+	// ResendCount is the resend_count field
+	ResendCount FieldDescriptor
+	// ScheduledAt is the scheduled_at field
+	ScheduledAt FieldDescriptor
+	// Status is the status field
+	Status FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+	// TemplateID is the template_id field
+	TemplateID FieldDescriptor
+	// TrustCenterID is the trust_center_id field
+	TrustCenterID FieldDescriptor
+}{
+	AssessmentID:                  FieldDescriptor{Name: "assessment_id", Label: "AssessmentID", Type: "string", MatchKey: true, InputKey: "assessment_id", Clearable: true},
+	CampaignType:                  FieldDescriptor{Name: "campaign_type", Label: "CampaignType", Type: "enums.CampaignType", InputKey: "campaign_type"},
+	CompletedAt:                   FieldDescriptor{Name: "completed_at", Label: "CompletedAt", Type: "models.DateTime", InputKey: "completed_at", Clearable: true},
+	Description:                   FieldDescriptor{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true},
+	DueDate:                       FieldDescriptor{Name: "due_date", Label: "DueDate", Type: "models.DateTime", WorkflowEligible: true, InputKey: "due_date", Clearable: true},
+	EmailBrandingID:               FieldDescriptor{Name: "email_branding_id", Label: "EmailBrandingID", Type: "string", MatchKey: true, InputKey: "email_branding_id", Clearable: true},
+	EmailTemplateID:               FieldDescriptor{Name: "email_template_id", Label: "EmailTemplateID", Type: "string", MatchKey: true, InputKey: "email_template_id", Clearable: true},
+	EntityID:                      FieldDescriptor{Name: "entity_id", Label: "EntityID", Type: "string", MatchKey: true, InputKey: "entity_id", Clearable: true},
+	ExternalID:                    FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	IntegrationID:                 FieldDescriptor{Name: "integration_id", Label: "IntegrationID", Type: "string", MatchKey: true, InputKey: "integration_id", Clearable: true},
+	InternalOwner:                 FieldDescriptor{Name: "internal_owner", Label: "InternalOwner", Type: "string", MatchKey: true, InputKey: "internal_owner", Clearable: true},
+	InternalOwnerGroupID:          FieldDescriptor{Name: "internal_owner_group_id", Label: "InternalOwnerGroupID", Type: "string", MatchKey: true, InputKey: "internal_owner_group_id", Clearable: true},
+	InternalOwnerIdentityHolderID: FieldDescriptor{Name: "internal_owner_identity_holder_id", Label: "InternalOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "internal_owner_identity_holder_id", Clearable: true},
+	InternalOwnerUserID:           FieldDescriptor{Name: "internal_owner_user_id", Label: "InternalOwnerUserID", Type: "string", MatchKey: true, InputKey: "internal_owner_user_id", Clearable: true},
+	IsActive:                      FieldDescriptor{Name: "is_active", Label: "IsActive", Type: "bool", WorkflowEligible: true, InputKey: "is_active"},
+	IsRecurring:                   FieldDescriptor{Name: "is_recurring", Label: "IsRecurring", Type: "bool", WorkflowEligible: true, InputKey: "is_recurring"},
+	LastResentAt:                  FieldDescriptor{Name: "last_resent_at", Label: "LastResentAt", Type: "models.DateTime", InputKey: "last_resent_at", Clearable: true},
+	LastRunAt:                     FieldDescriptor{Name: "last_run_at", Label: "LastRunAt", Type: "models.DateTime", InputKey: "last_run_at", Clearable: true},
+	LaunchedAt:                    FieldDescriptor{Name: "launched_at", Label: "LaunchedAt", Type: "models.DateTime", InputKey: "launched_at", Clearable: true},
+	Metadata:                      FieldDescriptor{Name: "metadata", Label: "Metadata", Type: "map[string]interface {}", InputKey: "metadata", Clearable: true},
+	Name:                          FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name"},
+	NextRunAt:                     FieldDescriptor{Name: "next_run_at", Label: "NextRunAt", Type: "models.DateTime", InputKey: "next_run_at", Clearable: true},
+	RecipientCount:                FieldDescriptor{Name: "recipient_count", Label: "RecipientCount", Type: "int", WorkflowEligible: true, InputKey: "recipient_count", Clearable: true},
+	RecurrenceEndAt:               FieldDescriptor{Name: "recurrence_end_at", Label: "RecurrenceEndAt", Type: "models.DateTime", InputKey: "recurrence_end_at", Clearable: true},
+	RecurrenceFrequency:           FieldDescriptor{Name: "recurrence_frequency", Label: "RecurrenceFrequency", Type: "enums.Frequency", WorkflowEligible: true, InputKey: "recurrence_frequency", Clearable: true},
+	RecurrenceInterval:            FieldDescriptor{Name: "recurrence_interval", Label: "RecurrenceInterval", Type: "int", InputKey: "recurrence_interval", Clearable: true},
+	RecurrenceTimezone:            FieldDescriptor{Name: "recurrence_timezone", Label: "RecurrenceTimezone", Type: "string", MatchKey: true, InputKey: "recurrence_timezone", Clearable: true},
+	ResendCount:                   FieldDescriptor{Name: "resend_count", Label: "ResendCount", Type: "int", WorkflowEligible: true, InputKey: "resend_count", Clearable: true},
+	ScheduledAt:                   FieldDescriptor{Name: "scheduled_at", Label: "ScheduledAt", Type: "models.DateTime", WorkflowEligible: true, InputKey: "scheduled_at", Clearable: true},
+	Status:                        FieldDescriptor{Name: "status", Label: "Status", Type: "enums.CampaignStatus", WorkflowEligible: true, InputKey: "status"},
+	Tags:                          FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	TemplateID:                    FieldDescriptor{Name: "template_id", Label: "TemplateID", Type: "string", MatchKey: true, InputKey: "template_id", Clearable: true},
+	TrustCenterID:                 FieldDescriptor{Name: "trust_center_id", Label: "TrustCenterID", Type: "string", MatchKey: true, InputKey: "trust_center_id", Clearable: true},
 }
 
 // CheckResultFields indexes the provider-mappable fields of CheckResult
@@ -262,7 +436,7 @@ var CheckResultFields = struct {
 	Details:          FieldDescriptor{Name: "details", Label: "Details", Type: "string", MatchKey: true, InputKey: "details", Clearable: true},
 	ExternalURI:      FieldDescriptor{Name: "external_uri", Label: "ExternalURI", Type: "string", MatchKey: true, InputKey: "external_uri", Clearable: true},
 	LastObservedAt:   FieldDescriptor{Name: "last_observed_at", Label: "LastObservedAt", Type: "models.DateTime", InputKey: "last_observed_at", Clearable: true, Volatile: true},
-	ParentExternalID: FieldDescriptor{Name: "parent_external_id", Label: "ParentExternalID", Type: "string", MatchKey: true, InputKey: "parent_external_id", LookupKey: true, Clearable: true},
+	ParentExternalID: FieldDescriptor{Name: "parent_external_id", Label: "ParentExternalID", Type: "string", MatchKey: true, InputKey: "parent_external_id", Clearable: true},
 	Source:           FieldDescriptor{Name: "source", Label: "Source", Type: "string", MatchKey: true, InputKey: "source"},
 	Status:           FieldDescriptor{Name: "status", Label: "Status", Type: "enums.CheckStatus", InputKey: "status"},
 	Tags:             FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
@@ -301,6 +475,281 @@ var ContactFields = struct {
 	Status:      FieldDescriptor{Name: "status", Label: "Status", Type: "enums.UserStatus", InputKey: "status"},
 	Tags:        FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
 	Title:       FieldDescriptor{Name: "title", Label: "Title", Type: "string", MatchKey: true, InputKey: "title", Clearable: true},
+}
+
+// ControlFields indexes the provider-mappable fields of Control
+var ControlFields = struct {
+	// Aliases is the aliases field
+	Aliases FieldDescriptor
+	// AssessmentMethods is the assessment_methods field
+	AssessmentMethods FieldDescriptor
+	// AssessmentObjectives is the assessment_objectives field
+	AssessmentObjectives FieldDescriptor
+	// AuditorReferenceID is the auditor_reference_id field
+	AuditorReferenceID FieldDescriptor
+	// Category is the category field
+	Category FieldDescriptor
+	// CategoryID is the category_id field
+	CategoryID FieldDescriptor
+	// ControlKindID is the control_kind_id field
+	ControlKindID FieldDescriptor
+	// ControlKindName is the control_kind_name field
+	ControlKindName FieldDescriptor
+	// ControlOriginID is the control_origin_id field
+	ControlOriginID FieldDescriptor
+	// ControlOriginName is the control_origin_name field
+	ControlOriginName FieldDescriptor
+	// ControlOwnerID is the control_owner_id field
+	ControlOwnerID FieldDescriptor
+	// ControlQuestions is the control_questions field
+	ControlQuestions FieldDescriptor
+	// DelegateID is the delegate_id field
+	DelegateID FieldDescriptor
+	// Description is the description field
+	Description FieldDescriptor
+	// DescriptionJSON is the description_json field
+	DescriptionJSON FieldDescriptor
+	// EnvironmentID is the environment_id field
+	EnvironmentID FieldDescriptor
+	// EnvironmentName is the environment_name field
+	EnvironmentName FieldDescriptor
+	// EvidenceRequests is the evidence_requests field
+	EvidenceRequests FieldDescriptor
+	// ExampleEvidence is the example_evidence field
+	ExampleEvidence FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// ExternalUUID is the external_uuid field
+	ExternalUUID FieldDescriptor
+	// ImplementationDescription is the implementation_description field
+	ImplementationDescription FieldDescriptor
+	// ImplementationGuidance is the implementation_guidance field
+	ImplementationGuidance FieldDescriptor
+	// ImplementationStatus is the implementation_status field
+	ImplementationStatus FieldDescriptor
+	// InternalNotes is the internal_notes field
+	InternalNotes FieldDescriptor
+	// MappedCategories is the mapped_categories field
+	MappedCategories FieldDescriptor
+	// PublicRepresentation is the public_representation field
+	PublicRepresentation FieldDescriptor
+	// RefCode is the ref_code field
+	RefCode FieldDescriptor
+	// ReferenceFrameworkRevision is the reference_framework_revision field
+	ReferenceFrameworkRevision FieldDescriptor
+	// ReferenceID is the reference_id field
+	ReferenceID FieldDescriptor
+	// References is the references field
+	References FieldDescriptor
+	// ResponsiblePartyID is the responsible_party_id field
+	ResponsiblePartyID FieldDescriptor
+	// ScopeID is the scope_id field
+	ScopeID FieldDescriptor
+	// ScopeName is the scope_name field
+	ScopeName FieldDescriptor
+	// Source is the source field
+	Source FieldDescriptor
+	// SourceName is the source_name field
+	SourceName FieldDescriptor
+	// StandardID is the standard_id field
+	StandardID FieldDescriptor
+	// Status is the status field
+	Status FieldDescriptor
+	// Subcategory is the subcategory field
+	Subcategory FieldDescriptor
+	// SystemInternalID is the system_internal_id field
+	SystemInternalID FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+	// TestingProcedures is the testing_procedures field
+	TestingProcedures FieldDescriptor
+	// Title is the title field
+	Title FieldDescriptor
+	// TrustCenterVisibility is the trust_center_visibility field
+	TrustCenterVisibility FieldDescriptor
+}{
+	Aliases:                    FieldDescriptor{Name: "aliases", Label: "Aliases", Type: "[]string", InputKey: "aliases", Clearable: true},
+	AssessmentMethods:          FieldDescriptor{Name: "assessment_methods", Label: "AssessmentMethods", Type: "[]models.AssessmentMethod", InputKey: "assessment_methods", Clearable: true},
+	AssessmentObjectives:       FieldDescriptor{Name: "assessment_objectives", Label: "AssessmentObjectives", Type: "[]models.AssessmentObjective", InputKey: "assessment_objectives", Clearable: true},
+	AuditorReferenceID:         FieldDescriptor{Name: "auditor_reference_id", Label: "AuditorReferenceID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "auditor_reference_id", Clearable: true},
+	Category:                   FieldDescriptor{Name: "category", Label: "Category", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "category", Clearable: true},
+	CategoryID:                 FieldDescriptor{Name: "category_id", Label: "CategoryID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "category_id", Clearable: true},
+	ControlKindID:              FieldDescriptor{Name: "control_kind_id", Label: "ControlKindID", Type: "string", MatchKey: true, InputKey: "control_kind_id", Clearable: true},
+	ControlKindName:            FieldDescriptor{Name: "control_kind_name", Label: "ControlKindName", Type: "string", MatchKey: true, InputKey: "control_kind_name", Clearable: true, CaseInsensitive: true},
+	ControlOriginID:            FieldDescriptor{Name: "control_origin_id", Label: "ControlOriginID", Type: "string", MatchKey: true, InputKey: "control_origin_id", Clearable: true},
+	ControlOriginName:          FieldDescriptor{Name: "control_origin_name", Label: "ControlOriginName", Type: "string", MatchKey: true, InputKey: "control_origin_name", Clearable: true, CaseInsensitive: true},
+	ControlOwnerID:             FieldDescriptor{Name: "control_owner_id", Label: "ControlOwnerID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "control_owner_id", Clearable: true},
+	ControlQuestions:           FieldDescriptor{Name: "control_questions", Label: "ControlQuestions", Type: "[]string", InputKey: "control_questions", Clearable: true},
+	DelegateID:                 FieldDescriptor{Name: "delegate_id", Label: "DelegateID", Type: "string", MatchKey: true, InputKey: "delegate_id", Clearable: true},
+	Description:                FieldDescriptor{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true},
+	DescriptionJSON:            FieldDescriptor{Name: "description_json", Label: "DescriptionJSON", Type: "[]interface {}", InputKey: "description_json", Clearable: true},
+	EnvironmentID:              FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
+	EnvironmentName:            FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
+	EvidenceRequests:           FieldDescriptor{Name: "evidence_requests", Label: "EvidenceRequests", Type: "[]models.EvidenceRequests", InputKey: "evidence_requests", Clearable: true},
+	ExampleEvidence:            FieldDescriptor{Name: "example_evidence", Label: "ExampleEvidence", Type: "[]models.ExampleEvidence", InputKey: "example_evidence", Clearable: true},
+	ExternalID:                 FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	ExternalUUID:               FieldDescriptor{Name: "external_uuid", Label: "ExternalUUID", Type: "string", MatchKey: true, InputKey: "external_uuid", Clearable: true},
+	ImplementationDescription:  FieldDescriptor{Name: "implementation_description", Label: "ImplementationDescription", Type: "string", MatchKey: true, InputKey: "implementation_description", Clearable: true},
+	ImplementationGuidance:     FieldDescriptor{Name: "implementation_guidance", Label: "ImplementationGuidance", Type: "[]models.ImplementationGuidance", InputKey: "implementation_guidance", Clearable: true},
+	ImplementationStatus:       FieldDescriptor{Name: "implementation_status", Label: "ImplementationStatus", Type: "enums.ControlImplementationStatus", InputKey: "implementation_status", Clearable: true},
+	InternalNotes:              FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+	MappedCategories:           FieldDescriptor{Name: "mapped_categories", Label: "MappedCategories", Type: "[]string", InputKey: "mapped_categories", Clearable: true},
+	PublicRepresentation:       FieldDescriptor{Name: "public_representation", Label: "PublicRepresentation", Type: "string", MatchKey: true, InputKey: "public_representation", Clearable: true},
+	RefCode:                    FieldDescriptor{Name: "ref_code", Label: "RefCode", Type: "string", MatchKey: true, InputKey: "ref_code", WebhookPayload: true, MatchAlternatives: []string{"aliases"}},
+	ReferenceFrameworkRevision: FieldDescriptor{Name: "reference_framework_revision", Label: "ReferenceFrameworkRevision", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "reference_framework_revision", Clearable: true},
+	ReferenceID:                FieldDescriptor{Name: "reference_id", Label: "ReferenceID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "reference_id", Clearable: true},
+	References:                 FieldDescriptor{Name: "references", Label: "References", Type: "[]models.Reference", InputKey: "references", Clearable: true},
+	ResponsiblePartyID:         FieldDescriptor{Name: "responsible_party_id", Label: "ResponsiblePartyID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "responsible_party_id", Clearable: true},
+	ScopeID:                    FieldDescriptor{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
+	ScopeName:                  FieldDescriptor{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
+	Source:                     FieldDescriptor{Name: "source", Label: "Source", Type: "enums.ControlSource", InputKey: "source", Clearable: true},
+	SourceName:                 FieldDescriptor{Name: "source_name", Label: "SourceName", Type: "string", MatchKey: true, InputKey: "source_name", Clearable: true},
+	StandardID:                 FieldDescriptor{Name: "standard_id", Label: "StandardID", Type: "string", MatchKey: true, InputKey: "standard_id", Clearable: true},
+	Status:                     FieldDescriptor{Name: "status", Label: "Status", Type: "enums.ControlStatus", WorkflowEligible: true, InputKey: "status", Clearable: true, WebhookPayload: true},
+	Subcategory:                FieldDescriptor{Name: "subcategory", Label: "Subcategory", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "subcategory", Clearable: true},
+	SystemInternalID:           FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
+	Tags:                       FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	TestingProcedures:          FieldDescriptor{Name: "testing_procedures", Label: "TestingProcedures", Type: "[]models.TestingProcedures", InputKey: "testing_procedures", Clearable: true},
+	Title:                      FieldDescriptor{Name: "title", Label: "Title", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "title", DisplayKey: true, Clearable: true, WebhookPayload: true},
+	TrustCenterVisibility:      FieldDescriptor{Name: "trust_center_visibility", Label: "TrustCenterVisibility", Type: "enums.TrustCenterControlVisibility", InputKey: "trust_center_visibility", Clearable: true},
+}
+
+// ControlImplementationFields indexes the provider-mappable fields of ControlImplementation
+var ControlImplementationFields = struct {
+	// DelegateGroupID is the delegate_group_id field
+	DelegateGroupID FieldDescriptor
+	// DelegateIdentityHolderID is the delegate_identity_holder_id field
+	DelegateIdentityHolderID FieldDescriptor
+	// DelegateName is the delegate_name field
+	DelegateName FieldDescriptor
+	// DelegateUserID is the delegate_user_id field
+	DelegateUserID FieldDescriptor
+	// Details is the details field
+	Details FieldDescriptor
+	// DetailsJSON is the details_json field
+	DetailsJSON FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// ImplementationDate is the implementation_date field
+	ImplementationDate FieldDescriptor
+	// InternalNotes is the internal_notes field
+	InternalNotes FieldDescriptor
+	// InternalOwner is the internal_owner field
+	InternalOwner FieldDescriptor
+	// InternalOwnerGroupID is the internal_owner_group_id field
+	InternalOwnerGroupID FieldDescriptor
+	// InternalOwnerIdentityHolderID is the internal_owner_identity_holder_id field
+	InternalOwnerIdentityHolderID FieldDescriptor
+	// InternalOwnerUserID is the internal_owner_user_id field
+	InternalOwnerUserID FieldDescriptor
+	// Status is the status field
+	Status FieldDescriptor
+	// SystemInternalID is the system_internal_id field
+	SystemInternalID FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+	// Title is the title field
+	Title FieldDescriptor
+	// VerificationDate is the verification_date field
+	VerificationDate FieldDescriptor
+	// Verified is the verified field
+	Verified FieldDescriptor
+}{
+	DelegateGroupID:               FieldDescriptor{Name: "delegate_group_id", Label: "DelegateGroupID", Type: "string", MatchKey: true, InputKey: "delegate_group_id", Clearable: true},
+	DelegateIdentityHolderID:      FieldDescriptor{Name: "delegate_identity_holder_id", Label: "DelegateIdentityHolderID", Type: "string", MatchKey: true, InputKey: "delegate_identity_holder_id", Clearable: true},
+	DelegateName:                  FieldDescriptor{Name: "delegate_name", Label: "DelegateName", Type: "string", MatchKey: true, InputKey: "delegate_name", Clearable: true},
+	DelegateUserID:                FieldDescriptor{Name: "delegate_user_id", Label: "DelegateUserID", Type: "string", MatchKey: true, InputKey: "delegate_user_id", Clearable: true},
+	Details:                       FieldDescriptor{Name: "details", Label: "Details", Type: "string", MatchKey: true, InputKey: "details", Clearable: true},
+	DetailsJSON:                   FieldDescriptor{Name: "details_json", Label: "DetailsJSON", Type: "[]interface {}", InputKey: "details_json", Clearable: true},
+	ExternalID:                    FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	ImplementationDate:            FieldDescriptor{Name: "implementation_date", Label: "ImplementationDate", Type: "time.Time", InputKey: "implementation_date", Clearable: true},
+	InternalNotes:                 FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+	InternalOwner:                 FieldDescriptor{Name: "internal_owner", Label: "InternalOwner", Type: "string", MatchKey: true, InputKey: "internal_owner", Clearable: true},
+	InternalOwnerGroupID:          FieldDescriptor{Name: "internal_owner_group_id", Label: "InternalOwnerGroupID", Type: "string", MatchKey: true, InputKey: "internal_owner_group_id", Clearable: true},
+	InternalOwnerIdentityHolderID: FieldDescriptor{Name: "internal_owner_identity_holder_id", Label: "InternalOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "internal_owner_identity_holder_id", Clearable: true},
+	InternalOwnerUserID:           FieldDescriptor{Name: "internal_owner_user_id", Label: "InternalOwnerUserID", Type: "string", MatchKey: true, InputKey: "internal_owner_user_id", Clearable: true},
+	Status:                        FieldDescriptor{Name: "status", Label: "Status", Type: "enums.DocumentStatus", InputKey: "status", Clearable: true},
+	SystemInternalID:              FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
+	Tags:                          FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	Title:                         FieldDescriptor{Name: "title", Label: "Title", Type: "string", MatchKey: true, InputKey: "title", Clearable: true},
+	VerificationDate:              FieldDescriptor{Name: "verification_date", Label: "VerificationDate", Type: "time.Time", InputKey: "verification_date", Clearable: true},
+	Verified:                      FieldDescriptor{Name: "verified", Label: "Verified", Type: "bool", InputKey: "verified", Clearable: true},
+}
+
+// ControlObjectiveFields indexes the provider-mappable fields of ControlObjective
+var ControlObjectiveFields = struct {
+	// Category is the category field
+	Category FieldDescriptor
+	// ControlObjectiveType is the control_objective_type field
+	ControlObjectiveType FieldDescriptor
+	// DesiredOutcome is the desired_outcome field
+	DesiredOutcome FieldDescriptor
+	// DesiredOutcomeJSON is the desired_outcome_json field
+	DesiredOutcomeJSON FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// InternalNotes is the internal_notes field
+	InternalNotes FieldDescriptor
+	// Name is the name field
+	Name FieldDescriptor
+	// Revision is the revision field
+	Revision FieldDescriptor
+	// Source is the source field
+	Source FieldDescriptor
+	// Status is the status field
+	Status FieldDescriptor
+	// Subcategory is the subcategory field
+	Subcategory FieldDescriptor
+	// SystemInternalID is the system_internal_id field
+	SystemInternalID FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+}{
+	Category:             FieldDescriptor{Name: "category", Label: "Category", Type: "string", MatchKey: true, InputKey: "category", Clearable: true},
+	ControlObjectiveType: FieldDescriptor{Name: "control_objective_type", Label: "ControlObjectiveType", Type: "string", MatchKey: true, InputKey: "control_objective_type", Clearable: true},
+	DesiredOutcome:       FieldDescriptor{Name: "desired_outcome", Label: "DesiredOutcome", Type: "string", MatchKey: true, InputKey: "desired_outcome", Clearable: true},
+	DesiredOutcomeJSON:   FieldDescriptor{Name: "desired_outcome_json", Label: "DesiredOutcomeJSON", Type: "[]interface {}", InputKey: "desired_outcome_json", Clearable: true},
+	ExternalID:           FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	InternalNotes:        FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+	Name:                 FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name"},
+	Revision:             FieldDescriptor{Name: "revision", Label: "Revision", Type: "string", MatchKey: true, InputKey: "revision", Clearable: true},
+	Source:               FieldDescriptor{Name: "source", Label: "Source", Type: "enums.ControlSource", InputKey: "source", Clearable: true},
+	Status:               FieldDescriptor{Name: "status", Label: "Status", Type: "enums.ObjectiveStatus", InputKey: "status", Clearable: true},
+	Subcategory:          FieldDescriptor{Name: "subcategory", Label: "Subcategory", Type: "string", MatchKey: true, InputKey: "subcategory", Clearable: true},
+	SystemInternalID:     FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
+	Tags:                 FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+}
+
+// CustomTypeEnumFields indexes the provider-mappable fields of CustomTypeEnum
+var CustomTypeEnumFields = struct {
+	// Color is the color field
+	Color FieldDescriptor
+	// Description is the description field
+	Description FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// Field is the field field
+	Field FieldDescriptor
+	// Icon is the icon field
+	Icon FieldDescriptor
+	// InternalNotes is the internal_notes field
+	InternalNotes FieldDescriptor
+	// Name is the name field
+	Name FieldDescriptor
+	// ObjectType is the object_type field
+	ObjectType FieldDescriptor
+	// SystemInternalID is the system_internal_id field
+	SystemInternalID FieldDescriptor
+}{
+	Color:            FieldDescriptor{Name: "color", Label: "Color", Type: "string", MatchKey: true, InputKey: "color", Clearable: true},
+	Description:      FieldDescriptor{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true},
+	ExternalID:       FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	Field:            FieldDescriptor{Name: "field", Label: "Field", Type: "string", MatchKey: true, InputKey: "field"},
+	Icon:             FieldDescriptor{Name: "icon", Label: "Icon", Type: "string", MatchKey: true, InputKey: "icon", Clearable: true},
+	InternalNotes:    FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+	Name:             FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name"},
+	ObjectType:       FieldDescriptor{Name: "object_type", Label: "ObjectType", Type: "string", MatchKey: true, InputKey: "object_type"},
+	SystemInternalID: FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
 }
 
 // DirectoryAccountFields indexes the provider-mappable fields of DirectoryAccount
@@ -379,7 +828,7 @@ var DirectoryAccountFields = struct {
 	EmailAliases:     FieldDescriptor{Name: "email_aliases", Label: "EmailAliases", Type: "[]string", InputKey: "email_aliases", Clearable: true},
 	EnvironmentID:    FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
 	EnvironmentName:  FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
-	ExternalID:       FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", LookupKey: true},
+	ExternalID:       FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id"},
 	FamilyName:       FieldDescriptor{Name: "family_name", Label: "FamilyName", Type: "string", MatchKey: true, InputKey: "family_name", Clearable: true},
 	GivenName:        FieldDescriptor{Name: "given_name", Label: "GivenName", Type: "string", MatchKey: true, InputKey: "given_name", Clearable: true},
 	IdentityHolderID: FieldDescriptor{Name: "identity_holder_id", Label: "IdentityHolderID", Type: "string", MatchKey: true, InputKey: "identity_holder_id", Clearable: true},
@@ -449,7 +898,7 @@ var DirectoryGroupFields = struct {
 	Email:                  FieldDescriptor{Name: "email", Label: "Email", Type: "string", MatchKey: true, InputKey: "email", Clearable: true},
 	EnvironmentID:          FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
 	EnvironmentName:        FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
-	ExternalID:             FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", LookupKey: true},
+	ExternalID:             FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id"},
 	ExternalSharingAllowed: FieldDescriptor{Name: "external_sharing_allowed", Label: "ExternalSharingAllowed", Type: "bool", InputKey: "external_sharing_allowed", Clearable: true},
 	MemberCount:            FieldDescriptor{Name: "member_count", Label: "MemberCount", Type: "int", InputKey: "member_count", Clearable: true},
 	Metadata:               FieldDescriptor{Name: "metadata", Label: "Metadata", Type: "map[string]interface {}", InputKey: "metadata", Clearable: true, Volatile: true},
@@ -495,8 +944,8 @@ var DirectoryMembershipFields = struct {
 	Source FieldDescriptor
 }{
 	AddedAt:            FieldDescriptor{Name: "added_at", Label: "AddedAt", Type: "time.Time", InputKey: "added_at", Clearable: true},
-	DirectoryAccountID: FieldDescriptor{Name: "directory_account_id", Label: "DirectoryAccountID", Type: "string", MatchKey: true, InputKey: "directory_account_id", LookupKey: true},
-	DirectoryGroupID:   FieldDescriptor{Name: "directory_group_id", Label: "DirectoryGroupID", Type: "string", MatchKey: true, InputKey: "directory_group_id", LookupKey: true},
+	DirectoryAccountID: FieldDescriptor{Name: "directory_account_id", Label: "DirectoryAccountID", Type: "string", MatchKey: true, InputKey: "directory_account_id"},
+	DirectoryGroupID:   FieldDescriptor{Name: "directory_group_id", Label: "DirectoryGroupID", Type: "string", MatchKey: true, InputKey: "directory_group_id"},
 	DirectoryName:      FieldDescriptor{Name: "directory_name", Label: "DirectoryName", Type: "string", MatchKey: true, InputKey: "directory_name", Clearable: true},
 	EnvironmentID:      FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
 	EnvironmentName:    FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
@@ -510,8 +959,63 @@ var DirectoryMembershipFields = struct {
 	Source:             FieldDescriptor{Name: "source", Label: "Source", Type: "string", MatchKey: true, InputKey: "source", Clearable: true},
 }
 
+// EmailTemplateFields indexes the provider-mappable fields of EmailTemplate
+var EmailTemplateFields = struct {
+	// Active is the active field
+	Active FieldDescriptor
+	// Description is the description field
+	Description FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// Format is the format field
+	Format FieldDescriptor
+	// IntegrationID is the integration_id field
+	IntegrationID FieldDescriptor
+	// InternalNotes is the internal_notes field
+	InternalNotes FieldDescriptor
+	// Key is the key field
+	Key FieldDescriptor
+	// Locale is the locale field
+	Locale FieldDescriptor
+	// Name is the name field
+	Name FieldDescriptor
+	// Revision is the revision field
+	Revision FieldDescriptor
+	// SystemInternalID is the system_internal_id field
+	SystemInternalID FieldDescriptor
+	// TemplateContext is the template_context field
+	TemplateContext FieldDescriptor
+	// TrustCenterID is the trust_center_id field
+	TrustCenterID FieldDescriptor
+	// Version is the version field
+	Version FieldDescriptor
+	// WorkflowDefinitionID is the workflow_definition_id field
+	WorkflowDefinitionID FieldDescriptor
+	// WorkflowInstanceID is the workflow_instance_id field
+	WorkflowInstanceID FieldDescriptor
+}{
+	Active:               FieldDescriptor{Name: "active", Label: "Active", Type: "bool", InputKey: "active"},
+	Description:          FieldDescriptor{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true},
+	ExternalID:           FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	Format:               FieldDescriptor{Name: "format", Label: "Format", Type: "enums.NotificationTemplateFormat", InputKey: "format", Clearable: true},
+	IntegrationID:        FieldDescriptor{Name: "integration_id", Label: "IntegrationID", Type: "string", MatchKey: true, InputKey: "integration_id", Clearable: true},
+	InternalNotes:        FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+	Key:                  FieldDescriptor{Name: "key", Label: "Key", Type: "string", MatchKey: true, InputKey: "key"},
+	Locale:               FieldDescriptor{Name: "locale", Label: "Locale", Type: "string", MatchKey: true, InputKey: "locale"},
+	Name:                 FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name"},
+	Revision:             FieldDescriptor{Name: "revision", Label: "Revision", Type: "string", MatchKey: true, InputKey: "revision", Clearable: true},
+	SystemInternalID:     FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
+	TemplateContext:      FieldDescriptor{Name: "template_context", Label: "TemplateContext", Type: "enums.TemplateContext", InputKey: "template_context", Clearable: true},
+	TrustCenterID:        FieldDescriptor{Name: "trust_center_id", Label: "TrustCenterID", Type: "string", MatchKey: true, InputKey: "trust_center_id", Clearable: true},
+	Version:              FieldDescriptor{Name: "version", Label: "Version", Type: "int", InputKey: "version"},
+	WorkflowDefinitionID: FieldDescriptor{Name: "workflow_definition_id", Label: "WorkflowDefinitionID", Type: "string", MatchKey: true, InputKey: "workflow_definition_id", Clearable: true},
+	WorkflowInstanceID:   FieldDescriptor{Name: "workflow_instance_id", Label: "WorkflowInstanceID", Type: "string", MatchKey: true, InputKey: "workflow_instance_id", Clearable: true},
+}
+
 // EntityFields indexes the provider-mappable fields of Entity
 var EntityFields = struct {
+	// Address is the address field
+	Address FieldDescriptor
 	// Aliases is the aliases field
 	Aliases FieldDescriptor
 	// AnnualSpend is the annual_spend field
@@ -534,6 +1038,10 @@ var EntityFields = struct {
 	DisplayName FieldDescriptor
 	// Domains is the domains field
 	Domains FieldDescriptor
+	// EntityCategoryID is the entity_category_id field
+	EntityCategoryID FieldDescriptor
+	// EntityCategoryName is the entity_category_name field
+	EntityCategoryName FieldDescriptor
 	// EntityRelationshipStateID is the entity_relationship_state_id field
 	EntityRelationshipStateID FieldDescriptor
 	// EntityRelationshipStateName is the entity_relationship_state_name field
@@ -584,6 +1092,8 @@ var EntityFields = struct {
 	ObservedAt FieldDescriptor
 	// ProvidedServices is the provided_services field
 	ProvidedServices FieldDescriptor
+	// RawIngestPayload is the raw_ingest_payload field
+	RawIngestPayload FieldDescriptor
 	// RenewalRisk is the renewal_risk field
 	RenewalRisk FieldDescriptor
 	// ReviewFrequency is the review_frequency field
@@ -622,10 +1132,13 @@ var EntityFields = struct {
 	TerminationNoticeDays FieldDescriptor
 	// Tier is the tier field
 	Tier FieldDescriptor
+	// VatNumber is the vat_number field
+	VatNumber FieldDescriptor
 	// VendorMetadata is the vendor_metadata field
 	VendorMetadata FieldDescriptor
 }{
-	Aliases:                               FieldDescriptor{Name: "aliases", Label: "Aliases", Type: "[]string", InputKey: "aliases", Clearable: true, SourceManaged: true},
+	Address:                               FieldDescriptor{Name: "address", Label: "Address", Type: "models.Address", InputKey: "address", Clearable: true},
+	Aliases:                               FieldDescriptor{Name: "aliases", Label: "Aliases", Type: "[]string", InputKey: "aliases", Clearable: true, SourceManaged: true, CaseInsensitive: true},
 	AnnualSpend:                           FieldDescriptor{Name: "annual_spend", Label: "AnnualSpend", Type: "float64", InputKey: "annual_spend", Clearable: true},
 	ApprovedForUse:                        FieldDescriptor{Name: "approved_for_use", Label: "ApprovedForUse", Type: "bool", InputKey: "approved_for_use", Clearable: true},
 	AutoRenews:                            FieldDescriptor{Name: "auto_renews", Label: "AutoRenews", Type: "bool", InputKey: "auto_renews", Clearable: true},
@@ -635,7 +1148,9 @@ var EntityFields = struct {
 	ContractStartDate:                     FieldDescriptor{Name: "contract_start_date", Label: "ContractStartDate", Type: "models.DateTime", InputKey: "contract_start_date", Clearable: true},
 	Description:                           FieldDescriptor{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true, SourceManaged: true},
 	DisplayName:                           FieldDescriptor{Name: "display_name", Label: "DisplayName", Type: "string", MatchKey: true, InputKey: "display_name", Clearable: true, SourceManaged: true},
-	Domains:                               FieldDescriptor{Name: "domains", Label: "Domains", Type: "[]string", InputKey: "domains", Clearable: true, SourceManaged: true},
+	Domains:                               FieldDescriptor{Name: "domains", Label: "Domains", Type: "[]string", InputKey: "domains", Clearable: true, SourceManaged: true, CaseInsensitive: true},
+	EntityCategoryID:                      FieldDescriptor{Name: "entity_category_id", Label: "EntityCategoryID", Type: "string", MatchKey: true, InputKey: "entity_category_id", Clearable: true},
+	EntityCategoryName:                    FieldDescriptor{Name: "entity_category_name", Label: "EntityCategoryName", Type: "string", MatchKey: true, InputKey: "entity_category_name", Clearable: true, CaseInsensitive: true},
 	EntityRelationshipStateID:             FieldDescriptor{Name: "entity_relationship_state_id", Label: "EntityRelationshipStateID", Type: "string", MatchKey: true, InputKey: "entity_relationship_state_id", Clearable: true},
 	EntityRelationshipStateName:           FieldDescriptor{Name: "entity_relationship_state_name", Label: "EntityRelationshipStateName", Type: "string", MatchKey: true, InputKey: "entity_relationship_state_name", Clearable: true, CaseInsensitive: true},
 	EntitySecurityQuestionnaireStatusID:   FieldDescriptor{Name: "entity_security_questionnaire_status_id", Label: "EntitySecurityQuestionnaireStatusID", Type: "string", MatchKey: true, InputKey: "entity_security_questionnaire_status_id", Clearable: true},
@@ -644,7 +1159,7 @@ var EntityFields = struct {
 	EntitySourceTypeName:                  FieldDescriptor{Name: "entity_source_type_name", Label: "EntitySourceTypeName", Type: "string", MatchKey: true, InputKey: "entity_source_type_name", Clearable: true, CaseInsensitive: true},
 	EnvironmentID:                         FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
 	EnvironmentName:                       FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
-	ExternalID:                            FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", LookupKey: true, Clearable: true},
+	ExternalID:                            FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
 	ExternallyVisible:                     FieldDescriptor{Name: "externally_visible", Label: "ExternallyVisible", Type: "bool", InputKey: "externally_visible", Clearable: true},
 	HasSoc2:                               FieldDescriptor{Name: "has_soc2", Label: "HasSoc2", Type: "bool", InputKey: "has_soc2", Clearable: true},
 	InternalNotes:                         FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
@@ -657,10 +1172,11 @@ var EntityFields = struct {
 	LogoRemoteURL:                         FieldDescriptor{Name: "logo_remote_url", Label: "LogoRemoteURL", Type: "string", MatchKey: true, InputKey: "logo_remote_url", Clearable: true, SourceManaged: true},
 	MfaEnforced:                           FieldDescriptor{Name: "mfa_enforced", Label: "MfaEnforced", Type: "bool", InputKey: "mfa_enforced", Clearable: true},
 	MfaSupported:                          FieldDescriptor{Name: "mfa_supported", Label: "MfaSupported", Type: "bool", InputKey: "mfa_supported", Clearable: true},
-	Name:                                  FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name", Clearable: true, SourceManaged: true},
+	Name:                                  FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name", Clearable: true, CaseInsensitive: true, MatchAlternatives: []string{"aliases"}},
 	NextReviewAt:                          FieldDescriptor{Name: "next_review_at", Label: "NextReviewAt", Type: "models.DateTime", InputKey: "next_review_at", Clearable: true},
 	ObservedAt:                            FieldDescriptor{Name: "observed_at", Label: "ObservedAt", Type: "models.DateTime", InputKey: "observed_at", Clearable: true},
 	ProvidedServices:                      FieldDescriptor{Name: "provided_services", Label: "ProvidedServices", Type: "[]string", InputKey: "provided_services", Clearable: true, SourceManaged: true},
+	RawIngestPayload:                      FieldDescriptor{Name: "raw_ingest_payload", Label: "RawIngestPayload", Type: "map[string]interface {}", InputKey: "raw_ingest_payload", Clearable: true, Volatile: true},
 	RenewalRisk:                           FieldDescriptor{Name: "renewal_risk", Label: "RenewalRisk", Type: "string", MatchKey: true, InputKey: "renewal_risk", Clearable: true},
 	ReviewFrequency:                       FieldDescriptor{Name: "review_frequency", Label: "ReviewFrequency", Type: "enums.Frequency", InputKey: "review_frequency", Clearable: true},
 	ReviewedBy:                            FieldDescriptor{Name: "reviewed_by", Label: "ReviewedBy", Type: "string", MatchKey: true, InputKey: "reviewed_by", Clearable: true},
@@ -680,7 +1196,67 @@ var EntityFields = struct {
 	Tags:                                  FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
 	TerminationNoticeDays:                 FieldDescriptor{Name: "termination_notice_days", Label: "TerminationNoticeDays", Type: "int", InputKey: "termination_notice_days", Clearable: true},
 	Tier:                                  FieldDescriptor{Name: "tier", Label: "Tier", Type: "enums.VendorTier", InputKey: "tier", Clearable: true},
+	VatNumber:                             FieldDescriptor{Name: "vat_number", Label: "VatNumber", Type: "string", MatchKey: true, InputKey: "vat_number", Clearable: true},
 	VendorMetadata:                        FieldDescriptor{Name: "vendor_metadata", Label: "VendorMetadata", Type: "map[string]interface {}", InputKey: "vendor_metadata", Clearable: true, Volatile: true},
+}
+
+// EvidenceFields indexes the provider-mappable fields of Evidence
+var EvidenceFields = struct {
+	// AuditorReferenceID is the auditor_reference_id field
+	AuditorReferenceID FieldDescriptor
+	// CollectionProcedure is the collection_procedure field
+	CollectionProcedure FieldDescriptor
+	// CreationDate is the creation_date field
+	CreationDate FieldDescriptor
+	// Description is the description field
+	Description FieldDescriptor
+	// EnvironmentID is the environment_id field
+	EnvironmentID FieldDescriptor
+	// EnvironmentName is the environment_name field
+	EnvironmentName FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// ExternalUUID is the external_uuid field
+	ExternalUUID FieldDescriptor
+	// IsAutomated is the is_automated field
+	IsAutomated FieldDescriptor
+	// Name is the name field
+	Name FieldDescriptor
+	// RenewalDate is the renewal_date field
+	RenewalDate FieldDescriptor
+	// ReviewFrequency is the review_frequency field
+	ReviewFrequency FieldDescriptor
+	// ScopeID is the scope_id field
+	ScopeID FieldDescriptor
+	// ScopeName is the scope_name field
+	ScopeName FieldDescriptor
+	// Source is the source field
+	Source FieldDescriptor
+	// Status is the status field
+	Status FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+	// URL is the url field
+	URL FieldDescriptor
+}{
+	AuditorReferenceID:  FieldDescriptor{Name: "auditor_reference_id", Label: "AuditorReferenceID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "auditor_reference_id", Clearable: true},
+	CollectionProcedure: FieldDescriptor{Name: "collection_procedure", Label: "CollectionProcedure", Type: "string", MatchKey: true, InputKey: "collection_procedure", Clearable: true},
+	CreationDate:        FieldDescriptor{Name: "creation_date", Label: "CreationDate", Type: "models.DateTime", InputKey: "creation_date", Clearable: true},
+	Description:         FieldDescriptor{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true},
+	EnvironmentID:       FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
+	EnvironmentName:     FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
+	ExternalID:          FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	ExternalUUID:        FieldDescriptor{Name: "external_uuid", Label: "ExternalUUID", Type: "string", MatchKey: true, InputKey: "external_uuid", Clearable: true},
+	IsAutomated:         FieldDescriptor{Name: "is_automated", Label: "IsAutomated", Type: "bool", InputKey: "is_automated", Clearable: true},
+	Name:                FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name", DisplayKey: true},
+	RenewalDate:         FieldDescriptor{Name: "renewal_date", Label: "RenewalDate", Type: "models.DateTime", InputKey: "renewal_date", Clearable: true},
+	ReviewFrequency:     FieldDescriptor{Name: "review_frequency", Label: "ReviewFrequency", Type: "enums.Frequency", InputKey: "review_frequency", Clearable: true},
+	ScopeID:             FieldDescriptor{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
+	ScopeName:           FieldDescriptor{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
+	Source:              FieldDescriptor{Name: "source", Label: "Source", Type: "string", MatchKey: true, InputKey: "source", Clearable: true},
+	Status:              FieldDescriptor{Name: "status", Label: "Status", Type: "enums.EvidenceStatus", InputKey: "status", Clearable: true},
+	Tags:                FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	URL:                 FieldDescriptor{Name: "url", Label: "URL", Type: "string", MatchKey: true, InputKey: "url", Clearable: true},
 }
 
 // FindingFields indexes the provider-mappable fields of Finding
@@ -814,7 +1390,7 @@ var FindingFields = struct {
 	EnvironmentName:               FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
 	EventTime:                     FieldDescriptor{Name: "event_time", Label: "EventTime", Type: "models.DateTime", WorkflowEligible: true, InputKey: "event_time", Clearable: true, Volatile: true},
 	Exploitability:                FieldDescriptor{Name: "exploitability", Label: "Exploitability", Type: "float64", InputKey: "exploitability", Clearable: true},
-	ExternalID:                    FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", LookupKey: true, Clearable: true},
+	ExternalID:                    FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
 	ExternalOwnerID:               FieldDescriptor{Name: "external_owner_id", Label: "ExternalOwnerID", Type: "string", MatchKey: true, InputKey: "external_owner_id", Clearable: true},
 	ExternalURI:                   FieldDescriptor{Name: "external_uri", Label: "ExternalURI", Type: "string", MatchKey: true, InputKey: "external_uri", Clearable: true},
 	FindingClass:                  FieldDescriptor{Name: "finding_class", Label: "FindingClass", Type: "string", MatchKey: true, InputKey: "finding_class", Clearable: true},
@@ -859,6 +1435,142 @@ var FindingFields = struct {
 	Vector:                        FieldDescriptor{Name: "vector", Label: "Vector", Type: "string", MatchKey: true, InputKey: "vector", Clearable: true},
 }
 
+// GroupFields indexes the provider-mappable fields of Group
+var GroupFields = struct {
+	// DisplayName is the display_name field
+	DisplayName FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// Name is the name field
+	Name FieldDescriptor
+	// OscalContactUuids is the oscal_contact_uuids field
+	OscalContactUuids FieldDescriptor
+	// OscalPartyUUID is the oscal_party_uuid field
+	OscalPartyUUID FieldDescriptor
+	// OscalRole is the oscal_role field
+	OscalRole FieldDescriptor
+	// ScimActive is the scim_active field
+	ScimActive FieldDescriptor
+	// ScimDisplayName is the scim_display_name field
+	ScimDisplayName FieldDescriptor
+	// ScimExternalID is the scim_external_id field
+	ScimExternalID FieldDescriptor
+	// ScimGroupMailing is the scim_group_mailing field
+	ScimGroupMailing FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+}{
+	DisplayName:       FieldDescriptor{Name: "display_name", Label: "DisplayName", Type: "string", MatchKey: true, InputKey: "display_name"},
+	ExternalID:        FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	Name:              FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name"},
+	OscalContactUuids: FieldDescriptor{Name: "oscal_contact_uuids", Label: "OscalContactUuids", Type: "[]string", InputKey: "oscal_contact_uuids", Clearable: true},
+	OscalPartyUUID:    FieldDescriptor{Name: "oscal_party_uuid", Label: "OscalPartyUUID", Type: "string", MatchKey: true, InputKey: "oscal_party_uuid", Clearable: true},
+	OscalRole:         FieldDescriptor{Name: "oscal_role", Label: "OscalRole", Type: "string", MatchKey: true, InputKey: "oscal_role", Clearable: true},
+	ScimActive:        FieldDescriptor{Name: "scim_active", Label: "ScimActive", Type: "bool", InputKey: "scim_active", Clearable: true},
+	ScimDisplayName:   FieldDescriptor{Name: "scim_display_name", Label: "ScimDisplayName", Type: "string", MatchKey: true, InputKey: "scim_display_name", Clearable: true},
+	ScimExternalID:    FieldDescriptor{Name: "scim_external_id", Label: "ScimExternalID", Type: "string", MatchKey: true, InputKey: "scim_external_id", Clearable: true},
+	ScimGroupMailing:  FieldDescriptor{Name: "scim_group_mailing", Label: "ScimGroupMailing", Type: "string", MatchKey: true, InputKey: "scim_group_mailing", Clearable: true},
+	Tags:              FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+}
+
+// IdentityHolderFields indexes the provider-mappable fields of IdentityHolder
+var IdentityHolderFields = struct {
+	// AlternateEmail is the alternate_email field
+	AlternateEmail FieldDescriptor
+	// AvatarRemoteURL is the avatar_remote_url field
+	AvatarRemoteURL FieldDescriptor
+	// Department is the department field
+	Department FieldDescriptor
+	// Email is the email field
+	Email FieldDescriptor
+	// EmailAliases is the email_aliases field
+	EmailAliases FieldDescriptor
+	// EmployerEntityID is the employer_entity_id field
+	EmployerEntityID FieldDescriptor
+	// EndDate is the end_date field
+	EndDate FieldDescriptor
+	// EnvironmentID is the environment_id field
+	EnvironmentID FieldDescriptor
+	// EnvironmentName is the environment_name field
+	EnvironmentName FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// ExternalReferenceID is the external_reference_id field
+	ExternalReferenceID FieldDescriptor
+	// ExternalUserID is the external_user_id field
+	ExternalUserID FieldDescriptor
+	// FullName is the full_name field
+	FullName FieldDescriptor
+	// IdentityHolderType is the identity_holder_type field
+	IdentityHolderType FieldDescriptor
+	// InternalOwner is the internal_owner field
+	InternalOwner FieldDescriptor
+	// InternalOwnerGroupID is the internal_owner_group_id field
+	InternalOwnerGroupID FieldDescriptor
+	// InternalOwnerIdentityHolderID is the internal_owner_identity_holder_id field
+	InternalOwnerIdentityHolderID FieldDescriptor
+	// InternalOwnerUserID is the internal_owner_user_id field
+	InternalOwnerUserID FieldDescriptor
+	// IsActive is the is_active field
+	IsActive FieldDescriptor
+	// IsOpenlaneUser is the is_openlane_user field
+	IsOpenlaneUser FieldDescriptor
+	// Location is the location field
+	Location FieldDescriptor
+	// Metadata is the metadata field
+	Metadata FieldDescriptor
+	// PhoneNumber is the phone_number field
+	PhoneNumber FieldDescriptor
+	// ScopeID is the scope_id field
+	ScopeID FieldDescriptor
+	// ScopeName is the scope_name field
+	ScopeName FieldDescriptor
+	// StartDate is the start_date field
+	StartDate FieldDescriptor
+	// Status is the status field
+	Status FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+	// Team is the team field
+	Team FieldDescriptor
+	// Title is the title field
+	Title FieldDescriptor
+	// UserID is the user_id field
+	UserID FieldDescriptor
+}{
+	AlternateEmail:                FieldDescriptor{Name: "alternate_email", Label: "AlternateEmail", Type: "string", MatchKey: true, InputKey: "alternate_email", Clearable: true},
+	AvatarRemoteURL:               FieldDescriptor{Name: "avatar_remote_url", Label: "AvatarRemoteURL", Type: "string", MatchKey: true, InputKey: "avatar_remote_url", Clearable: true},
+	Department:                    FieldDescriptor{Name: "department", Label: "Department", Type: "string", MatchKey: true, InputKey: "department", Clearable: true},
+	Email:                         FieldDescriptor{Name: "email", Label: "Email", Type: "string", MatchKey: true, InputKey: "email", CaseInsensitive: true, MatchAlternatives: []string{"email_aliases"}},
+	EmailAliases:                  FieldDescriptor{Name: "email_aliases", Label: "EmailAliases", Type: "[]string", InputKey: "email_aliases", Clearable: true, CaseInsensitive: true},
+	EmployerEntityID:              FieldDescriptor{Name: "employer_entity_id", Label: "EmployerEntityID", Type: "string", MatchKey: true, InputKey: "employer_entity_id", Clearable: true},
+	EndDate:                       FieldDescriptor{Name: "end_date", Label: "EndDate", Type: "models.DateTime", WorkflowEligible: true, InputKey: "end_date", Clearable: true},
+	EnvironmentID:                 FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
+	EnvironmentName:               FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
+	ExternalID:                    FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	ExternalReferenceID:           FieldDescriptor{Name: "external_reference_id", Label: "ExternalReferenceID", Type: "string", MatchKey: true, InputKey: "external_reference_id", Clearable: true},
+	ExternalUserID:                FieldDescriptor{Name: "external_user_id", Label: "ExternalUserID", Type: "string", MatchKey: true, InputKey: "external_user_id", Clearable: true},
+	FullName:                      FieldDescriptor{Name: "full_name", Label: "FullName", Type: "string", MatchKey: true, InputKey: "full_name"},
+	IdentityHolderType:            FieldDescriptor{Name: "identity_holder_type", Label: "IdentityHolderType", Type: "enums.IdentityHolderType", InputKey: "identity_holder_type"},
+	InternalOwner:                 FieldDescriptor{Name: "internal_owner", Label: "InternalOwner", Type: "string", MatchKey: true, InputKey: "internal_owner", Clearable: true},
+	InternalOwnerGroupID:          FieldDescriptor{Name: "internal_owner_group_id", Label: "InternalOwnerGroupID", Type: "string", MatchKey: true, InputKey: "internal_owner_group_id", Clearable: true},
+	InternalOwnerIdentityHolderID: FieldDescriptor{Name: "internal_owner_identity_holder_id", Label: "InternalOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "internal_owner_identity_holder_id", Clearable: true},
+	InternalOwnerUserID:           FieldDescriptor{Name: "internal_owner_user_id", Label: "InternalOwnerUserID", Type: "string", MatchKey: true, InputKey: "internal_owner_user_id", Clearable: true},
+	IsActive:                      FieldDescriptor{Name: "is_active", Label: "IsActive", Type: "bool", WorkflowEligible: true, InputKey: "is_active"},
+	IsOpenlaneUser:                FieldDescriptor{Name: "is_openlane_user", Label: "IsOpenlaneUser", Type: "bool", InputKey: "is_openlane_user", Clearable: true},
+	Location:                      FieldDescriptor{Name: "location", Label: "Location", Type: "string", MatchKey: true, InputKey: "location", Clearable: true},
+	Metadata:                      FieldDescriptor{Name: "metadata", Label: "Metadata", Type: "map[string]interface {}", InputKey: "metadata", Clearable: true},
+	PhoneNumber:                   FieldDescriptor{Name: "phone_number", Label: "PhoneNumber", Type: "string", MatchKey: true, InputKey: "phone_number", Clearable: true},
+	ScopeID:                       FieldDescriptor{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
+	ScopeName:                     FieldDescriptor{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
+	StartDate:                     FieldDescriptor{Name: "start_date", Label: "StartDate", Type: "models.DateTime", WorkflowEligible: true, InputKey: "start_date", Clearable: true},
+	Status:                        FieldDescriptor{Name: "status", Label: "Status", Type: "enums.UserStatus", WorkflowEligible: true, InputKey: "status"},
+	Tags:                          FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	Team:                          FieldDescriptor{Name: "team", Label: "Team", Type: "string", MatchKey: true, InputKey: "team", Clearable: true},
+	Title:                         FieldDescriptor{Name: "title", Label: "Title", Type: "string", MatchKey: true, InputKey: "title", Clearable: true},
+	UserID:                        FieldDescriptor{Name: "user_id", Label: "UserID", Type: "string", MatchKey: true, InputKey: "user_id", Clearable: true},
+}
+
 // InternalPolicyFields indexes the provider-mappable fields of InternalPolicy
 var InternalPolicyFields = struct {
 	// ApprovalRequired is the approval_required field
@@ -887,6 +1599,8 @@ var InternalPolicyFields = struct {
 	ExternalContents FieldDescriptor
 	// ExternalFileID is the external_file_id field
 	ExternalFileID FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
 	// ExternalUUID is the external_uuid field
 	ExternalUUID FieldDescriptor
 	// ImprovementSuggestions is the improvement_suggestions field
@@ -934,7 +1648,8 @@ var InternalPolicyFields = struct {
 	EnvironmentID:                   FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
 	EnvironmentName:                 FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
 	ExternalContents:                FieldDescriptor{Name: "external_contents", Label: "ExternalContents", Type: "string", MatchKey: true, InputKey: "external_contents", Clearable: true},
-	ExternalFileID:                  FieldDescriptor{Name: "external_file_id", Label: "ExternalFileID", Type: "string", MatchKey: true, InputKey: "external_file_id", LookupKey: true, Clearable: true},
+	ExternalFileID:                  FieldDescriptor{Name: "external_file_id", Label: "ExternalFileID", Type: "string", MatchKey: true, InputKey: "external_file_id", Clearable: true},
+	ExternalID:                      FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
 	ExternalUUID:                    FieldDescriptor{Name: "external_uuid", Label: "ExternalUUID", Type: "string", MatchKey: true, InputKey: "external_uuid", Clearable: true},
 	ImprovementSuggestions:          FieldDescriptor{Name: "improvement_suggestions", Label: "ImprovementSuggestions", Type: "[]string", InputKey: "improvement_suggestions", Clearable: true},
 	InternalNotes:                   FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
@@ -952,6 +1667,216 @@ var InternalPolicyFields = struct {
 	TagSuggestions:                  FieldDescriptor{Name: "tag_suggestions", Label: "TagSuggestions", Type: "[]string", InputKey: "tag_suggestions", Clearable: true},
 	Tags:                            FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
 	URL:                             FieldDescriptor{Name: "url", Label: "URL", Type: "string", MatchKey: true, InputKey: "url", Clearable: true},
+}
+
+// MappedControlFields indexes the provider-mappable fields of MappedControl
+var MappedControlFields = struct {
+	// Confidence is the confidence field
+	Confidence FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// InternalNotes is the internal_notes field
+	InternalNotes FieldDescriptor
+	// MappingType is the mapping_type field
+	MappingType FieldDescriptor
+	// Relation is the relation field
+	Relation FieldDescriptor
+	// Source is the source field
+	Source FieldDescriptor
+	// SystemInternalID is the system_internal_id field
+	SystemInternalID FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+}{
+	Confidence:       FieldDescriptor{Name: "confidence", Label: "Confidence", Type: "int", InputKey: "confidence", Clearable: true},
+	ExternalID:       FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	InternalNotes:    FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+	MappingType:      FieldDescriptor{Name: "mapping_type", Label: "MappingType", Type: "enums.MappingType", InputKey: "mapping_type"},
+	Relation:         FieldDescriptor{Name: "relation", Label: "Relation", Type: "string", MatchKey: true, InputKey: "relation", Clearable: true},
+	Source:           FieldDescriptor{Name: "source", Label: "Source", Type: "enums.MappingSource", InputKey: "source", Clearable: true},
+	SystemInternalID: FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
+	Tags:             FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+}
+
+// NarrativeFields indexes the provider-mappable fields of Narrative
+var NarrativeFields = struct {
+	// Description is the description field
+	Description FieldDescriptor
+	// Details is the details field
+	Details FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// InternalNotes is the internal_notes field
+	InternalNotes FieldDescriptor
+	// Name is the name field
+	Name FieldDescriptor
+	// SystemInternalID is the system_internal_id field
+	SystemInternalID FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+}{
+	Description:      FieldDescriptor{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true},
+	Details:          FieldDescriptor{Name: "details", Label: "Details", Type: "string", MatchKey: true, InputKey: "details", Clearable: true},
+	ExternalID:       FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	InternalNotes:    FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+	Name:             FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name"},
+	SystemInternalID: FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
+	Tags:             FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+}
+
+// PlatformFields indexes the provider-mappable fields of Platform
+var PlatformFields = struct {
+	// AccessModelID is the access_model_id field
+	AccessModelID FieldDescriptor
+	// AccessModelName is the access_model_name field
+	AccessModelName FieldDescriptor
+	// BusinessOwner is the business_owner field
+	BusinessOwner FieldDescriptor
+	// BusinessOwnerGroupID is the business_owner_group_id field
+	BusinessOwnerGroupID FieldDescriptor
+	// BusinessOwnerIdentityHolderID is the business_owner_identity_holder_id field
+	BusinessOwnerIdentityHolderID FieldDescriptor
+	// BusinessOwnerUserID is the business_owner_user_id field
+	BusinessOwnerUserID FieldDescriptor
+	// BusinessPurpose is the business_purpose field
+	BusinessPurpose FieldDescriptor
+	// ContainsPii is the contains_pii field
+	ContainsPii FieldDescriptor
+	// CostCenter is the cost_center field
+	CostCenter FieldDescriptor
+	// CriticalityID is the criticality_id field
+	CriticalityID FieldDescriptor
+	// CriticalityName is the criticality_name field
+	CriticalityName FieldDescriptor
+	// Description is the description field
+	Description FieldDescriptor
+	// EncryptionStatusID is the encryption_status_id field
+	EncryptionStatusID FieldDescriptor
+	// EncryptionStatusName is the encryption_status_name field
+	EncryptionStatusName FieldDescriptor
+	// EnvironmentID is the environment_id field
+	EnvironmentID FieldDescriptor
+	// EnvironmentName is the environment_name field
+	EnvironmentName FieldDescriptor
+	// EstimatedMonthlyCost is the estimated_monthly_cost field
+	EstimatedMonthlyCost FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// ExternalReferenceID is the external_reference_id field
+	ExternalReferenceID FieldDescriptor
+	// ExternalUUID is the external_uuid field
+	ExternalUUID FieldDescriptor
+	// InternalOwner is the internal_owner field
+	InternalOwner FieldDescriptor
+	// InternalOwnerGroupID is the internal_owner_group_id field
+	InternalOwnerGroupID FieldDescriptor
+	// InternalOwnerIdentityHolderID is the internal_owner_identity_holder_id field
+	InternalOwnerIdentityHolderID FieldDescriptor
+	// InternalOwnerUserID is the internal_owner_user_id field
+	InternalOwnerUserID FieldDescriptor
+	// Metadata is the metadata field
+	Metadata FieldDescriptor
+	// Name is the name field
+	Name FieldDescriptor
+	// PhysicalLocation is the physical_location field
+	PhysicalLocation FieldDescriptor
+	// PlatformDataClassificationID is the platform_data_classification_id field
+	PlatformDataClassificationID FieldDescriptor
+	// PlatformDataClassificationName is the platform_data_classification_name field
+	PlatformDataClassificationName FieldDescriptor
+	// PlatformKindID is the platform_kind_id field
+	PlatformKindID FieldDescriptor
+	// PlatformKindName is the platform_kind_name field
+	PlatformKindName FieldDescriptor
+	// PlatformOwnerID is the platform_owner_id field
+	PlatformOwnerID FieldDescriptor
+	// PurchaseDate is the purchase_date field
+	PurchaseDate FieldDescriptor
+	// Region is the region field
+	Region FieldDescriptor
+	// ScopeID is the scope_id field
+	ScopeID FieldDescriptor
+	// ScopeName is the scope_name field
+	ScopeName FieldDescriptor
+	// SecurityOwner is the security_owner field
+	SecurityOwner FieldDescriptor
+	// SecurityOwnerGroupID is the security_owner_group_id field
+	SecurityOwnerGroupID FieldDescriptor
+	// SecurityOwnerIdentityHolderID is the security_owner_identity_holder_id field
+	SecurityOwnerIdentityHolderID FieldDescriptor
+	// SecurityOwnerUserID is the security_owner_user_id field
+	SecurityOwnerUserID FieldDescriptor
+	// SecurityTierID is the security_tier_id field
+	SecurityTierID FieldDescriptor
+	// SecurityTierName is the security_tier_name field
+	SecurityTierName FieldDescriptor
+	// SourceIdentifier is the source_identifier field
+	SourceIdentifier FieldDescriptor
+	// SourceType is the source_type field
+	SourceType FieldDescriptor
+	// Status is the status field
+	Status FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+	// TechnicalOwner is the technical_owner field
+	TechnicalOwner FieldDescriptor
+	// TechnicalOwnerGroupID is the technical_owner_group_id field
+	TechnicalOwnerGroupID FieldDescriptor
+	// TechnicalOwnerIdentityHolderID is the technical_owner_identity_holder_id field
+	TechnicalOwnerIdentityHolderID FieldDescriptor
+	// TechnicalOwnerUserID is the technical_owner_user_id field
+	TechnicalOwnerUserID FieldDescriptor
+}{
+	AccessModelID:                  FieldDescriptor{Name: "access_model_id", Label: "AccessModelID", Type: "string", MatchKey: true, InputKey: "access_model_id", Clearable: true},
+	AccessModelName:                FieldDescriptor{Name: "access_model_name", Label: "AccessModelName", Type: "string", MatchKey: true, InputKey: "access_model_name", Clearable: true, CaseInsensitive: true},
+	BusinessOwner:                  FieldDescriptor{Name: "business_owner", Label: "BusinessOwner", Type: "string", MatchKey: true, InputKey: "business_owner", Clearable: true},
+	BusinessOwnerGroupID:           FieldDescriptor{Name: "business_owner_group_id", Label: "BusinessOwnerGroupID", Type: "string", MatchKey: true, InputKey: "business_owner_group_id", Clearable: true},
+	BusinessOwnerIdentityHolderID:  FieldDescriptor{Name: "business_owner_identity_holder_id", Label: "BusinessOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "business_owner_identity_holder_id", Clearable: true},
+	BusinessOwnerUserID:            FieldDescriptor{Name: "business_owner_user_id", Label: "BusinessOwnerUserID", Type: "string", MatchKey: true, InputKey: "business_owner_user_id", Clearable: true},
+	BusinessPurpose:                FieldDescriptor{Name: "business_purpose", Label: "BusinessPurpose", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "business_purpose", Clearable: true},
+	ContainsPii:                    FieldDescriptor{Name: "contains_pii", Label: "ContainsPii", Type: "bool", WorkflowEligible: true, InputKey: "contains_pii", Clearable: true},
+	CostCenter:                     FieldDescriptor{Name: "cost_center", Label: "CostCenter", Type: "string", MatchKey: true, InputKey: "cost_center", Clearable: true},
+	CriticalityID:                  FieldDescriptor{Name: "criticality_id", Label: "CriticalityID", Type: "string", MatchKey: true, InputKey: "criticality_id", Clearable: true},
+	CriticalityName:                FieldDescriptor{Name: "criticality_name", Label: "CriticalityName", Type: "string", MatchKey: true, InputKey: "criticality_name", Clearable: true, CaseInsensitive: true},
+	Description:                    FieldDescriptor{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true},
+	EncryptionStatusID:             FieldDescriptor{Name: "encryption_status_id", Label: "EncryptionStatusID", Type: "string", MatchKey: true, InputKey: "encryption_status_id", Clearable: true},
+	EncryptionStatusName:           FieldDescriptor{Name: "encryption_status_name", Label: "EncryptionStatusName", Type: "string", MatchKey: true, InputKey: "encryption_status_name", Clearable: true, CaseInsensitive: true},
+	EnvironmentID:                  FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
+	EnvironmentName:                FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
+	EstimatedMonthlyCost:           FieldDescriptor{Name: "estimated_monthly_cost", Label: "EstimatedMonthlyCost", Type: "float64", InputKey: "estimated_monthly_cost", Clearable: true},
+	ExternalID:                     FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	ExternalReferenceID:            FieldDescriptor{Name: "external_reference_id", Label: "ExternalReferenceID", Type: "string", MatchKey: true, InputKey: "external_reference_id", Clearable: true},
+	ExternalUUID:                   FieldDescriptor{Name: "external_uuid", Label: "ExternalUUID", Type: "string", MatchKey: true, InputKey: "external_uuid", Clearable: true},
+	InternalOwner:                  FieldDescriptor{Name: "internal_owner", Label: "InternalOwner", Type: "string", MatchKey: true, InputKey: "internal_owner", Clearable: true},
+	InternalOwnerGroupID:           FieldDescriptor{Name: "internal_owner_group_id", Label: "InternalOwnerGroupID", Type: "string", MatchKey: true, InputKey: "internal_owner_group_id", Clearable: true},
+	InternalOwnerIdentityHolderID:  FieldDescriptor{Name: "internal_owner_identity_holder_id", Label: "InternalOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "internal_owner_identity_holder_id", Clearable: true},
+	InternalOwnerUserID:            FieldDescriptor{Name: "internal_owner_user_id", Label: "InternalOwnerUserID", Type: "string", MatchKey: true, InputKey: "internal_owner_user_id", Clearable: true},
+	Metadata:                       FieldDescriptor{Name: "metadata", Label: "Metadata", Type: "map[string]interface {}", InputKey: "metadata", Clearable: true},
+	Name:                           FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name"},
+	PhysicalLocation:               FieldDescriptor{Name: "physical_location", Label: "PhysicalLocation", Type: "string", MatchKey: true, InputKey: "physical_location", Clearable: true},
+	PlatformDataClassificationID:   FieldDescriptor{Name: "platform_data_classification_id", Label: "PlatformDataClassificationID", Type: "string", MatchKey: true, InputKey: "platform_data_classification_id", Clearable: true},
+	PlatformDataClassificationName: FieldDescriptor{Name: "platform_data_classification_name", Label: "PlatformDataClassificationName", Type: "string", MatchKey: true, InputKey: "platform_data_classification_name", Clearable: true, CaseInsensitive: true},
+	PlatformKindID:                 FieldDescriptor{Name: "platform_kind_id", Label: "PlatformKindID", Type: "string", MatchKey: true, InputKey: "platform_kind_id", Clearable: true},
+	PlatformKindName:               FieldDescriptor{Name: "platform_kind_name", Label: "PlatformKindName", Type: "string", MatchKey: true, InputKey: "platform_kind_name", Clearable: true, CaseInsensitive: true},
+	PlatformOwnerID:                FieldDescriptor{Name: "platform_owner_id", Label: "PlatformOwnerID", Type: "string", MatchKey: true, InputKey: "platform_owner_id", Clearable: true},
+	PurchaseDate:                   FieldDescriptor{Name: "purchase_date", Label: "PurchaseDate", Type: "models.DateTime", InputKey: "purchase_date", Clearable: true},
+	Region:                         FieldDescriptor{Name: "region", Label: "Region", Type: "string", MatchKey: true, InputKey: "region", Clearable: true},
+	ScopeID:                        FieldDescriptor{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
+	ScopeName:                      FieldDescriptor{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
+	SecurityOwner:                  FieldDescriptor{Name: "security_owner", Label: "SecurityOwner", Type: "string", MatchKey: true, InputKey: "security_owner", Clearable: true},
+	SecurityOwnerGroupID:           FieldDescriptor{Name: "security_owner_group_id", Label: "SecurityOwnerGroupID", Type: "string", MatchKey: true, InputKey: "security_owner_group_id", Clearable: true},
+	SecurityOwnerIdentityHolderID:  FieldDescriptor{Name: "security_owner_identity_holder_id", Label: "SecurityOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "security_owner_identity_holder_id", Clearable: true},
+	SecurityOwnerUserID:            FieldDescriptor{Name: "security_owner_user_id", Label: "SecurityOwnerUserID", Type: "string", MatchKey: true, InputKey: "security_owner_user_id", Clearable: true},
+	SecurityTierID:                 FieldDescriptor{Name: "security_tier_id", Label: "SecurityTierID", Type: "string", MatchKey: true, InputKey: "security_tier_id", Clearable: true},
+	SecurityTierName:               FieldDescriptor{Name: "security_tier_name", Label: "SecurityTierName", Type: "string", MatchKey: true, InputKey: "security_tier_name", Clearable: true, CaseInsensitive: true},
+	SourceIdentifier:               FieldDescriptor{Name: "source_identifier", Label: "SourceIdentifier", Type: "string", MatchKey: true, InputKey: "source_identifier", Clearable: true},
+	SourceType:                     FieldDescriptor{Name: "source_type", Label: "SourceType", Type: "enums.SourceType", InputKey: "source_type"},
+	Status:                         FieldDescriptor{Name: "status", Label: "Status", Type: "enums.PlatformStatus", WorkflowEligible: true, InputKey: "status"},
+	Tags:                           FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	TechnicalOwner:                 FieldDescriptor{Name: "technical_owner", Label: "TechnicalOwner", Type: "string", MatchKey: true, InputKey: "technical_owner", Clearable: true},
+	TechnicalOwnerGroupID:          FieldDescriptor{Name: "technical_owner_group_id", Label: "TechnicalOwnerGroupID", Type: "string", MatchKey: true, InputKey: "technical_owner_group_id", Clearable: true},
+	TechnicalOwnerIdentityHolderID: FieldDescriptor{Name: "technical_owner_identity_holder_id", Label: "TechnicalOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "technical_owner_identity_holder_id", Clearable: true},
+	TechnicalOwnerUserID:           FieldDescriptor{Name: "technical_owner_user_id", Label: "TechnicalOwnerUserID", Type: "string", MatchKey: true, InputKey: "technical_owner_user_id", Clearable: true},
 }
 
 // ProcedureFields indexes the provider-mappable fields of Procedure
@@ -982,6 +1907,8 @@ var ProcedureFields = struct {
 	ExternalContents FieldDescriptor
 	// ExternalFileID is the external_file_id field
 	ExternalFileID FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
 	// ImprovementSuggestions is the improvement_suggestions field
 	ImprovementSuggestions FieldDescriptor
 	// InternalNotes is the internal_notes field
@@ -1027,7 +1954,8 @@ var ProcedureFields = struct {
 	EnvironmentID:                   FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
 	EnvironmentName:                 FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
 	ExternalContents:                FieldDescriptor{Name: "external_contents", Label: "ExternalContents", Type: "string", MatchKey: true, InputKey: "external_contents", Clearable: true},
-	ExternalFileID:                  FieldDescriptor{Name: "external_file_id", Label: "ExternalFileID", Type: "string", MatchKey: true, InputKey: "external_file_id", LookupKey: true, Clearable: true},
+	ExternalFileID:                  FieldDescriptor{Name: "external_file_id", Label: "ExternalFileID", Type: "string", MatchKey: true, InputKey: "external_file_id", Clearable: true},
+	ExternalID:                      FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
 	ImprovementSuggestions:          FieldDescriptor{Name: "improvement_suggestions", Label: "ImprovementSuggestions", Type: "[]string", InputKey: "improvement_suggestions", Clearable: true},
 	InternalNotes:                   FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
 	ManagementMode:                  FieldDescriptor{Name: "management_mode", Label: "ManagementMode", Type: "enums.DocumentManagementMode", InputKey: "management_mode", Clearable: true},
@@ -1044,6 +1972,297 @@ var ProcedureFields = struct {
 	TagSuggestions:                  FieldDescriptor{Name: "tag_suggestions", Label: "TagSuggestions", Type: "[]string", InputKey: "tag_suggestions", Clearable: true},
 	Tags:                            FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
 	URL:                             FieldDescriptor{Name: "url", Label: "URL", Type: "string", MatchKey: true, InputKey: "url", Clearable: true},
+}
+
+// ProgramFields indexes the provider-mappable fields of Program
+var ProgramFields = struct {
+	// AuditFirm is the audit_firm field
+	AuditFirm FieldDescriptor
+	// Auditor is the auditor field
+	Auditor FieldDescriptor
+	// AuditorEmail is the auditor_email field
+	AuditorEmail FieldDescriptor
+	// AuditorReadComments is the auditor_read_comments field
+	AuditorReadComments FieldDescriptor
+	// AuditorReady is the auditor_ready field
+	AuditorReady FieldDescriptor
+	// AuditorWriteComments is the auditor_write_comments field
+	AuditorWriteComments FieldDescriptor
+	// Description is the description field
+	Description FieldDescriptor
+	// EndDate is the end_date field
+	EndDate FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// ExternalUUID is the external_uuid field
+	ExternalUUID FieldDescriptor
+	// FieldworkEndDate is the fieldwork_end_date field
+	FieldworkEndDate FieldDescriptor
+	// FieldworkStartDate is the fieldwork_start_date field
+	FieldworkStartDate FieldDescriptor
+	// FrameworkName is the framework_name field
+	FrameworkName FieldDescriptor
+	// Name is the name field
+	Name FieldDescriptor
+	// ObservationPeriodEndDate is the observation_period_end_date field
+	ObservationPeriodEndDate FieldDescriptor
+	// ObservationPeriodStartDate is the observation_period_start_date field
+	ObservationPeriodStartDate FieldDescriptor
+	// ProgramKindID is the program_kind_id field
+	ProgramKindID FieldDescriptor
+	// ProgramKindName is the program_kind_name field
+	ProgramKindName FieldDescriptor
+	// ProgramOwnerID is the program_owner_id field
+	ProgramOwnerID FieldDescriptor
+	// StartDate is the start_date field
+	StartDate FieldDescriptor
+	// Status is the status field
+	Status FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+}{
+	AuditFirm:                  FieldDescriptor{Name: "audit_firm", Label: "AuditFirm", Type: "string", MatchKey: true, InputKey: "audit_firm", Clearable: true},
+	Auditor:                    FieldDescriptor{Name: "auditor", Label: "Auditor", Type: "string", MatchKey: true, InputKey: "auditor", Clearable: true},
+	AuditorEmail:               FieldDescriptor{Name: "auditor_email", Label: "AuditorEmail", Type: "string", MatchKey: true, InputKey: "auditor_email", Clearable: true},
+	AuditorReadComments:        FieldDescriptor{Name: "auditor_read_comments", Label: "AuditorReadComments", Type: "bool", InputKey: "auditor_read_comments"},
+	AuditorReady:               FieldDescriptor{Name: "auditor_ready", Label: "AuditorReady", Type: "bool", InputKey: "auditor_ready"},
+	AuditorWriteComments:       FieldDescriptor{Name: "auditor_write_comments", Label: "AuditorWriteComments", Type: "bool", InputKey: "auditor_write_comments"},
+	Description:                FieldDescriptor{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true},
+	EndDate:                    FieldDescriptor{Name: "end_date", Label: "EndDate", Type: "time.Time", InputKey: "end_date", Clearable: true},
+	ExternalID:                 FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	ExternalUUID:               FieldDescriptor{Name: "external_uuid", Label: "ExternalUUID", Type: "string", MatchKey: true, InputKey: "external_uuid", Clearable: true},
+	FieldworkEndDate:           FieldDescriptor{Name: "fieldwork_end_date", Label: "FieldworkEndDate", Type: "time.Time", InputKey: "fieldwork_end_date", Clearable: true},
+	FieldworkStartDate:         FieldDescriptor{Name: "fieldwork_start_date", Label: "FieldworkStartDate", Type: "time.Time", InputKey: "fieldwork_start_date", Clearable: true},
+	FrameworkName:              FieldDescriptor{Name: "framework_name", Label: "FrameworkName", Type: "string", MatchKey: true, InputKey: "framework_name", Clearable: true},
+	Name:                       FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name"},
+	ObservationPeriodEndDate:   FieldDescriptor{Name: "observation_period_end_date", Label: "ObservationPeriodEndDate", Type: "time.Time", InputKey: "observation_period_end_date", Clearable: true},
+	ObservationPeriodStartDate: FieldDescriptor{Name: "observation_period_start_date", Label: "ObservationPeriodStartDate", Type: "time.Time", InputKey: "observation_period_start_date", Clearable: true},
+	ProgramKindID:              FieldDescriptor{Name: "program_kind_id", Label: "ProgramKindID", Type: "string", MatchKey: true, InputKey: "program_kind_id", Clearable: true},
+	ProgramKindName:            FieldDescriptor{Name: "program_kind_name", Label: "ProgramKindName", Type: "string", MatchKey: true, InputKey: "program_kind_name", Clearable: true, CaseInsensitive: true},
+	ProgramOwnerID:             FieldDescriptor{Name: "program_owner_id", Label: "ProgramOwnerID", Type: "string", MatchKey: true, InputKey: "program_owner_id", Clearable: true},
+	StartDate:                  FieldDescriptor{Name: "start_date", Label: "StartDate", Type: "time.Time", InputKey: "start_date", Clearable: true},
+	Status:                     FieldDescriptor{Name: "status", Label: "Status", Type: "enums.ProgramStatus", InputKey: "status"},
+	Tags:                       FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+}
+
+// RemediationFields indexes the provider-mappable fields of Remediation
+var RemediationFields = struct {
+	// CompletedAt is the completed_at field
+	CompletedAt FieldDescriptor
+	// DueAt is the due_at field
+	DueAt FieldDescriptor
+	// EnvironmentID is the environment_id field
+	EnvironmentID FieldDescriptor
+	// EnvironmentName is the environment_name field
+	EnvironmentName FieldDescriptor
+	// Error is the error field
+	Error FieldDescriptor
+	// Explanation is the explanation field
+	Explanation FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// ExternalOwnerID is the external_owner_id field
+	ExternalOwnerID FieldDescriptor
+	// ExternalURI is the external_uri field
+	ExternalURI FieldDescriptor
+	// Instructions is the instructions field
+	Instructions FieldDescriptor
+	// Intent is the intent field
+	Intent FieldDescriptor
+	// InternalNotes is the internal_notes field
+	InternalNotes FieldDescriptor
+	// Metadata is the metadata field
+	Metadata FieldDescriptor
+	// OwnerReference is the owner_reference field
+	OwnerReference FieldDescriptor
+	// PrGeneratedAt is the pr_generated_at field
+	PrGeneratedAt FieldDescriptor
+	// PullRequestURI is the pull_request_uri field
+	PullRequestURI FieldDescriptor
+	// RepositoryURI is the repository_uri field
+	RepositoryURI FieldDescriptor
+	// ScopeID is the scope_id field
+	ScopeID FieldDescriptor
+	// ScopeName is the scope_name field
+	ScopeName FieldDescriptor
+	// Source is the source field
+	Source FieldDescriptor
+	// State is the state field
+	State FieldDescriptor
+	// Status is the status field
+	Status FieldDescriptor
+	// Summary is the summary field
+	Summary FieldDescriptor
+	// SystemInternalID is the system_internal_id field
+	SystemInternalID FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+	// TicketReference is the ticket_reference field
+	TicketReference FieldDescriptor
+	// Title is the title field
+	Title FieldDescriptor
+}{
+	CompletedAt:      FieldDescriptor{Name: "completed_at", Label: "CompletedAt", Type: "models.DateTime", WorkflowEligible: true, InputKey: "completed_at", Clearable: true},
+	DueAt:            FieldDescriptor{Name: "due_at", Label: "DueAt", Type: "models.DateTime", WorkflowEligible: true, InputKey: "due_at", Clearable: true},
+	EnvironmentID:    FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
+	EnvironmentName:  FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
+	Error:            FieldDescriptor{Name: "error", Label: "Error", Type: "string", MatchKey: true, InputKey: "error", Clearable: true},
+	Explanation:      FieldDescriptor{Name: "explanation", Label: "Explanation", Type: "string", MatchKey: true, InputKey: "explanation", Clearable: true},
+	ExternalID:       FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	ExternalOwnerID:  FieldDescriptor{Name: "external_owner_id", Label: "ExternalOwnerID", Type: "string", MatchKey: true, InputKey: "external_owner_id", Clearable: true},
+	ExternalURI:      FieldDescriptor{Name: "external_uri", Label: "ExternalURI", Type: "string", MatchKey: true, InputKey: "external_uri", Clearable: true},
+	Instructions:     FieldDescriptor{Name: "instructions", Label: "Instructions", Type: "string", MatchKey: true, InputKey: "instructions", Clearable: true},
+	Intent:           FieldDescriptor{Name: "intent", Label: "Intent", Type: "string", MatchKey: true, InputKey: "intent", Clearable: true},
+	InternalNotes:    FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+	Metadata:         FieldDescriptor{Name: "metadata", Label: "Metadata", Type: "map[string]interface {}", InputKey: "metadata", Clearable: true},
+	OwnerReference:   FieldDescriptor{Name: "owner_reference", Label: "OwnerReference", Type: "string", MatchKey: true, InputKey: "owner_reference", Clearable: true},
+	PrGeneratedAt:    FieldDescriptor{Name: "pr_generated_at", Label: "PrGeneratedAt", Type: "models.DateTime", InputKey: "pr_generated_at", Clearable: true},
+	PullRequestURI:   FieldDescriptor{Name: "pull_request_uri", Label: "PullRequestURI", Type: "string", MatchKey: true, InputKey: "pull_request_uri", Clearable: true},
+	RepositoryURI:    FieldDescriptor{Name: "repository_uri", Label: "RepositoryURI", Type: "string", MatchKey: true, InputKey: "repository_uri", Clearable: true},
+	ScopeID:          FieldDescriptor{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
+	ScopeName:        FieldDescriptor{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
+	Source:           FieldDescriptor{Name: "source", Label: "Source", Type: "string", MatchKey: true, InputKey: "source", Clearable: true},
+	State:            FieldDescriptor{Name: "state", Label: "State", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "state", Clearable: true},
+	Status:           FieldDescriptor{Name: "status", Label: "Status", Type: "enums.RemediationStatus", WorkflowEligible: true, InputKey: "status", Clearable: true},
+	Summary:          FieldDescriptor{Name: "summary", Label: "Summary", Type: "string", MatchKey: true, InputKey: "summary", Clearable: true},
+	SystemInternalID: FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
+	Tags:             FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	TicketReference:  FieldDescriptor{Name: "ticket_reference", Label: "TicketReference", Type: "string", MatchKey: true, InputKey: "ticket_reference", Clearable: true},
+	Title:            FieldDescriptor{Name: "title", Label: "Title", Type: "string", MatchKey: true, InputKey: "title", Clearable: true},
+}
+
+// ReviewFields indexes the provider-mappable fields of Review
+var ReviewFields = struct {
+	// Approved is the approved field
+	Approved FieldDescriptor
+	// ApprovedAt is the approved_at field
+	ApprovedAt FieldDescriptor
+	// Category is the category field
+	Category FieldDescriptor
+	// Classification is the classification field
+	Classification FieldDescriptor
+	// DelegateGroupID is the delegate_group_id field
+	DelegateGroupID FieldDescriptor
+	// DelegateIdentityHolderID is the delegate_identity_holder_id field
+	DelegateIdentityHolderID FieldDescriptor
+	// DelegateName is the delegate_name field
+	DelegateName FieldDescriptor
+	// DelegateUserID is the delegate_user_id field
+	DelegateUserID FieldDescriptor
+	// Details is the details field
+	Details FieldDescriptor
+	// EnvironmentID is the environment_id field
+	EnvironmentID FieldDescriptor
+	// EnvironmentName is the environment_name field
+	EnvironmentName FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// ExternalOwnerID is the external_owner_id field
+	ExternalOwnerID FieldDescriptor
+	// ExternalURI is the external_uri field
+	ExternalURI FieldDescriptor
+	// InternalNotes is the internal_notes field
+	InternalNotes FieldDescriptor
+	// InternalOwner is the internal_owner field
+	InternalOwner FieldDescriptor
+	// InternalOwnerGroupID is the internal_owner_group_id field
+	InternalOwnerGroupID FieldDescriptor
+	// InternalOwnerIdentityHolderID is the internal_owner_identity_holder_id field
+	InternalOwnerIdentityHolderID FieldDescriptor
+	// InternalOwnerUserID is the internal_owner_user_id field
+	InternalOwnerUserID FieldDescriptor
+	// Metadata is the metadata field
+	Metadata FieldDescriptor
+	// RawPayload is the raw_payload field
+	RawPayload FieldDescriptor
+	// ReportedAt is the reported_at field
+	ReportedAt FieldDescriptor
+	// Reporter is the reporter field
+	Reporter FieldDescriptor
+	// ReviewClassificationID is the review_classification_id field
+	ReviewClassificationID FieldDescriptor
+	// ReviewClassificationName is the review_classification_name field
+	ReviewClassificationName FieldDescriptor
+	// ReviewKindID is the review_kind_id field
+	ReviewKindID FieldDescriptor
+	// ReviewKindName is the review_kind_name field
+	ReviewKindName FieldDescriptor
+	// ReviewStateID is the review_state_id field
+	ReviewStateID FieldDescriptor
+	// ReviewStateName is the review_state_name field
+	ReviewStateName FieldDescriptor
+	// ReviewedAt is the reviewed_at field
+	ReviewedAt FieldDescriptor
+	// ReviewedBy is the reviewed_by field
+	ReviewedBy FieldDescriptor
+	// ReviewedByGroupID is the reviewed_by_group_id field
+	ReviewedByGroupID FieldDescriptor
+	// ReviewedByIdentityHolderID is the reviewed_by_identity_holder_id field
+	ReviewedByIdentityHolderID FieldDescriptor
+	// ReviewedByUserID is the reviewed_by_user_id field
+	ReviewedByUserID FieldDescriptor
+	// ScopeID is the scope_id field
+	ScopeID FieldDescriptor
+	// ScopeName is the scope_name field
+	ScopeName FieldDescriptor
+	// Source is the source field
+	Source FieldDescriptor
+	// State is the state field
+	State FieldDescriptor
+	// Status is the status field
+	Status FieldDescriptor
+	// Summary is the summary field
+	Summary FieldDescriptor
+	// SystemInternalID is the system_internal_id field
+	SystemInternalID FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+	// Title is the title field
+	Title FieldDescriptor
+}{
+	Approved:                      FieldDescriptor{Name: "approved", Label: "Approved", Type: "bool", InputKey: "approved", Clearable: true},
+	ApprovedAt:                    FieldDescriptor{Name: "approved_at", Label: "ApprovedAt", Type: "models.DateTime", InputKey: "approved_at", Clearable: true},
+	Category:                      FieldDescriptor{Name: "category", Label: "Category", Type: "string", MatchKey: true, InputKey: "category", Clearable: true},
+	Classification:                FieldDescriptor{Name: "classification", Label: "Classification", Type: "string", MatchKey: true, InputKey: "classification", Clearable: true},
+	DelegateGroupID:               FieldDescriptor{Name: "delegate_group_id", Label: "DelegateGroupID", Type: "string", MatchKey: true, InputKey: "delegate_group_id", Clearable: true},
+	DelegateIdentityHolderID:      FieldDescriptor{Name: "delegate_identity_holder_id", Label: "DelegateIdentityHolderID", Type: "string", MatchKey: true, InputKey: "delegate_identity_holder_id", Clearable: true},
+	DelegateName:                  FieldDescriptor{Name: "delegate_name", Label: "DelegateName", Type: "string", MatchKey: true, InputKey: "delegate_name", Clearable: true},
+	DelegateUserID:                FieldDescriptor{Name: "delegate_user_id", Label: "DelegateUserID", Type: "string", MatchKey: true, InputKey: "delegate_user_id", Clearable: true},
+	Details:                       FieldDescriptor{Name: "details", Label: "Details", Type: "string", MatchKey: true, InputKey: "details", Clearable: true},
+	EnvironmentID:                 FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
+	EnvironmentName:               FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
+	ExternalID:                    FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	ExternalOwnerID:               FieldDescriptor{Name: "external_owner_id", Label: "ExternalOwnerID", Type: "string", MatchKey: true, InputKey: "external_owner_id", Clearable: true},
+	ExternalURI:                   FieldDescriptor{Name: "external_uri", Label: "ExternalURI", Type: "string", MatchKey: true, InputKey: "external_uri", Clearable: true},
+	InternalNotes:                 FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+	InternalOwner:                 FieldDescriptor{Name: "internal_owner", Label: "InternalOwner", Type: "string", MatchKey: true, InputKey: "internal_owner", Clearable: true},
+	InternalOwnerGroupID:          FieldDescriptor{Name: "internal_owner_group_id", Label: "InternalOwnerGroupID", Type: "string", MatchKey: true, InputKey: "internal_owner_group_id", Clearable: true},
+	InternalOwnerIdentityHolderID: FieldDescriptor{Name: "internal_owner_identity_holder_id", Label: "InternalOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "internal_owner_identity_holder_id", Clearable: true},
+	InternalOwnerUserID:           FieldDescriptor{Name: "internal_owner_user_id", Label: "InternalOwnerUserID", Type: "string", MatchKey: true, InputKey: "internal_owner_user_id", Clearable: true},
+	Metadata:                      FieldDescriptor{Name: "metadata", Label: "Metadata", Type: "map[string]interface {}", InputKey: "metadata", Clearable: true},
+	RawPayload:                    FieldDescriptor{Name: "raw_payload", Label: "RawPayload", Type: "map[string]interface {}", InputKey: "raw_payload", Clearable: true},
+	ReportedAt:                    FieldDescriptor{Name: "reported_at", Label: "ReportedAt", Type: "models.DateTime", InputKey: "reported_at", Clearable: true},
+	Reporter:                      FieldDescriptor{Name: "reporter", Label: "Reporter", Type: "string", MatchKey: true, InputKey: "reporter", Clearable: true},
+	ReviewClassificationID:        FieldDescriptor{Name: "review_classification_id", Label: "ReviewClassificationID", Type: "string", MatchKey: true, InputKey: "review_classification_id", Clearable: true},
+	ReviewClassificationName:      FieldDescriptor{Name: "review_classification_name", Label: "ReviewClassificationName", Type: "string", MatchKey: true, InputKey: "review_classification_name", Clearable: true, CaseInsensitive: true},
+	ReviewKindID:                  FieldDescriptor{Name: "review_kind_id", Label: "ReviewKindID", Type: "string", MatchKey: true, InputKey: "review_kind_id", Clearable: true},
+	ReviewKindName:                FieldDescriptor{Name: "review_kind_name", Label: "ReviewKindName", Type: "string", MatchKey: true, InputKey: "review_kind_name", Clearable: true, CaseInsensitive: true},
+	ReviewStateID:                 FieldDescriptor{Name: "review_state_id", Label: "ReviewStateID", Type: "string", MatchKey: true, InputKey: "review_state_id", Clearable: true},
+	ReviewStateName:               FieldDescriptor{Name: "review_state_name", Label: "ReviewStateName", Type: "string", MatchKey: true, InputKey: "review_state_name", Clearable: true, CaseInsensitive: true},
+	ReviewedAt:                    FieldDescriptor{Name: "reviewed_at", Label: "ReviewedAt", Type: "models.DateTime", InputKey: "reviewed_at", Clearable: true},
+	ReviewedBy:                    FieldDescriptor{Name: "reviewed_by", Label: "ReviewedBy", Type: "string", MatchKey: true, InputKey: "reviewed_by", Clearable: true},
+	ReviewedByGroupID:             FieldDescriptor{Name: "reviewed_by_group_id", Label: "ReviewedByGroupID", Type: "string", MatchKey: true, InputKey: "reviewed_by_group_id", Clearable: true},
+	ReviewedByIdentityHolderID:    FieldDescriptor{Name: "reviewed_by_identity_holder_id", Label: "ReviewedByIdentityHolderID", Type: "string", MatchKey: true, InputKey: "reviewed_by_identity_holder_id", Clearable: true},
+	ReviewedByUserID:              FieldDescriptor{Name: "reviewed_by_user_id", Label: "ReviewedByUserID", Type: "string", MatchKey: true, InputKey: "reviewed_by_user_id", Clearable: true},
+	ScopeID:                       FieldDescriptor{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
+	ScopeName:                     FieldDescriptor{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
+	Source:                        FieldDescriptor{Name: "source", Label: "Source", Type: "string", MatchKey: true, InputKey: "source", Clearable: true},
+	State:                         FieldDescriptor{Name: "state", Label: "State", Type: "string", MatchKey: true, InputKey: "state", Clearable: true},
+	Status:                        FieldDescriptor{Name: "status", Label: "Status", Type: "enums.ReviewStatus", InputKey: "status", Clearable: true},
+	Summary:                       FieldDescriptor{Name: "summary", Label: "Summary", Type: "string", MatchKey: true, InputKey: "summary", Clearable: true},
+	SystemInternalID:              FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
+	Tags:                          FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	Title:                         FieldDescriptor{Name: "title", Label: "Title", Type: "string", MatchKey: true, InputKey: "title"},
 }
 
 // RiskFields indexes the provider-mappable fields of Risk
@@ -1092,6 +2311,10 @@ var RiskFields = struct {
 	NextReviewDueAt FieldDescriptor
 	// ObservedAt is the observed_at field
 	ObservedAt FieldDescriptor
+	// ResidualImpact is the residual_impact field
+	ResidualImpact FieldDescriptor
+	// ResidualLikelihood is the residual_likelihood field
+	ResidualLikelihood FieldDescriptor
 	// ResidualScore is the residual_score field
 	ResidualScore FieldDescriptor
 	// ReviewFrequency is the review_frequency field
@@ -1138,7 +2361,7 @@ var RiskFields = struct {
 	DueDate:                     FieldDescriptor{Name: "due_date", Label: "DueDate", Type: "models.DateTime", WorkflowEligible: true, InputKey: "due_date", Clearable: true},
 	EnvironmentID:               FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
 	EnvironmentName:             FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
-	ExternalID:                  FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", LookupKey: true, Clearable: true},
+	ExternalID:                  FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
 	ExternalUUID:                FieldDescriptor{Name: "external_uuid", Label: "ExternalUUID", Type: "string", MatchKey: true, InputKey: "external_uuid", Clearable: true},
 	Impact:                      FieldDescriptor{Name: "impact", Label: "Impact", Type: "enums.RiskImpact", WorkflowEligible: true, InputKey: "impact", Clearable: true},
 	LastReviewedAt:              FieldDescriptor{Name: "last_reviewed_at", Label: "LastReviewedAt", Type: "models.DateTime", WorkflowEligible: true, InputKey: "last_reviewed_at", Clearable: true},
@@ -1149,7 +2372,9 @@ var RiskFields = struct {
 	Name:                        FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name", DisplayKey: true},
 	NextReviewDueAt:             FieldDescriptor{Name: "next_review_due_at", Label: "NextReviewDueAt", Type: "models.DateTime", WorkflowEligible: true, InputKey: "next_review_due_at", Clearable: true},
 	ObservedAt:                  FieldDescriptor{Name: "observed_at", Label: "ObservedAt", Type: "models.DateTime", InputKey: "observed_at", Clearable: true, Volatile: true},
-	ResidualScore:               FieldDescriptor{Name: "residual_score", Label: "ResidualScore", Type: "int", WorkflowEligible: true, InputKey: "residual_score", Clearable: true},
+	ResidualImpact:              FieldDescriptor{Name: "residual_impact", Label: "ResidualImpact", Type: "enums.RiskImpact", WorkflowEligible: true, InputKey: "residual_impact", Clearable: true},
+	ResidualLikelihood:          FieldDescriptor{Name: "residual_likelihood", Label: "ResidualLikelihood", Type: "enums.RiskLikelihood", WorkflowEligible: true, InputKey: "residual_likelihood", Clearable: true},
+	ResidualScore:               FieldDescriptor{Name: "residual_score", Label: "ResidualScore", Type: "float64", WorkflowEligible: true, InputKey: "residual_score", Clearable: true},
 	ReviewFrequency:             FieldDescriptor{Name: "review_frequency", Label: "ReviewFrequency", Type: "enums.Frequency", WorkflowEligible: true, InputKey: "review_frequency", Clearable: true},
 	ReviewRequired:              FieldDescriptor{Name: "review_required", Label: "ReviewRequired", Type: "bool", WorkflowEligible: true, InputKey: "review_required", Clearable: true},
 	RiskCategoryID:              FieldDescriptor{Name: "risk_category_id", Label: "RiskCategoryID", Type: "string", MatchKey: true, InputKey: "risk_category_id", Clearable: true},
@@ -1159,13 +2384,459 @@ var RiskFields = struct {
 	RiskKindName:                FieldDescriptor{Name: "risk_kind_name", Label: "RiskKindName", Type: "string", MatchKey: true, InputKey: "risk_kind_name", Clearable: true, CaseInsensitive: true},
 	ScopeID:                     FieldDescriptor{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
 	ScopeName:                   FieldDescriptor{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
-	Score:                       FieldDescriptor{Name: "score", Label: "Score", Type: "int", WorkflowEligible: true, InputKey: "score", Clearable: true},
+	Score:                       FieldDescriptor{Name: "score", Label: "Score", Type: "float64", WorkflowEligible: true, InputKey: "score", Clearable: true},
 	StakeholderGroupID:          FieldDescriptor{Name: "stakeholder_group_id", Label: "StakeholderGroupID", Type: "string", MatchKey: true, InputKey: "stakeholder_group_id", Clearable: true},
 	StakeholderIdentityHolderID: FieldDescriptor{Name: "stakeholder_identity_holder_id", Label: "StakeholderIdentityHolderID", Type: "string", MatchKey: true, InputKey: "stakeholder_identity_holder_id", Clearable: true},
 	StakeholderName:             FieldDescriptor{Name: "stakeholder_name", Label: "StakeholderName", Type: "string", MatchKey: true, InputKey: "stakeholder_name", Clearable: true},
 	StakeholderUserID:           FieldDescriptor{Name: "stakeholder_user_id", Label: "StakeholderUserID", Type: "string", MatchKey: true, InputKey: "stakeholder_user_id", Clearable: true},
 	Status:                      FieldDescriptor{Name: "status", Label: "Status", Type: "enums.RiskStatus", WorkflowEligible: true, InputKey: "status", Clearable: true},
 	Tags:                        FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+}
+
+// ScanFields indexes the provider-mappable fields of Scan
+var ScanFields = struct {
+	// AssignedTo is the assigned_to field
+	AssignedTo FieldDescriptor
+	// AssignedToGroupID is the assigned_to_group_id field
+	AssignedToGroupID FieldDescriptor
+	// AssignedToIdentityHolderID is the assigned_to_identity_holder_id field
+	AssignedToIdentityHolderID FieldDescriptor
+	// AssignedToUserID is the assigned_to_user_id field
+	AssignedToUserID FieldDescriptor
+	// DiscoveredVulnerabilityIds is the discovered_vulnerability_ids field
+	DiscoveredVulnerabilityIds FieldDescriptor
+	// EnvironmentID is the environment_id field
+	EnvironmentID FieldDescriptor
+	// EnvironmentName is the environment_name field
+	EnvironmentName FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// GeneratedByPlatformID is the generated_by_platform_id field
+	GeneratedByPlatformID FieldDescriptor
+	// InternalNotes is the internal_notes field
+	InternalNotes FieldDescriptor
+	// Metadata is the metadata field
+	Metadata FieldDescriptor
+	// NextScanRunAt is the next_scan_run_at field
+	NextScanRunAt FieldDescriptor
+	// PerformedBy is the performed_by field
+	PerformedBy FieldDescriptor
+	// PerformedByGroupID is the performed_by_group_id field
+	PerformedByGroupID FieldDescriptor
+	// PerformedByUserID is the performed_by_user_id field
+	PerformedByUserID FieldDescriptor
+	// ReviewedBy is the reviewed_by field
+	ReviewedBy FieldDescriptor
+	// ReviewedByGroupID is the reviewed_by_group_id field
+	ReviewedByGroupID FieldDescriptor
+	// ReviewedByIdentityHolderID is the reviewed_by_identity_holder_id field
+	ReviewedByIdentityHolderID FieldDescriptor
+	// ReviewedByUserID is the reviewed_by_user_id field
+	ReviewedByUserID FieldDescriptor
+	// ScanDate is the scan_date field
+	ScanDate FieldDescriptor
+	// ScanType is the scan_type field
+	ScanType FieldDescriptor
+	// ScopeID is the scope_id field
+	ScopeID FieldDescriptor
+	// ScopeName is the scope_name field
+	ScopeName FieldDescriptor
+	// Status is the status field
+	Status FieldDescriptor
+	// SystemInternalID is the system_internal_id field
+	SystemInternalID FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+	// Target is the target field
+	Target FieldDescriptor
+}{
+	AssignedTo:                 FieldDescriptor{Name: "assigned_to", Label: "AssignedTo", Type: "string", MatchKey: true, InputKey: "assigned_to", Clearable: true},
+	AssignedToGroupID:          FieldDescriptor{Name: "assigned_to_group_id", Label: "AssignedToGroupID", Type: "string", MatchKey: true, InputKey: "assigned_to_group_id", Clearable: true},
+	AssignedToIdentityHolderID: FieldDescriptor{Name: "assigned_to_identity_holder_id", Label: "AssignedToIdentityHolderID", Type: "string", MatchKey: true, InputKey: "assigned_to_identity_holder_id", Clearable: true},
+	AssignedToUserID:           FieldDescriptor{Name: "assigned_to_user_id", Label: "AssignedToUserID", Type: "string", MatchKey: true, InputKey: "assigned_to_user_id", Clearable: true},
+	DiscoveredVulnerabilityIds: FieldDescriptor{Name: "discovered_vulnerability_ids", Label: "DiscoveredVulnerabilityIds", Type: "[]string", InputKey: "discovered_vulnerability_ids", Clearable: true},
+	EnvironmentID:              FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
+	EnvironmentName:            FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
+	ExternalID:                 FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	GeneratedByPlatformID:      FieldDescriptor{Name: "generated_by_platform_id", Label: "GeneratedByPlatformID", Type: "string", MatchKey: true, InputKey: "generated_by_platform_id", Clearable: true},
+	InternalNotes:              FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+	Metadata:                   FieldDescriptor{Name: "metadata", Label: "Metadata", Type: "map[string]interface {}", InputKey: "metadata", Clearable: true},
+	NextScanRunAt:              FieldDescriptor{Name: "next_scan_run_at", Label: "NextScanRunAt", Type: "models.DateTime", InputKey: "next_scan_run_at", Clearable: true},
+	PerformedBy:                FieldDescriptor{Name: "performed_by", Label: "PerformedBy", Type: "string", MatchKey: true, InputKey: "performed_by", Clearable: true},
+	PerformedByGroupID:         FieldDescriptor{Name: "performed_by_group_id", Label: "PerformedByGroupID", Type: "string", MatchKey: true, InputKey: "performed_by_group_id", Clearable: true},
+	PerformedByUserID:          FieldDescriptor{Name: "performed_by_user_id", Label: "PerformedByUserID", Type: "string", MatchKey: true, InputKey: "performed_by_user_id", Clearable: true},
+	ReviewedBy:                 FieldDescriptor{Name: "reviewed_by", Label: "ReviewedBy", Type: "string", MatchKey: true, InputKey: "reviewed_by", Clearable: true},
+	ReviewedByGroupID:          FieldDescriptor{Name: "reviewed_by_group_id", Label: "ReviewedByGroupID", Type: "string", MatchKey: true, InputKey: "reviewed_by_group_id", Clearable: true},
+	ReviewedByIdentityHolderID: FieldDescriptor{Name: "reviewed_by_identity_holder_id", Label: "ReviewedByIdentityHolderID", Type: "string", MatchKey: true, InputKey: "reviewed_by_identity_holder_id", Clearable: true},
+	ReviewedByUserID:           FieldDescriptor{Name: "reviewed_by_user_id", Label: "ReviewedByUserID", Type: "string", MatchKey: true, InputKey: "reviewed_by_user_id", Clearable: true},
+	ScanDate:                   FieldDescriptor{Name: "scan_date", Label: "ScanDate", Type: "models.DateTime", InputKey: "scan_date", Clearable: true},
+	ScanType:                   FieldDescriptor{Name: "scan_type", Label: "ScanType", Type: "enums.ScanType", InputKey: "scan_type"},
+	ScopeID:                    FieldDescriptor{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
+	ScopeName:                  FieldDescriptor{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
+	Status:                     FieldDescriptor{Name: "status", Label: "Status", Type: "enums.ScanStatus", InputKey: "status"},
+	SystemInternalID:           FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
+	Tags:                       FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	Target:                     FieldDescriptor{Name: "target", Label: "Target", Type: "string", MatchKey: true, InputKey: "target"},
+}
+
+// SubcontrolFields indexes the provider-mappable fields of Subcontrol
+var SubcontrolFields = struct {
+	// Aliases is the aliases field
+	Aliases FieldDescriptor
+	// AssessmentMethods is the assessment_methods field
+	AssessmentMethods FieldDescriptor
+	// AssessmentObjectives is the assessment_objectives field
+	AssessmentObjectives FieldDescriptor
+	// AuditorReferenceID is the auditor_reference_id field
+	AuditorReferenceID FieldDescriptor
+	// Category is the category field
+	Category FieldDescriptor
+	// CategoryID is the category_id field
+	CategoryID FieldDescriptor
+	// ControlID is the control_id field
+	ControlID FieldDescriptor
+	// ControlOriginID is the control_origin_id field
+	ControlOriginID FieldDescriptor
+	// ControlOriginName is the control_origin_name field
+	ControlOriginName FieldDescriptor
+	// ControlOwnerID is the control_owner_id field
+	ControlOwnerID FieldDescriptor
+	// ControlQuestions is the control_questions field
+	ControlQuestions FieldDescriptor
+	// DelegateID is the delegate_id field
+	DelegateID FieldDescriptor
+	// Description is the description field
+	Description FieldDescriptor
+	// DescriptionJSON is the description_json field
+	DescriptionJSON FieldDescriptor
+	// EvidenceRequests is the evidence_requests field
+	EvidenceRequests FieldDescriptor
+	// ExampleEvidence is the example_evidence field
+	ExampleEvidence FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// ExternalUUID is the external_uuid field
+	ExternalUUID FieldDescriptor
+	// ImplementationDescription is the implementation_description field
+	ImplementationDescription FieldDescriptor
+	// ImplementationGuidance is the implementation_guidance field
+	ImplementationGuidance FieldDescriptor
+	// ImplementationStatus is the implementation_status field
+	ImplementationStatus FieldDescriptor
+	// InternalNotes is the internal_notes field
+	InternalNotes FieldDescriptor
+	// MappedCategories is the mapped_categories field
+	MappedCategories FieldDescriptor
+	// PublicRepresentation is the public_representation field
+	PublicRepresentation FieldDescriptor
+	// RefCode is the ref_code field
+	RefCode FieldDescriptor
+	// ReferenceFrameworkRevision is the reference_framework_revision field
+	ReferenceFrameworkRevision FieldDescriptor
+	// ReferenceID is the reference_id field
+	ReferenceID FieldDescriptor
+	// References is the references field
+	References FieldDescriptor
+	// ResponsiblePartyID is the responsible_party_id field
+	ResponsiblePartyID FieldDescriptor
+	// Source is the source field
+	Source FieldDescriptor
+	// SourceName is the source_name field
+	SourceName FieldDescriptor
+	// Status is the status field
+	Status FieldDescriptor
+	// Subcategory is the subcategory field
+	Subcategory FieldDescriptor
+	// SubcontrolKindID is the subcontrol_kind_id field
+	SubcontrolKindID FieldDescriptor
+	// SubcontrolKindName is the subcontrol_kind_name field
+	SubcontrolKindName FieldDescriptor
+	// SystemInternalID is the system_internal_id field
+	SystemInternalID FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+	// TestingProcedures is the testing_procedures field
+	TestingProcedures FieldDescriptor
+	// Title is the title field
+	Title FieldDescriptor
+}{
+	Aliases:                    FieldDescriptor{Name: "aliases", Label: "Aliases", Type: "[]string", InputKey: "aliases", Clearable: true},
+	AssessmentMethods:          FieldDescriptor{Name: "assessment_methods", Label: "AssessmentMethods", Type: "[]models.AssessmentMethod", InputKey: "assessment_methods", Clearable: true},
+	AssessmentObjectives:       FieldDescriptor{Name: "assessment_objectives", Label: "AssessmentObjectives", Type: "[]models.AssessmentObjective", InputKey: "assessment_objectives", Clearable: true},
+	AuditorReferenceID:         FieldDescriptor{Name: "auditor_reference_id", Label: "AuditorReferenceID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "auditor_reference_id", Clearable: true},
+	Category:                   FieldDescriptor{Name: "category", Label: "Category", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "category", Clearable: true},
+	CategoryID:                 FieldDescriptor{Name: "category_id", Label: "CategoryID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "category_id", Clearable: true},
+	ControlID:                  FieldDescriptor{Name: "control_id", Label: "ControlID", Type: "string", MatchKey: true, InputKey: "control_id"},
+	ControlOriginID:            FieldDescriptor{Name: "control_origin_id", Label: "ControlOriginID", Type: "string", MatchKey: true, InputKey: "control_origin_id", Clearable: true},
+	ControlOriginName:          FieldDescriptor{Name: "control_origin_name", Label: "ControlOriginName", Type: "string", MatchKey: true, InputKey: "control_origin_name", Clearable: true, CaseInsensitive: true},
+	ControlOwnerID:             FieldDescriptor{Name: "control_owner_id", Label: "ControlOwnerID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "control_owner_id", Clearable: true},
+	ControlQuestions:           FieldDescriptor{Name: "control_questions", Label: "ControlQuestions", Type: "[]string", InputKey: "control_questions", Clearable: true},
+	DelegateID:                 FieldDescriptor{Name: "delegate_id", Label: "DelegateID", Type: "string", MatchKey: true, InputKey: "delegate_id", Clearable: true},
+	Description:                FieldDescriptor{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true},
+	DescriptionJSON:            FieldDescriptor{Name: "description_json", Label: "DescriptionJSON", Type: "[]interface {}", InputKey: "description_json", Clearable: true},
+	EvidenceRequests:           FieldDescriptor{Name: "evidence_requests", Label: "EvidenceRequests", Type: "[]models.EvidenceRequests", InputKey: "evidence_requests", Clearable: true},
+	ExampleEvidence:            FieldDescriptor{Name: "example_evidence", Label: "ExampleEvidence", Type: "[]models.ExampleEvidence", InputKey: "example_evidence", Clearable: true},
+	ExternalID:                 FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	ExternalUUID:               FieldDescriptor{Name: "external_uuid", Label: "ExternalUUID", Type: "string", MatchKey: true, InputKey: "external_uuid", Clearable: true},
+	ImplementationDescription:  FieldDescriptor{Name: "implementation_description", Label: "ImplementationDescription", Type: "string", MatchKey: true, InputKey: "implementation_description", Clearable: true},
+	ImplementationGuidance:     FieldDescriptor{Name: "implementation_guidance", Label: "ImplementationGuidance", Type: "[]models.ImplementationGuidance", InputKey: "implementation_guidance", Clearable: true},
+	ImplementationStatus:       FieldDescriptor{Name: "implementation_status", Label: "ImplementationStatus", Type: "enums.ControlImplementationStatus", InputKey: "implementation_status", Clearable: true},
+	InternalNotes:              FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+	MappedCategories:           FieldDescriptor{Name: "mapped_categories", Label: "MappedCategories", Type: "[]string", InputKey: "mapped_categories", Clearable: true},
+	PublicRepresentation:       FieldDescriptor{Name: "public_representation", Label: "PublicRepresentation", Type: "string", MatchKey: true, InputKey: "public_representation", Clearable: true},
+	RefCode:                    FieldDescriptor{Name: "ref_code", Label: "RefCode", Type: "string", MatchKey: true, InputKey: "ref_code", MatchAlternatives: []string{"aliases"}},
+	ReferenceFrameworkRevision: FieldDescriptor{Name: "reference_framework_revision", Label: "ReferenceFrameworkRevision", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "reference_framework_revision", Clearable: true},
+	ReferenceID:                FieldDescriptor{Name: "reference_id", Label: "ReferenceID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "reference_id", Clearable: true},
+	References:                 FieldDescriptor{Name: "references", Label: "References", Type: "[]models.Reference", InputKey: "references", Clearable: true},
+	ResponsiblePartyID:         FieldDescriptor{Name: "responsible_party_id", Label: "ResponsiblePartyID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "responsible_party_id", Clearable: true},
+	Source:                     FieldDescriptor{Name: "source", Label: "Source", Type: "enums.ControlSource", InputKey: "source", Clearable: true},
+	SourceName:                 FieldDescriptor{Name: "source_name", Label: "SourceName", Type: "string", MatchKey: true, InputKey: "source_name", Clearable: true},
+	Status:                     FieldDescriptor{Name: "status", Label: "Status", Type: "enums.ControlStatus", WorkflowEligible: true, InputKey: "status", Clearable: true, WebhookPayload: true},
+	Subcategory:                FieldDescriptor{Name: "subcategory", Label: "Subcategory", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "subcategory", Clearable: true},
+	SubcontrolKindID:           FieldDescriptor{Name: "subcontrol_kind_id", Label: "SubcontrolKindID", Type: "string", MatchKey: true, InputKey: "subcontrol_kind_id", Clearable: true},
+	SubcontrolKindName:         FieldDescriptor{Name: "subcontrol_kind_name", Label: "SubcontrolKindName", Type: "string", MatchKey: true, InputKey: "subcontrol_kind_name", Clearable: true, CaseInsensitive: true},
+	SystemInternalID:           FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
+	Tags:                       FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	TestingProcedures:          FieldDescriptor{Name: "testing_procedures", Label: "TestingProcedures", Type: "[]models.TestingProcedures", InputKey: "testing_procedures", Clearable: true},
+	Title:                      FieldDescriptor{Name: "title", Label: "Title", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "title", DisplayKey: true, Clearable: true, WebhookPayload: true},
+}
+
+// SystemDetailFields indexes the provider-mappable fields of SystemDetail
+var SystemDetailFields = struct {
+	// AuthorizationBoundary is the authorization_boundary field
+	AuthorizationBoundary FieldDescriptor
+	// Description is the description field
+	Description FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// LastReviewed is the last_reviewed field
+	LastReviewed FieldDescriptor
+	// OscalMetadataJSON is the oscal_metadata_json field
+	OscalMetadataJSON FieldDescriptor
+	// RevisionHistory is the revision_history field
+	RevisionHistory FieldDescriptor
+	// SensitivityLevel is the sensitivity_level field
+	SensitivityLevel FieldDescriptor
+	// SystemName is the system_name field
+	SystemName FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+	// Version is the version field
+	Version FieldDescriptor
+}{
+	AuthorizationBoundary: FieldDescriptor{Name: "authorization_boundary", Label: "AuthorizationBoundary", Type: "string", MatchKey: true, InputKey: "authorization_boundary", Clearable: true},
+	Description:           FieldDescriptor{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true},
+	ExternalID:            FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	LastReviewed:          FieldDescriptor{Name: "last_reviewed", Label: "LastReviewed", Type: "models.DateTime", InputKey: "last_reviewed", Clearable: true},
+	OscalMetadataJSON:     FieldDescriptor{Name: "oscal_metadata_json", Label: "OscalMetadataJSON", Type: "map[string]interface {}", InputKey: "oscal_metadata_json", Clearable: true},
+	RevisionHistory:       FieldDescriptor{Name: "revision_history", Label: "RevisionHistory", Type: "[]interface {}", InputKey: "revision_history", Clearable: true},
+	SensitivityLevel:      FieldDescriptor{Name: "sensitivity_level", Label: "SensitivityLevel", Type: "enums.SystemSensitivityLevel", InputKey: "sensitivity_level", Clearable: true},
+	SystemName:            FieldDescriptor{Name: "system_name", Label: "SystemName", Type: "string", MatchKey: true, InputKey: "system_name"},
+	Tags:                  FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	Version:               FieldDescriptor{Name: "version", Label: "Version", Type: "string", MatchKey: true, InputKey: "version", Clearable: true},
+}
+
+// TagDefinitionFields indexes the provider-mappable fields of TagDefinition
+var TagDefinitionFields = struct {
+	// Aliases is the aliases field
+	Aliases FieldDescriptor
+	// Color is the color field
+	Color FieldDescriptor
+	// Description is the description field
+	Description FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// InternalNotes is the internal_notes field
+	InternalNotes FieldDescriptor
+	// Name is the name field
+	Name FieldDescriptor
+	// SystemInternalID is the system_internal_id field
+	SystemInternalID FieldDescriptor
+}{
+	Aliases:          FieldDescriptor{Name: "aliases", Label: "Aliases", Type: "[]string", InputKey: "aliases", Clearable: true},
+	Color:            FieldDescriptor{Name: "color", Label: "Color", Type: "string", MatchKey: true, InputKey: "color", Clearable: true},
+	Description:      FieldDescriptor{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true},
+	ExternalID:       FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	InternalNotes:    FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+	Name:             FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name", MatchAlternatives: []string{"aliases"}},
+	SystemInternalID: FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
+}
+
+// TaskFields indexes the provider-mappable fields of Task
+var TaskFields = struct {
+	// AssigneeID is the assignee_id field
+	AssigneeID FieldDescriptor
+	// AssignerID is the assigner_id field
+	AssignerID FieldDescriptor
+	// Completed is the completed field
+	Completed FieldDescriptor
+	// Details is the details field
+	Details FieldDescriptor
+	// DetailsJSON is the details_json field
+	DetailsJSON FieldDescriptor
+	// Due is the due field
+	Due FieldDescriptor
+	// EnvironmentID is the environment_id field
+	EnvironmentID FieldDescriptor
+	// EnvironmentName is the environment_name field
+	EnvironmentName FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// ExternalReferenceURL is the external_reference_url field
+	ExternalReferenceURL FieldDescriptor
+	// ExternalUUID is the external_uuid field
+	ExternalUUID FieldDescriptor
+	// IsSuggested is the is_suggested field
+	IsSuggested FieldDescriptor
+	// IsTemplate is the is_template field
+	IsTemplate FieldDescriptor
+	// Metadata is the metadata field
+	Metadata FieldDescriptor
+	// ParentTaskID is the parent_task_id field
+	ParentTaskID FieldDescriptor
+	// Priority is the priority field
+	Priority FieldDescriptor
+	// ScopeID is the scope_id field
+	ScopeID FieldDescriptor
+	// ScopeName is the scope_name field
+	ScopeName FieldDescriptor
+	// Source is the source field
+	Source FieldDescriptor
+	// Status is the status field
+	Status FieldDescriptor
+	// SystemGenerated is the system_generated field
+	SystemGenerated FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+	// TaskKindID is the task_kind_id field
+	TaskKindID FieldDescriptor
+	// TaskKindName is the task_kind_name field
+	TaskKindName FieldDescriptor
+	// Title is the title field
+	Title FieldDescriptor
+}{
+	AssigneeID:           FieldDescriptor{Name: "assignee_id", Label: "AssigneeID", Type: "string", MatchKey: true, InputKey: "assignee_id", Clearable: true},
+	AssignerID:           FieldDescriptor{Name: "assigner_id", Label: "AssignerID", Type: "string", MatchKey: true, InputKey: "assigner_id", Clearable: true},
+	Completed:            FieldDescriptor{Name: "completed", Label: "Completed", Type: "models.DateTime", WorkflowEligible: true, InputKey: "completed", Clearable: true},
+	Details:              FieldDescriptor{Name: "details", Label: "Details", Type: "string", MatchKey: true, InputKey: "details", Clearable: true},
+	DetailsJSON:          FieldDescriptor{Name: "details_json", Label: "DetailsJSON", Type: "[]interface {}", InputKey: "details_json", Clearable: true},
+	Due:                  FieldDescriptor{Name: "due", Label: "Due", Type: "models.DateTime", WorkflowEligible: true, InputKey: "due", Clearable: true},
+	EnvironmentID:        FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
+	EnvironmentName:      FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
+	ExternalID:           FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	ExternalReferenceURL: FieldDescriptor{Name: "external_reference_url", Label: "ExternalReferenceURL", Type: "[]string", InputKey: "external_reference_url", Clearable: true},
+	ExternalUUID:         FieldDescriptor{Name: "external_uuid", Label: "ExternalUUID", Type: "string", MatchKey: true, InputKey: "external_uuid", Clearable: true},
+	IsSuggested:          FieldDescriptor{Name: "is_suggested", Label: "IsSuggested", Type: "bool", InputKey: "is_suggested"},
+	IsTemplate:           FieldDescriptor{Name: "is_template", Label: "IsTemplate", Type: "bool", InputKey: "is_template"},
+	Metadata:             FieldDescriptor{Name: "metadata", Label: "Metadata", Type: "map[string]interface {}", InputKey: "metadata", Clearable: true},
+	ParentTaskID:         FieldDescriptor{Name: "parent_task_id", Label: "ParentTaskID", Type: "string", MatchKey: true, InputKey: "parent_task_id", Clearable: true},
+	Priority:             FieldDescriptor{Name: "priority", Label: "Priority", Type: "int", InputKey: "priority"},
+	ScopeID:              FieldDescriptor{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
+	ScopeName:            FieldDescriptor{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
+	Source:               FieldDescriptor{Name: "source", Label: "Source", Type: "string", MatchKey: true, InputKey: "source", Clearable: true},
+	Status:               FieldDescriptor{Name: "status", Label: "Status", Type: "enums.TaskStatus", WorkflowEligible: true, InputKey: "status"},
+	SystemGenerated:      FieldDescriptor{Name: "system_generated", Label: "SystemGenerated", Type: "bool", WorkflowEligible: true, InputKey: "system_generated"},
+	Tags:                 FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	TaskKindID:           FieldDescriptor{Name: "task_kind_id", Label: "TaskKindID", Type: "string", MatchKey: true, InputKey: "task_kind_id", Clearable: true},
+	TaskKindName:         FieldDescriptor{Name: "task_kind_name", Label: "TaskKindName", Type: "string", MatchKey: true, InputKey: "task_kind_name", Clearable: true, CaseInsensitive: true},
+	Title:                FieldDescriptor{Name: "title", Label: "Title", Type: "string", MatchKey: true, InputKey: "title", DisplayKey: true},
+}
+
+// TemplateFields indexes the provider-mappable fields of Template
+var TemplateFields = struct {
+	// Description is the description field
+	Description FieldDescriptor
+	// EnvironmentID is the environment_id field
+	EnvironmentID FieldDescriptor
+	// EnvironmentName is the environment_name field
+	EnvironmentName FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// InternalNotes is the internal_notes field
+	InternalNotes FieldDescriptor
+	// Jsonconfig is the jsonconfig field
+	Jsonconfig FieldDescriptor
+	// Kind is the kind field
+	Kind FieldDescriptor
+	// Name is the name field
+	Name FieldDescriptor
+	// ScopeID is the scope_id field
+	ScopeID FieldDescriptor
+	// ScopeName is the scope_name field
+	ScopeName FieldDescriptor
+	// SystemInternalID is the system_internal_id field
+	SystemInternalID FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+	// TemplateType is the template_type field
+	TemplateType FieldDescriptor
+	// TransformConfiguration is the transform_configuration field
+	TransformConfiguration FieldDescriptor
+	// TrustCenterID is the trust_center_id field
+	TrustCenterID FieldDescriptor
+	// Uischema is the uischema field
+	Uischema FieldDescriptor
+}{
+	Description:            FieldDescriptor{Name: "description", Label: "Description", Type: "string", MatchKey: true, InputKey: "description", Clearable: true},
+	EnvironmentID:          FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
+	EnvironmentName:        FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
+	ExternalID:             FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	InternalNotes:          FieldDescriptor{Name: "internal_notes", Label: "InternalNotes", Type: "string", MatchKey: true, InputKey: "internal_notes", Clearable: true},
+	Jsonconfig:             FieldDescriptor{Name: "jsonconfig", Label: "Jsonconfig", Type: "map[string]interface {}", InputKey: "jsonconfig"},
+	Kind:                   FieldDescriptor{Name: "kind", Label: "Kind", Type: "enums.TemplateKind", InputKey: "kind", Clearable: true},
+	Name:                   FieldDescriptor{Name: "name", Label: "Name", Type: "string", MatchKey: true, InputKey: "name"},
+	ScopeID:                FieldDescriptor{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
+	ScopeName:              FieldDescriptor{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
+	SystemInternalID:       FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
+	Tags:                   FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	TemplateType:           FieldDescriptor{Name: "template_type", Label: "TemplateType", Type: "enums.DocumentType", InputKey: "template_type"},
+	TransformConfiguration: FieldDescriptor{Name: "transform_configuration", Label: "TransformConfiguration", Type: "models.TemplateProjectionConfig", InputKey: "transform_configuration", Clearable: true},
+	TrustCenterID:          FieldDescriptor{Name: "trust_center_id", Label: "TrustCenterID", Type: "string", MatchKey: true, InputKey: "trust_center_id", Clearable: true},
+	Uischema:               FieldDescriptor{Name: "uischema", Label: "Uischema", Type: "map[string]interface {}", InputKey: "uischema", Clearable: true},
+}
+
+// VendorRiskScoreFields indexes the provider-mappable fields of VendorRiskScore
+var VendorRiskScoreFields = struct {
+	// Answer is the answer field
+	Answer FieldDescriptor
+	// AssessmentResponseID is the assessment_response_id field
+	AssessmentResponseID FieldDescriptor
+	// EntityID is the entity_id field
+	EntityID FieldDescriptor
+	// ExternalID is the external_id field
+	ExternalID FieldDescriptor
+	// Impact is the impact field
+	Impact FieldDescriptor
+	// Likelihood is the likelihood field
+	Likelihood FieldDescriptor
+	// Notes is the notes field
+	Notes FieldDescriptor
+	// QuestionCategory is the question_category field
+	QuestionCategory FieldDescriptor
+	// QuestionDescription is the question_description field
+	QuestionDescription FieldDescriptor
+	// QuestionKey is the question_key field
+	QuestionKey FieldDescriptor
+	// QuestionName is the question_name field
+	QuestionName FieldDescriptor
+	// Tags is the tags field
+	Tags FieldDescriptor
+	// VendorScoringConfigID is the vendor_scoring_config_id field
+	VendorScoringConfigID FieldDescriptor
+}{
+	Answer:                FieldDescriptor{Name: "answer", Label: "Answer", Type: "string", MatchKey: true, InputKey: "answer", Clearable: true},
+	AssessmentResponseID:  FieldDescriptor{Name: "assessment_response_id", Label: "AssessmentResponseID", Type: "string", MatchKey: true, InputKey: "assessment_response_id", Clearable: true},
+	EntityID:              FieldDescriptor{Name: "entity_id", Label: "EntityID", Type: "string", MatchKey: true, InputKey: "entity_id"},
+	ExternalID:            FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", Clearable: true},
+	Impact:                FieldDescriptor{Name: "impact", Label: "Impact", Type: "enums.VendorRiskImpact", InputKey: "impact"},
+	Likelihood:            FieldDescriptor{Name: "likelihood", Label: "Likelihood", Type: "enums.VendorRiskLikelihood", InputKey: "likelihood"},
+	Notes:                 FieldDescriptor{Name: "notes", Label: "Notes", Type: "string", MatchKey: true, InputKey: "notes", Clearable: true},
+	QuestionCategory:      FieldDescriptor{Name: "question_category", Label: "QuestionCategory", Type: "enums.VendorScoringCategory", InputKey: "question_category"},
+	QuestionDescription:   FieldDescriptor{Name: "question_description", Label: "QuestionDescription", Type: "string", MatchKey: true, InputKey: "question_description", Clearable: true},
+	QuestionKey:           FieldDescriptor{Name: "question_key", Label: "QuestionKey", Type: "string", MatchKey: true, InputKey: "question_key"},
+	QuestionName:          FieldDescriptor{Name: "question_name", Label: "QuestionName", Type: "string", MatchKey: true, InputKey: "question_name"},
+	Tags:                  FieldDescriptor{Name: "tags", Label: "Tags", Type: "[]string", InputKey: "tags", Clearable: true},
+	VendorScoringConfigID: FieldDescriptor{Name: "vendor_scoring_config_id", Label: "VendorScoringConfigID", Type: "string", MatchKey: true, InputKey: "vendor_scoring_config_id", Clearable: true},
 }
 
 // VulnerabilityFields indexes the provider-mappable fields of Vulnerability
@@ -1314,7 +2985,7 @@ var VulnerabilityFields = struct {
 	EnvironmentID:                 FieldDescriptor{Name: "environment_id", Label: "EnvironmentID", Type: "string", MatchKey: true, InputKey: "environment_id", Clearable: true},
 	EnvironmentName:               FieldDescriptor{Name: "environment_name", Label: "EnvironmentName", Type: "string", MatchKey: true, InputKey: "environment_name", Clearable: true, CaseInsensitive: true},
 	Exploitability:                FieldDescriptor{Name: "exploitability", Label: "Exploitability", Type: "float64", InputKey: "exploitability", Clearable: true},
-	ExternalID:                    FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id", LookupKey: true},
+	ExternalID:                    FieldDescriptor{Name: "external_id", Label: "ExternalID", Type: "string", MatchKey: true, InputKey: "external_id"},
 	ExternalOwnerID:               FieldDescriptor{Name: "external_owner_id", Label: "ExternalOwnerID", Type: "string", MatchKey: true, InputKey: "external_owner_id", Clearable: true},
 	ExternalURI:                   FieldDescriptor{Name: "external_uri", Label: "ExternalURI", Type: "string", MatchKey: true, InputKey: "external_uri", Clearable: true},
 	FirstPatchedVersion:           FieldDescriptor{Name: "first_patched_version", Label: "FirstPatchedVersion", Type: "string", MatchKey: true, InputKey: "first_patched_version", Clearable: true},

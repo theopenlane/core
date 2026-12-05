@@ -14,11 +14,21 @@ import (
 	"github.com/theopenlane/core/v2/internal/controls"
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/onboarding"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
+	"github.com/theopenlane/core/v2/internal/integrations/definitions/objectstore"
+	intruntime "github.com/theopenlane/core/v2/internal/integrations/runtime"
 	"github.com/theopenlane/core/v2/internal/workflows"
 	"github.com/theopenlane/core/v2/pkg/gala"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
+	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/jsonx"
 )
+
+// onboardingDemoRow is the part of the onboarding row the demo data seed reads
+type onboardingDemoRow struct {
+	// DemoDataset is the demo dataset to seed
+	DemoDataset objectstore.DemoDataset `json:"demo_dataset"`
+}
 
 func init() { registerListeners(OnboardingProgramListeners) }
 
@@ -29,12 +39,22 @@ func OnboardingProgramListeners() []gala.Registration {
 		entityops.MutationListener{
 			Schema:     entityops.SchemaOnboarding,
 			Operations: []string{entityops.OpCreate},
-			Caller: func(restored *auth.Caller, _ entityops.MutationPayload) *auth.Caller {
-				return restored.WithCapabilities(auth.CapInternalOperation)
-			},
-			Handle: handleOnboardingProgram,
+			Caller:     onboardingListenerCaller,
+			Handle:     handleOnboardingProgram,
+		},
+		entityops.MutationListener{
+			Schema:     entityops.SchemaOnboarding,
+			Operations: []string{entityops.OpCreate},
+			RowMatch:   []entityops.FieldMatch{{Field: onboarding.FieldSeedDemoData, In: []string{"true"}}},
+			Caller:     onboardingListenerCaller,
+			Handle:     entityops.RequireDep(handleDemoDataSeed),
 		},
 	}
+}
+
+// onboardingListenerCaller adds the capability needed to load the onboarding record
+func onboardingListenerCaller(restored *auth.Caller, _ entityops.MutationPayload) *auth.Caller {
+	return restored.WithCapabilities(auth.CapInternalOperation)
 }
 
 func handleOnboardingProgram(inv entityops.Invocation, _ entityops.MutationPayload) error {
@@ -56,6 +76,29 @@ func handleOnboardingProgram(inv entityops.Invocation, _ entityops.MutationPaylo
 	return err
 }
 
+// handleDemoDataSeed queues the demo dataset seed for the new organization when the user chose demo data
+func handleDemoDataSeed(inv entityops.Invocation, _ entityops.MutationPayload, rt *intruntime.Runtime) error {
+	if _, ok := rt.Registry().RuntimeClient(objectstore.DefinitionID.ID()); !ok {
+		logx.FromContext(inv.Context).Warn().Str("onboarding_id", inv.EntityID).Msg("objectstore runtime client is not configured, skipping onboarding demo data")
+
+		return nil
+	}
+
+	row, err := jsonx.Decode[onboardingDemoRow](inv.Row)
+	if err != nil {
+		return err
+	}
+
+	req, err := objectstore.SeedDemoRequest(inv.Context, row.DemoDataset, enums.DemoDataProfileDemo)
+	if err != nil {
+		return err
+	}
+
+	_, err = rt.Dispatch(inv.Context, req)
+
+	return err
+}
+
 func generateProgramName(standards []*generated.Standard, year int) string {
 	if len(standards) == 1 {
 		name := standards[0].ShortName
@@ -69,7 +112,7 @@ func generateProgramName(standards []*generated.Standard, year int) string {
 	return fmt.Sprintf("Compliance Program %d", year)
 }
 
-func createProgram(ctx context.Context, client *generated.Client, orgID string, complianceData map[string]interface{}) error {
+func createProgram(ctx context.Context, client *generated.Client, orgID string, complianceData map[string]any) error {
 	standards, labels, err := resolveOnboardingStandards(ctx, client, complianceData)
 	if err != nil || len(labels) == 0 {
 		return err
@@ -100,44 +143,24 @@ func createProgram(ctx context.Context, client *generated.Client, orgID string, 
 		return err
 	}
 
+	// can't use worker pool here since we are in a tx, and the program was created in this tx
+	cloner := controls.Cloner{DB: client, OrgID: orgID, SkipProgramAccess: true}
+
 	for _, std := range standards {
 		filters := controls.CloneFilterOptions{StandardID: &std.ID}
 		if std.Framework == "soc2" {
 			filters.Categories = []string{"Security"}
 		}
 
-		where, err := controls.ControlFilterByStandard(ctx, filters, std)
-		if err != nil {
+		if _, err := cloner.FromStandard(ctx, filters, &program.ID); err != nil {
 			return err
-		}
-
-		sources, err := client.Control.Query().Where(where...).WithStandard().WithSubcontrols().All(ctx)
-		if err != nil {
-			return err
-		}
-
-		// can't use worker pool here since we are in a tx
-		for _, source := range sources {
-			input, _ := controls.CreateCloneControlInput(source, &program.ID, orgID)
-			cloned, err := client.Control.Create().SetInput(input).Save(ctx)
-			if err != nil {
-				return err
-			}
-
-			for _, subcontrol := range source.Edges.Subcontrols {
-				input := controls.CreateCloneSubcontrolInput(subcontrol, orgID, controls.SubcontrolToCreate{RefControl: source})
-				input.ControlID = cloned.ID
-				if err := client.Subcontrol.Create().SetInput(*input).Exec(ctx); err != nil {
-					return err
-				}
-			}
 		}
 	}
 
 	return nil
 }
 
-func getOnboardingFrameworks(complianceData map[string]interface{}) ([]string, error) {
+func getOnboardingFrameworks(complianceData map[string]any) ([]string, error) {
 	var frameworks []string
 	if err := jsonx.RoundTrip(complianceData["frameworks"], &frameworks); err != nil {
 		return nil, fmt.Errorf("invalid onboarding frameworks: %w", err)
@@ -146,7 +169,7 @@ func getOnboardingFrameworks(complianceData map[string]interface{}) ([]string, e
 	return frameworks, nil
 }
 
-func resolveOnboardingStandards(ctx context.Context, client *generated.Client, complianceData map[string]interface{}) ([]*generated.Standard, []string, error) {
+func resolveOnboardingStandards(ctx context.Context, client *generated.Client, complianceData map[string]any) ([]*generated.Standard, []string, error) {
 	frameworks, err := getOnboardingFrameworks(complianceData)
 	if err != nil || len(frameworks) == 0 {
 		return nil, nil, err

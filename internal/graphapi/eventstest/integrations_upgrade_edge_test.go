@@ -11,7 +11,6 @@ import (
 	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/common/enums"
-	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 	"github.com/theopenlane/core/v2/internal/integrations/registry"
 	intruntime "github.com/theopenlane/core/v2/internal/integrations/runtime"
 	integrationtypes "github.com/theopenlane/core/v2/internal/integrations/types"
@@ -53,11 +52,9 @@ func previousOAuthDefinition[T any](t *testing.T, current integrationtypes.Defin
 
 	return func() (integrationtypes.Definition, error) {
 		return integrationtypes.Definition{
-			DefinitionSpec: integrationtypes.DefinitionSpec{
-				ID:          testint.DefinitionID.ID(),
-				DisplayName: "Test Integration",
-				Active:      true,
-			},
+			ID:           testint.DefinitionID.ID(),
+			DisplayName:  "Test Integration",
+			Active:       true,
 			Installation: integrationtypes.InstallationOf[testMetadata]().Registration(),
 			Connections: []integrationtypes.Connector{
 				slotOf(integrationtypes.NewConnection[T](connection.Credential.Name).Authenticates(flow)).connector,
@@ -78,7 +75,7 @@ func TestInstallationUpgradeEdges(t *testing.T) {
 
 	t.Run("an auth-managed slot is conformed against the auth flow schema on upgrade", func(t *testing.T) {
 		subOrg := suite.UserBuilder(context.Background(), t)
-		subCtx := th.SetInternalContext(subOrg.UserCtx, suite.Client.DB)
+		subCtx := subOrg.UserCtx
 
 		installation, previous := installUnder(t, subCtx, previousOAuthDefinition[oauthTokenCredV1](t, def), testint.OAuth.Connection().Credential.Name, map[string]integrationtypes.CredentialSet{
 			testint.OAuth.Connection().Credential.Name: {Data: json.RawMessage(`{"access_token":"legacy-oauth-token","legacy":"drop-me"}`)},
@@ -110,7 +107,7 @@ func TestInstallationUpgradeEdges(t *testing.T) {
 
 	t.Run("a user input the current schema rejects with no conversion fails the upgrade and marks the installation errored", func(t *testing.T) {
 		subOrg := suite.UserBuilder(context.Background(), t)
-		subCtx := th.SetInternalContext(subOrg.UserCtx, suite.Client.DB)
+		subCtx := subOrg.UserCtx
 
 		previous := runtimeFor(t, definitionOver(func(def *integrationtypes.Definition) {
 			def.UserInput = zoneInputRef.Registration()
@@ -141,7 +138,7 @@ func TestInstallationUpgradeEdges(t *testing.T) {
 
 	t.Run("corrected user input supplied to reconcile repairs a stranded installation in place and completes the upgrade", func(t *testing.T) {
 		subOrg := suite.UserBuilder(context.Background(), t)
-		subCtx := th.SetInternalContext(subOrg.UserCtx, suite.Client.DB)
+		subCtx := subOrg.UserCtx
 
 		previous := runtimeFor(t, definitionOver(func(def *integrationtypes.Definition) {
 			def.UserInput = zoneInputRef.Registration()
@@ -179,7 +176,7 @@ func TestInstallationUpgradeEdges(t *testing.T) {
 
 	t.Run("operation config supplied to reconcile still upgrades every other stored document and completes the upgrade", func(t *testing.T) {
 		subOrg := suite.UserBuilder(context.Background(), t)
-		subCtx := th.SetInternalContext(subOrg.UserCtx, suite.Client.DB)
+		subCtx := subOrg.UserCtx
 
 		previous := runtimeFor(t, definitionOver(func(def *integrationtypes.Definition) {
 			def.UserInput = zoneInputRef.Registration()

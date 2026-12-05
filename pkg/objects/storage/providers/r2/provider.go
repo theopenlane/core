@@ -20,6 +20,7 @@ import (
 	"github.com/theopenlane/core/v2/pkg/metrics"
 	"github.com/theopenlane/core/v2/pkg/objects"
 	"github.com/theopenlane/core/v2/pkg/objects/storage"
+	s3provider "github.com/theopenlane/core/v2/pkg/objects/storage/providers/s3"
 	"github.com/theopenlane/core/v2/pkg/objects/storage/proxy"
 )
 
@@ -130,6 +131,8 @@ func (p *Provider) Upload(ctx context.Context, reader io.Reader, opts *storagety
 		return nil, err
 	}
 
+	defer objects.ReleaseSeeker(seeker)
+
 	// If size wasn't known upfront, get it from the seeker
 	if !sizeKnown {
 		if sized, ok := seeker.(objects.SizedReader); ok {
@@ -167,23 +170,23 @@ func (p *Provider) Upload(ctx context.Context, reader io.Reader, opts *storagety
 	metrics.RecordStorageUpload(string(storagetypes.R2Provider), size)
 
 	return &storagetypes.UploadedFileMetadata{
-		FileMetadata: storagetypes.FileMetadata{
-			Key:          objectKey,
-			Size:         size,
-			Folder:       opts.FolderDestination,
-			Bucket:       p.options.Bucket,
-			Region:       p.options.Region,
-			ContentType:  opts.ContentType,
-			ProviderType: storagetypes.R2Provider,
-			FullURI:      fmt.Sprintf("r2://%s/%s", p.options.Bucket, objectKey),
-		},
+		Key:          objectKey,
+		Size:         size,
+		Folder:       opts.FolderDestination,
+		Bucket:       p.options.Bucket,
+		Region:       p.options.Region,
+		ContentType:  opts.ContentType,
+		ProviderType: storagetypes.R2Provider,
+		FullURI:      storage.Scheme(storagetypes.R2Provider) + p.options.Bucket + "/" + objectKey,
 	}, nil
 }
 
 // Download implements storagetypes.Provider
 func (p *Provider) Download(ctx context.Context, file *storagetypes.File, _ *storagetypes.DownloadFileOptions) (*storagetypes.DownloadedFileMetadata, error) {
+	bucket := p.options.BucketFor(file.StoredBucket())
+
 	head, err := p.client.HeadObject(ctx, &s3.HeadObjectInput{
-		Bucket: aws.String(p.options.Bucket),
+		Bucket: aws.String(bucket),
 		Key:    aws.String(file.Key),
 	})
 	if err != nil {
@@ -194,7 +197,7 @@ func (p *Provider) Download(ctx context.Context, file *storagetypes.File, _ *sto
 	w := manager.NewWriteAtBuffer(buf)
 
 	_, err = p.downloader.DownloadObject(ctx, &transfermanager.DownloadObjectInput{
-		Bucket:   aws.String(p.options.Bucket),
+		Bucket:   aws.String(bucket),
 		Key:      aws.String(file.Key),
 		WriterAt: w,
 	})
@@ -213,10 +216,7 @@ func (p *Provider) Download(ctx context.Context, file *storagetypes.File, _ *sto
 
 // Delete implements storagetypes.Provider
 func (p *Provider) Delete(ctx context.Context, file *storagetypes.File, _ *storagetypes.DeleteFileOptions) error {
-	bucket := file.Bucket
-	if bucket == "" {
-		bucket = p.options.Bucket
-	}
+	bucket := p.options.BucketFor(file.StoredBucket())
 
 	_, err := p.client.DeleteObject(ctx, &s3.DeleteObjectInput{
 		Bucket: aws.String(bucket),
@@ -229,6 +229,56 @@ func (p *Provider) Delete(ctx context.Context, file *storagetypes.File, _ *stora
 	metrics.RecordStorageDelete("r2")
 
 	return nil
+}
+
+// Copy implements storage.Copier through a server-side object copy
+func (p *Provider) Copy(ctx context.Context, file *storagetypes.File, opts *storage.CopyOptions) error {
+	_, err := p.client.CopyObject(ctx, &s3.CopyObjectInput{
+		Bucket:     aws.String(p.options.BucketFor(opts.Bucket)),
+		Key:        aws.String(opts.Key),
+		CopySource: aws.String(s3provider.CopySource(p.options.BucketFor(file.StoredBucket()), file.Key)),
+	})
+
+	return err
+}
+
+// Open implements storage.Opener by streaming the object body
+func (p *Provider) Open(ctx context.Context, file *storagetypes.File) (io.ReadCloser, error) {
+	out, err := p.client.GetObject(ctx, &s3.GetObjectInput{
+		Bucket: aws.String(p.options.BucketFor(file.StoredBucket())),
+		Key:    aws.String(file.Key),
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return out.Body, nil
+}
+
+// Touch implements storage.Toucher by requesting the first byte of the object and discarding it
+func (p *Provider) Touch(ctx context.Context, file *storagetypes.File) error {
+	out, err := p.client.GetObject(ctx, &s3.GetObjectInput{
+		Bucket: aws.String(p.options.BucketFor(file.StoredBucket())),
+		Key:    aws.String(file.Key),
+		Range:  aws.String(s3provider.TouchRange),
+	})
+	if err != nil {
+		return err
+	}
+
+	defer out.Body.Close()
+
+	_, err = io.Copy(io.Discard, out.Body)
+
+	return err
+}
+
+// Stat implements storage.Statter through a head request
+func (p *Provider) Stat(ctx context.Context, file *storagetypes.File) (*storagetypes.ObjectInfo, error) {
+	return s3provider.ObjectInfoFromHead(p.client.HeadObject(ctx, &s3.HeadObjectInput{
+		Bucket: aws.String(p.options.BucketFor(file.StoredBucket())),
+		Key:    aws.String(file.Key),
+	}))
 }
 
 // GetPresignedURL implements storagetypes.Provider
@@ -253,7 +303,7 @@ func (p *Provider) GetPresignedURL(ctx context.Context, file *storagetypes.File,
 	}
 
 	presignURL, err := p.presignClient.PresignGetObject(ctx, &s3.GetObjectInput{
-		Bucket:                     aws.String(p.options.Bucket),
+		Bucket:                     aws.String(p.options.BucketFor(file.StoredBucket())),
 		Key:                        aws.String(file.Key),
 		ResponseContentType:        aws.String(file.ContentType),
 		ResponseContentDisposition: aws.String(storage.DispositionFor(file.ContentType)),
@@ -277,12 +327,11 @@ func (p *Provider) GetPresignedURL(ctx context.Context, file *storagetypes.File,
 // Exists checks if an object exists in R2
 func (p *Provider) Exists(ctx context.Context, file *storagetypes.File) (bool, error) {
 	_, err := p.client.HeadObject(ctx, &s3.HeadObjectInput{
-		Bucket: aws.String(p.options.Bucket),
+		Bucket: aws.String(p.options.BucketFor(file.StoredBucket())),
 		Key:    aws.String(file.Key),
 	})
 	if err != nil {
-		var notFound *types.NotFound
-		if errors.As(err, &notFound) {
+		if _, ok := errors.AsType[*types.NotFound](err); ok {
 			return false, nil
 		}
 		return false, err
@@ -320,7 +369,7 @@ func (p *Provider) ListObjects(ctx context.Context, prefix string, limit int) ([
 
 // GetScheme returns the URI scheme for R2
 func (p *Provider) GetScheme() *string {
-	scheme := "r2://"
+	scheme := storage.Scheme(storagetypes.R2Provider)
 
 	return &scheme
 }

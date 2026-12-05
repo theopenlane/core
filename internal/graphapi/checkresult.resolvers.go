@@ -14,7 +14,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/checkresult"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
 )
 
@@ -56,12 +56,7 @@ func (r *mutationResolver) CreateBulkCSVCheckResult(ctx context.Context, input g
 		return nil, err
 	}
 
-	inputs := make([]*generated.CreateCheckResultInput, 0, len(data))
-	for i := range data {
-		inputs = append(inputs, &data[i].Input)
-	}
-
-	return r.bulkCreateCheckResult(ctx, inputs)
+	return r.bulkCreateCSVCheckResult(ctx, data)
 }
 
 // UpdateBulkCheckResult is the resolver for the updateBulkCheckResult field.

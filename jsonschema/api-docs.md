@@ -27,6 +27,7 @@ Config contains the configuration for the core server
 |[**workflows**](#defsworkflowsconfig)|`object`|||
 |[**cloudflare**](#defshandlerscloudflareconfig)|`object`|CloudflareConfig contains configuration for Cloudflare integration.<br/>||
 |[**shortlinks**](#defsshortlinksconfig)|`object`|||
+|[**storagelinks**](#defsstoragelinksconfig)|`object`|LinksConfig configures signed download and share link URLs served by the storage worker<br/>||
 |[**backfill**](#defsconfigbackfill)|`object`|Backfill configures one-time startup data backfill routines that populate fields introduced by recent<br/>||
 
 **Additional Properties:** not allowed   
@@ -146,13 +147,48 @@ Config contains the configuration for the core server
         "githubapp": {},
         "slack": {},
         "slackruntime": {},
-        "googledrive": {},
+        "objectstore": {},
+        "objectstoreruntime": {
+            "providers": {
+                "s3": {
+                    "backup": {},
+                    "credentials": {}
+                },
+                "r2": {
+                    "backup": {},
+                    "credentials": {}
+                },
+                "gcs": {
+                    "backup": {}
+                },
+                "disk": {
+                    "backup": {}
+                },
+                "database": {
+                    "backup": {}
+                }
+            },
+            "import": {}
+        },
+        "googledrive": {
+            "legacy": {}
+        },
         "googleworkspace": {},
-        "azureentraid": {},
+        "azureentraid": {
+            "legacy": {}
+        },
+        "azuresecuritycenter": {
+            "lighthouse": {}
+        },
         "microsoftteams": {},
-        "onedrive": {},
+        "onedrive": {
+            "legacy": {}
+        },
         "oidclocal": {},
-        "email": {},
+        "email": {
+            "resend": {},
+            "postmark": {}
+        },
         "paymentreminder": {
             "paymentmethodinterval": 30,
             "deletiondays": 7,
@@ -166,6 +202,11 @@ Config contains the configuration for the core server
             "enabled": true,
             "dryrun": true,
             "maxperrun": 100
+        },
+        "fileorphan": {
+            "enabled": true,
+            "dryrun": true,
+            "maxperrun": 500
         }
     },
     "workflows": {
@@ -174,6 +215,7 @@ Config contains the configuration for the core server
     },
     "cloudflare": {},
     "shortlinks": {},
+    "storagelinks": {},
     "backfill": {}
 }
 ```
@@ -192,6 +234,7 @@ Server settings for the echo server
 |**dev**|`boolean`|Dev enables echo's dev mode options<br/>|no|
 |**listen**|`string`|Listen sets the listen address to serve the echo server on<br/>|yes|
 |**metricsport**|`string`|MetricsPort sets the port for the metrics endpoint<br/>|no|
+|**shutdowndelay**|`integer`|ShutdownDelay sets how long the server keeps serving after a shutdown signal before draining<br/>|no|
 |**shutdowngraceperiod**|`integer`|ShutdownGracePeriod sets the grace period for in flight requests before shutting down<br/>|no|
 |**readtimeout**|`integer`|ReadTimeout sets the maximum duration for reading the entire request including the body<br/>|no|
 |**writetimeout**|`integer`|WriteTimeout sets the maximum duration before timing out writes of the response<br/>|no|
@@ -211,7 +254,9 @@ Server settings for the echo server
 |**secretmanager**|`string`|SecretManagerSecret is the name of the GCP Secret Manager secret containing the JWT signing key<br/>|no|
 |**defaulttrustcenterdomain**|`string`|DefaultTrustCenterDomain is the default domain to use for the trust center if no custom domain is set<br/>|no|
 |**trustcentercnametarget**|`string`|TrustCenterCnameTarget is the cname target for the trust center<br/>Used for mapping the vanity domains to the trust centers<br/>|no|
+|**assessmentcnametarget**|`string`|AssessmentCnameTarget is the cname target for the assessment domains.<br/>Used for mapping vanity domains for questionnaires<br/>|no|
 |**trustcenterpreviewzoneid**|`string`|TrustCenterPreviewZoneID is the cloudflare zone id that holds trust center preview domain records<br/>|no|
+|**trustcentercacherefreshsecret**|`string`|TrustCenterCacheRefreshSecret is the shared secret sent in the X-Openlane-Cache-Refresh header on trust center<br/>cache refresh requests so the trust center frontend can authenticate forced-fresh renders; no header is sent when empty<br/>|no|
 |**notificationlookbackdays**|`integer`|NotificationLookbackDays is the number of days of read notifications to pull when starting a notification subscription<br/>Unread notifications are always pulled regardless of this setting<br/>|no|
 
 **Additional Properties:** not allowed   
@@ -1122,6 +1167,7 @@ identity provider configuration, since both authentications must occur together
 |**DiscardedJobRetentionPeriod**|`integer`|||
 |**ErrorHandler**||||
 |**FetchCooldown**|`integer`|||
+|**FetchOnlyKnownKinds**|`boolean`|||
 |**FetchPollInterval**|`integer`|||
 |**ID**|`string`|||
 |**JobCleanerTimeout**|`integer`|||
@@ -1130,6 +1176,7 @@ identity provider configuration, since both authentications must occur together
 |**JobStuckThreshold**|`integer`|||
 |**JobTimeout**|`integer`|||
 |[**Hooks**](#defsrivertypehook)|`array`|||
+|**LeaderElectionDisabled**|`boolean`|||
 |[**Logger**](#defssloglogger)|`object`|||
 |**MaxAttempts**|`integer`|||
 |[**Middleware**](#defsrivertypemiddleware)|`array`|||
@@ -1317,6 +1364,9 @@ identity provider configuration, since both authentications must occur together
 |**secure**|`boolean`|||
 |**httponly**|`boolean`|||
 |**samesite**|`string`|||
+|**absolutetimeout**|`integer`|||
+|**renewalinterval**|`integer`|||
+|**renewalgrace**|`integer`|||
 
 **Additional Properties:** not allowed   
    
@@ -1334,6 +1384,8 @@ identity provider configuration, since both authentications must occur together
 |**secret**|`string`|||
 |**recoverycodecount**|`integer`|||
 |**recoverycodelength**|`integer`|||
+|**maxfailedattempts**|`integer`|||
+|**failurewindow**|`integer`|||
 
 **Additional Properties:** not allowed   
    
@@ -1351,6 +1403,7 @@ Config defines the configuration settings for the rate limiter middleware.
 |[**options**](#defsratelimitrateoption)|`array`|||
 |[**headers**](#defsstring)|`string[]`|||
 |**forwardedindexfrombehind**|`integer`|ForwardedIndexFromBehind selects which IP from X-Forwarded-For should be used.<br/>0 means the closest client, 1 the proxy behind it, etc.<br/>||
+|**forwardersecret**|`string`|ForwarderSecret is the shared secret a trusted forwarding proxy presents in X-Openlane-Forwarder-Secret<br/>||
 |**includepath**|`boolean`|IncludePath appends the request path to the limiter key when true.<br/>||
 |**includemethod**|`boolean`|IncludeMethod appends the request method to the limiter key when true.<br/>||
 |**keyprefix**|`string`|KeyPrefix allows scoping the limiter key space with a static prefix.<br/>||
@@ -1829,9 +1882,12 @@ KeyWatcher contains settings for the key watcher that manages JWT signing keys
 |[**githubapp**](#defsgithubappconfig)|`object`|||
 |[**slack**](#defsslackconfig)|`object`|||
 |[**slackruntime**](#defsslackruntimeslackconfig)|`object`|||
+|[**objectstore**](#defsobjectstoreconfig)|`object`|||
+|[**objectstoreruntime**](#defsobjectstoreruntimeconfig)|`object`|||
 |[**googledrive**](#defsgoogledriveconfig)|`object`|||
 |[**googleworkspace**](#defsgoogleworkspaceconfig)|`object`|||
 |[**azureentraid**](#defsazureentraidconfig)|`object`|||
+|[**azuresecuritycenter**](#defsazuresecuritycenterconfig)|`object`|||
 |[**microsoftteams**](#defsmicrosoftteamsconfig)|`object`|||
 |[**onedrive**](#defsonedriveconfig)|`object`|||
 |[**oidclocal**](#defsoidclocalconfig)|`object`|||
@@ -1839,6 +1895,7 @@ KeyWatcher contains settings for the key watcher that manages JWT signing keys
 |[**paymentreminder**](#defssystempaymentreminderconfig)|`object`|||
 |[**organizationdelete**](#defssystemorganizationdeleteconfig)|`object`|||
 |[**integrationlifecycle**](#defssystemintegrationlifecycleconfig)|`object`|||
+|[**fileorphan**](#defssystemfileorphanconfig)|`object`|||
 
 **Additional Properties:** not allowed   
 **Example**
@@ -1852,13 +1909,48 @@ KeyWatcher contains settings for the key watcher that manages JWT signing keys
     "githubapp": {},
     "slack": {},
     "slackruntime": {},
-    "googledrive": {},
+    "objectstore": {},
+    "objectstoreruntime": {
+        "providers": {
+            "s3": {
+                "backup": {},
+                "credentials": {}
+            },
+            "r2": {
+                "backup": {},
+                "credentials": {}
+            },
+            "gcs": {
+                "backup": {}
+            },
+            "disk": {
+                "backup": {}
+            },
+            "database": {
+                "backup": {}
+            }
+        },
+        "import": {}
+    },
+    "googledrive": {
+        "legacy": {}
+    },
     "googleworkspace": {},
-    "azureentraid": {},
+    "azureentraid": {
+        "legacy": {}
+    },
+    "azuresecuritycenter": {
+        "lighthouse": {}
+    },
     "microsoftteams": {},
-    "onedrive": {},
+    "onedrive": {
+        "legacy": {}
+    },
     "oidclocal": {},
-    "email": {},
+    "email": {
+        "resend": {},
+        "postmark": {}
+    },
     "paymentreminder": {
         "paymentmethodinterval": 30,
         "deletiondays": 7,
@@ -1872,6 +1964,11 @@ KeyWatcher contains settings for the key watcher that manages JWT signing keys
         "enabled": true,
         "dryrun": true,
         "maxperrun": 100
+    },
+    "fileorphan": {
+        "enabled": true,
+        "dryrun": true,
+        "maxperrun": 500
     }
 }
 ```
@@ -1973,8 +2070,407 @@ KeyWatcher contains settings for the key watcher that manages JWT signing keys
 
 **Additional Properties:** not allowed   
    
+<a name="defsobjectstoreconfig"></a>
+### $defs/objectstore\.Config: object
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**accesskeyid**|`string`|||
+|**secretaccesskey**|`string`|||
+|**arn**|`string`|||
+
+**Additional Properties:** not allowed   
+   
+<a name="defsobjectstoreruntimeconfig"></a>
+### $defs/objectstore\.RuntimeConfig: object
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|[**providers**](#defsstorageproviders)|`object`|Providers contains the configuration for each storage provider<br/>||
+|[**import**](#defsobjectstoreimportspec)|`object`||yes|
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "providers": {
+        "s3": {
+            "backup": {},
+            "credentials": {}
+        },
+        "r2": {
+            "backup": {},
+            "credentials": {}
+        },
+        "gcs": {
+            "backup": {}
+        },
+        "disk": {
+            "backup": {}
+        },
+        "database": {
+            "backup": {}
+        }
+    },
+    "import": {}
+}
+```
+
+   
+<a name="defsstorageproviders"></a>
+#### $defs/storage\.Providers: object
+
+Providers contains the configuration for each storage provider
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|[**s3**](#defsstorages3config)|`object`|S3Config configures the Amazon S3 provider<br/>||
+|[**r2**](#defsstorager2config)|`object`|R2Config configures the Cloudflare R2 provider<br/>||
+|[**gcs**](#defsstoragegcsconfig)|`object`|GCSConfig configures the Google Cloud Storage provider<br/>||
+|[**disk**](#defsstoragediskconfig)|`object`|DiskConfig configures the local filesystem provider<br/>||
+|[**database**](#defsstoragedatabaseconfig)|`object`|DatabaseConfig configures the provider that stores file bytes in the database<br/>||
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "s3": {
+        "backup": {},
+        "credentials": {}
+    },
+    "r2": {
+        "backup": {},
+        "credentials": {}
+    },
+    "gcs": {
+        "backup": {}
+    },
+    "disk": {
+        "backup": {}
+    },
+    "database": {
+        "backup": {}
+    }
+}
+```
+
+   
+<a name="defsstorages3config"></a>
+##### $defs/storage\.S3Config: object
+
+S3Config configures the Amazon S3 provider
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**enabled**|`boolean`|Enabled indicates if this provider is enabled<br/>||
+|**ensureavailable**|`boolean`|EnsureAvailable enforces provider availability before completing server startup<br/>||
+|**bucket**|`string`|Bucket is the bucket name, or the directory path for the disk provider<br/>||
+|[**backup**](#defsstoragebackupconfig)|`object`|BackupConfig defines an asynchronous replication target for a provider's objects. It only<br/>||
+|**proxypresignenabled**|`boolean`|ProxyPresignEnabled toggles proxy-signed download URL generation<br/>||
+|**baseurl**|`string`|BaseURL is the prefix for proxy download URLs (e.g., http://localhost:17608/v1/files)<br/>||
+|**region**|`string`|Region the bucket lives in<br/>||
+|**endpoint**|`string`|Endpoint overrides the AWS endpoint for S3 compatible services<br/>||
+|[**credentials**](#defsstorageaccesskeycredentials)|`object`|AccessKeyCredentials is the access key pair used by S3 compatible providers<br/>||
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "backup": {},
+    "credentials": {}
+}
+```
+
+   
+<a name="defsstoragebackupconfig"></a>
+###### $defs/storage\.BackupConfig: object
+
+BackupConfig defines an asynchronous replication target for a provider's objects. It only
+names whether backups run and where they go; the destination provider's own configuration
+supplies the region, endpoint, and credentials
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**enabled**|`boolean`|Enabled indicates if this backup target is enabled<br/>||
+|**provider**|`string`|Provider names the destination backend type, e.g. s3; empty replicates to the source<br/>provider itself, which writes the backup to the suffixed bucket alongside the live one<br/>||
+|**readfrombackup**|`boolean`|ReadFromBackup serves reads from this backup target instead of the source provider, intended<br/>to be enabled during a disaster recovery event when the source provider storage is lost<br/>||
+|**region**|`string`|Region optionally overrides the destination provider's region, so a backup can replicate<br/>into a region other than the one holding the live objects<br/>||
+
+**Additional Properties:** not allowed   
+   
+<a name="defsstorageaccesskeycredentials"></a>
+###### $defs/storage\.AccessKeyCredentials: object
+
+AccessKeyCredentials is the access key pair used by S3 compatible providers
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**accesskeyid**|`string`|AccessKeyID for the bucket<br/>||
+|**secretaccesskey**|`string`|SecretAccessKey for the bucket<br/>||
+
+**Additional Properties:** not allowed   
+   
+<a name="defsstorager2config"></a>
+##### $defs/storage\.R2Config: object
+
+R2Config configures the Cloudflare R2 provider
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**enabled**|`boolean`|Enabled indicates if this provider is enabled<br/>||
+|**ensureavailable**|`boolean`|EnsureAvailable enforces provider availability before completing server startup<br/>||
+|**bucket**|`string`|Bucket is the bucket name, or the directory path for the disk provider<br/>||
+|[**backup**](#defsstoragebackupconfig)|`object`|BackupConfig defines an asynchronous replication target for a provider's objects. It only<br/>||
+|**proxypresignenabled**|`boolean`|ProxyPresignEnabled toggles proxy-signed download URL generation<br/>||
+|**baseurl**|`string`|BaseURL is the prefix for proxy download URLs (e.g., http://localhost:17608/v1/files)<br/>||
+|**endpoint**|`string`|Endpoint overrides the account endpoint derived from the account ID<br/>||
+|[**credentials**](#defsstorager2credentials)|`object`|R2Credentials is the access key pair plus the Cloudflare account that owns the bucket<br/>||
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "backup": {},
+    "credentials": {}
+}
+```
+
+   
+<a name="defsstoragebackupconfig"></a>
+###### $defs/storage\.BackupConfig: object
+
+BackupConfig defines an asynchronous replication target for a provider's objects. It only
+names whether backups run and where they go; the destination provider's own configuration
+supplies the region, endpoint, and credentials
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**enabled**|`boolean`|Enabled indicates if this backup target is enabled<br/>||
+|**provider**|`string`|Provider names the destination backend type, e.g. s3; empty replicates to the source<br/>provider itself, which writes the backup to the suffixed bucket alongside the live one<br/>||
+|**readfrombackup**|`boolean`|ReadFromBackup serves reads from this backup target instead of the source provider, intended<br/>to be enabled during a disaster recovery event when the source provider storage is lost<br/>||
+|**region**|`string`|Region optionally overrides the destination provider's region, so a backup can replicate<br/>into a region other than the one holding the live objects<br/>||
+
+**Additional Properties:** not allowed   
+   
+<a name="defsstorager2credentials"></a>
+###### $defs/storage\.R2Credentials: object
+
+R2Credentials is the access key pair plus the Cloudflare account that owns the bucket
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**accesskeyid**|`string`|AccessKeyID for the bucket<br/>||
+|**secretaccesskey**|`string`|SecretAccessKey for the bucket<br/>||
+|**accountid**|`string`|AccountID for Cloudflare R2<br/>||
+
+**Additional Properties:** not allowed   
+   
+<a name="defsstoragegcsconfig"></a>
+##### $defs/storage\.GCSConfig: object
+
+GCSConfig configures the Google Cloud Storage provider
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**enabled**|`boolean`|Enabled indicates if this provider is enabled<br/>||
+|**ensureavailable**|`boolean`|EnsureAvailable enforces provider availability before completing server startup<br/>||
+|**bucket**|`string`|Bucket is the bucket name, or the directory path for the disk provider<br/>||
+|[**backup**](#defsstoragebackupconfig)|`object`|BackupConfig defines an asynchronous replication target for a provider's objects. It only<br/>||
+|**proxypresignenabled**|`boolean`|ProxyPresignEnabled toggles proxy-signed download URL generation<br/>||
+|**baseurl**|`string`|BaseURL is the prefix for proxy download URLs (e.g., http://localhost:17608/v1/files)<br/>||
+|**endpoint**|`string`|Endpoint overrides the Google API endpoint, for an emulator<br/>||
+|**projectid**|`string`|ProjectID is the Google Cloud project that owns the bucket<br/>||
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "backup": {}
+}
+```
+
+   
+<a name="defsstoragebackupconfig"></a>
+###### $defs/storage\.BackupConfig: object
+
+BackupConfig defines an asynchronous replication target for a provider's objects. It only
+names whether backups run and where they go; the destination provider's own configuration
+supplies the region, endpoint, and credentials
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**enabled**|`boolean`|Enabled indicates if this backup target is enabled<br/>||
+|**provider**|`string`|Provider names the destination backend type, e.g. s3; empty replicates to the source<br/>provider itself, which writes the backup to the suffixed bucket alongside the live one<br/>||
+|**readfrombackup**|`boolean`|ReadFromBackup serves reads from this backup target instead of the source provider, intended<br/>to be enabled during a disaster recovery event when the source provider storage is lost<br/>||
+|**region**|`string`|Region optionally overrides the destination provider's region, so a backup can replicate<br/>into a region other than the one holding the live objects<br/>||
+
+**Additional Properties:** not allowed   
+   
+<a name="defsstoragediskconfig"></a>
+##### $defs/storage\.DiskConfig: object
+
+DiskConfig configures the local filesystem provider
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**enabled**|`boolean`|Enabled indicates if this provider is enabled<br/>||
+|**ensureavailable**|`boolean`|EnsureAvailable enforces provider availability before completing server startup<br/>||
+|**bucket**|`string`|Bucket is the bucket name, or the directory path for the disk provider<br/>||
+|[**backup**](#defsstoragebackupconfig)|`object`|BackupConfig defines an asynchronous replication target for a provider's objects. It only<br/>||
+|**proxypresignenabled**|`boolean`|ProxyPresignEnabled toggles proxy-signed download URL generation<br/>||
+|**baseurl**|`string`|BaseURL is the prefix for proxy download URLs (e.g., http://localhost:17608/v1/files)<br/>||
+|**endpoint**|`string`|Endpoint is the URL files are served from when proxy presigning is disabled<br/>||
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "backup": {}
+}
+```
+
+   
+<a name="defsstoragebackupconfig"></a>
+###### $defs/storage\.BackupConfig: object
+
+BackupConfig defines an asynchronous replication target for a provider's objects. It only
+names whether backups run and where they go; the destination provider's own configuration
+supplies the region, endpoint, and credentials
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**enabled**|`boolean`|Enabled indicates if this backup target is enabled<br/>||
+|**provider**|`string`|Provider names the destination backend type, e.g. s3; empty replicates to the source<br/>provider itself, which writes the backup to the suffixed bucket alongside the live one<br/>||
+|**readfrombackup**|`boolean`|ReadFromBackup serves reads from this backup target instead of the source provider, intended<br/>to be enabled during a disaster recovery event when the source provider storage is lost<br/>||
+|**region**|`string`|Region optionally overrides the destination provider's region, so a backup can replicate<br/>into a region other than the one holding the live objects<br/>||
+
+**Additional Properties:** not allowed   
+   
+<a name="defsstoragedatabaseconfig"></a>
+##### $defs/storage\.DatabaseConfig: object
+
+DatabaseConfig configures the provider that stores file bytes in the database
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**enabled**|`boolean`|Enabled indicates if this provider is enabled<br/>||
+|**ensureavailable**|`boolean`|EnsureAvailable enforces provider availability before completing server startup<br/>||
+|**bucket**|`string`|Bucket is the bucket name, or the directory path for the disk provider<br/>||
+|[**backup**](#defsstoragebackupconfig)|`object`|BackupConfig defines an asynchronous replication target for a provider's objects. It only<br/>||
+|**baseurl**|`string`|BaseURL is the prefix for proxy download URLs (e.g., http://localhost:17608/v1/files)<br/>||
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "backup": {}
+}
+```
+
+   
+<a name="defsstoragebackupconfig"></a>
+###### $defs/storage\.BackupConfig: object
+
+BackupConfig defines an asynchronous replication target for a provider's objects. It only
+names whether backups run and where they go; the destination provider's own configuration
+supplies the region, endpoint, and credentials
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**enabled**|`boolean`|Enabled indicates if this backup target is enabled<br/>||
+|**provider**|`string`|Provider names the destination backend type, e.g. s3; empty replicates to the source<br/>provider itself, which writes the backup to the suffixed bucket alongside the live one<br/>||
+|**readfrombackup**|`boolean`|ReadFromBackup serves reads from this backup target instead of the source provider, intended<br/>to be enabled during a disaster recovery event when the source provider storage is lost<br/>||
+|**region**|`string`|Region optionally overrides the destination provider's region, so a backup can replicate<br/>into a region other than the one holding the live objects<br/>||
+
+**Additional Properties:** not allowed   
+   
+<a name="defsobjectstoreimportspec"></a>
+#### $defs/objectstore\.ImportSpec: object
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**prefix**|`string`|Object key prefix (directory) whose JSON files hold arrays of records<br/>|yes|
+|**moveprocessed**<br/>(Move Processed)|`boolean`|Move each object into the processed directory under the prefix once its records import without failure<br/>|no|
+
+**Additional Properties:** not allowed   
+   
 <a name="defsgoogledriveconfig"></a>
 ### $defs/googledrive\.Config: object
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**clientid**|`string`|||
+|**clientsecret**|`string`|||
+|**redirecturl**|`string`|||
+|**pickerapikey**|`string`|||
+|[**legacy**](#defsgoogledriveappconfig)|`object`|||
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "legacy": {}
+}
+```
+
+   
+<a name="defsgoogledriveappconfig"></a>
+#### $defs/googledrive\.AppConfig: object
 
 **Properties**
 
@@ -2006,11 +2502,68 @@ KeyWatcher contains settings for the key watcher that manages JWT signing keys
 
 |Name|Type|Description|Required|
 |----|----|-----------|--------|
-|**clientid**|`string`|||
+|**applicationid**|`string`|||
 |**clientsecret**|`string`|||
 |**redirecturl**|`string`|||
 |**defaulttenant**|`string`|||
+|[**legacy**](#defsmicrosoftappconfig)|`object`|||
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "legacy": {}
+}
+```
+
+   
+<a name="defsmicrosoftappconfig"></a>
+#### $defs/microsoft\.AppConfig: object
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
 |**applicationid**|`string`|||
+|**clientsecret**|`string`|||
+|**redirecturl**|`string`|||
+|**defaulttenant**|`string`|||
+
+**Additional Properties:** not allowed   
+   
+<a name="defsazuresecuritycenterconfig"></a>
+### $defs/azuresecuritycenter\.Config: object
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**applicationid**|`string`|||
+|**clientsecret**|`string`|||
+|**redirecturl**|`string`|||
+|**defaulttenant**|`string`|||
+|[**lighthouse**](#defsmicrosoftlighthouseconfig)|`object`|||
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "lighthouse": {}
+}
+```
+
+   
+<a name="defsmicrosoftlighthouseconfig"></a>
+#### $defs/microsoft\.LighthouseConfig: object
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**managingtenantid**|`string`|||
+|**principalid**|`string`|||
 
 **Additional Properties:** not allowed   
    
@@ -2021,10 +2574,10 @@ KeyWatcher contains settings for the key watcher that manages JWT signing keys
 
 |Name|Type|Description|Required|
 |----|----|-----------|--------|
-|**clientid**|`string`|||
+|**applicationid**|`string`|||
 |**clientsecret**|`string`|||
 |**redirecturl**|`string`|||
-|**applicationid**|`string`|||
+|**defaulttenant**|`string`|||
 
 **Additional Properties:** not allowed   
    
@@ -2035,11 +2588,34 @@ KeyWatcher contains settings for the key watcher that manages JWT signing keys
 
 |Name|Type|Description|Required|
 |----|----|-----------|--------|
-|**clientid**|`string`|||
+|**applicationid**|`string`|||
 |**clientsecret**|`string`|||
 |**redirecturl**|`string`|||
+|**defaulttenant**|`string`|||
 |**contentmode**|`string`|||
+|[**legacy**](#defsmicrosoftappconfig)|`object`|||
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "legacy": {}
+}
+```
+
+   
+<a name="defsmicrosoftappconfig"></a>
+#### $defs/microsoft\.AppConfig: object
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
 |**applicationid**|`string`|||
+|**clientsecret**|`string`|||
+|**redirecturl**|`string`|||
+|**defaulttenant**|`string`|||
 
 **Additional Properties:** not allowed   
    
@@ -2066,9 +2642,9 @@ KeyWatcher contains settings for the key watcher that manages JWT signing keys
 |Name|Type|Description|Required|
 |----|----|-----------|--------|
 |**testdir**|`string`|Directory for dev-mode email output<br/>|no|
-|**resendsecret**|`string`|Resend webhook signing secret<br/>|no|
-|**apikey**|`string`|Email provider API key<br/>|yes|
-|**provider**|`string`|Email service provider<br/>Enum: `"resend"`<br/>|yes|
+|**provider**|`string`|Email service provider<br/>Enum: `"resend"`, `"postmark"`<br/>|yes|
+|[**resend**](#defsemailresendconfig)|`object`||yes|
+|[**postmark**](#defsemailpostmarkconfig)|`object`||yes|
 |**fromemail**|`string`|Sender email address<br/>|yes|
 |**supportemail**|`string`|Support contact email address<br/>|no|
 |**questionnaireemail**|`string`|Sender override for questionnaire auth emails<br/>|no|
@@ -2098,6 +2674,42 @@ KeyWatcher contains settings for the key watcher that manages JWT signing keys
 |**FooterTextColor**|`string`|Muted text color for headers footers and secondary content<br/>|no|
 |**AccentBorderColor**|`string`|Decorative accent color applied to borders only<br/>|no|
 |**Tagline**|`string`|Short descriptive footer line rendered above the social row in modern themes<br/>|no|
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "resend": {},
+    "postmark": {}
+}
+```
+
+   
+<a name="defsemailresendconfig"></a>
+#### $defs/email\.ResendConfig: object
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**apikey**|`string`|Resend API key<br/>|yes|
+|**webhooksecret**|`string`|Resend webhook signing secret<br/>|no|
+
+**Additional Properties:** not allowed   
+   
+<a name="defsemailpostmarkconfig"></a>
+#### $defs/email\.PostmarkConfig: object
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**servertoken**|`string`|Postmark server API token<br/>|yes|
+|**messagestream**|`string`|Postmark message stream ID (defaults to outbound)<br/>|no|
+|**trackopens**|`boolean`|Enable Postmark open tracking<br/>|no|
+|**tracklinks**|`string`|Postmark link tracking mode<br/>Enum: `"None"`, `"HtmlAndText"`, `"HtmlOnly"`, `"TextOnly"`<br/>|no|
+|**webhooksecret**|`string`|Postmark webhook basic auth password<br/>|no|
 
 **Additional Properties:** not allowed   
    
@@ -2165,6 +2777,29 @@ KeyWatcher contains settings for the key watcher that manages JWT signing keys
     "enabled": true,
     "dryrun": true,
     "maxperrun": 100
+}
+```
+
+   
+<a name="defssystemfileorphanconfig"></a>
+### $defs/system\.FileOrphanConfig: object
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**enabled**|`boolean`|Whether the file orphan sweep is enabled<br/>Default: `true`<br/>||
+|**dryrun**|`boolean`|If true only log file IDs that would be deleted<br/>Default: `true`<br/>||
+|**maxperrun**|`integer`|Maximum orphaned files to delete per run<br/>Default: `500`<br/>||
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "enabled": true,
+    "dryrun": true,
+    "maxperrun": 500
 }
 ```
 
@@ -2260,6 +2895,22 @@ CloudflareConfig contains configuration for Cloudflare integration.
 |**clientsecret**|`string`|||
 |**endpointurl**|`string`|||
 |**linkttl**|`integer`|||
+
+**Additional Properties:** not allowed   
+   
+<a name="defsstoragelinksconfig"></a>
+## $defs/storage\.LinksConfig: object
+
+LinksConfig configures signed download and share link URLs served by the storage worker
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**enabled**|`boolean`|Enabled toggles minting of signed download URLs and share links<br/>||
+|**baseurl**|`string`|BaseURL is the prefix the storage worker serves download and share URLs under (e.g., https://api.theopenlane.io/v1/storage)<br/>||
+|**forwardersecret**|`string`|ForwarderSecret is the shared secret the storage worker presents on share link callbacks<br/>||
 
 **Additional Properties:** not allowed   
    

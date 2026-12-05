@@ -12,6 +12,8 @@ import (
 	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 )
@@ -83,7 +85,7 @@ func TestQueryCustomDomains(t *testing.T) {
 	mappableDomain2 := (&th.MappableDomainBuilder{Client: suite.Client}).MustNew(th.SharedSystemAdminUser.UserCtx, t)
 
 	customDomain1 := (&th.CustomDomainBuilder{Client: suite.Client, MappableDomainID: mappableDomain2.ID}).MustNew(th.SharedTestUser1.UserCtx, t)
-	customDomain2 := (&th.CustomDomainBuilder{Client: suite.Client, MappableDomainID: mappableDomain.ID}).MustNew(th.SharedTestUser1.UserCtx, t)
+	customDomain2 := (&th.CustomDomainBuilder{Client: suite.Client, MappableDomainID: mappableDomain.ID, Purpose: enums.DomainPurposeAssessment}).MustNew(th.SharedTestUser1.UserCtx, t)
 	customDomain3 := (&th.CustomDomainBuilder{Client: suite.Client, MappableDomainID: mappableDomain.ID}).MustNew(th.SharedTestUser2.UserCtx, t)
 
 	nonExistentDomain := "nonexistent.example.com"
@@ -172,7 +174,8 @@ func TestMutationCreateCustomDomain(t *testing.T) {
 			request: testclient.CreateCustomDomainInput{
 				CnameRecord:      "test.example.com",
 				MappableDomainID: mappableDomain.ID,
-				OwnerID:          lo.ToPtr(th.SharedTestUser1.OrganizationID),
+				OwnerID:          new(th.SharedTestUser1.OrganizationID),
+				DomainType:       &enums.CustomDomainTypeExternal,
 			},
 			client: suite.Client.API,
 			ctx:    th.SharedTestUser1.UserCtx,
@@ -182,7 +185,9 @@ func TestMutationCreateCustomDomain(t *testing.T) {
 			request: testclient.CreateCustomDomainInput{
 				CnameRecord:      "test.example.com",
 				MappableDomainID: mappableDomain.ID,
-				OwnerID:          lo.ToPtr(th.SharedTestUser1.OrganizationID),
+				OwnerID:          new(th.SharedTestUser1.OrganizationID),
+				Purpose:          &enums.DomainPurposeTrustcenter,
+				DomainType:       &enums.CustomDomainTypeExternal,
 			},
 			client: suite.Client.API,
 			ctx:    th.SharedAdminUser.UserCtx,
@@ -192,7 +197,9 @@ func TestMutationCreateCustomDomain(t *testing.T) {
 			request: testclient.CreateCustomDomainInput{
 				CnameRecord:      "test.example.com",
 				MappableDomainID: mappableDomain.ID,
-				OwnerID:          lo.ToPtr(th.SharedTestUser1.OrganizationID),
+				OwnerID:          new(th.SharedTestUser1.OrganizationID),
+				Purpose:          &enums.DomainPurposeTrustcenter,
+				DomainType:       &enums.CustomDomainTypeExternal,
 			},
 			client:      suite.Client.API,
 			ctx:         th.SharedViewOnlyUser.UserCtx,
@@ -203,7 +210,9 @@ func TestMutationCreateCustomDomain(t *testing.T) {
 			request: testclient.CreateCustomDomainInput{
 				CnameRecord:      "!invalid-domain",
 				MappableDomainID: mappableDomain.ID,
-				OwnerID:          lo.ToPtr(th.SharedTestUser1.OrganizationID),
+				OwnerID:          new(th.SharedTestUser1.OrganizationID),
+				Purpose:          &enums.DomainPurposeTrustcenter,
+				DomainType:       &enums.CustomDomainTypeExternal,
 			},
 			client:      suite.Client.API,
 			ctx:         th.SharedTestUser1.UserCtx,
@@ -213,7 +222,9 @@ func TestMutationCreateCustomDomain(t *testing.T) {
 			name: "missing mappable domain",
 			request: testclient.CreateCustomDomainInput{
 				CnameRecord: "test2.example.com",
-				OwnerID:     lo.ToPtr(th.SharedTestUser1.OrganizationID),
+				OwnerID:     new(th.SharedTestUser1.OrganizationID),
+				Purpose:     &enums.DomainPurposeTrustcenter,
+				DomainType:  &enums.CustomDomainTypeExternal,
 			},
 			client:      suite.Client.API,
 			ctx:         th.SharedTestUser1.UserCtx,
@@ -245,10 +256,89 @@ func TestMutationCreateCustomDomain(t *testing.T) {
 	(&th.Cleanup[*generated.MappableDomainDeleteOne]{Client: suite.Client.DB.MappableDomain, ID: mappableDomain.ID}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
 }
 
+func TestMutationCreateCustomDomain_Features(t *testing.T) {
+
+	mappableDomain := (&th.MappableDomainBuilder{Client: suite.Client}).MustNew(th.SharedSystemAdminUser.UserCtx, t)
+
+	tsOnlyUser := suite.UserBuilder(context.Background(), t, models.CatalogTrustCenterModule)
+	assessmentOnlyUser := suite.UserBuilder(context.Background(), t, models.CatalogAssessmentCustomDomainAddon)
+	validUser := suite.UserBuilder(context.Background(), t, models.CatalogTrustCenterModule, models.CatalogAssessmentCustomDomainAddon)
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(tsOnlyUser.UserCtx, t)
+		th.CleanupOrganizationDataWithContext(assessmentOnlyUser.UserCtx, t)
+		th.CleanupOrganizationDataWithContext(validUser.UserCtx, t)
+		(&th.Cleanup[*generated.MappableDomainDeleteOne]{Client: suite.Client.DB.MappableDomain, ID: mappableDomain.ID}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
+	})
+
+	tt := []struct {
+		name        string
+		user        th.TestUserDetails
+		purpose     enums.DomainPurpose
+		expectedErr string
+	}{
+		{
+			name:    "can create trust center domain with trust center module",
+			user:    tsOnlyUser,
+			purpose: enums.DomainPurposeTrustcenter,
+		},
+		{
+			name:        "cannot create assessment domain with only trust center module",
+			user:        tsOnlyUser,
+			purpose:     enums.DomainPurposeAssessment,
+			expectedErr: th.NotFoundErrorMsg,
+		},
+		{
+			name:        "cannot create trust center domain with only assessment domain addon",
+			user:        assessmentOnlyUser,
+			purpose:     enums.DomainPurposeTrustcenter,
+			expectedErr: th.NotFoundErrorMsg,
+		},
+		{
+			name:    "can create assessment domain with assessment domain addon",
+			user:    assessmentOnlyUser,
+			purpose: enums.DomainPurposeAssessment,
+		},
+		{
+			name:    "can create trust center domain with both features",
+			user:    validUser,
+			purpose: enums.DomainPurposeTrustcenter,
+		},
+		{
+			name:    "can create assessment domain with both features",
+			user:    validUser,
+			purpose: enums.DomainPurposeAssessment,
+		},
+	}
+
+	for _, tc := range tt {
+		t.Run(tc.name, func(t *testing.T) {
+			input := testclient.CreateCustomDomainInput{
+				CnameRecord:      string(tc.purpose) + "-" + tc.user.OrganizationID + ".example.com",
+				MappableDomainID: mappableDomain.ID,
+				OwnerID:          new(tc.user.OrganizationID),
+				Purpose:          new(tc.purpose),
+				DomainType:       new(enums.CustomDomainTypeExternal),
+			}
+
+			resp, err := suite.Client.API.CreateCustomDomain(tc.user.UserCtx, input)
+			if tc.expectedErr != "" {
+				assert.ErrorContains(t, err, tc.expectedErr)
+				return
+			}
+
+			assert.NilError(t, err)
+			assert.Assert(t, resp != nil)
+			assert.Check(t, is.Equal(tc.purpose, lo.FromPtr(resp.CreateCustomDomain.CustomDomain.GetPurpose())))
+			assert.Check(t, is.Equal(tc.user.OrganizationID, *resp.CreateCustomDomain.CustomDomain.OwnerID))
+		})
+	}
+}
+
 func TestMutationDeleteCustomDomain(t *testing.T) {
 	customDomain := (&th.CustomDomainBuilder{Client: suite.Client}).MustNew(th.SharedTestUser1.UserCtx, t)
-	customDomain2 := (&th.CustomDomainBuilder{Client: suite.Client}).MustNew(th.SharedTestUser1.UserCtx, t)
-	customDomain3 := (&th.CustomDomainBuilder{Client: suite.Client}).MustNew(th.SharedTestUser1.UserCtx, t)
+	customDomain2 := (&th.CustomDomainBuilder{Client: suite.Client, DomainType: enums.CustomDomainTypePreview}).MustNew(th.SharedTestUser1.UserCtx, t)
+	customDomain3 := (&th.CustomDomainBuilder{Client: suite.Client, Purpose: enums.DomainPurposeAssessment}).MustNew(th.SharedTestUser1.UserCtx, t)
 
 	anotherUser := suite.UserBuilder(context.Background(), t)
 	custDomainForTrustCenter := (&th.CustomDomainBuilder{Client: suite.Client}).MustNew(anotherUser.UserCtx, t)
@@ -374,7 +464,7 @@ func TestUpdateCustomDomain(t *testing.T) {
 			client:  suite.Client.API,
 			ctx:     th.SharedSystemAdminUser.UserCtx,
 			updateInput: testclient.UpdateCustomDomainInput{
-				ClearDNSVerification: lo.ToPtr(true),
+				ClearDNSVerification: new(true),
 			},
 		},
 		{
@@ -424,17 +514,23 @@ func TestMutationCreateBulkCustomDomain(t *testing.T) {
 				{
 					CnameRecord:      "bulk1.example.com",
 					MappableDomainID: mappableDomain.ID,
-					OwnerID:          lo.ToPtr(th.SharedTestUser1.OrganizationID),
+					OwnerID:          new(th.SharedTestUser1.OrganizationID),
+					Purpose:          new(enums.DomainPurposeTrustcenter),
+					DomainType:       new(enums.CustomDomainTypeExternal),
 				},
 				{
 					CnameRecord:      "bulk2.example.com",
 					MappableDomainID: mappableDomain.ID,
-					OwnerID:          lo.ToPtr(th.SharedTestUser1.OrganizationID),
+					OwnerID:          new(th.SharedTestUser1.OrganizationID),
+					Purpose:          new(enums.DomainPurposeTrustcenter),
+					DomainType:       new(enums.CustomDomainTypePreview),
 				},
 				{
 					CnameRecord:      "bulk3.example.com",
 					MappableDomainID: mappableDomain.ID,
-					OwnerID:          lo.ToPtr(th.SharedTestUser1.OrganizationID),
+					OwnerID:          new(th.SharedTestUser1.OrganizationID),
+					Purpose:          new(enums.DomainPurposeAssessment),
+					DomainType:       new(enums.CustomDomainTypeExternal),
 				},
 			},
 			client:      suite.Client.API,
@@ -447,7 +543,9 @@ func TestMutationCreateBulkCustomDomain(t *testing.T) {
 				{
 					CnameRecord:      "singlebulk.example.com",
 					MappableDomainID: mappableDomain.ID,
-					OwnerID:          lo.ToPtr(th.SharedTestUser1.OrganizationID),
+					OwnerID:          new(th.SharedTestUser1.OrganizationID),
+					Purpose:          new(enums.DomainPurposeTrustcenter),
+					DomainType:       new(enums.CustomDomainTypeExternal),
 				},
 			},
 			client:      suite.Client.API,
@@ -460,7 +558,9 @@ func TestMutationCreateBulkCustomDomain(t *testing.T) {
 				{
 					CnameRecord:      "adminbulk.example.com",
 					MappableDomainID: mappableDomain.ID,
-					OwnerID:          lo.ToPtr(th.SharedTestUser1.OrganizationID),
+					OwnerID:          new(th.SharedTestUser1.OrganizationID),
+					Purpose:          new(enums.DomainPurposeTrustcenter),
+					DomainType:       new(enums.CustomDomainTypeExternal),
 				},
 			},
 			client:      suite.Client.API,
@@ -473,12 +573,16 @@ func TestMutationCreateBulkCustomDomain(t *testing.T) {
 				{
 					CnameRecord:      "valid.example.com",
 					MappableDomainID: mappableDomain.ID,
-					OwnerID:          lo.ToPtr(th.SharedTestUser1.OrganizationID),
+					OwnerID:          new(th.SharedTestUser1.OrganizationID),
+					Purpose:          new(enums.DomainPurposeTrustcenter),
+					DomainType:       new(enums.CustomDomainTypeExternal),
 				},
 				{
 					CnameRecord:      "!invalid-domain",
 					MappableDomainID: mappableDomain.ID,
-					OwnerID:          lo.ToPtr(th.SharedTestUser1.OrganizationID),
+					OwnerID:          new(th.SharedTestUser1.OrganizationID),
+					Purpose:          new(enums.DomainPurposeTrustcenter),
+					DomainType:       new(enums.CustomDomainTypePreview),
 				},
 			},
 			client:      suite.Client.API,
@@ -491,7 +595,9 @@ func TestMutationCreateBulkCustomDomain(t *testing.T) {
 				{
 					CnameRecord:      "unauthorized.example.com",
 					MappableDomainID: mappableDomain.ID,
-					OwnerID:          lo.ToPtr(th.SharedTestUser1.OrganizationID),
+					OwnerID:          new(th.SharedTestUser1.OrganizationID),
+					Purpose:          new(enums.DomainPurposeTrustcenter),
+					DomainType:       new(enums.CustomDomainTypeExternal),
 				},
 			},
 			client:      suite.Client.API,
@@ -558,6 +664,7 @@ func TestGetAllCustomDomains(t *testing.T) {
 	customDomain2 := (&th.CustomDomainBuilder{
 		Client:           suite.Client,
 		MappableDomainID: mappableDomain.ID,
+		Purpose:          enums.DomainPurposeAssessment,
 	}).MustNew(th.SharedTestUser1.UserCtx, t)
 
 	customDomain3 := (&th.CustomDomainBuilder{

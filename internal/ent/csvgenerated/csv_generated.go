@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
-	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/asset"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
@@ -17,6 +16,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/identityholder"
 	"github.com/theopenlane/core/v2/internal/ent/generated/internalpolicy"
 	"github.com/theopenlane/core/v2/internal/ent/generated/platform"
+	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/procedure"
 	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
@@ -85,6 +85,11 @@ var CSVLookupRegistry = map[string]CSVLookupEntry{
 	"User:email": {
 		Lookup: LookupUserByEmail,
 	},
+}
+
+// CSVChildCreator is implemented by CSV wrappers with columns that create child records linked to the row.
+type CSVChildCreator interface {
+	CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error
 }
 
 // GetCSVLookupEntry returns the lookup entry for a target entity and match field.
@@ -845,8 +850,7 @@ type CSVSchemaInfo struct {
 var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	"APIToken": {
 		SchemaName: "APIToken",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"ActionPlan": {
 		SchemaName: "ActionPlan",
@@ -875,6 +879,30 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 				IsSlice:         false,
 				CreateIfMissing: false,
 			},
+			{
+				SourceColumn:    "InternalOwnerGroupName",
+				TargetField:     "InternalOwnerGroupID",
+				TargetEntity:    "Group",
+				MatchField:      "name",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "InternalOwnerIdentityHolderEmail",
+				TargetField:     "InternalOwnerIdentityHolderID",
+				TargetEntity:    "IdentityHolder",
+				MatchField:      "email",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "InternalOwnerUserEmail",
+				TargetField:     "InternalOwnerUserID",
+				TargetEntity:    "User",
+				MatchField:      "email",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
 		},
 	},
 	"Assessment": {
@@ -892,8 +920,7 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	},
 	"AssessmentPolicy": {
 		SchemaName: "AssessmentPolicy",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"AssessmentResponse": {
 		SchemaName: "AssessmentResponse",
@@ -1034,8 +1061,7 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	},
 	"Contact": {
 		SchemaName: "Contact",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Control": {
 		SchemaName: "Control",
@@ -1109,27 +1135,71 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	"ControlImplementation": {
 		SchemaName: "ControlImplementation",
 		Rules: []CSVReferenceRule{
+			{
+				SourceColumn:    "DelegateGroupName",
+				TargetField:     "DelegateGroupID",
+				TargetEntity:    "Group",
+				MatchField:      "name",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "DelegateIdentityHolderEmail",
+				TargetField:     "DelegateIdentityHolderID",
+				TargetEntity:    "IdentityHolder",
+				MatchField:      "email",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "DelegateUserEmail",
+				TargetField:     "DelegateUserID",
+				TargetEntity:    "User",
+				MatchField:      "email",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "InternalOwnerGroupName",
+				TargetField:     "InternalOwnerGroupID",
+				TargetEntity:    "Group",
+				MatchField:      "name",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "InternalOwnerIdentityHolderEmail",
+				TargetField:     "InternalOwnerIdentityHolderID",
+				TargetEntity:    "IdentityHolder",
+				MatchField:      "email",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "InternalOwnerUserEmail",
+				TargetField:     "InternalOwnerUserID",
+				TargetEntity:    "User",
+				MatchField:      "email",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
 		},
 	},
 	"ControlObjective": {
 		SchemaName: "ControlObjective",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"CustomDomain": {
 		SchemaName: "CustomDomain",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"CustomTypeEnum": {
 		SchemaName: "CustomTypeEnum",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"DNSVerification": {
 		SchemaName: "DNSVerification",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"DirectoryAccount": {
 		SchemaName: "DirectoryAccount",
@@ -1146,28 +1216,23 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	},
 	"DirectoryGroup": {
 		SchemaName: "DirectoryGroup",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"DirectoryMembership": {
 		SchemaName: "DirectoryMembership",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Discussion": {
 		SchemaName: "Discussion",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"DocumentData": {
 		SchemaName: "DocumentData",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"EmailTemplate": {
 		SchemaName: "EmailTemplate",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Entity": {
 		SchemaName: "Entity",
@@ -1224,13 +1289,11 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	},
 	"EntityType": {
 		SchemaName: "EntityType",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Event": {
 		SchemaName: "Event",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Evidence": {
 		SchemaName: "Evidence",
@@ -1247,13 +1310,11 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	},
 	"Export": {
 		SchemaName: "Export",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"File": {
 		SchemaName: "File",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Finding": {
 		SchemaName: "Finding",
@@ -1334,28 +1395,23 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	},
 	"FindingControl": {
 		SchemaName: "FindingControl",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Group": {
 		SchemaName: "Group",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"GroupMembership": {
 		SchemaName: "GroupMembership",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"GroupSetting": {
 		SchemaName: "GroupSetting",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Hush": {
 		SchemaName: "Hush",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"IdentityHolder": {
 		SchemaName: "IdentityHolder",
@@ -1433,63 +1489,55 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	},
 	"Invite": {
 		SchemaName: "Invite",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"MappableDomain": {
 		SchemaName: "MappableDomain",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"MappedControl": {
 		SchemaName: "MappedControl",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Narrative": {
 		SchemaName: "Narrative",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Notification": {
 		SchemaName: "Notification",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"NotificationPreference": {
 		SchemaName: "NotificationPreference",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"NotificationTemplate": {
 		SchemaName: "NotificationTemplate",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Onboarding": {
 		SchemaName: "Onboarding",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"OrgMembership": {
 		SchemaName: "OrgMembership",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Organization": {
 		SchemaName: "Organization",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
+	},
+	"OrganizationBrandingSetting": {
+		SchemaName: "OrganizationBrandingSetting",
+		Rules:      []CSVReferenceRule{},
 	},
 	"OrganizationSetting": {
 		SchemaName: "OrganizationSetting",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"PersonalAccessToken": {
 		SchemaName: "PersonalAccessToken",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Platform": {
 		SchemaName: "Platform",
@@ -1684,8 +1732,7 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	},
 	"ProgramMembership": {
 		SchemaName: "ProgramMembership",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Remediation": {
 		SchemaName: "Remediation",
@@ -1708,6 +1755,23 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 			},
 		},
 	},
+	"Report": {
+		SchemaName: "Report",
+		Rules: []CSVReferenceRule{
+			{
+				SourceColumn:    "ReportOwnerEmail",
+				TargetField:     "ReportOwnerID",
+				TargetEntity:    "User",
+				MatchField:      "email",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+		},
+	},
+	"ReportMembership": {
+		SchemaName: "ReportMembership",
+		Rules:      []CSVReferenceRule{},
+	},
 	"Review": {
 		SchemaName: "Review",
 		Rules: []CSVReferenceRule{
@@ -1717,6 +1781,78 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 				TargetEntity:    "Control",
 				MatchField:      "ref_code",
 				IsSlice:         true,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "DelegateGroupName",
+				TargetField:     "DelegateGroupID",
+				TargetEntity:    "Group",
+				MatchField:      "name",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "DelegateIdentityHolderEmail",
+				TargetField:     "DelegateIdentityHolderID",
+				TargetEntity:    "IdentityHolder",
+				MatchField:      "email",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "DelegateUserEmail",
+				TargetField:     "DelegateUserID",
+				TargetEntity:    "User",
+				MatchField:      "email",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "InternalOwnerGroupName",
+				TargetField:     "InternalOwnerGroupID",
+				TargetEntity:    "Group",
+				MatchField:      "name",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "InternalOwnerIdentityHolderEmail",
+				TargetField:     "InternalOwnerIdentityHolderID",
+				TargetEntity:    "IdentityHolder",
+				MatchField:      "email",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "InternalOwnerUserEmail",
+				TargetField:     "InternalOwnerUserID",
+				TargetEntity:    "User",
+				MatchField:      "email",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "ReviewedByGroupName",
+				TargetField:     "ReviewedByGroupID",
+				TargetEntity:    "Group",
+				MatchField:      "name",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "ReviewedByIdentityHolderEmail",
+				TargetField:     "ReviewedByIdentityHolderID",
+				TargetEntity:    "IdentityHolder",
+				MatchField:      "email",
+				IsSlice:         false,
+				CreateIfMissing: false,
+			},
+			{
+				SourceColumn:    "ReviewedByUserEmail",
+				TargetField:     "ReviewedByUserID",
+				TargetEntity:    "User",
+				MatchField:      "email",
+				IsSlice:         false,
 				CreateIfMissing: false,
 			},
 		},
@@ -1832,8 +1968,7 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	},
 	"SLADefinition": {
 		SchemaName: "SLADefinition",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Scan": {
 		SchemaName: "Scan",
@@ -1912,10 +2047,13 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 			},
 		},
 	},
+	"ShareLink": {
+		SchemaName: "ShareLink",
+		Rules:      []CSVReferenceRule{},
+	},
 	"Standard": {
 		SchemaName: "Standard",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Subcontrol": {
 		SchemaName: "Subcontrol",
@@ -1988,28 +2126,23 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	},
 	"Subprocessor": {
 		SchemaName: "Subprocessor",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Subscriber": {
 		SchemaName: "Subscriber",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"SystemDetail": {
 		SchemaName: "SystemDetail",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"TFASetting": {
 		SchemaName: "TFASetting",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"TagDefinition": {
 		SchemaName: "TagDefinition",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Task": {
 		SchemaName: "Task",
@@ -2042,63 +2175,51 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	},
 	"Template": {
 		SchemaName: "Template",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"TrustCenter": {
 		SchemaName: "TrustCenter",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"TrustCenterCompliance": {
 		SchemaName: "TrustCenterCompliance",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"TrustCenterDoc": {
 		SchemaName: "TrustCenterDoc",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"TrustCenterEntity": {
 		SchemaName: "TrustCenterEntity",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"TrustCenterFAQ": {
 		SchemaName: "TrustCenterFAQ",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"TrustCenterNDARequest": {
 		SchemaName: "TrustCenterNDARequest",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"TrustCenterSetting": {
 		SchemaName: "TrustCenterSetting",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"TrustCenterSubprocessor": {
 		SchemaName: "TrustCenterSubprocessor",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"TrustCenterWatermarkConfig": {
 		SchemaName: "TrustCenterWatermarkConfig",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"User": {
 		SchemaName: "User",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"UserSetting": {
 		SchemaName: "UserSetting",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"VendorRiskScore": {
 		SchemaName: "VendorRiskScore",
@@ -2115,8 +2236,7 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	},
 	"VendorScoringConfig": {
 		SchemaName: "VendorScoringConfig",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 	"Vulnerability": {
 		SchemaName: "Vulnerability",
@@ -2205,8 +2325,7 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	},
 	"WorkflowDefinition": {
 		SchemaName: "WorkflowDefinition",
-		Rules: []CSVReferenceRule{
-		},
+		Rules:      []CSVReferenceRule{},
 	},
 }
 
@@ -2237,7 +2356,7 @@ func (APITokenCSVInput) CSVInputWrapper() {}
 // APITokenCSVUpdateInput wraps UpdateAPITokenInput with CSV reference columns for bulk updates.
 type APITokenCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateAPITokenInput
 }
 
@@ -2246,10 +2365,13 @@ func (APITokenCSVUpdateInput) CSVInputWrapper() {}
 
 // ActionPlanCSVInput wraps CreateActionPlanInput with CSV reference columns.
 type ActionPlanCSVInput struct {
-	Input generated.CreateActionPlanInput
-	ApproverGroupName string `csv:"ApproverGroupName"`
-	ControlRefCodes []string `csv:"ControlRefCodes"`
-	DocumentDelegateGroupName string `csv:"DocumentDelegateGroupName"`
+	Input                            generated.CreateActionPlanInput
+	ApproverGroupName                string   `csv:"ApproverGroupName"`
+	ControlRefCodes                  []string `csv:"ControlRefCodes"`
+	DocumentDelegateGroupName        string   `csv:"DocumentDelegateGroupName"`
+	InternalOwnerGroupName           string   `csv:"InternalOwnerGroupName"`
+	InternalOwnerIdentityHolderEmail string   `csv:"InternalOwnerIdentityHolderEmail"`
+	InternalOwnerUserEmail           string   `csv:"InternalOwnerUserEmail"`
 }
 
 // CSVInputWrapper marks ActionPlanCSVInput for CSV header preprocessing.
@@ -2258,11 +2380,14 @@ func (ActionPlanCSVInput) CSVInputWrapper() {}
 // ActionPlanCSVUpdateInput wraps UpdateActionPlanInput with CSV reference columns for bulk updates.
 type ActionPlanCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateActionPlanInput
-	ApproverGroupName string `csv:"ApproverGroupName"`
-	ControlRefCodes []string `csv:"ControlRefCodes"`
-	DocumentDelegateGroupName string `csv:"DocumentDelegateGroupName"`
+	ID                               string `csv:"ID"`
+	Input                            generated.UpdateActionPlanInput
+	ApproverGroupName                string   `csv:"ApproverGroupName"`
+	ControlRefCodes                  []string `csv:"ControlRefCodes"`
+	DocumentDelegateGroupName        string   `csv:"DocumentDelegateGroupName"`
+	InternalOwnerGroupName           string   `csv:"InternalOwnerGroupName"`
+	InternalOwnerIdentityHolderEmail string   `csv:"InternalOwnerIdentityHolderEmail"`
+	InternalOwnerUserEmail           string   `csv:"InternalOwnerUserEmail"`
 }
 
 // CSVInputWrapper marks ActionPlanCSVUpdateInput for CSV header preprocessing.
@@ -2270,7 +2395,7 @@ func (ActionPlanCSVUpdateInput) CSVInputWrapper() {}
 
 // AssessmentCSVInput wraps CreateAssessmentInput with CSV reference columns.
 type AssessmentCSVInput struct {
-	Input generated.CreateAssessmentInput
+	Input                 generated.CreateAssessmentInput
 	AssessmentTemplateRef string `csv:"AssessmentTemplateRef"`
 }
 
@@ -2280,8 +2405,8 @@ func (AssessmentCSVInput) CSVInputWrapper() {}
 // AssessmentCSVUpdateInput wraps UpdateAssessmentInput with CSV reference columns for bulk updates.
 type AssessmentCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateAssessmentInput
+	ID                    string `csv:"ID"`
+	Input                 generated.UpdateAssessmentInput
 	AssessmentTemplateRef string `csv:"AssessmentTemplateRef"`
 }
 
@@ -2299,7 +2424,7 @@ func (AssessmentPolicyCSVInput) CSVInputWrapper() {}
 // AssessmentPolicyCSVUpdateInput wraps UpdateAssessmentPolicyInput with CSV reference columns for bulk updates.
 type AssessmentPolicyCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateAssessmentPolicyInput
 }
 
@@ -2308,9 +2433,9 @@ func (AssessmentPolicyCSVUpdateInput) CSVInputWrapper() {}
 
 // AssessmentResponseCSVInput wraps CreateAssessmentResponseInput with CSV reference columns.
 type AssessmentResponseCSVInput struct {
-	Input generated.CreateAssessmentResponseInput
+	Input                         generated.CreateAssessmentResponseInput
 	AssessmentIdentityHolderEmail string `csv:"AssessmentIdentityHolderEmail"`
-	AssessmentResponseEntityName string `csv:"AssessmentResponseEntityName"`
+	AssessmentResponseEntityName  string `csv:"AssessmentResponseEntityName"`
 }
 
 // CSVInputWrapper marks AssessmentResponseCSVInput for CSV header preprocessing.
@@ -2318,11 +2443,11 @@ func (AssessmentResponseCSVInput) CSVInputWrapper() {}
 
 // AssetCSVInput wraps CreateAssetInput with CSV reference columns.
 type AssetCSVInput struct {
-	Input generated.CreateAssetInput
-	InternalOwnerGroupName string `csv:"InternalOwnerGroupName"`
+	Input                            generated.CreateAssetInput
+	InternalOwnerGroupName           string `csv:"InternalOwnerGroupName"`
 	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
-	InternalOwnerUserEmail string `csv:"InternalOwnerUserEmail"`
-	SourcePlatformName string `csv:"SourcePlatformName"`
+	InternalOwnerUserEmail           string `csv:"InternalOwnerUserEmail"`
+	SourcePlatformName               string `csv:"SourcePlatformName"`
 }
 
 // CSVInputWrapper marks AssetCSVInput for CSV header preprocessing.
@@ -2331,12 +2456,12 @@ func (AssetCSVInput) CSVInputWrapper() {}
 // AssetCSVUpdateInput wraps UpdateAssetInput with CSV reference columns for bulk updates.
 type AssetCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateAssetInput
-	InternalOwnerGroupName string `csv:"InternalOwnerGroupName"`
+	ID                               string `csv:"ID"`
+	Input                            generated.UpdateAssetInput
+	InternalOwnerGroupName           string `csv:"InternalOwnerGroupName"`
 	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
-	InternalOwnerUserEmail string `csv:"InternalOwnerUserEmail"`
-	SourcePlatformName string `csv:"SourcePlatformName"`
+	InternalOwnerUserEmail           string `csv:"InternalOwnerUserEmail"`
+	SourcePlatformName               string `csv:"SourcePlatformName"`
 }
 
 // CSVInputWrapper marks AssetCSVUpdateInput for CSV header preprocessing.
@@ -2344,12 +2469,12 @@ func (AssetCSVUpdateInput) CSVInputWrapper() {}
 
 // CampaignCSVInput wraps CreateCampaignInput with CSV reference columns.
 type CampaignCSVInput struct {
-	Input generated.CreateCampaignInput
-	CampaignEntityName string `csv:"CampaignEntityName"`
-	CampaignTemplateRef string `csv:"CampaignTemplateRef"`
-	InternalOwnerGroupName string `csv:"InternalOwnerGroupName"`
+	Input                            generated.CreateCampaignInput
+	CampaignEntityName               string `csv:"CampaignEntityName"`
+	CampaignTemplateRef              string `csv:"CampaignTemplateRef"`
+	InternalOwnerGroupName           string `csv:"InternalOwnerGroupName"`
 	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
-	InternalOwnerUserEmail string `csv:"InternalOwnerUserEmail"`
+	InternalOwnerUserEmail           string `csv:"InternalOwnerUserEmail"`
 }
 
 // CSVInputWrapper marks CampaignCSVInput for CSV header preprocessing.
@@ -2358,13 +2483,13 @@ func (CampaignCSVInput) CSVInputWrapper() {}
 // CampaignCSVUpdateInput wraps UpdateCampaignInput with CSV reference columns for bulk updates.
 type CampaignCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateCampaignInput
-	CampaignEntityName string `csv:"CampaignEntityName"`
-	CampaignTemplateRef string `csv:"CampaignTemplateRef"`
-	InternalOwnerGroupName string `csv:"InternalOwnerGroupName"`
+	ID                               string `csv:"ID"`
+	Input                            generated.UpdateCampaignInput
+	CampaignEntityName               string `csv:"CampaignEntityName"`
+	CampaignTemplateRef              string `csv:"CampaignTemplateRef"`
+	InternalOwnerGroupName           string `csv:"InternalOwnerGroupName"`
 	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
-	InternalOwnerUserEmail string `csv:"InternalOwnerUserEmail"`
+	InternalOwnerUserEmail           string `csv:"InternalOwnerUserEmail"`
 }
 
 // CSVInputWrapper marks CampaignCSVUpdateInput for CSV header preprocessing.
@@ -2372,7 +2497,7 @@ func (CampaignCSVUpdateInput) CSVInputWrapper() {}
 
 // CampaignTargetCSVInput wraps CreateCampaignTargetInput with CSV reference columns.
 type CampaignTargetCSVInput struct {
-	Input generated.CreateCampaignTargetInput
+	Input                   generated.CreateCampaignTargetInput
 	CampaignTargetGroupName string `csv:"CampaignTargetGroupName"`
 	CampaignTargetUserEmail string `csv:"CampaignTargetUserEmail"`
 }
@@ -2383,8 +2508,8 @@ func (CampaignTargetCSVInput) CSVInputWrapper() {}
 // CampaignTargetCSVUpdateInput wraps UpdateCampaignTargetInput with CSV reference columns for bulk updates.
 type CampaignTargetCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateCampaignTargetInput
+	ID                      string `csv:"ID"`
+	Input                   generated.UpdateCampaignTargetInput
 	CampaignTargetGroupName string `csv:"CampaignTargetGroupName"`
 	CampaignTargetUserEmail string `csv:"CampaignTargetUserEmail"`
 }
@@ -2394,7 +2519,7 @@ func (CampaignTargetCSVUpdateInput) CSVInputWrapper() {}
 
 // CheckResultCSVInput wraps CreateCheckResultInput with CSV reference columns.
 type CheckResultCSVInput struct {
-	Input generated.CreateCheckResultInput
+	Input           generated.CreateCheckResultInput
 	ControlRefCodes []string `csv:"ControlRefCodes"`
 }
 
@@ -2404,8 +2529,8 @@ func (CheckResultCSVInput) CSVInputWrapper() {}
 // CheckResultCSVUpdateInput wraps UpdateCheckResultInput with CSV reference columns for bulk updates.
 type CheckResultCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateCheckResultInput
+	ID              string `csv:"ID"`
+	Input           generated.UpdateCheckResultInput
 	ControlRefCodes []string `csv:"ControlRefCodes"`
 }
 
@@ -2423,7 +2548,7 @@ func (ContactCSVInput) CSVInputWrapper() {}
 // ContactCSVUpdateInput wraps UpdateContactInput with CSV reference columns for bulk updates.
 type ContactCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateContactInput
 }
 
@@ -2432,55 +2557,113 @@ func (ContactCSVUpdateInput) CSVInputWrapper() {}
 
 // ControlCSVInput wraps CreateControlInput with CSV reference columns.
 type ControlCSVInput struct {
-	Input generated.CreateControlInput
-	ActionPlanNames []string `csv:"ActionPlanNames"`
-	ControlDelegateGroupName string `csv:"ControlDelegateGroupName"`
-	ControlObjectiveNames []string `csv:"ControlObjectiveNames"`
-	ControlOwnerGroupName string `csv:"ControlOwnerGroupName"`
-	PolicyNames []string `csv:"PolicyNames"`
-	ProcedureNames []string `csv:"ProcedureNames"`
-	ResponsiblePartyEntityName string `csv:"ResponsiblePartyEntityName"`
-	RiskNames []string `csv:"RiskNames"`
+	Input                      generated.CreateControlInput
+	ActionPlanNames            []string `csv:"ActionPlanNames"`
+	ControlDelegateGroupName   string   `csv:"ControlDelegateGroupName"`
+	ControlObjectiveNames      []string `csv:"ControlObjectiveNames"`
+	ControlOwnerGroupName      string   `csv:"ControlOwnerGroupName"`
+	PolicyNames                []string `csv:"PolicyNames"`
+	ProcedureNames             []string `csv:"ProcedureNames"`
+	ResponsiblePartyEntityName string   `csv:"ResponsiblePartyEntityName"`
+	RiskNames                  []string `csv:"RiskNames"`
+	Comment                    string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks ControlCSVInput for CSV header preprocessing.
 func (ControlCSVInput) CSVInputWrapper() {}
 
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i ControlCSVInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createControlCSVChildren(ctx, client, parentID, i.Comment)
+}
+
 // ControlCSVUpdateInput wraps UpdateControlInput with CSV reference columns for bulk updates.
 type ControlCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateControlInput
-	ActionPlanNames []string `csv:"ActionPlanNames"`
-	ControlDelegateGroupName string `csv:"ControlDelegateGroupName"`
-	ControlObjectiveNames []string `csv:"ControlObjectiveNames"`
-	ControlOwnerGroupName string `csv:"ControlOwnerGroupName"`
-	PolicyNames []string `csv:"PolicyNames"`
-	ProcedureNames []string `csv:"ProcedureNames"`
-	ResponsiblePartyEntityName string `csv:"ResponsiblePartyEntityName"`
-	RiskNames []string `csv:"RiskNames"`
+	ID                         string `csv:"ID"`
+	Input                      generated.UpdateControlInput
+	ActionPlanNames            []string `csv:"ActionPlanNames"`
+	ControlDelegateGroupName   string   `csv:"ControlDelegateGroupName"`
+	ControlObjectiveNames      []string `csv:"ControlObjectiveNames"`
+	ControlOwnerGroupName      string   `csv:"ControlOwnerGroupName"`
+	PolicyNames                []string `csv:"PolicyNames"`
+	ProcedureNames             []string `csv:"ProcedureNames"`
+	ResponsiblePartyEntityName string   `csv:"ResponsiblePartyEntityName"`
+	RiskNames                  []string `csv:"RiskNames"`
+	Comment                    string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks ControlCSVUpdateInput for CSV header preprocessing.
 func (ControlCSVUpdateInput) CSVInputWrapper() {}
 
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i ControlCSVUpdateInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createControlCSVChildren(ctx, client, parentID, i.Comment)
+}
+
+// createControlCSVChildren creates one linked child record for each non-empty CSV child column on a Control row.
+func createControlCSVChildren(ctx context.Context, client *generated.Client, parentID string, comment string) error {
+	if v := strings.TrimSpace(comment); v != "" {
+		if err := client.Note.Create().SetText(v).SetControlID(parentID).Exec(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 // ControlImplementationCSVInput wraps CreateControlImplementationInput with CSV reference columns.
 type ControlImplementationCSVInput struct {
-	Input generated.CreateControlImplementationInput
+	Input                            generated.CreateControlImplementationInput
+	DelegateGroupName                string `csv:"DelegateGroupName"`
+	DelegateIdentityHolderEmail      string `csv:"DelegateIdentityHolderEmail"`
+	DelegateUserEmail                string `csv:"DelegateUserEmail"`
+	InternalOwnerGroupName           string `csv:"InternalOwnerGroupName"`
+	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
+	InternalOwnerUserEmail           string `csv:"InternalOwnerUserEmail"`
+	Comment                          string `csv:"Comment"`
 }
 
 // CSVInputWrapper marks ControlImplementationCSVInput for CSV header preprocessing.
 func (ControlImplementationCSVInput) CSVInputWrapper() {}
 
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i ControlImplementationCSVInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createControlImplementationCSVChildren(ctx, client, parentID, i.Comment)
+}
+
 // ControlImplementationCSVUpdateInput wraps UpdateControlImplementationInput with CSV reference columns for bulk updates.
 type ControlImplementationCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateControlImplementationInput
+	ID                               string `csv:"ID"`
+	Input                            generated.UpdateControlImplementationInput
+	DelegateGroupName                string `csv:"DelegateGroupName"`
+	DelegateIdentityHolderEmail      string `csv:"DelegateIdentityHolderEmail"`
+	DelegateUserEmail                string `csv:"DelegateUserEmail"`
+	InternalOwnerGroupName           string `csv:"InternalOwnerGroupName"`
+	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
+	InternalOwnerUserEmail           string `csv:"InternalOwnerUserEmail"`
+	Comment                          string `csv:"Comment"`
 }
 
 // CSVInputWrapper marks ControlImplementationCSVUpdateInput for CSV header preprocessing.
 func (ControlImplementationCSVUpdateInput) CSVInputWrapper() {}
+
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i ControlImplementationCSVUpdateInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createControlImplementationCSVChildren(ctx, client, parentID, i.Comment)
+}
+
+// createControlImplementationCSVChildren creates one linked child record for each non-empty CSV child column on a ControlImplementation row.
+func createControlImplementationCSVChildren(ctx context.Context, client *generated.Client, parentID string, comment string) error {
+	if v := strings.TrimSpace(comment); v != "" {
+		if err := client.Note.Create().SetText(v).SetControlImplementationID(parentID).Exec(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
 
 // ControlObjectiveCSVInput wraps CreateControlObjectiveInput with CSV reference columns.
 type ControlObjectiveCSVInput struct {
@@ -2493,7 +2676,7 @@ func (ControlObjectiveCSVInput) CSVInputWrapper() {}
 // ControlObjectiveCSVUpdateInput wraps UpdateControlObjectiveInput with CSV reference columns for bulk updates.
 type ControlObjectiveCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateControlObjectiveInput
 }
 
@@ -2511,7 +2694,7 @@ func (CustomDomainCSVInput) CSVInputWrapper() {}
 // CustomDomainCSVUpdateInput wraps UpdateCustomDomainInput with CSV reference columns for bulk updates.
 type CustomDomainCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateCustomDomainInput
 }
 
@@ -2529,7 +2712,7 @@ func (CustomTypeEnumCSVInput) CSVInputWrapper() {}
 // CustomTypeEnumCSVUpdateInput wraps UpdateCustomTypeEnumInput with CSV reference columns for bulk updates.
 type CustomTypeEnumCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateCustomTypeEnumInput
 }
 
@@ -2547,7 +2730,7 @@ func (DNSVerificationCSVInput) CSVInputWrapper() {}
 // DNSVerificationCSVUpdateInput wraps UpdateDNSVerificationInput with CSV reference columns for bulk updates.
 type DNSVerificationCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateDNSVerificationInput
 }
 
@@ -2556,7 +2739,7 @@ func (DNSVerificationCSVUpdateInput) CSVInputWrapper() {}
 
 // DirectoryAccountCSVInput wraps CreateDirectoryAccountInput with CSV reference columns.
 type DirectoryAccountCSVInput struct {
-	Input generated.CreateDirectoryAccountInput
+	Input                               generated.CreateDirectoryAccountInput
 	DirectoryAccountIdentityHolderEmail string `csv:"DirectoryAccountIdentityHolderEmail"`
 }
 
@@ -2566,8 +2749,8 @@ func (DirectoryAccountCSVInput) CSVInputWrapper() {}
 // DirectoryAccountCSVUpdateInput wraps UpdateDirectoryAccountInput with CSV reference columns for bulk updates.
 type DirectoryAccountCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateDirectoryAccountInput
+	ID                                  string `csv:"ID"`
+	Input                               generated.UpdateDirectoryAccountInput
 	DirectoryAccountIdentityHolderEmail string `csv:"DirectoryAccountIdentityHolderEmail"`
 }
 
@@ -2585,7 +2768,7 @@ func (DirectoryGroupCSVInput) CSVInputWrapper() {}
 // DirectoryGroupCSVUpdateInput wraps UpdateDirectoryGroupInput with CSV reference columns for bulk updates.
 type DirectoryGroupCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateDirectoryGroupInput
 }
 
@@ -2603,7 +2786,7 @@ func (DirectoryMembershipCSVInput) CSVInputWrapper() {}
 // DirectoryMembershipCSVUpdateInput wraps UpdateDirectoryMembershipInput with CSV reference columns for bulk updates.
 type DirectoryMembershipCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateDirectoryMembershipInput
 }
 
@@ -2612,21 +2795,44 @@ func (DirectoryMembershipCSVUpdateInput) CSVInputWrapper() {}
 
 // DiscussionCSVInput wraps CreateDiscussionInput with CSV reference columns.
 type DiscussionCSVInput struct {
-	Input generated.CreateDiscussionInput
+	Input   generated.CreateDiscussionInput
+	Comment string `csv:"Comment"`
 }
 
 // CSVInputWrapper marks DiscussionCSVInput for CSV header preprocessing.
 func (DiscussionCSVInput) CSVInputWrapper() {}
 
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i DiscussionCSVInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createDiscussionCSVChildren(ctx, client, parentID, i.Comment)
+}
+
 // DiscussionCSVUpdateInput wraps UpdateDiscussionInput with CSV reference columns for bulk updates.
 type DiscussionCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateDiscussionInput
+	ID      string `csv:"ID"`
+	Input   generated.UpdateDiscussionInput
+	Comment string `csv:"Comment"`
 }
 
 // CSVInputWrapper marks DiscussionCSVUpdateInput for CSV header preprocessing.
 func (DiscussionCSVUpdateInput) CSVInputWrapper() {}
+
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i DiscussionCSVUpdateInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createDiscussionCSVChildren(ctx, client, parentID, i.Comment)
+}
+
+// createDiscussionCSVChildren creates one linked child record for each non-empty CSV child column on a Discussion row.
+func createDiscussionCSVChildren(ctx context.Context, client *generated.Client, parentID string, comment string) error {
+	if v := strings.TrimSpace(comment); v != "" {
+		if err := client.Note.Create().SetText(v).SetDiscussionID(parentID).Exec(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
 
 // DocumentDataCSVInput wraps CreateDocumentDataInput with CSV reference columns.
 type DocumentDataCSVInput struct {
@@ -2639,7 +2845,7 @@ func (DocumentDataCSVInput) CSVInputWrapper() {}
 // DocumentDataCSVUpdateInput wraps UpdateDocumentDataInput with CSV reference columns for bulk updates.
 type DocumentDataCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateDocumentDataInput
 }
 
@@ -2657,7 +2863,7 @@ func (EmailTemplateCSVInput) CSVInputWrapper() {}
 // EmailTemplateCSVUpdateInput wraps UpdateEmailTemplateInput with CSV reference columns for bulk updates.
 type EmailTemplateCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateEmailTemplateInput
 }
 
@@ -2666,13 +2872,13 @@ func (EmailTemplateCSVUpdateInput) CSVInputWrapper() {}
 
 // EntityCSVInput wraps CreateEntityInput with CSV reference columns.
 type EntityCSVInput struct {
-	Input generated.CreateEntityInput
-	InternalOwnerGroupName string `csv:"InternalOwnerGroupName"`
+	Input                            generated.CreateEntityInput
+	InternalOwnerGroupName           string `csv:"InternalOwnerGroupName"`
 	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
-	InternalOwnerUserEmail string `csv:"InternalOwnerUserEmail"`
-	ReviewedByGroupName string `csv:"ReviewedByGroupName"`
-	ReviewedByIdentityHolderEmail string `csv:"ReviewedByIdentityHolderEmail"`
-	ReviewedByUserEmail string `csv:"ReviewedByUserEmail"`
+	InternalOwnerUserEmail           string `csv:"InternalOwnerUserEmail"`
+	ReviewedByGroupName              string `csv:"ReviewedByGroupName"`
+	ReviewedByIdentityHolderEmail    string `csv:"ReviewedByIdentityHolderEmail"`
+	ReviewedByUserEmail              string `csv:"ReviewedByUserEmail"`
 }
 
 // CSVInputWrapper marks EntityCSVInput for CSV header preprocessing.
@@ -2681,14 +2887,14 @@ func (EntityCSVInput) CSVInputWrapper() {}
 // EntityCSVUpdateInput wraps UpdateEntityInput with CSV reference columns for bulk updates.
 type EntityCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateEntityInput
-	InternalOwnerGroupName string `csv:"InternalOwnerGroupName"`
+	ID                               string `csv:"ID"`
+	Input                            generated.UpdateEntityInput
+	InternalOwnerGroupName           string `csv:"InternalOwnerGroupName"`
 	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
-	InternalOwnerUserEmail string `csv:"InternalOwnerUserEmail"`
-	ReviewedByGroupName string `csv:"ReviewedByGroupName"`
-	ReviewedByIdentityHolderEmail string `csv:"ReviewedByIdentityHolderEmail"`
-	ReviewedByUserEmail string `csv:"ReviewedByUserEmail"`
+	InternalOwnerUserEmail           string `csv:"InternalOwnerUserEmail"`
+	ReviewedByGroupName              string `csv:"ReviewedByGroupName"`
+	ReviewedByIdentityHolderEmail    string `csv:"ReviewedByIdentityHolderEmail"`
+	ReviewedByUserEmail              string `csv:"ReviewedByUserEmail"`
 }
 
 // CSVInputWrapper marks EntityCSVUpdateInput for CSV header preprocessing.
@@ -2705,7 +2911,7 @@ func (EntityTypeCSVInput) CSVInputWrapper() {}
 // EntityTypeCSVUpdateInput wraps UpdateEntityTypeInput with CSV reference columns for bulk updates.
 type EntityTypeCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateEntityTypeInput
 }
 
@@ -2723,7 +2929,7 @@ func (EventCSVInput) CSVInputWrapper() {}
 // EventCSVUpdateInput wraps UpdateEventInput with CSV reference columns for bulk updates.
 type EventCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateEventInput
 }
 
@@ -2732,23 +2938,46 @@ func (EventCSVUpdateInput) CSVInputWrapper() {}
 
 // EvidenceCSVInput wraps CreateEvidenceInput with CSV reference columns.
 type EvidenceCSVInput struct {
-	Input generated.CreateEvidenceInput
+	Input           generated.CreateEvidenceInput
 	ControlRefCodes []string `csv:"ControlRefCodes"`
+	Comment         string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks EvidenceCSVInput for CSV header preprocessing.
 func (EvidenceCSVInput) CSVInputWrapper() {}
 
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i EvidenceCSVInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createEvidenceCSVChildren(ctx, client, parentID, i.Comment)
+}
+
 // EvidenceCSVUpdateInput wraps UpdateEvidenceInput with CSV reference columns for bulk updates.
 type EvidenceCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateEvidenceInput
+	ID              string `csv:"ID"`
+	Input           generated.UpdateEvidenceInput
 	ControlRefCodes []string `csv:"ControlRefCodes"`
+	Comment         string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks EvidenceCSVUpdateInput for CSV header preprocessing.
 func (EvidenceCSVUpdateInput) CSVInputWrapper() {}
+
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i EvidenceCSVUpdateInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createEvidenceCSVChildren(ctx, client, parentID, i.Comment)
+}
+
+// createEvidenceCSVChildren creates one linked child record for each non-empty CSV child column on a Evidence row.
+func createEvidenceCSVChildren(ctx context.Context, client *generated.Client, parentID string, comment string) error {
+	if v := strings.TrimSpace(comment); v != "" {
+		if err := client.Note.Create().SetText(v).SetEvidenceID(parentID).Exec(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
 
 // ExportCSVInput wraps CreateExportInput with CSV reference columns.
 type ExportCSVInput struct {
@@ -2761,7 +2990,7 @@ func (ExportCSVInput) CSVInputWrapper() {}
 // ExportCSVUpdateInput wraps UpdateExportInput with CSV reference columns for bulk updates.
 type ExportCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateExportInput
 }
 
@@ -2779,7 +3008,7 @@ func (FileCSVInput) CSVInputWrapper() {}
 // FileCSVUpdateInput wraps UpdateFileInput with CSV reference columns for bulk updates.
 type FileCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateFileInput
 }
 
@@ -2788,39 +3017,62 @@ func (FileCSVUpdateInput) CSVInputWrapper() {}
 
 // FindingCSVInput wraps CreateFindingInput with CSV reference columns.
 type FindingCSVInput struct {
-	Input generated.CreateFindingInput
-	AssignedToGroupName string `csv:"AssignedToGroupName"`
-	AssignedToIdentityHolderEmail string `csv:"AssignedToIdentityHolderEmail"`
-	AssignedToUserEmail string `csv:"AssignedToUserEmail"`
-	InternalOwnerGroupName string `csv:"InternalOwnerGroupName"`
+	Input                            generated.CreateFindingInput
+	AssignedToGroupName              string `csv:"AssignedToGroupName"`
+	AssignedToIdentityHolderEmail    string `csv:"AssignedToIdentityHolderEmail"`
+	AssignedToUserEmail              string `csv:"AssignedToUserEmail"`
+	InternalOwnerGroupName           string `csv:"InternalOwnerGroupName"`
 	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
-	InternalOwnerUserEmail string `csv:"InternalOwnerUserEmail"`
-	ReviewedByGroupName string `csv:"ReviewedByGroupName"`
-	ReviewedByIdentityHolderEmail string `csv:"ReviewedByIdentityHolderEmail"`
-	ReviewedByUserEmail string `csv:"ReviewedByUserEmail"`
+	InternalOwnerUserEmail           string `csv:"InternalOwnerUserEmail"`
+	ReviewedByGroupName              string `csv:"ReviewedByGroupName"`
+	ReviewedByIdentityHolderEmail    string `csv:"ReviewedByIdentityHolderEmail"`
+	ReviewedByUserEmail              string `csv:"ReviewedByUserEmail"`
+	Comment                          string `csv:"Comment"`
 }
 
 // CSVInputWrapper marks FindingCSVInput for CSV header preprocessing.
 func (FindingCSVInput) CSVInputWrapper() {}
 
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i FindingCSVInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createFindingCSVChildren(ctx, client, parentID, i.Comment)
+}
+
 // FindingCSVUpdateInput wraps UpdateFindingInput with CSV reference columns for bulk updates.
 type FindingCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateFindingInput
-	AssignedToGroupName string `csv:"AssignedToGroupName"`
-	AssignedToIdentityHolderEmail string `csv:"AssignedToIdentityHolderEmail"`
-	AssignedToUserEmail string `csv:"AssignedToUserEmail"`
-	InternalOwnerGroupName string `csv:"InternalOwnerGroupName"`
+	ID                               string `csv:"ID"`
+	Input                            generated.UpdateFindingInput
+	AssignedToGroupName              string `csv:"AssignedToGroupName"`
+	AssignedToIdentityHolderEmail    string `csv:"AssignedToIdentityHolderEmail"`
+	AssignedToUserEmail              string `csv:"AssignedToUserEmail"`
+	InternalOwnerGroupName           string `csv:"InternalOwnerGroupName"`
 	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
-	InternalOwnerUserEmail string `csv:"InternalOwnerUserEmail"`
-	ReviewedByGroupName string `csv:"ReviewedByGroupName"`
-	ReviewedByIdentityHolderEmail string `csv:"ReviewedByIdentityHolderEmail"`
-	ReviewedByUserEmail string `csv:"ReviewedByUserEmail"`
+	InternalOwnerUserEmail           string `csv:"InternalOwnerUserEmail"`
+	ReviewedByGroupName              string `csv:"ReviewedByGroupName"`
+	ReviewedByIdentityHolderEmail    string `csv:"ReviewedByIdentityHolderEmail"`
+	ReviewedByUserEmail              string `csv:"ReviewedByUserEmail"`
+	Comment                          string `csv:"Comment"`
 }
 
 // CSVInputWrapper marks FindingCSVUpdateInput for CSV header preprocessing.
 func (FindingCSVUpdateInput) CSVInputWrapper() {}
+
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i FindingCSVUpdateInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createFindingCSVChildren(ctx, client, parentID, i.Comment)
+}
+
+// createFindingCSVChildren creates one linked child record for each non-empty CSV child column on a Finding row.
+func createFindingCSVChildren(ctx context.Context, client *generated.Client, parentID string, comment string) error {
+	if v := strings.TrimSpace(comment); v != "" {
+		if err := client.Note.Create().SetText(v).SetFindingID(parentID).Exec(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
 
 // FindingControlCSVInput wraps CreateFindingControlInput with CSV reference columns.
 type FindingControlCSVInput struct {
@@ -2833,7 +3085,7 @@ func (FindingControlCSVInput) CSVInputWrapper() {}
 // FindingControlCSVUpdateInput wraps UpdateFindingControlInput with CSV reference columns for bulk updates.
 type FindingControlCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateFindingControlInput
 }
 
@@ -2851,7 +3103,7 @@ func (GroupCSVInput) CSVInputWrapper() {}
 // GroupCSVUpdateInput wraps UpdateGroupInput with CSV reference columns for bulk updates.
 type GroupCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateGroupInput
 }
 
@@ -2869,7 +3121,7 @@ func (GroupMembershipCSVInput) CSVInputWrapper() {}
 // GroupMembershipCSVUpdateInput wraps UpdateGroupMembershipInput with CSV reference columns for bulk updates.
 type GroupMembershipCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateGroupMembershipInput
 }
 
@@ -2887,7 +3139,7 @@ func (GroupSettingCSVInput) CSVInputWrapper() {}
 // GroupSettingCSVUpdateInput wraps UpdateGroupSettingInput with CSV reference columns for bulk updates.
 type GroupSettingCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateGroupSettingInput
 }
 
@@ -2905,7 +3157,7 @@ func (HushCSVInput) CSVInputWrapper() {}
 // HushCSVUpdateInput wraps UpdateHushInput with CSV reference columns for bulk updates.
 type HushCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateHushInput
 }
 
@@ -2914,12 +3166,12 @@ func (HushCSVUpdateInput) CSVInputWrapper() {}
 
 // IdentityHolderCSVInput wraps CreateIdentityHolderInput with CSV reference columns.
 type IdentityHolderCSVInput struct {
-	Input generated.CreateIdentityHolderInput
-	EmployerEntityName string `csv:"EmployerEntityName"`
-	IdentityHolderUserEmail string `csv:"IdentityHolderUserEmail"`
-	InternalOwnerGroupName string `csv:"InternalOwnerGroupName"`
+	Input                            generated.CreateIdentityHolderInput
+	EmployerEntityName               string `csv:"EmployerEntityName"`
+	IdentityHolderUserEmail          string `csv:"IdentityHolderUserEmail"`
+	InternalOwnerGroupName           string `csv:"InternalOwnerGroupName"`
 	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
-	InternalOwnerUserEmail string `csv:"InternalOwnerUserEmail"`
+	InternalOwnerUserEmail           string `csv:"InternalOwnerUserEmail"`
 }
 
 // CSVInputWrapper marks IdentityHolderCSVInput for CSV header preprocessing.
@@ -2928,13 +3180,13 @@ func (IdentityHolderCSVInput) CSVInputWrapper() {}
 // IdentityHolderCSVUpdateInput wraps UpdateIdentityHolderInput with CSV reference columns for bulk updates.
 type IdentityHolderCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateIdentityHolderInput
-	EmployerEntityName string `csv:"EmployerEntityName"`
-	IdentityHolderUserEmail string `csv:"IdentityHolderUserEmail"`
-	InternalOwnerGroupName string `csv:"InternalOwnerGroupName"`
+	ID                               string `csv:"ID"`
+	Input                            generated.UpdateIdentityHolderInput
+	EmployerEntityName               string `csv:"EmployerEntityName"`
+	IdentityHolderUserEmail          string `csv:"IdentityHolderUserEmail"`
+	InternalOwnerGroupName           string `csv:"InternalOwnerGroupName"`
 	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
-	InternalOwnerUserEmail string `csv:"InternalOwnerUserEmail"`
+	InternalOwnerUserEmail           string `csv:"InternalOwnerUserEmail"`
 }
 
 // CSVInputWrapper marks IdentityHolderCSVUpdateInput for CSV header preprocessing.
@@ -2942,27 +3194,50 @@ func (IdentityHolderCSVUpdateInput) CSVInputWrapper() {}
 
 // InternalPolicyCSVInput wraps CreateInternalPolicyInput with CSV reference columns.
 type InternalPolicyCSVInput struct {
-	Input generated.CreateInternalPolicyInput
-	ApproverGroupName string `csv:"ApproverGroupName"`
-	ControlRefCodes []string `csv:"ControlRefCodes"`
-	DocumentDelegateGroupName string `csv:"DocumentDelegateGroupName"`
+	Input                     generated.CreateInternalPolicyInput
+	ApproverGroupName         string   `csv:"ApproverGroupName"`
+	ControlRefCodes           []string `csv:"ControlRefCodes"`
+	DocumentDelegateGroupName string   `csv:"DocumentDelegateGroupName"`
+	Comment                   string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks InternalPolicyCSVInput for CSV header preprocessing.
 func (InternalPolicyCSVInput) CSVInputWrapper() {}
 
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i InternalPolicyCSVInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createInternalPolicyCSVChildren(ctx, client, parentID, i.Comment)
+}
+
 // InternalPolicyCSVUpdateInput wraps UpdateInternalPolicyInput with CSV reference columns for bulk updates.
 type InternalPolicyCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateInternalPolicyInput
-	ApproverGroupName string `csv:"ApproverGroupName"`
-	ControlRefCodes []string `csv:"ControlRefCodes"`
-	DocumentDelegateGroupName string `csv:"DocumentDelegateGroupName"`
+	ID                        string `csv:"ID"`
+	Input                     generated.UpdateInternalPolicyInput
+	ApproverGroupName         string   `csv:"ApproverGroupName"`
+	ControlRefCodes           []string `csv:"ControlRefCodes"`
+	DocumentDelegateGroupName string   `csv:"DocumentDelegateGroupName"`
+	Comment                   string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks InternalPolicyCSVUpdateInput for CSV header preprocessing.
 func (InternalPolicyCSVUpdateInput) CSVInputWrapper() {}
+
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i InternalPolicyCSVUpdateInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createInternalPolicyCSVChildren(ctx, client, parentID, i.Comment)
+}
+
+// createInternalPolicyCSVChildren creates one linked child record for each non-empty CSV child column on a InternalPolicy row.
+func createInternalPolicyCSVChildren(ctx context.Context, client *generated.Client, parentID string, comment string) error {
+	if v := strings.TrimSpace(comment); v != "" {
+		if err := client.Note.Create().SetText(v).SetInternalPolicyID(parentID).Exec(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
 
 // InviteCSVInput wraps CreateInviteInput with CSV reference columns.
 type InviteCSVInput struct {
@@ -2975,7 +3250,7 @@ func (InviteCSVInput) CSVInputWrapper() {}
 // InviteCSVUpdateInput wraps UpdateInviteInput with CSV reference columns for bulk updates.
 type InviteCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateInviteInput
 }
 
@@ -2993,7 +3268,7 @@ func (MappableDomainCSVInput) CSVInputWrapper() {}
 // MappableDomainCSVUpdateInput wraps UpdateMappableDomainInput with CSV reference columns for bulk updates.
 type MappableDomainCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateMappableDomainInput
 }
 
@@ -3011,7 +3286,7 @@ func (MappedControlCSVInput) CSVInputWrapper() {}
 // MappedControlCSVUpdateInput wraps UpdateMappedControlInput with CSV reference columns for bulk updates.
 type MappedControlCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateMappedControlInput
 }
 
@@ -3029,7 +3304,7 @@ func (NarrativeCSVInput) CSVInputWrapper() {}
 // NarrativeCSVUpdateInput wraps UpdateNarrativeInput with CSV reference columns for bulk updates.
 type NarrativeCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateNarrativeInput
 }
 
@@ -3047,7 +3322,7 @@ func (NotificationCSVInput) CSVInputWrapper() {}
 // NotificationCSVUpdateInput wraps UpdateNotificationInput with CSV reference columns for bulk updates.
 type NotificationCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateNotificationInput
 }
 
@@ -3065,7 +3340,7 @@ func (NotificationPreferenceCSVInput) CSVInputWrapper() {}
 // NotificationPreferenceCSVUpdateInput wraps UpdateNotificationPreferenceInput with CSV reference columns for bulk updates.
 type NotificationPreferenceCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateNotificationPreferenceInput
 }
 
@@ -3083,7 +3358,7 @@ func (NotificationTemplateCSVInput) CSVInputWrapper() {}
 // NotificationTemplateCSVUpdateInput wraps UpdateNotificationTemplateInput with CSV reference columns for bulk updates.
 type NotificationTemplateCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateNotificationTemplateInput
 }
 
@@ -3109,7 +3384,7 @@ func (OrgMembershipCSVInput) CSVInputWrapper() {}
 // OrgMembershipCSVUpdateInput wraps UpdateOrgMembershipInput with CSV reference columns for bulk updates.
 type OrgMembershipCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateOrgMembershipInput
 }
 
@@ -3127,12 +3402,30 @@ func (OrganizationCSVInput) CSVInputWrapper() {}
 // OrganizationCSVUpdateInput wraps UpdateOrganizationInput with CSV reference columns for bulk updates.
 type OrganizationCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateOrganizationInput
 }
 
 // CSVInputWrapper marks OrganizationCSVUpdateInput for CSV header preprocessing.
 func (OrganizationCSVUpdateInput) CSVInputWrapper() {}
+
+// OrganizationBrandingSettingCSVInput wraps CreateOrganizationBrandingSettingInput with CSV reference columns.
+type OrganizationBrandingSettingCSVInput struct {
+	Input generated.CreateOrganizationBrandingSettingInput
+}
+
+// CSVInputWrapper marks OrganizationBrandingSettingCSVInput for CSV header preprocessing.
+func (OrganizationBrandingSettingCSVInput) CSVInputWrapper() {}
+
+// OrganizationBrandingSettingCSVUpdateInput wraps UpdateOrganizationBrandingSettingInput with CSV reference columns for bulk updates.
+type OrganizationBrandingSettingCSVUpdateInput struct {
+	// ID is the entity ID to update
+	ID    string `csv:"ID"`
+	Input generated.UpdateOrganizationBrandingSettingInput
+}
+
+// CSVInputWrapper marks OrganizationBrandingSettingCSVUpdateInput for CSV header preprocessing.
+func (OrganizationBrandingSettingCSVUpdateInput) CSVInputWrapper() {}
 
 // OrganizationSettingCSVInput wraps CreateOrganizationSettingInput with CSV reference columns.
 type OrganizationSettingCSVInput struct {
@@ -3145,7 +3438,7 @@ func (OrganizationSettingCSVInput) CSVInputWrapper() {}
 // OrganizationSettingCSVUpdateInput wraps UpdateOrganizationSettingInput with CSV reference columns for bulk updates.
 type OrganizationSettingCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateOrganizationSettingInput
 }
 
@@ -3163,7 +3456,7 @@ func (PersonalAccessTokenCSVInput) CSVInputWrapper() {}
 // PersonalAccessTokenCSVUpdateInput wraps UpdatePersonalAccessTokenInput with CSV reference columns for bulk updates.
 type PersonalAccessTokenCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdatePersonalAccessTokenInput
 }
 
@@ -3172,25 +3465,25 @@ func (PersonalAccessTokenCSVUpdateInput) CSVInputWrapper() {}
 
 // PlatformCSVInput wraps CreatePlatformInput with CSV reference columns.
 type PlatformCSVInput struct {
-	Input generated.CreatePlatformInput
-	BusinessOwnerGroupName string `csv:"BusinessOwnerGroupName"`
-	BusinessOwnerIdentityHolderEmail string `csv:"BusinessOwnerIdentityHolderEmail"`
-	BusinessOwnerUserEmail string `csv:"BusinessOwnerUserEmail"`
-	InternalOwnerGroupName string `csv:"InternalOwnerGroupName"`
-	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
-	InternalOwnerUserEmail string `csv:"InternalOwnerUserEmail"`
-	OutOfScopeAssetNames []string `csv:"OutOfScopeAssetNames"`
-	OutOfScopeVendorNames []string `csv:"OutOfScopeVendorNames"`
-	PlatformOwnerEmail string `csv:"PlatformOwnerEmail"`
-	SecurityOwnerGroupName string `csv:"SecurityOwnerGroupName"`
-	SecurityOwnerIdentityHolderEmail string `csv:"SecurityOwnerIdentityHolderEmail"`
-	SecurityOwnerUserEmail string `csv:"SecurityOwnerUserEmail"`
-	SourceAssetNames []string `csv:"SourceAssetNames"`
-	SourceEntityNames []string `csv:"SourceEntityNames"`
-	SystemDetailNames []string `csv:"SystemDetailNames"`
-	TechnicalOwnerGroupName string `csv:"TechnicalOwnerGroupName"`
-	TechnicalOwnerIdentityHolderEmail string `csv:"TechnicalOwnerIdentityHolderEmail"`
-	TechnicalOwnerUserEmail string `csv:"TechnicalOwnerUserEmail"`
+	Input                             generated.CreatePlatformInput
+	BusinessOwnerGroupName            string   `csv:"BusinessOwnerGroupName"`
+	BusinessOwnerIdentityHolderEmail  string   `csv:"BusinessOwnerIdentityHolderEmail"`
+	BusinessOwnerUserEmail            string   `csv:"BusinessOwnerUserEmail"`
+	InternalOwnerGroupName            string   `csv:"InternalOwnerGroupName"`
+	InternalOwnerIdentityHolderEmail  string   `csv:"InternalOwnerIdentityHolderEmail"`
+	InternalOwnerUserEmail            string   `csv:"InternalOwnerUserEmail"`
+	OutOfScopeAssetNames              []string `csv:"OutOfScopeAssetNames"`
+	OutOfScopeVendorNames             []string `csv:"OutOfScopeVendorNames"`
+	PlatformOwnerEmail                string   `csv:"PlatformOwnerEmail"`
+	SecurityOwnerGroupName            string   `csv:"SecurityOwnerGroupName"`
+	SecurityOwnerIdentityHolderEmail  string   `csv:"SecurityOwnerIdentityHolderEmail"`
+	SecurityOwnerUserEmail            string   `csv:"SecurityOwnerUserEmail"`
+	SourceAssetNames                  []string `csv:"SourceAssetNames"`
+	SourceEntityNames                 []string `csv:"SourceEntityNames"`
+	SystemDetailNames                 []string `csv:"SystemDetailNames"`
+	TechnicalOwnerGroupName           string   `csv:"TechnicalOwnerGroupName"`
+	TechnicalOwnerIdentityHolderEmail string   `csv:"TechnicalOwnerIdentityHolderEmail"`
+	TechnicalOwnerUserEmail           string   `csv:"TechnicalOwnerUserEmail"`
 }
 
 // CSVInputWrapper marks PlatformCSVInput for CSV header preprocessing.
@@ -3199,26 +3492,26 @@ func (PlatformCSVInput) CSVInputWrapper() {}
 // PlatformCSVUpdateInput wraps UpdatePlatformInput with CSV reference columns for bulk updates.
 type PlatformCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdatePlatformInput
-	BusinessOwnerGroupName string `csv:"BusinessOwnerGroupName"`
-	BusinessOwnerIdentityHolderEmail string `csv:"BusinessOwnerIdentityHolderEmail"`
-	BusinessOwnerUserEmail string `csv:"BusinessOwnerUserEmail"`
-	InternalOwnerGroupName string `csv:"InternalOwnerGroupName"`
-	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
-	InternalOwnerUserEmail string `csv:"InternalOwnerUserEmail"`
-	OutOfScopeAssetNames []string `csv:"OutOfScopeAssetNames"`
-	OutOfScopeVendorNames []string `csv:"OutOfScopeVendorNames"`
-	PlatformOwnerEmail string `csv:"PlatformOwnerEmail"`
-	SecurityOwnerGroupName string `csv:"SecurityOwnerGroupName"`
-	SecurityOwnerIdentityHolderEmail string `csv:"SecurityOwnerIdentityHolderEmail"`
-	SecurityOwnerUserEmail string `csv:"SecurityOwnerUserEmail"`
-	SourceAssetNames []string `csv:"SourceAssetNames"`
-	SourceEntityNames []string `csv:"SourceEntityNames"`
-	SystemDetailNames []string `csv:"SystemDetailNames"`
-	TechnicalOwnerGroupName string `csv:"TechnicalOwnerGroupName"`
-	TechnicalOwnerIdentityHolderEmail string `csv:"TechnicalOwnerIdentityHolderEmail"`
-	TechnicalOwnerUserEmail string `csv:"TechnicalOwnerUserEmail"`
+	ID                                string `csv:"ID"`
+	Input                             generated.UpdatePlatformInput
+	BusinessOwnerGroupName            string   `csv:"BusinessOwnerGroupName"`
+	BusinessOwnerIdentityHolderEmail  string   `csv:"BusinessOwnerIdentityHolderEmail"`
+	BusinessOwnerUserEmail            string   `csv:"BusinessOwnerUserEmail"`
+	InternalOwnerGroupName            string   `csv:"InternalOwnerGroupName"`
+	InternalOwnerIdentityHolderEmail  string   `csv:"InternalOwnerIdentityHolderEmail"`
+	InternalOwnerUserEmail            string   `csv:"InternalOwnerUserEmail"`
+	OutOfScopeAssetNames              []string `csv:"OutOfScopeAssetNames"`
+	OutOfScopeVendorNames             []string `csv:"OutOfScopeVendorNames"`
+	PlatformOwnerEmail                string   `csv:"PlatformOwnerEmail"`
+	SecurityOwnerGroupName            string   `csv:"SecurityOwnerGroupName"`
+	SecurityOwnerIdentityHolderEmail  string   `csv:"SecurityOwnerIdentityHolderEmail"`
+	SecurityOwnerUserEmail            string   `csv:"SecurityOwnerUserEmail"`
+	SourceAssetNames                  []string `csv:"SourceAssetNames"`
+	SourceEntityNames                 []string `csv:"SourceEntityNames"`
+	SystemDetailNames                 []string `csv:"SystemDetailNames"`
+	TechnicalOwnerGroupName           string   `csv:"TechnicalOwnerGroupName"`
+	TechnicalOwnerIdentityHolderEmail string   `csv:"TechnicalOwnerIdentityHolderEmail"`
+	TechnicalOwnerUserEmail           string   `csv:"TechnicalOwnerUserEmail"`
 }
 
 // CSVInputWrapper marks PlatformCSVUpdateInput for CSV header preprocessing.
@@ -3226,31 +3519,54 @@ func (PlatformCSVUpdateInput) CSVInputWrapper() {}
 
 // ProcedureCSVInput wraps CreateProcedureInput with CSV reference columns.
 type ProcedureCSVInput struct {
-	Input generated.CreateProcedureInput
-	ApproverGroupName string `csv:"ApproverGroupName"`
+	Input                     generated.CreateProcedureInput
+	ApproverGroupName         string `csv:"ApproverGroupName"`
 	DocumentDelegateGroupName string `csv:"DocumentDelegateGroupName"`
+	Comment                   string `csv:"Comment"`
 }
 
 // CSVInputWrapper marks ProcedureCSVInput for CSV header preprocessing.
 func (ProcedureCSVInput) CSVInputWrapper() {}
 
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i ProcedureCSVInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createProcedureCSVChildren(ctx, client, parentID, i.Comment)
+}
+
 // ProcedureCSVUpdateInput wraps UpdateProcedureInput with CSV reference columns for bulk updates.
 type ProcedureCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateProcedureInput
-	ApproverGroupName string `csv:"ApproverGroupName"`
+	ID                        string `csv:"ID"`
+	Input                     generated.UpdateProcedureInput
+	ApproverGroupName         string `csv:"ApproverGroupName"`
 	DocumentDelegateGroupName string `csv:"DocumentDelegateGroupName"`
+	Comment                   string `csv:"Comment"`
 }
 
 // CSVInputWrapper marks ProcedureCSVUpdateInput for CSV header preprocessing.
 func (ProcedureCSVUpdateInput) CSVInputWrapper() {}
 
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i ProcedureCSVUpdateInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createProcedureCSVChildren(ctx, client, parentID, i.Comment)
+}
+
+// createProcedureCSVChildren creates one linked child record for each non-empty CSV child column on a Procedure row.
+func createProcedureCSVChildren(ctx context.Context, client *generated.Client, parentID string, comment string) error {
+	if v := strings.TrimSpace(comment); v != "" {
+		if err := client.Note.Create().SetText(v).SetProcedureID(parentID).Exec(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 // ProgramCSVInput wraps CreateProgramInput with CSV reference columns.
 type ProgramCSVInput struct {
-	Input generated.CreateProgramInput
-	ControlRefCodes []string `csv:"ControlRefCodes"`
-	ProgramOwnerEmail string `csv:"ProgramOwnerEmail"`
+	Input             generated.CreateProgramInput
+	ControlRefCodes   []string `csv:"ControlRefCodes"`
+	ProgramOwnerEmail string   `csv:"ProgramOwnerEmail"`
 }
 
 // CSVInputWrapper marks ProgramCSVInput for CSV header preprocessing.
@@ -3259,10 +3575,10 @@ func (ProgramCSVInput) CSVInputWrapper() {}
 // ProgramCSVUpdateInput wraps UpdateProgramInput with CSV reference columns for bulk updates.
 type ProgramCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateProgramInput
-	ControlRefCodes []string `csv:"ControlRefCodes"`
-	ProgramOwnerEmail string `csv:"ProgramOwnerEmail"`
+	ID                string `csv:"ID"`
+	Input             generated.UpdateProgramInput
+	ControlRefCodes   []string `csv:"ControlRefCodes"`
+	ProgramOwnerEmail string   `csv:"ProgramOwnerEmail"`
 }
 
 // CSVInputWrapper marks ProgramCSVUpdateInput for CSV header preprocessing.
@@ -3279,7 +3595,7 @@ func (ProgramMembershipCSVInput) CSVInputWrapper() {}
 // ProgramMembershipCSVUpdateInput wraps UpdateProgramMembershipInput with CSV reference columns for bulk updates.
 type ProgramMembershipCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateProgramMembershipInput
 }
 
@@ -3288,8 +3604,8 @@ func (ProgramMembershipCSVUpdateInput) CSVInputWrapper() {}
 
 // RemediationCSVInput wraps CreateRemediationInput with CSV reference columns.
 type RemediationCSVInput struct {
-	Input generated.CreateRemediationInput
-	ControlRefCodes []string `csv:"ControlRefCodes"`
+	Input              generated.CreateRemediationInput
+	ControlRefCodes    []string `csv:"ControlRefCodes"`
 	SubcontrolRefCodes []string `csv:"SubcontrolRefCodes"`
 }
 
@@ -3299,78 +3615,180 @@ func (RemediationCSVInput) CSVInputWrapper() {}
 // RemediationCSVUpdateInput wraps UpdateRemediationInput with CSV reference columns for bulk updates.
 type RemediationCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateRemediationInput
-	ControlRefCodes []string `csv:"ControlRefCodes"`
+	ID                 string `csv:"ID"`
+	Input              generated.UpdateRemediationInput
+	ControlRefCodes    []string `csv:"ControlRefCodes"`
 	SubcontrolRefCodes []string `csv:"SubcontrolRefCodes"`
 }
 
 // CSVInputWrapper marks RemediationCSVUpdateInput for CSV header preprocessing.
 func (RemediationCSVUpdateInput) CSVInputWrapper() {}
 
+// ReportCSVInput wraps CreateReportInput with CSV reference columns.
+type ReportCSVInput struct {
+	Input            generated.CreateReportInput
+	ReportOwnerEmail string `csv:"ReportOwnerEmail"`
+}
+
+// CSVInputWrapper marks ReportCSVInput for CSV header preprocessing.
+func (ReportCSVInput) CSVInputWrapper() {}
+
+// ReportCSVUpdateInput wraps UpdateReportInput with CSV reference columns for bulk updates.
+type ReportCSVUpdateInput struct {
+	// ID is the entity ID to update
+	ID               string `csv:"ID"`
+	Input            generated.UpdateReportInput
+	ReportOwnerEmail string `csv:"ReportOwnerEmail"`
+}
+
+// CSVInputWrapper marks ReportCSVUpdateInput for CSV header preprocessing.
+func (ReportCSVUpdateInput) CSVInputWrapper() {}
+
+// ReportMembershipCSVInput wraps CreateReportMembershipInput with CSV reference columns.
+type ReportMembershipCSVInput struct {
+	Input generated.CreateReportMembershipInput
+}
+
+// CSVInputWrapper marks ReportMembershipCSVInput for CSV header preprocessing.
+func (ReportMembershipCSVInput) CSVInputWrapper() {}
+
+// ReportMembershipCSVUpdateInput wraps UpdateReportMembershipInput with CSV reference columns for bulk updates.
+type ReportMembershipCSVUpdateInput struct {
+	// ID is the entity ID to update
+	ID    string `csv:"ID"`
+	Input generated.UpdateReportMembershipInput
+}
+
+// CSVInputWrapper marks ReportMembershipCSVUpdateInput for CSV header preprocessing.
+func (ReportMembershipCSVUpdateInput) CSVInputWrapper() {}
+
 // ReviewCSVInput wraps CreateReviewInput with CSV reference columns.
 type ReviewCSVInput struct {
-	Input generated.CreateReviewInput
-	ControlRefCodes []string `csv:"ControlRefCodes"`
+	Input                            generated.CreateReviewInput
+	ControlRefCodes                  []string `csv:"ControlRefCodes"`
+	DelegateGroupName                string   `csv:"DelegateGroupName"`
+	DelegateIdentityHolderEmail      string   `csv:"DelegateIdentityHolderEmail"`
+	DelegateUserEmail                string   `csv:"DelegateUserEmail"`
+	InternalOwnerGroupName           string   `csv:"InternalOwnerGroupName"`
+	InternalOwnerIdentityHolderEmail string   `csv:"InternalOwnerIdentityHolderEmail"`
+	InternalOwnerUserEmail           string   `csv:"InternalOwnerUserEmail"`
+	ReviewedByGroupName              string   `csv:"ReviewedByGroupName"`
+	ReviewedByIdentityHolderEmail    string   `csv:"ReviewedByIdentityHolderEmail"`
+	ReviewedByUserEmail              string   `csv:"ReviewedByUserEmail"`
+	Comment                          string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks ReviewCSVInput for CSV header preprocessing.
 func (ReviewCSVInput) CSVInputWrapper() {}
 
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i ReviewCSVInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createReviewCSVChildren(ctx, client, parentID, i.Comment)
+}
+
 // ReviewCSVUpdateInput wraps UpdateReviewInput with CSV reference columns for bulk updates.
 type ReviewCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateReviewInput
-	ControlRefCodes []string `csv:"ControlRefCodes"`
+	ID                               string `csv:"ID"`
+	Input                            generated.UpdateReviewInput
+	ControlRefCodes                  []string `csv:"ControlRefCodes"`
+	DelegateGroupName                string   `csv:"DelegateGroupName"`
+	DelegateIdentityHolderEmail      string   `csv:"DelegateIdentityHolderEmail"`
+	DelegateUserEmail                string   `csv:"DelegateUserEmail"`
+	InternalOwnerGroupName           string   `csv:"InternalOwnerGroupName"`
+	InternalOwnerIdentityHolderEmail string   `csv:"InternalOwnerIdentityHolderEmail"`
+	InternalOwnerUserEmail           string   `csv:"InternalOwnerUserEmail"`
+	ReviewedByGroupName              string   `csv:"ReviewedByGroupName"`
+	ReviewedByIdentityHolderEmail    string   `csv:"ReviewedByIdentityHolderEmail"`
+	ReviewedByUserEmail              string   `csv:"ReviewedByUserEmail"`
+	Comment                          string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks ReviewCSVUpdateInput for CSV header preprocessing.
 func (ReviewCSVUpdateInput) CSVInputWrapper() {}
 
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i ReviewCSVUpdateInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createReviewCSVChildren(ctx, client, parentID, i.Comment)
+}
+
+// createReviewCSVChildren creates one linked child record for each non-empty CSV child column on a Review row.
+func createReviewCSVChildren(ctx context.Context, client *generated.Client, parentID string, comment string) error {
+	if v := strings.TrimSpace(comment); v != "" {
+		if err := client.Note.Create().SetText(v).SetReviewID(parentID).Exec(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 // RiskCSVInput wraps CreateRiskInput with CSV reference columns.
 type RiskCSVInput struct {
-	Input generated.CreateRiskInput
-	ActionPlanNames []string `csv:"ActionPlanNames"`
-	AssetNames []string `csv:"AssetNames"`
-	ControlRefCodes []string `csv:"ControlRefCodes"`
-	DelegateGroupName string `csv:"DelegateGroupName"`
-	DelegateIdentityHolderEmail string `csv:"DelegateIdentityHolderEmail"`
-	DelegateUserEmail string `csv:"DelegateUserEmail"`
-	EntityNames []string `csv:"EntityNames"`
-	PlatformNames []string `csv:"PlatformNames"`
-	RiskDelegateGroupName string `csv:"RiskDelegateGroupName"`
-	StakeholderGroupName string `csv:"StakeholderGroupName"`
-	StakeholderIdentityHolderEmail string `csv:"StakeholderIdentityHolderEmail"`
-	StakeholderUserEmail string `csv:"StakeholderUserEmail"`
-	SubcontrolRefCodes []string `csv:"SubcontrolRefCodes"`
+	Input                          generated.CreateRiskInput
+	ActionPlanNames                []string `csv:"ActionPlanNames"`
+	AssetNames                     []string `csv:"AssetNames"`
+	ControlRefCodes                []string `csv:"ControlRefCodes"`
+	DelegateGroupName              string   `csv:"DelegateGroupName"`
+	DelegateIdentityHolderEmail    string   `csv:"DelegateIdentityHolderEmail"`
+	DelegateUserEmail              string   `csv:"DelegateUserEmail"`
+	EntityNames                    []string `csv:"EntityNames"`
+	PlatformNames                  []string `csv:"PlatformNames"`
+	RiskDelegateGroupName          string   `csv:"RiskDelegateGroupName"`
+	StakeholderGroupName           string   `csv:"StakeholderGroupName"`
+	StakeholderIdentityHolderEmail string   `csv:"StakeholderIdentityHolderEmail"`
+	StakeholderUserEmail           string   `csv:"StakeholderUserEmail"`
+	SubcontrolRefCodes             []string `csv:"SubcontrolRefCodes"`
+	Comment                        string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks RiskCSVInput for CSV header preprocessing.
 func (RiskCSVInput) CSVInputWrapper() {}
 
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i RiskCSVInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createRiskCSVChildren(ctx, client, parentID, i.Comment)
+}
+
 // RiskCSVUpdateInput wraps UpdateRiskInput with CSV reference columns for bulk updates.
 type RiskCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateRiskInput
-	ActionPlanNames []string `csv:"ActionPlanNames"`
-	AssetNames []string `csv:"AssetNames"`
-	ControlRefCodes []string `csv:"ControlRefCodes"`
-	DelegateGroupName string `csv:"DelegateGroupName"`
-	DelegateIdentityHolderEmail string `csv:"DelegateIdentityHolderEmail"`
-	DelegateUserEmail string `csv:"DelegateUserEmail"`
-	EntityNames []string `csv:"EntityNames"`
-	PlatformNames []string `csv:"PlatformNames"`
-	RiskDelegateGroupName string `csv:"RiskDelegateGroupName"`
-	StakeholderGroupName string `csv:"StakeholderGroupName"`
-	StakeholderIdentityHolderEmail string `csv:"StakeholderIdentityHolderEmail"`
-	StakeholderUserEmail string `csv:"StakeholderUserEmail"`
-	SubcontrolRefCodes []string `csv:"SubcontrolRefCodes"`
+	ID                             string `csv:"ID"`
+	Input                          generated.UpdateRiskInput
+	ActionPlanNames                []string `csv:"ActionPlanNames"`
+	AssetNames                     []string `csv:"AssetNames"`
+	ControlRefCodes                []string `csv:"ControlRefCodes"`
+	DelegateGroupName              string   `csv:"DelegateGroupName"`
+	DelegateIdentityHolderEmail    string   `csv:"DelegateIdentityHolderEmail"`
+	DelegateUserEmail              string   `csv:"DelegateUserEmail"`
+	EntityNames                    []string `csv:"EntityNames"`
+	PlatformNames                  []string `csv:"PlatformNames"`
+	RiskDelegateGroupName          string   `csv:"RiskDelegateGroupName"`
+	StakeholderGroupName           string   `csv:"StakeholderGroupName"`
+	StakeholderIdentityHolderEmail string   `csv:"StakeholderIdentityHolderEmail"`
+	StakeholderUserEmail           string   `csv:"StakeholderUserEmail"`
+	SubcontrolRefCodes             []string `csv:"SubcontrolRefCodes"`
+	Comment                        string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks RiskCSVUpdateInput for CSV header preprocessing.
 func (RiskCSVUpdateInput) CSVInputWrapper() {}
+
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i RiskCSVUpdateInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createRiskCSVChildren(ctx, client, parentID, i.Comment)
+}
+
+// createRiskCSVChildren creates one linked child record for each non-empty CSV child column on a Risk row.
+func createRiskCSVChildren(ctx context.Context, client *generated.Client, parentID string, comment string) error {
+	if v := strings.TrimSpace(comment); v != "" {
+		if err := client.Note.Create().SetText(v).SetRiskID(parentID).Exec(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
 
 // SLADefinitionCSVInput wraps CreateSLADefinitionInput with CSV reference columns.
 type SLADefinitionCSVInput struct {
@@ -3383,7 +3801,7 @@ func (SLADefinitionCSVInput) CSVInputWrapper() {}
 // SLADefinitionCSVUpdateInput wraps UpdateSLADefinitionInput with CSV reference columns for bulk updates.
 type SLADefinitionCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateSLADefinitionInput
 }
 
@@ -3392,16 +3810,16 @@ func (SLADefinitionCSVUpdateInput) CSVInputWrapper() {}
 
 // ScanCSVInput wraps CreateScanInput with CSV reference columns.
 type ScanCSVInput struct {
-	Input generated.CreateScanInput
-	AssignedToGroupName string `csv:"AssignedToGroupName"`
+	Input                         generated.CreateScanInput
+	AssignedToGroupName           string `csv:"AssignedToGroupName"`
 	AssignedToIdentityHolderEmail string `csv:"AssignedToIdentityHolderEmail"`
-	AssignedToUserEmail string `csv:"AssignedToUserEmail"`
-	GeneratedByPlatformName string `csv:"GeneratedByPlatformName"`
-	PerformedByGroupName string `csv:"PerformedByGroupName"`
-	PerformedByUserEmail string `csv:"PerformedByUserEmail"`
-	ReviewedByGroupName string `csv:"ReviewedByGroupName"`
+	AssignedToUserEmail           string `csv:"AssignedToUserEmail"`
+	GeneratedByPlatformName       string `csv:"GeneratedByPlatformName"`
+	PerformedByGroupName          string `csv:"PerformedByGroupName"`
+	PerformedByUserEmail          string `csv:"PerformedByUserEmail"`
+	ReviewedByGroupName           string `csv:"ReviewedByGroupName"`
 	ReviewedByIdentityHolderEmail string `csv:"ReviewedByIdentityHolderEmail"`
-	ReviewedByUserEmail string `csv:"ReviewedByUserEmail"`
+	ReviewedByUserEmail           string `csv:"ReviewedByUserEmail"`
 }
 
 // CSVInputWrapper marks ScanCSVInput for CSV header preprocessing.
@@ -3410,21 +3828,39 @@ func (ScanCSVInput) CSVInputWrapper() {}
 // ScanCSVUpdateInput wraps UpdateScanInput with CSV reference columns for bulk updates.
 type ScanCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateScanInput
-	AssignedToGroupName string `csv:"AssignedToGroupName"`
+	ID                            string `csv:"ID"`
+	Input                         generated.UpdateScanInput
+	AssignedToGroupName           string `csv:"AssignedToGroupName"`
 	AssignedToIdentityHolderEmail string `csv:"AssignedToIdentityHolderEmail"`
-	AssignedToUserEmail string `csv:"AssignedToUserEmail"`
-	GeneratedByPlatformName string `csv:"GeneratedByPlatformName"`
-	PerformedByGroupName string `csv:"PerformedByGroupName"`
-	PerformedByUserEmail string `csv:"PerformedByUserEmail"`
-	ReviewedByGroupName string `csv:"ReviewedByGroupName"`
+	AssignedToUserEmail           string `csv:"AssignedToUserEmail"`
+	GeneratedByPlatformName       string `csv:"GeneratedByPlatformName"`
+	PerformedByGroupName          string `csv:"PerformedByGroupName"`
+	PerformedByUserEmail          string `csv:"PerformedByUserEmail"`
+	ReviewedByGroupName           string `csv:"ReviewedByGroupName"`
 	ReviewedByIdentityHolderEmail string `csv:"ReviewedByIdentityHolderEmail"`
-	ReviewedByUserEmail string `csv:"ReviewedByUserEmail"`
+	ReviewedByUserEmail           string `csv:"ReviewedByUserEmail"`
 }
 
 // CSVInputWrapper marks ScanCSVUpdateInput for CSV header preprocessing.
 func (ScanCSVUpdateInput) CSVInputWrapper() {}
+
+// ShareLinkCSVInput wraps CreateShareLinkInput with CSV reference columns.
+type ShareLinkCSVInput struct {
+	Input generated.CreateShareLinkInput
+}
+
+// CSVInputWrapper marks ShareLinkCSVInput for CSV header preprocessing.
+func (ShareLinkCSVInput) CSVInputWrapper() {}
+
+// ShareLinkCSVUpdateInput wraps UpdateShareLinkInput with CSV reference columns for bulk updates.
+type ShareLinkCSVUpdateInput struct {
+	// ID is the entity ID to update
+	ID    string `csv:"ID"`
+	Input generated.UpdateShareLinkInput
+}
+
+// CSVInputWrapper marks ShareLinkCSVUpdateInput for CSV header preprocessing.
+func (ShareLinkCSVUpdateInput) CSVInputWrapper() {}
 
 // StandardCSVInput wraps CreateStandardInput with CSV reference columns.
 type StandardCSVInput struct {
@@ -3437,7 +3873,7 @@ func (StandardCSVInput) CSVInputWrapper() {}
 // StandardCSVUpdateInput wraps UpdateStandardInput with CSV reference columns for bulk updates.
 type StandardCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateStandardInput
 }
 
@@ -3446,37 +3882,60 @@ func (StandardCSVUpdateInput) CSVInputWrapper() {}
 
 // SubcontrolCSVInput wraps CreateSubcontrolInput with CSV reference columns.
 type SubcontrolCSVInput struct {
-	Input generated.CreateSubcontrolInput
-	ActionPlanNames []string `csv:"ActionPlanNames"`
-	ControlDelegateGroupName string `csv:"ControlDelegateGroupName"`
-	ControlObjectiveNames []string `csv:"ControlObjectiveNames"`
-	ControlOwnerGroupName string `csv:"ControlOwnerGroupName"`
-	PolicyNames []string `csv:"PolicyNames"`
-	ProcedureNames []string `csv:"ProcedureNames"`
-	ResponsiblePartyEntityName string `csv:"ResponsiblePartyEntityName"`
-	RiskNames []string `csv:"RiskNames"`
+	Input                      generated.CreateSubcontrolInput
+	ActionPlanNames            []string `csv:"ActionPlanNames"`
+	ControlDelegateGroupName   string   `csv:"ControlDelegateGroupName"`
+	ControlObjectiveNames      []string `csv:"ControlObjectiveNames"`
+	ControlOwnerGroupName      string   `csv:"ControlOwnerGroupName"`
+	PolicyNames                []string `csv:"PolicyNames"`
+	ProcedureNames             []string `csv:"ProcedureNames"`
+	ResponsiblePartyEntityName string   `csv:"ResponsiblePartyEntityName"`
+	RiskNames                  []string `csv:"RiskNames"`
+	Comment                    string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks SubcontrolCSVInput for CSV header preprocessing.
 func (SubcontrolCSVInput) CSVInputWrapper() {}
 
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i SubcontrolCSVInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createSubcontrolCSVChildren(ctx, client, parentID, i.Comment)
+}
+
 // SubcontrolCSVUpdateInput wraps UpdateSubcontrolInput with CSV reference columns for bulk updates.
 type SubcontrolCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateSubcontrolInput
-	ActionPlanNames []string `csv:"ActionPlanNames"`
-	ControlDelegateGroupName string `csv:"ControlDelegateGroupName"`
-	ControlObjectiveNames []string `csv:"ControlObjectiveNames"`
-	ControlOwnerGroupName string `csv:"ControlOwnerGroupName"`
-	PolicyNames []string `csv:"PolicyNames"`
-	ProcedureNames []string `csv:"ProcedureNames"`
-	ResponsiblePartyEntityName string `csv:"ResponsiblePartyEntityName"`
-	RiskNames []string `csv:"RiskNames"`
+	ID                         string `csv:"ID"`
+	Input                      generated.UpdateSubcontrolInput
+	ActionPlanNames            []string `csv:"ActionPlanNames"`
+	ControlDelegateGroupName   string   `csv:"ControlDelegateGroupName"`
+	ControlObjectiveNames      []string `csv:"ControlObjectiveNames"`
+	ControlOwnerGroupName      string   `csv:"ControlOwnerGroupName"`
+	PolicyNames                []string `csv:"PolicyNames"`
+	ProcedureNames             []string `csv:"ProcedureNames"`
+	ResponsiblePartyEntityName string   `csv:"ResponsiblePartyEntityName"`
+	RiskNames                  []string `csv:"RiskNames"`
+	Comment                    string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks SubcontrolCSVUpdateInput for CSV header preprocessing.
 func (SubcontrolCSVUpdateInput) CSVInputWrapper() {}
+
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i SubcontrolCSVUpdateInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createSubcontrolCSVChildren(ctx, client, parentID, i.Comment)
+}
+
+// createSubcontrolCSVChildren creates one linked child record for each non-empty CSV child column on a Subcontrol row.
+func createSubcontrolCSVChildren(ctx context.Context, client *generated.Client, parentID string, comment string) error {
+	if v := strings.TrimSpace(comment); v != "" {
+		if err := client.Note.Create().SetText(v).SetSubcontrolID(parentID).Exec(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
 
 // SubprocessorCSVInput wraps CreateSubprocessorInput with CSV reference columns.
 type SubprocessorCSVInput struct {
@@ -3489,7 +3948,7 @@ func (SubprocessorCSVInput) CSVInputWrapper() {}
 // SubprocessorCSVUpdateInput wraps UpdateSubprocessorInput with CSV reference columns for bulk updates.
 type SubprocessorCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateSubprocessorInput
 }
 
@@ -3507,7 +3966,7 @@ func (SubscriberCSVInput) CSVInputWrapper() {}
 // SubscriberCSVUpdateInput wraps UpdateSubscriberInput with CSV reference columns for bulk updates.
 type SubscriberCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateSubscriberInput
 }
 
@@ -3525,7 +3984,7 @@ func (SystemDetailCSVInput) CSVInputWrapper() {}
 // SystemDetailCSVUpdateInput wraps UpdateSystemDetailInput with CSV reference columns for bulk updates.
 type SystemDetailCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateSystemDetailInput
 }
 
@@ -3543,7 +4002,7 @@ func (TFASettingCSVInput) CSVInputWrapper() {}
 // TFASettingCSVUpdateInput wraps UpdateTFASettingInput with CSV reference columns for bulk updates.
 type TFASettingCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateTFASettingInput
 }
 
@@ -3561,7 +4020,7 @@ func (TagDefinitionCSVInput) CSVInputWrapper() {}
 // TagDefinitionCSVUpdateInput wraps UpdateTagDefinitionInput with CSV reference columns for bulk updates.
 type TagDefinitionCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateTagDefinitionInput
 }
 
@@ -3570,27 +4029,50 @@ func (TagDefinitionCSVUpdateInput) CSVInputWrapper() {}
 
 // TaskCSVInput wraps CreateTaskInput with CSV reference columns.
 type TaskCSVInput struct {
-	Input generated.CreateTaskInput
-	AssigneeEmail string `csv:"AssigneeEmail"`
-	AssignerEmail string `csv:"AssignerEmail"`
+	Input           generated.CreateTaskInput
+	AssigneeEmail   string   `csv:"AssigneeEmail"`
+	AssignerEmail   string   `csv:"AssignerEmail"`
 	ControlRefCodes []string `csv:"ControlRefCodes"`
+	Comment         string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks TaskCSVInput for CSV header preprocessing.
 func (TaskCSVInput) CSVInputWrapper() {}
 
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i TaskCSVInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createTaskCSVChildren(ctx, client, parentID, i.Comment)
+}
+
 // TaskCSVUpdateInput wraps UpdateTaskInput with CSV reference columns for bulk updates.
 type TaskCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateTaskInput
-	AssigneeEmail string `csv:"AssigneeEmail"`
-	AssignerEmail string `csv:"AssignerEmail"`
+	ID              string `csv:"ID"`
+	Input           generated.UpdateTaskInput
+	AssigneeEmail   string   `csv:"AssigneeEmail"`
+	AssignerEmail   string   `csv:"AssignerEmail"`
 	ControlRefCodes []string `csv:"ControlRefCodes"`
+	Comment         string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks TaskCSVUpdateInput for CSV header preprocessing.
 func (TaskCSVUpdateInput) CSVInputWrapper() {}
+
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i TaskCSVUpdateInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createTaskCSVChildren(ctx, client, parentID, i.Comment)
+}
+
+// createTaskCSVChildren creates one linked child record for each non-empty CSV child column on a Task row.
+func createTaskCSVChildren(ctx context.Context, client *generated.Client, parentID string, comment string) error {
+	if v := strings.TrimSpace(comment); v != "" {
+		if err := client.Note.Create().SetText(v).SetTaskID(parentID).Exec(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
 
 // TemplateCSVInput wraps CreateTemplateInput with CSV reference columns.
 type TemplateCSVInput struct {
@@ -3603,7 +4085,7 @@ func (TemplateCSVInput) CSVInputWrapper() {}
 // TemplateCSVUpdateInput wraps UpdateTemplateInput with CSV reference columns for bulk updates.
 type TemplateCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateTemplateInput
 }
 
@@ -3621,7 +4103,7 @@ func (TrustCenterCSVInput) CSVInputWrapper() {}
 // TrustCenterCSVUpdateInput wraps UpdateTrustCenterInput with CSV reference columns for bulk updates.
 type TrustCenterCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateTrustCenterInput
 }
 
@@ -3639,7 +4121,7 @@ func (TrustCenterComplianceCSVInput) CSVInputWrapper() {}
 // TrustCenterComplianceCSVUpdateInput wraps UpdateTrustCenterComplianceInput with CSV reference columns for bulk updates.
 type TrustCenterComplianceCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateTrustCenterComplianceInput
 }
 
@@ -3657,7 +4139,7 @@ func (TrustCenterDocCSVInput) CSVInputWrapper() {}
 // TrustCenterDocCSVUpdateInput wraps UpdateTrustCenterDocInput with CSV reference columns for bulk updates.
 type TrustCenterDocCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateTrustCenterDocInput
 }
 
@@ -3675,7 +4157,7 @@ func (TrustCenterEntityCSVInput) CSVInputWrapper() {}
 // TrustCenterEntityCSVUpdateInput wraps UpdateTrustCenterEntityInput with CSV reference columns for bulk updates.
 type TrustCenterEntityCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateTrustCenterEntityInput
 }
 
@@ -3693,7 +4175,7 @@ func (TrustCenterFAQCSVInput) CSVInputWrapper() {}
 // TrustCenterFAQCSVUpdateInput wraps UpdateTrustCenterFAQInput with CSV reference columns for bulk updates.
 type TrustCenterFAQCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateTrustCenterFAQInput
 }
 
@@ -3711,7 +4193,7 @@ func (TrustCenterNDARequestCSVInput) CSVInputWrapper() {}
 // TrustCenterNDARequestCSVUpdateInput wraps UpdateTrustCenterNDARequestInput with CSV reference columns for bulk updates.
 type TrustCenterNDARequestCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateTrustCenterNDARequestInput
 }
 
@@ -3729,7 +4211,7 @@ func (TrustCenterSettingCSVInput) CSVInputWrapper() {}
 // TrustCenterSettingCSVUpdateInput wraps UpdateTrustCenterSettingInput with CSV reference columns for bulk updates.
 type TrustCenterSettingCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateTrustCenterSettingInput
 }
 
@@ -3747,7 +4229,7 @@ func (TrustCenterSubprocessorCSVInput) CSVInputWrapper() {}
 // TrustCenterSubprocessorCSVUpdateInput wraps UpdateTrustCenterSubprocessorInput with CSV reference columns for bulk updates.
 type TrustCenterSubprocessorCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateTrustCenterSubprocessorInput
 }
 
@@ -3765,7 +4247,7 @@ func (TrustCenterWatermarkConfigCSVInput) CSVInputWrapper() {}
 // TrustCenterWatermarkConfigCSVUpdateInput wraps UpdateTrustCenterWatermarkConfigInput with CSV reference columns for bulk updates.
 type TrustCenterWatermarkConfigCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateTrustCenterWatermarkConfigInput
 }
 
@@ -3783,7 +4265,7 @@ func (UserCSVInput) CSVInputWrapper() {}
 // UserCSVUpdateInput wraps UpdateUserInput with CSV reference columns for bulk updates.
 type UserCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateUserInput
 }
 
@@ -3801,7 +4283,7 @@ func (UserSettingCSVInput) CSVInputWrapper() {}
 // UserSettingCSVUpdateInput wraps UpdateUserSettingInput with CSV reference columns for bulk updates.
 type UserSettingCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateUserSettingInput
 }
 
@@ -3810,7 +4292,7 @@ func (UserSettingCSVUpdateInput) CSVInputWrapper() {}
 
 // VendorRiskScoreCSVInput wraps CreateVendorRiskScoreInput with CSV reference columns.
 type VendorRiskScoreCSVInput struct {
-	Input generated.CreateVendorRiskScoreInput
+	Input                     generated.CreateVendorRiskScoreInput
 	VendorRiskScoreEntityName string `csv:"VendorRiskScoreEntityName"`
 }
 
@@ -3820,8 +4302,8 @@ func (VendorRiskScoreCSVInput) CSVInputWrapper() {}
 // VendorRiskScoreCSVUpdateInput wraps UpdateVendorRiskScoreInput with CSV reference columns for bulk updates.
 type VendorRiskScoreCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateVendorRiskScoreInput
+	ID                        string `csv:"ID"`
+	Input                     generated.UpdateVendorRiskScoreInput
 	VendorRiskScoreEntityName string `csv:"VendorRiskScoreEntityName"`
 }
 
@@ -3839,7 +4321,7 @@ func (VendorScoringConfigCSVInput) CSVInputWrapper() {}
 // VendorScoringConfigCSVUpdateInput wraps UpdateVendorScoringConfigInput with CSV reference columns for bulk updates.
 type VendorScoringConfigCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateVendorScoringConfigInput
 }
 
@@ -3848,41 +4330,64 @@ func (VendorScoringConfigCSVUpdateInput) CSVInputWrapper() {}
 
 // VulnerabilityCSVInput wraps CreateVulnerabilityInput with CSV reference columns.
 type VulnerabilityCSVInput struct {
-	Input generated.CreateVulnerabilityInput
-	AssignedToGroupName string `csv:"AssignedToGroupName"`
-	AssignedToIdentityHolderEmail string `csv:"AssignedToIdentityHolderEmail"`
-	AssignedToUserEmail string `csv:"AssignedToUserEmail"`
-	ControlRefCodes []string `csv:"ControlRefCodes"`
-	InternalOwnerGroupName string `csv:"InternalOwnerGroupName"`
-	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
-	InternalOwnerUserEmail string `csv:"InternalOwnerUserEmail"`
-	ReviewedByGroupName string `csv:"ReviewedByGroupName"`
-	ReviewedByIdentityHolderEmail string `csv:"ReviewedByIdentityHolderEmail"`
-	ReviewedByUserEmail string `csv:"ReviewedByUserEmail"`
+	Input                            generated.CreateVulnerabilityInput
+	AssignedToGroupName              string   `csv:"AssignedToGroupName"`
+	AssignedToIdentityHolderEmail    string   `csv:"AssignedToIdentityHolderEmail"`
+	AssignedToUserEmail              string   `csv:"AssignedToUserEmail"`
+	ControlRefCodes                  []string `csv:"ControlRefCodes"`
+	InternalOwnerGroupName           string   `csv:"InternalOwnerGroupName"`
+	InternalOwnerIdentityHolderEmail string   `csv:"InternalOwnerIdentityHolderEmail"`
+	InternalOwnerUserEmail           string   `csv:"InternalOwnerUserEmail"`
+	ReviewedByGroupName              string   `csv:"ReviewedByGroupName"`
+	ReviewedByIdentityHolderEmail    string   `csv:"ReviewedByIdentityHolderEmail"`
+	ReviewedByUserEmail              string   `csv:"ReviewedByUserEmail"`
+	Comment                          string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks VulnerabilityCSVInput for CSV header preprocessing.
 func (VulnerabilityCSVInput) CSVInputWrapper() {}
 
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i VulnerabilityCSVInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createVulnerabilityCSVChildren(ctx, client, parentID, i.Comment)
+}
+
 // VulnerabilityCSVUpdateInput wraps UpdateVulnerabilityInput with CSV reference columns for bulk updates.
 type VulnerabilityCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
-	Input generated.UpdateVulnerabilityInput
-	AssignedToGroupName string `csv:"AssignedToGroupName"`
-	AssignedToIdentityHolderEmail string `csv:"AssignedToIdentityHolderEmail"`
-	AssignedToUserEmail string `csv:"AssignedToUserEmail"`
-	ControlRefCodes []string `csv:"ControlRefCodes"`
-	InternalOwnerGroupName string `csv:"InternalOwnerGroupName"`
-	InternalOwnerIdentityHolderEmail string `csv:"InternalOwnerIdentityHolderEmail"`
-	InternalOwnerUserEmail string `csv:"InternalOwnerUserEmail"`
-	ReviewedByGroupName string `csv:"ReviewedByGroupName"`
-	ReviewedByIdentityHolderEmail string `csv:"ReviewedByIdentityHolderEmail"`
-	ReviewedByUserEmail string `csv:"ReviewedByUserEmail"`
+	ID                               string `csv:"ID"`
+	Input                            generated.UpdateVulnerabilityInput
+	AssignedToGroupName              string   `csv:"AssignedToGroupName"`
+	AssignedToIdentityHolderEmail    string   `csv:"AssignedToIdentityHolderEmail"`
+	AssignedToUserEmail              string   `csv:"AssignedToUserEmail"`
+	ControlRefCodes                  []string `csv:"ControlRefCodes"`
+	InternalOwnerGroupName           string   `csv:"InternalOwnerGroupName"`
+	InternalOwnerIdentityHolderEmail string   `csv:"InternalOwnerIdentityHolderEmail"`
+	InternalOwnerUserEmail           string   `csv:"InternalOwnerUserEmail"`
+	ReviewedByGroupName              string   `csv:"ReviewedByGroupName"`
+	ReviewedByIdentityHolderEmail    string   `csv:"ReviewedByIdentityHolderEmail"`
+	ReviewedByUserEmail              string   `csv:"ReviewedByUserEmail"`
+	Comment                          string   `csv:"Comment"`
 }
 
 // CSVInputWrapper marks VulnerabilityCSVUpdateInput for CSV header preprocessing.
 func (VulnerabilityCSVUpdateInput) CSVInputWrapper() {}
+
+// CreateCSVChildren creates the child records named by the CSV child columns on this row.
+func (i VulnerabilityCSVUpdateInput) CreateCSVChildren(ctx context.Context, client *generated.Client, parentID string) error {
+	return createVulnerabilityCSVChildren(ctx, client, parentID, i.Comment)
+}
+
+// createVulnerabilityCSVChildren creates one linked child record for each non-empty CSV child column on a Vulnerability row.
+func createVulnerabilityCSVChildren(ctx context.Context, client *generated.Client, parentID string, comment string) error {
+	if v := strings.TrimSpace(comment); v != "" {
+		if err := client.Note.Create().SetText(v).SetVulnerabilityID(parentID).Exec(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
 
 // WorkflowDefinitionCSVInput wraps CreateWorkflowDefinitionInput with CSV reference columns.
 type WorkflowDefinitionCSVInput struct {
@@ -3895,7 +4400,7 @@ func (WorkflowDefinitionCSVInput) CSVInputWrapper() {}
 // WorkflowDefinitionCSVUpdateInput wraps UpdateWorkflowDefinitionInput with CSV reference columns for bulk updates.
 type WorkflowDefinitionCSVUpdateInput struct {
 	// ID is the entity ID to update
-	ID string `csv:"ID"`
+	ID    string `csv:"ID"`
 	Input generated.UpdateWorkflowDefinitionInput
 }
 

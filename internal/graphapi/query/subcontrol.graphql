@@ -8,6 +8,8 @@ mutation CreateBulkCSVSubcontrol ($input: Upload!) {
 			category
 			categoryID
 			controlID
+			controlOriginID
+			controlOriginName
 			controlOwnerID
 			controlQuestions
 			createdAt
@@ -18,12 +20,15 @@ mutation CreateBulkCSVSubcontrol ($input: Upload!) {
 			displayID
 			evidenceRequests
 			exampleEvidence
+			externalID
 			externalUUID
 			id
 			implementationDescription
 			implementationGuidance
 			implementationStatus
+			integrationRunID
 			internalNotes
+			managedBy
 			mappedCategories
 			ownerID
 			publicRepresentation
@@ -34,6 +39,10 @@ mutation CreateBulkCSVSubcontrol ($input: Upload!) {
 			references
 			responsiblePartyID
 			source
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			sourceName
 			status
 			subcategory
@@ -69,6 +78,8 @@ mutation CreateBulkSubcontrol ($input: [CreateSubcontrolInput!]) {
 			category
 			categoryID
 			controlID
+			controlOriginID
+			controlOriginName
 			controlOwnerID
 			controlQuestions
 			createdAt
@@ -79,12 +90,15 @@ mutation CreateBulkSubcontrol ($input: [CreateSubcontrolInput!]) {
 			displayID
 			evidenceRequests
 			exampleEvidence
+			externalID
 			externalUUID
 			id
 			implementationDescription
 			implementationGuidance
 			implementationStatus
+			integrationRunID
 			internalNotes
+			managedBy
 			mappedCategories
 			ownerID
 			publicRepresentation
@@ -95,6 +109,10 @@ mutation CreateBulkSubcontrol ($input: [CreateSubcontrolInput!]) {
 			references
 			responsiblePartyID
 			source
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			sourceName
 			status
 			subcategory
@@ -130,6 +148,8 @@ mutation CreateSubcontrol ($input: CreateSubcontrolInput!) {
 			category
 			categoryID
 			controlID
+			controlOriginID
+			controlOriginName
 			controlOwnerID
 			controlQuestions
 			createdAt
@@ -140,12 +160,15 @@ mutation CreateSubcontrol ($input: CreateSubcontrolInput!) {
 			displayID
 			evidenceRequests
 			exampleEvidence
+			externalID
 			externalUUID
 			id
 			implementationDescription
 			implementationGuidance
 			implementationStatus
+			integrationRunID
 			internalNotes
+			managedBy
 			mappedCategories
 			ownerID
 			publicRepresentation
@@ -156,6 +179,10 @@ mutation CreateSubcontrol ($input: CreateSubcontrolInput!) {
 			references
 			responsiblePartyID
 			source
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			sourceName
 			status
 			subcategory
@@ -242,6 +269,8 @@ query GetSubcontrolByID ($subcontrolId: ID!) {
 		category
 		categoryID
 		controlID
+		controlOriginID
+		controlOriginName
 		controlOwnerID
 		controlQuestions
 		createdAt
@@ -252,12 +281,15 @@ query GetSubcontrolByID ($subcontrolId: ID!) {
 		displayID
 		evidenceRequests
 		exampleEvidence
+		externalID
 		externalUUID
 		id
 		implementationDescription
 		implementationGuidance
 		implementationStatus
+		integrationRunID
 		internalNotes
+		managedBy
 		mappedCategories
 		ownerID
 		publicRepresentation
@@ -268,6 +300,10 @@ query GetSubcontrolByID ($subcontrolId: ID!) {
 		references
 		responsiblePartyID
 		source
+		sourceDefinitionID
+		sourceDefinitionVersion
+		sourceInstanceID
+		sourceKey
 		sourceName
 		status
 		subcategory
@@ -355,6 +391,8 @@ mutation UpdateSubcontrol ($updateSubcontrolId: ID!, $input: UpdateSubcontrolInp
 			category
 			categoryID
 			controlID
+			controlOriginID
+			controlOriginName
 			controlOwnerID
 			controlQuestions
 			createdAt
@@ -365,12 +403,15 @@ mutation UpdateSubcontrol ($updateSubcontrolId: ID!, $input: UpdateSubcontrolInp
 			displayID
 			evidenceRequests
 			exampleEvidence
+			externalID
 			externalUUID
 			id
 			implementationDescription
 			implementationGuidance
 			implementationStatus
+			integrationRunID
 			internalNotes
+			managedBy
 			mappedCategories
 			ownerID
 			publicRepresentation
@@ -381,6 +422,10 @@ mutation UpdateSubcontrol ($updateSubcontrolId: ID!, $input: UpdateSubcontrolInp
 			references
 			responsiblePartyID
 			source
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			sourceName
 			status
 			subcategory

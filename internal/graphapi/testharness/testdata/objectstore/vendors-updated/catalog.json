@@ -1,0 +1,34 @@
+[
+  {
+    "external_id": "entity::fixture-alpha",
+    "system_internal_id": "entity::fixture-alpha",
+    "externally_visible": true,
+    "name": "fixture-alpha-vendor",
+    "display_name": "Fixture Alpha Updated",
+    "description": "Fixture Alpha now provides identity and access services.",
+    "domains": [
+      "fixture-alpha.example.com"
+    ],
+    "tags": [
+      "technology",
+      "fixture"
+    ],
+    "logo_remote_url": "https://www.google.com/s2/favicons?domain=fixture-alpha.example.com&sz=128"
+  },
+  {
+    "external_id": "entity::fixture-beta",
+    "system_internal_id": "entity::fixture-beta",
+    "externally_visible": true,
+    "name": "fixture-beta-vendor",
+    "display_name": "Fixture Beta Updated",
+    "description": "Fixture Beta now provides billing and invoicing services.",
+    "domains": [
+      "fixture-beta.example.com"
+    ],
+    "tags": [
+      "technology",
+      "fixture"
+    ],
+    "logo_remote_url": "https://www.google.com/s2/favicons?domain=fixture-beta.example.com&sz=128"
+  }
+]

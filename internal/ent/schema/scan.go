@@ -10,6 +10,7 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/mixin"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
@@ -128,6 +129,7 @@ func (Scan) Fields() []ent.Field {
 func (s Scan) Mixin() []ent.Mixin {
 	return mixinConfig{
 		additionalMixins: []ent.Mixin{
+			newProvenanceMixin(s),
 			newObjectOwnedMixin[generated.Scan](s,
 				withParents(
 					Control{},
@@ -207,6 +209,13 @@ func (s Scan) Policy() ent.Policy {
 	)
 }
 
+// Hooks of the Scan
+func (Scan) Hooks() []ent.Hook {
+	return []ent.Hook{
+		hooks.HookFiles("scanFiles"),
+	}
+}
+
 // Modules this schema has access to
 func (Scan) Modules() []models.OrgModule {
 	return []models.OrgModule{
@@ -223,5 +232,7 @@ func (Scan) Annotations() []schema.Annotation {
 		history.Annotations{
 			Exclude: true,
 		},
+		entx.IntegrationMappingSchema().
+			StockPersist(),
 	}
 }

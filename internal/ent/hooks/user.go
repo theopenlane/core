@@ -21,8 +21,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/core/v2/pkg/objects"
+	"github.com/theopenlane/logx"
 )
 
 const (
@@ -48,6 +48,9 @@ func HookUser() ent.Hook {
 			}
 
 			if email, ok := m.Email(); ok {
+				// lowercase the email for uniqueness
+				m.SetEmail(strings.ToLower(email))
+
 				// use the email without the domain as the display name, if not provided on creation
 				if m.Op().Is(ent.OpCreate) {
 					displayName, _ := m.DisplayName()
@@ -71,9 +74,6 @@ func HookUser() ent.Hook {
 						url := gravatar.New(displayName, nil)
 						m.SetAvatarRemoteURL(url)
 					}
-
-					// lowercase the email for uniqueness
-					m.SetEmail(strings.ToLower(email))
 				}
 			}
 

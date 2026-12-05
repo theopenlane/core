@@ -6,10 +6,9 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/option"
 
 	models "github.com/theopenlane/core/common/openapi"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	echo "github.com/theopenlane/echox"
 	"github.com/theopenlane/httpsling"
-	"github.com/theopenlane/utils/rout"
+	"github.com/theopenlane/logx"
 )
 
 const (
@@ -26,7 +25,7 @@ func (h *Handler) SnapshotHandler(ctx echo.Context) error {
 	reqCtx := ctx.Request().Context()
 
 	out := &models.SnapshotResponse{
-		Reply: rout.Reply{Success: true},
+		Success: true,
 	}
 
 	opts := []option.RequestOption{
@@ -51,20 +50,22 @@ func (h *Handler) SnapshotHandler(ctx echo.Context) error {
 // getSnapshotParams converts the input SnapshotRequest into Cloudflare SnapshotNewParams
 // for use with the Cloudflare API
 func (h *Handler) getSnapshotParams(in *models.SnapshotRequest) browser_rendering.SnapshotNewParams {
-	params := browser_rendering.SnapshotNewParams{
-		AccountID: cloudflare.F(h.CloudflareConfig.AccountID),
-		CacheTTL:  cloudflare.Float(snapshotCacheTTL),
-		URL:       cloudflare.F(in.URL),
-		ScreenshotOptions: cloudflare.F(browser_rendering.SnapshotNewParamsScreenshotOptions{
-			Type: cloudflare.F(browser_rendering.SnapshotNewParamsScreenshotOptionsTypePNG),
+	body := browser_rendering.SnapshotNewParamsBodyObject{
+		URL: cloudflare.F(in.URL),
+		ScreenshotOptions: cloudflare.F(browser_rendering.SnapshotNewParamsBodyObjectScreenshotOptions{
+			Type: cloudflare.F(browser_rendering.SnapshotNewParamsBodyObjectScreenshotOptionsTypePNG),
 		}),
 	}
 
 	if in.WaitForSelector != "" {
-		params.WaitForSelector = cloudflare.F(browser_rendering.SnapshotNewParamsWaitForSelector{
+		body.WaitForSelector = cloudflare.F(browser_rendering.SnapshotNewParamsBodyObjectWaitForSelector{
 			Selector: cloudflare.F(in.WaitForSelector),
 		})
 	}
 
-	return params
+	return browser_rendering.SnapshotNewParams{
+		AccountID: cloudflare.F(h.CloudflareConfig.AccountID),
+		CacheTTL:  cloudflare.Float(snapshotCacheTTL),
+		Body:      body,
+	}
 }

@@ -20,10 +20,10 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/subprocessor"
 	"github.com/theopenlane/core/v2/internal/integrations/operations"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
-	"github.com/theopenlane/core/v2/pkg/logx"
-	"github.com/theopenlane/core/v2/pkg/mapx"
 	"github.com/theopenlane/core/v2/pkg/metrics"
+	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/jsonx"
+	"github.com/theopenlane/utils/mapx"
 )
 
 const (
@@ -335,7 +335,7 @@ func (r *Runtime) createVendor(ctx context.Context, ownerID string, def types.De
 	vendorInput := ent.CreateEntityInput{
 		Name:           &def.Family,
 		Tags:           []string{"integration"},
-		ApprovedForUse: lo.ToPtr(true),
+		ApprovedForUse: new(true),
 		IntegrationIDs: []string{integrationID},
 	}
 

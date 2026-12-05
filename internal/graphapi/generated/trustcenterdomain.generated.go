@@ -56,6 +56,52 @@ func (ec *executionContext) fieldContext_TrustCenterDomainCreatePayload_customDo
 	return fc, nil
 }
 
+func (ec *executionContext) _TrustCenterDomainsSetupPayload_success(ctx context.Context, field graphql.CollectedField, obj *model.TrustCenterDomainsSetupPayload) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterDomainsSetupPayload_success(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Success, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterDomainsSetupPayload_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterDomainsSetupPayload", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _TrustCenterPreviewDomainCreatePayload_success(ctx context.Context, field graphql.CollectedField, obj *model.TrustCenterPreviewDomainCreatePayload) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterPreviewDomainCreatePayload_success(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Success, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterPreviewDomainCreatePayload_success(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterPreviewDomainCreatePayload", field, false, false, "Boolean")
+}
+
 // endregion **************************** field.gotpl *****************************
 
 // region    **************************** input.gotpl *****************************
@@ -104,6 +150,18 @@ func (ec *executionContext) unmarshalInputCreateTrustCenterDomainInput(ctx conte
 	return it, nil
 }
 
+// UnmarshalCreateTrustCenterDomainInput unmarshals raw into the CreateTrustCenterDomainInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalCreateTrustCenterDomainInput(ctx context.Context, raw any) (model.CreateTrustCenterDomainInput, error) {
+	var out model.CreateTrustCenterDomainInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "CreateTrustCenterDomainInput", raw, &out)
+	return out, err
+}
+
 // endregion **************************** input.gotpl *****************************
 
 // region    ************************** interface.gotpl ***************************
@@ -118,8 +176,7 @@ func (ec *executionContext) _TrustCenterDomainCreatePayload(ctx context.Context,
 	fields := graphql.CollectFields(ec.OperationContext, sel, trustCenterDomainCreatePayloadImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -138,14 +195,76 @@ func (ec *executionContext) _TrustCenterDomainCreatePayload(ctx context.Context,
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	return out
+}
+
+var trustCenterDomainsSetupPayloadImplementors = []string{"TrustCenterDomainsSetupPayload"}
+
+func (ec *executionContext) _TrustCenterDomainsSetupPayload(ctx context.Context, sel ast.SelectionSet, obj *model.TrustCenterDomainsSetupPayload) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, trustCenterDomainsSetupPayloadImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("TrustCenterDomainsSetupPayload")
+		case "success":
+			out.Values[i] = ec._TrustCenterDomainsSetupPayload_success(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var trustCenterPreviewDomainCreatePayloadImplementors = []string{"TrustCenterPreviewDomainCreatePayload"}
+
+func (ec *executionContext) _TrustCenterPreviewDomainCreatePayload(ctx context.Context, sel ast.SelectionSet, obj *model.TrustCenterPreviewDomainCreatePayload) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, trustCenterPreviewDomainCreatePayloadImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("TrustCenterPreviewDomainCreatePayload")
+		case "success":
+			out.Values[i] = ec._TrustCenterPreviewDomainCreatePayload_success(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -161,12 +280,26 @@ func (ec *executionContext) unmarshalNCreateTrustCenterDomainInput2githubᚗcom�
 
 func (ec *executionContext) marshalNTrustCenterDomainCreatePayload2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋgraphapiᚋmodelᚐTrustCenterDomainCreatePayload(ctx context.Context, sel ast.SelectionSet, v *model.TrustCenterDomainCreatePayload) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "TrustCenterDomainCreatePayload!")
 		return graphql.Null
 	}
 	return ec._TrustCenterDomainCreatePayload(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNTrustCenterDomainsSetupPayload2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋgraphapiᚋmodelᚐTrustCenterDomainsSetupPayload(ctx context.Context, sel ast.SelectionSet, v *model.TrustCenterDomainsSetupPayload) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "TrustCenterDomainsSetupPayload!")
+		return graphql.Null
+	}
+	return ec._TrustCenterDomainsSetupPayload(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNTrustCenterPreviewDomainCreatePayload2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋgraphapiᚋmodelᚐTrustCenterPreviewDomainCreatePayload(ctx context.Context, sel ast.SelectionSet, v *model.TrustCenterPreviewDomainCreatePayload) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "TrustCenterPreviewDomainCreatePayload!")
+		return graphql.Null
+	}
+	return ec._TrustCenterPreviewDomainCreatePayload(ctx, sel, v)
 }
 
 // endregion ***************************** type.gotpl *****************************

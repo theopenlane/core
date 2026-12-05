@@ -162,6 +162,104 @@ func (_c *ControlImplementationHistoryCreate) SetTags(v []string) *ControlImplem
 	return _c
 }
 
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (_c *ControlImplementationHistoryCreate) SetSourceDefinitionID(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetSourceDefinitionID(v)
+	return _c
+}
+
+// SetNillableSourceDefinitionID sets the "source_definition_id" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableSourceDefinitionID(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetSourceDefinitionID(*v)
+	}
+	return _c
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (_c *ControlImplementationHistoryCreate) SetSourceDefinitionVersion(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetSourceDefinitionVersion(v)
+	return _c
+}
+
+// SetNillableSourceDefinitionVersion sets the "source_definition_version" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableSourceDefinitionVersion(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetSourceDefinitionVersion(*v)
+	}
+	return _c
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (_c *ControlImplementationHistoryCreate) SetSourceInstanceID(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetSourceInstanceID(v)
+	return _c
+}
+
+// SetNillableSourceInstanceID sets the "source_instance_id" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableSourceInstanceID(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetSourceInstanceID(*v)
+	}
+	return _c
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (_c *ControlImplementationHistoryCreate) SetManagedBy(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetManagedBy(v)
+	return _c
+}
+
+// SetNillableManagedBy sets the "managed_by" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableManagedBy(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetManagedBy(*v)
+	}
+	return _c
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (_c *ControlImplementationHistoryCreate) SetIntegrationRunID(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetIntegrationRunID(v)
+	return _c
+}
+
+// SetNillableIntegrationRunID sets the "integration_run_id" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableIntegrationRunID(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetIntegrationRunID(*v)
+	}
+	return _c
+}
+
+// SetSourceKey sets the "source_key" field.
+func (_c *ControlImplementationHistoryCreate) SetSourceKey(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetSourceKey(v)
+	return _c
+}
+
+// SetNillableSourceKey sets the "source_key" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableSourceKey(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetSourceKey(*v)
+	}
+	return _c
+}
+
+// SetExternalID sets the "external_id" field.
+func (_c *ControlImplementationHistoryCreate) SetExternalID(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetExternalID(v)
+	return _c
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableExternalID(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetExternalID(*v)
+	}
+	return _c
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (_c *ControlImplementationHistoryCreate) SetOwnerID(v string) *ControlImplementationHistoryCreate {
 	_c.mutation.SetOwnerID(v)
@@ -172,6 +270,118 @@ func (_c *ControlImplementationHistoryCreate) SetOwnerID(v string) *ControlImple
 func (_c *ControlImplementationHistoryCreate) SetNillableOwnerID(v *string) *ControlImplementationHistoryCreate {
 	if v != nil {
 		_c.SetOwnerID(*v)
+	}
+	return _c
+}
+
+// SetInternalOwner sets the "internal_owner" field.
+func (_c *ControlImplementationHistoryCreate) SetInternalOwner(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetInternalOwner(v)
+	return _c
+}
+
+// SetNillableInternalOwner sets the "internal_owner" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableInternalOwner(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetInternalOwner(*v)
+	}
+	return _c
+}
+
+// SetInternalOwnerUserID sets the "internal_owner_user_id" field.
+func (_c *ControlImplementationHistoryCreate) SetInternalOwnerUserID(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetInternalOwnerUserID(v)
+	return _c
+}
+
+// SetNillableInternalOwnerUserID sets the "internal_owner_user_id" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableInternalOwnerUserID(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetInternalOwnerUserID(*v)
+	}
+	return _c
+}
+
+// SetInternalOwnerGroupID sets the "internal_owner_group_id" field.
+func (_c *ControlImplementationHistoryCreate) SetInternalOwnerGroupID(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetInternalOwnerGroupID(v)
+	return _c
+}
+
+// SetNillableInternalOwnerGroupID sets the "internal_owner_group_id" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableInternalOwnerGroupID(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetInternalOwnerGroupID(*v)
+	}
+	return _c
+}
+
+// SetInternalOwnerIdentityHolderID sets the "internal_owner_identity_holder_id" field.
+func (_c *ControlImplementationHistoryCreate) SetInternalOwnerIdentityHolderID(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetInternalOwnerIdentityHolderID(v)
+	return _c
+}
+
+// SetNillableInternalOwnerIdentityHolderID sets the "internal_owner_identity_holder_id" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableInternalOwnerIdentityHolderID(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetInternalOwnerIdentityHolderID(*v)
+	}
+	return _c
+}
+
+// SetDelegateName sets the "delegate_name" field.
+func (_c *ControlImplementationHistoryCreate) SetDelegateName(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetDelegateName(v)
+	return _c
+}
+
+// SetNillableDelegateName sets the "delegate_name" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableDelegateName(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetDelegateName(*v)
+	}
+	return _c
+}
+
+// SetDelegateUserID sets the "delegate_user_id" field.
+func (_c *ControlImplementationHistoryCreate) SetDelegateUserID(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetDelegateUserID(v)
+	return _c
+}
+
+// SetNillableDelegateUserID sets the "delegate_user_id" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableDelegateUserID(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetDelegateUserID(*v)
+	}
+	return _c
+}
+
+// SetDelegateGroupID sets the "delegate_group_id" field.
+func (_c *ControlImplementationHistoryCreate) SetDelegateGroupID(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetDelegateGroupID(v)
+	return _c
+}
+
+// SetNillableDelegateGroupID sets the "delegate_group_id" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableDelegateGroupID(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetDelegateGroupID(*v)
+	}
+	return _c
+}
+
+// SetDelegateIdentityHolderID sets the "delegate_identity_holder_id" field.
+func (_c *ControlImplementationHistoryCreate) SetDelegateIdentityHolderID(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetDelegateIdentityHolderID(v)
+	return _c
+}
+
+// SetNillableDelegateIdentityHolderID sets the "delegate_identity_holder_id" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableDelegateIdentityHolderID(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetDelegateIdentityHolderID(*v)
 	}
 	return _c
 }
@@ -214,6 +424,20 @@ func (_c *ControlImplementationHistoryCreate) SetSystemInternalID(v string) *Con
 func (_c *ControlImplementationHistoryCreate) SetNillableSystemInternalID(v *string) *ControlImplementationHistoryCreate {
 	if v != nil {
 		_c.SetSystemInternalID(*v)
+	}
+	return _c
+}
+
+// SetTitle sets the "title" field.
+func (_c *ControlImplementationHistoryCreate) SetTitle(v string) *ControlImplementationHistoryCreate {
+	_c.mutation.SetTitle(v)
+	return _c
+}
+
+// SetNillableTitle sets the "title" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableTitle(v *string) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetTitle(*v)
 	}
 	return _c
 }
@@ -485,9 +709,69 @@ func (_c *ControlImplementationHistoryCreate) createSpec() (*ControlImplementati
 		_spec.SetField(controlimplementationhistory.FieldTags, field.TypeJSON, value)
 		_node.Tags = value
 	}
+	if value, ok := _c.mutation.SourceDefinitionID(); ok {
+		_spec.SetField(controlimplementationhistory.FieldSourceDefinitionID, field.TypeString, value)
+		_node.SourceDefinitionID = value
+	}
+	if value, ok := _c.mutation.SourceDefinitionVersion(); ok {
+		_spec.SetField(controlimplementationhistory.FieldSourceDefinitionVersion, field.TypeString, value)
+		_node.SourceDefinitionVersion = value
+	}
+	if value, ok := _c.mutation.SourceInstanceID(); ok {
+		_spec.SetField(controlimplementationhistory.FieldSourceInstanceID, field.TypeString, value)
+		_node.SourceInstanceID = value
+	}
+	if value, ok := _c.mutation.ManagedBy(); ok {
+		_spec.SetField(controlimplementationhistory.FieldManagedBy, field.TypeString, value)
+		_node.ManagedBy = value
+	}
+	if value, ok := _c.mutation.IntegrationRunID(); ok {
+		_spec.SetField(controlimplementationhistory.FieldIntegrationRunID, field.TypeString, value)
+		_node.IntegrationRunID = value
+	}
+	if value, ok := _c.mutation.SourceKey(); ok {
+		_spec.SetField(controlimplementationhistory.FieldSourceKey, field.TypeString, value)
+		_node.SourceKey = value
+	}
+	if value, ok := _c.mutation.ExternalID(); ok {
+		_spec.SetField(controlimplementationhistory.FieldExternalID, field.TypeString, value)
+		_node.ExternalID = value
+	}
 	if value, ok := _c.mutation.OwnerID(); ok {
 		_spec.SetField(controlimplementationhistory.FieldOwnerID, field.TypeString, value)
 		_node.OwnerID = value
+	}
+	if value, ok := _c.mutation.InternalOwner(); ok {
+		_spec.SetField(controlimplementationhistory.FieldInternalOwner, field.TypeString, value)
+		_node.InternalOwner = value
+	}
+	if value, ok := _c.mutation.InternalOwnerUserID(); ok {
+		_spec.SetField(controlimplementationhistory.FieldInternalOwnerUserID, field.TypeString, value)
+		_node.InternalOwnerUserID = value
+	}
+	if value, ok := _c.mutation.InternalOwnerGroupID(); ok {
+		_spec.SetField(controlimplementationhistory.FieldInternalOwnerGroupID, field.TypeString, value)
+		_node.InternalOwnerGroupID = value
+	}
+	if value, ok := _c.mutation.InternalOwnerIdentityHolderID(); ok {
+		_spec.SetField(controlimplementationhistory.FieldInternalOwnerIdentityHolderID, field.TypeString, value)
+		_node.InternalOwnerIdentityHolderID = value
+	}
+	if value, ok := _c.mutation.DelegateName(); ok {
+		_spec.SetField(controlimplementationhistory.FieldDelegateName, field.TypeString, value)
+		_node.DelegateName = value
+	}
+	if value, ok := _c.mutation.DelegateUserID(); ok {
+		_spec.SetField(controlimplementationhistory.FieldDelegateUserID, field.TypeString, value)
+		_node.DelegateUserID = value
+	}
+	if value, ok := _c.mutation.DelegateGroupID(); ok {
+		_spec.SetField(controlimplementationhistory.FieldDelegateGroupID, field.TypeString, value)
+		_node.DelegateGroupID = value
+	}
+	if value, ok := _c.mutation.DelegateIdentityHolderID(); ok {
+		_spec.SetField(controlimplementationhistory.FieldDelegateIdentityHolderID, field.TypeString, value)
+		_node.DelegateIdentityHolderID = value
 	}
 	if value, ok := _c.mutation.SystemOwned(); ok {
 		_spec.SetField(controlimplementationhistory.FieldSystemOwned, field.TypeBool, value)
@@ -500,6 +784,10 @@ func (_c *ControlImplementationHistoryCreate) createSpec() (*ControlImplementati
 	if value, ok := _c.mutation.SystemInternalID(); ok {
 		_spec.SetField(controlimplementationhistory.FieldSystemInternalID, field.TypeString, value)
 		_node.SystemInternalID = &value
+	}
+	if value, ok := _c.mutation.Title(); ok {
+		_spec.SetField(controlimplementationhistory.FieldTitle, field.TypeString, value)
+		_node.Title = value
 	}
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(controlimplementationhistory.FieldStatus, field.TypeEnum, value)

@@ -9,7 +9,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/integrations/providerkit"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // findingsPageSize is the number of Cloud Guard problems requested per paginated API call
@@ -53,10 +53,10 @@ func listProblems(ctx context.Context, c *cloudguard.CloudGuardClient, compartme
 	problems := make([]cloudguard.ProblemSummary, 0)
 
 	req := cloudguard.ListProblemsRequest{
-		CompartmentId:          lo.ToPtr(compartmentID),
-		CompartmentIdInSubtree: lo.ToPtr(true),
+		CompartmentId:          new(compartmentID),
+		CompartmentIdInSubtree: new(true),
 		AccessLevel:            cloudguard.ListProblemsAccessLevelAccessible,
-		Limit:                  lo.ToPtr(findingsPageSize),
+		Limit:                  new(findingsPageSize),
 	}
 
 	for page := 0; ; page++ {

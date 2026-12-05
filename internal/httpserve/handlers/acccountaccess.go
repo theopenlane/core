@@ -6,12 +6,10 @@ import (
 	echo "github.com/theopenlane/echox"
 	"github.com/theopenlane/iam/fgax"
 
-	"github.com/theopenlane/utils/rout"
-
 	"github.com/theopenlane/iam/auth"
 
 	models "github.com/theopenlane/core/common/openapi"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // AccountAccessHandler checks if a subject has access to an object
@@ -33,7 +31,7 @@ func (h *Handler) AccountAccessHandler(ctx echo.Context) error {
 			}
 
 			return &models.AccountAccessResponse{
-				Reply:   rout.Reply{Success: true},
+				Success: true,
 				Allowed: allow,
 			}, nil
 		})

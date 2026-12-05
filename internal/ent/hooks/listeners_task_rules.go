@@ -9,7 +9,7 @@ import (
 	"sync"
 	"text/template"
 
-	"github.com/google/cel-go/cel"
+	"cel.dev/cel-go/cel"
 	"github.com/samber/lo"
 	"github.com/theopenlane/entx"
 	"github.com/theopenlane/iam/auth"
@@ -22,8 +22,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/taskrules"
 	"github.com/theopenlane/core/v2/pkg/celx"
 	"github.com/theopenlane/core/v2/pkg/gala"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/jsonx"
 
 	"github.com/theopenlane/core/common/enums"
 )

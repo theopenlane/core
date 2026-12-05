@@ -8,14 +8,23 @@ import (
 	"github.com/samber/lo"
 	"github.com/theopenlane/iam/auth"
 
+	"github.com/theopenlane/logx"
+
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/integrations/runtime"
 	"github.com/theopenlane/core/v2/pkg/gala"
-	"github.com/theopenlane/core/v2/pkg/logx"
 )
 
 // backfillBypassCaps are the capabilities backfill routines run with
 const backfillBypassCaps = auth.CapBypassOrgFilter | auth.CapSystemSweep | auth.CapInternalOperation | auth.CapBypassManagedGroup
+
+// backfillBatchSize is the size for each backfill operation
+const backfillBatchSize = 50 //nolint:unused
+
+// BackfillCaller is the capability-only caller every backfill routine runs as
+func BackfillCaller() *auth.Caller {
+	return &auth.Caller{Capabilities: backfillBypassCaps}
+}
 
 // backfillRoutineTopicName is the topic suffix and key namespace for backfill routines
 const backfillRoutineTopicName = "startup.backfill.routine"
@@ -56,17 +65,7 @@ type backfillRoutine struct {
 }
 
 // backfillRoutines are the registered backfill routines
-var backfillRoutines = []backfillRoutine{
-	{
-		// example registration
-		// Name:    "backfill-x",
-		// Version: "v1",
-		// Enabled: true,
-		// Run: func(ctx context.Context, deps backfillDeps) error {
-		// 	return backfillX(ctx, deps.Client)
-		// },
-	},
-}
+var backfillRoutines = []backfillRoutine{}
 
 // WithBackfill submits the config-gated backfill scheduling run
 func WithBackfill(ctx context.Context, galaApp *gala.Gala) ServerOption {
@@ -86,7 +85,7 @@ func StartBackfill(ctx context.Context, galaApp *gala.Gala) error {
 	if _, err := gala.Register(galaApp, gala.Definition[backfillRoutineRequest]{
 		Topic: backfillRoutineTopic,
 		Caller: func(*auth.Caller, backfillRoutineRequest) *auth.Caller {
-			return &auth.Caller{Capabilities: backfillBypassCaps}
+			return BackfillCaller()
 		},
 		Handle: func(handlerCtx gala.HandlerContext, req backfillRoutineRequest) error {
 			return runBackfillRoutine(handlerCtx, galaApp, req.Name)

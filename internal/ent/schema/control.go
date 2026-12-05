@@ -60,6 +60,7 @@ func (Control) Fields() []ent.Field {
 				entx.FieldSearchable(),
 				entx.FieldWebhookPayloadField(),
 				entgql.OrderField("ref_code"),
+				entx.FieldMatchAlternative("aliases"),
 				directives.ExternalSourceDirectiveAnnotation,
 				oscalgen.NewOSCALField(
 					oscalgen.OSCALFieldRoleControlID,
@@ -198,6 +199,7 @@ func (c Control) Mixin() []ent.Mixin {
 	return mixinConfig{
 		prefix: "CTL",
 		additionalMixins: []ent.Mixin{
+			newProvenanceMixin(c),
 			// add the common overlap between control and subcontrol
 			ControlMixin{
 				SchemaType: c,
@@ -213,13 +215,14 @@ func (c Control) Mixin() []ent.Mixin {
 				// skip the interceptor
 				withSkipFilterInterceptor(interceptors.SkipAllQuery|interceptors.SkipIDsQuery),
 				withWorkflowOwnedEdges(),
-				withAllowAnonymousTrustCenterAccess(true),
+				withAnonymousTrustCenterScope(interceptors.AnonScopeTrustCenterControl),
 			),
 			mixin.NewSystemOwnedMixin(mixin.SkipTupleCreation()),
 			// add groups permissions with editor, and blocked groups
 			// skip view because controls are automatically viewable by all users in the organization
 			newGroupPermissionsMixin(withSkipViewPermissions(), withGroupPermissionsInterceptor(), withWorkflowGroupEdges()),
 			newCustomEnumMixin(c, withWorkflowEnumEdges()),
+			newCustomEnumMixin(c, withEnumFieldName("control_origin"), withGlobalEnum()),
 			newCustomEnumMixin(c, withEnumFieldName("environment"), withGlobalEnum()),
 			newCustomEnumMixin(c, withEnumFieldName("scope"), withGlobalEnum()),
 			WorkflowApprovalMixin{},
@@ -283,5 +286,10 @@ func (c Control) Annotations() []schema.Annotation {
 			oscalgen.WithOSCALModels(oscalgen.OSCALModelComponentDefinition, oscalgen.OSCALModelSSP),
 			oscalgen.WithOSCALAssembly("implemented-requirement"),
 		),
+		// match the unique index for controls not linked to a standard
+		entx.IntegrationMappingSchema().
+			StockPersist().
+			LookupAlternative("ref_code").
+			LookupWhereNull("standard_id"),
 	}
 }

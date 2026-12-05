@@ -21,11 +21,11 @@ import (
 	"github.com/theopenlane/core/v2/internal/objects"
 	"github.com/theopenlane/core/v2/internal/workflows/engine"
 	"github.com/theopenlane/core/v2/pkg/entitlements"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/core/v2/pkg/metrics"
 	authmw "github.com/theopenlane/core/v2/pkg/middleware/auth"
 	"github.com/theopenlane/core/v2/pkg/shortlinks"
 	"github.com/theopenlane/core/v2/pkg/summarizer"
+	"github.com/theopenlane/logx"
 )
 
 // SchemaRegistry interface for dynamic schema registration
@@ -86,6 +86,8 @@ type Handler struct {
 	ShortlinksClient *shortlinks.Client
 	// SupportAccessConfig contains the configuration for the Openlane support access flow
 	SupportAccessConfig SupportAccessConfig
+	// ForwarderSecret is the shared secret the file worker presents on share link callbacks; empty disables those endpoints
+	ForwarderSecret string
 }
 
 // SupportAccessConfig contains configuration for the Openlane support access flow. The support

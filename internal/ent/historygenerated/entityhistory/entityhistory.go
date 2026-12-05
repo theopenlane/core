@@ -52,6 +52,10 @@ const (
 	FieldManagedBy = "managed_by"
 	// FieldIntegrationRunID holds the string denoting the integration_run_id field in the database.
 	FieldIntegrationRunID = "integration_run_id"
+	// FieldSourceKey holds the string denoting the source_key field in the database.
+	FieldSourceKey = "source_key"
+	// FieldExternalID holds the string denoting the external_id field in the database.
+	FieldExternalID = "external_id"
 	// FieldOwnerID holds the string denoting the owner_id field in the database.
 	FieldOwnerID = "owner_id"
 	// FieldInternalOwner holds the string denoting the internal_owner field in the database.
@@ -78,12 +82,14 @@ const (
 	FieldInternalNotes = "internal_notes"
 	// FieldSystemInternalID holds the string denoting the system_internal_id field in the database.
 	FieldSystemInternalID = "system_internal_id"
-	// FieldCatalogEntityID holds the string denoting the catalog_entity_id field in the database.
-	FieldCatalogEntityID = "catalog_entity_id"
+	// FieldCatalogID holds the string denoting the catalog_id field in the database.
+	FieldCatalogID = "catalog_id"
 	// FieldExternallyVisible holds the string denoting the externally_visible field in the database.
 	FieldExternallyVisible = "externally_visible"
-	// FieldCatalogEntityKey holds the string denoting the catalog_entity_key field in the database.
-	FieldCatalogEntityKey = "catalog_entity_key"
+	// FieldCatalogKey holds the string denoting the catalog_key field in the database.
+	FieldCatalogKey = "catalog_key"
+	// FieldRawIngestPayload holds the string denoting the raw_ingest_payload field in the database.
+	FieldRawIngestPayload = "raw_ingest_payload"
 	// FieldEntityRelationshipStateName holds the string denoting the entity_relationship_state_name field in the database.
 	FieldEntityRelationshipStateName = "entity_relationship_state_name"
 	// FieldEntityRelationshipStateID holds the string denoting the entity_relationship_state_id field in the database.
@@ -96,6 +102,10 @@ const (
 	FieldEntitySourceTypeName = "entity_source_type_name"
 	// FieldEntitySourceTypeID holds the string denoting the entity_source_type_id field in the database.
 	FieldEntitySourceTypeID = "entity_source_type_id"
+	// FieldEntityCategoryName holds the string denoting the entity_category_name field in the database.
+	FieldEntityCategoryName = "entity_category_name"
+	// FieldEntityCategoryID holds the string denoting the entity_category_id field in the database.
+	FieldEntityCategoryID = "entity_category_id"
 	// FieldEnvironmentName holds the string denoting the environment_name field in the database.
 	FieldEnvironmentName = "environment_name"
 	// FieldEnvironmentID holds the string denoting the environment_id field in the database.
@@ -174,10 +184,12 @@ const (
 	FieldLogoRemoteURL = "logo_remote_url"
 	// FieldLogoFileID holds the string denoting the logo_file_id field in the database.
 	FieldLogoFileID = "logo_file_id"
-	// FieldExternalID holds the string denoting the external_id field in the database.
-	FieldExternalID = "external_id"
 	// FieldObservedAt holds the string denoting the observed_at field in the database.
 	FieldObservedAt = "observed_at"
+	// FieldVatNumber holds the string denoting the vat_number field in the database.
+	FieldVatNumber = "vat_number"
+	// FieldAddress holds the string denoting the address field in the database.
+	FieldAddress = "address"
 	// Table holds the table name of the entityhistory in the database.
 	Table = "entity_history"
 )
@@ -201,6 +213,8 @@ var Columns = []string{
 	FieldSourceInstanceID,
 	FieldManagedBy,
 	FieldIntegrationRunID,
+	FieldSourceKey,
+	FieldExternalID,
 	FieldOwnerID,
 	FieldInternalOwner,
 	FieldInternalOwnerUserID,
@@ -214,15 +228,18 @@ var Columns = []string{
 	FieldSystemOwned,
 	FieldInternalNotes,
 	FieldSystemInternalID,
-	FieldCatalogEntityID,
+	FieldCatalogID,
 	FieldExternallyVisible,
-	FieldCatalogEntityKey,
+	FieldCatalogKey,
+	FieldRawIngestPayload,
 	FieldEntityRelationshipStateName,
 	FieldEntityRelationshipStateID,
 	FieldEntitySecurityQuestionnaireStatusName,
 	FieldEntitySecurityQuestionnaireStatusID,
 	FieldEntitySourceTypeName,
 	FieldEntitySourceTypeID,
+	FieldEntityCategoryName,
+	FieldEntityCategoryID,
 	FieldEnvironmentName,
 	FieldEnvironmentID,
 	FieldScopeName,
@@ -262,8 +279,9 @@ var Columns = []string{
 	FieldVendorMetadata,
 	FieldLogoRemoteURL,
 	FieldLogoFileID,
-	FieldExternalID,
 	FieldObservedAt,
+	FieldVatNumber,
+	FieldAddress,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -450,6 +468,16 @@ func ByIntegrationRunID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIntegrationRunID, opts...).ToFunc()
 }
 
+// BySourceKey orders the results by the source_key field.
+func BySourceKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSourceKey, opts...).ToFunc()
+}
+
+// ByExternalID orders the results by the external_id field.
+func ByExternalID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExternalID, opts...).ToFunc()
+}
+
 // ByOwnerID orders the results by the owner_id field.
 func ByOwnerID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOwnerID, opts...).ToFunc()
@@ -515,9 +543,9 @@ func BySystemInternalID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSystemInternalID, opts...).ToFunc()
 }
 
-// ByCatalogEntityID orders the results by the catalog_entity_id field.
-func ByCatalogEntityID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCatalogEntityID, opts...).ToFunc()
+// ByCatalogID orders the results by the catalog_id field.
+func ByCatalogID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCatalogID, opts...).ToFunc()
 }
 
 // ByExternallyVisible orders the results by the externally_visible field.
@@ -525,9 +553,9 @@ func ByExternallyVisible(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExternallyVisible, opts...).ToFunc()
 }
 
-// ByCatalogEntityKey orders the results by the catalog_entity_key field.
-func ByCatalogEntityKey(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCatalogEntityKey, opts...).ToFunc()
+// ByCatalogKey orders the results by the catalog_key field.
+func ByCatalogKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCatalogKey, opts...).ToFunc()
 }
 
 // ByEntityRelationshipStateName orders the results by the entity_relationship_state_name field.
@@ -558,6 +586,16 @@ func ByEntitySourceTypeName(opts ...sql.OrderTermOption) OrderOption {
 // ByEntitySourceTypeID orders the results by the entity_source_type_id field.
 func ByEntitySourceTypeID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEntitySourceTypeID, opts...).ToFunc()
+}
+
+// ByEntityCategoryName orders the results by the entity_category_name field.
+func ByEntityCategoryName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEntityCategoryName, opts...).ToFunc()
+}
+
+// ByEntityCategoryID orders the results by the entity_category_id field.
+func ByEntityCategoryID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEntityCategoryID, opts...).ToFunc()
 }
 
 // ByEnvironmentName orders the results by the environment_name field.
@@ -725,14 +763,14 @@ func ByLogoFileID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLogoFileID, opts...).ToFunc()
 }
 
-// ByExternalID orders the results by the external_id field.
-func ByExternalID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldExternalID, opts...).ToFunc()
-}
-
 // ByObservedAt orders the results by the observed_at field.
 func ByObservedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldObservedAt, opts...).ToFunc()
+}
+
+// ByVatNumber orders the results by the vat_number field.
+func ByVatNumber(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldVatNumber, opts...).ToFunc()
 }
 
 var (

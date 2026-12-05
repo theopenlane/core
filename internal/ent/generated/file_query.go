@@ -30,62 +30,80 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/program"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelink"
+	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
+	"github.com/theopenlane/core/v2/internal/ent/generated/subprocessor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/template"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterentity"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // FileQuery is the builder for querying File entities.
 type FileQuery struct {
 	config
-	ctx                             *QueryContext
-	order                           []file.OrderOption
-	inters                          []Interceptor
-	predicates                      []predicate.File
-	withEnvironment                 *CustomTypeEnumQuery
-	withScope                       *CustomTypeEnumQuery
-	withCategory                    *CustomTypeEnumQuery
-	withOrganization                *OrganizationQuery
-	withGroups                      *GroupQuery
-	withContact                     *ContactQuery
-	withEntity                      *EntityQuery
-	withOrganizationSetting         *OrganizationSettingQuery
-	withTemplate                    *TemplateQuery
-	withDocument                    *DocumentDataQuery
-	withProgram                     *ProgramQuery
-	withPlatform                    *PlatformQuery
-	withEvidence                    *EvidenceQuery
-	withIdentityHolder              *IdentityHolderQuery
-	withScan                        *ScanQuery
-	withEvents                      *EventQuery
-	withIntegrations                *IntegrationQuery
-	withSecrets                     *HushQuery
-	withTrustCenterEntities         *TrustCenterEntityQuery
-	withTrustCenterDoc              *TrustCenterDocQuery
-	withOriginalTrustCenterDoc      *TrustCenterDocQuery
-	withFKs                         bool
-	loadTotal                       []func(context.Context, []*File) error
-	modifiers                       []func(*sql.Selector)
-	withNamedOrganization           map[string]*OrganizationQuery
-	withNamedGroups                 map[string]*GroupQuery
-	withNamedContact                map[string]*ContactQuery
-	withNamedEntity                 map[string]*EntityQuery
-	withNamedOrganizationSetting    map[string]*OrganizationSettingQuery
-	withNamedTemplate               map[string]*TemplateQuery
-	withNamedDocument               map[string]*DocumentDataQuery
-	withNamedProgram                map[string]*ProgramQuery
-	withNamedPlatform               map[string]*PlatformQuery
-	withNamedEvidence               map[string]*EvidenceQuery
-	withNamedIdentityHolder         map[string]*IdentityHolderQuery
-	withNamedScan                   map[string]*ScanQuery
-	withNamedEvents                 map[string]*EventQuery
-	withNamedIntegrations           map[string]*IntegrationQuery
-	withNamedSecrets                map[string]*HushQuery
-	withNamedTrustCenterEntities    map[string]*TrustCenterEntityQuery
-	withNamedTrustCenterDoc         map[string]*TrustCenterDocQuery
-	withNamedOriginalTrustCenterDoc map[string]*TrustCenterDocQuery
+	ctx                                  *QueryContext
+	order                                []file.OrderOption
+	inters                               []Interceptor
+	predicates                           []predicate.File
+	withEnvironment                      *CustomTypeEnumQuery
+	withScope                            *CustomTypeEnumQuery
+	withCategory                         *CustomTypeEnumQuery
+	withOrganization                     *OrganizationQuery
+	withGroups                           *GroupQuery
+	withContact                          *ContactQuery
+	withEntity                           *EntityQuery
+	withOrganizationSetting              *OrganizationSettingQuery
+	withTemplate                         *TemplateQuery
+	withDocument                         *DocumentDataQuery
+	withProgram                          *ProgramQuery
+	withPlatform                         *PlatformQuery
+	withEvidence                         *EvidenceQuery
+	withIdentityHolder                   *IdentityHolderQuery
+	withScan                             *ScanQuery
+	withEvents                           *EventQuery
+	withIntegrations                     *IntegrationQuery
+	withSecrets                          *HushQuery
+	withTrustCenterEntities              *TrustCenterEntityQuery
+	withShareLinks                       *ShareLinkQuery
+	withTrustCenterDoc                   *TrustCenterDocQuery
+	withOriginalTrustCenterDoc           *TrustCenterDocQuery
+	withTrustCenterSettingLogo           *TrustCenterSettingQuery
+	withTrustCenterSettingFavicon        *TrustCenterSettingQuery
+	withTrustCenterSettingHeroImage      *TrustCenterSettingQuery
+	withTrustCenterEntityLogo            *TrustCenterEntityQuery
+	withSubprocessorLogo                 *SubprocessorQuery
+	withStandardLogo                     *StandardQuery
+	withFKs                              bool
+	loadTotal                            []func(context.Context, []*File) error
+	modifiers                            []func(*sql.Selector)
+	withNamedOrganization                map[string]*OrganizationQuery
+	withNamedGroups                      map[string]*GroupQuery
+	withNamedContact                     map[string]*ContactQuery
+	withNamedEntity                      map[string]*EntityQuery
+	withNamedOrganizationSetting         map[string]*OrganizationSettingQuery
+	withNamedTemplate                    map[string]*TemplateQuery
+	withNamedDocument                    map[string]*DocumentDataQuery
+	withNamedProgram                     map[string]*ProgramQuery
+	withNamedPlatform                    map[string]*PlatformQuery
+	withNamedEvidence                    map[string]*EvidenceQuery
+	withNamedIdentityHolder              map[string]*IdentityHolderQuery
+	withNamedScan                        map[string]*ScanQuery
+	withNamedEvents                      map[string]*EventQuery
+	withNamedIntegrations                map[string]*IntegrationQuery
+	withNamedSecrets                     map[string]*HushQuery
+	withNamedTrustCenterEntities         map[string]*TrustCenterEntityQuery
+	withNamedShareLinks                  map[string]*ShareLinkQuery
+	withNamedTrustCenterDoc              map[string]*TrustCenterDocQuery
+	withNamedOriginalTrustCenterDoc      map[string]*TrustCenterDocQuery
+	withNamedTrustCenterSettingLogo      map[string]*TrustCenterSettingQuery
+	withNamedTrustCenterSettingFavicon   map[string]*TrustCenterSettingQuery
+	withNamedTrustCenterSettingHeroImage map[string]*TrustCenterSettingQuery
+	withNamedTrustCenterEntityLogo       map[string]*TrustCenterEntityQuery
+	withNamedSubprocessorLogo            map[string]*SubprocessorQuery
+	withNamedStandardLogo                map[string]*StandardQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -540,6 +558,28 @@ func (_q *FileQuery) QueryTrustCenterEntities() *TrustCenterEntityQuery {
 	return query
 }
 
+// QueryShareLinks chains the current query on the "share_links" edge.
+func (_q *FileQuery) QueryShareLinks() *ShareLinkQuery {
+	query := (&ShareLinkClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(file.Table, file.FieldID, selector),
+			sqlgraph.To(sharelink.Table, sharelink.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, file.ShareLinksTable, file.ShareLinksPrimaryKey...),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryTrustCenterDoc chains the current query on the "trust_center_doc" edge.
 func (_q *FileQuery) QueryTrustCenterDoc() *TrustCenterDocQuery {
 	query := (&TrustCenterDocClient{config: _q.config}).Query()
@@ -577,6 +617,138 @@ func (_q *FileQuery) QueryOriginalTrustCenterDoc() *TrustCenterDocQuery {
 			sqlgraph.From(file.Table, file.FieldID, selector),
 			sqlgraph.To(trustcenterdoc.Table, trustcenterdoc.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, true, file.OriginalTrustCenterDocTable, file.OriginalTrustCenterDocColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTrustCenterSettingLogo chains the current query on the "trust_center_setting_logo" edge.
+func (_q *FileQuery) QueryTrustCenterSettingLogo() *TrustCenterSettingQuery {
+	query := (&TrustCenterSettingClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(file.Table, file.FieldID, selector),
+			sqlgraph.To(trustcentersetting.Table, trustcentersetting.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, file.TrustCenterSettingLogoTable, file.TrustCenterSettingLogoColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTrustCenterSettingFavicon chains the current query on the "trust_center_setting_favicon" edge.
+func (_q *FileQuery) QueryTrustCenterSettingFavicon() *TrustCenterSettingQuery {
+	query := (&TrustCenterSettingClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(file.Table, file.FieldID, selector),
+			sqlgraph.To(trustcentersetting.Table, trustcentersetting.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, file.TrustCenterSettingFaviconTable, file.TrustCenterSettingFaviconColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTrustCenterSettingHeroImage chains the current query on the "trust_center_setting_hero_image" edge.
+func (_q *FileQuery) QueryTrustCenterSettingHeroImage() *TrustCenterSettingQuery {
+	query := (&TrustCenterSettingClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(file.Table, file.FieldID, selector),
+			sqlgraph.To(trustcentersetting.Table, trustcentersetting.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, file.TrustCenterSettingHeroImageTable, file.TrustCenterSettingHeroImageColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTrustCenterEntityLogo chains the current query on the "trust_center_entity_logo" edge.
+func (_q *FileQuery) QueryTrustCenterEntityLogo() *TrustCenterEntityQuery {
+	query := (&TrustCenterEntityClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(file.Table, file.FieldID, selector),
+			sqlgraph.To(trustcenterentity.Table, trustcenterentity.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, file.TrustCenterEntityLogoTable, file.TrustCenterEntityLogoColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QuerySubprocessorLogo chains the current query on the "subprocessor_logo" edge.
+func (_q *FileQuery) QuerySubprocessorLogo() *SubprocessorQuery {
+	query := (&SubprocessorClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(file.Table, file.FieldID, selector),
+			sqlgraph.To(subprocessor.Table, subprocessor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, file.SubprocessorLogoTable, file.SubprocessorLogoColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryStandardLogo chains the current query on the "standard_logo" edge.
+func (_q *FileQuery) QueryStandardLogo() *StandardQuery {
+	query := (&StandardClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(file.Table, file.FieldID, selector),
+			sqlgraph.To(standard.Table, standard.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, file.StandardLogoTable, file.StandardLogoColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -771,32 +943,39 @@ func (_q *FileQuery) Clone() *FileQuery {
 		return nil
 	}
 	return &FileQuery{
-		config:                     _q.config,
-		ctx:                        _q.ctx.Clone(),
-		order:                      append([]file.OrderOption{}, _q.order...),
-		inters:                     append([]Interceptor{}, _q.inters...),
-		predicates:                 append([]predicate.File{}, _q.predicates...),
-		withEnvironment:            _q.withEnvironment.Clone(),
-		withScope:                  _q.withScope.Clone(),
-		withCategory:               _q.withCategory.Clone(),
-		withOrganization:           _q.withOrganization.Clone(),
-		withGroups:                 _q.withGroups.Clone(),
-		withContact:                _q.withContact.Clone(),
-		withEntity:                 _q.withEntity.Clone(),
-		withOrganizationSetting:    _q.withOrganizationSetting.Clone(),
-		withTemplate:               _q.withTemplate.Clone(),
-		withDocument:               _q.withDocument.Clone(),
-		withProgram:                _q.withProgram.Clone(),
-		withPlatform:               _q.withPlatform.Clone(),
-		withEvidence:               _q.withEvidence.Clone(),
-		withIdentityHolder:         _q.withIdentityHolder.Clone(),
-		withScan:                   _q.withScan.Clone(),
-		withEvents:                 _q.withEvents.Clone(),
-		withIntegrations:           _q.withIntegrations.Clone(),
-		withSecrets:                _q.withSecrets.Clone(),
-		withTrustCenterEntities:    _q.withTrustCenterEntities.Clone(),
-		withTrustCenterDoc:         _q.withTrustCenterDoc.Clone(),
-		withOriginalTrustCenterDoc: _q.withOriginalTrustCenterDoc.Clone(),
+		config:                          _q.config,
+		ctx:                             _q.ctx.Clone(),
+		order:                           append([]file.OrderOption{}, _q.order...),
+		inters:                          append([]Interceptor{}, _q.inters...),
+		predicates:                      append([]predicate.File{}, _q.predicates...),
+		withEnvironment:                 _q.withEnvironment.Clone(),
+		withScope:                       _q.withScope.Clone(),
+		withCategory:                    _q.withCategory.Clone(),
+		withOrganization:                _q.withOrganization.Clone(),
+		withGroups:                      _q.withGroups.Clone(),
+		withContact:                     _q.withContact.Clone(),
+		withEntity:                      _q.withEntity.Clone(),
+		withOrganizationSetting:         _q.withOrganizationSetting.Clone(),
+		withTemplate:                    _q.withTemplate.Clone(),
+		withDocument:                    _q.withDocument.Clone(),
+		withProgram:                     _q.withProgram.Clone(),
+		withPlatform:                    _q.withPlatform.Clone(),
+		withEvidence:                    _q.withEvidence.Clone(),
+		withIdentityHolder:              _q.withIdentityHolder.Clone(),
+		withScan:                        _q.withScan.Clone(),
+		withEvents:                      _q.withEvents.Clone(),
+		withIntegrations:                _q.withIntegrations.Clone(),
+		withSecrets:                     _q.withSecrets.Clone(),
+		withTrustCenterEntities:         _q.withTrustCenterEntities.Clone(),
+		withShareLinks:                  _q.withShareLinks.Clone(),
+		withTrustCenterDoc:              _q.withTrustCenterDoc.Clone(),
+		withOriginalTrustCenterDoc:      _q.withOriginalTrustCenterDoc.Clone(),
+		withTrustCenterSettingLogo:      _q.withTrustCenterSettingLogo.Clone(),
+		withTrustCenterSettingFavicon:   _q.withTrustCenterSettingFavicon.Clone(),
+		withTrustCenterSettingHeroImage: _q.withTrustCenterSettingHeroImage.Clone(),
+		withTrustCenterEntityLogo:       _q.withTrustCenterEntityLogo.Clone(),
+		withSubprocessorLogo:            _q.withSubprocessorLogo.Clone(),
+		withStandardLogo:                _q.withStandardLogo.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -1013,6 +1192,17 @@ func (_q *FileQuery) WithTrustCenterEntities(opts ...func(*TrustCenterEntityQuer
 	return _q
 }
 
+// WithShareLinks tells the query-builder to eager-load the nodes that are connected to
+// the "share_links" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *FileQuery) WithShareLinks(opts ...func(*ShareLinkQuery)) *FileQuery {
+	query := (&ShareLinkClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withShareLinks = query
+	return _q
+}
+
 // WithTrustCenterDoc tells the query-builder to eager-load the nodes that are connected to
 // the "trust_center_doc" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *FileQuery) WithTrustCenterDoc(opts ...func(*TrustCenterDocQuery)) *FileQuery {
@@ -1032,6 +1222,72 @@ func (_q *FileQuery) WithOriginalTrustCenterDoc(opts ...func(*TrustCenterDocQuer
 		opt(query)
 	}
 	_q.withOriginalTrustCenterDoc = query
+	return _q
+}
+
+// WithTrustCenterSettingLogo tells the query-builder to eager-load the nodes that are connected to
+// the "trust_center_setting_logo" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *FileQuery) WithTrustCenterSettingLogo(opts ...func(*TrustCenterSettingQuery)) *FileQuery {
+	query := (&TrustCenterSettingClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTrustCenterSettingLogo = query
+	return _q
+}
+
+// WithTrustCenterSettingFavicon tells the query-builder to eager-load the nodes that are connected to
+// the "trust_center_setting_favicon" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *FileQuery) WithTrustCenterSettingFavicon(opts ...func(*TrustCenterSettingQuery)) *FileQuery {
+	query := (&TrustCenterSettingClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTrustCenterSettingFavicon = query
+	return _q
+}
+
+// WithTrustCenterSettingHeroImage tells the query-builder to eager-load the nodes that are connected to
+// the "trust_center_setting_hero_image" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *FileQuery) WithTrustCenterSettingHeroImage(opts ...func(*TrustCenterSettingQuery)) *FileQuery {
+	query := (&TrustCenterSettingClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTrustCenterSettingHeroImage = query
+	return _q
+}
+
+// WithTrustCenterEntityLogo tells the query-builder to eager-load the nodes that are connected to
+// the "trust_center_entity_logo" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *FileQuery) WithTrustCenterEntityLogo(opts ...func(*TrustCenterEntityQuery)) *FileQuery {
+	query := (&TrustCenterEntityClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTrustCenterEntityLogo = query
+	return _q
+}
+
+// WithSubprocessorLogo tells the query-builder to eager-load the nodes that are connected to
+// the "subprocessor_logo" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *FileQuery) WithSubprocessorLogo(opts ...func(*SubprocessorQuery)) *FileQuery {
+	query := (&SubprocessorClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withSubprocessorLogo = query
+	return _q
+}
+
+// WithStandardLogo tells the query-builder to eager-load the nodes that are connected to
+// the "standard_logo" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *FileQuery) WithStandardLogo(opts ...func(*StandardQuery)) *FileQuery {
+	query := (&StandardClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withStandardLogo = query
 	return _q
 }
 
@@ -1120,7 +1376,7 @@ func (_q *FileQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*File, e
 		nodes       = []*File{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [21]bool{
+		loadedTypes = [28]bool{
 			_q.withEnvironment != nil,
 			_q.withScope != nil,
 			_q.withCategory != nil,
@@ -1140,8 +1396,15 @@ func (_q *FileQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*File, e
 			_q.withIntegrations != nil,
 			_q.withSecrets != nil,
 			_q.withTrustCenterEntities != nil,
+			_q.withShareLinks != nil,
 			_q.withTrustCenterDoc != nil,
 			_q.withOriginalTrustCenterDoc != nil,
+			_q.withTrustCenterSettingLogo != nil,
+			_q.withTrustCenterSettingFavicon != nil,
+			_q.withTrustCenterSettingHeroImage != nil,
+			_q.withTrustCenterEntityLogo != nil,
+			_q.withSubprocessorLogo != nil,
+			_q.withStandardLogo != nil,
 		}
 	)
 	if withFKs {
@@ -1302,6 +1565,13 @@ func (_q *FileQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*File, e
 			return nil, err
 		}
 	}
+	if query := _q.withShareLinks; query != nil {
+		if err := _q.loadShareLinks(ctx, query, nodes,
+			func(n *File) { n.Edges.ShareLinks = []*ShareLink{} },
+			func(n *File, e *ShareLink) { n.Edges.ShareLinks = append(n.Edges.ShareLinks, e) }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withTrustCenterDoc; query != nil {
 		if err := _q.loadTrustCenterDoc(ctx, query, nodes,
 			func(n *File) { n.Edges.TrustCenterDoc = []*TrustCenterDoc{} },
@@ -1315,6 +1585,56 @@ func (_q *FileQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*File, e
 			func(n *File, e *TrustCenterDoc) {
 				n.Edges.OriginalTrustCenterDoc = append(n.Edges.OriginalTrustCenterDoc, e)
 			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTrustCenterSettingLogo; query != nil {
+		if err := _q.loadTrustCenterSettingLogo(ctx, query, nodes,
+			func(n *File) { n.Edges.TrustCenterSettingLogo = []*TrustCenterSetting{} },
+			func(n *File, e *TrustCenterSetting) {
+				n.Edges.TrustCenterSettingLogo = append(n.Edges.TrustCenterSettingLogo, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTrustCenterSettingFavicon; query != nil {
+		if err := _q.loadTrustCenterSettingFavicon(ctx, query, nodes,
+			func(n *File) { n.Edges.TrustCenterSettingFavicon = []*TrustCenterSetting{} },
+			func(n *File, e *TrustCenterSetting) {
+				n.Edges.TrustCenterSettingFavicon = append(n.Edges.TrustCenterSettingFavicon, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTrustCenterSettingHeroImage; query != nil {
+		if err := _q.loadTrustCenterSettingHeroImage(ctx, query, nodes,
+			func(n *File) { n.Edges.TrustCenterSettingHeroImage = []*TrustCenterSetting{} },
+			func(n *File, e *TrustCenterSetting) {
+				n.Edges.TrustCenterSettingHeroImage = append(n.Edges.TrustCenterSettingHeroImage, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTrustCenterEntityLogo; query != nil {
+		if err := _q.loadTrustCenterEntityLogo(ctx, query, nodes,
+			func(n *File) { n.Edges.TrustCenterEntityLogo = []*TrustCenterEntity{} },
+			func(n *File, e *TrustCenterEntity) {
+				n.Edges.TrustCenterEntityLogo = append(n.Edges.TrustCenterEntityLogo, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withSubprocessorLogo; query != nil {
+		if err := _q.loadSubprocessorLogo(ctx, query, nodes,
+			func(n *File) { n.Edges.SubprocessorLogo = []*Subprocessor{} },
+			func(n *File, e *Subprocessor) { n.Edges.SubprocessorLogo = append(n.Edges.SubprocessorLogo, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withStandardLogo; query != nil {
+		if err := _q.loadStandardLogo(ctx, query, nodes,
+			func(n *File) { n.Edges.StandardLogo = []*Standard{} },
+			func(n *File, e *Standard) { n.Edges.StandardLogo = append(n.Edges.StandardLogo, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -1430,6 +1750,13 @@ func (_q *FileQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*File, e
 			return nil, err
 		}
 	}
+	for name, query := range _q.withNamedShareLinks {
+		if err := _q.loadShareLinks(ctx, query, nodes,
+			func(n *File) { n.appendNamedShareLinks(name) },
+			func(n *File, e *ShareLink) { n.appendNamedShareLinks(name, e) }); err != nil {
+			return nil, err
+		}
+	}
 	for name, query := range _q.withNamedTrustCenterDoc {
 		if err := _q.loadTrustCenterDoc(ctx, query, nodes,
 			func(n *File) { n.appendNamedTrustCenterDoc(name) },
@@ -1441,6 +1768,48 @@ func (_q *FileQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*File, e
 		if err := _q.loadOriginalTrustCenterDoc(ctx, query, nodes,
 			func(n *File) { n.appendNamedOriginalTrustCenterDoc(name) },
 			func(n *File, e *TrustCenterDoc) { n.appendNamedOriginalTrustCenterDoc(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedTrustCenterSettingLogo {
+		if err := _q.loadTrustCenterSettingLogo(ctx, query, nodes,
+			func(n *File) { n.appendNamedTrustCenterSettingLogo(name) },
+			func(n *File, e *TrustCenterSetting) { n.appendNamedTrustCenterSettingLogo(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedTrustCenterSettingFavicon {
+		if err := _q.loadTrustCenterSettingFavicon(ctx, query, nodes,
+			func(n *File) { n.appendNamedTrustCenterSettingFavicon(name) },
+			func(n *File, e *TrustCenterSetting) { n.appendNamedTrustCenterSettingFavicon(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedTrustCenterSettingHeroImage {
+		if err := _q.loadTrustCenterSettingHeroImage(ctx, query, nodes,
+			func(n *File) { n.appendNamedTrustCenterSettingHeroImage(name) },
+			func(n *File, e *TrustCenterSetting) { n.appendNamedTrustCenterSettingHeroImage(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedTrustCenterEntityLogo {
+		if err := _q.loadTrustCenterEntityLogo(ctx, query, nodes,
+			func(n *File) { n.appendNamedTrustCenterEntityLogo(name) },
+			func(n *File, e *TrustCenterEntity) { n.appendNamedTrustCenterEntityLogo(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedSubprocessorLogo {
+		if err := _q.loadSubprocessorLogo(ctx, query, nodes,
+			func(n *File) { n.appendNamedSubprocessorLogo(name) },
+			func(n *File, e *Subprocessor) { n.appendNamedSubprocessorLogo(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedStandardLogo {
+		if err := _q.loadStandardLogo(ctx, query, nodes,
+			func(n *File) { n.appendNamedStandardLogo(name) },
+			func(n *File, e *Standard) { n.appendNamedStandardLogo(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -2455,6 +2824,67 @@ func (_q *FileQuery) loadTrustCenterEntities(ctx context.Context, query *TrustCe
 	}
 	return nil
 }
+func (_q *FileQuery) loadShareLinks(ctx context.Context, query *ShareLinkQuery, nodes []*File, init func(*File), assign func(*File, *ShareLink)) error {
+	edgeIDs := make([]driver.Value, len(nodes))
+	byID := make(map[string]*File)
+	nids := make(map[string]map[*File]struct{})
+	for i, node := range nodes {
+		edgeIDs[i] = node.ID
+		byID[node.ID] = node
+		if init != nil {
+			init(node)
+		}
+	}
+	query.Where(func(s *sql.Selector) {
+		joinT := sql.Table(file.ShareLinksTable)
+		s.Join(joinT).On(s.C(sharelink.FieldID), joinT.C(file.ShareLinksPrimaryKey[0]))
+		s.Where(sql.InValues(joinT.C(file.ShareLinksPrimaryKey[1]), edgeIDs...))
+		columns := s.SelectedColumns()
+		s.Select(joinT.C(file.ShareLinksPrimaryKey[1]))
+		s.AppendSelect(columns...)
+		s.SetDistinct(false)
+	})
+	if err := query.prepareQuery(ctx); err != nil {
+		return err
+	}
+	qr := QuerierFunc(func(ctx context.Context, q Query) (Value, error) {
+		return query.sqlAll(ctx, func(_ context.Context, spec *sqlgraph.QuerySpec) {
+			assign := spec.Assign
+			values := spec.ScanValues
+			spec.ScanValues = func(columns []string) ([]any, error) {
+				values, err := values(columns[1:])
+				if err != nil {
+					return nil, err
+				}
+				return append([]any{new(sql.NullString)}, values...), nil
+			}
+			spec.Assign = func(columns []string, values []any) error {
+				outValue := values[0].(*sql.NullString).String
+				inValue := values[1].(*sql.NullString).String
+				if nids[inValue] == nil {
+					nids[inValue] = map[*File]struct{}{byID[outValue]: {}}
+					return assign(columns[1:], values[1:])
+				}
+				nids[inValue][byID[outValue]] = struct{}{}
+				return nil
+			}
+		})
+	})
+	neighbors, err := withInterceptors[[]*ShareLink](ctx, query, qr, query.inters)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected "share_links" node returned %v`, n.ID)
+		}
+		for kn := range nodes {
+			assign(kn, n)
+		}
+	}
+	return nil
+}
 func (_q *FileQuery) loadTrustCenterDoc(ctx context.Context, query *TrustCenterDocQuery, nodes []*File, init func(*File), assign func(*File, *TrustCenterDoc)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*File)
@@ -2518,6 +2948,205 @@ func (_q *FileQuery) loadOriginalTrustCenterDoc(ctx context.Context, query *Trus
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "original_file_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *FileQuery) loadTrustCenterSettingLogo(ctx context.Context, query *TrustCenterSettingQuery, nodes []*File, init func(*File), assign func(*File, *TrustCenterSetting)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*File)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(trustcentersetting.FieldLogoLocalFileID)
+	}
+	query.Where(predicate.TrustCenterSetting(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(file.TrustCenterSettingLogoColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.LogoLocalFileID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "logo_local_file_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "logo_local_file_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *FileQuery) loadTrustCenterSettingFavicon(ctx context.Context, query *TrustCenterSettingQuery, nodes []*File, init func(*File), assign func(*File, *TrustCenterSetting)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*File)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(trustcentersetting.FieldFaviconLocalFileID)
+	}
+	query.Where(predicate.TrustCenterSetting(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(file.TrustCenterSettingFaviconColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.FaviconLocalFileID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "favicon_local_file_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "favicon_local_file_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *FileQuery) loadTrustCenterSettingHeroImage(ctx context.Context, query *TrustCenterSettingQuery, nodes []*File, init func(*File), assign func(*File, *TrustCenterSetting)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*File)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(trustcentersetting.FieldHeroImageLocalFileID)
+	}
+	query.Where(predicate.TrustCenterSetting(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(file.TrustCenterSettingHeroImageColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.HeroImageLocalFileID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "hero_image_local_file_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "hero_image_local_file_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *FileQuery) loadTrustCenterEntityLogo(ctx context.Context, query *TrustCenterEntityQuery, nodes []*File, init func(*File), assign func(*File, *TrustCenterEntity)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*File)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(trustcenterentity.FieldLogoFileID)
+	}
+	query.Where(predicate.TrustCenterEntity(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(file.TrustCenterEntityLogoColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.LogoFileID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "logo_file_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "logo_file_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *FileQuery) loadSubprocessorLogo(ctx context.Context, query *SubprocessorQuery, nodes []*File, init func(*File), assign func(*File, *Subprocessor)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*File)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(subprocessor.FieldLogoFileID)
+	}
+	query.Where(predicate.Subprocessor(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(file.SubprocessorLogoColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.LogoFileID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "logo_file_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "logo_file_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *FileQuery) loadStandardLogo(ctx context.Context, query *StandardQuery, nodes []*File, init func(*File), assign func(*File, *Standard)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*File)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(standard.FieldLogoFileID)
+	}
+	query.Where(predicate.Standard(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(file.StandardLogoColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.LogoFileID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "logo_file_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "logo_file_id" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}
@@ -2851,6 +3480,20 @@ func (_q *FileQuery) WithNamedTrustCenterEntities(name string, opts ...func(*Tru
 	return _q
 }
 
+// WithNamedShareLinks tells the query-builder to eager-load the nodes that are connected to the "share_links"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *FileQuery) WithNamedShareLinks(name string, opts ...func(*ShareLinkQuery)) *FileQuery {
+	query := (&ShareLinkClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedShareLinks == nil {
+		_q.withNamedShareLinks = make(map[string]*ShareLinkQuery)
+	}
+	_q.withNamedShareLinks[name] = query
+	return _q
+}
+
 // WithNamedTrustCenterDoc tells the query-builder to eager-load the nodes that are connected to the "trust_center_doc"
 // edge with the given name. The optional arguments are used to configure the query builder of the edge.
 func (_q *FileQuery) WithNamedTrustCenterDoc(name string, opts ...func(*TrustCenterDocQuery)) *FileQuery {
@@ -2876,6 +3519,90 @@ func (_q *FileQuery) WithNamedOriginalTrustCenterDoc(name string, opts ...func(*
 		_q.withNamedOriginalTrustCenterDoc = make(map[string]*TrustCenterDocQuery)
 	}
 	_q.withNamedOriginalTrustCenterDoc[name] = query
+	return _q
+}
+
+// WithNamedTrustCenterSettingLogo tells the query-builder to eager-load the nodes that are connected to the "trust_center_setting_logo"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *FileQuery) WithNamedTrustCenterSettingLogo(name string, opts ...func(*TrustCenterSettingQuery)) *FileQuery {
+	query := (&TrustCenterSettingClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedTrustCenterSettingLogo == nil {
+		_q.withNamedTrustCenterSettingLogo = make(map[string]*TrustCenterSettingQuery)
+	}
+	_q.withNamedTrustCenterSettingLogo[name] = query
+	return _q
+}
+
+// WithNamedTrustCenterSettingFavicon tells the query-builder to eager-load the nodes that are connected to the "trust_center_setting_favicon"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *FileQuery) WithNamedTrustCenterSettingFavicon(name string, opts ...func(*TrustCenterSettingQuery)) *FileQuery {
+	query := (&TrustCenterSettingClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedTrustCenterSettingFavicon == nil {
+		_q.withNamedTrustCenterSettingFavicon = make(map[string]*TrustCenterSettingQuery)
+	}
+	_q.withNamedTrustCenterSettingFavicon[name] = query
+	return _q
+}
+
+// WithNamedTrustCenterSettingHeroImage tells the query-builder to eager-load the nodes that are connected to the "trust_center_setting_hero_image"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *FileQuery) WithNamedTrustCenterSettingHeroImage(name string, opts ...func(*TrustCenterSettingQuery)) *FileQuery {
+	query := (&TrustCenterSettingClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedTrustCenterSettingHeroImage == nil {
+		_q.withNamedTrustCenterSettingHeroImage = make(map[string]*TrustCenterSettingQuery)
+	}
+	_q.withNamedTrustCenterSettingHeroImage[name] = query
+	return _q
+}
+
+// WithNamedTrustCenterEntityLogo tells the query-builder to eager-load the nodes that are connected to the "trust_center_entity_logo"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *FileQuery) WithNamedTrustCenterEntityLogo(name string, opts ...func(*TrustCenterEntityQuery)) *FileQuery {
+	query := (&TrustCenterEntityClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedTrustCenterEntityLogo == nil {
+		_q.withNamedTrustCenterEntityLogo = make(map[string]*TrustCenterEntityQuery)
+	}
+	_q.withNamedTrustCenterEntityLogo[name] = query
+	return _q
+}
+
+// WithNamedSubprocessorLogo tells the query-builder to eager-load the nodes that are connected to the "subprocessor_logo"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *FileQuery) WithNamedSubprocessorLogo(name string, opts ...func(*SubprocessorQuery)) *FileQuery {
+	query := (&SubprocessorClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedSubprocessorLogo == nil {
+		_q.withNamedSubprocessorLogo = make(map[string]*SubprocessorQuery)
+	}
+	_q.withNamedSubprocessorLogo[name] = query
+	return _q
+}
+
+// WithNamedStandardLogo tells the query-builder to eager-load the nodes that are connected to the "standard_logo"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *FileQuery) WithNamedStandardLogo(name string, opts ...func(*StandardQuery)) *FileQuery {
+	query := (&StandardClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedStandardLogo == nil {
+		_q.withNamedStandardLogo = make(map[string]*StandardQuery)
+	}
+	_q.withNamedStandardLogo[name] = query
 	return _q
 }
 

@@ -1,0 +1,6 @@
+extend type Query {
+    """
+    Impact and likelihood weights and score bands used to calculate risk scores
+    """
+    riskScoringMatrix: RiskScoringMatrix!
+}

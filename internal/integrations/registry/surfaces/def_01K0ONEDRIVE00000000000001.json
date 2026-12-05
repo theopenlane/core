@@ -1,11 +1,37 @@
 {
-  "hash": "99ccec1a4b730ef8b97499831edadf5a347dc173089666220f92b560da436fc8",
-  "version": "01M49CHH2PQ6VZ1EN8863PXVPB",
+  "hash": "ef53051572379905566918cd5b4df54b6475aa919d61bd6f8a124e44b45d28b8",
+  "version": "01M5DPJKBFQ7CN33WMJ7V7DY2Q",
   "surface": {
     "id": "def_01K0ONEDRIVE00000000000001",
     "credentials": [
       {
         "ref": "oneDriveCred",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://github.com/theopenlane/core/v2/internal/integrations/definitions/onedrive/one-drive-cred",
+          "$ref": "#/$defs/oneDriveCred",
+          "$defs": {
+            "oneDriveCred": {
+              "properties": {
+                "accessToken": {
+                  "type": "string"
+                },
+                "refreshToken": {
+                  "type": "string"
+                },
+                "expiry": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "additionalProperties": false,
+              "type": "object"
+            }
+          }
+        }
+      },
+      {
+        "ref": "oneDriveCredV2",
         "schema": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
           "$id": "https://github.com/theopenlane/core/v2/internal/integrations/definitions/onedrive/one-drive-cred",
@@ -65,6 +91,14 @@
               "domain": {
                 "type": "string",
                 "title": "Domain"
+              },
+              "driveId": {
+                "type": "string",
+                "title": "Drive ID"
+              },
+              "ownerName": {
+                "type": "string",
+                "title": "Owner Name"
               }
             },
             "additionalProperties": false,
@@ -74,7 +108,8 @@
       }
     },
     "connections": [
-      "oneDriveCred"
+      "oneDriveCred",
+      "oneDriveCredV2"
     ],
     "operations": [
       {
@@ -102,11 +137,14 @@
                 "folderId": {
                   "type": "string",
                   "title": "Folder Path",
-                  "description": "Folder path relative to drive root (e.g. Policies). Leave empty to sync the entire drive root."
+                  "description": "Folder path relative to drive root (e.g. Policies) containing policy documents"
                 }
               },
               "additionalProperties": false,
-              "type": "object"
+              "type": "object",
+              "required": [
+                "folderId"
+              ]
             }
           }
         }

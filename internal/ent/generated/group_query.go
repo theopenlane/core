@@ -27,6 +27,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/groupmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/groupsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integration"
+	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
 	"github.com/theopenlane/core/v2/internal/ent/generated/internalpolicy"
 	"github.com/theopenlane/core/v2/internal/ent/generated/invite"
 	"github.com/theopenlane/core/v2/internal/ent/generated/mappedcontrol"
@@ -37,13 +38,14 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/procedure"
 	"github.com/theopenlane/core/v2/internal/ent/generated/program"
 	"github.com/theopenlane/core/v2/internal/ent/generated/remediation"
+	"github.com/theopenlane/core/v2/internal/ent/generated/report"
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
 	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/task"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // GroupQuery is the builder for querying Group entities.
@@ -53,10 +55,14 @@ type GroupQuery struct {
 	order                                       []group.OrderOption
 	inters                                      []Interceptor
 	predicates                                  []predicate.Group
+	withIntegrationRuns                         *IntegrationRunQuery
 	withOwner                                   *OrganizationQuery
 	withProgramEditors                          *ProgramQuery
 	withProgramBlockedGroups                    *ProgramQuery
 	withProgramViewers                          *ProgramQuery
+	withReportEditors                           *ReportQuery
+	withReportBlockedGroups                     *ReportQuery
+	withReportViewers                           *ReportQuery
 	withRiskEditors                             *RiskQuery
 	withRiskBlockedGroups                       *RiskQuery
 	withRiskViewers                             *RiskQuery
@@ -110,9 +116,13 @@ type GroupQuery struct {
 	withFKs                                     bool
 	loadTotal                                   []func(context.Context, []*Group) error
 	modifiers                                   []func(*sql.Selector)
+	withNamedIntegrationRuns                    map[string]*IntegrationRunQuery
 	withNamedProgramEditors                     map[string]*ProgramQuery
 	withNamedProgramBlockedGroups               map[string]*ProgramQuery
 	withNamedProgramViewers                     map[string]*ProgramQuery
+	withNamedReportEditors                      map[string]*ReportQuery
+	withNamedReportBlockedGroups                map[string]*ReportQuery
+	withNamedReportViewers                      map[string]*ReportQuery
 	withNamedRiskEditors                        map[string]*RiskQuery
 	withNamedRiskBlockedGroups                  map[string]*RiskQuery
 	withNamedRiskViewers                        map[string]*RiskQuery
@@ -197,6 +207,28 @@ func (_q *GroupQuery) Order(o ...group.OrderOption) *GroupQuery {
 	return _q
 }
 
+// QueryIntegrationRuns chains the current query on the "integration_runs" edge.
+func (_q *GroupQuery) QueryIntegrationRuns() *IntegrationRunQuery {
+	query := (&IntegrationRunClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(group.Table, group.FieldID, selector),
+			sqlgraph.To(integrationrun.Table, integrationrun.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, group.IntegrationRunsTable, group.IntegrationRunsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryOwner chains the current query on the "owner" edge.
 func (_q *GroupQuery) QueryOwner() *OrganizationQuery {
 	query := (&OrganizationClient{config: _q.config}).Query()
@@ -278,6 +310,72 @@ func (_q *GroupQuery) QueryProgramViewers() *ProgramQuery {
 			sqlgraph.From(group.Table, group.FieldID, selector),
 			sqlgraph.To(program.Table, program.FieldID),
 			sqlgraph.Edge(sqlgraph.M2M, true, group.ProgramViewersTable, group.ProgramViewersPrimaryKey...),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryReportEditors chains the current query on the "report_editors" edge.
+func (_q *GroupQuery) QueryReportEditors() *ReportQuery {
+	query := (&ReportClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(group.Table, group.FieldID, selector),
+			sqlgraph.To(report.Table, report.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, group.ReportEditorsTable, group.ReportEditorsPrimaryKey...),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryReportBlockedGroups chains the current query on the "report_blocked_groups" edge.
+func (_q *GroupQuery) QueryReportBlockedGroups() *ReportQuery {
+	query := (&ReportClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(group.Table, group.FieldID, selector),
+			sqlgraph.To(report.Table, report.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, group.ReportBlockedGroupsTable, group.ReportBlockedGroupsPrimaryKey...),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryReportViewers chains the current query on the "report_viewers" edge.
+func (_q *GroupQuery) QueryReportViewers() *ReportQuery {
+	query := (&ReportClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(group.Table, group.FieldID, selector),
+			sqlgraph.To(report.Table, report.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, group.ReportViewersTable, group.ReportViewersPrimaryKey...),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -1577,10 +1675,14 @@ func (_q *GroupQuery) Clone() *GroupQuery {
 		order:                                  append([]group.OrderOption{}, _q.order...),
 		inters:                                 append([]Interceptor{}, _q.inters...),
 		predicates:                             append([]predicate.Group{}, _q.predicates...),
+		withIntegrationRuns:                    _q.withIntegrationRuns.Clone(),
 		withOwner:                              _q.withOwner.Clone(),
 		withProgramEditors:                     _q.withProgramEditors.Clone(),
 		withProgramBlockedGroups:               _q.withProgramBlockedGroups.Clone(),
 		withProgramViewers:                     _q.withProgramViewers.Clone(),
+		withReportEditors:                      _q.withReportEditors.Clone(),
+		withReportBlockedGroups:                _q.withReportBlockedGroups.Clone(),
+		withReportViewers:                      _q.withReportViewers.Clone(),
 		withRiskEditors:                        _q.withRiskEditors.Clone(),
 		withRiskBlockedGroups:                  _q.withRiskBlockedGroups.Clone(),
 		withRiskViewers:                        _q.withRiskViewers.Clone(),
@@ -1638,6 +1740,17 @@ func (_q *GroupQuery) Clone() *GroupQuery {
 	}
 }
 
+// WithIntegrationRuns tells the query-builder to eager-load the nodes that are connected to
+// the "integration_runs" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *GroupQuery) WithIntegrationRuns(opts ...func(*IntegrationRunQuery)) *GroupQuery {
+	query := (&IntegrationRunClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withIntegrationRuns = query
+	return _q
+}
+
 // WithOwner tells the query-builder to eager-load the nodes that are connected to
 // the "owner" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *GroupQuery) WithOwner(opts ...func(*OrganizationQuery)) *GroupQuery {
@@ -1679,6 +1792,39 @@ func (_q *GroupQuery) WithProgramViewers(opts ...func(*ProgramQuery)) *GroupQuer
 		opt(query)
 	}
 	_q.withProgramViewers = query
+	return _q
+}
+
+// WithReportEditors tells the query-builder to eager-load the nodes that are connected to
+// the "report_editors" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *GroupQuery) WithReportEditors(opts ...func(*ReportQuery)) *GroupQuery {
+	query := (&ReportClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withReportEditors = query
+	return _q
+}
+
+// WithReportBlockedGroups tells the query-builder to eager-load the nodes that are connected to
+// the "report_blocked_groups" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *GroupQuery) WithReportBlockedGroups(opts ...func(*ReportQuery)) *GroupQuery {
+	query := (&ReportClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withReportBlockedGroups = query
+	return _q
+}
+
+// WithReportViewers tells the query-builder to eager-load the nodes that are connected to
+// the "report_viewers" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *GroupQuery) WithReportViewers(opts ...func(*ReportQuery)) *GroupQuery {
+	query := (&ReportClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withReportViewers = query
 	return _q
 }
 
@@ -2317,11 +2463,15 @@ func (_q *GroupQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Group,
 		nodes       = []*Group{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [54]bool{
+		loadedTypes = [58]bool{
+			_q.withIntegrationRuns != nil,
 			_q.withOwner != nil,
 			_q.withProgramEditors != nil,
 			_q.withProgramBlockedGroups != nil,
 			_q.withProgramViewers != nil,
+			_q.withReportEditors != nil,
+			_q.withReportBlockedGroups != nil,
+			_q.withReportViewers != nil,
 			_q.withRiskEditors != nil,
 			_q.withRiskBlockedGroups != nil,
 			_q.withRiskViewers != nil,
@@ -2398,6 +2548,13 @@ func (_q *GroupQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Group,
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
+	if query := _q.withIntegrationRuns; query != nil {
+		if err := _q.loadIntegrationRuns(ctx, query, nodes,
+			func(n *Group) { n.Edges.IntegrationRuns = []*IntegrationRun{} },
+			func(n *Group, e *IntegrationRun) { n.Edges.IntegrationRuns = append(n.Edges.IntegrationRuns, e) }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withOwner; query != nil {
 		if err := _q.loadOwner(ctx, query, nodes, nil,
 			func(n *Group, e *Organization) { n.Edges.Owner = e }); err != nil {
@@ -2422,6 +2579,27 @@ func (_q *GroupQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Group,
 		if err := _q.loadProgramViewers(ctx, query, nodes,
 			func(n *Group) { n.Edges.ProgramViewers = []*Program{} },
 			func(n *Group, e *Program) { n.Edges.ProgramViewers = append(n.Edges.ProgramViewers, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withReportEditors; query != nil {
+		if err := _q.loadReportEditors(ctx, query, nodes,
+			func(n *Group) { n.Edges.ReportEditors = []*Report{} },
+			func(n *Group, e *Report) { n.Edges.ReportEditors = append(n.Edges.ReportEditors, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withReportBlockedGroups; query != nil {
+		if err := _q.loadReportBlockedGroups(ctx, query, nodes,
+			func(n *Group) { n.Edges.ReportBlockedGroups = []*Report{} },
+			func(n *Group, e *Report) { n.Edges.ReportBlockedGroups = append(n.Edges.ReportBlockedGroups, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withReportViewers; query != nil {
+		if err := _q.loadReportViewers(ctx, query, nodes,
+			func(n *Group) { n.Edges.ReportViewers = []*Report{} },
+			func(n *Group, e *Report) { n.Edges.ReportViewers = append(n.Edges.ReportViewers, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -2801,6 +2979,13 @@ func (_q *GroupQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Group,
 			return nil, err
 		}
 	}
+	for name, query := range _q.withNamedIntegrationRuns {
+		if err := _q.loadIntegrationRuns(ctx, query, nodes,
+			func(n *Group) { n.appendNamedIntegrationRuns(name) },
+			func(n *Group, e *IntegrationRun) { n.appendNamedIntegrationRuns(name, e) }); err != nil {
+			return nil, err
+		}
+	}
 	for name, query := range _q.withNamedProgramEditors {
 		if err := _q.loadProgramEditors(ctx, query, nodes,
 			func(n *Group) { n.appendNamedProgramEditors(name) },
@@ -2819,6 +3004,27 @@ func (_q *GroupQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Group,
 		if err := _q.loadProgramViewers(ctx, query, nodes,
 			func(n *Group) { n.appendNamedProgramViewers(name) },
 			func(n *Group, e *Program) { n.appendNamedProgramViewers(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedReportEditors {
+		if err := _q.loadReportEditors(ctx, query, nodes,
+			func(n *Group) { n.appendNamedReportEditors(name) },
+			func(n *Group, e *Report) { n.appendNamedReportEditors(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedReportBlockedGroups {
+		if err := _q.loadReportBlockedGroups(ctx, query, nodes,
+			func(n *Group) { n.appendNamedReportBlockedGroups(name) },
+			func(n *Group, e *Report) { n.appendNamedReportBlockedGroups(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedReportViewers {
+		if err := _q.loadReportViewers(ctx, query, nodes,
+			func(n *Group) { n.appendNamedReportViewers(name) },
+			func(n *Group, e *Report) { n.appendNamedReportViewers(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -3166,6 +3372,37 @@ func (_q *GroupQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Group,
 	return nodes, nil
 }
 
+func (_q *GroupQuery) loadIntegrationRuns(ctx context.Context, query *IntegrationRunQuery, nodes []*Group, init func(*Group), assign func(*Group, *IntegrationRun)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Group)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.IntegrationRun(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(group.IntegrationRunsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.group_integration_runs
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "group_integration_runs" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "group_integration_runs" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *GroupQuery) loadOwner(ctx context.Context, query *OrganizationQuery, nodes []*Group, init func(*Group), assign func(*Group, *Organization)) error {
 	ids := make([]string, 0, len(nodes))
 	nodeids := make(map[string][]*Group)
@@ -3371,6 +3608,189 @@ func (_q *GroupQuery) loadProgramViewers(ctx context.Context, query *ProgramQuer
 		nodes, ok := nids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected "program_viewers" node returned %v`, n.ID)
+		}
+		for kn := range nodes {
+			assign(kn, n)
+		}
+	}
+	return nil
+}
+func (_q *GroupQuery) loadReportEditors(ctx context.Context, query *ReportQuery, nodes []*Group, init func(*Group), assign func(*Group, *Report)) error {
+	edgeIDs := make([]driver.Value, len(nodes))
+	byID := make(map[string]*Group)
+	nids := make(map[string]map[*Group]struct{})
+	for i, node := range nodes {
+		edgeIDs[i] = node.ID
+		byID[node.ID] = node
+		if init != nil {
+			init(node)
+		}
+	}
+	query.Where(func(s *sql.Selector) {
+		joinT := sql.Table(group.ReportEditorsTable)
+		s.Join(joinT).On(s.C(report.FieldID), joinT.C(group.ReportEditorsPrimaryKey[0]))
+		s.Where(sql.InValues(joinT.C(group.ReportEditorsPrimaryKey[1]), edgeIDs...))
+		columns := s.SelectedColumns()
+		s.Select(joinT.C(group.ReportEditorsPrimaryKey[1]))
+		s.AppendSelect(columns...)
+		s.SetDistinct(false)
+	})
+	if err := query.prepareQuery(ctx); err != nil {
+		return err
+	}
+	qr := QuerierFunc(func(ctx context.Context, q Query) (Value, error) {
+		return query.sqlAll(ctx, func(_ context.Context, spec *sqlgraph.QuerySpec) {
+			assign := spec.Assign
+			values := spec.ScanValues
+			spec.ScanValues = func(columns []string) ([]any, error) {
+				values, err := values(columns[1:])
+				if err != nil {
+					return nil, err
+				}
+				return append([]any{new(sql.NullString)}, values...), nil
+			}
+			spec.Assign = func(columns []string, values []any) error {
+				outValue := values[0].(*sql.NullString).String
+				inValue := values[1].(*sql.NullString).String
+				if nids[inValue] == nil {
+					nids[inValue] = map[*Group]struct{}{byID[outValue]: {}}
+					return assign(columns[1:], values[1:])
+				}
+				nids[inValue][byID[outValue]] = struct{}{}
+				return nil
+			}
+		})
+	})
+	neighbors, err := withInterceptors[[]*Report](ctx, query, qr, query.inters)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected "report_editors" node returned %v`, n.ID)
+		}
+		for kn := range nodes {
+			assign(kn, n)
+		}
+	}
+	return nil
+}
+func (_q *GroupQuery) loadReportBlockedGroups(ctx context.Context, query *ReportQuery, nodes []*Group, init func(*Group), assign func(*Group, *Report)) error {
+	edgeIDs := make([]driver.Value, len(nodes))
+	byID := make(map[string]*Group)
+	nids := make(map[string]map[*Group]struct{})
+	for i, node := range nodes {
+		edgeIDs[i] = node.ID
+		byID[node.ID] = node
+		if init != nil {
+			init(node)
+		}
+	}
+	query.Where(func(s *sql.Selector) {
+		joinT := sql.Table(group.ReportBlockedGroupsTable)
+		s.Join(joinT).On(s.C(report.FieldID), joinT.C(group.ReportBlockedGroupsPrimaryKey[0]))
+		s.Where(sql.InValues(joinT.C(group.ReportBlockedGroupsPrimaryKey[1]), edgeIDs...))
+		columns := s.SelectedColumns()
+		s.Select(joinT.C(group.ReportBlockedGroupsPrimaryKey[1]))
+		s.AppendSelect(columns...)
+		s.SetDistinct(false)
+	})
+	if err := query.prepareQuery(ctx); err != nil {
+		return err
+	}
+	qr := QuerierFunc(func(ctx context.Context, q Query) (Value, error) {
+		return query.sqlAll(ctx, func(_ context.Context, spec *sqlgraph.QuerySpec) {
+			assign := spec.Assign
+			values := spec.ScanValues
+			spec.ScanValues = func(columns []string) ([]any, error) {
+				values, err := values(columns[1:])
+				if err != nil {
+					return nil, err
+				}
+				return append([]any{new(sql.NullString)}, values...), nil
+			}
+			spec.Assign = func(columns []string, values []any) error {
+				outValue := values[0].(*sql.NullString).String
+				inValue := values[1].(*sql.NullString).String
+				if nids[inValue] == nil {
+					nids[inValue] = map[*Group]struct{}{byID[outValue]: {}}
+					return assign(columns[1:], values[1:])
+				}
+				nids[inValue][byID[outValue]] = struct{}{}
+				return nil
+			}
+		})
+	})
+	neighbors, err := withInterceptors[[]*Report](ctx, query, qr, query.inters)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected "report_blocked_groups" node returned %v`, n.ID)
+		}
+		for kn := range nodes {
+			assign(kn, n)
+		}
+	}
+	return nil
+}
+func (_q *GroupQuery) loadReportViewers(ctx context.Context, query *ReportQuery, nodes []*Group, init func(*Group), assign func(*Group, *Report)) error {
+	edgeIDs := make([]driver.Value, len(nodes))
+	byID := make(map[string]*Group)
+	nids := make(map[string]map[*Group]struct{})
+	for i, node := range nodes {
+		edgeIDs[i] = node.ID
+		byID[node.ID] = node
+		if init != nil {
+			init(node)
+		}
+	}
+	query.Where(func(s *sql.Selector) {
+		joinT := sql.Table(group.ReportViewersTable)
+		s.Join(joinT).On(s.C(report.FieldID), joinT.C(group.ReportViewersPrimaryKey[0]))
+		s.Where(sql.InValues(joinT.C(group.ReportViewersPrimaryKey[1]), edgeIDs...))
+		columns := s.SelectedColumns()
+		s.Select(joinT.C(group.ReportViewersPrimaryKey[1]))
+		s.AppendSelect(columns...)
+		s.SetDistinct(false)
+	})
+	if err := query.prepareQuery(ctx); err != nil {
+		return err
+	}
+	qr := QuerierFunc(func(ctx context.Context, q Query) (Value, error) {
+		return query.sqlAll(ctx, func(_ context.Context, spec *sqlgraph.QuerySpec) {
+			assign := spec.Assign
+			values := spec.ScanValues
+			spec.ScanValues = func(columns []string) ([]any, error) {
+				values, err := values(columns[1:])
+				if err != nil {
+					return nil, err
+				}
+				return append([]any{new(sql.NullString)}, values...), nil
+			}
+			spec.Assign = func(columns []string, values []any) error {
+				outValue := values[0].(*sql.NullString).String
+				inValue := values[1].(*sql.NullString).String
+				if nids[inValue] == nil {
+					nids[inValue] = map[*Group]struct{}{byID[outValue]: {}}
+					return assign(columns[1:], values[1:])
+				}
+				nids[inValue][byID[outValue]] = struct{}{}
+				return nil
+			}
+		})
+	})
+	neighbors, err := withInterceptors[[]*Report](ctx, query, qr, query.inters)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected "report_viewers" node returned %v`, n.ID)
 		}
 		for kn := range nodes {
 			assign(kn, n)
@@ -6375,6 +6795,20 @@ func (_q *GroupQuery) Modify(modifiers ...func(s *sql.Selector)) *GroupSelect {
 	return _q.Select()
 }
 
+// WithNamedIntegrationRuns tells the query-builder to eager-load the nodes that are connected to the "integration_runs"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *GroupQuery) WithNamedIntegrationRuns(name string, opts ...func(*IntegrationRunQuery)) *GroupQuery {
+	query := (&IntegrationRunClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedIntegrationRuns == nil {
+		_q.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery)
+	}
+	_q.withNamedIntegrationRuns[name] = query
+	return _q
+}
+
 // WithNamedProgramEditors tells the query-builder to eager-load the nodes that are connected to the "program_editors"
 // edge with the given name. The optional arguments are used to configure the query builder of the edge.
 func (_q *GroupQuery) WithNamedProgramEditors(name string, opts ...func(*ProgramQuery)) *GroupQuery {
@@ -6414,6 +6848,48 @@ func (_q *GroupQuery) WithNamedProgramViewers(name string, opts ...func(*Program
 		_q.withNamedProgramViewers = make(map[string]*ProgramQuery)
 	}
 	_q.withNamedProgramViewers[name] = query
+	return _q
+}
+
+// WithNamedReportEditors tells the query-builder to eager-load the nodes that are connected to the "report_editors"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *GroupQuery) WithNamedReportEditors(name string, opts ...func(*ReportQuery)) *GroupQuery {
+	query := (&ReportClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedReportEditors == nil {
+		_q.withNamedReportEditors = make(map[string]*ReportQuery)
+	}
+	_q.withNamedReportEditors[name] = query
+	return _q
+}
+
+// WithNamedReportBlockedGroups tells the query-builder to eager-load the nodes that are connected to the "report_blocked_groups"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *GroupQuery) WithNamedReportBlockedGroups(name string, opts ...func(*ReportQuery)) *GroupQuery {
+	query := (&ReportClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedReportBlockedGroups == nil {
+		_q.withNamedReportBlockedGroups = make(map[string]*ReportQuery)
+	}
+	_q.withNamedReportBlockedGroups[name] = query
+	return _q
+}
+
+// WithNamedReportViewers tells the query-builder to eager-load the nodes that are connected to the "report_viewers"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *GroupQuery) WithNamedReportViewers(name string, opts ...func(*ReportQuery)) *GroupQuery {
+	query := (&ReportClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedReportViewers == nil {
+		_q.withNamedReportViewers = make(map[string]*ReportQuery)
+	}
+	_q.withNamedReportViewers[name] = query
 	return _q
 }
 

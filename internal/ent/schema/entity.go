@@ -16,6 +16,7 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/interceptors"
@@ -65,7 +66,8 @@ func (Entity) Fields() []ent.Field {
 				entx.FieldSearchable(),
 				entgql.OrderField("name"),
 				entx.IntegrationMappingField(),
-				entx.FieldSourceManaged(),
+				entx.FieldCaseInsensitive(),
+				entx.FieldMatchAlternative("aliases"),
 			),
 		field.String("display_name").
 			Comment("The entity's displayed 'friendly' name").
@@ -75,30 +77,30 @@ func (Entity) Fields() []ent.Field {
 			Annotations(
 				entx.FieldSearchable(),
 				entgql.OrderField("display_name"),
-				entx.FieldSourceManaged(),
-			),
+			).
+			Annotations(entx.CatalogManagedField()...),
 		field.String("description").
 			Comment("An optional description of the entity").
 			Optional().
 			Annotations(
 				entx.FieldSearchable(),
 				entx.IntegrationMappingField(),
-				entx.FieldSourceManaged(),
-			),
+			).
+			Annotations(entx.CatalogManagedField()...),
 		field.Strings("domains").
 			Comment("domains associated with the entity").
 			Validate(validator.ValidateDomains()).
-			Annotations(
-				entx.FieldSourceManaged(),
-			).
+			Annotations(entx.FieldCaseInsensitive()).
+			Annotations(entx.CatalogManagedField()...).
 			Optional(),
 		field.Strings("aliases").
 			Comment("common matching names that should match with the entity").
 			Annotations(
 				entx.FieldSearchable(),
 				entx.IntegrationMappingField(),
-				entx.FieldSourceManaged(),
+				entx.FieldCaseInsensitive(),
 			).
+			Annotations(entx.CatalogManagedField()...).
 			Optional(),
 		field.String("entity_type_id").
 			Comment("The type of the entity").
@@ -224,22 +226,18 @@ func (Entity) Fields() []ent.Field {
 			Optional().
 			Annotations(
 				entgql.OrderField("status_page_url"),
-				entx.FieldSourceManaged(),
-			),
+			).
+			Annotations(entx.CatalogManagedField()...),
 		field.Strings("provided_services").
 			Comment("services provided by the entity").
 			Optional().
-			Annotations(
-				entx.FieldSourceManaged(),
-			).
+			Annotations(entx.CatalogManagedField()...).
 			Default([]string{}),
 		field.Strings("links").
 			Comment("external links associated with the entity").
 			Validate(validator.ValidateURLs()).
 			Optional().
-			Annotations(
-				entx.FieldSourceManaged(),
-			).
+			Annotations(entx.CatalogManagedField()...).
 			Default([]string{}),
 		field.String("risk_rating").
 			Comment("the risk rating label for the entity").
@@ -304,9 +302,7 @@ func (Entity) Fields() []ent.Field {
 			MaxLen(urlMaxLen).
 			Validate(validator.ValidateURL()).
 			Optional().
-			Annotations(
-				entx.FieldSourceManaged(),
-			).
+			Annotations(entx.CatalogManagedField()...).
 			Nillable(),
 		field.String("logo_file_id").
 			Comment("The logo file id for the entity").
@@ -315,13 +311,6 @@ func (Entity) Fields() []ent.Field {
 				entgql.Skip(entgql.SkipMutationCreateInput, entgql.SkipMutationUpdateInput),
 			).
 			Nillable(),
-		field.String("external_id").
-			Comment("stable identifier assigned by the source system, used for integration ingest deduplication").
-			Optional().
-			Annotations(
-				entgql.OrderField("external_id"),
-				entx.IntegrationMappingField().LookupKey(),
-			),
 		field.Time("observed_at").
 			Comment("time when this entity was last observed by the source integration").
 			GoType(models.DateTime{}).
@@ -330,6 +319,17 @@ func (Entity) Fields() []ent.Field {
 			Annotations(
 				entgql.OrderField("observed_at"),
 			),
+		field.String("vat_number").
+			Comment("VAT registration number for the entity").
+			Validate(validator.ValidateVAT()).
+			Optional().
+			Annotations(
+				entx.FieldSearchable(),
+				entgql.OrderField("vat_number"),
+			),
+		field.JSON("address", models.Address{}).
+			Comment("address of the entity").
+			Optional(),
 	}
 }
 
@@ -337,7 +337,7 @@ func (Entity) Fields() []ent.Field {
 func (e Entity) Mixin() []ent.Mixin {
 	return mixinConfig{
 		additionalMixins: []ent.Mixin{
-			ProvenanceMixin{SchemaType: e},
+			newProvenanceMixin(e, withoutExternalIDIndex()),
 			newObjectOwnedMixin[generated.Entity](e,
 				withParents(TrustCenterEntity{}, Platform{}, SystemDetail{}),
 				withOrganizationOwner(),
@@ -350,6 +350,7 @@ func (e Entity) Mixin() []ent.Mixin {
 			newCustomEnumMixin(e, withEnumFieldName("relationship_state")),
 			newCustomEnumMixin(e, withEnumFieldName("security_questionnaire_status")),
 			newCustomEnumMixin(e, withEnumFieldName("source_type")),
+			newCustomEnumMixin(e, withEnumFieldName("category")),
 			newCustomEnumMixin(e, withEnumFieldName("environment"), withGlobalEnum()),
 			newCustomEnumMixin(e, withEnumFieldName("scope"), withGlobalEnum()),
 		},
@@ -398,6 +399,7 @@ func (e Entity) Edges() []ent.Edge {
 		defaultEdgeFromWithPagination(e, Control{}),
 		defaultEdgeFromWithPagination(e, Subcontrol{}),
 		defaultEdgeFromWithPagination(e, Finding{}),
+		defaultEdgeFromWithPagination(e, Risk{}),
 		defaultEdgeFromWithPagination(e, Vulnerability{}),
 		defaultEdgeFromWithPagination(e, Review{}),
 		defaultEdgeFromWithPagination(e, Remediation{}),
@@ -439,11 +441,9 @@ func (e Entity) Edges() []ent.Edge {
 func (Entity) Indexes() []ent.Index {
 	return []ent.Index{
 		// names should be unique, but ignore deleted names
-		index.Fields("name", ownerFieldName).
-			Unique().Annotations(entsql.IndexWhere("deleted_at is NULL")),
+		index.Fields("name", ownerFieldName).Annotations(entsql.IndexWhere("deleted_at is NULL")),
 		index.Fields("reviewed_by_user_id"),
-		index.Fields("external_id", ownerFieldName).
-			Annotations(entsql.IndexWhere("deleted_at is NULL")),
+		index.Fields(externalIDFieldName, ownerFieldName).Annotations(entsql.IndexWhere("deleted_at is NULL AND external_id IS NOT NULL")),
 	}
 }
 
@@ -451,9 +451,9 @@ func (Entity) Indexes() []ent.Index {
 func (Entity) Hooks() []ent.Hook {
 	return []ent.Hook{
 		hooks.HookEntityCreate(),
-		hooks.HookEntityFiles(),
+		hooks.HookFiles("entityFiles"),
 		hooks.HookEntityApprovedForUse(),
-		hooks.HookEntityLogoFile(),
+		hooks.HookLogoFile(),
 	}
 }
 
@@ -476,7 +476,10 @@ func (e Entity) Annotations() []schema.Annotation {
 		entx.NewExportable(),
 		entx.IntegrationMappingSchema().
 			StockPersist().
-			Exclude("entity_type_id", "linked_asset_ids", "catalog_entity_id"),
+			Exclude("entity_type_id", "linked_asset_ids").
+			LookupAlternative("domains").
+			LookupAlternative("name").
+			LookupAlternative("aliases"),
 	}
 }
 

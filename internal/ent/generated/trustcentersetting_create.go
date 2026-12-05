@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
@@ -526,6 +527,48 @@ func (_c *TrustCenterSettingCreate) SetNillableNoindexDefaultDomain(v *bool) *Tr
 	return _c
 }
 
+// SetEnableAutoApproval sets the "enable_auto_approval" field.
+func (_c *TrustCenterSettingCreate) SetEnableAutoApproval(v bool) *TrustCenterSettingCreate {
+	_c.mutation.SetEnableAutoApproval(v)
+	return _c
+}
+
+// SetNillableEnableAutoApproval sets the "enable_auto_approval" field if the given value is not nil.
+func (_c *TrustCenterSettingCreate) SetNillableEnableAutoApproval(v *bool) *TrustCenterSettingCreate {
+	if v != nil {
+		_c.SetEnableAutoApproval(*v)
+	}
+	return _c
+}
+
+// SetAutoApprovalRules sets the "auto_approval_rules" field.
+func (_c *TrustCenterSettingCreate) SetAutoApprovalRules(v models.TrustCenterNDARequestSetting) *TrustCenterSettingCreate {
+	_c.mutation.SetAutoApprovalRules(v)
+	return _c
+}
+
+// SetNillableAutoApprovalRules sets the "auto_approval_rules" field if the given value is not nil.
+func (_c *TrustCenterSettingCreate) SetNillableAutoApprovalRules(v *models.TrustCenterNDARequestSetting) *TrustCenterSettingCreate {
+	if v != nil {
+		_c.SetAutoApprovalRules(*v)
+	}
+	return _c
+}
+
+// SetDisableDefaultDomain sets the "disable_default_domain" field.
+func (_c *TrustCenterSettingCreate) SetDisableDefaultDomain(v bool) *TrustCenterSettingCreate {
+	_c.mutation.SetDisableDefaultDomain(v)
+	return _c
+}
+
+// SetNillableDisableDefaultDomain sets the "disable_default_domain" field if the given value is not nil.
+func (_c *TrustCenterSettingCreate) SetNillableDisableDefaultDomain(v *bool) *TrustCenterSettingCreate {
+	if v != nil {
+		_c.SetDisableDefaultDomain(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *TrustCenterSettingCreate) SetID(v string) *TrustCenterSettingCreate {
 	_c.mutation.SetID(v)
@@ -710,6 +753,14 @@ func (_c *TrustCenterSettingCreate) defaults() error {
 	if _, ok := _c.mutation.NoindexDefaultDomain(); !ok {
 		v := trustcentersetting.DefaultNoindexDefaultDomain
 		_c.mutation.SetNoindexDefaultDomain(v)
+	}
+	if _, ok := _c.mutation.AutoApprovalRules(); !ok {
+		v := trustcentersetting.DefaultAutoApprovalRules
+		_c.mutation.SetAutoApprovalRules(v)
+	}
+	if _, ok := _c.mutation.DisableDefaultDomain(); !ok {
+		v := trustcentersetting.DefaultDisableDefaultDomain
+		_c.mutation.SetDisableDefaultDomain(v)
 	}
 	if _, ok := _c.mutation.ID(); !ok {
 		if trustcentersetting.DefaultID == nil {
@@ -970,6 +1021,18 @@ func (_c *TrustCenterSettingCreate) createSpec() (*TrustCenterSetting, *sqlgraph
 	if value, ok := _c.mutation.NoindexDefaultDomain(); ok {
 		_spec.SetField(trustcentersetting.FieldNoindexDefaultDomain, field.TypeBool, value)
 		_node.NoindexDefaultDomain = value
+	}
+	if value, ok := _c.mutation.EnableAutoApproval(); ok {
+		_spec.SetField(trustcentersetting.FieldEnableAutoApproval, field.TypeBool, value)
+		_node.EnableAutoApproval = value
+	}
+	if value, ok := _c.mutation.AutoApprovalRules(); ok {
+		_spec.SetField(trustcentersetting.FieldAutoApprovalRules, field.TypeJSON, value)
+		_node.AutoApprovalRules = value
+	}
+	if value, ok := _c.mutation.DisableDefaultDomain(); ok {
+		_spec.SetField(trustcentersetting.FieldDisableDefaultDomain, field.TypeBool, value)
+		_node.DisableDefaultDomain = value
 	}
 	if nodes := _c.mutation.BlockedGroupsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

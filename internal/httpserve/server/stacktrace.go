@@ -7,7 +7,7 @@ import (
 	"github.com/pkg/errors"
 	echo "github.com/theopenlane/echox"
 
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 type stackTracer interface {
@@ -22,7 +22,7 @@ func CustomHTTPErrorHandler(c echo.Context, err error) {
 	}
 
 	// Create a custom error response
-	errorResponse := map[string]interface{}{
+	errorResponse := map[string]any{
 		"error": err.Error(),
 		"query": c.QueryParams(),
 		"url":   c.Request().URL.String(),

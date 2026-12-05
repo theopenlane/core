@@ -12,8 +12,10 @@ mutation CreateBulkCSVCampaign ($input: Upload!) {
 			emailBrandingID
 			emailTemplateID
 			entityID
+			externalID
 			id
 			integrationID
+			integrationRunID
 			internalOwner
 			internalOwnerGroupID
 			internalOwnerIdentityHolderID
@@ -23,6 +25,7 @@ mutation CreateBulkCSVCampaign ($input: Upload!) {
 			lastResentAt
 			lastRunAt
 			launchedAt
+			managedBy
 			metadata
 			name
 			nextRunAt
@@ -35,6 +38,10 @@ mutation CreateBulkCSVCampaign ($input: Upload!) {
 			recurrenceTimezone
 			resendCount
 			scheduledAt
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			status
 			tags
 			templateID
@@ -60,8 +67,10 @@ mutation CreateBulkCampaign ($input: [CreateCampaignInput!]) {
 			emailBrandingID
 			emailTemplateID
 			entityID
+			externalID
 			id
 			integrationID
+			integrationRunID
 			internalOwner
 			internalOwnerGroupID
 			internalOwnerIdentityHolderID
@@ -71,6 +80,7 @@ mutation CreateBulkCampaign ($input: [CreateCampaignInput!]) {
 			lastResentAt
 			lastRunAt
 			launchedAt
+			managedBy
 			metadata
 			name
 			nextRunAt
@@ -83,6 +93,10 @@ mutation CreateBulkCampaign ($input: [CreateCampaignInput!]) {
 			recurrenceTimezone
 			resendCount
 			scheduledAt
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			status
 			tags
 			templateID
@@ -108,8 +122,10 @@ mutation CreateCampaign ($input: CreateCampaignInput!) {
 			emailBrandingID
 			emailTemplateID
 			entityID
+			externalID
 			id
 			integrationID
+			integrationRunID
 			internalOwner
 			internalOwnerGroupID
 			internalOwnerIdentityHolderID
@@ -119,6 +135,7 @@ mutation CreateCampaign ($input: CreateCampaignInput!) {
 			lastResentAt
 			lastRunAt
 			launchedAt
+			managedBy
 			metadata
 			name
 			nextRunAt
@@ -131,6 +148,10 @@ mutation CreateCampaign ($input: CreateCampaignInput!) {
 			recurrenceTimezone
 			resendCount
 			scheduledAt
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			status
 			tags
 			templateID
@@ -169,8 +190,10 @@ query GetAllCampaigns ($first: Int, $last: Int, $after: Cursor, $before: Cursor,
 				emailBrandingID
 				emailTemplateID
 				entityID
+				externalID
 				id
 				integrationID
+				integrationRunID
 				internalOwner
 				internalOwnerGroupID
 				internalOwnerIdentityHolderID
@@ -180,6 +203,7 @@ query GetAllCampaigns ($first: Int, $last: Int, $after: Cursor, $before: Cursor,
 				lastResentAt
 				lastRunAt
 				launchedAt
+				managedBy
 				metadata
 				name
 				nextRunAt
@@ -192,6 +216,10 @@ query GetAllCampaigns ($first: Int, $last: Int, $after: Cursor, $before: Cursor,
 				recurrenceTimezone
 				resendCount
 				scheduledAt
+				sourceDefinitionID
+				sourceDefinitionVersion
+				sourceInstanceID
+				sourceKey
 				status
 				tags
 				templateID
@@ -230,8 +258,10 @@ query GetCampaignByID ($campaignId: ID!) {
 		emailBrandingID
 		emailTemplateID
 		entityID
+		externalID
 		id
 		integrationID
+		integrationRunID
 		internalOwner
 		internalOwnerGroupID
 		internalOwnerIdentityHolderID
@@ -241,6 +271,7 @@ query GetCampaignByID ($campaignId: ID!) {
 		lastResentAt
 		lastRunAt
 		launchedAt
+		managedBy
 		metadata
 		name
 		nextRunAt
@@ -253,6 +284,10 @@ query GetCampaignByID ($campaignId: ID!) {
 		recurrenceTimezone
 		resendCount
 		scheduledAt
+		sourceDefinitionID
+		sourceDefinitionVersion
+		sourceInstanceID
+		sourceKey
 		status
 		tags
 		templateID
@@ -298,8 +333,10 @@ query GetCampaigns ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $o
 				emailBrandingID
 				emailTemplateID
 				entityID
+				externalID
 				id
 				integrationID
+				integrationRunID
 				internalOwner
 				internalOwnerGroupID
 				internalOwnerIdentityHolderID
@@ -309,6 +346,7 @@ query GetCampaigns ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $o
 				lastResentAt
 				lastRunAt
 				launchedAt
+				managedBy
 				metadata
 				name
 				nextRunAt
@@ -321,6 +359,10 @@ query GetCampaigns ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $o
 				recurrenceTimezone
 				resendCount
 				scheduledAt
+				sourceDefinitionID
+				sourceDefinitionVersion
+				sourceInstanceID
+				sourceKey
 				status
 				tags
 				templateID
@@ -360,8 +402,10 @@ mutation UpdateCampaign ($updateCampaignId: ID!, $input: UpdateCampaignInput!) {
 			emailBrandingID
 			emailTemplateID
 			entityID
+			externalID
 			id
 			integrationID
+			integrationRunID
 			internalOwner
 			internalOwnerGroupID
 			internalOwnerIdentityHolderID
@@ -371,6 +415,7 @@ mutation UpdateCampaign ($updateCampaignId: ID!, $input: UpdateCampaignInput!) {
 			lastResentAt
 			lastRunAt
 			launchedAt
+			managedBy
 			metadata
 			name
 			nextRunAt
@@ -383,6 +428,10 @@ mutation UpdateCampaign ($updateCampaignId: ID!, $input: UpdateCampaignInput!) {
 			recurrenceTimezone
 			resendCount
 			scheduledAt
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			status
 			tags
 			templateID

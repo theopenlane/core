@@ -14,7 +14,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
 )
 
@@ -86,12 +86,7 @@ func (r *mutationResolver) CreateBulkCSVEmailTemplate(ctx context.Context, input
 		return nil, err
 	}
 
-	inputs := make([]*generated.CreateEmailTemplateInput, 0, len(data))
-	for i := range data {
-		inputs = append(inputs, &data[i].Input)
-	}
-
-	return r.bulkCreateEmailTemplate(ctx, inputs)
+	return r.bulkCreateCSVEmailTemplate(ctx, data)
 }
 
 // UpdateBulkEmailTemplate is the resolver for the updateBulkEmailTemplate field.
@@ -101,26 +96,6 @@ func (r *mutationResolver) UpdateBulkEmailTemplate(ctx context.Context, ids []st
 	}
 
 	return r.bulkUpdateEmailTemplate(ctx, ids, input)
-}
-
-// UpdateBulkCSVEmailTemplate is the resolver for the updateBulkCSVEmailTemplate field.
-func (r *mutationResolver) UpdateBulkCSVEmailTemplate(ctx context.Context, input graphql.Upload) (*model.EmailTemplateBulkUpdatePayload, error) {
-	data, err := common.UnmarshalBulkData[csvgenerated.EmailTemplateCSVUpdateInput](input)
-	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("failed to unmarshal bulk data")
-
-		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "emailtemplate"})
-	}
-
-	if len(data) == 0 {
-		return nil, rout.NewMissingRequiredFieldError("input")
-	}
-
-	if err := resolveCSVReferencesForSchema(ctx, "EmailTemplate", data); err != nil {
-		return nil, err
-	}
-
-	return r.bulkUpdateCSVEmailTemplate(ctx, data)
 }
 
 // UpdateEmailTemplate is the resolver for the updateEmailTemplate field.

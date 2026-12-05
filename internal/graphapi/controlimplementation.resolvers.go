@@ -14,7 +14,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/controlimplementation"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
 )
 
@@ -86,12 +86,7 @@ func (r *mutationResolver) CreateBulkCSVControlImplementation(ctx context.Contex
 		return nil, err
 	}
 
-	inputs := make([]*generated.CreateControlImplementationInput, 0, len(data))
-	for i := range data {
-		inputs = append(inputs, &data[i].Input)
-	}
-
-	return r.bulkCreateControlImplementation(ctx, inputs)
+	return r.bulkCreateCSVControlImplementation(ctx, data)
 }
 
 // UpdateControlImplementation is the resolver for the updateControlImplementation field.

@@ -7,6 +7,10 @@ mutation CreateBulkCSVReview ($input: Upload!) {
 			classification
 			createdAt
 			createdBy
+			delegateGroupID
+			delegateIdentityHolderID
+			delegateName
+			delegateUserID
 			details
 			environmentID
 			environmentName
@@ -14,17 +18,37 @@ mutation CreateBulkCSVReview ($input: Upload!) {
 			externalOwnerID
 			externalURI
 			id
+			integrationRunID
 			internalNotes
+			internalOwner
+			internalOwnerGroupID
+			internalOwnerIdentityHolderID
+			internalOwnerUserID
+			managedBy
 			metadata
 			ownerID
 			rawPayload
 			reportedAt
 			reporter
+			reviewClassificationID
+			reviewClassificationName
+			reviewKindID
+			reviewKindName
+			reviewStateID
+			reviewStateName
 			reviewedAt
+			reviewedBy
+			reviewedByGroupID
+			reviewedByIdentityHolderID
+			reviewedByUserID
 			reviewerID
 			scopeID
 			scopeName
 			source
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			state
 			status
 			summary
@@ -47,6 +71,10 @@ mutation CreateBulkReview ($input: [CreateReviewInput!]) {
 			classification
 			createdAt
 			createdBy
+			delegateGroupID
+			delegateIdentityHolderID
+			delegateName
+			delegateUserID
 			details
 			environmentID
 			environmentName
@@ -54,17 +82,37 @@ mutation CreateBulkReview ($input: [CreateReviewInput!]) {
 			externalOwnerID
 			externalURI
 			id
+			integrationRunID
 			internalNotes
+			internalOwner
+			internalOwnerGroupID
+			internalOwnerIdentityHolderID
+			internalOwnerUserID
+			managedBy
 			metadata
 			ownerID
 			rawPayload
 			reportedAt
 			reporter
+			reviewClassificationID
+			reviewClassificationName
+			reviewKindID
+			reviewKindName
+			reviewStateID
+			reviewStateName
 			reviewedAt
+			reviewedBy
+			reviewedByGroupID
+			reviewedByIdentityHolderID
+			reviewedByUserID
 			reviewerID
 			scopeID
 			scopeName
 			source
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			state
 			status
 			summary
@@ -87,6 +135,10 @@ mutation CreateReview ($input: CreateReviewInput!) {
 			classification
 			createdAt
 			createdBy
+			delegateGroupID
+			delegateIdentityHolderID
+			delegateName
+			delegateUserID
 			details
 			environmentID
 			environmentName
@@ -94,17 +146,37 @@ mutation CreateReview ($input: CreateReviewInput!) {
 			externalOwnerID
 			externalURI
 			id
+			integrationRunID
 			internalNotes
+			internalOwner
+			internalOwnerGroupID
+			internalOwnerIdentityHolderID
+			internalOwnerUserID
+			managedBy
 			metadata
 			ownerID
 			rawPayload
 			reportedAt
 			reporter
+			reviewClassificationID
+			reviewClassificationName
+			reviewKindID
+			reviewKindName
+			reviewStateID
+			reviewStateName
 			reviewedAt
+			reviewedBy
+			reviewedByGroupID
+			reviewedByIdentityHolderID
+			reviewedByUserID
 			reviewerID
 			scopeID
 			scopeName
 			source
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			state
 			status
 			summary
@@ -177,6 +249,10 @@ query GetReviewByID ($reviewId: ID!) {
 		classification
 		createdAt
 		createdBy
+		delegateGroupID
+		delegateIdentityHolderID
+		delegateName
+		delegateUserID
 		details
 		environmentID
 		environmentName
@@ -184,17 +260,37 @@ query GetReviewByID ($reviewId: ID!) {
 		externalOwnerID
 		externalURI
 		id
+		integrationRunID
 		internalNotes
+		internalOwner
+		internalOwnerGroupID
+		internalOwnerIdentityHolderID
+		internalOwnerUserID
+		managedBy
 		metadata
 		ownerID
 		rawPayload
 		reportedAt
 		reporter
+		reviewClassificationID
+		reviewClassificationName
+		reviewKindID
+		reviewKindName
+		reviewStateID
+		reviewStateName
 		reviewedAt
+		reviewedBy
+		reviewedByGroupID
+		reviewedByIdentityHolderID
+		reviewedByUserID
 		reviewerID
 		scopeID
 		scopeName
 		source
+		sourceDefinitionID
+		sourceDefinitionVersion
+		sourceInstanceID
+		sourceKey
 		state
 		status
 		summary
@@ -255,6 +351,10 @@ mutation UpdateBulkCSVReview ($input: Upload!) {
 			classification
 			createdAt
 			createdBy
+			delegateGroupID
+			delegateIdentityHolderID
+			delegateName
+			delegateUserID
 			details
 			environmentID
 			environmentName
@@ -262,17 +362,37 @@ mutation UpdateBulkCSVReview ($input: Upload!) {
 			externalOwnerID
 			externalURI
 			id
+			integrationRunID
 			internalNotes
+			internalOwner
+			internalOwnerGroupID
+			internalOwnerIdentityHolderID
+			internalOwnerUserID
+			managedBy
 			metadata
 			ownerID
 			rawPayload
 			reportedAt
 			reporter
+			reviewClassificationID
+			reviewClassificationName
+			reviewKindID
+			reviewKindName
+			reviewStateID
+			reviewStateName
 			reviewedAt
+			reviewedBy
+			reviewedByGroupID
+			reviewedByIdentityHolderID
+			reviewedByUserID
 			reviewerID
 			scopeID
 			scopeName
 			source
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			state
 			status
 			summary
@@ -298,6 +418,10 @@ mutation UpdateBulkReview ($ids: [ID!]!, $input: UpdateReviewInput!) {
 			classification
 			createdAt
 			createdBy
+			delegateGroupID
+			delegateIdentityHolderID
+			delegateName
+			delegateUserID
 			details
 			environmentID
 			environmentName
@@ -305,17 +429,37 @@ mutation UpdateBulkReview ($ids: [ID!]!, $input: UpdateReviewInput!) {
 			externalOwnerID
 			externalURI
 			id
+			integrationRunID
 			internalNotes
+			internalOwner
+			internalOwnerGroupID
+			internalOwnerIdentityHolderID
+			internalOwnerUserID
+			managedBy
 			metadata
 			ownerID
 			rawPayload
 			reportedAt
 			reporter
+			reviewClassificationID
+			reviewClassificationName
+			reviewKindID
+			reviewKindName
+			reviewStateID
+			reviewStateName
 			reviewedAt
+			reviewedBy
+			reviewedByGroupID
+			reviewedByIdentityHolderID
+			reviewedByUserID
 			reviewerID
 			scopeID
 			scopeName
 			source
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			state
 			status
 			summary

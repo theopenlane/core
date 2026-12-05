@@ -163,6 +163,104 @@ func (_c *ReviewHistoryCreate) SetTags(v []string) *ReviewHistoryCreate {
 	return _c
 }
 
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (_c *ReviewHistoryCreate) SetSourceDefinitionID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetSourceDefinitionID(v)
+	return _c
+}
+
+// SetNillableSourceDefinitionID sets the "source_definition_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableSourceDefinitionID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetSourceDefinitionID(*v)
+	}
+	return _c
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (_c *ReviewHistoryCreate) SetSourceDefinitionVersion(v string) *ReviewHistoryCreate {
+	_c.mutation.SetSourceDefinitionVersion(v)
+	return _c
+}
+
+// SetNillableSourceDefinitionVersion sets the "source_definition_version" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableSourceDefinitionVersion(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetSourceDefinitionVersion(*v)
+	}
+	return _c
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (_c *ReviewHistoryCreate) SetSourceInstanceID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetSourceInstanceID(v)
+	return _c
+}
+
+// SetNillableSourceInstanceID sets the "source_instance_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableSourceInstanceID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetSourceInstanceID(*v)
+	}
+	return _c
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (_c *ReviewHistoryCreate) SetManagedBy(v string) *ReviewHistoryCreate {
+	_c.mutation.SetManagedBy(v)
+	return _c
+}
+
+// SetNillableManagedBy sets the "managed_by" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableManagedBy(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetManagedBy(*v)
+	}
+	return _c
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (_c *ReviewHistoryCreate) SetIntegrationRunID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetIntegrationRunID(v)
+	return _c
+}
+
+// SetNillableIntegrationRunID sets the "integration_run_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableIntegrationRunID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetIntegrationRunID(*v)
+	}
+	return _c
+}
+
+// SetSourceKey sets the "source_key" field.
+func (_c *ReviewHistoryCreate) SetSourceKey(v string) *ReviewHistoryCreate {
+	_c.mutation.SetSourceKey(v)
+	return _c
+}
+
+// SetNillableSourceKey sets the "source_key" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableSourceKey(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetSourceKey(*v)
+	}
+	return _c
+}
+
+// SetExternalID sets the "external_id" field.
+func (_c *ReviewHistoryCreate) SetExternalID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetExternalID(v)
+	return _c
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableExternalID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetExternalID(*v)
+	}
+	return _c
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (_c *ReviewHistoryCreate) SetOwnerID(v string) *ReviewHistoryCreate {
 	_c.mutation.SetOwnerID(v)
@@ -173,6 +271,174 @@ func (_c *ReviewHistoryCreate) SetOwnerID(v string) *ReviewHistoryCreate {
 func (_c *ReviewHistoryCreate) SetNillableOwnerID(v *string) *ReviewHistoryCreate {
 	if v != nil {
 		_c.SetOwnerID(*v)
+	}
+	return _c
+}
+
+// SetInternalOwner sets the "internal_owner" field.
+func (_c *ReviewHistoryCreate) SetInternalOwner(v string) *ReviewHistoryCreate {
+	_c.mutation.SetInternalOwner(v)
+	return _c
+}
+
+// SetNillableInternalOwner sets the "internal_owner" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableInternalOwner(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetInternalOwner(*v)
+	}
+	return _c
+}
+
+// SetInternalOwnerUserID sets the "internal_owner_user_id" field.
+func (_c *ReviewHistoryCreate) SetInternalOwnerUserID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetInternalOwnerUserID(v)
+	return _c
+}
+
+// SetNillableInternalOwnerUserID sets the "internal_owner_user_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableInternalOwnerUserID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetInternalOwnerUserID(*v)
+	}
+	return _c
+}
+
+// SetInternalOwnerGroupID sets the "internal_owner_group_id" field.
+func (_c *ReviewHistoryCreate) SetInternalOwnerGroupID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetInternalOwnerGroupID(v)
+	return _c
+}
+
+// SetNillableInternalOwnerGroupID sets the "internal_owner_group_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableInternalOwnerGroupID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetInternalOwnerGroupID(*v)
+	}
+	return _c
+}
+
+// SetInternalOwnerIdentityHolderID sets the "internal_owner_identity_holder_id" field.
+func (_c *ReviewHistoryCreate) SetInternalOwnerIdentityHolderID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetInternalOwnerIdentityHolderID(v)
+	return _c
+}
+
+// SetNillableInternalOwnerIdentityHolderID sets the "internal_owner_identity_holder_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableInternalOwnerIdentityHolderID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetInternalOwnerIdentityHolderID(*v)
+	}
+	return _c
+}
+
+// SetReviewedBy sets the "reviewed_by" field.
+func (_c *ReviewHistoryCreate) SetReviewedBy(v string) *ReviewHistoryCreate {
+	_c.mutation.SetReviewedBy(v)
+	return _c
+}
+
+// SetNillableReviewedBy sets the "reviewed_by" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableReviewedBy(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetReviewedBy(*v)
+	}
+	return _c
+}
+
+// SetReviewedByUserID sets the "reviewed_by_user_id" field.
+func (_c *ReviewHistoryCreate) SetReviewedByUserID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetReviewedByUserID(v)
+	return _c
+}
+
+// SetNillableReviewedByUserID sets the "reviewed_by_user_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableReviewedByUserID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetReviewedByUserID(*v)
+	}
+	return _c
+}
+
+// SetReviewedByGroupID sets the "reviewed_by_group_id" field.
+func (_c *ReviewHistoryCreate) SetReviewedByGroupID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetReviewedByGroupID(v)
+	return _c
+}
+
+// SetNillableReviewedByGroupID sets the "reviewed_by_group_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableReviewedByGroupID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetReviewedByGroupID(*v)
+	}
+	return _c
+}
+
+// SetReviewedByIdentityHolderID sets the "reviewed_by_identity_holder_id" field.
+func (_c *ReviewHistoryCreate) SetReviewedByIdentityHolderID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetReviewedByIdentityHolderID(v)
+	return _c
+}
+
+// SetNillableReviewedByIdentityHolderID sets the "reviewed_by_identity_holder_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableReviewedByIdentityHolderID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetReviewedByIdentityHolderID(*v)
+	}
+	return _c
+}
+
+// SetDelegateName sets the "delegate_name" field.
+func (_c *ReviewHistoryCreate) SetDelegateName(v string) *ReviewHistoryCreate {
+	_c.mutation.SetDelegateName(v)
+	return _c
+}
+
+// SetNillableDelegateName sets the "delegate_name" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableDelegateName(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetDelegateName(*v)
+	}
+	return _c
+}
+
+// SetDelegateUserID sets the "delegate_user_id" field.
+func (_c *ReviewHistoryCreate) SetDelegateUserID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetDelegateUserID(v)
+	return _c
+}
+
+// SetNillableDelegateUserID sets the "delegate_user_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableDelegateUserID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetDelegateUserID(*v)
+	}
+	return _c
+}
+
+// SetDelegateGroupID sets the "delegate_group_id" field.
+func (_c *ReviewHistoryCreate) SetDelegateGroupID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetDelegateGroupID(v)
+	return _c
+}
+
+// SetNillableDelegateGroupID sets the "delegate_group_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableDelegateGroupID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetDelegateGroupID(*v)
+	}
+	return _c
+}
+
+// SetDelegateIdentityHolderID sets the "delegate_identity_holder_id" field.
+func (_c *ReviewHistoryCreate) SetDelegateIdentityHolderID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetDelegateIdentityHolderID(v)
+	return _c
+}
+
+// SetNillableDelegateIdentityHolderID sets the "delegate_identity_holder_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableDelegateIdentityHolderID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetDelegateIdentityHolderID(*v)
 	}
 	return _c
 }
@@ -215,6 +481,90 @@ func (_c *ReviewHistoryCreate) SetSystemInternalID(v string) *ReviewHistoryCreat
 func (_c *ReviewHistoryCreate) SetNillableSystemInternalID(v *string) *ReviewHistoryCreate {
 	if v != nil {
 		_c.SetSystemInternalID(*v)
+	}
+	return _c
+}
+
+// SetReviewKindName sets the "review_kind_name" field.
+func (_c *ReviewHistoryCreate) SetReviewKindName(v string) *ReviewHistoryCreate {
+	_c.mutation.SetReviewKindName(v)
+	return _c
+}
+
+// SetNillableReviewKindName sets the "review_kind_name" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableReviewKindName(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetReviewKindName(*v)
+	}
+	return _c
+}
+
+// SetReviewKindID sets the "review_kind_id" field.
+func (_c *ReviewHistoryCreate) SetReviewKindID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetReviewKindID(v)
+	return _c
+}
+
+// SetNillableReviewKindID sets the "review_kind_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableReviewKindID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetReviewKindID(*v)
+	}
+	return _c
+}
+
+// SetReviewClassificationName sets the "review_classification_name" field.
+func (_c *ReviewHistoryCreate) SetReviewClassificationName(v string) *ReviewHistoryCreate {
+	_c.mutation.SetReviewClassificationName(v)
+	return _c
+}
+
+// SetNillableReviewClassificationName sets the "review_classification_name" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableReviewClassificationName(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetReviewClassificationName(*v)
+	}
+	return _c
+}
+
+// SetReviewClassificationID sets the "review_classification_id" field.
+func (_c *ReviewHistoryCreate) SetReviewClassificationID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetReviewClassificationID(v)
+	return _c
+}
+
+// SetNillableReviewClassificationID sets the "review_classification_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableReviewClassificationID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetReviewClassificationID(*v)
+	}
+	return _c
+}
+
+// SetReviewStateName sets the "review_state_name" field.
+func (_c *ReviewHistoryCreate) SetReviewStateName(v string) *ReviewHistoryCreate {
+	_c.mutation.SetReviewStateName(v)
+	return _c
+}
+
+// SetNillableReviewStateName sets the "review_state_name" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableReviewStateName(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetReviewStateName(*v)
+	}
+	return _c
+}
+
+// SetReviewStateID sets the "review_state_id" field.
+func (_c *ReviewHistoryCreate) SetReviewStateID(v string) *ReviewHistoryCreate {
+	_c.mutation.SetReviewStateID(v)
+	return _c
+}
+
+// SetNillableReviewStateID sets the "review_state_id" field if the given value is not nil.
+func (_c *ReviewHistoryCreate) SetNillableReviewStateID(v *string) *ReviewHistoryCreate {
+	if v != nil {
+		_c.SetReviewStateID(*v)
 	}
 	return _c
 }
@@ -271,20 +621,6 @@ func (_c *ReviewHistoryCreate) SetScopeID(v string) *ReviewHistoryCreate {
 func (_c *ReviewHistoryCreate) SetNillableScopeID(v *string) *ReviewHistoryCreate {
 	if v != nil {
 		_c.SetScopeID(*v)
-	}
-	return _c
-}
-
-// SetExternalID sets the "external_id" field.
-func (_c *ReviewHistoryCreate) SetExternalID(v string) *ReviewHistoryCreate {
-	_c.mutation.SetExternalID(v)
-	return _c
-}
-
-// SetNillableExternalID sets the "external_id" field if the given value is not nil.
-func (_c *ReviewHistoryCreate) SetNillableExternalID(v *string) *ReviewHistoryCreate {
-	if v != nil {
-		_c.SetExternalID(*v)
 	}
 	return _c
 }
@@ -715,9 +1051,85 @@ func (_c *ReviewHistoryCreate) createSpec() (*ReviewHistory, *sqlgraph.CreateSpe
 		_spec.SetField(reviewhistory.FieldTags, field.TypeJSON, value)
 		_node.Tags = value
 	}
+	if value, ok := _c.mutation.SourceDefinitionID(); ok {
+		_spec.SetField(reviewhistory.FieldSourceDefinitionID, field.TypeString, value)
+		_node.SourceDefinitionID = value
+	}
+	if value, ok := _c.mutation.SourceDefinitionVersion(); ok {
+		_spec.SetField(reviewhistory.FieldSourceDefinitionVersion, field.TypeString, value)
+		_node.SourceDefinitionVersion = value
+	}
+	if value, ok := _c.mutation.SourceInstanceID(); ok {
+		_spec.SetField(reviewhistory.FieldSourceInstanceID, field.TypeString, value)
+		_node.SourceInstanceID = value
+	}
+	if value, ok := _c.mutation.ManagedBy(); ok {
+		_spec.SetField(reviewhistory.FieldManagedBy, field.TypeString, value)
+		_node.ManagedBy = value
+	}
+	if value, ok := _c.mutation.IntegrationRunID(); ok {
+		_spec.SetField(reviewhistory.FieldIntegrationRunID, field.TypeString, value)
+		_node.IntegrationRunID = value
+	}
+	if value, ok := _c.mutation.SourceKey(); ok {
+		_spec.SetField(reviewhistory.FieldSourceKey, field.TypeString, value)
+		_node.SourceKey = value
+	}
+	if value, ok := _c.mutation.ExternalID(); ok {
+		_spec.SetField(reviewhistory.FieldExternalID, field.TypeString, value)
+		_node.ExternalID = value
+	}
 	if value, ok := _c.mutation.OwnerID(); ok {
 		_spec.SetField(reviewhistory.FieldOwnerID, field.TypeString, value)
 		_node.OwnerID = value
+	}
+	if value, ok := _c.mutation.InternalOwner(); ok {
+		_spec.SetField(reviewhistory.FieldInternalOwner, field.TypeString, value)
+		_node.InternalOwner = value
+	}
+	if value, ok := _c.mutation.InternalOwnerUserID(); ok {
+		_spec.SetField(reviewhistory.FieldInternalOwnerUserID, field.TypeString, value)
+		_node.InternalOwnerUserID = value
+	}
+	if value, ok := _c.mutation.InternalOwnerGroupID(); ok {
+		_spec.SetField(reviewhistory.FieldInternalOwnerGroupID, field.TypeString, value)
+		_node.InternalOwnerGroupID = value
+	}
+	if value, ok := _c.mutation.InternalOwnerIdentityHolderID(); ok {
+		_spec.SetField(reviewhistory.FieldInternalOwnerIdentityHolderID, field.TypeString, value)
+		_node.InternalOwnerIdentityHolderID = value
+	}
+	if value, ok := _c.mutation.ReviewedBy(); ok {
+		_spec.SetField(reviewhistory.FieldReviewedBy, field.TypeString, value)
+		_node.ReviewedBy = value
+	}
+	if value, ok := _c.mutation.ReviewedByUserID(); ok {
+		_spec.SetField(reviewhistory.FieldReviewedByUserID, field.TypeString, value)
+		_node.ReviewedByUserID = value
+	}
+	if value, ok := _c.mutation.ReviewedByGroupID(); ok {
+		_spec.SetField(reviewhistory.FieldReviewedByGroupID, field.TypeString, value)
+		_node.ReviewedByGroupID = value
+	}
+	if value, ok := _c.mutation.ReviewedByIdentityHolderID(); ok {
+		_spec.SetField(reviewhistory.FieldReviewedByIdentityHolderID, field.TypeString, value)
+		_node.ReviewedByIdentityHolderID = value
+	}
+	if value, ok := _c.mutation.DelegateName(); ok {
+		_spec.SetField(reviewhistory.FieldDelegateName, field.TypeString, value)
+		_node.DelegateName = value
+	}
+	if value, ok := _c.mutation.DelegateUserID(); ok {
+		_spec.SetField(reviewhistory.FieldDelegateUserID, field.TypeString, value)
+		_node.DelegateUserID = value
+	}
+	if value, ok := _c.mutation.DelegateGroupID(); ok {
+		_spec.SetField(reviewhistory.FieldDelegateGroupID, field.TypeString, value)
+		_node.DelegateGroupID = value
+	}
+	if value, ok := _c.mutation.DelegateIdentityHolderID(); ok {
+		_spec.SetField(reviewhistory.FieldDelegateIdentityHolderID, field.TypeString, value)
+		_node.DelegateIdentityHolderID = value
 	}
 	if value, ok := _c.mutation.SystemOwned(); ok {
 		_spec.SetField(reviewhistory.FieldSystemOwned, field.TypeBool, value)
@@ -730,6 +1142,30 @@ func (_c *ReviewHistoryCreate) createSpec() (*ReviewHistory, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.SystemInternalID(); ok {
 		_spec.SetField(reviewhistory.FieldSystemInternalID, field.TypeString, value)
 		_node.SystemInternalID = &value
+	}
+	if value, ok := _c.mutation.ReviewKindName(); ok {
+		_spec.SetField(reviewhistory.FieldReviewKindName, field.TypeString, value)
+		_node.ReviewKindName = value
+	}
+	if value, ok := _c.mutation.ReviewKindID(); ok {
+		_spec.SetField(reviewhistory.FieldReviewKindID, field.TypeString, value)
+		_node.ReviewKindID = value
+	}
+	if value, ok := _c.mutation.ReviewClassificationName(); ok {
+		_spec.SetField(reviewhistory.FieldReviewClassificationName, field.TypeString, value)
+		_node.ReviewClassificationName = value
+	}
+	if value, ok := _c.mutation.ReviewClassificationID(); ok {
+		_spec.SetField(reviewhistory.FieldReviewClassificationID, field.TypeString, value)
+		_node.ReviewClassificationID = value
+	}
+	if value, ok := _c.mutation.ReviewStateName(); ok {
+		_spec.SetField(reviewhistory.FieldReviewStateName, field.TypeString, value)
+		_node.ReviewStateName = value
+	}
+	if value, ok := _c.mutation.ReviewStateID(); ok {
+		_spec.SetField(reviewhistory.FieldReviewStateID, field.TypeString, value)
+		_node.ReviewStateID = value
 	}
 	if value, ok := _c.mutation.EnvironmentName(); ok {
 		_spec.SetField(reviewhistory.FieldEnvironmentName, field.TypeString, value)
@@ -746,10 +1182,6 @@ func (_c *ReviewHistoryCreate) createSpec() (*ReviewHistory, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.ScopeID(); ok {
 		_spec.SetField(reviewhistory.FieldScopeID, field.TypeString, value)
 		_node.ScopeID = value
-	}
-	if value, ok := _c.mutation.ExternalID(); ok {
-		_spec.SetField(reviewhistory.FieldExternalID, field.TypeString, value)
-		_node.ExternalID = value
 	}
 	if value, ok := _c.mutation.ExternalOwnerID(); ok {
 		_spec.SetField(reviewhistory.FieldExternalOwnerID, field.TypeString, value)

@@ -7,13 +7,11 @@ import (
 
 	echo "github.com/theopenlane/echox"
 
-	"github.com/theopenlane/utils/rout"
-
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/tokens"
 
 	models "github.com/theopenlane/core/common/openapi"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // LogoutHandler revokes the caller's access and refresh tokens and deletes their server-side
@@ -72,7 +70,7 @@ func (h *Handler) LogoutHandler(ctx echo.Context) error {
 	auth.ClearAuthCookies(ctx.Response().Writer, *h.SessionConfig.CookieConfig)
 
 	out := &models.LogoutResponse{
-		Reply:   rout.Reply{Success: true},
+		Success: true,
 		Message: "logged out successfully",
 	}
 

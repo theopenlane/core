@@ -44,7 +44,7 @@ func NewDiskProvider(options *storage.ProviderOptions) (*Provider, error) {
 
 	disk := &Provider{
 		options: options.Clone(),
-		Scheme:  "file://",
+		Scheme:  storage.Scheme(storagetypes.DiskProvider),
 	}
 
 	disk.proxyPresignEnabled = options.ProxyPresignEnabled
@@ -99,22 +99,20 @@ func (p *Provider) Upload(_ context.Context, reader io.Reader, opts *storagetype
 	metrics.RecordStorageUpload("disk", size)
 
 	return &storagetypes.UploadedFileMetadata{
-		FileMetadata: storagetypes.FileMetadata{
-			Key:          filepath.ToSlash(objectKey),
-			Size:         size,
-			Folder:       filepath.ToSlash(opts.FolderDestination),
-			Bucket:       p.options.Bucket,
-			Region:       p.options.Region,
-			ContentType:  opts.ContentType,
-			ProviderType: storagetypes.DiskProvider,
-			FullURI:      fmt.Sprintf("%s%s", p.Scheme, filepath.ToSlash(targetPath)),
-		},
+		Key:          filepath.ToSlash(objectKey),
+		Size:         size,
+		Folder:       filepath.ToSlash(opts.FolderDestination),
+		Bucket:       p.options.Bucket,
+		Region:       p.options.Region,
+		ContentType:  opts.ContentType,
+		ProviderType: storagetypes.DiskProvider,
+		FullURI:      fmt.Sprintf("%s%s", p.Scheme, filepath.ToSlash(targetPath)),
 	}, nil
 }
 
 // Download implements storagetypes.Provider
 func (p *Provider) Download(_ context.Context, file *storagetypes.File, _ *storagetypes.DownloadFileOptions) (*storagetypes.DownloadedFileMetadata, error) {
-	filePath := filepath.Join(p.options.Bucket, file.Key)
+	filePath := filepath.Join(p.options.BucketFor(file.StoredBucket()), file.Key)
 	fileData, err := os.ReadFile(filePath)
 	if err != nil {
 		return nil, err
@@ -131,12 +129,7 @@ func (p *Provider) Download(_ context.Context, file *storagetypes.File, _ *stora
 
 // Delete implements storagetypes.Provider
 func (p *Provider) Delete(_ context.Context, file *storagetypes.File, _ *storagetypes.DeleteFileOptions) error {
-	bucket := file.Bucket
-	if bucket == "" {
-		bucket = p.options.Bucket
-	}
-
-	err := os.Remove(filepath.Join(bucket, file.Key))
+	err := os.Remove(filepath.Join(p.options.BucketFor(file.StoredBucket()), file.Key))
 	if os.IsNotExist(err) {
 		metrics.RecordStorageDelete(string(storagetypes.DiskProvider))
 		return nil
@@ -148,6 +141,35 @@ func (p *Provider) Delete(_ context.Context, file *storagetypes.File, _ *storage
 	metrics.RecordStorageDelete(string(storagetypes.DiskProvider))
 
 	return nil
+}
+
+// Copy implements storage.Copier by copying the file within the local bucket directories
+func (p *Provider) Copy(_ context.Context, file *storagetypes.File, opts *storage.CopyOptions) error {
+	source, err := os.Open(filepath.Join(p.options.BucketFor(file.StoredBucket()), file.Key))
+	if err != nil {
+		return err
+	}
+
+	defer source.Close()
+
+	targetPath := filepath.Join(p.options.BucketFor(opts.Bucket), opts.Key)
+
+	if err := os.MkdirAll(filepath.Dir(targetPath), DefaultDirPermissions); err != nil {
+		return err
+	}
+
+	target, err := os.Create(targetPath)
+	if err != nil {
+		return err
+	}
+
+	if _, err := io.Copy(target, source); err != nil {
+		target.Close()
+
+		return err
+	}
+
+	return target.Close()
 }
 
 // GetPresignedURL implements storagetypes.Provider
@@ -177,7 +199,7 @@ func (p *Provider) GetPresignedURL(ctx context.Context, file *storagetypes.File,
 
 // Exists checks if a file exists on disk
 func (p *Provider) Exists(_ context.Context, file *storagetypes.File) (bool, error) {
-	fullPath := filepath.Join(p.options.Bucket, file.Key)
+	fullPath := filepath.Join(p.options.BucketFor(file.StoredBucket()), file.Key)
 
 	_, err := os.Stat(fullPath)
 	if err != nil {
@@ -233,7 +255,7 @@ func (p *Provider) ListObjects(_ context.Context, prefix string, limit int) ([]s
 
 // GetScheme returns the URI scheme for disk
 func (p *Provider) GetScheme() *string {
-	scheme := "file://"
+	scheme := p.Scheme
 
 	return &scheme
 }

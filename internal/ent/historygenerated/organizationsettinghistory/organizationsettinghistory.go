@@ -64,6 +64,8 @@ const (
 	FieldAllowedEmailDomains = "allowed_email_domains"
 	// FieldAllowMatchingDomainsAutojoin holds the string denoting the allow_matching_domains_autojoin field in the database.
 	FieldAllowMatchingDomainsAutojoin = "allow_matching_domains_autojoin"
+	// FieldExternalSharingEnabled holds the string denoting the external_sharing_enabled field in the database.
+	FieldExternalSharingEnabled = "external_sharing_enabled"
 	// FieldIdentityProvider holds the string denoting the identity_provider field in the database.
 	FieldIdentityProvider = "identity_provider"
 	// FieldIdentityProviderClientID holds the string denoting the identity_provider_client_id field in the database.
@@ -96,8 +98,6 @@ const (
 	FieldSSOExemptDomains = "sso_exempt_domains"
 	// FieldAllowSupportAccess holds the string denoting the allow_support_access field in the database.
 	FieldAllowSupportAccess = "allow_support_access"
-	// FieldComplianceWebhookToken holds the string denoting the compliance_webhook_token field in the database.
-	FieldComplianceWebhookToken = "compliance_webhook_token"
 	// FieldPaymentMethodAdded holds the string denoting the payment_method_added field in the database.
 	FieldPaymentMethodAdded = "payment_method_added"
 	// FieldPendingDeletionAt holds the string denoting the pending_deletion_at field in the database.
@@ -131,6 +131,7 @@ var Columns = []string{
 	FieldBillingNotificationsEnabled,
 	FieldAllowedEmailDomains,
 	FieldAllowMatchingDomainsAutojoin,
+	FieldExternalSharingEnabled,
 	FieldIdentityProvider,
 	FieldIdentityProviderClientID,
 	FieldIdentityProviderClientSecret,
@@ -147,7 +148,6 @@ var Columns = []string{
 	FieldMultifactorAuthEnforced,
 	FieldSSOExemptDomains,
 	FieldAllowSupportAccess,
-	FieldComplianceWebhookToken,
 	FieldPaymentMethodAdded,
 	FieldPendingDeletionAt,
 }
@@ -183,6 +183,8 @@ var (
 	DefaultBillingNotificationsEnabled bool
 	// DefaultAllowMatchingDomainsAutojoin holds the default value on creation for the "allow_matching_domains_autojoin" field.
 	DefaultAllowMatchingDomainsAutojoin bool
+	// DefaultExternalSharingEnabled holds the default value on creation for the "external_sharing_enabled" field.
+	DefaultExternalSharingEnabled bool
 	// DefaultIdentityProviderAuthTested holds the default value on creation for the "identity_provider_auth_tested" field.
 	DefaultIdentityProviderAuthTested bool
 	// DefaultIdentityProviderLoginEnforced holds the default value on creation for the "identity_provider_login_enforced" field.
@@ -193,8 +195,6 @@ var (
 	DefaultMultifactorAuthEnforced bool
 	// DefaultAllowSupportAccess holds the default value on creation for the "allow_support_access" field.
 	DefaultAllowSupportAccess bool
-	// DefaultComplianceWebhookToken holds the default value on creation for the "compliance_webhook_token" field.
-	DefaultComplianceWebhookToken func() string
 	// DefaultPaymentMethodAdded holds the default value on creation for the "payment_method_added" field.
 	DefaultPaymentMethodAdded bool
 	// DefaultID holds the default value on creation for the "id" field.
@@ -333,6 +333,11 @@ func ByAllowMatchingDomainsAutojoin(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAllowMatchingDomainsAutojoin, opts...).ToFunc()
 }
 
+// ByExternalSharingEnabled orders the results by the external_sharing_enabled field.
+func ByExternalSharingEnabled(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExternalSharingEnabled, opts...).ToFunc()
+}
+
 // ByIdentityProvider orders the results by the identity_provider field.
 func ByIdentityProvider(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIdentityProvider, opts...).ToFunc()
@@ -401,11 +406,6 @@ func ByMultifactorAuthEnforced(opts ...sql.OrderTermOption) OrderOption {
 // ByAllowSupportAccess orders the results by the allow_support_access field.
 func ByAllowSupportAccess(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAllowSupportAccess, opts...).ToFunc()
-}
-
-// ByComplianceWebhookToken orders the results by the compliance_webhook_token field.
-func ByComplianceWebhookToken(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldComplianceWebhookToken, opts...).ToFunc()
 }
 
 // ByPaymentMethodAdded orders the results by the payment_method_added field.

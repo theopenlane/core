@@ -35,6 +35,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/remediation"
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
+	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subprocessor"
@@ -268,6 +269,46 @@ func (_u *EntityUpdate) ClearIntegrationRunID() *EntityUpdate {
 	return _u
 }
 
+// SetSourceKey sets the "source_key" field.
+func (_u *EntityUpdate) SetSourceKey(v string) *EntityUpdate {
+	_u.mutation.SetSourceKey(v)
+	return _u
+}
+
+// SetNillableSourceKey sets the "source_key" field if the given value is not nil.
+func (_u *EntityUpdate) SetNillableSourceKey(v *string) *EntityUpdate {
+	if v != nil {
+		_u.SetSourceKey(*v)
+	}
+	return _u
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (_u *EntityUpdate) ClearSourceKey() *EntityUpdate {
+	_u.mutation.ClearSourceKey()
+	return _u
+}
+
+// SetExternalID sets the "external_id" field.
+func (_u *EntityUpdate) SetExternalID(v string) *EntityUpdate {
+	_u.mutation.SetExternalID(v)
+	return _u
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_u *EntityUpdate) SetNillableExternalID(v *string) *EntityUpdate {
+	if v != nil {
+		_u.SetExternalID(*v)
+	}
+	return _u
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (_u *EntityUpdate) ClearExternalID() *EntityUpdate {
+	_u.mutation.ClearExternalID()
+	return _u
+}
+
 // SetInternalOwner sets the "internal_owner" field.
 func (_u *EntityUpdate) SetInternalOwner(v string) *EntityUpdate {
 	_u.mutation.SetInternalOwner(v)
@@ -488,23 +529,23 @@ func (_u *EntityUpdate) ClearSystemInternalID() *EntityUpdate {
 	return _u
 }
 
-// SetCatalogEntityID sets the "catalog_entity_id" field.
-func (_u *EntityUpdate) SetCatalogEntityID(v string) *EntityUpdate {
-	_u.mutation.SetCatalogEntityID(v)
+// SetCatalogID sets the "catalog_id" field.
+func (_u *EntityUpdate) SetCatalogID(v string) *EntityUpdate {
+	_u.mutation.SetCatalogID(v)
 	return _u
 }
 
-// SetNillableCatalogEntityID sets the "catalog_entity_id" field if the given value is not nil.
-func (_u *EntityUpdate) SetNillableCatalogEntityID(v *string) *EntityUpdate {
+// SetNillableCatalogID sets the "catalog_id" field if the given value is not nil.
+func (_u *EntityUpdate) SetNillableCatalogID(v *string) *EntityUpdate {
 	if v != nil {
-		_u.SetCatalogEntityID(*v)
+		_u.SetCatalogID(*v)
 	}
 	return _u
 }
 
-// ClearCatalogEntityID clears the value of the "catalog_entity_id" field.
-func (_u *EntityUpdate) ClearCatalogEntityID() *EntityUpdate {
-	_u.mutation.ClearCatalogEntityID()
+// ClearCatalogID clears the value of the "catalog_id" field.
+func (_u *EntityUpdate) ClearCatalogID() *EntityUpdate {
+	_u.mutation.ClearCatalogID()
 	return _u
 }
 
@@ -525,6 +566,38 @@ func (_u *EntityUpdate) SetNillableExternallyVisible(v *bool) *EntityUpdate {
 // ClearExternallyVisible clears the value of the "externally_visible" field.
 func (_u *EntityUpdate) ClearExternallyVisible() *EntityUpdate {
 	_u.mutation.ClearExternallyVisible()
+	return _u
+}
+
+// SetCatalogKey sets the "catalog_key" field.
+func (_u *EntityUpdate) SetCatalogKey(v string) *EntityUpdate {
+	_u.mutation.SetCatalogKey(v)
+	return _u
+}
+
+// SetNillableCatalogKey sets the "catalog_key" field if the given value is not nil.
+func (_u *EntityUpdate) SetNillableCatalogKey(v *string) *EntityUpdate {
+	if v != nil {
+		_u.SetCatalogKey(*v)
+	}
+	return _u
+}
+
+// ClearCatalogKey clears the value of the "catalog_key" field.
+func (_u *EntityUpdate) ClearCatalogKey() *EntityUpdate {
+	_u.mutation.ClearCatalogKey()
+	return _u
+}
+
+// SetRawIngestPayload sets the "raw_ingest_payload" field.
+func (_u *EntityUpdate) SetRawIngestPayload(v map[string]interface{}) *EntityUpdate {
+	_u.mutation.SetRawIngestPayload(v)
+	return _u
+}
+
+// ClearRawIngestPayload clears the value of the "raw_ingest_payload" field.
+func (_u *EntityUpdate) ClearRawIngestPayload() *EntityUpdate {
+	_u.mutation.ClearRawIngestPayload()
 	return _u
 }
 
@@ -645,6 +718,46 @@ func (_u *EntityUpdate) SetNillableEntitySourceTypeID(v *string) *EntityUpdate {
 // ClearEntitySourceTypeID clears the value of the "entity_source_type_id" field.
 func (_u *EntityUpdate) ClearEntitySourceTypeID() *EntityUpdate {
 	_u.mutation.ClearEntitySourceTypeID()
+	return _u
+}
+
+// SetEntityCategoryName sets the "entity_category_name" field.
+func (_u *EntityUpdate) SetEntityCategoryName(v string) *EntityUpdate {
+	_u.mutation.SetEntityCategoryName(v)
+	return _u
+}
+
+// SetNillableEntityCategoryName sets the "entity_category_name" field if the given value is not nil.
+func (_u *EntityUpdate) SetNillableEntityCategoryName(v *string) *EntityUpdate {
+	if v != nil {
+		_u.SetEntityCategoryName(*v)
+	}
+	return _u
+}
+
+// ClearEntityCategoryName clears the value of the "entity_category_name" field.
+func (_u *EntityUpdate) ClearEntityCategoryName() *EntityUpdate {
+	_u.mutation.ClearEntityCategoryName()
+	return _u
+}
+
+// SetEntityCategoryID sets the "entity_category_id" field.
+func (_u *EntityUpdate) SetEntityCategoryID(v string) *EntityUpdate {
+	_u.mutation.SetEntityCategoryID(v)
+	return _u
+}
+
+// SetNillableEntityCategoryID sets the "entity_category_id" field if the given value is not nil.
+func (_u *EntityUpdate) SetNillableEntityCategoryID(v *string) *EntityUpdate {
+	if v != nil {
+		_u.SetEntityCategoryID(*v)
+	}
+	return _u
+}
+
+// ClearEntityCategoryID clears the value of the "entity_category_id" field.
+func (_u *EntityUpdate) ClearEntityCategoryID() *EntityUpdate {
+	_u.mutation.ClearEntityCategoryID()
 	return _u
 }
 
@@ -1438,26 +1551,6 @@ func (_u *EntityUpdate) ClearLogoFileID() *EntityUpdate {
 	return _u
 }
 
-// SetExternalID sets the "external_id" field.
-func (_u *EntityUpdate) SetExternalID(v string) *EntityUpdate {
-	_u.mutation.SetExternalID(v)
-	return _u
-}
-
-// SetNillableExternalID sets the "external_id" field if the given value is not nil.
-func (_u *EntityUpdate) SetNillableExternalID(v *string) *EntityUpdate {
-	if v != nil {
-		_u.SetExternalID(*v)
-	}
-	return _u
-}
-
-// ClearExternalID clears the value of the "external_id" field.
-func (_u *EntityUpdate) ClearExternalID() *EntityUpdate {
-	_u.mutation.ClearExternalID()
-	return _u
-}
-
 // SetObservedAt sets the "observed_at" field.
 func (_u *EntityUpdate) SetObservedAt(v models.DateTime) *EntityUpdate {
 	_u.mutation.SetObservedAt(v)
@@ -1475,6 +1568,46 @@ func (_u *EntityUpdate) SetNillableObservedAt(v *models.DateTime) *EntityUpdate 
 // ClearObservedAt clears the value of the "observed_at" field.
 func (_u *EntityUpdate) ClearObservedAt() *EntityUpdate {
 	_u.mutation.ClearObservedAt()
+	return _u
+}
+
+// SetVatNumber sets the "vat_number" field.
+func (_u *EntityUpdate) SetVatNumber(v string) *EntityUpdate {
+	_u.mutation.SetVatNumber(v)
+	return _u
+}
+
+// SetNillableVatNumber sets the "vat_number" field if the given value is not nil.
+func (_u *EntityUpdate) SetNillableVatNumber(v *string) *EntityUpdate {
+	if v != nil {
+		_u.SetVatNumber(*v)
+	}
+	return _u
+}
+
+// ClearVatNumber clears the value of the "vat_number" field.
+func (_u *EntityUpdate) ClearVatNumber() *EntityUpdate {
+	_u.mutation.ClearVatNumber()
+	return _u
+}
+
+// SetAddress sets the "address" field.
+func (_u *EntityUpdate) SetAddress(v models.Address) *EntityUpdate {
+	_u.mutation.SetAddress(v)
+	return _u
+}
+
+// SetNillableAddress sets the "address" field if the given value is not nil.
+func (_u *EntityUpdate) SetNillableAddress(v *models.Address) *EntityUpdate {
+	if v != nil {
+		_u.SetAddress(*v)
+	}
+	return _u
+}
+
+// ClearAddress clears the value of the "address" field.
+func (_u *EntityUpdate) ClearAddress() *EntityUpdate {
+	_u.mutation.ClearAddress()
 	return _u
 }
 
@@ -1553,24 +1686,24 @@ func (_u *EntityUpdate) SetReviewedByIdentityHolder(v *IdentityHolder) *EntityUp
 	return _u.SetReviewedByIdentityHolderID(v.ID)
 }
 
-// SetCatalogEntity sets the "catalog_entity" edge to the Entity entity.
-func (_u *EntityUpdate) SetCatalogEntity(v *Entity) *EntityUpdate {
-	return _u.SetCatalogEntityID(v.ID)
+// SetCatalog sets the "catalog" edge to the Entity entity.
+func (_u *EntityUpdate) SetCatalog(v *Entity) *EntityUpdate {
+	return _u.SetCatalogID(v.ID)
 }
 
-// AddAdoptedEntityIDs adds the "adopted_entities" edge to the Entity entity by IDs.
-func (_u *EntityUpdate) AddAdoptedEntityIDs(ids ...string) *EntityUpdate {
-	_u.mutation.AddAdoptedEntityIDs(ids...)
+// AddAdoptedIDs adds the "adopted" edge to the Entity entity by IDs.
+func (_u *EntityUpdate) AddAdoptedIDs(ids ...string) *EntityUpdate {
+	_u.mutation.AddAdoptedIDs(ids...)
 	return _u
 }
 
-// AddAdoptedEntities adds the "adopted_entities" edges to the Entity entity.
-func (_u *EntityUpdate) AddAdoptedEntities(v ...*Entity) *EntityUpdate {
+// AddAdopted adds the "adopted" edges to the Entity entity.
+func (_u *EntityUpdate) AddAdopted(v ...*Entity) *EntityUpdate {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddAdoptedEntityIDs(ids...)
+	return _u.AddAdoptedIDs(ids...)
 }
 
 // SetEntityRelationshipState sets the "entity_relationship_state" edge to the CustomTypeEnum entity.
@@ -1586,6 +1719,11 @@ func (_u *EntityUpdate) SetEntitySecurityQuestionnaireStatus(v *CustomTypeEnum) 
 // SetEntitySourceType sets the "entity_source_type" edge to the CustomTypeEnum entity.
 func (_u *EntityUpdate) SetEntitySourceType(v *CustomTypeEnum) *EntityUpdate {
 	return _u.SetEntitySourceTypeID(v.ID)
+}
+
+// SetEntityCategory sets the "entity_category" edge to the CustomTypeEnum entity.
+func (_u *EntityUpdate) SetEntityCategory(v *CustomTypeEnum) *EntityUpdate {
+	return _u.SetEntityCategoryID(v.ID)
 }
 
 // SetEnvironment sets the "environment" edge to the CustomTypeEnum entity.
@@ -1868,6 +2006,21 @@ func (_u *EntityUpdate) AddFindings(v ...*Finding) *EntityUpdate {
 	return _u.AddFindingIDs(ids...)
 }
 
+// AddRiskIDs adds the "risks" edge to the Risk entity by IDs.
+func (_u *EntityUpdate) AddRiskIDs(ids ...string) *EntityUpdate {
+	_u.mutation.AddRiskIDs(ids...)
+	return _u
+}
+
+// AddRisks adds the "risks" edges to the Risk entity.
+func (_u *EntityUpdate) AddRisks(v ...*Risk) *EntityUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRiskIDs(ids...)
+}
+
 // AddVulnerabilityIDs adds the "vulnerabilities" edge to the Vulnerability entity by IDs.
 func (_u *EntityUpdate) AddVulnerabilityIDs(ids ...string) *EntityUpdate {
 	_u.mutation.AddVulnerabilityIDs(ids...)
@@ -2087,31 +2240,31 @@ func (_u *EntityUpdate) ClearReviewedByIdentityHolder() *EntityUpdate {
 	return _u
 }
 
-// ClearCatalogEntity clears the "catalog_entity" edge to the Entity entity.
-func (_u *EntityUpdate) ClearCatalogEntity() *EntityUpdate {
-	_u.mutation.ClearCatalogEntity()
+// ClearCatalog clears the "catalog" edge to the Entity entity.
+func (_u *EntityUpdate) ClearCatalog() *EntityUpdate {
+	_u.mutation.ClearCatalog()
 	return _u
 }
 
-// ClearAdoptedEntities clears all "adopted_entities" edges to the Entity entity.
-func (_u *EntityUpdate) ClearAdoptedEntities() *EntityUpdate {
-	_u.mutation.ClearAdoptedEntities()
+// ClearAdopted clears all "adopted" edges to the Entity entity.
+func (_u *EntityUpdate) ClearAdopted() *EntityUpdate {
+	_u.mutation.ClearAdopted()
 	return _u
 }
 
-// RemoveAdoptedEntityIDs removes the "adopted_entities" edge to Entity entities by IDs.
-func (_u *EntityUpdate) RemoveAdoptedEntityIDs(ids ...string) *EntityUpdate {
-	_u.mutation.RemoveAdoptedEntityIDs(ids...)
+// RemoveAdoptedIDs removes the "adopted" edge to Entity entities by IDs.
+func (_u *EntityUpdate) RemoveAdoptedIDs(ids ...string) *EntityUpdate {
+	_u.mutation.RemoveAdoptedIDs(ids...)
 	return _u
 }
 
-// RemoveAdoptedEntities removes "adopted_entities" edges to Entity entities.
-func (_u *EntityUpdate) RemoveAdoptedEntities(v ...*Entity) *EntityUpdate {
+// RemoveAdopted removes "adopted" edges to Entity entities.
+func (_u *EntityUpdate) RemoveAdopted(v ...*Entity) *EntityUpdate {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveAdoptedEntityIDs(ids...)
+	return _u.RemoveAdoptedIDs(ids...)
 }
 
 // ClearEntityRelationshipState clears the "entity_relationship_state" edge to the CustomTypeEnum entity.
@@ -2129,6 +2282,12 @@ func (_u *EntityUpdate) ClearEntitySecurityQuestionnaireStatus() *EntityUpdate {
 // ClearEntitySourceType clears the "entity_source_type" edge to the CustomTypeEnum entity.
 func (_u *EntityUpdate) ClearEntitySourceType() *EntityUpdate {
 	_u.mutation.ClearEntitySourceType()
+	return _u
+}
+
+// ClearEntityCategory clears the "entity_category" edge to the CustomTypeEnum entity.
+func (_u *EntityUpdate) ClearEntityCategory() *EntityUpdate {
+	_u.mutation.ClearEntityCategory()
 	return _u
 }
 
@@ -2522,6 +2681,27 @@ func (_u *EntityUpdate) RemoveFindings(v ...*Finding) *EntityUpdate {
 	return _u.RemoveFindingIDs(ids...)
 }
 
+// ClearRisks clears all "risks" edges to the Risk entity.
+func (_u *EntityUpdate) ClearRisks() *EntityUpdate {
+	_u.mutation.ClearRisks()
+	return _u
+}
+
+// RemoveRiskIDs removes the "risks" edge to Risk entities by IDs.
+func (_u *EntityUpdate) RemoveRiskIDs(ids ...string) *EntityUpdate {
+	_u.mutation.RemoveRiskIDs(ids...)
+	return _u
+}
+
+// RemoveRisks removes "risks" edges to Risk entities.
+func (_u *EntityUpdate) RemoveRisks(v ...*Risk) *EntityUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRiskIDs(ids...)
+}
+
 // ClearVulnerabilities clears all "vulnerabilities" edges to the Vulnerability entity.
 func (_u *EntityUpdate) ClearVulnerabilities() *EntityUpdate {
 	_u.mutation.ClearVulnerabilities()
@@ -2770,6 +2950,11 @@ func (_u *EntityUpdate) check() error {
 			return &ValidationError{Name: "logo_remote_url", err: fmt.Errorf(`generated: validator failed for field "Entity.logo_remote_url": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.VatNumber(); ok {
+		if err := entity.VatNumberValidator(v); err != nil {
+			return &ValidationError{Name: "vat_number", err: fmt.Errorf(`generated: validator failed for field "Entity.vat_number": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -2868,6 +3053,18 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.IntegrationRunIDCleared() {
 		_spec.ClearField(entity.FieldIntegrationRunID, field.TypeString)
 	}
+	if value, ok := _u.mutation.SourceKey(); ok {
+		_spec.SetField(entity.FieldSourceKey, field.TypeString, value)
+	}
+	if _u.mutation.SourceKeyCleared() {
+		_spec.ClearField(entity.FieldSourceKey, field.TypeString)
+	}
+	if value, ok := _u.mutation.ExternalID(); ok {
+		_spec.SetField(entity.FieldExternalID, field.TypeString, value)
+	}
+	if _u.mutation.ExternalIDCleared() {
+		_spec.ClearField(entity.FieldExternalID, field.TypeString)
+	}
 	if value, ok := _u.mutation.InternalOwner(); ok {
 		_spec.SetField(entity.FieldInternalOwner, field.TypeString, value)
 	}
@@ -2907,8 +3104,17 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.ExternallyVisibleCleared() {
 		_spec.ClearField(entity.FieldExternallyVisible, field.TypeBool)
 	}
-	if _u.mutation.CatalogEntityKeyCleared() {
-		_spec.ClearField(entity.FieldCatalogEntityKey, field.TypeString)
+	if value, ok := _u.mutation.CatalogKey(); ok {
+		_spec.SetField(entity.FieldCatalogKey, field.TypeString, value)
+	}
+	if _u.mutation.CatalogKeyCleared() {
+		_spec.ClearField(entity.FieldCatalogKey, field.TypeString)
+	}
+	if value, ok := _u.mutation.RawIngestPayload(); ok {
+		_spec.SetField(entity.FieldRawIngestPayload, field.TypeJSON, value)
+	}
+	if _u.mutation.RawIngestPayloadCleared() {
+		_spec.ClearField(entity.FieldRawIngestPayload, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.EntityRelationshipStateName(); ok {
 		_spec.SetField(entity.FieldEntityRelationshipStateName, field.TypeString, value)
@@ -2927,6 +3133,12 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.EntitySourceTypeNameCleared() {
 		_spec.ClearField(entity.FieldEntitySourceTypeName, field.TypeString)
+	}
+	if value, ok := _u.mutation.EntityCategoryName(); ok {
+		_spec.SetField(entity.FieldEntityCategoryName, field.TypeString, value)
+	}
+	if _u.mutation.EntityCategoryNameCleared() {
+		_spec.ClearField(entity.FieldEntityCategoryName, field.TypeString)
 	}
 	if value, ok := _u.mutation.EnvironmentName(); ok {
 		_spec.SetField(entity.FieldEnvironmentName, field.TypeString, value)
@@ -3175,17 +3387,23 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.LogoRemoteURLCleared() {
 		_spec.ClearField(entity.FieldLogoRemoteURL, field.TypeString)
 	}
-	if value, ok := _u.mutation.ExternalID(); ok {
-		_spec.SetField(entity.FieldExternalID, field.TypeString, value)
-	}
-	if _u.mutation.ExternalIDCleared() {
-		_spec.ClearField(entity.FieldExternalID, field.TypeString)
-	}
 	if value, ok := _u.mutation.ObservedAt(); ok {
 		_spec.SetField(entity.FieldObservedAt, field.TypeTime, value)
 	}
 	if _u.mutation.ObservedAtCleared() {
 		_spec.ClearField(entity.FieldObservedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.VatNumber(); ok {
+		_spec.SetField(entity.FieldVatNumber, field.TypeString, value)
+	}
+	if _u.mutation.VatNumberCleared() {
+		_spec.ClearField(entity.FieldVatNumber, field.TypeString)
+	}
+	if value, ok := _u.mutation.Address(); ok {
+		_spec.SetField(entity.FieldAddress, field.TypeJSON, value)
+	}
+	if _u.mutation.AddressCleared() {
+		_spec.ClearField(entity.FieldAddress, field.TypeJSON)
 	}
 	if _u.mutation.IntegrationRunsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -3496,12 +3714,12 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.CatalogEntityCleared() {
+	if _u.mutation.CatalogCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   entity.CatalogEntityTable,
-			Columns: []string{entity.CatalogEntityColumn},
+			Table:   entity.CatalogTable,
+			Columns: []string{entity.CatalogColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -3509,12 +3727,12 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.CatalogEntityIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.CatalogIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   entity.CatalogEntityTable,
-			Columns: []string{entity.CatalogEntityColumn},
+			Table:   entity.CatalogTable,
+			Columns: []string{entity.CatalogColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -3525,12 +3743,12 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.AdoptedEntitiesCleared() {
+	if _u.mutation.AdoptedCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   entity.AdoptedEntitiesTable,
-			Columns: []string{entity.AdoptedEntitiesColumn},
+			Table:   entity.AdoptedTable,
+			Columns: []string{entity.AdoptedColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -3538,12 +3756,12 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedAdoptedEntitiesIDs(); len(nodes) > 0 && !_u.mutation.AdoptedEntitiesCleared() {
+	if nodes := _u.mutation.RemovedAdoptedIDs(); len(nodes) > 0 && !_u.mutation.AdoptedCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   entity.AdoptedEntitiesTable,
-			Columns: []string{entity.AdoptedEntitiesColumn},
+			Table:   entity.AdoptedTable,
+			Columns: []string{entity.AdoptedColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -3554,12 +3772,12 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.AdoptedEntitiesIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.AdoptedIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   entity.AdoptedEntitiesTable,
-			Columns: []string{entity.AdoptedEntitiesColumn},
+			Table:   entity.AdoptedTable,
+			Columns: []string{entity.AdoptedColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -3647,6 +3865,35 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Inverse: false,
 			Table:   entity.EntitySourceTypeTable,
 			Columns: []string{entity.EntitySourceTypeColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(customtypeenum.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EntityCategoryCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entity.EntityCategoryTable,
+			Columns: []string{entity.EntityCategoryColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(customtypeenum.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EntityCategoryIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entity.EntityCategoryTable,
+			Columns: []string{entity.EntityCategoryColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(customtypeenum.FieldID, field.TypeString),
@@ -4525,6 +4772,51 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.RisksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   entity.RisksTable,
+			Columns: entity.RisksPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(risk.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRisksIDs(); len(nodes) > 0 && !_u.mutation.RisksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   entity.RisksTable,
+			Columns: entity.RisksPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(risk.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RisksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   entity.RisksTable,
+			Columns: entity.RisksPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(risk.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.VulnerabilitiesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2M,
@@ -5130,6 +5422,46 @@ func (_u *EntityUpdateOne) ClearIntegrationRunID() *EntityUpdateOne {
 	return _u
 }
 
+// SetSourceKey sets the "source_key" field.
+func (_u *EntityUpdateOne) SetSourceKey(v string) *EntityUpdateOne {
+	_u.mutation.SetSourceKey(v)
+	return _u
+}
+
+// SetNillableSourceKey sets the "source_key" field if the given value is not nil.
+func (_u *EntityUpdateOne) SetNillableSourceKey(v *string) *EntityUpdateOne {
+	if v != nil {
+		_u.SetSourceKey(*v)
+	}
+	return _u
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (_u *EntityUpdateOne) ClearSourceKey() *EntityUpdateOne {
+	_u.mutation.ClearSourceKey()
+	return _u
+}
+
+// SetExternalID sets the "external_id" field.
+func (_u *EntityUpdateOne) SetExternalID(v string) *EntityUpdateOne {
+	_u.mutation.SetExternalID(v)
+	return _u
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_u *EntityUpdateOne) SetNillableExternalID(v *string) *EntityUpdateOne {
+	if v != nil {
+		_u.SetExternalID(*v)
+	}
+	return _u
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (_u *EntityUpdateOne) ClearExternalID() *EntityUpdateOne {
+	_u.mutation.ClearExternalID()
+	return _u
+}
+
 // SetInternalOwner sets the "internal_owner" field.
 func (_u *EntityUpdateOne) SetInternalOwner(v string) *EntityUpdateOne {
 	_u.mutation.SetInternalOwner(v)
@@ -5350,23 +5682,23 @@ func (_u *EntityUpdateOne) ClearSystemInternalID() *EntityUpdateOne {
 	return _u
 }
 
-// SetCatalogEntityID sets the "catalog_entity_id" field.
-func (_u *EntityUpdateOne) SetCatalogEntityID(v string) *EntityUpdateOne {
-	_u.mutation.SetCatalogEntityID(v)
+// SetCatalogID sets the "catalog_id" field.
+func (_u *EntityUpdateOne) SetCatalogID(v string) *EntityUpdateOne {
+	_u.mutation.SetCatalogID(v)
 	return _u
 }
 
-// SetNillableCatalogEntityID sets the "catalog_entity_id" field if the given value is not nil.
-func (_u *EntityUpdateOne) SetNillableCatalogEntityID(v *string) *EntityUpdateOne {
+// SetNillableCatalogID sets the "catalog_id" field if the given value is not nil.
+func (_u *EntityUpdateOne) SetNillableCatalogID(v *string) *EntityUpdateOne {
 	if v != nil {
-		_u.SetCatalogEntityID(*v)
+		_u.SetCatalogID(*v)
 	}
 	return _u
 }
 
-// ClearCatalogEntityID clears the value of the "catalog_entity_id" field.
-func (_u *EntityUpdateOne) ClearCatalogEntityID() *EntityUpdateOne {
-	_u.mutation.ClearCatalogEntityID()
+// ClearCatalogID clears the value of the "catalog_id" field.
+func (_u *EntityUpdateOne) ClearCatalogID() *EntityUpdateOne {
+	_u.mutation.ClearCatalogID()
 	return _u
 }
 
@@ -5387,6 +5719,38 @@ func (_u *EntityUpdateOne) SetNillableExternallyVisible(v *bool) *EntityUpdateOn
 // ClearExternallyVisible clears the value of the "externally_visible" field.
 func (_u *EntityUpdateOne) ClearExternallyVisible() *EntityUpdateOne {
 	_u.mutation.ClearExternallyVisible()
+	return _u
+}
+
+// SetCatalogKey sets the "catalog_key" field.
+func (_u *EntityUpdateOne) SetCatalogKey(v string) *EntityUpdateOne {
+	_u.mutation.SetCatalogKey(v)
+	return _u
+}
+
+// SetNillableCatalogKey sets the "catalog_key" field if the given value is not nil.
+func (_u *EntityUpdateOne) SetNillableCatalogKey(v *string) *EntityUpdateOne {
+	if v != nil {
+		_u.SetCatalogKey(*v)
+	}
+	return _u
+}
+
+// ClearCatalogKey clears the value of the "catalog_key" field.
+func (_u *EntityUpdateOne) ClearCatalogKey() *EntityUpdateOne {
+	_u.mutation.ClearCatalogKey()
+	return _u
+}
+
+// SetRawIngestPayload sets the "raw_ingest_payload" field.
+func (_u *EntityUpdateOne) SetRawIngestPayload(v map[string]interface{}) *EntityUpdateOne {
+	_u.mutation.SetRawIngestPayload(v)
+	return _u
+}
+
+// ClearRawIngestPayload clears the value of the "raw_ingest_payload" field.
+func (_u *EntityUpdateOne) ClearRawIngestPayload() *EntityUpdateOne {
+	_u.mutation.ClearRawIngestPayload()
 	return _u
 }
 
@@ -5507,6 +5871,46 @@ func (_u *EntityUpdateOne) SetNillableEntitySourceTypeID(v *string) *EntityUpdat
 // ClearEntitySourceTypeID clears the value of the "entity_source_type_id" field.
 func (_u *EntityUpdateOne) ClearEntitySourceTypeID() *EntityUpdateOne {
 	_u.mutation.ClearEntitySourceTypeID()
+	return _u
+}
+
+// SetEntityCategoryName sets the "entity_category_name" field.
+func (_u *EntityUpdateOne) SetEntityCategoryName(v string) *EntityUpdateOne {
+	_u.mutation.SetEntityCategoryName(v)
+	return _u
+}
+
+// SetNillableEntityCategoryName sets the "entity_category_name" field if the given value is not nil.
+func (_u *EntityUpdateOne) SetNillableEntityCategoryName(v *string) *EntityUpdateOne {
+	if v != nil {
+		_u.SetEntityCategoryName(*v)
+	}
+	return _u
+}
+
+// ClearEntityCategoryName clears the value of the "entity_category_name" field.
+func (_u *EntityUpdateOne) ClearEntityCategoryName() *EntityUpdateOne {
+	_u.mutation.ClearEntityCategoryName()
+	return _u
+}
+
+// SetEntityCategoryID sets the "entity_category_id" field.
+func (_u *EntityUpdateOne) SetEntityCategoryID(v string) *EntityUpdateOne {
+	_u.mutation.SetEntityCategoryID(v)
+	return _u
+}
+
+// SetNillableEntityCategoryID sets the "entity_category_id" field if the given value is not nil.
+func (_u *EntityUpdateOne) SetNillableEntityCategoryID(v *string) *EntityUpdateOne {
+	if v != nil {
+		_u.SetEntityCategoryID(*v)
+	}
+	return _u
+}
+
+// ClearEntityCategoryID clears the value of the "entity_category_id" field.
+func (_u *EntityUpdateOne) ClearEntityCategoryID() *EntityUpdateOne {
+	_u.mutation.ClearEntityCategoryID()
 	return _u
 }
 
@@ -6300,26 +6704,6 @@ func (_u *EntityUpdateOne) ClearLogoFileID() *EntityUpdateOne {
 	return _u
 }
 
-// SetExternalID sets the "external_id" field.
-func (_u *EntityUpdateOne) SetExternalID(v string) *EntityUpdateOne {
-	_u.mutation.SetExternalID(v)
-	return _u
-}
-
-// SetNillableExternalID sets the "external_id" field if the given value is not nil.
-func (_u *EntityUpdateOne) SetNillableExternalID(v *string) *EntityUpdateOne {
-	if v != nil {
-		_u.SetExternalID(*v)
-	}
-	return _u
-}
-
-// ClearExternalID clears the value of the "external_id" field.
-func (_u *EntityUpdateOne) ClearExternalID() *EntityUpdateOne {
-	_u.mutation.ClearExternalID()
-	return _u
-}
-
 // SetObservedAt sets the "observed_at" field.
 func (_u *EntityUpdateOne) SetObservedAt(v models.DateTime) *EntityUpdateOne {
 	_u.mutation.SetObservedAt(v)
@@ -6337,6 +6721,46 @@ func (_u *EntityUpdateOne) SetNillableObservedAt(v *models.DateTime) *EntityUpda
 // ClearObservedAt clears the value of the "observed_at" field.
 func (_u *EntityUpdateOne) ClearObservedAt() *EntityUpdateOne {
 	_u.mutation.ClearObservedAt()
+	return _u
+}
+
+// SetVatNumber sets the "vat_number" field.
+func (_u *EntityUpdateOne) SetVatNumber(v string) *EntityUpdateOne {
+	_u.mutation.SetVatNumber(v)
+	return _u
+}
+
+// SetNillableVatNumber sets the "vat_number" field if the given value is not nil.
+func (_u *EntityUpdateOne) SetNillableVatNumber(v *string) *EntityUpdateOne {
+	if v != nil {
+		_u.SetVatNumber(*v)
+	}
+	return _u
+}
+
+// ClearVatNumber clears the value of the "vat_number" field.
+func (_u *EntityUpdateOne) ClearVatNumber() *EntityUpdateOne {
+	_u.mutation.ClearVatNumber()
+	return _u
+}
+
+// SetAddress sets the "address" field.
+func (_u *EntityUpdateOne) SetAddress(v models.Address) *EntityUpdateOne {
+	_u.mutation.SetAddress(v)
+	return _u
+}
+
+// SetNillableAddress sets the "address" field if the given value is not nil.
+func (_u *EntityUpdateOne) SetNillableAddress(v *models.Address) *EntityUpdateOne {
+	if v != nil {
+		_u.SetAddress(*v)
+	}
+	return _u
+}
+
+// ClearAddress clears the value of the "address" field.
+func (_u *EntityUpdateOne) ClearAddress() *EntityUpdateOne {
+	_u.mutation.ClearAddress()
 	return _u
 }
 
@@ -6415,24 +6839,24 @@ func (_u *EntityUpdateOne) SetReviewedByIdentityHolder(v *IdentityHolder) *Entit
 	return _u.SetReviewedByIdentityHolderID(v.ID)
 }
 
-// SetCatalogEntity sets the "catalog_entity" edge to the Entity entity.
-func (_u *EntityUpdateOne) SetCatalogEntity(v *Entity) *EntityUpdateOne {
-	return _u.SetCatalogEntityID(v.ID)
+// SetCatalog sets the "catalog" edge to the Entity entity.
+func (_u *EntityUpdateOne) SetCatalog(v *Entity) *EntityUpdateOne {
+	return _u.SetCatalogID(v.ID)
 }
 
-// AddAdoptedEntityIDs adds the "adopted_entities" edge to the Entity entity by IDs.
-func (_u *EntityUpdateOne) AddAdoptedEntityIDs(ids ...string) *EntityUpdateOne {
-	_u.mutation.AddAdoptedEntityIDs(ids...)
+// AddAdoptedIDs adds the "adopted" edge to the Entity entity by IDs.
+func (_u *EntityUpdateOne) AddAdoptedIDs(ids ...string) *EntityUpdateOne {
+	_u.mutation.AddAdoptedIDs(ids...)
 	return _u
 }
 
-// AddAdoptedEntities adds the "adopted_entities" edges to the Entity entity.
-func (_u *EntityUpdateOne) AddAdoptedEntities(v ...*Entity) *EntityUpdateOne {
+// AddAdopted adds the "adopted" edges to the Entity entity.
+func (_u *EntityUpdateOne) AddAdopted(v ...*Entity) *EntityUpdateOne {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddAdoptedEntityIDs(ids...)
+	return _u.AddAdoptedIDs(ids...)
 }
 
 // SetEntityRelationshipState sets the "entity_relationship_state" edge to the CustomTypeEnum entity.
@@ -6448,6 +6872,11 @@ func (_u *EntityUpdateOne) SetEntitySecurityQuestionnaireStatus(v *CustomTypeEnu
 // SetEntitySourceType sets the "entity_source_type" edge to the CustomTypeEnum entity.
 func (_u *EntityUpdateOne) SetEntitySourceType(v *CustomTypeEnum) *EntityUpdateOne {
 	return _u.SetEntitySourceTypeID(v.ID)
+}
+
+// SetEntityCategory sets the "entity_category" edge to the CustomTypeEnum entity.
+func (_u *EntityUpdateOne) SetEntityCategory(v *CustomTypeEnum) *EntityUpdateOne {
+	return _u.SetEntityCategoryID(v.ID)
 }
 
 // SetEnvironment sets the "environment" edge to the CustomTypeEnum entity.
@@ -6730,6 +7159,21 @@ func (_u *EntityUpdateOne) AddFindings(v ...*Finding) *EntityUpdateOne {
 	return _u.AddFindingIDs(ids...)
 }
 
+// AddRiskIDs adds the "risks" edge to the Risk entity by IDs.
+func (_u *EntityUpdateOne) AddRiskIDs(ids ...string) *EntityUpdateOne {
+	_u.mutation.AddRiskIDs(ids...)
+	return _u
+}
+
+// AddRisks adds the "risks" edges to the Risk entity.
+func (_u *EntityUpdateOne) AddRisks(v ...*Risk) *EntityUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRiskIDs(ids...)
+}
+
 // AddVulnerabilityIDs adds the "vulnerabilities" edge to the Vulnerability entity by IDs.
 func (_u *EntityUpdateOne) AddVulnerabilityIDs(ids ...string) *EntityUpdateOne {
 	_u.mutation.AddVulnerabilityIDs(ids...)
@@ -6949,31 +7393,31 @@ func (_u *EntityUpdateOne) ClearReviewedByIdentityHolder() *EntityUpdateOne {
 	return _u
 }
 
-// ClearCatalogEntity clears the "catalog_entity" edge to the Entity entity.
-func (_u *EntityUpdateOne) ClearCatalogEntity() *EntityUpdateOne {
-	_u.mutation.ClearCatalogEntity()
+// ClearCatalog clears the "catalog" edge to the Entity entity.
+func (_u *EntityUpdateOne) ClearCatalog() *EntityUpdateOne {
+	_u.mutation.ClearCatalog()
 	return _u
 }
 
-// ClearAdoptedEntities clears all "adopted_entities" edges to the Entity entity.
-func (_u *EntityUpdateOne) ClearAdoptedEntities() *EntityUpdateOne {
-	_u.mutation.ClearAdoptedEntities()
+// ClearAdopted clears all "adopted" edges to the Entity entity.
+func (_u *EntityUpdateOne) ClearAdopted() *EntityUpdateOne {
+	_u.mutation.ClearAdopted()
 	return _u
 }
 
-// RemoveAdoptedEntityIDs removes the "adopted_entities" edge to Entity entities by IDs.
-func (_u *EntityUpdateOne) RemoveAdoptedEntityIDs(ids ...string) *EntityUpdateOne {
-	_u.mutation.RemoveAdoptedEntityIDs(ids...)
+// RemoveAdoptedIDs removes the "adopted" edge to Entity entities by IDs.
+func (_u *EntityUpdateOne) RemoveAdoptedIDs(ids ...string) *EntityUpdateOne {
+	_u.mutation.RemoveAdoptedIDs(ids...)
 	return _u
 }
 
-// RemoveAdoptedEntities removes "adopted_entities" edges to Entity entities.
-func (_u *EntityUpdateOne) RemoveAdoptedEntities(v ...*Entity) *EntityUpdateOne {
+// RemoveAdopted removes "adopted" edges to Entity entities.
+func (_u *EntityUpdateOne) RemoveAdopted(v ...*Entity) *EntityUpdateOne {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveAdoptedEntityIDs(ids...)
+	return _u.RemoveAdoptedIDs(ids...)
 }
 
 // ClearEntityRelationshipState clears the "entity_relationship_state" edge to the CustomTypeEnum entity.
@@ -6991,6 +7435,12 @@ func (_u *EntityUpdateOne) ClearEntitySecurityQuestionnaireStatus() *EntityUpdat
 // ClearEntitySourceType clears the "entity_source_type" edge to the CustomTypeEnum entity.
 func (_u *EntityUpdateOne) ClearEntitySourceType() *EntityUpdateOne {
 	_u.mutation.ClearEntitySourceType()
+	return _u
+}
+
+// ClearEntityCategory clears the "entity_category" edge to the CustomTypeEnum entity.
+func (_u *EntityUpdateOne) ClearEntityCategory() *EntityUpdateOne {
+	_u.mutation.ClearEntityCategory()
 	return _u
 }
 
@@ -7384,6 +7834,27 @@ func (_u *EntityUpdateOne) RemoveFindings(v ...*Finding) *EntityUpdateOne {
 	return _u.RemoveFindingIDs(ids...)
 }
 
+// ClearRisks clears all "risks" edges to the Risk entity.
+func (_u *EntityUpdateOne) ClearRisks() *EntityUpdateOne {
+	_u.mutation.ClearRisks()
+	return _u
+}
+
+// RemoveRiskIDs removes the "risks" edge to Risk entities by IDs.
+func (_u *EntityUpdateOne) RemoveRiskIDs(ids ...string) *EntityUpdateOne {
+	_u.mutation.RemoveRiskIDs(ids...)
+	return _u
+}
+
+// RemoveRisks removes "risks" edges to Risk entities.
+func (_u *EntityUpdateOne) RemoveRisks(v ...*Risk) *EntityUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRiskIDs(ids...)
+}
+
 // ClearVulnerabilities clears all "vulnerabilities" edges to the Vulnerability entity.
 func (_u *EntityUpdateOne) ClearVulnerabilities() *EntityUpdateOne {
 	_u.mutation.ClearVulnerabilities()
@@ -7645,6 +8116,11 @@ func (_u *EntityUpdateOne) check() error {
 			return &ValidationError{Name: "logo_remote_url", err: fmt.Errorf(`generated: validator failed for field "Entity.logo_remote_url": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.VatNumber(); ok {
+		if err := entity.VatNumberValidator(v); err != nil {
+			return &ValidationError{Name: "vat_number", err: fmt.Errorf(`generated: validator failed for field "Entity.vat_number": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -7760,6 +8236,18 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 	if _u.mutation.IntegrationRunIDCleared() {
 		_spec.ClearField(entity.FieldIntegrationRunID, field.TypeString)
 	}
+	if value, ok := _u.mutation.SourceKey(); ok {
+		_spec.SetField(entity.FieldSourceKey, field.TypeString, value)
+	}
+	if _u.mutation.SourceKeyCleared() {
+		_spec.ClearField(entity.FieldSourceKey, field.TypeString)
+	}
+	if value, ok := _u.mutation.ExternalID(); ok {
+		_spec.SetField(entity.FieldExternalID, field.TypeString, value)
+	}
+	if _u.mutation.ExternalIDCleared() {
+		_spec.ClearField(entity.FieldExternalID, field.TypeString)
+	}
 	if value, ok := _u.mutation.InternalOwner(); ok {
 		_spec.SetField(entity.FieldInternalOwner, field.TypeString, value)
 	}
@@ -7799,8 +8287,17 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 	if _u.mutation.ExternallyVisibleCleared() {
 		_spec.ClearField(entity.FieldExternallyVisible, field.TypeBool)
 	}
-	if _u.mutation.CatalogEntityKeyCleared() {
-		_spec.ClearField(entity.FieldCatalogEntityKey, field.TypeString)
+	if value, ok := _u.mutation.CatalogKey(); ok {
+		_spec.SetField(entity.FieldCatalogKey, field.TypeString, value)
+	}
+	if _u.mutation.CatalogKeyCleared() {
+		_spec.ClearField(entity.FieldCatalogKey, field.TypeString)
+	}
+	if value, ok := _u.mutation.RawIngestPayload(); ok {
+		_spec.SetField(entity.FieldRawIngestPayload, field.TypeJSON, value)
+	}
+	if _u.mutation.RawIngestPayloadCleared() {
+		_spec.ClearField(entity.FieldRawIngestPayload, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.EntityRelationshipStateName(); ok {
 		_spec.SetField(entity.FieldEntityRelationshipStateName, field.TypeString, value)
@@ -7819,6 +8316,12 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 	}
 	if _u.mutation.EntitySourceTypeNameCleared() {
 		_spec.ClearField(entity.FieldEntitySourceTypeName, field.TypeString)
+	}
+	if value, ok := _u.mutation.EntityCategoryName(); ok {
+		_spec.SetField(entity.FieldEntityCategoryName, field.TypeString, value)
+	}
+	if _u.mutation.EntityCategoryNameCleared() {
+		_spec.ClearField(entity.FieldEntityCategoryName, field.TypeString)
 	}
 	if value, ok := _u.mutation.EnvironmentName(); ok {
 		_spec.SetField(entity.FieldEnvironmentName, field.TypeString, value)
@@ -8067,17 +8570,23 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 	if _u.mutation.LogoRemoteURLCleared() {
 		_spec.ClearField(entity.FieldLogoRemoteURL, field.TypeString)
 	}
-	if value, ok := _u.mutation.ExternalID(); ok {
-		_spec.SetField(entity.FieldExternalID, field.TypeString, value)
-	}
-	if _u.mutation.ExternalIDCleared() {
-		_spec.ClearField(entity.FieldExternalID, field.TypeString)
-	}
 	if value, ok := _u.mutation.ObservedAt(); ok {
 		_spec.SetField(entity.FieldObservedAt, field.TypeTime, value)
 	}
 	if _u.mutation.ObservedAtCleared() {
 		_spec.ClearField(entity.FieldObservedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.VatNumber(); ok {
+		_spec.SetField(entity.FieldVatNumber, field.TypeString, value)
+	}
+	if _u.mutation.VatNumberCleared() {
+		_spec.ClearField(entity.FieldVatNumber, field.TypeString)
+	}
+	if value, ok := _u.mutation.Address(); ok {
+		_spec.SetField(entity.FieldAddress, field.TypeJSON, value)
+	}
+	if _u.mutation.AddressCleared() {
+		_spec.ClearField(entity.FieldAddress, field.TypeJSON)
 	}
 	if _u.mutation.IntegrationRunsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -8388,12 +8897,12 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.CatalogEntityCleared() {
+	if _u.mutation.CatalogCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   entity.CatalogEntityTable,
-			Columns: []string{entity.CatalogEntityColumn},
+			Table:   entity.CatalogTable,
+			Columns: []string{entity.CatalogColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -8401,12 +8910,12 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.CatalogEntityIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.CatalogIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   entity.CatalogEntityTable,
-			Columns: []string{entity.CatalogEntityColumn},
+			Table:   entity.CatalogTable,
+			Columns: []string{entity.CatalogColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -8417,12 +8926,12 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.AdoptedEntitiesCleared() {
+	if _u.mutation.AdoptedCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   entity.AdoptedEntitiesTable,
-			Columns: []string{entity.AdoptedEntitiesColumn},
+			Table:   entity.AdoptedTable,
+			Columns: []string{entity.AdoptedColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -8430,12 +8939,12 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedAdoptedEntitiesIDs(); len(nodes) > 0 && !_u.mutation.AdoptedEntitiesCleared() {
+	if nodes := _u.mutation.RemovedAdoptedIDs(); len(nodes) > 0 && !_u.mutation.AdoptedCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   entity.AdoptedEntitiesTable,
-			Columns: []string{entity.AdoptedEntitiesColumn},
+			Table:   entity.AdoptedTable,
+			Columns: []string{entity.AdoptedColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -8446,12 +8955,12 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.AdoptedEntitiesIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.AdoptedIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   entity.AdoptedEntitiesTable,
-			Columns: []string{entity.AdoptedEntitiesColumn},
+			Table:   entity.AdoptedTable,
+			Columns: []string{entity.AdoptedColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
@@ -8539,6 +9048,35 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 			Inverse: false,
 			Table:   entity.EntitySourceTypeTable,
 			Columns: []string{entity.EntitySourceTypeColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(customtypeenum.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EntityCategoryCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entity.EntityCategoryTable,
+			Columns: []string{entity.EntityCategoryColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(customtypeenum.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EntityCategoryIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entity.EntityCategoryTable,
+			Columns: []string{entity.EntityCategoryColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(customtypeenum.FieldID, field.TypeString),
@@ -9410,6 +9948,51 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(finding.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.RisksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   entity.RisksTable,
+			Columns: entity.RisksPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(risk.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRisksIDs(); len(nodes) > 0 && !_u.mutation.RisksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   entity.RisksTable,
+			Columns: entity.RisksPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(risk.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RisksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   entity.RisksTable,
+			Columns: entity.RisksPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(risk.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

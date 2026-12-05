@@ -5,17 +5,21 @@ import (
 	"errors"
 	"time"
 
+	"github.com/samber/lo"
 	echo "github.com/theopenlane/echox"
 	"github.com/theopenlane/iam/auth"
 
 	"github.com/theopenlane/core/common/enums"
 	models "github.com/theopenlane/core/common/openapi"
 
+	"github.com/theopenlane/logx"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessmentresponse"
+	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 )
 
 // GetQuestionnaire retrieves questionnaire template configuration for authenticated anonymous users
@@ -55,7 +59,7 @@ func (h *Handler) GetQuestionnaire(ctx echo.Context) error {
 		query := h.DBClient.AssessmentResponse.Query().
 			Where(
 				assessmentresponse.AssessmentIDEQ(assessmentID),
-				assessmentresponse.EmailEQ(email),
+				assessmentresponse.EmailEqualFold(email),
 				assessmentresponse.IsTestEQ(isPreview),
 			)
 
@@ -105,9 +109,13 @@ func (h *Handler) GetQuestionnaire(ctx echo.Context) error {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
+	orgID := lo.CoalesceOrEmpty(caller.OrganizationID, assessment.OwnerID)
+
 	response := models.GetQuestionnaireResponse{
-		Jsonconfig: assessment.Jsonconfig,
-		UISchema:   assessment.Uischema,
+		Jsonconfig:     assessment.Jsonconfig,
+		UISchema:       assessment.Uischema,
+		RemoveBranding: assessment.RemoveBranding,
+		Logo:           h.resolveOrgLogo(internalCtx, orgID),
 	}
 
 	if assessment.Edges.Template != nil {
@@ -120,6 +128,44 @@ func (h *Handler) GetQuestionnaire(ctx echo.Context) error {
 	}
 
 	return h.Success(ctx, response)
+}
+
+func (h *Handler) resolveOrgLogo(ctx context.Context, orgID string) models.AssessmentLogo {
+	org, err := h.DBClient.Organization.Query().
+		Where(organization.IDEQ(orgID)).
+		Select(
+			organization.FieldAvatarRemoteURL,
+			organization.FieldAvatarLocalFileID,
+		).
+		WithAvatarFile().
+		Only(ctx)
+	if err != nil {
+		logx.FromContext(ctx).Warn().Err(err).Msg("could not fetch organization for logo")
+		return models.AssessmentLogo{}
+	}
+
+	res := models.AssessmentLogo{
+		LogoRemoteURL: lo.FromPtr(org.AvatarRemoteURL),
+	}
+
+	avatarFile := org.Edges.AvatarFile
+	if avatarFile == nil {
+		return res
+	}
+
+	f := interceptors.StorageFileFromEnt(avatarFile)
+
+	expiryDuration := 2 * time.Hour //nolint:mnd
+
+	presignedURL, err := h.ObjectStore.GetPresignedURL(ctx, f, expiryDuration)
+	if err != nil {
+		logx.FromContext(ctx).Warn().Err(err).Msg("could not get presigned URL for org avatar")
+		return res
+	}
+
+	res.LogoURL = presignedURL
+
+	return res
 }
 
 // SubmitQuestionnaire submits questionnaire response data for authenticated anonymous users
@@ -160,6 +206,10 @@ func (h *Handler) SubmitQuestionnaire(ctx echo.Context) error {
 
 		internalCtx = auth.ActiveAssessmentIDKey.Set(internalCtx, assessmentID)
 	} else {
+		// anonymous callers without an assessment in their token, such as trust center visitors, and userless callers cannot submit
+		if caller.IsAnonymous() || auth.IsUserlessContext(reqCtx) {
+			return h.Unauthorized(ctx, ErrUnauthorized)
+		}
 
 		// for regular/normal authenticated users, we expect the assessment id to be passed
 		// in the request by the client.

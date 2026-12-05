@@ -3,21 +3,23 @@ package handlers
 import (
 	"context"
 	"errors"
+	"net/http"
 	"strings"
 
 	echo "github.com/theopenlane/echox"
 	"golang.org/x/oauth2"
 
-	"github.com/theopenlane/utils/rout"
-
+	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/providers/github"
 	"github.com/theopenlane/iam/providers/google"
 
 	"github.com/theopenlane/core/common/enums"
 	models "github.com/theopenlane/core/common/openapi"
+	"github.com/theopenlane/logx"
+
 	"github.com/theopenlane/core/v2/internal/ent/privacy/token"
 	entval "github.com/theopenlane/core/v2/internal/ent/validator"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	sso "github.com/theopenlane/core/v2/pkg/ssoutils"
 )
 
 // OauthRegister returns the TokenResponse for a verified authenticated external oauth user
@@ -62,8 +64,36 @@ func (h *Handler) OauthRegister(ctx echo.Context) error {
 		}
 	}
 
-	// create claims for verified user
-	auth, err := h.AuthManager.GenerateOauthAuthSession(reqCtx, ctx.Response().Writer, user, *in)
+	readCtx := auth.WithInternalReadContext(reqCtx)
+
+	orgID := in.OrgID
+	if orgID == "" {
+		orgID, err = h.getUserDefaultOrgID(readCtx, user.ID)
+		if err != nil {
+			return h.InternalServerError(ctx, ErrProcessingRequest)
+		}
+	}
+
+	orgStatus, err := h.fetchSSOStatus(readCtx, orgID, user.ID)
+	if err != nil {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to resolve sso enforcement for user")
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	if orgStatus.Enforced {
+		return ctx.Redirect(http.StatusFound, sso.SSOLogin(ctx.Echo(), orgID))
+	}
+
+	switch {
+	case user.Edges.Setting.IsTfaEnabled:
+		return h.startTFAAuthentication(ctx, user.ID, in.OrgID)
+	case orgStatus.OrgTFAEnforced:
+		return h.startTFAEnrollment(ctx, user, in.OrgID)
+	}
+
+	// create claims for verified user, with the user as the caller so the org access check runs
+	authData, err := h.AuthManager.GenerateOauthAuthSession(setAuthenticatedContext(ctxWithToken, user), ctx.Response().Writer, user, *in)
 	if err != nil {
 		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to create new auth session")
 
@@ -71,10 +101,10 @@ func (h *Handler) OauthRegister(ctx echo.Context) error {
 	}
 
 	out := models.LoginResponse{
-		Reply:      rout.Reply{Success: true},
+		Success:    true,
 		TFAEnabled: user.Edges.Setting.IsTfaEnabled,
 		Message:    "success",
-		AuthData:   *auth,
+		AuthData:   *authData,
 	}
 
 	// Return the access token

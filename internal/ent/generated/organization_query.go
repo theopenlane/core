@@ -21,6 +21,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/asset"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaign"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaigntarget"
+	"github.com/theopenlane/core/v2/internal/ent/generated/checkresult"
 	"github.com/theopenlane/core/v2/internal/ent/generated/contact"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/controlimplementation"
@@ -58,6 +59,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationpreference"
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
+	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmodule"
@@ -70,9 +72,12 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/procedure"
 	"github.com/theopenlane/core/v2/internal/ent/generated/program"
 	"github.com/theopenlane/core/v2/internal/ent/generated/remediation"
+	"github.com/theopenlane/core/v2/internal/ent/generated/report"
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
 	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelink"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelinkaccessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sladefinition"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
@@ -96,7 +101,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/workflowobjectref"
 	"github.com/theopenlane/core/v2/internal/ent/generated/workflowproposal"
 
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // OrganizationQuery is the builder for querying Organization entities.
@@ -149,9 +154,12 @@ type OrganizationQuery struct {
 	withProgramCreators                         *GroupQuery
 	withProgramMembershipCreators               *GroupQuery
 	withRemediationCreators                     *GroupQuery
+	withReportCreators                          *GroupQuery
+	withReportMembershipCreators                *GroupQuery
 	withReviewCreators                          *GroupQuery
 	withRiskCreators                            *GroupQuery
 	withScanCreators                            *GroupQuery
+	withShareLinkCreators                       *GroupQuery
 	withSLADefinitionCreators                   *GroupQuery
 	withStandardCreators                        *GroupQuery
 	withSubcontrolCreators                      *GroupQuery
@@ -173,18 +181,21 @@ type OrganizationQuery struct {
 	withVendorScoringConfigCreators             *GroupQuery
 	withVulnerabilityCreators                   *GroupQuery
 	withWorkflowDefinitionCreators              *GroupQuery
-	withCampaignsManager                        *GroupQuery
+	withCampaignManager                         *GroupQuery
 	withComplianceManager                       *GroupQuery
 	withGroupManager                            *GroupQuery
-	withPoliciesManager                         *GroupQuery
+	withIntegrationManager                      *GroupQuery
+	withPolicyManager                           *GroupQuery
 	withRegistryManager                         *GroupQuery
 	withRiskManager                             *GroupQuery
+	withShareLinkManager                        *GroupQuery
 	withTrustCenterManager                      *GroupQuery
-	withWorkflowsManager                        *GroupQuery
+	withWorkflowManager                         *GroupQuery
 	withParent                                  *OrganizationQuery
 	withChildren                                *OrganizationQuery
 	withSetting                                 *OrganizationSettingQuery
 	withPersonalAccessTokens                    *PersonalAccessTokenQuery
+	withBrandingSetting                         *OrganizationBrandingSettingQuery
 	withAPITokens                               *APITokenQuery
 	withEmailTemplates                          *EmailTemplateQuery
 	withIntegrationWebhooks                     *IntegrationWebhookQuery
@@ -216,6 +227,7 @@ type OrganizationQuery struct {
 	withNotes                                   *NoteQuery
 	withTasks                                   *TaskQuery
 	withPrograms                                *ProgramQuery
+	withReports                                 *ReportQuery
 	withSystemDetails                           *SystemDetailQuery
 	withProcedures                              *ProcedureQuery
 	withInternalPolicies                        *InternalPolicyQuery
@@ -263,6 +275,9 @@ type OrganizationQuery struct {
 	withDiscussions                             *DiscussionQuery
 	withVendorScoringConfigs                    *VendorScoringConfigQuery
 	withVendorRiskScores                        *VendorRiskScoreQuery
+	withCheckResults                            *CheckResultQuery
+	withShareLinks                              *ShareLinkQuery
+	withShareLinkAccessEvents                   *ShareLinkAccessEventQuery
 	withMembers                                 *OrgMembershipQuery
 	loadTotal                                   []func(context.Context, []*Organization) error
 	modifiers                                   []func(*sql.Selector)
@@ -309,9 +324,12 @@ type OrganizationQuery struct {
 	withNamedProgramCreators                    map[string]*GroupQuery
 	withNamedProgramMembershipCreators          map[string]*GroupQuery
 	withNamedRemediationCreators                map[string]*GroupQuery
+	withNamedReportCreators                     map[string]*GroupQuery
+	withNamedReportMembershipCreators           map[string]*GroupQuery
 	withNamedReviewCreators                     map[string]*GroupQuery
 	withNamedRiskCreators                       map[string]*GroupQuery
 	withNamedScanCreators                       map[string]*GroupQuery
+	withNamedShareLinkCreators                  map[string]*GroupQuery
 	withNamedSLADefinitionCreators              map[string]*GroupQuery
 	withNamedStandardCreators                   map[string]*GroupQuery
 	withNamedSubcontrolCreators                 map[string]*GroupQuery
@@ -333,14 +351,16 @@ type OrganizationQuery struct {
 	withNamedVendorScoringConfigCreators        map[string]*GroupQuery
 	withNamedVulnerabilityCreators              map[string]*GroupQuery
 	withNamedWorkflowDefinitionCreators         map[string]*GroupQuery
-	withNamedCampaignsManager                   map[string]*GroupQuery
+	withNamedCampaignManager                    map[string]*GroupQuery
 	withNamedComplianceManager                  map[string]*GroupQuery
 	withNamedGroupManager                       map[string]*GroupQuery
-	withNamedPoliciesManager                    map[string]*GroupQuery
+	withNamedIntegrationManager                 map[string]*GroupQuery
+	withNamedPolicyManager                      map[string]*GroupQuery
 	withNamedRegistryManager                    map[string]*GroupQuery
 	withNamedRiskManager                        map[string]*GroupQuery
+	withNamedShareLinkManager                   map[string]*GroupQuery
 	withNamedTrustCenterManager                 map[string]*GroupQuery
-	withNamedWorkflowsManager                   map[string]*GroupQuery
+	withNamedWorkflowManager                    map[string]*GroupQuery
 	withNamedChildren                           map[string]*OrganizationQuery
 	withNamedPersonalAccessTokens               map[string]*PersonalAccessTokenQuery
 	withNamedAPITokens                          map[string]*APITokenQuery
@@ -373,6 +393,7 @@ type OrganizationQuery struct {
 	withNamedNotes                              map[string]*NoteQuery
 	withNamedTasks                              map[string]*TaskQuery
 	withNamedPrograms                           map[string]*ProgramQuery
+	withNamedReports                            map[string]*ReportQuery
 	withNamedSystemDetails                      map[string]*SystemDetailQuery
 	withNamedProcedures                         map[string]*ProcedureQuery
 	withNamedInternalPolicies                   map[string]*InternalPolicyQuery
@@ -420,6 +441,9 @@ type OrganizationQuery struct {
 	withNamedDiscussions                        map[string]*DiscussionQuery
 	withNamedVendorScoringConfigs               map[string]*VendorScoringConfigQuery
 	withNamedVendorRiskScores                   map[string]*VendorRiskScoreQuery
+	withNamedCheckResults                       map[string]*CheckResultQuery
+	withNamedShareLinks                         map[string]*ShareLinkQuery
+	withNamedShareLinkAccessEvents              map[string]*ShareLinkAccessEventQuery
 	withNamedMembers                            map[string]*OrgMembershipQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -1403,6 +1427,50 @@ func (_q *OrganizationQuery) QueryRemediationCreators() *GroupQuery {
 	return query
 }
 
+// QueryReportCreators chains the current query on the "report_creators" edge.
+func (_q *OrganizationQuery) QueryReportCreators() *GroupQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.ReportCreatorsTable, organization.ReportCreatorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryReportMembershipCreators chains the current query on the "report_membership_creators" edge.
+func (_q *OrganizationQuery) QueryReportMembershipCreators() *GroupQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.ReportMembershipCreatorsTable, organization.ReportMembershipCreatorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryReviewCreators chains the current query on the "review_creators" edge.
 func (_q *OrganizationQuery) QueryReviewCreators() *GroupQuery {
 	query := (&GroupClient{config: _q.config}).Query()
@@ -1462,6 +1530,28 @@ func (_q *OrganizationQuery) QueryScanCreators() *GroupQuery {
 			sqlgraph.From(organization.Table, organization.FieldID, selector),
 			sqlgraph.To(group.Table, group.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, organization.ScanCreatorsTable, organization.ScanCreatorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryShareLinkCreators chains the current query on the "share_link_creators" edge.
+func (_q *OrganizationQuery) QueryShareLinkCreators() *GroupQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.ShareLinkCreatorsTable, organization.ShareLinkCreatorsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -1931,8 +2021,8 @@ func (_q *OrganizationQuery) QueryWorkflowDefinitionCreators() *GroupQuery {
 	return query
 }
 
-// QueryCampaignsManager chains the current query on the "campaigns_manager" edge.
-func (_q *OrganizationQuery) QueryCampaignsManager() *GroupQuery {
+// QueryCampaignManager chains the current query on the "campaign_manager" edge.
+func (_q *OrganizationQuery) QueryCampaignManager() *GroupQuery {
 	query := (&GroupClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -1945,7 +2035,7 @@ func (_q *OrganizationQuery) QueryCampaignsManager() *GroupQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(organization.Table, organization.FieldID, selector),
 			sqlgraph.To(group.Table, group.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, organization.CampaignsManagerTable, organization.CampaignsManagerColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.CampaignManagerTable, organization.CampaignManagerColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -1997,8 +2087,8 @@ func (_q *OrganizationQuery) QueryGroupManager() *GroupQuery {
 	return query
 }
 
-// QueryPoliciesManager chains the current query on the "policies_manager" edge.
-func (_q *OrganizationQuery) QueryPoliciesManager() *GroupQuery {
+// QueryIntegrationManager chains the current query on the "integration_manager" edge.
+func (_q *OrganizationQuery) QueryIntegrationManager() *GroupQuery {
 	query := (&GroupClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -2011,7 +2101,29 @@ func (_q *OrganizationQuery) QueryPoliciesManager() *GroupQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(organization.Table, organization.FieldID, selector),
 			sqlgraph.To(group.Table, group.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, organization.PoliciesManagerTable, organization.PoliciesManagerColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.IntegrationManagerTable, organization.IntegrationManagerColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryPolicyManager chains the current query on the "policy_manager" edge.
+func (_q *OrganizationQuery) QueryPolicyManager() *GroupQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.PolicyManagerTable, organization.PolicyManagerColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2063,6 +2175,28 @@ func (_q *OrganizationQuery) QueryRiskManager() *GroupQuery {
 	return query
 }
 
+// QueryShareLinkManager chains the current query on the "share_link_manager" edge.
+func (_q *OrganizationQuery) QueryShareLinkManager() *GroupQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.ShareLinkManagerTable, organization.ShareLinkManagerColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryTrustCenterManager chains the current query on the "trust_center_manager" edge.
 func (_q *OrganizationQuery) QueryTrustCenterManager() *GroupQuery {
 	query := (&GroupClient{config: _q.config}).Query()
@@ -2085,8 +2219,8 @@ func (_q *OrganizationQuery) QueryTrustCenterManager() *GroupQuery {
 	return query
 }
 
-// QueryWorkflowsManager chains the current query on the "workflows_manager" edge.
-func (_q *OrganizationQuery) QueryWorkflowsManager() *GroupQuery {
+// QueryWorkflowManager chains the current query on the "workflow_manager" edge.
+func (_q *OrganizationQuery) QueryWorkflowManager() *GroupQuery {
 	query := (&GroupClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -2099,7 +2233,7 @@ func (_q *OrganizationQuery) QueryWorkflowsManager() *GroupQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(organization.Table, organization.FieldID, selector),
 			sqlgraph.To(group.Table, group.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, organization.WorkflowsManagerTable, organization.WorkflowsManagerColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.WorkflowManagerTable, organization.WorkflowManagerColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2188,6 +2322,28 @@ func (_q *OrganizationQuery) QueryPersonalAccessTokens() *PersonalAccessTokenQue
 			sqlgraph.From(organization.Table, organization.FieldID, selector),
 			sqlgraph.To(personalaccesstoken.Table, personalaccesstoken.FieldID),
 			sqlgraph.Edge(sqlgraph.M2M, false, organization.PersonalAccessTokensTable, organization.PersonalAccessTokensPrimaryKey...),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryBrandingSetting chains the current query on the "branding_setting" edge.
+func (_q *OrganizationQuery) QueryBrandingSetting() *OrganizationBrandingSettingQuery {
+	query := (&OrganizationBrandingSettingClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(organizationbrandingsetting.Table, organizationbrandingsetting.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, organization.BrandingSettingTable, organization.BrandingSettingColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2870,6 +3026,28 @@ func (_q *OrganizationQuery) QueryPrograms() *ProgramQuery {
 			sqlgraph.From(organization.Table, organization.FieldID, selector),
 			sqlgraph.To(program.Table, program.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, organization.ProgramsTable, organization.ProgramsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryReports chains the current query on the "reports" edge.
+func (_q *OrganizationQuery) QueryReports() *ReportQuery {
+	query := (&ReportClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(report.Table, report.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.ReportsTable, organization.ReportsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -3911,6 +4089,72 @@ func (_q *OrganizationQuery) QueryVendorRiskScores() *VendorRiskScoreQuery {
 	return query
 }
 
+// QueryCheckResults chains the current query on the "check_results" edge.
+func (_q *OrganizationQuery) QueryCheckResults() *CheckResultQuery {
+	query := (&CheckResultClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(checkresult.Table, checkresult.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.CheckResultsTable, organization.CheckResultsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryShareLinks chains the current query on the "share_links" edge.
+func (_q *OrganizationQuery) QueryShareLinks() *ShareLinkQuery {
+	query := (&ShareLinkClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(sharelink.Table, sharelink.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.ShareLinksTable, organization.ShareLinksColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryShareLinkAccessEvents chains the current query on the "share_link_access_events" edge.
+func (_q *OrganizationQuery) QueryShareLinkAccessEvents() *ShareLinkAccessEventQuery {
+	query := (&ShareLinkAccessEventClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(sharelinkaccessevent.Table, sharelinkaccessevent.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.ShareLinkAccessEventsTable, organization.ShareLinkAccessEventsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryMembers chains the current query on the "members" edge.
 func (_q *OrganizationQuery) QueryMembers() *OrgMembershipQuery {
 	query := (&OrgMembershipClient{config: _q.config}).Query()
@@ -4168,9 +4412,12 @@ func (_q *OrganizationQuery) Clone() *OrganizationQuery {
 		withProgramCreators:                    _q.withProgramCreators.Clone(),
 		withProgramMembershipCreators:          _q.withProgramMembershipCreators.Clone(),
 		withRemediationCreators:                _q.withRemediationCreators.Clone(),
+		withReportCreators:                     _q.withReportCreators.Clone(),
+		withReportMembershipCreators:           _q.withReportMembershipCreators.Clone(),
 		withReviewCreators:                     _q.withReviewCreators.Clone(),
 		withRiskCreators:                       _q.withRiskCreators.Clone(),
 		withScanCreators:                       _q.withScanCreators.Clone(),
+		withShareLinkCreators:                  _q.withShareLinkCreators.Clone(),
 		withSLADefinitionCreators:              _q.withSLADefinitionCreators.Clone(),
 		withStandardCreators:                   _q.withStandardCreators.Clone(),
 		withSubcontrolCreators:                 _q.withSubcontrolCreators.Clone(),
@@ -4192,18 +4439,21 @@ func (_q *OrganizationQuery) Clone() *OrganizationQuery {
 		withVendorScoringConfigCreators:        _q.withVendorScoringConfigCreators.Clone(),
 		withVulnerabilityCreators:              _q.withVulnerabilityCreators.Clone(),
 		withWorkflowDefinitionCreators:         _q.withWorkflowDefinitionCreators.Clone(),
-		withCampaignsManager:                   _q.withCampaignsManager.Clone(),
+		withCampaignManager:                    _q.withCampaignManager.Clone(),
 		withComplianceManager:                  _q.withComplianceManager.Clone(),
 		withGroupManager:                       _q.withGroupManager.Clone(),
-		withPoliciesManager:                    _q.withPoliciesManager.Clone(),
+		withIntegrationManager:                 _q.withIntegrationManager.Clone(),
+		withPolicyManager:                      _q.withPolicyManager.Clone(),
 		withRegistryManager:                    _q.withRegistryManager.Clone(),
 		withRiskManager:                        _q.withRiskManager.Clone(),
+		withShareLinkManager:                   _q.withShareLinkManager.Clone(),
 		withTrustCenterManager:                 _q.withTrustCenterManager.Clone(),
-		withWorkflowsManager:                   _q.withWorkflowsManager.Clone(),
+		withWorkflowManager:                    _q.withWorkflowManager.Clone(),
 		withParent:                             _q.withParent.Clone(),
 		withChildren:                           _q.withChildren.Clone(),
 		withSetting:                            _q.withSetting.Clone(),
 		withPersonalAccessTokens:               _q.withPersonalAccessTokens.Clone(),
+		withBrandingSetting:                    _q.withBrandingSetting.Clone(),
 		withAPITokens:                          _q.withAPITokens.Clone(),
 		withEmailTemplates:                     _q.withEmailTemplates.Clone(),
 		withIntegrationWebhooks:                _q.withIntegrationWebhooks.Clone(),
@@ -4235,6 +4485,7 @@ func (_q *OrganizationQuery) Clone() *OrganizationQuery {
 		withNotes:                              _q.withNotes.Clone(),
 		withTasks:                              _q.withTasks.Clone(),
 		withPrograms:                           _q.withPrograms.Clone(),
+		withReports:                            _q.withReports.Clone(),
 		withSystemDetails:                      _q.withSystemDetails.Clone(),
 		withProcedures:                         _q.withProcedures.Clone(),
 		withInternalPolicies:                   _q.withInternalPolicies.Clone(),
@@ -4282,6 +4533,9 @@ func (_q *OrganizationQuery) Clone() *OrganizationQuery {
 		withDiscussions:                        _q.withDiscussions.Clone(),
 		withVendorScoringConfigs:               _q.withVendorScoringConfigs.Clone(),
 		withVendorRiskScores:                   _q.withVendorRiskScores.Clone(),
+		withCheckResults:                       _q.withCheckResults.Clone(),
+		withShareLinks:                         _q.withShareLinks.Clone(),
+		withShareLinkAccessEvents:              _q.withShareLinkAccessEvents.Clone(),
 		withMembers:                            _q.withMembers.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -4763,6 +5017,28 @@ func (_q *OrganizationQuery) WithRemediationCreators(opts ...func(*GroupQuery)) 
 	return _q
 }
 
+// WithReportCreators tells the query-builder to eager-load the nodes that are connected to
+// the "report_creators" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithReportCreators(opts ...func(*GroupQuery)) *OrganizationQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withReportCreators = query
+	return _q
+}
+
+// WithReportMembershipCreators tells the query-builder to eager-load the nodes that are connected to
+// the "report_membership_creators" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithReportMembershipCreators(opts ...func(*GroupQuery)) *OrganizationQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withReportMembershipCreators = query
+	return _q
+}
+
 // WithReviewCreators tells the query-builder to eager-load the nodes that are connected to
 // the "review_creators" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *OrganizationQuery) WithReviewCreators(opts ...func(*GroupQuery)) *OrganizationQuery {
@@ -4793,6 +5069,17 @@ func (_q *OrganizationQuery) WithScanCreators(opts ...func(*GroupQuery)) *Organi
 		opt(query)
 	}
 	_q.withScanCreators = query
+	return _q
+}
+
+// WithShareLinkCreators tells the query-builder to eager-load the nodes that are connected to
+// the "share_link_creators" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithShareLinkCreators(opts ...func(*GroupQuery)) *OrganizationQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withShareLinkCreators = query
 	return _q
 }
 
@@ -5027,14 +5314,14 @@ func (_q *OrganizationQuery) WithWorkflowDefinitionCreators(opts ...func(*GroupQ
 	return _q
 }
 
-// WithCampaignsManager tells the query-builder to eager-load the nodes that are connected to
-// the "campaigns_manager" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *OrganizationQuery) WithCampaignsManager(opts ...func(*GroupQuery)) *OrganizationQuery {
+// WithCampaignManager tells the query-builder to eager-load the nodes that are connected to
+// the "campaign_manager" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithCampaignManager(opts ...func(*GroupQuery)) *OrganizationQuery {
 	query := (&GroupClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withCampaignsManager = query
+	_q.withCampaignManager = query
 	return _q
 }
 
@@ -5060,14 +5347,25 @@ func (_q *OrganizationQuery) WithGroupManager(opts ...func(*GroupQuery)) *Organi
 	return _q
 }
 
-// WithPoliciesManager tells the query-builder to eager-load the nodes that are connected to
-// the "policies_manager" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *OrganizationQuery) WithPoliciesManager(opts ...func(*GroupQuery)) *OrganizationQuery {
+// WithIntegrationManager tells the query-builder to eager-load the nodes that are connected to
+// the "integration_manager" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithIntegrationManager(opts ...func(*GroupQuery)) *OrganizationQuery {
 	query := (&GroupClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withPoliciesManager = query
+	_q.withIntegrationManager = query
+	return _q
+}
+
+// WithPolicyManager tells the query-builder to eager-load the nodes that are connected to
+// the "policy_manager" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithPolicyManager(opts ...func(*GroupQuery)) *OrganizationQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withPolicyManager = query
 	return _q
 }
 
@@ -5093,6 +5391,17 @@ func (_q *OrganizationQuery) WithRiskManager(opts ...func(*GroupQuery)) *Organiz
 	return _q
 }
 
+// WithShareLinkManager tells the query-builder to eager-load the nodes that are connected to
+// the "share_link_manager" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithShareLinkManager(opts ...func(*GroupQuery)) *OrganizationQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withShareLinkManager = query
+	return _q
+}
+
 // WithTrustCenterManager tells the query-builder to eager-load the nodes that are connected to
 // the "trust_center_manager" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *OrganizationQuery) WithTrustCenterManager(opts ...func(*GroupQuery)) *OrganizationQuery {
@@ -5104,14 +5413,14 @@ func (_q *OrganizationQuery) WithTrustCenterManager(opts ...func(*GroupQuery)) *
 	return _q
 }
 
-// WithWorkflowsManager tells the query-builder to eager-load the nodes that are connected to
-// the "workflows_manager" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *OrganizationQuery) WithWorkflowsManager(opts ...func(*GroupQuery)) *OrganizationQuery {
+// WithWorkflowManager tells the query-builder to eager-load the nodes that are connected to
+// the "workflow_manager" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithWorkflowManager(opts ...func(*GroupQuery)) *OrganizationQuery {
 	query := (&GroupClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withWorkflowsManager = query
+	_q.withWorkflowManager = query
 	return _q
 }
 
@@ -5156,6 +5465,17 @@ func (_q *OrganizationQuery) WithPersonalAccessTokens(opts ...func(*PersonalAcce
 		opt(query)
 	}
 	_q.withPersonalAccessTokens = query
+	return _q
+}
+
+// WithBrandingSetting tells the query-builder to eager-load the nodes that are connected to
+// the "branding_setting" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithBrandingSetting(opts ...func(*OrganizationBrandingSettingQuery)) *OrganizationQuery {
+	query := (&OrganizationBrandingSettingClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withBrandingSetting = query
 	return _q
 }
 
@@ -5497,6 +5817,17 @@ func (_q *OrganizationQuery) WithPrograms(opts ...func(*ProgramQuery)) *Organiza
 		opt(query)
 	}
 	_q.withPrograms = query
+	return _q
+}
+
+// WithReports tells the query-builder to eager-load the nodes that are connected to
+// the "reports" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithReports(opts ...func(*ReportQuery)) *OrganizationQuery {
+	query := (&ReportClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withReports = query
 	return _q
 }
 
@@ -6017,6 +6348,39 @@ func (_q *OrganizationQuery) WithVendorRiskScores(opts ...func(*VendorRiskScoreQ
 	return _q
 }
 
+// WithCheckResults tells the query-builder to eager-load the nodes that are connected to
+// the "check_results" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithCheckResults(opts ...func(*CheckResultQuery)) *OrganizationQuery {
+	query := (&CheckResultClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withCheckResults = query
+	return _q
+}
+
+// WithShareLinks tells the query-builder to eager-load the nodes that are connected to
+// the "share_links" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithShareLinks(opts ...func(*ShareLinkQuery)) *OrganizationQuery {
+	query := (&ShareLinkClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withShareLinks = query
+	return _q
+}
+
+// WithShareLinkAccessEvents tells the query-builder to eager-load the nodes that are connected to
+// the "share_link_access_events" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithShareLinkAccessEvents(opts ...func(*ShareLinkAccessEventQuery)) *OrganizationQuery {
+	query := (&ShareLinkAccessEventClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withShareLinkAccessEvents = query
+	return _q
+}
+
 // WithMembers tells the query-builder to eager-load the nodes that are connected to
 // the "members" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *OrganizationQuery) WithMembers(opts ...func(*OrgMembershipQuery)) *OrganizationQuery {
@@ -6112,7 +6476,7 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	var (
 		nodes       = []*Organization{}
 		_spec       = _q.querySpec()
-		loadedTypes = [158]bool{
+		loadedTypes = [168]bool{
 			_q.withActionPlanCreators != nil,
 			_q.withAPITokenCreators != nil,
 			_q.withAssessmentCreators != nil,
@@ -6156,9 +6520,12 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			_q.withProgramCreators != nil,
 			_q.withProgramMembershipCreators != nil,
 			_q.withRemediationCreators != nil,
+			_q.withReportCreators != nil,
+			_q.withReportMembershipCreators != nil,
 			_q.withReviewCreators != nil,
 			_q.withRiskCreators != nil,
 			_q.withScanCreators != nil,
+			_q.withShareLinkCreators != nil,
 			_q.withSLADefinitionCreators != nil,
 			_q.withStandardCreators != nil,
 			_q.withSubcontrolCreators != nil,
@@ -6180,18 +6547,21 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			_q.withVendorScoringConfigCreators != nil,
 			_q.withVulnerabilityCreators != nil,
 			_q.withWorkflowDefinitionCreators != nil,
-			_q.withCampaignsManager != nil,
+			_q.withCampaignManager != nil,
 			_q.withComplianceManager != nil,
 			_q.withGroupManager != nil,
-			_q.withPoliciesManager != nil,
+			_q.withIntegrationManager != nil,
+			_q.withPolicyManager != nil,
 			_q.withRegistryManager != nil,
 			_q.withRiskManager != nil,
+			_q.withShareLinkManager != nil,
 			_q.withTrustCenterManager != nil,
-			_q.withWorkflowsManager != nil,
+			_q.withWorkflowManager != nil,
 			_q.withParent != nil,
 			_q.withChildren != nil,
 			_q.withSetting != nil,
 			_q.withPersonalAccessTokens != nil,
+			_q.withBrandingSetting != nil,
 			_q.withAPITokens != nil,
 			_q.withEmailTemplates != nil,
 			_q.withIntegrationWebhooks != nil,
@@ -6223,6 +6593,7 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			_q.withNotes != nil,
 			_q.withTasks != nil,
 			_q.withPrograms != nil,
+			_q.withReports != nil,
 			_q.withSystemDetails != nil,
 			_q.withProcedures != nil,
 			_q.withInternalPolicies != nil,
@@ -6270,6 +6641,9 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			_q.withDiscussions != nil,
 			_q.withVendorScoringConfigs != nil,
 			_q.withVendorRiskScores != nil,
+			_q.withCheckResults != nil,
+			_q.withShareLinks != nil,
+			_q.withShareLinkAccessEvents != nil,
 			_q.withMembers != nil,
 		}
 	)
@@ -6635,6 +7009,22 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
+	if query := _q.withReportCreators; query != nil {
+		if err := _q.loadReportCreators(ctx, query, nodes,
+			func(n *Organization) { n.Edges.ReportCreators = []*Group{} },
+			func(n *Organization, e *Group) { n.Edges.ReportCreators = append(n.Edges.ReportCreators, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withReportMembershipCreators; query != nil {
+		if err := _q.loadReportMembershipCreators(ctx, query, nodes,
+			func(n *Organization) { n.Edges.ReportMembershipCreators = []*Group{} },
+			func(n *Organization, e *Group) {
+				n.Edges.ReportMembershipCreators = append(n.Edges.ReportMembershipCreators, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withReviewCreators; query != nil {
 		if err := _q.loadReviewCreators(ctx, query, nodes,
 			func(n *Organization) { n.Edges.ReviewCreators = []*Group{} },
@@ -6653,6 +7043,13 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 		if err := _q.loadScanCreators(ctx, query, nodes,
 			func(n *Organization) { n.Edges.ScanCreators = []*Group{} },
 			func(n *Organization, e *Group) { n.Edges.ScanCreators = append(n.Edges.ScanCreators, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withShareLinkCreators; query != nil {
+		if err := _q.loadShareLinkCreators(ctx, query, nodes,
+			func(n *Organization) { n.Edges.ShareLinkCreators = []*Group{} },
+			func(n *Organization, e *Group) { n.Edges.ShareLinkCreators = append(n.Edges.ShareLinkCreators, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -6833,10 +7230,10 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
-	if query := _q.withCampaignsManager; query != nil {
-		if err := _q.loadCampaignsManager(ctx, query, nodes,
-			func(n *Organization) { n.Edges.CampaignsManager = []*Group{} },
-			func(n *Organization, e *Group) { n.Edges.CampaignsManager = append(n.Edges.CampaignsManager, e) }); err != nil {
+	if query := _q.withCampaignManager; query != nil {
+		if err := _q.loadCampaignManager(ctx, query, nodes,
+			func(n *Organization) { n.Edges.CampaignManager = []*Group{} },
+			func(n *Organization, e *Group) { n.Edges.CampaignManager = append(n.Edges.CampaignManager, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -6854,10 +7251,17 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
-	if query := _q.withPoliciesManager; query != nil {
-		if err := _q.loadPoliciesManager(ctx, query, nodes,
-			func(n *Organization) { n.Edges.PoliciesManager = []*Group{} },
-			func(n *Organization, e *Group) { n.Edges.PoliciesManager = append(n.Edges.PoliciesManager, e) }); err != nil {
+	if query := _q.withIntegrationManager; query != nil {
+		if err := _q.loadIntegrationManager(ctx, query, nodes,
+			func(n *Organization) { n.Edges.IntegrationManager = []*Group{} },
+			func(n *Organization, e *Group) { n.Edges.IntegrationManager = append(n.Edges.IntegrationManager, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withPolicyManager; query != nil {
+		if err := _q.loadPolicyManager(ctx, query, nodes,
+			func(n *Organization) { n.Edges.PolicyManager = []*Group{} },
+			func(n *Organization, e *Group) { n.Edges.PolicyManager = append(n.Edges.PolicyManager, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -6875,6 +7279,13 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
+	if query := _q.withShareLinkManager; query != nil {
+		if err := _q.loadShareLinkManager(ctx, query, nodes,
+			func(n *Organization) { n.Edges.ShareLinkManager = []*Group{} },
+			func(n *Organization, e *Group) { n.Edges.ShareLinkManager = append(n.Edges.ShareLinkManager, e) }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withTrustCenterManager; query != nil {
 		if err := _q.loadTrustCenterManager(ctx, query, nodes,
 			func(n *Organization) { n.Edges.TrustCenterManager = []*Group{} },
@@ -6882,10 +7293,10 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
-	if query := _q.withWorkflowsManager; query != nil {
-		if err := _q.loadWorkflowsManager(ctx, query, nodes,
-			func(n *Organization) { n.Edges.WorkflowsManager = []*Group{} },
-			func(n *Organization, e *Group) { n.Edges.WorkflowsManager = append(n.Edges.WorkflowsManager, e) }); err != nil {
+	if query := _q.withWorkflowManager; query != nil {
+		if err := _q.loadWorkflowManager(ctx, query, nodes,
+			func(n *Organization) { n.Edges.WorkflowManager = []*Group{} },
+			func(n *Organization, e *Group) { n.Edges.WorkflowManager = append(n.Edges.WorkflowManager, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -6914,6 +7325,12 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			func(n *Organization, e *PersonalAccessToken) {
 				n.Edges.PersonalAccessTokens = append(n.Edges.PersonalAccessTokens, e)
 			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withBrandingSetting; query != nil {
+		if err := _q.loadBrandingSetting(ctx, query, nodes, nil,
+			func(n *Organization, e *OrganizationBrandingSetting) { n.Edges.BrandingSetting = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -7138,6 +7555,13 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 		if err := _q.loadPrograms(ctx, query, nodes,
 			func(n *Organization) { n.Edges.Programs = []*Program{} },
 			func(n *Organization, e *Program) { n.Edges.Programs = append(n.Edges.Programs, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withReports; query != nil {
+		if err := _q.loadReports(ctx, query, nodes,
+			func(n *Organization) { n.Edges.Reports = []*Report{} },
+			func(n *Organization, e *Report) { n.Edges.Reports = append(n.Edges.Reports, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -7506,6 +7930,29 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
+	if query := _q.withCheckResults; query != nil {
+		if err := _q.loadCheckResults(ctx, query, nodes,
+			func(n *Organization) { n.Edges.CheckResults = []*CheckResult{} },
+			func(n *Organization, e *CheckResult) { n.Edges.CheckResults = append(n.Edges.CheckResults, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withShareLinks; query != nil {
+		if err := _q.loadShareLinks(ctx, query, nodes,
+			func(n *Organization) { n.Edges.ShareLinks = []*ShareLink{} },
+			func(n *Organization, e *ShareLink) { n.Edges.ShareLinks = append(n.Edges.ShareLinks, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withShareLinkAccessEvents; query != nil {
+		if err := _q.loadShareLinkAccessEvents(ctx, query, nodes,
+			func(n *Organization) { n.Edges.ShareLinkAccessEvents = []*ShareLinkAccessEvent{} },
+			func(n *Organization, e *ShareLinkAccessEvent) {
+				n.Edges.ShareLinkAccessEvents = append(n.Edges.ShareLinkAccessEvents, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withMembers; query != nil {
 		if err := _q.loadMembers(ctx, query, nodes,
 			func(n *Organization) { n.Edges.Members = []*OrgMembership{} },
@@ -7814,6 +8261,20 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
+	for name, query := range _q.withNamedReportCreators {
+		if err := _q.loadReportCreators(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedReportCreators(name) },
+			func(n *Organization, e *Group) { n.appendNamedReportCreators(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedReportMembershipCreators {
+		if err := _q.loadReportMembershipCreators(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedReportMembershipCreators(name) },
+			func(n *Organization, e *Group) { n.appendNamedReportMembershipCreators(name, e) }); err != nil {
+			return nil, err
+		}
+	}
 	for name, query := range _q.withNamedReviewCreators {
 		if err := _q.loadReviewCreators(ctx, query, nodes,
 			func(n *Organization) { n.appendNamedReviewCreators(name) },
@@ -7832,6 +8293,13 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 		if err := _q.loadScanCreators(ctx, query, nodes,
 			func(n *Organization) { n.appendNamedScanCreators(name) },
 			func(n *Organization, e *Group) { n.appendNamedScanCreators(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedShareLinkCreators {
+		if err := _q.loadShareLinkCreators(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedShareLinkCreators(name) },
+			func(n *Organization, e *Group) { n.appendNamedShareLinkCreators(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -7982,10 +8450,10 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
-	for name, query := range _q.withNamedCampaignsManager {
-		if err := _q.loadCampaignsManager(ctx, query, nodes,
-			func(n *Organization) { n.appendNamedCampaignsManager(name) },
-			func(n *Organization, e *Group) { n.appendNamedCampaignsManager(name, e) }); err != nil {
+	for name, query := range _q.withNamedCampaignManager {
+		if err := _q.loadCampaignManager(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedCampaignManager(name) },
+			func(n *Organization, e *Group) { n.appendNamedCampaignManager(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -8003,10 +8471,17 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
-	for name, query := range _q.withNamedPoliciesManager {
-		if err := _q.loadPoliciesManager(ctx, query, nodes,
-			func(n *Organization) { n.appendNamedPoliciesManager(name) },
-			func(n *Organization, e *Group) { n.appendNamedPoliciesManager(name, e) }); err != nil {
+	for name, query := range _q.withNamedIntegrationManager {
+		if err := _q.loadIntegrationManager(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedIntegrationManager(name) },
+			func(n *Organization, e *Group) { n.appendNamedIntegrationManager(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedPolicyManager {
+		if err := _q.loadPolicyManager(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedPolicyManager(name) },
+			func(n *Organization, e *Group) { n.appendNamedPolicyManager(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -8024,6 +8499,13 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
+	for name, query := range _q.withNamedShareLinkManager {
+		if err := _q.loadShareLinkManager(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedShareLinkManager(name) },
+			func(n *Organization, e *Group) { n.appendNamedShareLinkManager(name, e) }); err != nil {
+			return nil, err
+		}
+	}
 	for name, query := range _q.withNamedTrustCenterManager {
 		if err := _q.loadTrustCenterManager(ctx, query, nodes,
 			func(n *Organization) { n.appendNamedTrustCenterManager(name) },
@@ -8031,10 +8513,10 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
-	for name, query := range _q.withNamedWorkflowsManager {
-		if err := _q.loadWorkflowsManager(ctx, query, nodes,
-			func(n *Organization) { n.appendNamedWorkflowsManager(name) },
-			func(n *Organization, e *Group) { n.appendNamedWorkflowsManager(name, e) }); err != nil {
+	for name, query := range _q.withNamedWorkflowManager {
+		if err := _q.loadWorkflowManager(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedWorkflowManager(name) },
+			func(n *Organization, e *Group) { n.appendNamedWorkflowManager(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -8259,6 +8741,13 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 		if err := _q.loadPrograms(ctx, query, nodes,
 			func(n *Organization) { n.appendNamedPrograms(name) },
 			func(n *Organization, e *Program) { n.appendNamedPrograms(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedReports {
+		if err := _q.loadReports(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedReports(name) },
+			func(n *Organization, e *Report) { n.appendNamedReports(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -8590,6 +9079,27 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 		if err := _q.loadVendorRiskScores(ctx, query, nodes,
 			func(n *Organization) { n.appendNamedVendorRiskScores(name) },
 			func(n *Organization, e *VendorRiskScore) { n.appendNamedVendorRiskScores(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedCheckResults {
+		if err := _q.loadCheckResults(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedCheckResults(name) },
+			func(n *Organization, e *CheckResult) { n.appendNamedCheckResults(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedShareLinks {
+		if err := _q.loadShareLinks(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedShareLinks(name) },
+			func(n *Organization, e *ShareLink) { n.appendNamedShareLinks(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedShareLinkAccessEvents {
+		if err := _q.loadShareLinkAccessEvents(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedShareLinkAccessEvents(name) },
+			func(n *Organization, e *ShareLinkAccessEvent) { n.appendNamedShareLinkAccessEvents(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -9941,6 +10451,68 @@ func (_q *OrganizationQuery) loadRemediationCreators(ctx context.Context, query 
 	}
 	return nil
 }
+func (_q *OrganizationQuery) loadReportCreators(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.Group(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.ReportCreatorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.organization_report_creators
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "organization_report_creators" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "organization_report_creators" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *OrganizationQuery) loadReportMembershipCreators(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.Group(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.ReportMembershipCreatorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.organization_report_membership_creators
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "organization_report_membership_creators" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "organization_report_membership_creators" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *OrganizationQuery) loadReviewCreators(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Organization)
@@ -10029,6 +10601,37 @@ func (_q *OrganizationQuery) loadScanCreators(ctx context.Context, query *GroupQ
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "organization_scan_creators" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *OrganizationQuery) loadShareLinkCreators(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.Group(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.ShareLinkCreatorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.organization_share_link_creators
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "organization_share_link_creators" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "organization_share_link_creators" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}
@@ -10685,7 +11288,7 @@ func (_q *OrganizationQuery) loadWorkflowDefinitionCreators(ctx context.Context,
 	}
 	return nil
 }
-func (_q *OrganizationQuery) loadCampaignsManager(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
+func (_q *OrganizationQuery) loadCampaignManager(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Organization)
 	for i := range nodes {
@@ -10697,20 +11300,20 @@ func (_q *OrganizationQuery) loadCampaignsManager(ctx context.Context, query *Gr
 	}
 	query.withFKs = true
 	query.Where(predicate.Group(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(organization.CampaignsManagerColumn), fks...))
+		s.Where(sql.InValues(s.C(organization.CampaignManagerColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.organization_campaigns_manager
+		fk := n.organization_campaign_manager
 		if fk == nil {
-			return fmt.Errorf(`foreign-key "organization_campaigns_manager" is nil for node %v`, n.ID)
+			return fmt.Errorf(`foreign-key "organization_campaign_manager" is nil for node %v`, n.ID)
 		}
 		node, ok := nodeids[*fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "organization_campaigns_manager" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "organization_campaign_manager" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}
@@ -10778,7 +11381,7 @@ func (_q *OrganizationQuery) loadGroupManager(ctx context.Context, query *GroupQ
 	}
 	return nil
 }
-func (_q *OrganizationQuery) loadPoliciesManager(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
+func (_q *OrganizationQuery) loadIntegrationManager(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Organization)
 	for i := range nodes {
@@ -10790,20 +11393,51 @@ func (_q *OrganizationQuery) loadPoliciesManager(ctx context.Context, query *Gro
 	}
 	query.withFKs = true
 	query.Where(predicate.Group(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(organization.PoliciesManagerColumn), fks...))
+		s.Where(sql.InValues(s.C(organization.IntegrationManagerColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.organization_policies_manager
+		fk := n.organization_integration_manager
 		if fk == nil {
-			return fmt.Errorf(`foreign-key "organization_policies_manager" is nil for node %v`, n.ID)
+			return fmt.Errorf(`foreign-key "organization_integration_manager" is nil for node %v`, n.ID)
 		}
 		node, ok := nodeids[*fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "organization_policies_manager" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "organization_integration_manager" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *OrganizationQuery) loadPolicyManager(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.Group(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.PolicyManagerColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.organization_policy_manager
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "organization_policy_manager" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "organization_policy_manager" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}
@@ -10871,6 +11505,37 @@ func (_q *OrganizationQuery) loadRiskManager(ctx context.Context, query *GroupQu
 	}
 	return nil
 }
+func (_q *OrganizationQuery) loadShareLinkManager(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.Group(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.ShareLinkManagerColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.organization_share_link_manager
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "organization_share_link_manager" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "organization_share_link_manager" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *OrganizationQuery) loadTrustCenterManager(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Organization)
@@ -10902,7 +11567,7 @@ func (_q *OrganizationQuery) loadTrustCenterManager(ctx context.Context, query *
 	}
 	return nil
 }
-func (_q *OrganizationQuery) loadWorkflowsManager(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
+func (_q *OrganizationQuery) loadWorkflowManager(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Organization)
 	for i := range nodes {
@@ -10914,20 +11579,20 @@ func (_q *OrganizationQuery) loadWorkflowsManager(ctx context.Context, query *Gr
 	}
 	query.withFKs = true
 	query.Where(predicate.Group(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(organization.WorkflowsManagerColumn), fks...))
+		s.Where(sql.InValues(s.C(organization.WorkflowManagerColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.organization_workflows_manager
+		fk := n.organization_workflow_manager
 		if fk == nil {
-			return fmt.Errorf(`foreign-key "organization_workflows_manager" is nil for node %v`, n.ID)
+			return fmt.Errorf(`foreign-key "organization_workflow_manager" is nil for node %v`, n.ID)
 		}
 		node, ok := nodeids[*fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "organization_workflows_manager" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "organization_workflow_manager" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}
@@ -11080,6 +11745,33 @@ func (_q *OrganizationQuery) loadPersonalAccessTokens(ctx context.Context, query
 	}
 	return nil
 }
+func (_q *OrganizationQuery) loadBrandingSetting(ctx context.Context, query *OrganizationBrandingSettingQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *OrganizationBrandingSetting)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(organizationbrandingsetting.FieldOrganizationID)
+	}
+	query.Where(predicate.OrganizationBrandingSetting(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.BrandingSettingColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.OrganizationID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "organization_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *OrganizationQuery) loadAPITokens(ctx context.Context, query *APITokenQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *APIToken)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Organization)
@@ -11180,6 +11872,7 @@ func (_q *OrganizationQuery) loadIntegrationRuns(ctx context.Context, query *Int
 			init(nodes[i])
 		}
 	}
+	query.withFKs = true
 	if len(query.ctx.Fields) > 0 {
 		query.ctx.AppendFieldOnce(integrationrun.FieldOwnerID)
 	}
@@ -12099,6 +12792,36 @@ func (_q *OrganizationQuery) loadPrograms(ctx context.Context, query *ProgramQue
 	}
 	query.Where(predicate.Program(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(organization.ProgramsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.OwnerID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "owner_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *OrganizationQuery) loadReports(ctx context.Context, query *ReportQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Report)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(report.FieldOwnerID)
+	}
+	query.Where(predicate.Report(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.ReportsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
@@ -13544,6 +14267,96 @@ func (_q *OrganizationQuery) loadVendorRiskScores(ctx context.Context, query *Ve
 	}
 	return nil
 }
+func (_q *OrganizationQuery) loadCheckResults(ctx context.Context, query *CheckResultQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *CheckResult)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(checkresult.FieldOwnerID)
+	}
+	query.Where(predicate.CheckResult(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.CheckResultsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.OwnerID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "owner_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *OrganizationQuery) loadShareLinks(ctx context.Context, query *ShareLinkQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *ShareLink)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(sharelink.FieldOwnerID)
+	}
+	query.Where(predicate.ShareLink(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.ShareLinksColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.OwnerID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "owner_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *OrganizationQuery) loadShareLinkAccessEvents(ctx context.Context, query *ShareLinkAccessEventQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *ShareLinkAccessEvent)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(sharelinkaccessevent.FieldOwnerID)
+	}
+	query.Where(predicate.ShareLinkAccessEvent(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.ShareLinkAccessEventsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.OwnerID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "owner_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *OrganizationQuery) loadMembers(ctx context.Context, query *OrgMembershipQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *OrgMembership)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Organization)
@@ -14277,6 +15090,34 @@ func (_q *OrganizationQuery) WithNamedRemediationCreators(name string, opts ...f
 	return _q
 }
 
+// WithNamedReportCreators tells the query-builder to eager-load the nodes that are connected to the "report_creators"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithNamedReportCreators(name string, opts ...func(*GroupQuery)) *OrganizationQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedReportCreators == nil {
+		_q.withNamedReportCreators = make(map[string]*GroupQuery)
+	}
+	_q.withNamedReportCreators[name] = query
+	return _q
+}
+
+// WithNamedReportMembershipCreators tells the query-builder to eager-load the nodes that are connected to the "report_membership_creators"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithNamedReportMembershipCreators(name string, opts ...func(*GroupQuery)) *OrganizationQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedReportMembershipCreators == nil {
+		_q.withNamedReportMembershipCreators = make(map[string]*GroupQuery)
+	}
+	_q.withNamedReportMembershipCreators[name] = query
+	return _q
+}
+
 // WithNamedReviewCreators tells the query-builder to eager-load the nodes that are connected to the "review_creators"
 // edge with the given name. The optional arguments are used to configure the query builder of the edge.
 func (_q *OrganizationQuery) WithNamedReviewCreators(name string, opts ...func(*GroupQuery)) *OrganizationQuery {
@@ -14316,6 +15157,20 @@ func (_q *OrganizationQuery) WithNamedScanCreators(name string, opts ...func(*Gr
 		_q.withNamedScanCreators = make(map[string]*GroupQuery)
 	}
 	_q.withNamedScanCreators[name] = query
+	return _q
+}
+
+// WithNamedShareLinkCreators tells the query-builder to eager-load the nodes that are connected to the "share_link_creators"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithNamedShareLinkCreators(name string, opts ...func(*GroupQuery)) *OrganizationQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedShareLinkCreators == nil {
+		_q.withNamedShareLinkCreators = make(map[string]*GroupQuery)
+	}
+	_q.withNamedShareLinkCreators[name] = query
 	return _q
 }
 
@@ -14613,17 +15468,17 @@ func (_q *OrganizationQuery) WithNamedWorkflowDefinitionCreators(name string, op
 	return _q
 }
 
-// WithNamedCampaignsManager tells the query-builder to eager-load the nodes that are connected to the "campaigns_manager"
+// WithNamedCampaignManager tells the query-builder to eager-load the nodes that are connected to the "campaign_manager"
 // edge with the given name. The optional arguments are used to configure the query builder of the edge.
-func (_q *OrganizationQuery) WithNamedCampaignsManager(name string, opts ...func(*GroupQuery)) *OrganizationQuery {
+func (_q *OrganizationQuery) WithNamedCampaignManager(name string, opts ...func(*GroupQuery)) *OrganizationQuery {
 	query := (&GroupClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	if _q.withNamedCampaignsManager == nil {
-		_q.withNamedCampaignsManager = make(map[string]*GroupQuery)
+	if _q.withNamedCampaignManager == nil {
+		_q.withNamedCampaignManager = make(map[string]*GroupQuery)
 	}
-	_q.withNamedCampaignsManager[name] = query
+	_q.withNamedCampaignManager[name] = query
 	return _q
 }
 
@@ -14655,17 +15510,31 @@ func (_q *OrganizationQuery) WithNamedGroupManager(name string, opts ...func(*Gr
 	return _q
 }
 
-// WithNamedPoliciesManager tells the query-builder to eager-load the nodes that are connected to the "policies_manager"
+// WithNamedIntegrationManager tells the query-builder to eager-load the nodes that are connected to the "integration_manager"
 // edge with the given name. The optional arguments are used to configure the query builder of the edge.
-func (_q *OrganizationQuery) WithNamedPoliciesManager(name string, opts ...func(*GroupQuery)) *OrganizationQuery {
+func (_q *OrganizationQuery) WithNamedIntegrationManager(name string, opts ...func(*GroupQuery)) *OrganizationQuery {
 	query := (&GroupClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	if _q.withNamedPoliciesManager == nil {
-		_q.withNamedPoliciesManager = make(map[string]*GroupQuery)
+	if _q.withNamedIntegrationManager == nil {
+		_q.withNamedIntegrationManager = make(map[string]*GroupQuery)
 	}
-	_q.withNamedPoliciesManager[name] = query
+	_q.withNamedIntegrationManager[name] = query
+	return _q
+}
+
+// WithNamedPolicyManager tells the query-builder to eager-load the nodes that are connected to the "policy_manager"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithNamedPolicyManager(name string, opts ...func(*GroupQuery)) *OrganizationQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedPolicyManager == nil {
+		_q.withNamedPolicyManager = make(map[string]*GroupQuery)
+	}
+	_q.withNamedPolicyManager[name] = query
 	return _q
 }
 
@@ -14697,6 +15566,20 @@ func (_q *OrganizationQuery) WithNamedRiskManager(name string, opts ...func(*Gro
 	return _q
 }
 
+// WithNamedShareLinkManager tells the query-builder to eager-load the nodes that are connected to the "share_link_manager"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithNamedShareLinkManager(name string, opts ...func(*GroupQuery)) *OrganizationQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedShareLinkManager == nil {
+		_q.withNamedShareLinkManager = make(map[string]*GroupQuery)
+	}
+	_q.withNamedShareLinkManager[name] = query
+	return _q
+}
+
 // WithNamedTrustCenterManager tells the query-builder to eager-load the nodes that are connected to the "trust_center_manager"
 // edge with the given name. The optional arguments are used to configure the query builder of the edge.
 func (_q *OrganizationQuery) WithNamedTrustCenterManager(name string, opts ...func(*GroupQuery)) *OrganizationQuery {
@@ -14711,17 +15594,17 @@ func (_q *OrganizationQuery) WithNamedTrustCenterManager(name string, opts ...fu
 	return _q
 }
 
-// WithNamedWorkflowsManager tells the query-builder to eager-load the nodes that are connected to the "workflows_manager"
+// WithNamedWorkflowManager tells the query-builder to eager-load the nodes that are connected to the "workflow_manager"
 // edge with the given name. The optional arguments are used to configure the query builder of the edge.
-func (_q *OrganizationQuery) WithNamedWorkflowsManager(name string, opts ...func(*GroupQuery)) *OrganizationQuery {
+func (_q *OrganizationQuery) WithNamedWorkflowManager(name string, opts ...func(*GroupQuery)) *OrganizationQuery {
 	query := (&GroupClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	if _q.withNamedWorkflowsManager == nil {
-		_q.withNamedWorkflowsManager = make(map[string]*GroupQuery)
+	if _q.withNamedWorkflowManager == nil {
+		_q.withNamedWorkflowManager = make(map[string]*GroupQuery)
 	}
-	_q.withNamedWorkflowsManager[name] = query
+	_q.withNamedWorkflowManager[name] = query
 	return _q
 }
 
@@ -15170,6 +16053,20 @@ func (_q *OrganizationQuery) WithNamedPrograms(name string, opts ...func(*Progra
 		_q.withNamedPrograms = make(map[string]*ProgramQuery)
 	}
 	_q.withNamedPrograms[name] = query
+	return _q
+}
+
+// WithNamedReports tells the query-builder to eager-load the nodes that are connected to the "reports"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithNamedReports(name string, opts ...func(*ReportQuery)) *OrganizationQuery {
+	query := (&ReportClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedReports == nil {
+		_q.withNamedReports = make(map[string]*ReportQuery)
+	}
+	_q.withNamedReports[name] = query
 	return _q
 }
 
@@ -15828,6 +16725,48 @@ func (_q *OrganizationQuery) WithNamedVendorRiskScores(name string, opts ...func
 		_q.withNamedVendorRiskScores = make(map[string]*VendorRiskScoreQuery)
 	}
 	_q.withNamedVendorRiskScores[name] = query
+	return _q
+}
+
+// WithNamedCheckResults tells the query-builder to eager-load the nodes that are connected to the "check_results"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithNamedCheckResults(name string, opts ...func(*CheckResultQuery)) *OrganizationQuery {
+	query := (&CheckResultClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedCheckResults == nil {
+		_q.withNamedCheckResults = make(map[string]*CheckResultQuery)
+	}
+	_q.withNamedCheckResults[name] = query
+	return _q
+}
+
+// WithNamedShareLinks tells the query-builder to eager-load the nodes that are connected to the "share_links"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithNamedShareLinks(name string, opts ...func(*ShareLinkQuery)) *OrganizationQuery {
+	query := (&ShareLinkClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedShareLinks == nil {
+		_q.withNamedShareLinks = make(map[string]*ShareLinkQuery)
+	}
+	_q.withNamedShareLinks[name] = query
+	return _q
+}
+
+// WithNamedShareLinkAccessEvents tells the query-builder to eager-load the nodes that are connected to the "share_link_access_events"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithNamedShareLinkAccessEvents(name string, opts ...func(*ShareLinkAccessEventQuery)) *OrganizationQuery {
+	query := (&ShareLinkAccessEventClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedShareLinkAccessEvents == nil {
+		_q.withNamedShareLinkAccessEvents = make(map[string]*ShareLinkAccessEventQuery)
+	}
+	_q.withNamedShareLinkAccessEvents[name] = query
 	return _q
 }
 

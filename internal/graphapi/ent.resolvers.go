@@ -1190,8 +1190,6 @@ func (r *queryResolver) Hushes(ctx context.Context, after *entgql.Cursor[string]
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "hush"})
 	}
 
-	redactHushConnection(res)
-
 	return res, err
 }
 
@@ -1667,6 +1665,40 @@ func (r *queryResolver) Organizations(ctx context.Context, after *entgql.Cursor[
 	return res, err
 }
 
+// OrganizationBrandingSettings is the resolver for the organizationBrandingSettings field.
+func (r *queryResolver) OrganizationBrandingSettings(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.OrganizationBrandingSettingOrder, where *generated.OrganizationBrandingSettingWhereInput) (*generated.OrganizationBrandingSettingConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = []*generated.OrganizationBrandingSettingOrder{
+			{
+				Field:     generated.OrganizationBrandingSettingOrderFieldCreatedAt,
+				Direction: entgql.OrderDirectionDesc,
+			},
+		}
+	}
+
+	query, err := withTransactionalMutation(ctx).OrganizationBrandingSetting.Query().CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "organizationbrandingsetting"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		generated.WithOrganizationBrandingSettingOrder(orderBy),
+		generated.WithOrganizationBrandingSettingFilter(where.Filter))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "organizationbrandingsetting"})
+	}
+
+	return res, err
+}
+
 // OrganizationSettings is the resolver for the organizationSettings field.
 func (r *queryResolver) OrganizationSettings(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.OrganizationSettingOrder, where *generated.OrganizationSettingWhereInput) (*generated.OrganizationSettingConnection, error) {
 	// set page limit if nothing was set
@@ -1914,6 +1946,74 @@ func (r *queryResolver) Remediations(ctx context.Context, after *entgql.Cursor[s
 	return res, err
 }
 
+// Reports is the resolver for the reports field.
+func (r *queryResolver) Reports(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReportOrder, where *generated.ReportWhereInput) (*generated.ReportConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = []*generated.ReportOrder{
+			{
+				Field:     generated.ReportOrderFieldCreatedAt,
+				Direction: entgql.OrderDirectionDesc,
+			},
+		}
+	}
+
+	query, err := withTransactionalMutation(ctx).Report.Query().CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "report"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		generated.WithReportOrder(orderBy),
+		generated.WithReportFilter(where.Filter))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "report"})
+	}
+
+	return res, err
+}
+
+// ReportMemberships is the resolver for the reportMemberships field.
+func (r *queryResolver) ReportMemberships(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReportMembershipOrder, where *generated.ReportMembershipWhereInput) (*generated.ReportMembershipConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = []*generated.ReportMembershipOrder{
+			{
+				Field:     generated.ReportMembershipOrderFieldCreatedAt,
+				Direction: entgql.OrderDirectionDesc,
+			},
+		}
+	}
+
+	query, err := withTransactionalMutation(ctx).ReportMembership.Query().CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "reportmembership"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		generated.WithReportMembershipOrder(orderBy),
+		generated.WithReportMembershipFilter(where.Filter))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "reportmembership"})
+	}
+
+	return res, err
+}
+
 // Reviews is the resolver for the reviews field.
 func (r *queryResolver) Reviews(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReviewOrder, where *generated.ReviewWhereInput) (*generated.ReviewConnection, error) {
 	// set page limit if nothing was set
@@ -2045,6 +2145,72 @@ func (r *queryResolver) Scans(ctx context.Context, after *entgql.Cursor[string],
 		generated.WithScanFilter(where.Filter))
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "scan"})
+	}
+
+	return res, err
+}
+
+// ShareLinks is the resolver for the shareLinks field.
+func (r *queryResolver) ShareLinks(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ShareLinkOrder, where *generated.ShareLinkWhereInput) (*generated.ShareLinkConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = []*generated.ShareLinkOrder{
+			{
+				Field:     generated.ShareLinkOrderFieldCreatedAt,
+				Direction: entgql.OrderDirectionDesc,
+			},
+		}
+	}
+	query, err := withTransactionalMutation(ctx).ShareLink.Query().CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "sharelink"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		generated.WithShareLinkOrder(orderBy),
+		generated.WithShareLinkFilter(where.Filter))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "sharelink"})
+	}
+
+	return res, err
+}
+
+// ShareLinkAccessEvents is the resolver for the shareLinkAccessEvents field.
+func (r *queryResolver) ShareLinkAccessEvents(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ShareLinkAccessEventOrder, where *generated.ShareLinkAccessEventWhereInput) (*generated.ShareLinkAccessEventConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = []*generated.ShareLinkAccessEventOrder{
+			{
+				Field:     generated.ShareLinkAccessEventOrderFieldCreatedAt,
+				Direction: entgql.OrderDirectionDesc,
+			},
+		}
+	}
+	query, err := withTransactionalMutation(ctx).ShareLinkAccessEvent.Query().CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "sharelinkaccessevent"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		generated.WithShareLinkAccessEventOrder(orderBy),
+		generated.WithShareLinkAccessEventFilter(where.Filter))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "sharelinkaccessevent"})
 	}
 
 	return res, err
@@ -3199,14 +3365,14 @@ func (r *Resolver) CreateTrustCenterFAQInput() gqlgenerated.CreateTrustCenterFAQ
 	return &createTrustCenterFAQInputResolver{r}
 }
 
-// CreateTrustCenterInput returns gqlgenerated.CreateTrustCenterInputResolver implementation.
-func (r *Resolver) CreateTrustCenterInput() gqlgenerated.CreateTrustCenterInputResolver {
-	return &createTrustCenterInputResolver{r}
-}
-
 // UpdateActionPlanInput returns gqlgenerated.UpdateActionPlanInputResolver implementation.
 func (r *Resolver) UpdateActionPlanInput() gqlgenerated.UpdateActionPlanInputResolver {
 	return &updateActionPlanInputResolver{r}
+}
+
+// UpdateControlImplementationInput returns gqlgenerated.UpdateControlImplementationInputResolver implementation.
+func (r *Resolver) UpdateControlImplementationInput() gqlgenerated.UpdateControlImplementationInputResolver {
+	return &updateControlImplementationInputResolver{r}
 }
 
 // UpdateControlInput returns gqlgenerated.UpdateControlInputResolver implementation.
@@ -3232,6 +3398,11 @@ func (r *Resolver) UpdateEntityInput() gqlgenerated.UpdateEntityInputResolver {
 // UpdateEvidenceInput returns gqlgenerated.UpdateEvidenceInputResolver implementation.
 func (r *Resolver) UpdateEvidenceInput() gqlgenerated.UpdateEvidenceInputResolver {
 	return &updateEvidenceInputResolver{r}
+}
+
+// UpdateFindingInput returns gqlgenerated.UpdateFindingInputResolver implementation.
+func (r *Resolver) UpdateFindingInput() gqlgenerated.UpdateFindingInputResolver {
+	return &updateFindingInputResolver{r}
 }
 
 // UpdateGroupInput returns gqlgenerated.UpdateGroupInputResolver implementation.
@@ -3299,55 +3470,62 @@ func (r *Resolver) UpdateTrustCenterInput() gqlgenerated.UpdateTrustCenterInputR
 	return &updateTrustCenterInputResolver{r}
 }
 
+// UpdateVulnerabilityInput returns gqlgenerated.UpdateVulnerabilityInputResolver implementation.
+func (r *Resolver) UpdateVulnerabilityInput() gqlgenerated.UpdateVulnerabilityInputResolver {
+	return &updateVulnerabilityInputResolver{r}
+}
+
 type (
-	actionPlanResolver                  struct{ *Resolver }
-	assessmentResolver                  struct{ *Resolver }
-	assessmentResponseResolver          struct{ *Resolver }
-	campaignResolver                    struct{ *Resolver }
-	campaignTargetResolver              struct{ *Resolver }
-	controlResolver                     struct{ *Resolver }
-	evidenceResolver                    struct{ *Resolver }
-	findingResolver                     struct{ *Resolver }
-	groupResolver                       struct{ *Resolver }
-	identityHolderResolver              struct{ *Resolver }
-	integrationResolver                 struct{ *Resolver }
-	internalPolicyResolver              struct{ *Resolver }
-	notificationResolver                struct{ *Resolver }
-	platformResolver                    struct{ *Resolver }
-	procedureResolver                   struct{ *Resolver }
-	queryResolver                       struct{ *Resolver }
-	remediationResolver                 struct{ *Resolver }
-	riskResolver                        struct{ *Resolver }
-	subcontrolResolver                  struct{ *Resolver }
-	taskResolver                        struct{ *Resolver }
-	vulnerabilityResolver               struct{ *Resolver }
-	workflowInstanceResolver            struct{ *Resolver }
-	workflowProposalResolver            struct{ *Resolver }
-	createDiscussionInputResolver       struct{ *Resolver }
-	createEntityInputResolver           struct{ *Resolver }
-	createGroupInputResolver            struct{ *Resolver }
-	createMappedControlInputResolver    struct{ *Resolver }
-	createNotificationInputResolver     struct{ *Resolver }
-	createOrganizationInputResolver     struct{ *Resolver }
-	createTrustCenterFAQInputResolver   struct{ *Resolver }
-	createTrustCenterInputResolver      struct{ *Resolver }
-	updateActionPlanInputResolver       struct{ *Resolver }
-	updateControlInputResolver          struct{ *Resolver }
-	updateControlObjectiveInputResolver struct{ *Resolver }
-	updateDiscussionInputResolver       struct{ *Resolver }
-	updateEntityInputResolver           struct{ *Resolver }
-	updateEvidenceInputResolver         struct{ *Resolver }
-	updateGroupInputResolver            struct{ *Resolver }
-	updateInternalPolicyInputResolver   struct{ *Resolver }
-	updateOrganizationInputResolver     struct{ *Resolver }
-	updateProcedureInputResolver        struct{ *Resolver }
-	updateProgramInputResolver          struct{ *Resolver }
-	updateReviewInputResolver           struct{ *Resolver }
-	updateRiskInputResolver             struct{ *Resolver }
-	updateStandardInputResolver         struct{ *Resolver }
-	updateSubcontrolInputResolver       struct{ *Resolver }
-	updateTFASettingInputResolver       struct{ *Resolver }
-	updateTaskInputResolver             struct{ *Resolver }
-	updateTrustCenterFAQInputResolver   struct{ *Resolver }
-	updateTrustCenterInputResolver      struct{ *Resolver }
+	actionPlanResolver                       struct{ *Resolver }
+	assessmentResolver                       struct{ *Resolver }
+	assessmentResponseResolver               struct{ *Resolver }
+	campaignResolver                         struct{ *Resolver }
+	campaignTargetResolver                   struct{ *Resolver }
+	controlResolver                          struct{ *Resolver }
+	evidenceResolver                         struct{ *Resolver }
+	findingResolver                          struct{ *Resolver }
+	groupResolver                            struct{ *Resolver }
+	identityHolderResolver                   struct{ *Resolver }
+	integrationResolver                      struct{ *Resolver }
+	internalPolicyResolver                   struct{ *Resolver }
+	notificationResolver                     struct{ *Resolver }
+	platformResolver                         struct{ *Resolver }
+	procedureResolver                        struct{ *Resolver }
+	queryResolver                            struct{ *Resolver }
+	remediationResolver                      struct{ *Resolver }
+	riskResolver                             struct{ *Resolver }
+	subcontrolResolver                       struct{ *Resolver }
+	taskResolver                             struct{ *Resolver }
+	vulnerabilityResolver                    struct{ *Resolver }
+	workflowInstanceResolver                 struct{ *Resolver }
+	workflowProposalResolver                 struct{ *Resolver }
+	createDiscussionInputResolver            struct{ *Resolver }
+	createEntityInputResolver                struct{ *Resolver }
+	createGroupInputResolver                 struct{ *Resolver }
+	createMappedControlInputResolver         struct{ *Resolver }
+	createNotificationInputResolver          struct{ *Resolver }
+	createOrganizationInputResolver          struct{ *Resolver }
+	createTrustCenterFAQInputResolver        struct{ *Resolver }
+	updateActionPlanInputResolver            struct{ *Resolver }
+	updateControlImplementationInputResolver struct{ *Resolver }
+	updateControlInputResolver               struct{ *Resolver }
+	updateControlObjectiveInputResolver      struct{ *Resolver }
+	updateDiscussionInputResolver            struct{ *Resolver }
+	updateEntityInputResolver                struct{ *Resolver }
+	updateEvidenceInputResolver              struct{ *Resolver }
+	updateFindingInputResolver               struct{ *Resolver }
+	updateGroupInputResolver                 struct{ *Resolver }
+	updateInternalPolicyInputResolver        struct{ *Resolver }
+	updateOrganizationInputResolver          struct{ *Resolver }
+	updateProcedureInputResolver             struct{ *Resolver }
+	updateProgramInputResolver               struct{ *Resolver }
+	updateReviewInputResolver                struct{ *Resolver }
+	updateRiskInputResolver                  struct{ *Resolver }
+	updateStandardInputResolver              struct{ *Resolver }
+	updateSubcontrolInputResolver            struct{ *Resolver }
+	updateTFASettingInputResolver            struct{ *Resolver }
+	updateTaskInputResolver                  struct{ *Resolver }
+	updateTrustCenterFAQInputResolver        struct{ *Resolver }
+	updateTrustCenterInputResolver           struct{ *Resolver }
+	updateVulnerabilityInputResolver         struct{ *Resolver }
 )

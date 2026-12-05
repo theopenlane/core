@@ -7,13 +7,14 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
+	"github.com/theopenlane/iam/auth"
 
 	"github.com/theopenlane/core/common/enums"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
-	"github.com/theopenlane/core/v2/pkg/mapx"
+	"github.com/theopenlane/utils/jsonx"
+	"github.com/theopenlane/utils/mapx"
 )
 
 // RunResult captures the terminal state of one run
@@ -86,14 +87,20 @@ func MarkRunRunning(ctx context.Context, db *ent.Client, runID string) error {
 	return db.IntegrationRun.UpdateOneID(runID).
 		SetStatus(enums.IntegrationRunStatusRunning).
 		SetStartedAt(time.Now()).
-		Exec(ctx)
+		Exec(auth.WithInternalOperationContext(ctx))
 }
+
+// runCompletionTimeout bounds the detached run outcome write
+const runCompletionTimeout = 10 * time.Second
 
 // CompleteRun writes the final run outcome
 func CompleteRun(ctx context.Context, db *ent.Client, runID string, startedAt time.Time, result RunResult) error {
 	if runID == "" {
 		return ErrRunIDRequired
 	}
+
+	writeCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), runCompletionTimeout)
+	defer cancel()
 
 	duration := time.Since(startedAt)
 	status := result.Status
@@ -108,7 +115,7 @@ func CompleteRun(ctx context.Context, db *ent.Client, runID string, startedAt ti
 		SetMetrics(mapx.DeepCloneMapAny(result.Metrics)).
 		SetDurationMs(int(duration.Milliseconds())).
 		SetFinishedAt(time.Now()).
-		Exec(ctx)
+		Exec(auth.WithInternalOperationContext(writeCtx))
 }
 
 // LastSuccessfulRunAt returns the finish time of the most recent successful run for the given

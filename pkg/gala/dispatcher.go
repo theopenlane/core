@@ -3,14 +3,16 @@ package gala
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/riverdriver/riverpgxv5"
 	"github.com/riverqueue/river/rivertype"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/jsonx"
 )
 
 // galaProvider resolves the gala instance used by River workers
@@ -36,6 +38,9 @@ const DefaultJobTimeout = 15 * time.Minute
 // DefaultSoftStopTimeout is the default window in-flight jobs get to finish once a stop begins
 const DefaultSoftStopTimeout = 8 * time.Second
 
+// rescueStuckJobsGrace is added to the job timeout to set when River rescues a stuck job
+const rescueStuckJobsGrace = 5 * time.Minute
+
 // riverInsertClient represents the minimal insert capability required for durable dispatch
 type riverInsertClient interface {
 	// Insert inserts a River job with optional insert options
@@ -47,6 +52,7 @@ type riverJobController interface {
 	JobList(context.Context, *river.JobListParams) (*river.JobListResult, error)
 	JobCancel(context.Context, int64) (*rivertype.JobRow, error)
 	JobDelete(context.Context, int64) (*rivertype.JobRow, error)
+	JobRetry(context.Context, int64) (*rivertype.JobRow, error)
 	QueuePause(context.Context, string, *river.QueuePauseOpts) error
 	QueueResume(context.Context, string, *river.QueuePauseOpts) error
 }
@@ -236,5 +242,44 @@ func (w *riverDispatchWorker) Work(ctx context.Context, job *river.Job[EnvelopeA
 		return err
 	}
 
-	return w.galaProvider().dispatchEnvelope(ctx, envelope)
+	runtime := w.galaProvider()
+	dispatchErr := runtime.dispatchEnvelope(ctx, envelope, job.Attempt >= job.MaxAttempts)
+
+	// report an ended job context so River retries the job
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		return errors.Join(ctxErr, dispatchErr)
+	}
+
+	if dispatchErr != nil {
+		return dispatchErr
+	}
+
+	if runtime.completeJobsInline {
+		runtime.completeJobInline(ctx, job)
+	}
+
+	return nil
+}
+
+// completeJobInline marks a finished job completed now instead of leaving it running until
+// River's next completer flush, a failure leaves the job for that flush
+func (g *Gala) completeJobInline(ctx context.Context, job *river.Job[EnvelopeArgs]) {
+	tx, err := g.jobClient.GetPool().Begin(ctx)
+	if err != nil {
+		logx.FromContext(ctx).Warn().Err(err).Int64("job_id", job.ID).Msg("failed to begin inline job completion")
+
+		return
+	}
+
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	if _, err := river.JobCompleteTx[*riverpgxv5.Driver](ctx, tx, job); err != nil {
+		logx.FromContext(ctx).Warn().Err(err).Int64("job_id", job.ID).Msg("failed to complete job inline")
+
+		return
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		logx.FromContext(ctx).Warn().Err(err).Int64("job_id", job.ID).Msg("failed to commit inline job completion")
+	}
 }

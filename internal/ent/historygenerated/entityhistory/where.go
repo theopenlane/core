@@ -139,6 +139,16 @@ func IntegrationRunID(v string) predicate.EntityHistory {
 	return predicate.EntityHistory(sql.FieldEQ(FieldIntegrationRunID, v))
 }
 
+// SourceKey applies equality check predicate on the "source_key" field. It's identical to SourceKeyEQ.
+func SourceKey(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEQ(FieldSourceKey, v))
+}
+
+// ExternalID applies equality check predicate on the "external_id" field. It's identical to ExternalIDEQ.
+func ExternalID(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEQ(FieldExternalID, v))
+}
+
 // OwnerID applies equality check predicate on the "owner_id" field. It's identical to OwnerIDEQ.
 func OwnerID(v string) predicate.EntityHistory {
 	return predicate.EntityHistory(sql.FieldEQ(FieldOwnerID, v))
@@ -204,9 +214,9 @@ func SystemInternalID(v string) predicate.EntityHistory {
 	return predicate.EntityHistory(sql.FieldEQ(FieldSystemInternalID, v))
 }
 
-// CatalogEntityID applies equality check predicate on the "catalog_entity_id" field. It's identical to CatalogEntityIDEQ.
-func CatalogEntityID(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldEQ(FieldCatalogEntityID, v))
+// CatalogID applies equality check predicate on the "catalog_id" field. It's identical to CatalogIDEQ.
+func CatalogID(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEQ(FieldCatalogID, v))
 }
 
 // ExternallyVisible applies equality check predicate on the "externally_visible" field. It's identical to ExternallyVisibleEQ.
@@ -214,9 +224,9 @@ func ExternallyVisible(v bool) predicate.EntityHistory {
 	return predicate.EntityHistory(sql.FieldEQ(FieldExternallyVisible, v))
 }
 
-// CatalogEntityKey applies equality check predicate on the "catalog_entity_key" field. It's identical to CatalogEntityKeyEQ.
-func CatalogEntityKey(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldEQ(FieldCatalogEntityKey, v))
+// CatalogKey applies equality check predicate on the "catalog_key" field. It's identical to CatalogKeyEQ.
+func CatalogKey(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEQ(FieldCatalogKey, v))
 }
 
 // EntityRelationshipStateName applies equality check predicate on the "entity_relationship_state_name" field. It's identical to EntityRelationshipStateNameEQ.
@@ -247,6 +257,16 @@ func EntitySourceTypeName(v string) predicate.EntityHistory {
 // EntitySourceTypeID applies equality check predicate on the "entity_source_type_id" field. It's identical to EntitySourceTypeIDEQ.
 func EntitySourceTypeID(v string) predicate.EntityHistory {
 	return predicate.EntityHistory(sql.FieldEQ(FieldEntitySourceTypeID, v))
+}
+
+// EntityCategoryName applies equality check predicate on the "entity_category_name" field. It's identical to EntityCategoryNameEQ.
+func EntityCategoryName(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEQ(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryID applies equality check predicate on the "entity_category_id" field. It's identical to EntityCategoryIDEQ.
+func EntityCategoryID(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEQ(FieldEntityCategoryID, v))
 }
 
 // EnvironmentName applies equality check predicate on the "environment_name" field. It's identical to EnvironmentNameEQ.
@@ -399,14 +419,14 @@ func LogoFileID(v string) predicate.EntityHistory {
 	return predicate.EntityHistory(sql.FieldEQ(FieldLogoFileID, v))
 }
 
-// ExternalID applies equality check predicate on the "external_id" field. It's identical to ExternalIDEQ.
-func ExternalID(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldEQ(FieldExternalID, v))
-}
-
 // ObservedAt applies equality check predicate on the "observed_at" field. It's identical to ObservedAtEQ.
 func ObservedAt(v models.DateTime) predicate.EntityHistory {
 	return predicate.EntityHistory(sql.FieldEQ(FieldObservedAt, v))
+}
+
+// VatNumber applies equality check predicate on the "vat_number" field. It's identical to VatNumberEQ.
+func VatNumber(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEQ(FieldVatNumber, v))
 }
 
 // HistoryTimeEQ applies the EQ predicate on the "history_time" field.
@@ -1379,6 +1399,156 @@ func IntegrationRunIDContainsFold(v string) predicate.EntityHistory {
 	return predicate.EntityHistory(sql.FieldContainsFold(FieldIntegrationRunID, v))
 }
 
+// SourceKeyEQ applies the EQ predicate on the "source_key" field.
+func SourceKeyEQ(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEQ(FieldSourceKey, v))
+}
+
+// SourceKeyNEQ applies the NEQ predicate on the "source_key" field.
+func SourceKeyNEQ(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNEQ(FieldSourceKey, v))
+}
+
+// SourceKeyIn applies the In predicate on the "source_key" field.
+func SourceKeyIn(vs ...string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIn(FieldSourceKey, vs...))
+}
+
+// SourceKeyNotIn applies the NotIn predicate on the "source_key" field.
+func SourceKeyNotIn(vs ...string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotIn(FieldSourceKey, vs...))
+}
+
+// SourceKeyGT applies the GT predicate on the "source_key" field.
+func SourceKeyGT(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldGT(FieldSourceKey, v))
+}
+
+// SourceKeyGTE applies the GTE predicate on the "source_key" field.
+func SourceKeyGTE(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldGTE(FieldSourceKey, v))
+}
+
+// SourceKeyLT applies the LT predicate on the "source_key" field.
+func SourceKeyLT(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldLT(FieldSourceKey, v))
+}
+
+// SourceKeyLTE applies the LTE predicate on the "source_key" field.
+func SourceKeyLTE(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldLTE(FieldSourceKey, v))
+}
+
+// SourceKeyContains applies the Contains predicate on the "source_key" field.
+func SourceKeyContains(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldContains(FieldSourceKey, v))
+}
+
+// SourceKeyHasPrefix applies the HasPrefix predicate on the "source_key" field.
+func SourceKeyHasPrefix(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldHasPrefix(FieldSourceKey, v))
+}
+
+// SourceKeyHasSuffix applies the HasSuffix predicate on the "source_key" field.
+func SourceKeyHasSuffix(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldHasSuffix(FieldSourceKey, v))
+}
+
+// SourceKeyIsNil applies the IsNil predicate on the "source_key" field.
+func SourceKeyIsNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIsNull(FieldSourceKey))
+}
+
+// SourceKeyNotNil applies the NotNil predicate on the "source_key" field.
+func SourceKeyNotNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotNull(FieldSourceKey))
+}
+
+// SourceKeyEqualFold applies the EqualFold predicate on the "source_key" field.
+func SourceKeyEqualFold(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEqualFold(FieldSourceKey, v))
+}
+
+// SourceKeyContainsFold applies the ContainsFold predicate on the "source_key" field.
+func SourceKeyContainsFold(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldContainsFold(FieldSourceKey, v))
+}
+
+// ExternalIDEQ applies the EQ predicate on the "external_id" field.
+func ExternalIDEQ(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEQ(FieldExternalID, v))
+}
+
+// ExternalIDNEQ applies the NEQ predicate on the "external_id" field.
+func ExternalIDNEQ(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNEQ(FieldExternalID, v))
+}
+
+// ExternalIDIn applies the In predicate on the "external_id" field.
+func ExternalIDIn(vs ...string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIn(FieldExternalID, vs...))
+}
+
+// ExternalIDNotIn applies the NotIn predicate on the "external_id" field.
+func ExternalIDNotIn(vs ...string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotIn(FieldExternalID, vs...))
+}
+
+// ExternalIDGT applies the GT predicate on the "external_id" field.
+func ExternalIDGT(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldGT(FieldExternalID, v))
+}
+
+// ExternalIDGTE applies the GTE predicate on the "external_id" field.
+func ExternalIDGTE(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldGTE(FieldExternalID, v))
+}
+
+// ExternalIDLT applies the LT predicate on the "external_id" field.
+func ExternalIDLT(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldLT(FieldExternalID, v))
+}
+
+// ExternalIDLTE applies the LTE predicate on the "external_id" field.
+func ExternalIDLTE(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldLTE(FieldExternalID, v))
+}
+
+// ExternalIDContains applies the Contains predicate on the "external_id" field.
+func ExternalIDContains(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldContains(FieldExternalID, v))
+}
+
+// ExternalIDHasPrefix applies the HasPrefix predicate on the "external_id" field.
+func ExternalIDHasPrefix(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldHasPrefix(FieldExternalID, v))
+}
+
+// ExternalIDHasSuffix applies the HasSuffix predicate on the "external_id" field.
+func ExternalIDHasSuffix(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldHasSuffix(FieldExternalID, v))
+}
+
+// ExternalIDIsNil applies the IsNil predicate on the "external_id" field.
+func ExternalIDIsNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIsNull(FieldExternalID))
+}
+
+// ExternalIDNotNil applies the NotNil predicate on the "external_id" field.
+func ExternalIDNotNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotNull(FieldExternalID))
+}
+
+// ExternalIDEqualFold applies the EqualFold predicate on the "external_id" field.
+func ExternalIDEqualFold(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEqualFold(FieldExternalID, v))
+}
+
+// ExternalIDContainsFold applies the ContainsFold predicate on the "external_id" field.
+func ExternalIDContainsFold(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldContainsFold(FieldExternalID, v))
+}
+
 // OwnerIDEQ applies the EQ predicate on the "owner_id" field.
 func OwnerIDEQ(v string) predicate.EntityHistory {
 	return predicate.EntityHistory(sql.FieldEQ(FieldOwnerID, v))
@@ -2274,79 +2444,79 @@ func SystemInternalIDContainsFold(v string) predicate.EntityHistory {
 	return predicate.EntityHistory(sql.FieldContainsFold(FieldSystemInternalID, v))
 }
 
-// CatalogEntityIDEQ applies the EQ predicate on the "catalog_entity_id" field.
-func CatalogEntityIDEQ(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldEQ(FieldCatalogEntityID, v))
+// CatalogIDEQ applies the EQ predicate on the "catalog_id" field.
+func CatalogIDEQ(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEQ(FieldCatalogID, v))
 }
 
-// CatalogEntityIDNEQ applies the NEQ predicate on the "catalog_entity_id" field.
-func CatalogEntityIDNEQ(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldNEQ(FieldCatalogEntityID, v))
+// CatalogIDNEQ applies the NEQ predicate on the "catalog_id" field.
+func CatalogIDNEQ(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNEQ(FieldCatalogID, v))
 }
 
-// CatalogEntityIDIn applies the In predicate on the "catalog_entity_id" field.
-func CatalogEntityIDIn(vs ...string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldIn(FieldCatalogEntityID, vs...))
+// CatalogIDIn applies the In predicate on the "catalog_id" field.
+func CatalogIDIn(vs ...string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIn(FieldCatalogID, vs...))
 }
 
-// CatalogEntityIDNotIn applies the NotIn predicate on the "catalog_entity_id" field.
-func CatalogEntityIDNotIn(vs ...string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldNotIn(FieldCatalogEntityID, vs...))
+// CatalogIDNotIn applies the NotIn predicate on the "catalog_id" field.
+func CatalogIDNotIn(vs ...string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotIn(FieldCatalogID, vs...))
 }
 
-// CatalogEntityIDGT applies the GT predicate on the "catalog_entity_id" field.
-func CatalogEntityIDGT(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldGT(FieldCatalogEntityID, v))
+// CatalogIDGT applies the GT predicate on the "catalog_id" field.
+func CatalogIDGT(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldGT(FieldCatalogID, v))
 }
 
-// CatalogEntityIDGTE applies the GTE predicate on the "catalog_entity_id" field.
-func CatalogEntityIDGTE(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldGTE(FieldCatalogEntityID, v))
+// CatalogIDGTE applies the GTE predicate on the "catalog_id" field.
+func CatalogIDGTE(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldGTE(FieldCatalogID, v))
 }
 
-// CatalogEntityIDLT applies the LT predicate on the "catalog_entity_id" field.
-func CatalogEntityIDLT(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldLT(FieldCatalogEntityID, v))
+// CatalogIDLT applies the LT predicate on the "catalog_id" field.
+func CatalogIDLT(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldLT(FieldCatalogID, v))
 }
 
-// CatalogEntityIDLTE applies the LTE predicate on the "catalog_entity_id" field.
-func CatalogEntityIDLTE(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldLTE(FieldCatalogEntityID, v))
+// CatalogIDLTE applies the LTE predicate on the "catalog_id" field.
+func CatalogIDLTE(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldLTE(FieldCatalogID, v))
 }
 
-// CatalogEntityIDContains applies the Contains predicate on the "catalog_entity_id" field.
-func CatalogEntityIDContains(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldContains(FieldCatalogEntityID, v))
+// CatalogIDContains applies the Contains predicate on the "catalog_id" field.
+func CatalogIDContains(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldContains(FieldCatalogID, v))
 }
 
-// CatalogEntityIDHasPrefix applies the HasPrefix predicate on the "catalog_entity_id" field.
-func CatalogEntityIDHasPrefix(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldHasPrefix(FieldCatalogEntityID, v))
+// CatalogIDHasPrefix applies the HasPrefix predicate on the "catalog_id" field.
+func CatalogIDHasPrefix(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldHasPrefix(FieldCatalogID, v))
 }
 
-// CatalogEntityIDHasSuffix applies the HasSuffix predicate on the "catalog_entity_id" field.
-func CatalogEntityIDHasSuffix(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldHasSuffix(FieldCatalogEntityID, v))
+// CatalogIDHasSuffix applies the HasSuffix predicate on the "catalog_id" field.
+func CatalogIDHasSuffix(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldHasSuffix(FieldCatalogID, v))
 }
 
-// CatalogEntityIDIsNil applies the IsNil predicate on the "catalog_entity_id" field.
-func CatalogEntityIDIsNil() predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldIsNull(FieldCatalogEntityID))
+// CatalogIDIsNil applies the IsNil predicate on the "catalog_id" field.
+func CatalogIDIsNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIsNull(FieldCatalogID))
 }
 
-// CatalogEntityIDNotNil applies the NotNil predicate on the "catalog_entity_id" field.
-func CatalogEntityIDNotNil() predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldNotNull(FieldCatalogEntityID))
+// CatalogIDNotNil applies the NotNil predicate on the "catalog_id" field.
+func CatalogIDNotNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotNull(FieldCatalogID))
 }
 
-// CatalogEntityIDEqualFold applies the EqualFold predicate on the "catalog_entity_id" field.
-func CatalogEntityIDEqualFold(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldEqualFold(FieldCatalogEntityID, v))
+// CatalogIDEqualFold applies the EqualFold predicate on the "catalog_id" field.
+func CatalogIDEqualFold(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEqualFold(FieldCatalogID, v))
 }
 
-// CatalogEntityIDContainsFold applies the ContainsFold predicate on the "catalog_entity_id" field.
-func CatalogEntityIDContainsFold(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldContainsFold(FieldCatalogEntityID, v))
+// CatalogIDContainsFold applies the ContainsFold predicate on the "catalog_id" field.
+func CatalogIDContainsFold(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldContainsFold(FieldCatalogID, v))
 }
 
 // ExternallyVisibleEQ applies the EQ predicate on the "externally_visible" field.
@@ -2369,79 +2539,89 @@ func ExternallyVisibleNotNil() predicate.EntityHistory {
 	return predicate.EntityHistory(sql.FieldNotNull(FieldExternallyVisible))
 }
 
-// CatalogEntityKeyEQ applies the EQ predicate on the "catalog_entity_key" field.
-func CatalogEntityKeyEQ(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldEQ(FieldCatalogEntityKey, v))
+// CatalogKeyEQ applies the EQ predicate on the "catalog_key" field.
+func CatalogKeyEQ(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEQ(FieldCatalogKey, v))
 }
 
-// CatalogEntityKeyNEQ applies the NEQ predicate on the "catalog_entity_key" field.
-func CatalogEntityKeyNEQ(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldNEQ(FieldCatalogEntityKey, v))
+// CatalogKeyNEQ applies the NEQ predicate on the "catalog_key" field.
+func CatalogKeyNEQ(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNEQ(FieldCatalogKey, v))
 }
 
-// CatalogEntityKeyIn applies the In predicate on the "catalog_entity_key" field.
-func CatalogEntityKeyIn(vs ...string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldIn(FieldCatalogEntityKey, vs...))
+// CatalogKeyIn applies the In predicate on the "catalog_key" field.
+func CatalogKeyIn(vs ...string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIn(FieldCatalogKey, vs...))
 }
 
-// CatalogEntityKeyNotIn applies the NotIn predicate on the "catalog_entity_key" field.
-func CatalogEntityKeyNotIn(vs ...string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldNotIn(FieldCatalogEntityKey, vs...))
+// CatalogKeyNotIn applies the NotIn predicate on the "catalog_key" field.
+func CatalogKeyNotIn(vs ...string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotIn(FieldCatalogKey, vs...))
 }
 
-// CatalogEntityKeyGT applies the GT predicate on the "catalog_entity_key" field.
-func CatalogEntityKeyGT(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldGT(FieldCatalogEntityKey, v))
+// CatalogKeyGT applies the GT predicate on the "catalog_key" field.
+func CatalogKeyGT(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldGT(FieldCatalogKey, v))
 }
 
-// CatalogEntityKeyGTE applies the GTE predicate on the "catalog_entity_key" field.
-func CatalogEntityKeyGTE(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldGTE(FieldCatalogEntityKey, v))
+// CatalogKeyGTE applies the GTE predicate on the "catalog_key" field.
+func CatalogKeyGTE(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldGTE(FieldCatalogKey, v))
 }
 
-// CatalogEntityKeyLT applies the LT predicate on the "catalog_entity_key" field.
-func CatalogEntityKeyLT(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldLT(FieldCatalogEntityKey, v))
+// CatalogKeyLT applies the LT predicate on the "catalog_key" field.
+func CatalogKeyLT(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldLT(FieldCatalogKey, v))
 }
 
-// CatalogEntityKeyLTE applies the LTE predicate on the "catalog_entity_key" field.
-func CatalogEntityKeyLTE(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldLTE(FieldCatalogEntityKey, v))
+// CatalogKeyLTE applies the LTE predicate on the "catalog_key" field.
+func CatalogKeyLTE(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldLTE(FieldCatalogKey, v))
 }
 
-// CatalogEntityKeyContains applies the Contains predicate on the "catalog_entity_key" field.
-func CatalogEntityKeyContains(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldContains(FieldCatalogEntityKey, v))
+// CatalogKeyContains applies the Contains predicate on the "catalog_key" field.
+func CatalogKeyContains(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldContains(FieldCatalogKey, v))
 }
 
-// CatalogEntityKeyHasPrefix applies the HasPrefix predicate on the "catalog_entity_key" field.
-func CatalogEntityKeyHasPrefix(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldHasPrefix(FieldCatalogEntityKey, v))
+// CatalogKeyHasPrefix applies the HasPrefix predicate on the "catalog_key" field.
+func CatalogKeyHasPrefix(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldHasPrefix(FieldCatalogKey, v))
 }
 
-// CatalogEntityKeyHasSuffix applies the HasSuffix predicate on the "catalog_entity_key" field.
-func CatalogEntityKeyHasSuffix(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldHasSuffix(FieldCatalogEntityKey, v))
+// CatalogKeyHasSuffix applies the HasSuffix predicate on the "catalog_key" field.
+func CatalogKeyHasSuffix(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldHasSuffix(FieldCatalogKey, v))
 }
 
-// CatalogEntityKeyIsNil applies the IsNil predicate on the "catalog_entity_key" field.
-func CatalogEntityKeyIsNil() predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldIsNull(FieldCatalogEntityKey))
+// CatalogKeyIsNil applies the IsNil predicate on the "catalog_key" field.
+func CatalogKeyIsNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIsNull(FieldCatalogKey))
 }
 
-// CatalogEntityKeyNotNil applies the NotNil predicate on the "catalog_entity_key" field.
-func CatalogEntityKeyNotNil() predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldNotNull(FieldCatalogEntityKey))
+// CatalogKeyNotNil applies the NotNil predicate on the "catalog_key" field.
+func CatalogKeyNotNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotNull(FieldCatalogKey))
 }
 
-// CatalogEntityKeyEqualFold applies the EqualFold predicate on the "catalog_entity_key" field.
-func CatalogEntityKeyEqualFold(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldEqualFold(FieldCatalogEntityKey, v))
+// CatalogKeyEqualFold applies the EqualFold predicate on the "catalog_key" field.
+func CatalogKeyEqualFold(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEqualFold(FieldCatalogKey, v))
 }
 
-// CatalogEntityKeyContainsFold applies the ContainsFold predicate on the "catalog_entity_key" field.
-func CatalogEntityKeyContainsFold(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldContainsFold(FieldCatalogEntityKey, v))
+// CatalogKeyContainsFold applies the ContainsFold predicate on the "catalog_key" field.
+func CatalogKeyContainsFold(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldContainsFold(FieldCatalogKey, v))
+}
+
+// RawIngestPayloadIsNil applies the IsNil predicate on the "raw_ingest_payload" field.
+func RawIngestPayloadIsNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIsNull(FieldRawIngestPayload))
+}
+
+// RawIngestPayloadNotNil applies the NotNil predicate on the "raw_ingest_payload" field.
+func RawIngestPayloadNotNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotNull(FieldRawIngestPayload))
 }
 
 // EntityRelationshipStateNameEQ applies the EQ predicate on the "entity_relationship_state_name" field.
@@ -2892,6 +3072,156 @@ func EntitySourceTypeIDEqualFold(v string) predicate.EntityHistory {
 // EntitySourceTypeIDContainsFold applies the ContainsFold predicate on the "entity_source_type_id" field.
 func EntitySourceTypeIDContainsFold(v string) predicate.EntityHistory {
 	return predicate.EntityHistory(sql.FieldContainsFold(FieldEntitySourceTypeID, v))
+}
+
+// EntityCategoryNameEQ applies the EQ predicate on the "entity_category_name" field.
+func EntityCategoryNameEQ(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEQ(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameNEQ applies the NEQ predicate on the "entity_category_name" field.
+func EntityCategoryNameNEQ(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNEQ(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameIn applies the In predicate on the "entity_category_name" field.
+func EntityCategoryNameIn(vs ...string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIn(FieldEntityCategoryName, vs...))
+}
+
+// EntityCategoryNameNotIn applies the NotIn predicate on the "entity_category_name" field.
+func EntityCategoryNameNotIn(vs ...string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotIn(FieldEntityCategoryName, vs...))
+}
+
+// EntityCategoryNameGT applies the GT predicate on the "entity_category_name" field.
+func EntityCategoryNameGT(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldGT(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameGTE applies the GTE predicate on the "entity_category_name" field.
+func EntityCategoryNameGTE(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldGTE(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameLT applies the LT predicate on the "entity_category_name" field.
+func EntityCategoryNameLT(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldLT(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameLTE applies the LTE predicate on the "entity_category_name" field.
+func EntityCategoryNameLTE(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldLTE(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameContains applies the Contains predicate on the "entity_category_name" field.
+func EntityCategoryNameContains(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldContains(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameHasPrefix applies the HasPrefix predicate on the "entity_category_name" field.
+func EntityCategoryNameHasPrefix(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldHasPrefix(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameHasSuffix applies the HasSuffix predicate on the "entity_category_name" field.
+func EntityCategoryNameHasSuffix(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldHasSuffix(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameIsNil applies the IsNil predicate on the "entity_category_name" field.
+func EntityCategoryNameIsNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIsNull(FieldEntityCategoryName))
+}
+
+// EntityCategoryNameNotNil applies the NotNil predicate on the "entity_category_name" field.
+func EntityCategoryNameNotNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotNull(FieldEntityCategoryName))
+}
+
+// EntityCategoryNameEqualFold applies the EqualFold predicate on the "entity_category_name" field.
+func EntityCategoryNameEqualFold(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEqualFold(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameContainsFold applies the ContainsFold predicate on the "entity_category_name" field.
+func EntityCategoryNameContainsFold(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldContainsFold(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryIDEQ applies the EQ predicate on the "entity_category_id" field.
+func EntityCategoryIDEQ(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEQ(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDNEQ applies the NEQ predicate on the "entity_category_id" field.
+func EntityCategoryIDNEQ(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNEQ(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDIn applies the In predicate on the "entity_category_id" field.
+func EntityCategoryIDIn(vs ...string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIn(FieldEntityCategoryID, vs...))
+}
+
+// EntityCategoryIDNotIn applies the NotIn predicate on the "entity_category_id" field.
+func EntityCategoryIDNotIn(vs ...string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotIn(FieldEntityCategoryID, vs...))
+}
+
+// EntityCategoryIDGT applies the GT predicate on the "entity_category_id" field.
+func EntityCategoryIDGT(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldGT(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDGTE applies the GTE predicate on the "entity_category_id" field.
+func EntityCategoryIDGTE(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldGTE(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDLT applies the LT predicate on the "entity_category_id" field.
+func EntityCategoryIDLT(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldLT(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDLTE applies the LTE predicate on the "entity_category_id" field.
+func EntityCategoryIDLTE(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldLTE(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDContains applies the Contains predicate on the "entity_category_id" field.
+func EntityCategoryIDContains(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldContains(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDHasPrefix applies the HasPrefix predicate on the "entity_category_id" field.
+func EntityCategoryIDHasPrefix(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldHasPrefix(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDHasSuffix applies the HasSuffix predicate on the "entity_category_id" field.
+func EntityCategoryIDHasSuffix(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldHasSuffix(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDIsNil applies the IsNil predicate on the "entity_category_id" field.
+func EntityCategoryIDIsNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIsNull(FieldEntityCategoryID))
+}
+
+// EntityCategoryIDNotNil applies the NotNil predicate on the "entity_category_id" field.
+func EntityCategoryIDNotNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotNull(FieldEntityCategoryID))
+}
+
+// EntityCategoryIDEqualFold applies the EqualFold predicate on the "entity_category_id" field.
+func EntityCategoryIDEqualFold(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEqualFold(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDContainsFold applies the ContainsFold predicate on the "entity_category_id" field.
+func EntityCategoryIDContainsFold(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldContainsFold(FieldEntityCategoryID, v))
 }
 
 // EnvironmentNameEQ applies the EQ predicate on the "environment_name" field.
@@ -4769,81 +5099,6 @@ func LogoFileIDContainsFold(v string) predicate.EntityHistory {
 	return predicate.EntityHistory(sql.FieldContainsFold(FieldLogoFileID, v))
 }
 
-// ExternalIDEQ applies the EQ predicate on the "external_id" field.
-func ExternalIDEQ(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldEQ(FieldExternalID, v))
-}
-
-// ExternalIDNEQ applies the NEQ predicate on the "external_id" field.
-func ExternalIDNEQ(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldNEQ(FieldExternalID, v))
-}
-
-// ExternalIDIn applies the In predicate on the "external_id" field.
-func ExternalIDIn(vs ...string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldIn(FieldExternalID, vs...))
-}
-
-// ExternalIDNotIn applies the NotIn predicate on the "external_id" field.
-func ExternalIDNotIn(vs ...string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldNotIn(FieldExternalID, vs...))
-}
-
-// ExternalIDGT applies the GT predicate on the "external_id" field.
-func ExternalIDGT(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldGT(FieldExternalID, v))
-}
-
-// ExternalIDGTE applies the GTE predicate on the "external_id" field.
-func ExternalIDGTE(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldGTE(FieldExternalID, v))
-}
-
-// ExternalIDLT applies the LT predicate on the "external_id" field.
-func ExternalIDLT(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldLT(FieldExternalID, v))
-}
-
-// ExternalIDLTE applies the LTE predicate on the "external_id" field.
-func ExternalIDLTE(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldLTE(FieldExternalID, v))
-}
-
-// ExternalIDContains applies the Contains predicate on the "external_id" field.
-func ExternalIDContains(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldContains(FieldExternalID, v))
-}
-
-// ExternalIDHasPrefix applies the HasPrefix predicate on the "external_id" field.
-func ExternalIDHasPrefix(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldHasPrefix(FieldExternalID, v))
-}
-
-// ExternalIDHasSuffix applies the HasSuffix predicate on the "external_id" field.
-func ExternalIDHasSuffix(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldHasSuffix(FieldExternalID, v))
-}
-
-// ExternalIDIsNil applies the IsNil predicate on the "external_id" field.
-func ExternalIDIsNil() predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldIsNull(FieldExternalID))
-}
-
-// ExternalIDNotNil applies the NotNil predicate on the "external_id" field.
-func ExternalIDNotNil() predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldNotNull(FieldExternalID))
-}
-
-// ExternalIDEqualFold applies the EqualFold predicate on the "external_id" field.
-func ExternalIDEqualFold(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldEqualFold(FieldExternalID, v))
-}
-
-// ExternalIDContainsFold applies the ContainsFold predicate on the "external_id" field.
-func ExternalIDContainsFold(v string) predicate.EntityHistory {
-	return predicate.EntityHistory(sql.FieldContainsFold(FieldExternalID, v))
-}
-
 // ObservedAtEQ applies the EQ predicate on the "observed_at" field.
 func ObservedAtEQ(v models.DateTime) predicate.EntityHistory {
 	return predicate.EntityHistory(sql.FieldEQ(FieldObservedAt, v))
@@ -4892,6 +5147,91 @@ func ObservedAtIsNil() predicate.EntityHistory {
 // ObservedAtNotNil applies the NotNil predicate on the "observed_at" field.
 func ObservedAtNotNil() predicate.EntityHistory {
 	return predicate.EntityHistory(sql.FieldNotNull(FieldObservedAt))
+}
+
+// VatNumberEQ applies the EQ predicate on the "vat_number" field.
+func VatNumberEQ(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEQ(FieldVatNumber, v))
+}
+
+// VatNumberNEQ applies the NEQ predicate on the "vat_number" field.
+func VatNumberNEQ(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNEQ(FieldVatNumber, v))
+}
+
+// VatNumberIn applies the In predicate on the "vat_number" field.
+func VatNumberIn(vs ...string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIn(FieldVatNumber, vs...))
+}
+
+// VatNumberNotIn applies the NotIn predicate on the "vat_number" field.
+func VatNumberNotIn(vs ...string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotIn(FieldVatNumber, vs...))
+}
+
+// VatNumberGT applies the GT predicate on the "vat_number" field.
+func VatNumberGT(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldGT(FieldVatNumber, v))
+}
+
+// VatNumberGTE applies the GTE predicate on the "vat_number" field.
+func VatNumberGTE(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldGTE(FieldVatNumber, v))
+}
+
+// VatNumberLT applies the LT predicate on the "vat_number" field.
+func VatNumberLT(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldLT(FieldVatNumber, v))
+}
+
+// VatNumberLTE applies the LTE predicate on the "vat_number" field.
+func VatNumberLTE(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldLTE(FieldVatNumber, v))
+}
+
+// VatNumberContains applies the Contains predicate on the "vat_number" field.
+func VatNumberContains(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldContains(FieldVatNumber, v))
+}
+
+// VatNumberHasPrefix applies the HasPrefix predicate on the "vat_number" field.
+func VatNumberHasPrefix(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldHasPrefix(FieldVatNumber, v))
+}
+
+// VatNumberHasSuffix applies the HasSuffix predicate on the "vat_number" field.
+func VatNumberHasSuffix(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldHasSuffix(FieldVatNumber, v))
+}
+
+// VatNumberIsNil applies the IsNil predicate on the "vat_number" field.
+func VatNumberIsNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIsNull(FieldVatNumber))
+}
+
+// VatNumberNotNil applies the NotNil predicate on the "vat_number" field.
+func VatNumberNotNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotNull(FieldVatNumber))
+}
+
+// VatNumberEqualFold applies the EqualFold predicate on the "vat_number" field.
+func VatNumberEqualFold(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldEqualFold(FieldVatNumber, v))
+}
+
+// VatNumberContainsFold applies the ContainsFold predicate on the "vat_number" field.
+func VatNumberContainsFold(v string) predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldContainsFold(FieldVatNumber, v))
+}
+
+// AddressIsNil applies the IsNil predicate on the "address" field.
+func AddressIsNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldIsNull(FieldAddress))
+}
+
+// AddressNotNil applies the NotNil predicate on the "address" field.
+func AddressNotNil() predicate.EntityHistory {
+	return predicate.EntityHistory(sql.FieldNotNull(FieldAddress))
 }
 
 // And groups predicates with the AND operator between them.

@@ -50,13 +50,6 @@ func (Review) PluralName() string {
 // Fields returns review fields.
 func (Review) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("external_id").
-			Comment("external identifier from the integration source for the review").
-			Optional().
-			Annotations(
-				entx.FieldSearchable(),
-				entgql.OrderField("external_id"),
-			),
 		field.String("external_owner_id").
 			Comment("external identifier from the integration source for the review").
 			Optional().
@@ -76,6 +69,7 @@ func (Review) Fields() []ent.Field {
 			Optional().
 			Annotations(
 				entgql.OrderField("state"),
+				entgql.Directives(entgql.Deprecated("use review_state_name instead")),
 			),
 		field.Enum("status").
 			GoType(enums.ReviewStatus("")).
@@ -84,10 +78,16 @@ func (Review) Fields() []ent.Field {
 			Optional(),
 		field.String("category").
 			Comment("category for the review record").
-			Optional(),
+			Optional().
+			Annotations(
+				entgql.Directives(entgql.Deprecated("use review_kind_name instead")),
+			),
 		field.String("classification").
 			Comment("classification or sensitivity of the review record").
-			Optional(),
+			Optional().
+			Annotations(
+				entgql.Directives(entgql.Deprecated("use review_classification_name instead")),
+			),
 		field.Text("summary").
 			Comment("summary text for the review").
 			Optional(),
@@ -96,7 +96,10 @@ func (Review) Fields() []ent.Field {
 			Optional(),
 		field.String("reporter").
 			Comment("person or system that created the review").
-			Optional(),
+			Optional().
+			Annotations(
+				entgql.Directives(entgql.Deprecated("use created_by or responsibility fields instead")),
+			),
 		field.Bool("approved").
 			Comment("true when the review has been approved").
 			Default(false).
@@ -121,6 +124,7 @@ func (Review) Fields() []ent.Field {
 			Optional().
 			Annotations(
 				entgql.Skip(entgql.SkipMutationCreateInput, entgql.SkipMutationUpdateInput),
+				entgql.Directives(entgql.Deprecated("use reviewed_by_user_id instead")),
 			),
 		field.String("source").
 			Comment("system that produced the review record").
@@ -222,6 +226,7 @@ func (r Review) Edges() []ent.Edge {
 			comment:    "primary reviewer responsible for the record",
 			annotations: []schema.Annotation{
 				accessmap.EdgeViewCheck(User{}.Name()),
+				entgql.Directives(entgql.Deprecated("use reviewed_by_user instead")),
 			},
 		}),
 		edgeToWithPagination(&edgeDefinition{
@@ -231,6 +236,7 @@ func (r Review) Edges() []ent.Edge {
 			comment:    "discussion threads captured during the review",
 			annotations: []schema.Annotation{
 				accessmap.EdgeAuthCheck(Note{}.Name()),
+				entx.CSVRef().FromColumn("Comment").CreateChild("text"),
 			},
 		}),
 		edgeToWithPagination(&edgeDefinition{
@@ -238,6 +244,8 @@ func (r Review) Edges() []ent.Edge {
 			edgeSchema: File{},
 			comment:    "supporting files or evidence for the review",
 		}),
+		defaultEdgeFromWithPagination(r, Platform{}),
+		defaultEdgeFromWithPagination(r, SystemDetail{}),
 		defaultEdgeToWithPagination(r, InternalPolicy{}),
 	}
 }
@@ -247,6 +255,7 @@ func (r Review) Mixin() []ent.Mixin {
 	return mixinConfig{
 		// prefix: "RVW",
 		additionalMixins: []ent.Mixin{
+			newProvenanceMixin(r, withSearchableExternalID(), withoutExternalIDIndex(), withoutExternalIDLookupKey()),
 			newObjectOwnedMixin[generated.Review](r,
 				withParents(
 					Program{},
@@ -259,13 +268,19 @@ func (r Review) Mixin() []ent.Mixin {
 					Asset{},
 					Entity{},
 					Task{},
+					Platform{},
+					SystemDetail{},
 				),
 				withOrganizationOwner(),
 				withSkipForSystemAdmin(),
 				withSkipFilterInterceptor(interceptors.SkipAllQuery|interceptors.SkipIDsQuery),
 			),
 			newGroupPermissionsMixin(withSkipViewPermissions(), withGroupPermissionsInterceptor()),
+			newResponsibilityMixin(r, withInternalOwner(), withDelegate(), withReviewedBy()),
 			mixin.NewSystemOwnedMixin(mixin.SkipTupleCreation()),
+			newCustomEnumMixin(r),
+			newCustomEnumMixin(r, withEnumFieldName("classification")),
+			newCustomEnumMixin(r, withEnumFieldName("state")),
 			newCustomEnumMixin(r, withEnumFieldName("environment"), withGlobalEnum()),
 			newCustomEnumMixin(r, withEnumFieldName("scope"), withGlobalEnum()),
 		},
@@ -275,17 +290,23 @@ func (r Review) Mixin() []ent.Mixin {
 // Indexes of the Review
 func (Review) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("external_id", "external_owner_id", ownerFieldName).
+		index.Fields(externalIDFieldName, "external_owner_id", ownerFieldName).
 			Unique().
 			Annotations(
 				entsql.IndexWhere("deleted_at is NULL"),
+			),
+		// null owners are distinct in the composite index so enforce uniqueness without one
+		index.Fields(externalIDFieldName, ownerFieldName).
+			Unique().
+			Annotations(
+				entsql.IndexWhere("deleted_at is NULL AND external_owner_id is NULL"),
 			),
 	}
 }
 
 func (Review) Hooks() []ent.Hook {
 	return []ent.Hook{
-		hooks.HookReviewFiles(),
+		hooks.HookFiles("reviewFiles"),
 		hooks.HookReviews(),
 	}
 }
@@ -296,6 +317,10 @@ func (Review) Annotations() []schema.Annotation {
 		entx.FileCategory(SchemaReview),
 		entfga.SelfAccessChecks(),
 		entx.NewExportable(),
+		entx.IntegrationMappingSchema().
+			StockPersist().
+			LookupAlternative(externalIDFieldName, "external_owner_id").
+			LookupAlternative(externalIDFieldName),
 	}
 }
 

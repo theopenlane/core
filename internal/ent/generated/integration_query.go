@@ -40,7 +40,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/task"
 	"github.com/theopenlane/core/v2/internal/ent/generated/vulnerability"
 
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 )
 
 // IntegrationQuery is the builder for querying Integration entities.
@@ -2604,6 +2604,7 @@ func (_q *IntegrationQuery) loadIntegrationRuns(ctx context.Context, query *Inte
 			init(nodes[i])
 		}
 	}
+	query.withFKs = true
 	if len(query.ctx.Fields) > 0 {
 		query.ctx.AppendFieldOnce(integrationrun.FieldIntegrationID)
 	}

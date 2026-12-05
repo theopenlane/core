@@ -6,11 +6,18 @@ mutation CreateBulkCSVTagDefinition ($input: Upload!) {
 			createdAt
 			createdBy
 			description
+			externalID
 			id
+			integrationRunID
 			internalNotes
+			managedBy
 			name
 			ownerID
 			slug
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			systemInternalID
 			systemOwned
 			updatedAt
@@ -27,11 +34,18 @@ mutation CreateBulkTagDefinition ($input: [CreateTagDefinitionInput!]) {
 			createdAt
 			createdBy
 			description
+			externalID
 			id
+			integrationRunID
 			internalNotes
+			managedBy
 			name
 			ownerID
 			slug
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			systemInternalID
 			systemOwned
 			updatedAt
@@ -48,11 +62,18 @@ mutation CreateTagDefinition ($input: CreateTagDefinitionInput!) {
 			createdAt
 			createdBy
 			description
+			externalID
 			id
+			integrationRunID
 			internalNotes
+			managedBy
 			name
 			ownerID
 			slug
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			systemInternalID
 			systemOwned
 			updatedAt
@@ -102,11 +123,18 @@ query GetTagDefinitionByID ($tagDefinitionId: ID!) {
 		createdAt
 		createdBy
 		description
+		externalID
 		id
+		integrationRunID
 		internalNotes
+		managedBy
 		name
 		ownerID
 		slug
+		sourceDefinitionID
+		sourceDefinitionVersion
+		sourceInstanceID
+		sourceKey
 		systemInternalID
 		systemOwned
 		updatedAt
@@ -151,11 +179,18 @@ mutation UpdateTagDefinition ($updateTagDefinitionId: ID!, $input: UpdateTagDefi
 			createdAt
 			createdBy
 			description
+			externalID
 			id
+			integrationRunID
 			internalNotes
+			managedBy
 			name
 			ownerID
 			slug
+			sourceDefinitionID
+			sourceDefinitionVersion
+			sourceInstanceID
+			sourceKey
 			systemInternalID
 			systemOwned
 			updatedAt

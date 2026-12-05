@@ -62,6 +62,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/onboarding"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
+	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgsubscription"
@@ -71,9 +72,13 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/program"
 	"github.com/theopenlane/core/v2/internal/ent/generated/programmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/remediation"
+	"github.com/theopenlane/core/v2/internal/ent/generated/report"
+	"github.com/theopenlane/core/v2/internal/ent/generated/reportmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
 	"github.com/theopenlane/core/v2/internal/ent/generated/risk"
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelink"
+	"github.com/theopenlane/core/v2/internal/ent/generated/sharelinkaccessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sladefinition"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
@@ -965,6 +970,20 @@ var (
 			}
 		},
 	}
+	// ActionPlanOrderFieldExternalID orders ActionPlan by external_id.
+	ActionPlanOrderFieldExternalID = &ActionPlanOrderField{
+		Value: func(_m *ActionPlan) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: actionplan.FieldExternalID,
+		toTerm: actionplan.ByExternalID,
+		toCursor: func(_m *ActionPlan) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// ActionPlanOrderFieldName orders ActionPlan by name.
 	ActionPlanOrderFieldName = &ActionPlanOrderField{
 		Value: func(_m *ActionPlan) (ent.Value, error) {
@@ -1032,6 +1051,20 @@ var (
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.ReviewFrequency,
+			}
+		},
+	}
+	// ActionPlanOrderFieldInternalOwner orders ActionPlan by internal_owner.
+	ActionPlanOrderFieldInternalOwner = &ActionPlanOrderField{
+		Value: func(_m *ActionPlan) (ent.Value, error) {
+			return _m.InternalOwner, nil
+		},
+		column: actionplan.FieldInternalOwner,
+		toTerm: actionplan.ByInternalOwner,
+		toCursor: func(_m *ActionPlan) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.InternalOwner,
 			}
 		},
 	}
@@ -1103,6 +1136,8 @@ func (f ActionPlanOrderField) String() string {
 		str = "updated_at"
 	case ActionPlanOrderFieldRevision.column:
 		str = "revision"
+	case ActionPlanOrderFieldExternalID.column:
+		str = "external_id"
 	case ActionPlanOrderFieldName.column:
 		str = "name"
 	case ActionPlanOrderFieldStatus.column:
@@ -1113,6 +1148,8 @@ func (f ActionPlanOrderField) String() string {
 		str = "review_due"
 	case ActionPlanOrderFieldReviewFrequency.column:
 		str = "REVIEW_FREQUENCY"
+	case ActionPlanOrderFieldInternalOwner.column:
+		str = "internal_owner"
 	case ActionPlanOrderFieldTitle.column:
 		str = "title"
 	case ActionPlanOrderFieldDueDate.column:
@@ -1143,6 +1180,8 @@ func (f *ActionPlanOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ActionPlanOrderFieldUpdatedAt
 	case "revision":
 		*f = *ActionPlanOrderFieldRevision
+	case "external_id":
+		*f = *ActionPlanOrderFieldExternalID
 	case "name":
 		*f = *ActionPlanOrderFieldName
 	case "STATUS":
@@ -1153,6 +1192,8 @@ func (f *ActionPlanOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ActionPlanOrderFieldReviewDue
 	case "REVIEW_FREQUENCY":
 		*f = *ActionPlanOrderFieldReviewFrequency
+	case "internal_owner":
+		*f = *ActionPlanOrderFieldInternalOwner
 	case "title":
 		*f = *ActionPlanOrderFieldTitle
 	case "due_date":
@@ -1498,6 +1539,20 @@ var (
 			}
 		},
 	}
+	// AssessmentOrderFieldExternalID orders Assessment by external_id.
+	AssessmentOrderFieldExternalID = &AssessmentOrderField{
+		Value: func(_m *Assessment) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: assessment.FieldExternalID,
+		toTerm: assessment.ByExternalID,
+		toCursor: func(_m *Assessment) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// AssessmentOrderFieldName orders Assessment by name.
 	AssessmentOrderFieldName = &AssessmentOrderField{
 		Value: func(_m *Assessment) (ent.Value, error) {
@@ -1550,6 +1605,8 @@ func (f AssessmentOrderField) String() string {
 		str = "created_at"
 	case AssessmentOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case AssessmentOrderFieldExternalID.column:
+		str = "external_id"
 	case AssessmentOrderFieldName.column:
 		str = "name"
 	case AssessmentOrderFieldAssessmentType.column:
@@ -1576,6 +1633,8 @@ func (f *AssessmentOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *AssessmentOrderFieldCreatedAt
 	case "updated_at":
 		*f = *AssessmentOrderFieldUpdatedAt
+	case "external_id":
+		*f = *AssessmentOrderFieldExternalID
 	case "name":
 		*f = *AssessmentOrderFieldName
 	case "assessment_type":
@@ -1905,6 +1964,20 @@ var (
 			}
 		},
 	}
+	// AssessmentPolicyOrderFieldExternalID orders AssessmentPolicy by external_id.
+	AssessmentPolicyOrderFieldExternalID = &AssessmentPolicyOrderField{
+		Value: func(_m *AssessmentPolicy) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: assessmentpolicy.FieldExternalID,
+		toTerm: assessmentpolicy.ByExternalID,
+		toCursor: func(_m *AssessmentPolicy) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 )
 
 // String implement fmt.Stringer interface.
@@ -1915,6 +1988,8 @@ func (f AssessmentPolicyOrderField) String() string {
 		str = "created_at"
 	case AssessmentPolicyOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case AssessmentPolicyOrderFieldExternalID.column:
+		str = "external_id"
 	}
 	return str
 }
@@ -1935,6 +2010,8 @@ func (f *AssessmentPolicyOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *AssessmentPolicyOrderFieldCreatedAt
 	case "updated_at":
 		*f = *AssessmentPolicyOrderFieldUpdatedAt
+	case "external_id":
+		*f = *AssessmentPolicyOrderFieldExternalID
 	default:
 		return fmt.Errorf("%s is not a valid AssessmentPolicyOrderField", str)
 	}
@@ -2909,6 +2986,20 @@ var (
 			}
 		},
 	}
+	// AssetOrderFieldExternalID orders Asset by external_id.
+	AssetOrderFieldExternalID = &AssetOrderField{
+		Value: func(_m *Asset) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: asset.FieldExternalID,
+		toTerm: asset.ByExternalID,
+		toCursor: func(_m *Asset) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// AssetOrderFieldInternalOwner orders Asset by internal_owner.
 	AssetOrderFieldInternalOwner = &AssetOrderField{
 		Value: func(_m *Asset) (ent.Value, error) {
@@ -3127,6 +3218,8 @@ func (f AssetOrderField) String() string {
 		str = "created_at"
 	case AssetOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case AssetOrderFieldExternalID.column:
+		str = "external_id"
 	case AssetOrderFieldInternalOwner.column:
 		str = "internal_owner"
 	case AssetOrderFieldAssetType.column:
@@ -3173,6 +3266,8 @@ func (f *AssetOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *AssetOrderFieldCreatedAt
 	case "updated_at":
 		*f = *AssetOrderFieldUpdatedAt
+	case "external_id":
+		*f = *AssetOrderFieldExternalID
 	case "internal_owner":
 		*f = *AssetOrderFieldInternalOwner
 	case "ASSET_TYPE":
@@ -3533,6 +3628,20 @@ var (
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.UpdatedAt,
+			}
+		},
+	}
+	// CampaignOrderFieldExternalID orders Campaign by external_id.
+	CampaignOrderFieldExternalID = &CampaignOrderField{
+		Value: func(_m *Campaign) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: campaign.FieldExternalID,
+		toTerm: campaign.ByExternalID,
+		toCursor: func(_m *Campaign) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
 			}
 		},
 	}
@@ -3916,6 +4025,8 @@ func (f CampaignOrderField) String() string {
 		str = "created_at"
 	case CampaignOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case CampaignOrderFieldExternalID.column:
+		str = "external_id"
 	case CampaignOrderFieldInternalOwner.column:
 		str = "internal_owner"
 	case CampaignOrderFieldName.column:
@@ -3974,6 +4085,8 @@ func (f *CampaignOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *CampaignOrderFieldCreatedAt
 	case "updated_at":
 		*f = *CampaignOrderFieldUpdatedAt
+	case "external_id":
+		*f = *CampaignOrderFieldExternalID
 	case "internal_owner":
 		*f = *CampaignOrderFieldInternalOwner
 	case "name":
@@ -5252,6 +5365,20 @@ var (
 			}
 		},
 	}
+	// ContactOrderFieldExternalID orders Contact by external_id.
+	ContactOrderFieldExternalID = &ContactOrderField{
+		Value: func(_m *Contact) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: contact.FieldExternalID,
+		toTerm: contact.ByExternalID,
+		toCursor: func(_m *Contact) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// ContactOrderFieldFullName orders Contact by full_name.
 	ContactOrderFieldFullName = &ContactOrderField{
 		Value: func(_m *Contact) (ent.Value, error) {
@@ -5322,20 +5449,6 @@ var (
 			}
 		},
 	}
-	// ContactOrderFieldExternalID orders Contact by external_id.
-	ContactOrderFieldExternalID = &ContactOrderField{
-		Value: func(_m *Contact) (ent.Value, error) {
-			return _m.ExternalID, nil
-		},
-		column: contact.FieldExternalID,
-		toTerm: contact.ByExternalID,
-		toCursor: func(_m *Contact) Cursor {
-			return Cursor{
-				ID:    _m.ID,
-				Value: _m.ExternalID,
-			}
-		},
-	}
 	// ContactOrderFieldObservedAt orders Contact by observed_at.
 	ContactOrderFieldObservedAt = &ContactOrderField{
 		Value: func(_m *Contact) (ent.Value, error) {
@@ -5373,6 +5486,8 @@ func (f ContactOrderField) String() string {
 		str = "created_at"
 	case ContactOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case ContactOrderFieldExternalID.column:
+		str = "external_id"
 	case ContactOrderFieldFullName.column:
 		str = "full_name"
 	case ContactOrderFieldTitle.column:
@@ -5383,8 +5498,6 @@ func (f ContactOrderField) String() string {
 		str = "email"
 	case ContactOrderFieldStatus.column:
 		str = "STATUS"
-	case ContactOrderFieldExternalID.column:
-		str = "external_id"
 	case ContactOrderFieldObservedAt.column:
 		str = "observed_at"
 	}
@@ -5407,6 +5520,8 @@ func (f *ContactOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ContactOrderFieldCreatedAt
 	case "updated_at":
 		*f = *ContactOrderFieldUpdatedAt
+	case "external_id":
+		*f = *ContactOrderFieldExternalID
 	case "full_name":
 		*f = *ContactOrderFieldFullName
 	case "title":
@@ -5417,8 +5532,6 @@ func (f *ContactOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ContactOrderFieldEmail
 	case "STATUS":
 		*f = *ContactOrderFieldStatus
-	case "external_id":
-		*f = *ContactOrderFieldExternalID
 	case "observed_at":
 		*f = *ContactOrderFieldObservedAt
 	default:
@@ -5757,6 +5870,20 @@ var (
 			}
 		},
 	}
+	// ControlOrderFieldExternalID orders Control by external_id.
+	ControlOrderFieldExternalID = &ControlOrderField{
+		Value: func(_m *Control) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: control.FieldExternalID,
+		toTerm: control.ByExternalID,
+		toCursor: func(_m *Control) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// ControlOrderFieldTitle orders Control by title.
 	ControlOrderFieldTitle = &ControlOrderField{
 		Value: func(_m *Control) (ent.Value, error) {
@@ -5938,6 +6065,8 @@ func (f ControlOrderField) String() string {
 		str = "created_at"
 	case ControlOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case ControlOrderFieldExternalID.column:
+		str = "external_id"
 	case ControlOrderFieldTitle.column:
 		str = "title"
 	case ControlOrderFieldStatus.column:
@@ -5978,6 +6107,8 @@ func (f *ControlOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ControlOrderFieldCreatedAt
 	case "updated_at":
 		*f = *ControlOrderFieldUpdatedAt
+	case "external_id":
+		*f = *ControlOrderFieldExternalID
 	case "title":
 		*f = *ControlOrderFieldTitle
 	case "STATUS":
@@ -6335,6 +6466,62 @@ var (
 			}
 		},
 	}
+	// ControlImplementationOrderFieldExternalID orders ControlImplementation by external_id.
+	ControlImplementationOrderFieldExternalID = &ControlImplementationOrderField{
+		Value: func(_m *ControlImplementation) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: controlimplementation.FieldExternalID,
+		toTerm: controlimplementation.ByExternalID,
+		toCursor: func(_m *ControlImplementation) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
+	// ControlImplementationOrderFieldInternalOwner orders ControlImplementation by internal_owner.
+	ControlImplementationOrderFieldInternalOwner = &ControlImplementationOrderField{
+		Value: func(_m *ControlImplementation) (ent.Value, error) {
+			return _m.InternalOwner, nil
+		},
+		column: controlimplementation.FieldInternalOwner,
+		toTerm: controlimplementation.ByInternalOwner,
+		toCursor: func(_m *ControlImplementation) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.InternalOwner,
+			}
+		},
+	}
+	// ControlImplementationOrderFieldDelegateName orders ControlImplementation by delegate_name.
+	ControlImplementationOrderFieldDelegateName = &ControlImplementationOrderField{
+		Value: func(_m *ControlImplementation) (ent.Value, error) {
+			return _m.DelegateName, nil
+		},
+		column: controlimplementation.FieldDelegateName,
+		toTerm: controlimplementation.ByDelegateName,
+		toCursor: func(_m *ControlImplementation) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.DelegateName,
+			}
+		},
+	}
+	// ControlImplementationOrderFieldTitle orders ControlImplementation by title.
+	ControlImplementationOrderFieldTitle = &ControlImplementationOrderField{
+		Value: func(_m *ControlImplementation) (ent.Value, error) {
+			return _m.Title, nil
+		},
+		column: controlimplementation.FieldTitle,
+		toTerm: controlimplementation.ByTitle,
+		toCursor: func(_m *ControlImplementation) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Title,
+			}
+		},
+	}
 	// ControlImplementationOrderFieldStatus orders ControlImplementation by status.
 	ControlImplementationOrderFieldStatus = &ControlImplementationOrderField{
 		Value: func(_m *ControlImplementation) (ent.Value, error) {
@@ -6401,6 +6588,14 @@ func (f ControlImplementationOrderField) String() string {
 		str = "created_at"
 	case ControlImplementationOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case ControlImplementationOrderFieldExternalID.column:
+		str = "external_id"
+	case ControlImplementationOrderFieldInternalOwner.column:
+		str = "internal_owner"
+	case ControlImplementationOrderFieldDelegateName.column:
+		str = "delegate_name"
+	case ControlImplementationOrderFieldTitle.column:
+		str = "title"
 	case ControlImplementationOrderFieldStatus.column:
 		str = "STATUS"
 	case ControlImplementationOrderFieldImplementationDate.column:
@@ -6429,6 +6624,14 @@ func (f *ControlImplementationOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ControlImplementationOrderFieldCreatedAt
 	case "updated_at":
 		*f = *ControlImplementationOrderFieldUpdatedAt
+	case "external_id":
+		*f = *ControlImplementationOrderFieldExternalID
+	case "internal_owner":
+		*f = *ControlImplementationOrderFieldInternalOwner
+	case "delegate_name":
+		*f = *ControlImplementationOrderFieldDelegateName
+	case "title":
+		*f = *ControlImplementationOrderFieldTitle
 	case "STATUS":
 		*f = *ControlImplementationOrderFieldStatus
 	case "implementation_date":
@@ -6788,6 +6991,20 @@ var (
 			}
 		},
 	}
+	// ControlObjectiveOrderFieldExternalID orders ControlObjective by external_id.
+	ControlObjectiveOrderFieldExternalID = &ControlObjectiveOrderField{
+		Value: func(_m *ControlObjective) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: controlobjective.FieldExternalID,
+		toTerm: controlobjective.ByExternalID,
+		toCursor: func(_m *ControlObjective) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// ControlObjectiveOrderFieldName orders ControlObjective by name.
 	ControlObjectiveOrderFieldName = &ControlObjectiveOrderField{
 		Value: func(_m *ControlObjective) (ent.Value, error) {
@@ -6884,6 +7101,8 @@ func (f ControlObjectiveOrderField) String() string {
 		str = "updated_at"
 	case ControlObjectiveOrderFieldRevision.column:
 		str = "revision"
+	case ControlObjectiveOrderFieldExternalID.column:
+		str = "external_id"
 	case ControlObjectiveOrderFieldName.column:
 		str = "name"
 	case ControlObjectiveOrderFieldStatus.column:
@@ -6918,6 +7137,8 @@ func (f *ControlObjectiveOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ControlObjectiveOrderFieldUpdatedAt
 	case "revision":
 		*f = *ControlObjectiveOrderFieldRevision
+	case "external_id":
+		*f = *ControlObjectiveOrderFieldExternalID
 	case "name":
 		*f = *ControlObjectiveOrderFieldName
 	case "status":
@@ -7624,6 +7845,20 @@ var (
 			}
 		},
 	}
+	// CustomTypeEnumOrderFieldExternalID orders CustomTypeEnum by external_id.
+	CustomTypeEnumOrderFieldExternalID = &CustomTypeEnumOrderField{
+		Value: func(_m *CustomTypeEnum) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: customtypeenum.FieldExternalID,
+		toTerm: customtypeenum.ByExternalID,
+		toCursor: func(_m *CustomTypeEnum) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// CustomTypeEnumOrderFieldObjectType orders CustomTypeEnum by object_type.
 	CustomTypeEnumOrderFieldObjectType = &CustomTypeEnumOrderField{
 		Value: func(_m *CustomTypeEnum) (ent.Value, error) {
@@ -7676,6 +7911,8 @@ func (f CustomTypeEnumOrderField) String() string {
 		str = "created_at"
 	case CustomTypeEnumOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case CustomTypeEnumOrderFieldExternalID.column:
+		str = "external_id"
 	case CustomTypeEnumOrderFieldObjectType.column:
 		str = "object_type"
 	case CustomTypeEnumOrderFieldField.column:
@@ -7702,6 +7939,8 @@ func (f *CustomTypeEnumOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *CustomTypeEnumOrderFieldCreatedAt
 	case "updated_at":
 		*f = *CustomTypeEnumOrderFieldUpdatedAt
+	case "external_id":
+		*f = *CustomTypeEnumOrderFieldExternalID
 	case "object_type":
 		*f = *CustomTypeEnumOrderFieldObjectType
 	case "field":
@@ -8398,6 +8637,20 @@ var (
 			}
 		},
 	}
+	// DirectoryAccountOrderFieldExternalID orders DirectoryAccount by external_id.
+	DirectoryAccountOrderFieldExternalID = &DirectoryAccountOrderField{
+		Value: func(_m *DirectoryAccount) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: directoryaccount.FieldExternalID,
+		toTerm: directoryaccount.ByExternalID,
+		toCursor: func(_m *DirectoryAccount) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// DirectoryAccountOrderFieldDirectoryName orders DirectoryAccount by directory_name.
 	DirectoryAccountOrderFieldDirectoryName = &DirectoryAccountOrderField{
 		Value: func(_m *DirectoryAccount) (ent.Value, error) {
@@ -8422,20 +8675,6 @@ var (
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.DirectoryName,
-			}
-		},
-	}
-	// DirectoryAccountOrderFieldExternalID orders DirectoryAccount by external_id.
-	DirectoryAccountOrderFieldExternalID = &DirectoryAccountOrderField{
-		Value: func(_m *DirectoryAccount) (ent.Value, error) {
-			return _m.ExternalID, nil
-		},
-		column: directoryaccount.FieldExternalID,
-		toTerm: directoryaccount.ByExternalID,
-		toCursor: func(_m *DirectoryAccount) Cursor {
-			return Cursor{
-				ID:    _m.ID,
-				Value: _m.ExternalID,
 			}
 		},
 	}
@@ -8490,10 +8729,10 @@ func (f DirectoryAccountOrderField) String() string {
 		str = "created_at"
 	case DirectoryAccountOrderFieldUpdatedAt.column:
 		str = "updated_at"
-	case DirectoryAccountOrderFieldDirectoryName.column:
-		str = "directory_name"
 	case DirectoryAccountOrderFieldExternalID.column:
 		str = "external_id"
+	case DirectoryAccountOrderFieldDirectoryName.column:
+		str = "directory_name"
 	case DirectoryAccountOrderFieldCanonicalEmail.column:
 		str = "canonical_email"
 	case DirectoryAccountOrderFieldDisplayName.column:
@@ -8518,10 +8757,10 @@ func (f *DirectoryAccountOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *DirectoryAccountOrderFieldCreatedAt
 	case "updated_at":
 		*f = *DirectoryAccountOrderFieldUpdatedAt
-	case "directory_name":
-		*f = *DirectoryAccountOrderFieldDirectoryName
 	case "external_id":
 		*f = *DirectoryAccountOrderFieldExternalID
+	case "directory_name":
+		*f = *DirectoryAccountOrderFieldDirectoryName
 	case "canonical_email":
 		*f = *DirectoryAccountOrderFieldCanonicalEmail
 	case "display_name":
@@ -10446,6 +10685,20 @@ var (
 			}
 		},
 	}
+	// EmailTemplateOrderFieldExternalID orders EmailTemplate by external_id.
+	EmailTemplateOrderFieldExternalID = &EmailTemplateOrderField{
+		Value: func(_m *EmailTemplate) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: emailtemplate.FieldExternalID,
+		toTerm: emailtemplate.ByExternalID,
+		toCursor: func(_m *EmailTemplate) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// EmailTemplateOrderFieldKey orders EmailTemplate by key.
 	EmailTemplateOrderFieldKey = &EmailTemplateOrderField{
 		Value: func(_m *EmailTemplate) (ent.Value, error) {
@@ -10556,6 +10809,8 @@ func (f EmailTemplateOrderField) String() string {
 		str = "updated_at"
 	case EmailTemplateOrderFieldRevision.column:
 		str = "revision"
+	case EmailTemplateOrderFieldExternalID.column:
+		str = "external_id"
 	case EmailTemplateOrderFieldKey.column:
 		str = "KEY"
 	case EmailTemplateOrderFieldName.column:
@@ -10592,6 +10847,8 @@ func (f *EmailTemplateOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *EmailTemplateOrderFieldUpdatedAt
 	case "revision":
 		*f = *EmailTemplateOrderFieldRevision
+	case "external_id":
+		*f = *EmailTemplateOrderFieldExternalID
 	case "KEY":
 		*f = *EmailTemplateOrderFieldKey
 	case "NAME":
@@ -10926,6 +11183,20 @@ var (
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.UpdatedAt,
+			}
+		},
+	}
+	// EntityOrderFieldExternalID orders Entity by external_id.
+	EntityOrderFieldExternalID = &EntityOrderField{
+		Value: func(_m *Entity) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: entity.FieldExternalID,
+		toTerm: entity.ByExternalID,
+		toCursor: func(_m *Entity) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
 			}
 		},
 	}
@@ -11399,20 +11670,6 @@ var (
 			}
 		},
 	}
-	// EntityOrderFieldExternalID orders Entity by external_id.
-	EntityOrderFieldExternalID = &EntityOrderField{
-		Value: func(_m *Entity) (ent.Value, error) {
-			return _m.ExternalID, nil
-		},
-		column: entity.FieldExternalID,
-		toTerm: entity.ByExternalID,
-		toCursor: func(_m *Entity) Cursor {
-			return Cursor{
-				ID:    _m.ID,
-				Value: _m.ExternalID,
-			}
-		},
-	}
 	// EntityOrderFieldObservedAt orders Entity by observed_at.
 	EntityOrderFieldObservedAt = &EntityOrderField{
 		Value: func(_m *Entity) (ent.Value, error) {
@@ -11440,6 +11697,20 @@ var (
 			}
 		},
 	}
+	// EntityOrderFieldVatNumber orders Entity by vat_number.
+	EntityOrderFieldVatNumber = &EntityOrderField{
+		Value: func(_m *Entity) (ent.Value, error) {
+			return _m.VatNumber, nil
+		},
+		column: entity.FieldVatNumber,
+		toTerm: entity.ByVatNumber,
+		toCursor: func(_m *Entity) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.VatNumber,
+			}
+		},
+	}
 )
 
 // String implement fmt.Stringer interface.
@@ -11450,6 +11721,8 @@ func (f EntityOrderField) String() string {
 		str = "created_at"
 	case EntityOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case EntityOrderFieldExternalID.column:
+		str = "external_id"
 	case EntityOrderFieldInternalOwner.column:
 		str = "internal_owner"
 	case EntityOrderFieldReviewedBy.column:
@@ -11506,10 +11779,10 @@ func (f EntityOrderField) String() string {
 		str = "next_review_at"
 	case EntityOrderFieldContractRenewalAt.column:
 		str = "contract_renewal_at"
-	case EntityOrderFieldExternalID.column:
-		str = "external_id"
 	case EntityOrderFieldObservedAt.column:
 		str = "observed_at"
+	case EntityOrderFieldVatNumber.column:
+		str = "vat_number"
 	}
 	return str
 }
@@ -11530,6 +11803,8 @@ func (f *EntityOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *EntityOrderFieldCreatedAt
 	case "updated_at":
 		*f = *EntityOrderFieldUpdatedAt
+	case "external_id":
+		*f = *EntityOrderFieldExternalID
 	case "internal_owner":
 		*f = *EntityOrderFieldInternalOwner
 	case "reviewed_by":
@@ -11586,10 +11861,10 @@ func (f *EntityOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *EntityOrderFieldNextReviewAt
 	case "contract_renewal_at":
 		*f = *EntityOrderFieldContractRenewalAt
-	case "external_id":
-		*f = *EntityOrderFieldExternalID
 	case "observed_at":
 		*f = *EntityOrderFieldObservedAt
+	case "vat_number":
+		*f = *EntityOrderFieldVatNumber
 	default:
 		return fmt.Errorf("%s is not a valid EntityOrderField", str)
 	}
@@ -12665,6 +12940,20 @@ var (
 			}
 		},
 	}
+	// EvidenceOrderFieldExternalID orders Evidence by external_id.
+	EvidenceOrderFieldExternalID = &EvidenceOrderField{
+		Value: func(_m *Evidence) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: evidence.FieldExternalID,
+		toTerm: evidence.ByExternalID,
+		toCursor: func(_m *Evidence) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// EvidenceOrderFieldName orders Evidence by name.
 	EvidenceOrderFieldName = &EvidenceOrderField{
 		Value: func(_m *Evidence) (ent.Value, error) {
@@ -12771,6 +13060,8 @@ func (f EvidenceOrderField) String() string {
 		str = "created_at"
 	case EvidenceOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case EvidenceOrderFieldExternalID.column:
+		str = "external_id"
 	case EvidenceOrderFieldName.column:
 		str = "name"
 	case EvidenceOrderFieldCreationDate.column:
@@ -12801,6 +13092,8 @@ func (f *EvidenceOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *EvidenceOrderFieldCreatedAt
 	case "updated_at":
 		*f = *EvidenceOrderFieldUpdatedAt
+	case "external_id":
+		*f = *EvidenceOrderFieldExternalID
 	case "name":
 		*f = *EvidenceOrderFieldName
 	case "creation_date":
@@ -13957,20 +14250,6 @@ var (
 			}
 		},
 	}
-	// FindingOrderFieldInternalOwner orders Finding by internal_owner.
-	FindingOrderFieldInternalOwner = &FindingOrderField{
-		Value: func(_m *Finding) (ent.Value, error) {
-			return _m.InternalOwner, nil
-		},
-		column: finding.FieldInternalOwner,
-		toTerm: finding.ByInternalOwner,
-		toCursor: func(_m *Finding) Cursor {
-			return Cursor{
-				ID:    _m.ID,
-				Value: _m.InternalOwner,
-			}
-		},
-	}
 	// FindingOrderFieldExternalID orders Finding by external_id.
 	FindingOrderFieldExternalID = &FindingOrderField{
 		Value: func(_m *Finding) (ent.Value, error) {
@@ -13982,6 +14261,20 @@ var (
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.ExternalID,
+			}
+		},
+	}
+	// FindingOrderFieldInternalOwner orders Finding by internal_owner.
+	FindingOrderFieldInternalOwner = &FindingOrderField{
+		Value: func(_m *Finding) (ent.Value, error) {
+			return _m.InternalOwner, nil
+		},
+		column: finding.FieldInternalOwner,
+		toTerm: finding.ByInternalOwner,
+		toCursor: func(_m *Finding) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.InternalOwner,
 			}
 		},
 	}
@@ -14105,10 +14398,10 @@ func (f FindingOrderField) String() string {
 		str = "created_at"
 	case FindingOrderFieldUpdatedAt.column:
 		str = "updated_at"
-	case FindingOrderFieldInternalOwner.column:
-		str = "internal_owner"
 	case FindingOrderFieldExternalID.column:
 		str = "external_id"
+	case FindingOrderFieldInternalOwner.column:
+		str = "internal_owner"
 	case FindingOrderFieldSecurityLevel.column:
 		str = "security_level"
 	case FindingOrderFieldExternalOwnerID.column:
@@ -14141,10 +14434,10 @@ func (f *FindingOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *FindingOrderFieldCreatedAt
 	case "updated_at":
 		*f = *FindingOrderFieldUpdatedAt
-	case "internal_owner":
-		*f = *FindingOrderFieldInternalOwner
 	case "external_id":
 		*f = *FindingOrderFieldExternalID
+	case "internal_owner":
+		*f = *FindingOrderFieldInternalOwner
 	case "security_level":
 		*f = *FindingOrderFieldSecurityLevel
 	case "external_owner_id":
@@ -14833,6 +15126,20 @@ var (
 			}
 		},
 	}
+	// GroupOrderFieldExternalID orders Group by external_id.
+	GroupOrderFieldExternalID = &GroupOrderField{
+		Value: func(_m *Group) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: group.FieldExternalID,
+		toTerm: group.ByExternalID,
+		toCursor: func(_m *Group) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// GroupOrderFieldName orders Group by name.
 	GroupOrderFieldName = &GroupOrderField{
 		Value: func(_m *Group) (ent.Value, error) {
@@ -14871,6 +15178,8 @@ func (f GroupOrderField) String() string {
 		str = "created_at"
 	case GroupOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case GroupOrderFieldExternalID.column:
+		str = "external_id"
 	case GroupOrderFieldName.column:
 		str = "name"
 	case GroupOrderFieldDisplayName.column:
@@ -14895,6 +15204,8 @@ func (f *GroupOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *GroupOrderFieldCreatedAt
 	case "updated_at":
 		*f = *GroupOrderFieldUpdatedAt
+	case "external_id":
+		*f = *GroupOrderFieldExternalID
 	case "name":
 		*f = *GroupOrderFieldName
 	case "display_name":
@@ -16439,6 +16750,20 @@ var (
 			}
 		},
 	}
+	// IdentityHolderOrderFieldExternalID orders IdentityHolder by external_id.
+	IdentityHolderOrderFieldExternalID = &IdentityHolderOrderField{
+		Value: func(_m *IdentityHolder) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: identityholder.FieldExternalID,
+		toTerm: identityholder.ByExternalID,
+		toCursor: func(_m *IdentityHolder) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// IdentityHolderOrderFieldInternalOwner orders IdentityHolder by internal_owner.
 	IdentityHolderOrderFieldInternalOwner = &IdentityHolderOrderField{
 		Value: func(_m *IdentityHolder) (ent.Value, error) {
@@ -16699,6 +17024,8 @@ func (f IdentityHolderOrderField) String() string {
 		str = "created_at"
 	case IdentityHolderOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case IdentityHolderOrderFieldExternalID.column:
+		str = "external_id"
 	case IdentityHolderOrderFieldInternalOwner.column:
 		str = "internal_owner"
 	case IdentityHolderOrderFieldFullName.column:
@@ -16751,6 +17078,8 @@ func (f *IdentityHolderOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *IdentityHolderOrderFieldCreatedAt
 	case "updated_at":
 		*f = *IdentityHolderOrderFieldUpdatedAt
+	case "external_id":
+		*f = *IdentityHolderOrderFieldExternalID
 	case "internal_owner":
 		*f = *IdentityHolderOrderFieldInternalOwner
 	case "full_name":
@@ -18113,6 +18442,20 @@ var (
 			}
 		},
 	}
+	// InternalPolicyOrderFieldExternalID orders InternalPolicy by external_id.
+	InternalPolicyOrderFieldExternalID = &InternalPolicyOrderField{
+		Value: func(_m *InternalPolicy) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: internalpolicy.FieldExternalID,
+		toTerm: internalpolicy.ByExternalID,
+		toCursor: func(_m *InternalPolicy) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// InternalPolicyOrderFieldName orders InternalPolicy by name.
 	InternalPolicyOrderFieldName = &InternalPolicyOrderField{
 		Value: func(_m *InternalPolicy) (ent.Value, error) {
@@ -18195,6 +18538,8 @@ func (f InternalPolicyOrderField) String() string {
 		str = "updated_at"
 	case InternalPolicyOrderFieldRevision.column:
 		str = "revision"
+	case InternalPolicyOrderFieldExternalID.column:
+		str = "external_id"
 	case InternalPolicyOrderFieldName.column:
 		str = "name"
 	case InternalPolicyOrderFieldStatus.column:
@@ -18227,6 +18572,8 @@ func (f *InternalPolicyOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *InternalPolicyOrderFieldUpdatedAt
 	case "revision":
 		*f = *InternalPolicyOrderFieldRevision
+	case "external_id":
+		*f = *InternalPolicyOrderFieldExternalID
 	case "name":
 		*f = *InternalPolicyOrderFieldName
 	case "STATUS":
@@ -19352,6 +19699,20 @@ var (
 			}
 		},
 	}
+	// MappedControlOrderFieldExternalID orders MappedControl by external_id.
+	MappedControlOrderFieldExternalID = &MappedControlOrderField{
+		Value: func(_m *MappedControl) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: mappedcontrol.FieldExternalID,
+		toTerm: mappedcontrol.ByExternalID,
+		toCursor: func(_m *MappedControl) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// MappedControlOrderFieldMappingType orders MappedControl by mapping_type.
 	MappedControlOrderFieldMappingType = &MappedControlOrderField{
 		Value: func(_m *MappedControl) (ent.Value, error) {
@@ -19390,6 +19751,8 @@ func (f MappedControlOrderField) String() string {
 		str = "created_at"
 	case MappedControlOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case MappedControlOrderFieldExternalID.column:
+		str = "external_id"
 	case MappedControlOrderFieldMappingType.column:
 		str = "MAPPING_TYPE"
 	case MappedControlOrderFieldSource.column:
@@ -19414,6 +19777,8 @@ func (f *MappedControlOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *MappedControlOrderFieldCreatedAt
 	case "updated_at":
 		*f = *MappedControlOrderFieldUpdatedAt
+	case "external_id":
+		*f = *MappedControlOrderFieldExternalID
 	case "MAPPING_TYPE":
 		*f = *MappedControlOrderFieldMappingType
 	case "SOURCE":
@@ -19755,6 +20120,20 @@ var (
 			}
 		},
 	}
+	// NarrativeOrderFieldExternalID orders Narrative by external_id.
+	NarrativeOrderFieldExternalID = &NarrativeOrderField{
+		Value: func(_m *Narrative) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: narrative.FieldExternalID,
+		toTerm: narrative.ByExternalID,
+		toCursor: func(_m *Narrative) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// NarrativeOrderFieldName orders Narrative by name.
 	NarrativeOrderFieldName = &NarrativeOrderField{
 		Value: func(_m *Narrative) (ent.Value, error) {
@@ -19779,6 +20158,8 @@ func (f NarrativeOrderField) String() string {
 		str = "created_at"
 	case NarrativeOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case NarrativeOrderFieldExternalID.column:
+		str = "external_id"
 	case NarrativeOrderFieldName.column:
 		str = "name"
 	}
@@ -19801,6 +20182,8 @@ func (f *NarrativeOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *NarrativeOrderFieldCreatedAt
 	case "updated_at":
 		*f = *NarrativeOrderFieldUpdatedAt
+	case "external_id":
+		*f = *NarrativeOrderFieldExternalID
 	case "name":
 		*f = *NarrativeOrderFieldName
 	default:
@@ -22973,6 +23356,373 @@ func (_m *Organization) ToEdge(order *OrganizationOrder) *OrganizationEdge {
 	}
 }
 
+// OrganizationBrandingSettingEdge is the edge representation of OrganizationBrandingSetting.
+type OrganizationBrandingSettingEdge struct {
+	Node   *OrganizationBrandingSetting `json:"node"`
+	Cursor Cursor                       `json:"cursor"`
+}
+
+// OrganizationBrandingSettingConnection is the connection containing edges to OrganizationBrandingSetting.
+type OrganizationBrandingSettingConnection struct {
+	Edges      []*OrganizationBrandingSettingEdge `json:"edges"`
+	PageInfo   PageInfo                           `json:"pageInfo"`
+	TotalCount int                                `json:"totalCount"`
+}
+
+func (c *OrganizationBrandingSettingConnection) build(nodes []*OrganizationBrandingSetting, pager *organizationbrandingsettingPager, after *Cursor, first *int, before *Cursor, last *int) {
+	c.PageInfo.HasNextPage = before != nil
+	c.PageInfo.HasPreviousPage = after != nil
+	if first != nil && len(nodes) >= *first+1 {
+		c.PageInfo.HasNextPage = true
+		nodes = nodes[:*first]
+	} else if last != nil && len(nodes) >= *last+1 {
+		c.PageInfo.HasPreviousPage = true
+		nodes = nodes[:*last]
+	}
+	var nodeAt func(int) *OrganizationBrandingSetting
+	if last != nil {
+		n := len(nodes) - 1
+		nodeAt = func(i int) *OrganizationBrandingSetting {
+			return nodes[n-i]
+		}
+	} else {
+		nodeAt = func(i int) *OrganizationBrandingSetting {
+			return nodes[i]
+		}
+	}
+	c.Edges = make([]*OrganizationBrandingSettingEdge, len(nodes))
+	for i := range nodes {
+		node := nodeAt(i)
+		c.Edges[i] = &OrganizationBrandingSettingEdge{
+			Node:   node,
+			Cursor: pager.toCursor(node),
+		}
+	}
+	if l := len(c.Edges); l > 0 {
+		c.PageInfo.StartCursor = &c.Edges[0].Cursor
+		c.PageInfo.EndCursor = &c.Edges[l-1].Cursor
+	}
+	if c.TotalCount == 0 {
+		c.TotalCount = len(nodes)
+	}
+}
+
+// OrganizationBrandingSettingPaginateOption enables pagination customization.
+type OrganizationBrandingSettingPaginateOption func(*organizationbrandingsettingPager) error
+
+// WithOrganizationBrandingSettingOrder configures pagination ordering.
+func WithOrganizationBrandingSettingOrder(order []*OrganizationBrandingSettingOrder) OrganizationBrandingSettingPaginateOption {
+	return func(pager *organizationbrandingsettingPager) error {
+		for _, o := range order {
+			if err := o.Direction.Validate(); err != nil {
+				return err
+			}
+		}
+		pager.order = append(pager.order, order...)
+		return nil
+	}
+}
+
+// WithOrganizationBrandingSettingFilter configures pagination filter.
+func WithOrganizationBrandingSettingFilter(filter func(*OrganizationBrandingSettingQuery) (*OrganizationBrandingSettingQuery, error)) OrganizationBrandingSettingPaginateOption {
+	return func(pager *organizationbrandingsettingPager) error {
+		if filter == nil {
+			return errors.New("OrganizationBrandingSettingQuery filter cannot be nil")
+		}
+		pager.filter = filter
+		return nil
+	}
+}
+
+type organizationbrandingsettingPager struct {
+	reverse bool
+	order   []*OrganizationBrandingSettingOrder
+	filter  func(*OrganizationBrandingSettingQuery) (*OrganizationBrandingSettingQuery, error)
+}
+
+func newOrganizationBrandingSettingPager(opts []OrganizationBrandingSettingPaginateOption, reverse bool) (*organizationbrandingsettingPager, error) {
+	pager := &organizationbrandingsettingPager{reverse: reverse}
+	for _, opt := range opts {
+		if err := opt(pager); err != nil {
+			return nil, err
+		}
+	}
+	for i, o := range pager.order {
+		if i > 0 && o.Field == pager.order[i-1].Field {
+			return nil, fmt.Errorf("duplicate order direction %q", o.Direction)
+		}
+	}
+	return pager, nil
+}
+
+func (p *organizationbrandingsettingPager) applyFilter(query *OrganizationBrandingSettingQuery) (*OrganizationBrandingSettingQuery, error) {
+	if p.filter != nil {
+		return p.filter(query)
+	}
+	return query, nil
+}
+
+func (p *organizationbrandingsettingPager) toCursor(_m *OrganizationBrandingSetting) Cursor {
+	cs_ := make([]any, 0, len(p.order))
+	for _, o_ := range p.order {
+		cs_ = append(cs_, o_.Field.toCursor(_m).Value)
+	}
+	return Cursor{ID: _m.ID, Value: cs_}
+}
+
+func (p *organizationbrandingsettingPager) applyCursors(query *OrganizationBrandingSettingQuery, after, before *Cursor) (*OrganizationBrandingSettingQuery, error) {
+	idDirection := entgql.OrderDirectionAsc
+	if p.reverse {
+		idDirection = entgql.OrderDirectionDesc
+	}
+	fields, directions := make([]string, 0, len(p.order)), make([]OrderDirection, 0, len(p.order))
+	for _, o := range p.order {
+		fields = append(fields, o.Field.column)
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		directions = append(directions, direction)
+	}
+	predicates, err := entgql.MultiCursorsPredicate(after, before, &entgql.MultiCursorsOptions{
+		FieldID:     DefaultOrganizationBrandingSettingOrder.Field.column,
+		DirectionID: idDirection,
+		Fields:      fields,
+		Directions:  directions,
+	})
+	if err != nil {
+		return nil, err
+	}
+	for i, predicate := range predicates {
+		query = query.Where(func(s *sql.Selector) {
+			predicate(s)
+			if i < len(fields) {
+				s.Or().Where(sql.IsNull(fields[i]))
+			}
+		})
+	}
+	return query, nil
+}
+
+func (p *organizationbrandingsettingPager) applyOrder(query *OrganizationBrandingSettingQuery) *OrganizationBrandingSettingQuery {
+	var defaultOrdered bool
+	for _, o := range p.order {
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(o.Field.toTerm(direction.OrderTermOption()))
+		if o.Field.column == DefaultOrganizationBrandingSettingOrder.Field.column {
+			defaultOrdered = true
+		}
+		if len(query.ctx.Fields) > 0 {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	if !defaultOrdered {
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(DefaultOrganizationBrandingSettingOrder.Field.toTerm(direction.OrderTermOption()))
+	}
+	return query
+}
+
+func (p *organizationbrandingsettingPager) orderExpr(query *OrganizationBrandingSettingQuery) sql.Querier {
+	if len(query.ctx.Fields) > 0 {
+		for _, o := range p.order {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	return sql.ExprFunc(func(b *sql.Builder) {
+		for _, o := range p.order {
+			direction := o.Direction
+			if p.reverse {
+				direction = direction.Reverse()
+			}
+			b.Ident(o.Field.column).Pad().WriteString(string(direction))
+			b.Comma()
+		}
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		b.Ident(DefaultOrganizationBrandingSettingOrder.Field.column).Pad().WriteString(string(direction))
+	})
+}
+
+// Paginate executes the query and returns a relay based cursor connection to OrganizationBrandingSetting.
+func (_m *OrganizationBrandingSettingQuery) Paginate(
+	ctx context.Context, after *Cursor, first *int,
+	before *Cursor, last *int, opts ...OrganizationBrandingSettingPaginateOption,
+) (*OrganizationBrandingSettingConnection, error) {
+	if err := validateFirstLast(first, last); err != nil {
+		return nil, err
+	}
+	pager, err := newOrganizationBrandingSettingPager(opts, last != nil)
+	if err != nil {
+		return nil, err
+	}
+	if _m, err = pager.applyFilter(_m); err != nil {
+		return nil, err
+	}
+	conn := &OrganizationBrandingSettingConnection{Edges: []*OrganizationBrandingSettingEdge{}}
+	ignoredEdges := !hasCollectedField(ctx, edgesField)
+	if hasCollectedField(ctx, totalCountField) {
+		hasPagination := after != nil || first != nil || before != nil || last != nil
+		if hasPagination || ignoredEdges {
+			c := _m.Clone()
+			c.ctx.Fields = nil
+			if conn.TotalCount, err = c.CountIDs(ctx); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if (first != nil && *first == 0) || (last != nil && *last == 0) {
+		return conn, nil
+	}
+	if _m, err = pager.applyCursors(_m, after, before); err != nil {
+		return nil, err
+	}
+	limit := paginateLimitSingle(first, last)
+	if field := collectedField(ctx, edgesField, nodeField); field != nil {
+		if err := _m.collectField(ctx, limit == 1, graphql.GetOperationContext(ctx), *field, []string{edgesField, nodeField}); err != nil {
+			return nil, err
+		}
+	}
+	_m = pager.applyOrder(_m)
+	var nodes []*OrganizationBrandingSetting
+	if limit == 0 {
+		if nodes, err = _m.All(ctx); err != nil {
+			return nil, err
+		}
+	} else {
+		window, offset := limit, 0
+		for len(nodes) < limit {
+			fetchCtx, rawCount := contextx.WithRawCount(ctx)
+			batch, err := _m.clonePage().Limit(window).Offset(offset).All(fetchCtx)
+			if err != nil {
+				return nil, err
+			}
+			nodes = append(nodes, batch...)
+			if rawCount.Value(len(batch)) < window {
+				break
+			}
+			offset += window
+			window *= 2
+		}
+	}
+	conn.build(nodes, pager, after, first, before, last)
+	return conn, nil
+}
+
+var (
+	// OrganizationBrandingSettingOrderFieldCreatedAt orders OrganizationBrandingSetting by created_at.
+	OrganizationBrandingSettingOrderFieldCreatedAt = &OrganizationBrandingSettingOrderField{
+		Value: func(_m *OrganizationBrandingSetting) (ent.Value, error) {
+			return _m.CreatedAt, nil
+		},
+		column: organizationbrandingsetting.FieldCreatedAt,
+		toTerm: organizationbrandingsetting.ByCreatedAt,
+		toCursor: func(_m *OrganizationBrandingSetting) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.CreatedAt,
+			}
+		},
+	}
+	// OrganizationBrandingSettingOrderFieldUpdatedAt orders OrganizationBrandingSetting by updated_at.
+	OrganizationBrandingSettingOrderFieldUpdatedAt = &OrganizationBrandingSettingOrderField{
+		Value: func(_m *OrganizationBrandingSetting) (ent.Value, error) {
+			return _m.UpdatedAt, nil
+		},
+		column: organizationbrandingsetting.FieldUpdatedAt,
+		toTerm: organizationbrandingsetting.ByUpdatedAt,
+		toCursor: func(_m *OrganizationBrandingSetting) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.UpdatedAt,
+			}
+		},
+	}
+)
+
+// String implement fmt.Stringer interface.
+func (f OrganizationBrandingSettingOrderField) String() string {
+	var str string
+	switch f.column {
+	case OrganizationBrandingSettingOrderFieldCreatedAt.column:
+		str = "created_at"
+	case OrganizationBrandingSettingOrderFieldUpdatedAt.column:
+		str = "updated_at"
+	}
+	return str
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (f OrganizationBrandingSettingOrderField) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(f.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (f *OrganizationBrandingSettingOrderField) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("OrganizationBrandingSettingOrderField %T must be a string", v)
+	}
+	switch str {
+	case "created_at":
+		*f = *OrganizationBrandingSettingOrderFieldCreatedAt
+	case "updated_at":
+		*f = *OrganizationBrandingSettingOrderFieldUpdatedAt
+	default:
+		return fmt.Errorf("%s is not a valid OrganizationBrandingSettingOrderField", str)
+	}
+	return nil
+}
+
+// OrganizationBrandingSettingOrderField defines the ordering field of OrganizationBrandingSetting.
+type OrganizationBrandingSettingOrderField struct {
+	// Value extracts the ordering value from the given OrganizationBrandingSetting.
+	Value    func(*OrganizationBrandingSetting) (ent.Value, error)
+	column   string // field or computed.
+	toTerm   func(...sql.OrderTermOption) organizationbrandingsetting.OrderOption
+	toCursor func(*OrganizationBrandingSetting) Cursor
+}
+
+// OrganizationBrandingSettingOrder defines the ordering of OrganizationBrandingSetting.
+type OrganizationBrandingSettingOrder struct {
+	Direction OrderDirection                         `json:"direction"`
+	Field     *OrganizationBrandingSettingOrderField `json:"field"`
+}
+
+// DefaultOrganizationBrandingSettingOrder is the default ordering of OrganizationBrandingSetting.
+var DefaultOrganizationBrandingSettingOrder = &OrganizationBrandingSettingOrder{
+	Direction: entgql.OrderDirectionAsc,
+	Field: &OrganizationBrandingSettingOrderField{
+		Value: func(_m *OrganizationBrandingSetting) (ent.Value, error) {
+			return _m.ID, nil
+		},
+		column: organizationbrandingsetting.FieldID,
+		toTerm: organizationbrandingsetting.ByID,
+		toCursor: func(_m *OrganizationBrandingSetting) Cursor {
+			return Cursor{ID: _m.ID}
+		},
+	},
+}
+
+// ToEdge converts OrganizationBrandingSetting into OrganizationBrandingSettingEdge.
+func (_m *OrganizationBrandingSetting) ToEdge(order *OrganizationBrandingSettingOrder) *OrganizationBrandingSettingEdge {
+	if order == nil {
+		order = DefaultOrganizationBrandingSettingOrder
+	}
+	return &OrganizationBrandingSettingEdge{
+		Node:   _m,
+		Cursor: order.Field.toCursor(_m),
+	}
+}
+
 // OrganizationSettingEdge is the edge representation of OrganizationSetting.
 type OrganizationSettingEdge struct {
 	Node   *OrganizationSetting `json:"node"`
@@ -24095,6 +24845,20 @@ var (
 			}
 		},
 	}
+	// PlatformOrderFieldExternalID orders Platform by external_id.
+	PlatformOrderFieldExternalID = &PlatformOrderField{
+		Value: func(_m *Platform) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: platform.FieldExternalID,
+		toTerm: platform.ByExternalID,
+		toCursor: func(_m *Platform) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// PlatformOrderFieldInternalOwner orders Platform by internal_owner.
 	PlatformOrderFieldInternalOwner = &PlatformOrderField{
 		Value: func(_m *Platform) (ent.Value, error) {
@@ -24342,6 +25106,8 @@ func (f PlatformOrderField) String() string {
 		str = "created_at"
 	case PlatformOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case PlatformOrderFieldExternalID.column:
+		str = "external_id"
 	case PlatformOrderFieldInternalOwner.column:
 		str = "internal_owner"
 	case PlatformOrderFieldBusinessOwner.column:
@@ -24394,6 +25160,8 @@ func (f *PlatformOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *PlatformOrderFieldCreatedAt
 	case "updated_at":
 		*f = *PlatformOrderFieldUpdatedAt
+	case "external_id":
+		*f = *PlatformOrderFieldExternalID
 	case "internal_owner":
 		*f = *PlatformOrderFieldInternalOwner
 	case "business_owner":
@@ -24763,6 +25531,20 @@ var (
 			}
 		},
 	}
+	// ProcedureOrderFieldExternalID orders Procedure by external_id.
+	ProcedureOrderFieldExternalID = &ProcedureOrderField{
+		Value: func(_m *Procedure) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: procedure.FieldExternalID,
+		toTerm: procedure.ByExternalID,
+		toCursor: func(_m *Procedure) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// ProcedureOrderFieldName orders Procedure by name.
 	ProcedureOrderFieldName = &ProcedureOrderField{
 		Value: func(_m *Procedure) (ent.Value, error) {
@@ -24845,6 +25627,8 @@ func (f ProcedureOrderField) String() string {
 		str = "updated_at"
 	case ProcedureOrderFieldRevision.column:
 		str = "revision"
+	case ProcedureOrderFieldExternalID.column:
+		str = "external_id"
 	case ProcedureOrderFieldName.column:
 		str = "name"
 	case ProcedureOrderFieldStatus.column:
@@ -24877,6 +25661,8 @@ func (f *ProcedureOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ProcedureOrderFieldUpdatedAt
 	case "revision":
 		*f = *ProcedureOrderFieldRevision
+	case "external_id":
+		*f = *ProcedureOrderFieldExternalID
 	case "name":
 		*f = *ProcedureOrderFieldName
 	case "STATUS":
@@ -25210,6 +25996,20 @@ var (
 			}
 		},
 	}
+	// ProgramOrderFieldExternalID orders Program by external_id.
+	ProgramOrderFieldExternalID = &ProgramOrderField{
+		Value: func(_m *Program) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: program.FieldExternalID,
+		toTerm: program.ByExternalID,
+		toCursor: func(_m *Program) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// ProgramOrderFieldName orders Program by name.
 	ProgramOrderFieldName = &ProgramOrderField{
 		Value: func(_m *Program) (ent.Value, error) {
@@ -25346,6 +26146,8 @@ func (f ProgramOrderField) String() string {
 		str = "created_at"
 	case ProgramOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case ProgramOrderFieldExternalID.column:
+		str = "external_id"
 	case ProgramOrderFieldName.column:
 		str = "name"
 	case ProgramOrderFieldStatus.column:
@@ -25384,6 +26186,8 @@ func (f *ProgramOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ProgramOrderFieldCreatedAt
 	case "updated_at":
 		*f = *ProgramOrderFieldUpdatedAt
+	case "external_id":
+		*f = *ProgramOrderFieldExternalID
 	case "name":
 		*f = *ProgramOrderFieldName
 	case "STATUS":
@@ -26277,6 +27081,798 @@ func (_m *Remediation) ToEdge(order *RemediationOrder) *RemediationEdge {
 	}
 }
 
+// ReportEdge is the edge representation of Report.
+type ReportEdge struct {
+	Node   *Report `json:"node"`
+	Cursor Cursor  `json:"cursor"`
+}
+
+// ReportConnection is the connection containing edges to Report.
+type ReportConnection struct {
+	Edges      []*ReportEdge `json:"edges"`
+	PageInfo   PageInfo      `json:"pageInfo"`
+	TotalCount int           `json:"totalCount"`
+}
+
+func (c *ReportConnection) build(nodes []*Report, pager *reportPager, after *Cursor, first *int, before *Cursor, last *int) {
+	c.PageInfo.HasNextPage = before != nil
+	c.PageInfo.HasPreviousPage = after != nil
+	if first != nil && len(nodes) >= *first+1 {
+		c.PageInfo.HasNextPage = true
+		nodes = nodes[:*first]
+	} else if last != nil && len(nodes) >= *last+1 {
+		c.PageInfo.HasPreviousPage = true
+		nodes = nodes[:*last]
+	}
+	var nodeAt func(int) *Report
+	if last != nil {
+		n := len(nodes) - 1
+		nodeAt = func(i int) *Report {
+			return nodes[n-i]
+		}
+	} else {
+		nodeAt = func(i int) *Report {
+			return nodes[i]
+		}
+	}
+	c.Edges = make([]*ReportEdge, len(nodes))
+	for i := range nodes {
+		node := nodeAt(i)
+		c.Edges[i] = &ReportEdge{
+			Node:   node,
+			Cursor: pager.toCursor(node),
+		}
+	}
+	if l := len(c.Edges); l > 0 {
+		c.PageInfo.StartCursor = &c.Edges[0].Cursor
+		c.PageInfo.EndCursor = &c.Edges[l-1].Cursor
+	}
+	if c.TotalCount == 0 {
+		c.TotalCount = len(nodes)
+	}
+}
+
+// ReportPaginateOption enables pagination customization.
+type ReportPaginateOption func(*reportPager) error
+
+// WithReportOrder configures pagination ordering.
+func WithReportOrder(order []*ReportOrder) ReportPaginateOption {
+	return func(pager *reportPager) error {
+		for _, o := range order {
+			if err := o.Direction.Validate(); err != nil {
+				return err
+			}
+		}
+		pager.order = append(pager.order, order...)
+		return nil
+	}
+}
+
+// WithReportFilter configures pagination filter.
+func WithReportFilter(filter func(*ReportQuery) (*ReportQuery, error)) ReportPaginateOption {
+	return func(pager *reportPager) error {
+		if filter == nil {
+			return errors.New("ReportQuery filter cannot be nil")
+		}
+		pager.filter = filter
+		return nil
+	}
+}
+
+type reportPager struct {
+	reverse bool
+	order   []*ReportOrder
+	filter  func(*ReportQuery) (*ReportQuery, error)
+}
+
+func newReportPager(opts []ReportPaginateOption, reverse bool) (*reportPager, error) {
+	pager := &reportPager{reverse: reverse}
+	for _, opt := range opts {
+		if err := opt(pager); err != nil {
+			return nil, err
+		}
+	}
+	for i, o := range pager.order {
+		if i > 0 && o.Field == pager.order[i-1].Field {
+			return nil, fmt.Errorf("duplicate order direction %q", o.Direction)
+		}
+	}
+	return pager, nil
+}
+
+func (p *reportPager) applyFilter(query *ReportQuery) (*ReportQuery, error) {
+	if p.filter != nil {
+		return p.filter(query)
+	}
+	return query, nil
+}
+
+func (p *reportPager) toCursor(_m *Report) Cursor {
+	cs_ := make([]any, 0, len(p.order))
+	for _, o_ := range p.order {
+		cs_ = append(cs_, o_.Field.toCursor(_m).Value)
+	}
+	return Cursor{ID: _m.ID, Value: cs_}
+}
+
+func (p *reportPager) applyCursors(query *ReportQuery, after, before *Cursor) (*ReportQuery, error) {
+	idDirection := entgql.OrderDirectionAsc
+	if p.reverse {
+		idDirection = entgql.OrderDirectionDesc
+	}
+	fields, directions := make([]string, 0, len(p.order)), make([]OrderDirection, 0, len(p.order))
+	for _, o := range p.order {
+		fields = append(fields, o.Field.column)
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		directions = append(directions, direction)
+	}
+	predicates, err := entgql.MultiCursorsPredicate(after, before, &entgql.MultiCursorsOptions{
+		FieldID:     DefaultReportOrder.Field.column,
+		DirectionID: idDirection,
+		Fields:      fields,
+		Directions:  directions,
+	})
+	if err != nil {
+		return nil, err
+	}
+	for i, predicate := range predicates {
+		query = query.Where(func(s *sql.Selector) {
+			predicate(s)
+			if i < len(fields) {
+				s.Or().Where(sql.IsNull(fields[i]))
+			}
+		})
+	}
+	return query, nil
+}
+
+func (p *reportPager) applyOrder(query *ReportQuery) *ReportQuery {
+	var defaultOrdered bool
+	for _, o := range p.order {
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(o.Field.toTerm(direction.OrderTermOption()))
+		if o.Field.column == DefaultReportOrder.Field.column {
+			defaultOrdered = true
+		}
+		if len(query.ctx.Fields) > 0 {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	if !defaultOrdered {
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(DefaultReportOrder.Field.toTerm(direction.OrderTermOption()))
+	}
+	return query
+}
+
+func (p *reportPager) orderExpr(query *ReportQuery) sql.Querier {
+	if len(query.ctx.Fields) > 0 {
+		for _, o := range p.order {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	return sql.ExprFunc(func(b *sql.Builder) {
+		for _, o := range p.order {
+			direction := o.Direction
+			if p.reverse {
+				direction = direction.Reverse()
+			}
+			b.Ident(o.Field.column).Pad().WriteString(string(direction))
+			b.Comma()
+		}
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		b.Ident(DefaultReportOrder.Field.column).Pad().WriteString(string(direction))
+	})
+}
+
+// Paginate executes the query and returns a relay based cursor connection to Report.
+func (_m *ReportQuery) Paginate(
+	ctx context.Context, after *Cursor, first *int,
+	before *Cursor, last *int, opts ...ReportPaginateOption,
+) (*ReportConnection, error) {
+	if err := validateFirstLast(first, last); err != nil {
+		return nil, err
+	}
+	pager, err := newReportPager(opts, last != nil)
+	if err != nil {
+		return nil, err
+	}
+	if _m, err = pager.applyFilter(_m); err != nil {
+		return nil, err
+	}
+	conn := &ReportConnection{Edges: []*ReportEdge{}}
+	ignoredEdges := !hasCollectedField(ctx, edgesField)
+	if hasCollectedField(ctx, totalCountField) {
+		hasPagination := after != nil || first != nil || before != nil || last != nil
+		if hasPagination || ignoredEdges {
+			c := _m.Clone()
+			c.ctx.Fields = nil
+			if conn.TotalCount, err = c.CountIDs(ctx); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if (first != nil && *first == 0) || (last != nil && *last == 0) {
+		return conn, nil
+	}
+	if _m, err = pager.applyCursors(_m, after, before); err != nil {
+		return nil, err
+	}
+	limit := paginateLimitSingle(first, last)
+	if field := collectedField(ctx, edgesField, nodeField); field != nil {
+		if err := _m.collectField(ctx, limit == 1, graphql.GetOperationContext(ctx), *field, []string{edgesField, nodeField}); err != nil {
+			return nil, err
+		}
+	}
+	_m = pager.applyOrder(_m)
+	if limit != 0 {
+		_m.Limit(limit)
+	}
+	nodes, err := _m.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	conn.build(nodes, pager, after, first, before, last)
+	return conn, nil
+}
+
+var (
+	// ReportOrderFieldCreatedAt orders Report by created_at.
+	ReportOrderFieldCreatedAt = &ReportOrderField{
+		Value: func(_m *Report) (ent.Value, error) {
+			return _m.CreatedAt, nil
+		},
+		column: report.FieldCreatedAt,
+		toTerm: report.ByCreatedAt,
+		toCursor: func(_m *Report) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.CreatedAt,
+			}
+		},
+	}
+	// ReportOrderFieldUpdatedAt orders Report by updated_at.
+	ReportOrderFieldUpdatedAt = &ReportOrderField{
+		Value: func(_m *Report) (ent.Value, error) {
+			return _m.UpdatedAt, nil
+		},
+		column: report.FieldUpdatedAt,
+		toTerm: report.ByUpdatedAt,
+		toCursor: func(_m *Report) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.UpdatedAt,
+			}
+		},
+	}
+	// ReportOrderFieldName orders Report by name.
+	ReportOrderFieldName = &ReportOrderField{
+		Value: func(_m *Report) (ent.Value, error) {
+			return _m.Name, nil
+		},
+		column: report.FieldName,
+		toTerm: report.ByName,
+		toCursor: func(_m *Report) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Name,
+			}
+		},
+	}
+	// ReportOrderFieldStatus orders Report by status.
+	ReportOrderFieldStatus = &ReportOrderField{
+		Value: func(_m *Report) (ent.Value, error) {
+			return _m.Status, nil
+		},
+		column: report.FieldStatus,
+		toTerm: report.ByStatus,
+		toCursor: func(_m *Report) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Status,
+			}
+		},
+	}
+	// ReportOrderFieldVisibility orders Report by visibility.
+	ReportOrderFieldVisibility = &ReportOrderField{
+		Value: func(_m *Report) (ent.Value, error) {
+			return _m.Visibility, nil
+		},
+		column: report.FieldVisibility,
+		toTerm: report.ByVisibility,
+		toCursor: func(_m *Report) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Visibility,
+			}
+		},
+	}
+)
+
+// String implement fmt.Stringer interface.
+func (f ReportOrderField) String() string {
+	var str string
+	switch f.column {
+	case ReportOrderFieldCreatedAt.column:
+		str = "created_at"
+	case ReportOrderFieldUpdatedAt.column:
+		str = "updated_at"
+	case ReportOrderFieldName.column:
+		str = "name"
+	case ReportOrderFieldStatus.column:
+		str = "STATUS"
+	case ReportOrderFieldVisibility.column:
+		str = "VISIBILITY"
+	}
+	return str
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (f ReportOrderField) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(f.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (f *ReportOrderField) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("ReportOrderField %T must be a string", v)
+	}
+	switch str {
+	case "created_at":
+		*f = *ReportOrderFieldCreatedAt
+	case "updated_at":
+		*f = *ReportOrderFieldUpdatedAt
+	case "name":
+		*f = *ReportOrderFieldName
+	case "STATUS":
+		*f = *ReportOrderFieldStatus
+	case "VISIBILITY":
+		*f = *ReportOrderFieldVisibility
+	default:
+		return fmt.Errorf("%s is not a valid ReportOrderField", str)
+	}
+	return nil
+}
+
+// ReportOrderField defines the ordering field of Report.
+type ReportOrderField struct {
+	// Value extracts the ordering value from the given Report.
+	Value    func(*Report) (ent.Value, error)
+	column   string // field or computed.
+	toTerm   func(...sql.OrderTermOption) report.OrderOption
+	toCursor func(*Report) Cursor
+}
+
+// ReportOrder defines the ordering of Report.
+type ReportOrder struct {
+	Direction OrderDirection    `json:"direction"`
+	Field     *ReportOrderField `json:"field"`
+}
+
+// DefaultReportOrder is the default ordering of Report.
+var DefaultReportOrder = &ReportOrder{
+	Direction: entgql.OrderDirectionAsc,
+	Field: &ReportOrderField{
+		Value: func(_m *Report) (ent.Value, error) {
+			return _m.ID, nil
+		},
+		column: report.FieldID,
+		toTerm: report.ByID,
+		toCursor: func(_m *Report) Cursor {
+			return Cursor{ID: _m.ID}
+		},
+	},
+}
+
+// ToEdge converts Report into ReportEdge.
+func (_m *Report) ToEdge(order *ReportOrder) *ReportEdge {
+	if order == nil {
+		order = DefaultReportOrder
+	}
+	return &ReportEdge{
+		Node:   _m,
+		Cursor: order.Field.toCursor(_m),
+	}
+}
+
+// ReportMembershipEdge is the edge representation of ReportMembership.
+type ReportMembershipEdge struct {
+	Node   *ReportMembership `json:"node"`
+	Cursor Cursor            `json:"cursor"`
+}
+
+// ReportMembershipConnection is the connection containing edges to ReportMembership.
+type ReportMembershipConnection struct {
+	Edges      []*ReportMembershipEdge `json:"edges"`
+	PageInfo   PageInfo                `json:"pageInfo"`
+	TotalCount int                     `json:"totalCount"`
+}
+
+func (c *ReportMembershipConnection) build(nodes []*ReportMembership, pager *reportmembershipPager, after *Cursor, first *int, before *Cursor, last *int) {
+	c.PageInfo.HasNextPage = before != nil
+	c.PageInfo.HasPreviousPage = after != nil
+	if first != nil && len(nodes) >= *first+1 {
+		c.PageInfo.HasNextPage = true
+		nodes = nodes[:*first]
+	} else if last != nil && len(nodes) >= *last+1 {
+		c.PageInfo.HasPreviousPage = true
+		nodes = nodes[:*last]
+	}
+	var nodeAt func(int) *ReportMembership
+	if last != nil {
+		n := len(nodes) - 1
+		nodeAt = func(i int) *ReportMembership {
+			return nodes[n-i]
+		}
+	} else {
+		nodeAt = func(i int) *ReportMembership {
+			return nodes[i]
+		}
+	}
+	c.Edges = make([]*ReportMembershipEdge, len(nodes))
+	for i := range nodes {
+		node := nodeAt(i)
+		c.Edges[i] = &ReportMembershipEdge{
+			Node:   node,
+			Cursor: pager.toCursor(node),
+		}
+	}
+	if l := len(c.Edges); l > 0 {
+		c.PageInfo.StartCursor = &c.Edges[0].Cursor
+		c.PageInfo.EndCursor = &c.Edges[l-1].Cursor
+	}
+	if c.TotalCount == 0 {
+		c.TotalCount = len(nodes)
+	}
+}
+
+// ReportMembershipPaginateOption enables pagination customization.
+type ReportMembershipPaginateOption func(*reportmembershipPager) error
+
+// WithReportMembershipOrder configures pagination ordering.
+func WithReportMembershipOrder(order []*ReportMembershipOrder) ReportMembershipPaginateOption {
+	return func(pager *reportmembershipPager) error {
+		for _, o := range order {
+			if err := o.Direction.Validate(); err != nil {
+				return err
+			}
+		}
+		pager.order = append(pager.order, order...)
+		return nil
+	}
+}
+
+// WithReportMembershipFilter configures pagination filter.
+func WithReportMembershipFilter(filter func(*ReportMembershipQuery) (*ReportMembershipQuery, error)) ReportMembershipPaginateOption {
+	return func(pager *reportmembershipPager) error {
+		if filter == nil {
+			return errors.New("ReportMembershipQuery filter cannot be nil")
+		}
+		pager.filter = filter
+		return nil
+	}
+}
+
+type reportmembershipPager struct {
+	reverse bool
+	order   []*ReportMembershipOrder
+	filter  func(*ReportMembershipQuery) (*ReportMembershipQuery, error)
+}
+
+func newReportMembershipPager(opts []ReportMembershipPaginateOption, reverse bool) (*reportmembershipPager, error) {
+	pager := &reportmembershipPager{reverse: reverse}
+	for _, opt := range opts {
+		if err := opt(pager); err != nil {
+			return nil, err
+		}
+	}
+	for i, o := range pager.order {
+		if i > 0 && o.Field == pager.order[i-1].Field {
+			return nil, fmt.Errorf("duplicate order direction %q", o.Direction)
+		}
+	}
+	return pager, nil
+}
+
+func (p *reportmembershipPager) applyFilter(query *ReportMembershipQuery) (*ReportMembershipQuery, error) {
+	if p.filter != nil {
+		return p.filter(query)
+	}
+	return query, nil
+}
+
+func (p *reportmembershipPager) toCursor(_m *ReportMembership) Cursor {
+	cs_ := make([]any, 0, len(p.order))
+	for _, o_ := range p.order {
+		cs_ = append(cs_, o_.Field.toCursor(_m).Value)
+	}
+	return Cursor{ID: _m.ID, Value: cs_}
+}
+
+func (p *reportmembershipPager) applyCursors(query *ReportMembershipQuery, after, before *Cursor) (*ReportMembershipQuery, error) {
+	idDirection := entgql.OrderDirectionAsc
+	if p.reverse {
+		idDirection = entgql.OrderDirectionDesc
+	}
+	fields, directions := make([]string, 0, len(p.order)), make([]OrderDirection, 0, len(p.order))
+	for _, o := range p.order {
+		fields = append(fields, o.Field.column)
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		directions = append(directions, direction)
+	}
+	predicates, err := entgql.MultiCursorsPredicate(after, before, &entgql.MultiCursorsOptions{
+		FieldID:     DefaultReportMembershipOrder.Field.column,
+		DirectionID: idDirection,
+		Fields:      fields,
+		Directions:  directions,
+	})
+	if err != nil {
+		return nil, err
+	}
+	for i, predicate := range predicates {
+		query = query.Where(func(s *sql.Selector) {
+			predicate(s)
+			if i < len(fields) {
+				s.Or().Where(sql.IsNull(fields[i]))
+			}
+		})
+	}
+	return query, nil
+}
+
+func (p *reportmembershipPager) applyOrder(query *ReportMembershipQuery) *ReportMembershipQuery {
+	var defaultOrdered bool
+	for _, o := range p.order {
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(o.Field.toTerm(direction.OrderTermOption()))
+		if o.Field.column == DefaultReportMembershipOrder.Field.column {
+			defaultOrdered = true
+		}
+		if len(query.ctx.Fields) > 0 {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	if !defaultOrdered {
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(DefaultReportMembershipOrder.Field.toTerm(direction.OrderTermOption()))
+	}
+	return query
+}
+
+func (p *reportmembershipPager) orderExpr(query *ReportMembershipQuery) sql.Querier {
+	if len(query.ctx.Fields) > 0 {
+		for _, o := range p.order {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	return sql.ExprFunc(func(b *sql.Builder) {
+		for _, o := range p.order {
+			direction := o.Direction
+			if p.reverse {
+				direction = direction.Reverse()
+			}
+			b.Ident(o.Field.column).Pad().WriteString(string(direction))
+			b.Comma()
+		}
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		b.Ident(DefaultReportMembershipOrder.Field.column).Pad().WriteString(string(direction))
+	})
+}
+
+// Paginate executes the query and returns a relay based cursor connection to ReportMembership.
+func (_m *ReportMembershipQuery) Paginate(
+	ctx context.Context, after *Cursor, first *int,
+	before *Cursor, last *int, opts ...ReportMembershipPaginateOption,
+) (*ReportMembershipConnection, error) {
+	if err := validateFirstLast(first, last); err != nil {
+		return nil, err
+	}
+	pager, err := newReportMembershipPager(opts, last != nil)
+	if err != nil {
+		return nil, err
+	}
+	if _m, err = pager.applyFilter(_m); err != nil {
+		return nil, err
+	}
+	conn := &ReportMembershipConnection{Edges: []*ReportMembershipEdge{}}
+	ignoredEdges := !hasCollectedField(ctx, edgesField)
+	if hasCollectedField(ctx, totalCountField) {
+		hasPagination := after != nil || first != nil || before != nil || last != nil
+		if hasPagination || ignoredEdges {
+			c := _m.Clone()
+			c.ctx.Fields = nil
+			if conn.TotalCount, err = c.CountIDs(ctx); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if (first != nil && *first == 0) || (last != nil && *last == 0) {
+		return conn, nil
+	}
+	if _m, err = pager.applyCursors(_m, after, before); err != nil {
+		return nil, err
+	}
+	limit := paginateLimitSingle(first, last)
+	if field := collectedField(ctx, edgesField, nodeField); field != nil {
+		if err := _m.collectField(ctx, limit == 1, graphql.GetOperationContext(ctx), *field, []string{edgesField, nodeField}); err != nil {
+			return nil, err
+		}
+	}
+	_m = pager.applyOrder(_m)
+	var nodes []*ReportMembership
+	if limit == 0 {
+		if nodes, err = _m.All(ctx); err != nil {
+			return nil, err
+		}
+	} else {
+		window, offset := limit, 0
+		for len(nodes) < limit {
+			fetchCtx, rawCount := contextx.WithRawCount(ctx)
+			batch, err := _m.clonePage().Limit(window).Offset(offset).All(fetchCtx)
+			if err != nil {
+				return nil, err
+			}
+			nodes = append(nodes, batch...)
+			if rawCount.Value(len(batch)) < window {
+				break
+			}
+			offset += window
+			window *= 2
+		}
+	}
+	conn.build(nodes, pager, after, first, before, last)
+	return conn, nil
+}
+
+var (
+	// ReportMembershipOrderFieldCreatedAt orders ReportMembership by created_at.
+	ReportMembershipOrderFieldCreatedAt = &ReportMembershipOrderField{
+		Value: func(_m *ReportMembership) (ent.Value, error) {
+			return _m.CreatedAt, nil
+		},
+		column: reportmembership.FieldCreatedAt,
+		toTerm: reportmembership.ByCreatedAt,
+		toCursor: func(_m *ReportMembership) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.CreatedAt,
+			}
+		},
+	}
+	// ReportMembershipOrderFieldUpdatedAt orders ReportMembership by updated_at.
+	ReportMembershipOrderFieldUpdatedAt = &ReportMembershipOrderField{
+		Value: func(_m *ReportMembership) (ent.Value, error) {
+			return _m.UpdatedAt, nil
+		},
+		column: reportmembership.FieldUpdatedAt,
+		toTerm: reportmembership.ByUpdatedAt,
+		toCursor: func(_m *ReportMembership) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.UpdatedAt,
+			}
+		},
+	}
+	// ReportMembershipOrderFieldRole orders ReportMembership by role.
+	ReportMembershipOrderFieldRole = &ReportMembershipOrderField{
+		Value: func(_m *ReportMembership) (ent.Value, error) {
+			return _m.Role, nil
+		},
+		column: reportmembership.FieldRole,
+		toTerm: reportmembership.ByRole,
+		toCursor: func(_m *ReportMembership) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Role,
+			}
+		},
+	}
+)
+
+// String implement fmt.Stringer interface.
+func (f ReportMembershipOrderField) String() string {
+	var str string
+	switch f.column {
+	case ReportMembershipOrderFieldCreatedAt.column:
+		str = "created_at"
+	case ReportMembershipOrderFieldUpdatedAt.column:
+		str = "updated_at"
+	case ReportMembershipOrderFieldRole.column:
+		str = "ROLE"
+	}
+	return str
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (f ReportMembershipOrderField) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(f.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (f *ReportMembershipOrderField) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("ReportMembershipOrderField %T must be a string", v)
+	}
+	switch str {
+	case "created_at":
+		*f = *ReportMembershipOrderFieldCreatedAt
+	case "updated_at":
+		*f = *ReportMembershipOrderFieldUpdatedAt
+	case "ROLE":
+		*f = *ReportMembershipOrderFieldRole
+	default:
+		return fmt.Errorf("%s is not a valid ReportMembershipOrderField", str)
+	}
+	return nil
+}
+
+// ReportMembershipOrderField defines the ordering field of ReportMembership.
+type ReportMembershipOrderField struct {
+	// Value extracts the ordering value from the given ReportMembership.
+	Value    func(*ReportMembership) (ent.Value, error)
+	column   string // field or computed.
+	toTerm   func(...sql.OrderTermOption) reportmembership.OrderOption
+	toCursor func(*ReportMembership) Cursor
+}
+
+// ReportMembershipOrder defines the ordering of ReportMembership.
+type ReportMembershipOrder struct {
+	Direction OrderDirection              `json:"direction"`
+	Field     *ReportMembershipOrderField `json:"field"`
+}
+
+// DefaultReportMembershipOrder is the default ordering of ReportMembership.
+var DefaultReportMembershipOrder = &ReportMembershipOrder{
+	Direction: entgql.OrderDirectionAsc,
+	Field: &ReportMembershipOrderField{
+		Value: func(_m *ReportMembership) (ent.Value, error) {
+			return _m.ID, nil
+		},
+		column: reportmembership.FieldID,
+		toTerm: reportmembership.ByID,
+		toCursor: func(_m *ReportMembership) Cursor {
+			return Cursor{ID: _m.ID}
+		},
+	},
+}
+
+// ToEdge converts ReportMembership into ReportMembershipEdge.
+func (_m *ReportMembership) ToEdge(order *ReportMembershipOrder) *ReportMembershipEdge {
+	if order == nil {
+		order = DefaultReportMembershipOrder
+	}
+	return &ReportMembershipEdge{
+		Node:   _m,
+		Cursor: order.Field.toCursor(_m),
+	}
+}
+
 // ReviewEdge is the edge representation of Review.
 type ReviewEdge struct {
 	Node   *Review `json:"node"`
@@ -26567,6 +28163,34 @@ var (
 			}
 		},
 	}
+	// ReviewOrderFieldInternalOwner orders Review by internal_owner.
+	ReviewOrderFieldInternalOwner = &ReviewOrderField{
+		Value: func(_m *Review) (ent.Value, error) {
+			return _m.InternalOwner, nil
+		},
+		column: review.FieldInternalOwner,
+		toTerm: review.ByInternalOwner,
+		toCursor: func(_m *Review) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.InternalOwner,
+			}
+		},
+	}
+	// ReviewOrderFieldDelegateName orders Review by delegate_name.
+	ReviewOrderFieldDelegateName = &ReviewOrderField{
+		Value: func(_m *Review) (ent.Value, error) {
+			return _m.DelegateName, nil
+		},
+		column: review.FieldDelegateName,
+		toTerm: review.ByDelegateName,
+		toCursor: func(_m *Review) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.DelegateName,
+			}
+		},
+	}
 	// ReviewOrderFieldExternalOwnerID orders Review by external_owner_id.
 	ReviewOrderFieldExternalOwnerID = &ReviewOrderField{
 		Value: func(_m *Review) (ent.Value, error) {
@@ -26621,6 +28245,10 @@ func (f ReviewOrderField) String() string {
 		str = "updated_at"
 	case ReviewOrderFieldExternalID.column:
 		str = "external_id"
+	case ReviewOrderFieldInternalOwner.column:
+		str = "internal_owner"
+	case ReviewOrderFieldDelegateName.column:
+		str = "delegate_name"
 	case ReviewOrderFieldExternalOwnerID.column:
 		str = "external_owner_id"
 	case ReviewOrderFieldTitle.column:
@@ -26649,6 +28277,10 @@ func (f *ReviewOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ReviewOrderFieldUpdatedAt
 	case "external_id":
 		*f = *ReviewOrderFieldExternalID
+	case "internal_owner":
+		*f = *ReviewOrderFieldInternalOwner
+	case "delegate_name":
+		*f = *ReviewOrderFieldDelegateName
 	case "external_owner_id":
 		*f = *ReviewOrderFieldExternalOwnerID
 	case "title":
@@ -26992,6 +28624,20 @@ var (
 			}
 		},
 	}
+	// RiskOrderFieldExternalID orders Risk by external_id.
+	RiskOrderFieldExternalID = &RiskOrderField{
+		Value: func(_m *Risk) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: risk.FieldExternalID,
+		toTerm: risk.ByExternalID,
+		toCursor: func(_m *Risk) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// RiskOrderFieldStakeholderName orders Risk by stakeholder_name.
 	RiskOrderFieldStakeholderName = &RiskOrderField{
 		Value: func(_m *Risk) (ent.Value, error) {
@@ -27017,20 +28663,6 @@ var (
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.DelegateName,
-			}
-		},
-	}
-	// RiskOrderFieldExternalID orders Risk by external_id.
-	RiskOrderFieldExternalID = &RiskOrderField{
-		Value: func(_m *Risk) (ent.Value, error) {
-			return _m.ExternalID, nil
-		},
-		column: risk.FieldExternalID,
-		toTerm: risk.ByExternalID,
-		toCursor: func(_m *Risk) Cursor {
-			return Cursor{
-				ID:    _m.ID,
-				Value: _m.ExternalID,
 			}
 		},
 	}
@@ -27284,14 +28916,81 @@ var (
 	// RiskOrderFieldResidualScore orders Risk by residual_score.
 	RiskOrderFieldResidualScore = &RiskOrderField{
 		Value: func(_m *Risk) (ent.Value, error) {
+			// allow for nil values for fields
+			if _m.ResidualScore == nil {
+				return nil, nil
+			}
 			return _m.ResidualScore, nil
 		},
 		column: risk.FieldResidualScore,
-		toTerm: risk.ByResidualScore,
+		toTerm: func(opts ...sql.OrderTermOption) risk.OrderOption {
+			opts = append(opts, sql.OrderNullsLast())
+			return risk.ByResidualScore(opts...)
+		},
 		toCursor: func(_m *Risk) Cursor {
+			if _m.ResidualScore == nil {
+				return Cursor{
+					ID:    _m.ID,
+					Value: nil, // handle nil values for fields
+				}
+			}
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.ResidualScore,
+			}
+		},
+	}
+	// RiskOrderFieldResidualImpact orders Risk by residual_impact.
+	RiskOrderFieldResidualImpact = &RiskOrderField{
+		Value: func(_m *Risk) (ent.Value, error) {
+			// allow for nil values for fields
+			if _m.ResidualImpact == nil {
+				return nil, nil
+			}
+			return _m.ResidualImpact, nil
+		},
+		column: risk.FieldResidualImpact,
+		toTerm: func(opts ...sql.OrderTermOption) risk.OrderOption {
+			opts = append(opts, sql.OrderNullsLast())
+			return risk.ByResidualImpact(opts...)
+		},
+		toCursor: func(_m *Risk) Cursor {
+			if _m.ResidualImpact == nil {
+				return Cursor{
+					ID:    _m.ID,
+					Value: nil, // handle nil values for fields
+				}
+			}
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ResidualImpact,
+			}
+		},
+	}
+	// RiskOrderFieldResidualLikelihood orders Risk by residual_likelihood.
+	RiskOrderFieldResidualLikelihood = &RiskOrderField{
+		Value: func(_m *Risk) (ent.Value, error) {
+			// allow for nil values for fields
+			if _m.ResidualLikelihood == nil {
+				return nil, nil
+			}
+			return _m.ResidualLikelihood, nil
+		},
+		column: risk.FieldResidualLikelihood,
+		toTerm: func(opts ...sql.OrderTermOption) risk.OrderOption {
+			opts = append(opts, sql.OrderNullsLast())
+			return risk.ByResidualLikelihood(opts...)
+		},
+		toCursor: func(_m *Risk) Cursor {
+			if _m.ResidualLikelihood == nil {
+				return Cursor{
+					ID:    _m.ID,
+					Value: nil, // handle nil values for fields
+				}
+			}
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ResidualLikelihood,
 			}
 		},
 	}
@@ -27319,12 +29018,12 @@ func (f RiskOrderField) String() string {
 		str = "created_at"
 	case RiskOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case RiskOrderFieldExternalID.column:
+		str = "external_id"
 	case RiskOrderFieldStakeholderName.column:
 		str = "stakeholder_name"
 	case RiskOrderFieldDelegateName.column:
 		str = "delegate_name"
-	case RiskOrderFieldExternalID.column:
-		str = "external_id"
 	case RiskOrderFieldObservedAt.column:
 		str = "observed_at"
 	case RiskOrderFieldName.column:
@@ -27353,6 +29052,10 @@ func (f RiskOrderField) String() string {
 		str = "next_review_due_at"
 	case RiskOrderFieldResidualScore.column:
 		str = "residual_score"
+	case RiskOrderFieldResidualImpact.column:
+		str = "residual_impact"
+	case RiskOrderFieldResidualLikelihood.column:
+		str = "residual_likelihood"
 	case RiskOrderFieldRiskDecision.column:
 		str = "risk_decision"
 	}
@@ -27375,12 +29078,12 @@ func (f *RiskOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *RiskOrderFieldCreatedAt
 	case "updated_at":
 		*f = *RiskOrderFieldUpdatedAt
+	case "external_id":
+		*f = *RiskOrderFieldExternalID
 	case "stakeholder_name":
 		*f = *RiskOrderFieldStakeholderName
 	case "delegate_name":
 		*f = *RiskOrderFieldDelegateName
-	case "external_id":
-		*f = *RiskOrderFieldExternalID
 	case "observed_at":
 		*f = *RiskOrderFieldObservedAt
 	case "name":
@@ -27409,6 +29112,10 @@ func (f *RiskOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *RiskOrderFieldNextReviewDueAt
 	case "residual_score":
 		*f = *RiskOrderFieldResidualScore
+	case "residual_impact":
+		*f = *RiskOrderFieldResidualImpact
+	case "residual_likelihood":
+		*f = *RiskOrderFieldResidualLikelihood
 	case "risk_decision":
 		*f = *RiskOrderFieldRiskDecision
 	default:
@@ -28137,6 +29844,20 @@ var (
 			}
 		},
 	}
+	// ScanOrderFieldExternalID orders Scan by external_id.
+	ScanOrderFieldExternalID = &ScanOrderField{
+		Value: func(_m *Scan) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: scan.FieldExternalID,
+		toTerm: scan.ByExternalID,
+		toCursor: func(_m *Scan) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// ScanOrderFieldScanType orders Scan by scan_type.
 	ScanOrderFieldScanType = &ScanOrderField{
 		Value: func(_m *Scan) (ent.Value, error) {
@@ -28229,6 +29950,8 @@ func (f ScanOrderField) String() string {
 		str = "created_at"
 	case ScanOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case ScanOrderFieldExternalID.column:
+		str = "external_id"
 	case ScanOrderFieldScanType.column:
 		str = "SCAN_TYPE"
 	case ScanOrderFieldScanDate.column:
@@ -28257,6 +29980,8 @@ func (f *ScanOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ScanOrderFieldCreatedAt
 	case "updated_at":
 		*f = *ScanOrderFieldUpdatedAt
+	case "external_id":
+		*f = *ScanOrderFieldExternalID
 	case "SCAN_TYPE":
 		*f = *ScanOrderFieldScanType
 	case "scan_date":
@@ -28307,6 +30032,748 @@ func (_m *Scan) ToEdge(order *ScanOrder) *ScanEdge {
 		order = DefaultScanOrder
 	}
 	return &ScanEdge{
+		Node:   _m,
+		Cursor: order.Field.toCursor(_m),
+	}
+}
+
+// ShareLinkEdge is the edge representation of ShareLink.
+type ShareLinkEdge struct {
+	Node   *ShareLink `json:"node"`
+	Cursor Cursor     `json:"cursor"`
+}
+
+// ShareLinkConnection is the connection containing edges to ShareLink.
+type ShareLinkConnection struct {
+	Edges      []*ShareLinkEdge `json:"edges"`
+	PageInfo   PageInfo         `json:"pageInfo"`
+	TotalCount int              `json:"totalCount"`
+}
+
+func (c *ShareLinkConnection) build(nodes []*ShareLink, pager *sharelinkPager, after *Cursor, first *int, before *Cursor, last *int) {
+	c.PageInfo.HasNextPage = before != nil
+	c.PageInfo.HasPreviousPage = after != nil
+	if first != nil && len(nodes) >= *first+1 {
+		c.PageInfo.HasNextPage = true
+		nodes = nodes[:*first]
+	} else if last != nil && len(nodes) >= *last+1 {
+		c.PageInfo.HasPreviousPage = true
+		nodes = nodes[:*last]
+	}
+	var nodeAt func(int) *ShareLink
+	if last != nil {
+		n := len(nodes) - 1
+		nodeAt = func(i int) *ShareLink {
+			return nodes[n-i]
+		}
+	} else {
+		nodeAt = func(i int) *ShareLink {
+			return nodes[i]
+		}
+	}
+	c.Edges = make([]*ShareLinkEdge, len(nodes))
+	for i := range nodes {
+		node := nodeAt(i)
+		c.Edges[i] = &ShareLinkEdge{
+			Node:   node,
+			Cursor: pager.toCursor(node),
+		}
+	}
+	if l := len(c.Edges); l > 0 {
+		c.PageInfo.StartCursor = &c.Edges[0].Cursor
+		c.PageInfo.EndCursor = &c.Edges[l-1].Cursor
+	}
+	if c.TotalCount == 0 {
+		c.TotalCount = len(nodes)
+	}
+}
+
+// ShareLinkPaginateOption enables pagination customization.
+type ShareLinkPaginateOption func(*sharelinkPager) error
+
+// WithShareLinkOrder configures pagination ordering.
+func WithShareLinkOrder(order []*ShareLinkOrder) ShareLinkPaginateOption {
+	return func(pager *sharelinkPager) error {
+		for _, o := range order {
+			if err := o.Direction.Validate(); err != nil {
+				return err
+			}
+		}
+		pager.order = append(pager.order, order...)
+		return nil
+	}
+}
+
+// WithShareLinkFilter configures pagination filter.
+func WithShareLinkFilter(filter func(*ShareLinkQuery) (*ShareLinkQuery, error)) ShareLinkPaginateOption {
+	return func(pager *sharelinkPager) error {
+		if filter == nil {
+			return errors.New("ShareLinkQuery filter cannot be nil")
+		}
+		pager.filter = filter
+		return nil
+	}
+}
+
+type sharelinkPager struct {
+	reverse bool
+	order   []*ShareLinkOrder
+	filter  func(*ShareLinkQuery) (*ShareLinkQuery, error)
+}
+
+func newShareLinkPager(opts []ShareLinkPaginateOption, reverse bool) (*sharelinkPager, error) {
+	pager := &sharelinkPager{reverse: reverse}
+	for _, opt := range opts {
+		if err := opt(pager); err != nil {
+			return nil, err
+		}
+	}
+	for i, o := range pager.order {
+		if i > 0 && o.Field == pager.order[i-1].Field {
+			return nil, fmt.Errorf("duplicate order direction %q", o.Direction)
+		}
+	}
+	return pager, nil
+}
+
+func (p *sharelinkPager) applyFilter(query *ShareLinkQuery) (*ShareLinkQuery, error) {
+	if p.filter != nil {
+		return p.filter(query)
+	}
+	return query, nil
+}
+
+func (p *sharelinkPager) toCursor(_m *ShareLink) Cursor {
+	cs_ := make([]any, 0, len(p.order))
+	for _, o_ := range p.order {
+		cs_ = append(cs_, o_.Field.toCursor(_m).Value)
+	}
+	return Cursor{ID: _m.ID, Value: cs_}
+}
+
+func (p *sharelinkPager) applyCursors(query *ShareLinkQuery, after, before *Cursor) (*ShareLinkQuery, error) {
+	idDirection := entgql.OrderDirectionAsc
+	if p.reverse {
+		idDirection = entgql.OrderDirectionDesc
+	}
+	fields, directions := make([]string, 0, len(p.order)), make([]OrderDirection, 0, len(p.order))
+	for _, o := range p.order {
+		fields = append(fields, o.Field.column)
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		directions = append(directions, direction)
+	}
+	predicates, err := entgql.MultiCursorsPredicate(after, before, &entgql.MultiCursorsOptions{
+		FieldID:     DefaultShareLinkOrder.Field.column,
+		DirectionID: idDirection,
+		Fields:      fields,
+		Directions:  directions,
+	})
+	if err != nil {
+		return nil, err
+	}
+	for i, predicate := range predicates {
+		query = query.Where(func(s *sql.Selector) {
+			predicate(s)
+			if i < len(fields) {
+				s.Or().Where(sql.IsNull(fields[i]))
+			}
+		})
+	}
+	return query, nil
+}
+
+func (p *sharelinkPager) applyOrder(query *ShareLinkQuery) *ShareLinkQuery {
+	var defaultOrdered bool
+	for _, o := range p.order {
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(o.Field.toTerm(direction.OrderTermOption()))
+		if o.Field.column == DefaultShareLinkOrder.Field.column {
+			defaultOrdered = true
+		}
+		if len(query.ctx.Fields) > 0 {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	if !defaultOrdered {
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(DefaultShareLinkOrder.Field.toTerm(direction.OrderTermOption()))
+	}
+	return query
+}
+
+func (p *sharelinkPager) orderExpr(query *ShareLinkQuery) sql.Querier {
+	if len(query.ctx.Fields) > 0 {
+		for _, o := range p.order {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	return sql.ExprFunc(func(b *sql.Builder) {
+		for _, o := range p.order {
+			direction := o.Direction
+			if p.reverse {
+				direction = direction.Reverse()
+			}
+			b.Ident(o.Field.column).Pad().WriteString(string(direction))
+			b.Comma()
+		}
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		b.Ident(DefaultShareLinkOrder.Field.column).Pad().WriteString(string(direction))
+	})
+}
+
+// Paginate executes the query and returns a relay based cursor connection to ShareLink.
+func (_m *ShareLinkQuery) Paginate(
+	ctx context.Context, after *Cursor, first *int,
+	before *Cursor, last *int, opts ...ShareLinkPaginateOption,
+) (*ShareLinkConnection, error) {
+	if err := validateFirstLast(first, last); err != nil {
+		return nil, err
+	}
+	pager, err := newShareLinkPager(opts, last != nil)
+	if err != nil {
+		return nil, err
+	}
+	if _m, err = pager.applyFilter(_m); err != nil {
+		return nil, err
+	}
+	conn := &ShareLinkConnection{Edges: []*ShareLinkEdge{}}
+	ignoredEdges := !hasCollectedField(ctx, edgesField)
+	if hasCollectedField(ctx, totalCountField) {
+		hasPagination := after != nil || first != nil || before != nil || last != nil
+		if hasPagination || ignoredEdges {
+			c := _m.Clone()
+			c.ctx.Fields = nil
+			if conn.TotalCount, err = c.CountIDs(ctx); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if (first != nil && *first == 0) || (last != nil && *last == 0) {
+		return conn, nil
+	}
+	if _m, err = pager.applyCursors(_m, after, before); err != nil {
+		return nil, err
+	}
+	limit := paginateLimitSingle(first, last)
+	if field := collectedField(ctx, edgesField, nodeField); field != nil {
+		if err := _m.collectField(ctx, limit == 1, graphql.GetOperationContext(ctx), *field, []string{edgesField, nodeField}); err != nil {
+			return nil, err
+		}
+	}
+	_m = pager.applyOrder(_m)
+	if limit != 0 {
+		_m.Limit(limit)
+	}
+	nodes, err := _m.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	conn.build(nodes, pager, after, first, before, last)
+	return conn, nil
+}
+
+var (
+	// ShareLinkOrderFieldCreatedAt orders ShareLink by created_at.
+	ShareLinkOrderFieldCreatedAt = &ShareLinkOrderField{
+		Value: func(_m *ShareLink) (ent.Value, error) {
+			return _m.CreatedAt, nil
+		},
+		column: sharelink.FieldCreatedAt,
+		toTerm: sharelink.ByCreatedAt,
+		toCursor: func(_m *ShareLink) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.CreatedAt,
+			}
+		},
+	}
+	// ShareLinkOrderFieldUpdatedAt orders ShareLink by updated_at.
+	ShareLinkOrderFieldUpdatedAt = &ShareLinkOrderField{
+		Value: func(_m *ShareLink) (ent.Value, error) {
+			return _m.UpdatedAt, nil
+		},
+		column: sharelink.FieldUpdatedAt,
+		toTerm: sharelink.ByUpdatedAt,
+		toCursor: func(_m *ShareLink) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.UpdatedAt,
+			}
+		},
+	}
+	// ShareLinkOrderFieldName orders ShareLink by name.
+	ShareLinkOrderFieldName = &ShareLinkOrderField{
+		Value: func(_m *ShareLink) (ent.Value, error) {
+			return _m.Name, nil
+		},
+		column: sharelink.FieldName,
+		toTerm: sharelink.ByName,
+		toCursor: func(_m *ShareLink) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Name,
+			}
+		},
+	}
+	// ShareLinkOrderFieldExpiresAt orders ShareLink by expires_at.
+	ShareLinkOrderFieldExpiresAt = &ShareLinkOrderField{
+		Value: func(_m *ShareLink) (ent.Value, error) {
+			return _m.ExpiresAt, nil
+		},
+		column: sharelink.FieldExpiresAt,
+		toTerm: sharelink.ByExpiresAt,
+		toCursor: func(_m *ShareLink) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExpiresAt,
+			}
+		},
+	}
+)
+
+// String implement fmt.Stringer interface.
+func (f ShareLinkOrderField) String() string {
+	var str string
+	switch f.column {
+	case ShareLinkOrderFieldCreatedAt.column:
+		str = "created_at"
+	case ShareLinkOrderFieldUpdatedAt.column:
+		str = "updated_at"
+	case ShareLinkOrderFieldName.column:
+		str = "name"
+	case ShareLinkOrderFieldExpiresAt.column:
+		str = "expires_at"
+	}
+	return str
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (f ShareLinkOrderField) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(f.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (f *ShareLinkOrderField) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("ShareLinkOrderField %T must be a string", v)
+	}
+	switch str {
+	case "created_at":
+		*f = *ShareLinkOrderFieldCreatedAt
+	case "updated_at":
+		*f = *ShareLinkOrderFieldUpdatedAt
+	case "name":
+		*f = *ShareLinkOrderFieldName
+	case "expires_at":
+		*f = *ShareLinkOrderFieldExpiresAt
+	default:
+		return fmt.Errorf("%s is not a valid ShareLinkOrderField", str)
+	}
+	return nil
+}
+
+// ShareLinkOrderField defines the ordering field of ShareLink.
+type ShareLinkOrderField struct {
+	// Value extracts the ordering value from the given ShareLink.
+	Value    func(*ShareLink) (ent.Value, error)
+	column   string // field or computed.
+	toTerm   func(...sql.OrderTermOption) sharelink.OrderOption
+	toCursor func(*ShareLink) Cursor
+}
+
+// ShareLinkOrder defines the ordering of ShareLink.
+type ShareLinkOrder struct {
+	Direction OrderDirection       `json:"direction"`
+	Field     *ShareLinkOrderField `json:"field"`
+}
+
+// DefaultShareLinkOrder is the default ordering of ShareLink.
+var DefaultShareLinkOrder = &ShareLinkOrder{
+	Direction: entgql.OrderDirectionAsc,
+	Field: &ShareLinkOrderField{
+		Value: func(_m *ShareLink) (ent.Value, error) {
+			return _m.ID, nil
+		},
+		column: sharelink.FieldID,
+		toTerm: sharelink.ByID,
+		toCursor: func(_m *ShareLink) Cursor {
+			return Cursor{ID: _m.ID}
+		},
+	},
+}
+
+// ToEdge converts ShareLink into ShareLinkEdge.
+func (_m *ShareLink) ToEdge(order *ShareLinkOrder) *ShareLinkEdge {
+	if order == nil {
+		order = DefaultShareLinkOrder
+	}
+	return &ShareLinkEdge{
+		Node:   _m,
+		Cursor: order.Field.toCursor(_m),
+	}
+}
+
+// ShareLinkAccessEventEdge is the edge representation of ShareLinkAccessEvent.
+type ShareLinkAccessEventEdge struct {
+	Node   *ShareLinkAccessEvent `json:"node"`
+	Cursor Cursor                `json:"cursor"`
+}
+
+// ShareLinkAccessEventConnection is the connection containing edges to ShareLinkAccessEvent.
+type ShareLinkAccessEventConnection struct {
+	Edges      []*ShareLinkAccessEventEdge `json:"edges"`
+	PageInfo   PageInfo                    `json:"pageInfo"`
+	TotalCount int                         `json:"totalCount"`
+}
+
+func (c *ShareLinkAccessEventConnection) build(nodes []*ShareLinkAccessEvent, pager *sharelinkaccesseventPager, after *Cursor, first *int, before *Cursor, last *int) {
+	c.PageInfo.HasNextPage = before != nil
+	c.PageInfo.HasPreviousPage = after != nil
+	if first != nil && len(nodes) >= *first+1 {
+		c.PageInfo.HasNextPage = true
+		nodes = nodes[:*first]
+	} else if last != nil && len(nodes) >= *last+1 {
+		c.PageInfo.HasPreviousPage = true
+		nodes = nodes[:*last]
+	}
+	var nodeAt func(int) *ShareLinkAccessEvent
+	if last != nil {
+		n := len(nodes) - 1
+		nodeAt = func(i int) *ShareLinkAccessEvent {
+			return nodes[n-i]
+		}
+	} else {
+		nodeAt = func(i int) *ShareLinkAccessEvent {
+			return nodes[i]
+		}
+	}
+	c.Edges = make([]*ShareLinkAccessEventEdge, len(nodes))
+	for i := range nodes {
+		node := nodeAt(i)
+		c.Edges[i] = &ShareLinkAccessEventEdge{
+			Node:   node,
+			Cursor: pager.toCursor(node),
+		}
+	}
+	if l := len(c.Edges); l > 0 {
+		c.PageInfo.StartCursor = &c.Edges[0].Cursor
+		c.PageInfo.EndCursor = &c.Edges[l-1].Cursor
+	}
+	if c.TotalCount == 0 {
+		c.TotalCount = len(nodes)
+	}
+}
+
+// ShareLinkAccessEventPaginateOption enables pagination customization.
+type ShareLinkAccessEventPaginateOption func(*sharelinkaccesseventPager) error
+
+// WithShareLinkAccessEventOrder configures pagination ordering.
+func WithShareLinkAccessEventOrder(order []*ShareLinkAccessEventOrder) ShareLinkAccessEventPaginateOption {
+	return func(pager *sharelinkaccesseventPager) error {
+		for _, o := range order {
+			if err := o.Direction.Validate(); err != nil {
+				return err
+			}
+		}
+		pager.order = append(pager.order, order...)
+		return nil
+	}
+}
+
+// WithShareLinkAccessEventFilter configures pagination filter.
+func WithShareLinkAccessEventFilter(filter func(*ShareLinkAccessEventQuery) (*ShareLinkAccessEventQuery, error)) ShareLinkAccessEventPaginateOption {
+	return func(pager *sharelinkaccesseventPager) error {
+		if filter == nil {
+			return errors.New("ShareLinkAccessEventQuery filter cannot be nil")
+		}
+		pager.filter = filter
+		return nil
+	}
+}
+
+type sharelinkaccesseventPager struct {
+	reverse bool
+	order   []*ShareLinkAccessEventOrder
+	filter  func(*ShareLinkAccessEventQuery) (*ShareLinkAccessEventQuery, error)
+}
+
+func newShareLinkAccessEventPager(opts []ShareLinkAccessEventPaginateOption, reverse bool) (*sharelinkaccesseventPager, error) {
+	pager := &sharelinkaccesseventPager{reverse: reverse}
+	for _, opt := range opts {
+		if err := opt(pager); err != nil {
+			return nil, err
+		}
+	}
+	for i, o := range pager.order {
+		if i > 0 && o.Field == pager.order[i-1].Field {
+			return nil, fmt.Errorf("duplicate order direction %q", o.Direction)
+		}
+	}
+	return pager, nil
+}
+
+func (p *sharelinkaccesseventPager) applyFilter(query *ShareLinkAccessEventQuery) (*ShareLinkAccessEventQuery, error) {
+	if p.filter != nil {
+		return p.filter(query)
+	}
+	return query, nil
+}
+
+func (p *sharelinkaccesseventPager) toCursor(_m *ShareLinkAccessEvent) Cursor {
+	cs_ := make([]any, 0, len(p.order))
+	for _, o_ := range p.order {
+		cs_ = append(cs_, o_.Field.toCursor(_m).Value)
+	}
+	return Cursor{ID: _m.ID, Value: cs_}
+}
+
+func (p *sharelinkaccesseventPager) applyCursors(query *ShareLinkAccessEventQuery, after, before *Cursor) (*ShareLinkAccessEventQuery, error) {
+	idDirection := entgql.OrderDirectionAsc
+	if p.reverse {
+		idDirection = entgql.OrderDirectionDesc
+	}
+	fields, directions := make([]string, 0, len(p.order)), make([]OrderDirection, 0, len(p.order))
+	for _, o := range p.order {
+		fields = append(fields, o.Field.column)
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		directions = append(directions, direction)
+	}
+	predicates, err := entgql.MultiCursorsPredicate(after, before, &entgql.MultiCursorsOptions{
+		FieldID:     DefaultShareLinkAccessEventOrder.Field.column,
+		DirectionID: idDirection,
+		Fields:      fields,
+		Directions:  directions,
+	})
+	if err != nil {
+		return nil, err
+	}
+	for i, predicate := range predicates {
+		query = query.Where(func(s *sql.Selector) {
+			predicate(s)
+			if i < len(fields) {
+				s.Or().Where(sql.IsNull(fields[i]))
+			}
+		})
+	}
+	return query, nil
+}
+
+func (p *sharelinkaccesseventPager) applyOrder(query *ShareLinkAccessEventQuery) *ShareLinkAccessEventQuery {
+	var defaultOrdered bool
+	for _, o := range p.order {
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(o.Field.toTerm(direction.OrderTermOption()))
+		if o.Field.column == DefaultShareLinkAccessEventOrder.Field.column {
+			defaultOrdered = true
+		}
+		if len(query.ctx.Fields) > 0 {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	if !defaultOrdered {
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(DefaultShareLinkAccessEventOrder.Field.toTerm(direction.OrderTermOption()))
+	}
+	return query
+}
+
+func (p *sharelinkaccesseventPager) orderExpr(query *ShareLinkAccessEventQuery) sql.Querier {
+	if len(query.ctx.Fields) > 0 {
+		for _, o := range p.order {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	return sql.ExprFunc(func(b *sql.Builder) {
+		for _, o := range p.order {
+			direction := o.Direction
+			if p.reverse {
+				direction = direction.Reverse()
+			}
+			b.Ident(o.Field.column).Pad().WriteString(string(direction))
+			b.Comma()
+		}
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		b.Ident(DefaultShareLinkAccessEventOrder.Field.column).Pad().WriteString(string(direction))
+	})
+}
+
+// Paginate executes the query and returns a relay based cursor connection to ShareLinkAccessEvent.
+func (_m *ShareLinkAccessEventQuery) Paginate(
+	ctx context.Context, after *Cursor, first *int,
+	before *Cursor, last *int, opts ...ShareLinkAccessEventPaginateOption,
+) (*ShareLinkAccessEventConnection, error) {
+	if err := validateFirstLast(first, last); err != nil {
+		return nil, err
+	}
+	pager, err := newShareLinkAccessEventPager(opts, last != nil)
+	if err != nil {
+		return nil, err
+	}
+	if _m, err = pager.applyFilter(_m); err != nil {
+		return nil, err
+	}
+	conn := &ShareLinkAccessEventConnection{Edges: []*ShareLinkAccessEventEdge{}}
+	ignoredEdges := !hasCollectedField(ctx, edgesField)
+	if hasCollectedField(ctx, totalCountField) {
+		hasPagination := after != nil || first != nil || before != nil || last != nil
+		if hasPagination || ignoredEdges {
+			c := _m.Clone()
+			c.ctx.Fields = nil
+			if conn.TotalCount, err = c.CountIDs(ctx); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if (first != nil && *first == 0) || (last != nil && *last == 0) {
+		return conn, nil
+	}
+	if _m, err = pager.applyCursors(_m, after, before); err != nil {
+		return nil, err
+	}
+	limit := paginateLimitSingle(first, last)
+	if field := collectedField(ctx, edgesField, nodeField); field != nil {
+		if err := _m.collectField(ctx, limit == 1, graphql.GetOperationContext(ctx), *field, []string{edgesField, nodeField}); err != nil {
+			return nil, err
+		}
+	}
+	_m = pager.applyOrder(_m)
+	if limit != 0 {
+		_m.Limit(limit)
+	}
+	nodes, err := _m.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	conn.build(nodes, pager, after, first, before, last)
+	return conn, nil
+}
+
+var (
+	// ShareLinkAccessEventOrderFieldCreatedAt orders ShareLinkAccessEvent by created_at.
+	ShareLinkAccessEventOrderFieldCreatedAt = &ShareLinkAccessEventOrderField{
+		Value: func(_m *ShareLinkAccessEvent) (ent.Value, error) {
+			return _m.CreatedAt, nil
+		},
+		column: sharelinkaccessevent.FieldCreatedAt,
+		toTerm: sharelinkaccessevent.ByCreatedAt,
+		toCursor: func(_m *ShareLinkAccessEvent) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.CreatedAt,
+			}
+		},
+	}
+	// ShareLinkAccessEventOrderFieldUpdatedAt orders ShareLinkAccessEvent by updated_at.
+	ShareLinkAccessEventOrderFieldUpdatedAt = &ShareLinkAccessEventOrderField{
+		Value: func(_m *ShareLinkAccessEvent) (ent.Value, error) {
+			return _m.UpdatedAt, nil
+		},
+		column: sharelinkaccessevent.FieldUpdatedAt,
+		toTerm: sharelinkaccessevent.ByUpdatedAt,
+		toCursor: func(_m *ShareLinkAccessEvent) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.UpdatedAt,
+			}
+		},
+	}
+)
+
+// String implement fmt.Stringer interface.
+func (f ShareLinkAccessEventOrderField) String() string {
+	var str string
+	switch f.column {
+	case ShareLinkAccessEventOrderFieldCreatedAt.column:
+		str = "created_at"
+	case ShareLinkAccessEventOrderFieldUpdatedAt.column:
+		str = "updated_at"
+	}
+	return str
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (f ShareLinkAccessEventOrderField) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(f.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (f *ShareLinkAccessEventOrderField) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("ShareLinkAccessEventOrderField %T must be a string", v)
+	}
+	switch str {
+	case "created_at":
+		*f = *ShareLinkAccessEventOrderFieldCreatedAt
+	case "updated_at":
+		*f = *ShareLinkAccessEventOrderFieldUpdatedAt
+	default:
+		return fmt.Errorf("%s is not a valid ShareLinkAccessEventOrderField", str)
+	}
+	return nil
+}
+
+// ShareLinkAccessEventOrderField defines the ordering field of ShareLinkAccessEvent.
+type ShareLinkAccessEventOrderField struct {
+	// Value extracts the ordering value from the given ShareLinkAccessEvent.
+	Value    func(*ShareLinkAccessEvent) (ent.Value, error)
+	column   string // field or computed.
+	toTerm   func(...sql.OrderTermOption) sharelinkaccessevent.OrderOption
+	toCursor func(*ShareLinkAccessEvent) Cursor
+}
+
+// ShareLinkAccessEventOrder defines the ordering of ShareLinkAccessEvent.
+type ShareLinkAccessEventOrder struct {
+	Direction OrderDirection                  `json:"direction"`
+	Field     *ShareLinkAccessEventOrderField `json:"field"`
+}
+
+// DefaultShareLinkAccessEventOrder is the default ordering of ShareLinkAccessEvent.
+var DefaultShareLinkAccessEventOrder = &ShareLinkAccessEventOrder{
+	Direction: entgql.OrderDirectionAsc,
+	Field: &ShareLinkAccessEventOrderField{
+		Value: func(_m *ShareLinkAccessEvent) (ent.Value, error) {
+			return _m.ID, nil
+		},
+		column: sharelinkaccessevent.FieldID,
+		toTerm: sharelinkaccessevent.ByID,
+		toCursor: func(_m *ShareLinkAccessEvent) Cursor {
+			return Cursor{ID: _m.ID}
+		},
+	},
+}
+
+// ToEdge converts ShareLinkAccessEvent into ShareLinkAccessEventEdge.
+func (_m *ShareLinkAccessEvent) ToEdge(order *ShareLinkAccessEventOrder) *ShareLinkAccessEventEdge {
+	if order == nil {
+		order = DefaultShareLinkAccessEventOrder
+	}
+	return &ShareLinkAccessEventEdge{
 		Node:   _m,
 		Cursor: order.Field.toCursor(_m),
 	}
@@ -29080,6 +31547,20 @@ var (
 			}
 		},
 	}
+	// SubcontrolOrderFieldExternalID orders Subcontrol by external_id.
+	SubcontrolOrderFieldExternalID = &SubcontrolOrderField{
+		Value: func(_m *Subcontrol) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: subcontrol.FieldExternalID,
+		toTerm: subcontrol.ByExternalID,
+		toCursor: func(_m *Subcontrol) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// SubcontrolOrderFieldTitle orders Subcontrol by title.
 	SubcontrolOrderFieldTitle = &SubcontrolOrderField{
 		Value: func(_m *Subcontrol) (ent.Value, error) {
@@ -29261,6 +31742,8 @@ func (f SubcontrolOrderField) String() string {
 		str = "created_at"
 	case SubcontrolOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case SubcontrolOrderFieldExternalID.column:
+		str = "external_id"
 	case SubcontrolOrderFieldTitle.column:
 		str = "title"
 	case SubcontrolOrderFieldStatus.column:
@@ -29301,6 +31784,8 @@ func (f *SubcontrolOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *SubcontrolOrderFieldCreatedAt
 	case "updated_at":
 		*f = *SubcontrolOrderFieldUpdatedAt
+	case "external_id":
+		*f = *SubcontrolOrderFieldExternalID
 	case "title":
 		*f = *SubcontrolOrderFieldTitle
 	case "STATUS":
@@ -30468,6 +32953,20 @@ var (
 			}
 		},
 	}
+	// SystemDetailOrderFieldExternalID orders SystemDetail by external_id.
+	SystemDetailOrderFieldExternalID = &SystemDetailOrderField{
+		Value: func(_m *SystemDetail) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: systemdetail.FieldExternalID,
+		toTerm: systemdetail.ByExternalID,
+		toCursor: func(_m *SystemDetail) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// SystemDetailOrderFieldSystemName orders SystemDetail by system_name.
 	SystemDetailOrderFieldSystemName = &SystemDetailOrderField{
 		Value: func(_m *SystemDetail) (ent.Value, error) {
@@ -30492,6 +32991,8 @@ func (f SystemDetailOrderField) String() string {
 		str = "created_at"
 	case SystemDetailOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case SystemDetailOrderFieldExternalID.column:
+		str = "external_id"
 	case SystemDetailOrderFieldSystemName.column:
 		str = "system_name"
 	}
@@ -30514,6 +33015,8 @@ func (f *SystemDetailOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *SystemDetailOrderFieldCreatedAt
 	case "updated_at":
 		*f = *SystemDetailOrderFieldUpdatedAt
+	case "external_id":
+		*f = *SystemDetailOrderFieldExternalID
 	case "system_name":
 		*f = *SystemDetailOrderFieldSystemName
 	default:
@@ -31206,6 +33709,20 @@ var (
 			}
 		},
 	}
+	// TagDefinitionOrderFieldExternalID orders TagDefinition by external_id.
+	TagDefinitionOrderFieldExternalID = &TagDefinitionOrderField{
+		Value: func(_m *TagDefinition) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: tagdefinition.FieldExternalID,
+		toTerm: tagdefinition.ByExternalID,
+		toCursor: func(_m *TagDefinition) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// TagDefinitionOrderFieldName orders TagDefinition by name.
 	TagDefinitionOrderFieldName = &TagDefinitionOrderField{
 		Value: func(_m *TagDefinition) (ent.Value, error) {
@@ -31244,6 +33761,8 @@ func (f TagDefinitionOrderField) String() string {
 		str = "created_at"
 	case TagDefinitionOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case TagDefinitionOrderFieldExternalID.column:
+		str = "external_id"
 	case TagDefinitionOrderFieldName.column:
 		str = "name"
 	case TagDefinitionOrderFieldSlug.column:
@@ -31268,6 +33787,8 @@ func (f *TagDefinitionOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *TagDefinitionOrderFieldCreatedAt
 	case "updated_at":
 		*f = *TagDefinitionOrderFieldUpdatedAt
+	case "external_id":
+		*f = *TagDefinitionOrderFieldExternalID
 	case "name":
 		*f = *TagDefinitionOrderFieldName
 	case "slug":
@@ -31609,6 +34130,20 @@ var (
 			}
 		},
 	}
+	// TaskOrderFieldExternalID orders Task by external_id.
+	TaskOrderFieldExternalID = &TaskOrderField{
+		Value: func(_m *Task) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: task.FieldExternalID,
+		toTerm: task.ByExternalID,
+		toCursor: func(_m *Task) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// TaskOrderFieldTitle orders Task by title.
 	TaskOrderFieldTitle = &TaskOrderField{
 		Value: func(_m *Task) (ent.Value, error) {
@@ -31743,6 +34278,8 @@ func (f TaskOrderField) String() string {
 		str = "created_at"
 	case TaskOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case TaskOrderFieldExternalID.column:
+		str = "external_id"
 	case TaskOrderFieldTitle.column:
 		str = "title"
 	case TaskOrderFieldStatus.column:
@@ -31777,6 +34314,8 @@ func (f *TaskOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *TaskOrderFieldCreatedAt
 	case "updated_at":
 		*f = *TaskOrderFieldUpdatedAt
+	case "external_id":
+		*f = *TaskOrderFieldExternalID
 	case "title":
 		*f = *TaskOrderFieldTitle
 	case "STATUS":
@@ -32128,6 +34667,20 @@ var (
 			}
 		},
 	}
+	// TemplateOrderFieldExternalID orders Template by external_id.
+	TemplateOrderFieldExternalID = &TemplateOrderField{
+		Value: func(_m *Template) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: template.FieldExternalID,
+		toTerm: template.ByExternalID,
+		toCursor: func(_m *Template) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// TemplateOrderFieldName orders Template by name.
 	TemplateOrderFieldName = &TemplateOrderField{
 		Value: func(_m *Template) (ent.Value, error) {
@@ -32180,6 +34733,8 @@ func (f TemplateOrderField) String() string {
 		str = "created_at"
 	case TemplateOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case TemplateOrderFieldExternalID.column:
+		str = "external_id"
 	case TemplateOrderFieldName.column:
 		str = "name"
 	case TemplateOrderFieldTemplateType.column:
@@ -32206,6 +34761,8 @@ func (f *TemplateOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *TemplateOrderFieldCreatedAt
 	case "updated_at":
 		*f = *TemplateOrderFieldUpdatedAt
+	case "external_id":
+		*f = *TemplateOrderFieldExternalID
 	case "name":
 		*f = *TemplateOrderFieldName
 	case "TEMPLATE_TYPE":
@@ -36699,6 +39256,20 @@ var (
 			}
 		},
 	}
+	// VendorRiskScoreOrderFieldExternalID orders VendorRiskScore by external_id.
+	VendorRiskScoreOrderFieldExternalID = &VendorRiskScoreOrderField{
+		Value: func(_m *VendorRiskScore) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: vendorriskscore.FieldExternalID,
+		toTerm: vendorriskscore.ByExternalID,
+		toCursor: func(_m *VendorRiskScore) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// VendorRiskScoreOrderFieldQuestionKey orders VendorRiskScore by question_key.
 	VendorRiskScoreOrderFieldQuestionKey = &VendorRiskScoreOrderField{
 		Value: func(_m *VendorRiskScore) (ent.Value, error) {
@@ -36779,6 +39350,8 @@ func (f VendorRiskScoreOrderField) String() string {
 		str = "created_at"
 	case VendorRiskScoreOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case VendorRiskScoreOrderFieldExternalID.column:
+		str = "external_id"
 	case VendorRiskScoreOrderFieldQuestionKey.column:
 		str = "question_key"
 	case VendorRiskScoreOrderFieldQuestionCategory.column:
@@ -36809,6 +39382,8 @@ func (f *VendorRiskScoreOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *VendorRiskScoreOrderFieldCreatedAt
 	case "updated_at":
 		*f = *VendorRiskScoreOrderFieldUpdatedAt
+	case "external_id":
+		*f = *VendorRiskScoreOrderFieldExternalID
 	case "question_key":
 		*f = *VendorRiskScoreOrderFieldQuestionKey
 	case "question_category":
@@ -37527,6 +40102,20 @@ var (
 			}
 		},
 	}
+	// VulnerabilityOrderFieldExternalID orders Vulnerability by external_id.
+	VulnerabilityOrderFieldExternalID = &VulnerabilityOrderField{
+		Value: func(_m *Vulnerability) (ent.Value, error) {
+			return _m.ExternalID, nil
+		},
+		column: vulnerability.FieldExternalID,
+		toTerm: vulnerability.ByExternalID,
+		toCursor: func(_m *Vulnerability) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ExternalID,
+			}
+		},
+	}
 	// VulnerabilityOrderFieldInternalOwner orders Vulnerability by internal_owner.
 	VulnerabilityOrderFieldInternalOwner = &VulnerabilityOrderField{
 		Value: func(_m *Vulnerability) (ent.Value, error) {
@@ -37566,20 +40155,6 @@ var (
 			return Cursor{
 				ID:    _m.ID,
 				Value: _m.SecurityLevel,
-			}
-		},
-	}
-	// VulnerabilityOrderFieldExternalID orders Vulnerability by external_id.
-	VulnerabilityOrderFieldExternalID = &VulnerabilityOrderField{
-		Value: func(_m *Vulnerability) (ent.Value, error) {
-			return _m.ExternalID, nil
-		},
-		column: vulnerability.FieldExternalID,
-		toTerm: vulnerability.ByExternalID,
-		toCursor: func(_m *Vulnerability) Cursor {
-			return Cursor{
-				ID:    _m.ID,
-				Value: _m.ExternalID,
 			}
 		},
 	}
@@ -37649,14 +40224,14 @@ func (f VulnerabilityOrderField) String() string {
 		str = "created_at"
 	case VulnerabilityOrderFieldUpdatedAt.column:
 		str = "updated_at"
+	case VulnerabilityOrderFieldExternalID.column:
+		str = "external_id"
 	case VulnerabilityOrderFieldInternalOwner.column:
 		str = "internal_owner"
 	case VulnerabilityOrderFieldExternalOwnerID.column:
 		str = "external_owner_id"
 	case VulnerabilityOrderFieldSecurityLevel.column:
 		str = "security_level"
-	case VulnerabilityOrderFieldExternalID.column:
-		str = "external_id"
 	case VulnerabilityOrderFieldCveID.column:
 		str = "cve_id"
 	case VulnerabilityOrderFieldCategory.column:
@@ -37685,14 +40260,14 @@ func (f *VulnerabilityOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *VulnerabilityOrderFieldCreatedAt
 	case "updated_at":
 		*f = *VulnerabilityOrderFieldUpdatedAt
+	case "external_id":
+		*f = *VulnerabilityOrderFieldExternalID
 	case "internal_owner":
 		*f = *VulnerabilityOrderFieldInternalOwner
 	case "external_owner_id":
 		*f = *VulnerabilityOrderFieldExternalOwnerID
 	case "security_level":
 		*f = *VulnerabilityOrderFieldSecurityLevel
-	case "external_id":
-		*f = *VulnerabilityOrderFieldExternalID
 	case "cve_id":
 		*f = *VulnerabilityOrderFieldCveID
 	case "category":
@@ -40651,6 +43226,9 @@ func (_q *ActionPlanQuery) clonePage() *ActionPlanQuery {
 		}
 	}
 	c.withActionPlanKind = _q.withActionPlanKind.clonePage()
+	c.withInternalOwnerUser = _q.withInternalOwnerUser.clonePage()
+	c.withInternalOwnerGroup = _q.withInternalOwnerGroup.clonePage()
+	c.withInternalOwnerIdentityHolder = _q.withInternalOwnerIdentityHolder.clonePage()
 	c.withRisks = _q.withRisks.clonePage()
 	if _q.withNamedRisks != nil {
 		c.withNamedRisks = make(map[string]*RiskQuery, len(_q.withNamedRisks))
@@ -40739,6 +43317,13 @@ func (_q *AssessmentQuery) clonePage() *AssessmentQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withBlockedGroups = _q.withBlockedGroups.clonePage()
 	if _q.withNamedBlockedGroups != nil {
@@ -40821,6 +43406,13 @@ func (_q *AssessmentPolicyQuery) clonePage() *AssessmentPolicyQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withAssessment = _q.withAssessment.clonePage()
 	c.withInternalPolicy = _q.withInternalPolicy.clonePage()
@@ -41021,6 +43613,13 @@ func (_q *CampaignQuery) clonePage() *CampaignQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withBlockedGroups = _q.withBlockedGroups.clonePage()
 	if _q.withNamedBlockedGroups != nil {
@@ -41148,6 +43747,7 @@ func (_q *CheckResultQuery) clonePage() *CheckResultQuery {
 			c.withNamedIntegrationRuns[name] = q.clonePage()
 		}
 	}
+	c.withOwner = _q.withOwner.clonePage()
 	c.withBlockedGroups = _q.withBlockedGroups.clonePage()
 	if _q.withNamedBlockedGroups != nil {
 		c.withNamedBlockedGroups = make(map[string]*GroupQuery, len(_q.withNamedBlockedGroups))
@@ -41247,6 +43847,13 @@ func (_q *ControlQuery) clonePage() *ControlQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withEvidence = _q.withEvidence.clonePage()
 	if _q.withNamedEvidence != nil {
 		c.withNamedEvidence = make(map[string]*EvidenceQuery, len(_q.withNamedEvidence))
@@ -41357,6 +43964,7 @@ func (_q *ControlQuery) clonePage() *ControlQuery {
 		}
 	}
 	c.withControlKind = _q.withControlKind.clonePage()
+	c.withControlOrigin = _q.withControlOrigin.clonePage()
 	c.withEnvironment = _q.withEnvironment.clonePage()
 	c.withScope = _q.withScope.clonePage()
 	c.withStandard = _q.withStandard.clonePage()
@@ -41475,6 +44083,13 @@ func (_q *ControlImplementationQuery) clonePage() *ControlImplementationQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withBlockedGroups = _q.withBlockedGroups.clonePage()
 	if _q.withNamedBlockedGroups != nil {
@@ -41497,6 +44112,12 @@ func (_q *ControlImplementationQuery) clonePage() *ControlImplementationQuery {
 			c.withNamedViewers[name] = q.clonePage()
 		}
 	}
+	c.withInternalOwnerUser = _q.withInternalOwnerUser.clonePage()
+	c.withInternalOwnerGroup = _q.withInternalOwnerGroup.clonePage()
+	c.withInternalOwnerIdentityHolder = _q.withInternalOwnerIdentityHolder.clonePage()
+	c.withDelegateUser = _q.withDelegateUser.clonePage()
+	c.withDelegateGroup = _q.withDelegateGroup.clonePage()
+	c.withDelegateIdentityHolder = _q.withDelegateIdentityHolder.clonePage()
 	c.withControls = _q.withControls.clonePage()
 	if _q.withNamedControls != nil {
 		c.withNamedControls = make(map[string]*ControlQuery, len(_q.withNamedControls))
@@ -41518,6 +44139,34 @@ func (_q *ControlImplementationQuery) clonePage() *ControlImplementationQuery {
 			c.withNamedTasks[name] = q.clonePage()
 		}
 	}
+	c.withEvidence = _q.withEvidence.clonePage()
+	if _q.withNamedEvidence != nil {
+		c.withNamedEvidence = make(map[string]*EvidenceQuery, len(_q.withNamedEvidence))
+		for name, q := range _q.withNamedEvidence {
+			c.withNamedEvidence[name] = q.clonePage()
+		}
+	}
+	c.withPlatforms = _q.withPlatforms.clonePage()
+	if _q.withNamedPlatforms != nil {
+		c.withNamedPlatforms = make(map[string]*PlatformQuery, len(_q.withNamedPlatforms))
+		for name, q := range _q.withNamedPlatforms {
+			c.withNamedPlatforms[name] = q.clonePage()
+		}
+	}
+	c.withSystemDetails = _q.withSystemDetails.clonePage()
+	if _q.withNamedSystemDetails != nil {
+		c.withNamedSystemDetails = make(map[string]*SystemDetailQuery, len(_q.withNamedSystemDetails))
+		for name, q := range _q.withNamedSystemDetails {
+			c.withNamedSystemDetails[name] = q.clonePage()
+		}
+	}
+	c.withComments = _q.withComments.clonePage()
+	if _q.withNamedComments != nil {
+		c.withNamedComments = make(map[string]*NoteQuery, len(_q.withNamedComments))
+		for name, q := range _q.withNamedComments {
+			c.withNamedComments[name] = q.clonePage()
+		}
+	}
 	c.loadTotal = _q.loadTotal
 	return c
 }
@@ -41528,6 +44177,13 @@ func (_q *ControlObjectiveQuery) clonePage() *ControlObjectiveQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withBlockedGroups = _q.withBlockedGroups.clonePage()
 	if _q.withNamedBlockedGroups != nil {
@@ -41636,6 +44292,13 @@ func (_q *CustomTypeEnumQuery) clonePage() *CustomTypeEnumQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withTasks = _q.withTasks.clonePage()
 	if _q.withNamedTasks != nil {
@@ -41919,6 +44582,13 @@ func (_q *EmailTemplateQuery) clonePage() *EmailTemplateQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withBlockedGroups = _q.withBlockedGroups.clonePage()
 	if _q.withNamedBlockedGroups != nil {
@@ -42015,17 +44685,18 @@ func (_q *EntityQuery) clonePage() *EntityQuery {
 	c.withReviewedByUser = _q.withReviewedByUser.clonePage()
 	c.withReviewedByGroup = _q.withReviewedByGroup.clonePage()
 	c.withReviewedByIdentityHolder = _q.withReviewedByIdentityHolder.clonePage()
-	c.withCatalogEntity = _q.withCatalogEntity.clonePage()
-	c.withAdoptedEntities = _q.withAdoptedEntities.clonePage()
-	if _q.withNamedAdoptedEntities != nil {
-		c.withNamedAdoptedEntities = make(map[string]*EntityQuery, len(_q.withNamedAdoptedEntities))
-		for name, q := range _q.withNamedAdoptedEntities {
-			c.withNamedAdoptedEntities[name] = q.clonePage()
+	c.withCatalog = _q.withCatalog.clonePage()
+	c.withAdopted = _q.withAdopted.clonePage()
+	if _q.withNamedAdopted != nil {
+		c.withNamedAdopted = make(map[string]*EntityQuery, len(_q.withNamedAdopted))
+		for name, q := range _q.withNamedAdopted {
+			c.withNamedAdopted[name] = q.clonePage()
 		}
 	}
 	c.withEntityRelationshipState = _q.withEntityRelationshipState.clonePage()
 	c.withEntitySecurityQuestionnaireStatus = _q.withEntitySecurityQuestionnaireStatus.clonePage()
 	c.withEntitySourceType = _q.withEntitySourceType.clonePage()
+	c.withEntityCategory = _q.withEntityCategory.clonePage()
 	c.withEnvironment = _q.withEnvironment.clonePage()
 	c.withScope = _q.withScope.clonePage()
 	c.withContacts = _q.withContacts.clonePage()
@@ -42152,6 +44823,13 @@ func (_q *EntityQuery) clonePage() *EntityQuery {
 		c.withNamedFindings = make(map[string]*FindingQuery, len(_q.withNamedFindings))
 		for name, q := range _q.withNamedFindings {
 			c.withNamedFindings[name] = q.clonePage()
+		}
+	}
+	c.withRisks = _q.withRisks.clonePage()
+	if _q.withNamedRisks != nil {
+		c.withNamedRisks = make(map[string]*RiskQuery, len(_q.withNamedRisks))
+		for name, q := range _q.withNamedRisks {
+			c.withNamedRisks[name] = q.clonePage()
 		}
 	}
 	c.withVulnerabilities = _q.withVulnerabilities.clonePage()
@@ -42327,6 +45005,13 @@ func (_q *EvidenceQuery) clonePage() *EvidenceQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withEnvironment = _q.withEnvironment.clonePage()
 	c.withScope = _q.withScope.clonePage()
@@ -42571,6 +45256,13 @@ func (_q *FileQuery) clonePage() *FileQuery {
 			c.withNamedTrustCenterEntities[name] = q.clonePage()
 		}
 	}
+	c.withShareLinks = _q.withShareLinks.clonePage()
+	if _q.withNamedShareLinks != nil {
+		c.withNamedShareLinks = make(map[string]*ShareLinkQuery, len(_q.withNamedShareLinks))
+		for name, q := range _q.withNamedShareLinks {
+			c.withNamedShareLinks[name] = q.clonePage()
+		}
+	}
 	c.withTrustCenterDoc = _q.withTrustCenterDoc.clonePage()
 	if _q.withNamedTrustCenterDoc != nil {
 		c.withNamedTrustCenterDoc = make(map[string]*TrustCenterDocQuery, len(_q.withNamedTrustCenterDoc))
@@ -42583,6 +45275,48 @@ func (_q *FileQuery) clonePage() *FileQuery {
 		c.withNamedOriginalTrustCenterDoc = make(map[string]*TrustCenterDocQuery, len(_q.withNamedOriginalTrustCenterDoc))
 		for name, q := range _q.withNamedOriginalTrustCenterDoc {
 			c.withNamedOriginalTrustCenterDoc[name] = q.clonePage()
+		}
+	}
+	c.withTrustCenterSettingLogo = _q.withTrustCenterSettingLogo.clonePage()
+	if _q.withNamedTrustCenterSettingLogo != nil {
+		c.withNamedTrustCenterSettingLogo = make(map[string]*TrustCenterSettingQuery, len(_q.withNamedTrustCenterSettingLogo))
+		for name, q := range _q.withNamedTrustCenterSettingLogo {
+			c.withNamedTrustCenterSettingLogo[name] = q.clonePage()
+		}
+	}
+	c.withTrustCenterSettingFavicon = _q.withTrustCenterSettingFavicon.clonePage()
+	if _q.withNamedTrustCenterSettingFavicon != nil {
+		c.withNamedTrustCenterSettingFavicon = make(map[string]*TrustCenterSettingQuery, len(_q.withNamedTrustCenterSettingFavicon))
+		for name, q := range _q.withNamedTrustCenterSettingFavicon {
+			c.withNamedTrustCenterSettingFavicon[name] = q.clonePage()
+		}
+	}
+	c.withTrustCenterSettingHeroImage = _q.withTrustCenterSettingHeroImage.clonePage()
+	if _q.withNamedTrustCenterSettingHeroImage != nil {
+		c.withNamedTrustCenterSettingHeroImage = make(map[string]*TrustCenterSettingQuery, len(_q.withNamedTrustCenterSettingHeroImage))
+		for name, q := range _q.withNamedTrustCenterSettingHeroImage {
+			c.withNamedTrustCenterSettingHeroImage[name] = q.clonePage()
+		}
+	}
+	c.withTrustCenterEntityLogo = _q.withTrustCenterEntityLogo.clonePage()
+	if _q.withNamedTrustCenterEntityLogo != nil {
+		c.withNamedTrustCenterEntityLogo = make(map[string]*TrustCenterEntityQuery, len(_q.withNamedTrustCenterEntityLogo))
+		for name, q := range _q.withNamedTrustCenterEntityLogo {
+			c.withNamedTrustCenterEntityLogo[name] = q.clonePage()
+		}
+	}
+	c.withSubprocessorLogo = _q.withSubprocessorLogo.clonePage()
+	if _q.withNamedSubprocessorLogo != nil {
+		c.withNamedSubprocessorLogo = make(map[string]*SubprocessorQuery, len(_q.withNamedSubprocessorLogo))
+		for name, q := range _q.withNamedSubprocessorLogo {
+			c.withNamedSubprocessorLogo[name] = q.clonePage()
+		}
+	}
+	c.withStandardLogo = _q.withStandardLogo.clonePage()
+	if _q.withNamedStandardLogo != nil {
+		c.withNamedStandardLogo = make(map[string]*StandardQuery, len(_q.withNamedStandardLogo))
+		for name, q := range _q.withNamedStandardLogo {
+			c.withNamedStandardLogo[name] = q.clonePage()
 		}
 	}
 	c.loadTotal = _q.loadTotal
@@ -42804,6 +45538,13 @@ func (_q *GroupQuery) clonePage() *GroupQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withProgramEditors = _q.withProgramEditors.clonePage()
 	if _q.withNamedProgramEditors != nil {
@@ -42824,6 +45565,27 @@ func (_q *GroupQuery) clonePage() *GroupQuery {
 		c.withNamedProgramViewers = make(map[string]*ProgramQuery, len(_q.withNamedProgramViewers))
 		for name, q := range _q.withNamedProgramViewers {
 			c.withNamedProgramViewers[name] = q.clonePage()
+		}
+	}
+	c.withReportEditors = _q.withReportEditors.clonePage()
+	if _q.withNamedReportEditors != nil {
+		c.withNamedReportEditors = make(map[string]*ReportQuery, len(_q.withNamedReportEditors))
+		for name, q := range _q.withNamedReportEditors {
+			c.withNamedReportEditors[name] = q.clonePage()
+		}
+	}
+	c.withReportBlockedGroups = _q.withReportBlockedGroups.clonePage()
+	if _q.withNamedReportBlockedGroups != nil {
+		c.withNamedReportBlockedGroups = make(map[string]*ReportQuery, len(_q.withNamedReportBlockedGroups))
+		for name, q := range _q.withNamedReportBlockedGroups {
+			c.withNamedReportBlockedGroups[name] = q.clonePage()
+		}
+	}
+	c.withReportViewers = _q.withReportViewers.clonePage()
+	if _q.withNamedReportViewers != nil {
+		c.withNamedReportViewers = make(map[string]*ReportQuery, len(_q.withNamedReportViewers))
+		for name, q := range _q.withNamedReportViewers {
+			c.withNamedReportViewers[name] = q.clonePage()
 		}
 	}
 	c.withRiskEditors = _q.withRiskEditors.clonePage()
@@ -43237,6 +45999,13 @@ func (_q *IdentityHolderQuery) clonePage() *IdentityHolderQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withBlockedGroups = _q.withBlockedGroups.clonePage()
 	if _q.withNamedBlockedGroups != nil {
@@ -43890,6 +46659,13 @@ func (_q *MappedControlQuery) clonePage() *MappedControlQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withBlockedGroups = _q.withBlockedGroups.clonePage()
 	if _q.withNamedBlockedGroups != nil {
@@ -43943,6 +46719,13 @@ func (_q *NarrativeQuery) clonePage() *NarrativeQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withBlockedGroups = _q.withBlockedGroups.clonePage()
 	if _q.withNamedBlockedGroups != nil {
@@ -44011,6 +46794,9 @@ func (_q *NoteQuery) clonePage() *NoteQuery {
 	c.withRisk = _q.withRisk.clonePage()
 	c.withInternalPolicy = _q.withInternalPolicy.clonePage()
 	c.withReview = _q.withReview.clonePage()
+	c.withVulnerability = _q.withVulnerability.clonePage()
+	c.withFinding = _q.withFinding.clonePage()
+	c.withControlImplementation = _q.withControlImplementation.clonePage()
 	c.withEvidence = _q.withEvidence.clonePage()
 	c.withTrustCenter = _q.withTrustCenter.clonePage()
 	c.withDiscussion = _q.withDiscussion.clonePage()
@@ -44532,6 +47318,20 @@ func (_q *OrganizationQuery) clonePage() *OrganizationQuery {
 			c.withNamedRemediationCreators[name] = q.clonePage()
 		}
 	}
+	c.withReportCreators = _q.withReportCreators.clonePage()
+	if _q.withNamedReportCreators != nil {
+		c.withNamedReportCreators = make(map[string]*GroupQuery, len(_q.withNamedReportCreators))
+		for name, q := range _q.withNamedReportCreators {
+			c.withNamedReportCreators[name] = q.clonePage()
+		}
+	}
+	c.withReportMembershipCreators = _q.withReportMembershipCreators.clonePage()
+	if _q.withNamedReportMembershipCreators != nil {
+		c.withNamedReportMembershipCreators = make(map[string]*GroupQuery, len(_q.withNamedReportMembershipCreators))
+		for name, q := range _q.withNamedReportMembershipCreators {
+			c.withNamedReportMembershipCreators[name] = q.clonePage()
+		}
+	}
 	c.withReviewCreators = _q.withReviewCreators.clonePage()
 	if _q.withNamedReviewCreators != nil {
 		c.withNamedReviewCreators = make(map[string]*GroupQuery, len(_q.withNamedReviewCreators))
@@ -44551,6 +47351,13 @@ func (_q *OrganizationQuery) clonePage() *OrganizationQuery {
 		c.withNamedScanCreators = make(map[string]*GroupQuery, len(_q.withNamedScanCreators))
 		for name, q := range _q.withNamedScanCreators {
 			c.withNamedScanCreators[name] = q.clonePage()
+		}
+	}
+	c.withShareLinkCreators = _q.withShareLinkCreators.clonePage()
+	if _q.withNamedShareLinkCreators != nil {
+		c.withNamedShareLinkCreators = make(map[string]*GroupQuery, len(_q.withNamedShareLinkCreators))
+		for name, q := range _q.withNamedShareLinkCreators {
+			c.withNamedShareLinkCreators[name] = q.clonePage()
 		}
 	}
 	c.withSLADefinitionCreators = _q.withSLADefinitionCreators.clonePage()
@@ -44700,11 +47507,11 @@ func (_q *OrganizationQuery) clonePage() *OrganizationQuery {
 			c.withNamedWorkflowDefinitionCreators[name] = q.clonePage()
 		}
 	}
-	c.withCampaignsManager = _q.withCampaignsManager.clonePage()
-	if _q.withNamedCampaignsManager != nil {
-		c.withNamedCampaignsManager = make(map[string]*GroupQuery, len(_q.withNamedCampaignsManager))
-		for name, q := range _q.withNamedCampaignsManager {
-			c.withNamedCampaignsManager[name] = q.clonePage()
+	c.withCampaignManager = _q.withCampaignManager.clonePage()
+	if _q.withNamedCampaignManager != nil {
+		c.withNamedCampaignManager = make(map[string]*GroupQuery, len(_q.withNamedCampaignManager))
+		for name, q := range _q.withNamedCampaignManager {
+			c.withNamedCampaignManager[name] = q.clonePage()
 		}
 	}
 	c.withComplianceManager = _q.withComplianceManager.clonePage()
@@ -44721,11 +47528,18 @@ func (_q *OrganizationQuery) clonePage() *OrganizationQuery {
 			c.withNamedGroupManager[name] = q.clonePage()
 		}
 	}
-	c.withPoliciesManager = _q.withPoliciesManager.clonePage()
-	if _q.withNamedPoliciesManager != nil {
-		c.withNamedPoliciesManager = make(map[string]*GroupQuery, len(_q.withNamedPoliciesManager))
-		for name, q := range _q.withNamedPoliciesManager {
-			c.withNamedPoliciesManager[name] = q.clonePage()
+	c.withIntegrationManager = _q.withIntegrationManager.clonePage()
+	if _q.withNamedIntegrationManager != nil {
+		c.withNamedIntegrationManager = make(map[string]*GroupQuery, len(_q.withNamedIntegrationManager))
+		for name, q := range _q.withNamedIntegrationManager {
+			c.withNamedIntegrationManager[name] = q.clonePage()
+		}
+	}
+	c.withPolicyManager = _q.withPolicyManager.clonePage()
+	if _q.withNamedPolicyManager != nil {
+		c.withNamedPolicyManager = make(map[string]*GroupQuery, len(_q.withNamedPolicyManager))
+		for name, q := range _q.withNamedPolicyManager {
+			c.withNamedPolicyManager[name] = q.clonePage()
 		}
 	}
 	c.withRegistryManager = _q.withRegistryManager.clonePage()
@@ -44742,6 +47556,13 @@ func (_q *OrganizationQuery) clonePage() *OrganizationQuery {
 			c.withNamedRiskManager[name] = q.clonePage()
 		}
 	}
+	c.withShareLinkManager = _q.withShareLinkManager.clonePage()
+	if _q.withNamedShareLinkManager != nil {
+		c.withNamedShareLinkManager = make(map[string]*GroupQuery, len(_q.withNamedShareLinkManager))
+		for name, q := range _q.withNamedShareLinkManager {
+			c.withNamedShareLinkManager[name] = q.clonePage()
+		}
+	}
 	c.withTrustCenterManager = _q.withTrustCenterManager.clonePage()
 	if _q.withNamedTrustCenterManager != nil {
 		c.withNamedTrustCenterManager = make(map[string]*GroupQuery, len(_q.withNamedTrustCenterManager))
@@ -44749,11 +47570,11 @@ func (_q *OrganizationQuery) clonePage() *OrganizationQuery {
 			c.withNamedTrustCenterManager[name] = q.clonePage()
 		}
 	}
-	c.withWorkflowsManager = _q.withWorkflowsManager.clonePage()
-	if _q.withNamedWorkflowsManager != nil {
-		c.withNamedWorkflowsManager = make(map[string]*GroupQuery, len(_q.withNamedWorkflowsManager))
-		for name, q := range _q.withNamedWorkflowsManager {
-			c.withNamedWorkflowsManager[name] = q.clonePage()
+	c.withWorkflowManager = _q.withWorkflowManager.clonePage()
+	if _q.withNamedWorkflowManager != nil {
+		c.withNamedWorkflowManager = make(map[string]*GroupQuery, len(_q.withNamedWorkflowManager))
+		for name, q := range _q.withNamedWorkflowManager {
+			c.withNamedWorkflowManager[name] = q.clonePage()
 		}
 	}
 	c.withParent = _q.withParent.clonePage()
@@ -44772,6 +47593,7 @@ func (_q *OrganizationQuery) clonePage() *OrganizationQuery {
 			c.withNamedPersonalAccessTokens[name] = q.clonePage()
 		}
 	}
+	c.withBrandingSetting = _q.withBrandingSetting.clonePage()
 	c.withAPITokens = _q.withAPITokens.clonePage()
 	if _q.withNamedAPITokens != nil {
 		c.withNamedAPITokens = make(map[string]*APITokenQuery, len(_q.withNamedAPITokens))
@@ -44981,6 +47803,13 @@ func (_q *OrganizationQuery) clonePage() *OrganizationQuery {
 		c.withNamedPrograms = make(map[string]*ProgramQuery, len(_q.withNamedPrograms))
 		for name, q := range _q.withNamedPrograms {
 			c.withNamedPrograms[name] = q.clonePage()
+		}
+	}
+	c.withReports = _q.withReports.clonePage()
+	if _q.withNamedReports != nil {
+		c.withNamedReports = make(map[string]*ReportQuery, len(_q.withNamedReports))
+		for name, q := range _q.withNamedReports {
+			c.withNamedReports[name] = q.clonePage()
 		}
 	}
 	c.withSystemDetails = _q.withSystemDetails.clonePage()
@@ -45312,6 +48141,27 @@ func (_q *OrganizationQuery) clonePage() *OrganizationQuery {
 			c.withNamedVendorRiskScores[name] = q.clonePage()
 		}
 	}
+	c.withCheckResults = _q.withCheckResults.clonePage()
+	if _q.withNamedCheckResults != nil {
+		c.withNamedCheckResults = make(map[string]*CheckResultQuery, len(_q.withNamedCheckResults))
+		for name, q := range _q.withNamedCheckResults {
+			c.withNamedCheckResults[name] = q.clonePage()
+		}
+	}
+	c.withShareLinks = _q.withShareLinks.clonePage()
+	if _q.withNamedShareLinks != nil {
+		c.withNamedShareLinks = make(map[string]*ShareLinkQuery, len(_q.withNamedShareLinks))
+		for name, q := range _q.withNamedShareLinks {
+			c.withNamedShareLinks[name] = q.clonePage()
+		}
+	}
+	c.withShareLinkAccessEvents = _q.withShareLinkAccessEvents.clonePage()
+	if _q.withNamedShareLinkAccessEvents != nil {
+		c.withNamedShareLinkAccessEvents = make(map[string]*ShareLinkAccessEventQuery, len(_q.withNamedShareLinkAccessEvents))
+		for name, q := range _q.withNamedShareLinkAccessEvents {
+			c.withNamedShareLinkAccessEvents[name] = q.clonePage()
+		}
+	}
 	c.withMembers = _q.withMembers.clonePage()
 	if _q.withNamedMembers != nil {
 		c.withNamedMembers = make(map[string]*OrgMembershipQuery, len(_q.withNamedMembers))
@@ -45319,6 +48169,17 @@ func (_q *OrganizationQuery) clonePage() *OrganizationQuery {
 			c.withNamedMembers[name] = q.clonePage()
 		}
 	}
+	c.loadTotal = _q.loadTotal
+	return c
+}
+
+// clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
+func (_q *OrganizationBrandingSettingQuery) clonePage() *OrganizationBrandingSettingQuery {
+	if _q == nil {
+		return nil
+	}
+	c := _q.Clone()
+	c.withOrganization = _q.withOrganization.clonePage()
 	c.loadTotal = _q.loadTotal
 	return c
 }
@@ -45383,6 +48244,13 @@ func (_q *PlatformQuery) clonePage() *PlatformQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withBlockedGroups = _q.withBlockedGroups.clonePage()
 	if _q.withNamedBlockedGroups != nil {
@@ -45486,6 +48354,20 @@ func (_q *PlatformQuery) clonePage() *PlatformQuery {
 		c.withNamedControls = make(map[string]*ControlQuery, len(_q.withNamedControls))
 		for name, q := range _q.withNamedControls {
 			c.withNamedControls[name] = q.clonePage()
+		}
+	}
+	c.withControlImplementations = _q.withControlImplementations.clonePage()
+	if _q.withNamedControlImplementations != nil {
+		c.withNamedControlImplementations = make(map[string]*ControlImplementationQuery, len(_q.withNamedControlImplementations))
+		for name, q := range _q.withNamedControlImplementations {
+			c.withNamedControlImplementations[name] = q.clonePage()
+		}
+	}
+	c.withReviews = _q.withReviews.clonePage()
+	if _q.withNamedReviews != nil {
+		c.withNamedReviews = make(map[string]*ReviewQuery, len(_q.withNamedReviews))
+		for name, q := range _q.withNamedReviews {
+			c.withNamedReviews[name] = q.clonePage()
 		}
 	}
 	c.withAssessments = _q.withAssessments.clonePage()
@@ -45719,6 +48601,13 @@ func (_q *ProgramQuery) clonePage() *ProgramQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withBlockedGroups = _q.withBlockedGroups.clonePage()
 	if _q.withNamedBlockedGroups != nil {
@@ -45899,6 +48788,13 @@ func (_q *RemediationQuery) clonePage() *RemediationQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withBlockedGroups = _q.withBlockedGroups.clonePage()
 	if _q.withNamedBlockedGroups != nil {
@@ -46033,7 +48929,7 @@ func (_q *RemediationQuery) clonePage() *RemediationQuery {
 }
 
 // clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
-func (_q *ReviewQuery) clonePage() *ReviewQuery {
+func (_q *ReportQuery) clonePage() *ReportQuery {
 	if _q == nil {
 		return nil
 	}
@@ -46053,6 +48949,86 @@ func (_q *ReviewQuery) clonePage() *ReviewQuery {
 			c.withNamedEditors[name] = q.clonePage()
 		}
 	}
+	c.withViewers = _q.withViewers.clonePage()
+	if _q.withNamedViewers != nil {
+		c.withNamedViewers = make(map[string]*GroupQuery, len(_q.withNamedViewers))
+		for name, q := range _q.withNamedViewers {
+			c.withNamedViewers[name] = q.clonePage()
+		}
+	}
+	c.withReportKind = _q.withReportKind.clonePage()
+	c.withUsers = _q.withUsers.clonePage()
+	if _q.withNamedUsers != nil {
+		c.withNamedUsers = make(map[string]*UserQuery, len(_q.withNamedUsers))
+		for name, q := range _q.withNamedUsers {
+			c.withNamedUsers[name] = q.clonePage()
+		}
+	}
+	c.withReportOwner = _q.withReportOwner.clonePage()
+	c.withMembers = _q.withMembers.clonePage()
+	if _q.withNamedMembers != nil {
+		c.withNamedMembers = make(map[string]*ReportMembershipQuery, len(_q.withNamedMembers))
+		for name, q := range _q.withNamedMembers {
+			c.withNamedMembers[name] = q.clonePage()
+		}
+	}
+	c.loadTotal = _q.loadTotal
+	return c
+}
+
+// clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
+func (_q *ReportMembershipQuery) clonePage() *ReportMembershipQuery {
+	if _q == nil {
+		return nil
+	}
+	c := _q.Clone()
+	c.withReport = _q.withReport.clonePage()
+	c.withUser = _q.withUser.clonePage()
+	c.withOrgMembership = _q.withOrgMembership.clonePage()
+	c.loadTotal = _q.loadTotal
+	return c
+}
+
+// clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
+func (_q *ReviewQuery) clonePage() *ReviewQuery {
+	if _q == nil {
+		return nil
+	}
+	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
+	c.withOwner = _q.withOwner.clonePage()
+	c.withBlockedGroups = _q.withBlockedGroups.clonePage()
+	if _q.withNamedBlockedGroups != nil {
+		c.withNamedBlockedGroups = make(map[string]*GroupQuery, len(_q.withNamedBlockedGroups))
+		for name, q := range _q.withNamedBlockedGroups {
+			c.withNamedBlockedGroups[name] = q.clonePage()
+		}
+	}
+	c.withEditors = _q.withEditors.clonePage()
+	if _q.withNamedEditors != nil {
+		c.withNamedEditors = make(map[string]*GroupQuery, len(_q.withNamedEditors))
+		for name, q := range _q.withNamedEditors {
+			c.withNamedEditors[name] = q.clonePage()
+		}
+	}
+	c.withInternalOwnerUser = _q.withInternalOwnerUser.clonePage()
+	c.withInternalOwnerGroup = _q.withInternalOwnerGroup.clonePage()
+	c.withInternalOwnerIdentityHolder = _q.withInternalOwnerIdentityHolder.clonePage()
+	c.withReviewedByUser = _q.withReviewedByUser.clonePage()
+	c.withReviewedByGroup = _q.withReviewedByGroup.clonePage()
+	c.withReviewedByIdentityHolder = _q.withReviewedByIdentityHolder.clonePage()
+	c.withDelegateUser = _q.withDelegateUser.clonePage()
+	c.withDelegateGroup = _q.withDelegateGroup.clonePage()
+	c.withDelegateIdentityHolder = _q.withDelegateIdentityHolder.clonePage()
+	c.withReviewKind = _q.withReviewKind.clonePage()
+	c.withReviewClassification = _q.withReviewClassification.clonePage()
+	c.withReviewState = _q.withReviewState.clonePage()
 	c.withEnvironment = _q.withEnvironment.clonePage()
 	c.withScope = _q.withScope.clonePage()
 	c.withIntegrations = _q.withIntegrations.clonePage()
@@ -46152,6 +49128,20 @@ func (_q *ReviewQuery) clonePage() *ReviewQuery {
 		c.withNamedFiles = make(map[string]*FileQuery, len(_q.withNamedFiles))
 		for name, q := range _q.withNamedFiles {
 			c.withNamedFiles[name] = q.clonePage()
+		}
+	}
+	c.withPlatforms = _q.withPlatforms.clonePage()
+	if _q.withNamedPlatforms != nil {
+		c.withNamedPlatforms = make(map[string]*PlatformQuery, len(_q.withNamedPlatforms))
+		for name, q := range _q.withNamedPlatforms {
+			c.withNamedPlatforms[name] = q.clonePage()
+		}
+	}
+	c.withSystemDetails = _q.withSystemDetails.clonePage()
+	if _q.withNamedSystemDetails != nil {
+		c.withNamedSystemDetails = make(map[string]*SystemDetailQuery, len(_q.withNamedSystemDetails))
+		for name, q := range _q.withNamedSystemDetails {
+			c.withNamedSystemDetails[name] = q.clonePage()
 		}
 	}
 	c.withInternalPolicies = _q.withInternalPolicies.clonePage()
@@ -46280,6 +49270,13 @@ func (_q *RiskQuery) clonePage() *RiskQuery {
 			c.withNamedEntities[name] = q.clonePage()
 		}
 	}
+	c.withLegacyEntities = _q.withLegacyEntities.clonePage()
+	if _q.withNamedLegacyEntities != nil {
+		c.withNamedLegacyEntities = make(map[string]*EntityQuery, len(_q.withNamedLegacyEntities))
+		for name, q := range _q.withNamedLegacyEntities {
+			c.withNamedLegacyEntities[name] = q.clonePage()
+		}
+	}
 	c.withScans = _q.withScans.clonePage()
 	if _q.withNamedScans != nil {
 		c.withNamedScans = make(map[string]*ScanQuery, len(_q.withNamedScans))
@@ -46373,6 +49370,13 @@ func (_q *ScanQuery) clonePage() *ScanQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withBlockedGroups = _q.withBlockedGroups.clonePage()
 	if _q.withNamedBlockedGroups != nil {
@@ -46488,6 +49492,43 @@ func (_q *ScanQuery) clonePage() *ScanQuery {
 }
 
 // clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
+func (_q *ShareLinkQuery) clonePage() *ShareLinkQuery {
+	if _q == nil {
+		return nil
+	}
+	c := _q.Clone()
+	c.withOwner = _q.withOwner.clonePage()
+	c.withFiles = _q.withFiles.clonePage()
+	if _q.withNamedFiles != nil {
+		c.withNamedFiles = make(map[string]*FileQuery, len(_q.withNamedFiles))
+		for name, q := range _q.withNamedFiles {
+			c.withNamedFiles[name] = q.clonePage()
+		}
+	}
+	c.withShareLinkAccessEvents = _q.withShareLinkAccessEvents.clonePage()
+	if _q.withNamedShareLinkAccessEvents != nil {
+		c.withNamedShareLinkAccessEvents = make(map[string]*ShareLinkAccessEventQuery, len(_q.withNamedShareLinkAccessEvents))
+		for name, q := range _q.withNamedShareLinkAccessEvents {
+			c.withNamedShareLinkAccessEvents[name] = q.clonePage()
+		}
+	}
+	c.loadTotal = _q.loadTotal
+	return c
+}
+
+// clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
+func (_q *ShareLinkAccessEventQuery) clonePage() *ShareLinkAccessEventQuery {
+	if _q == nil {
+		return nil
+	}
+	c := _q.Clone()
+	c.withOwner = _q.withOwner.clonePage()
+	c.withShareLink = _q.withShareLink.clonePage()
+	c.loadTotal = _q.loadTotal
+	return c
+}
+
+// clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
 func (_q *StandardQuery) clonePage() *StandardQuery {
 	if _q == nil {
 		return nil
@@ -46533,6 +49574,13 @@ func (_q *SubcontrolQuery) clonePage() *SubcontrolQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withEvidence = _q.withEvidence.clonePage()
 	if _q.withNamedEvidence != nil {
 		c.withNamedEvidence = make(map[string]*EvidenceQuery, len(_q.withNamedEvidence))
@@ -46629,6 +49677,7 @@ func (_q *SubcontrolQuery) clonePage() *SubcontrolQuery {
 	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withSubcontrolKind = _q.withSubcontrolKind.clonePage()
+	c.withControlOrigin = _q.withControlOrigin.clonePage()
 	c.withControl = _q.withControl.clonePage()
 	c.withControlImplementations = _q.withControlImplementations.clonePage()
 	if _q.withNamedControlImplementations != nil {
@@ -46757,6 +49806,13 @@ func (_q *SystemDetailQuery) clonePage() *SystemDetailQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withPrograms = _q.withPrograms.clonePage()
 	if _q.withNamedPrograms != nil {
@@ -46786,6 +49842,20 @@ func (_q *SystemDetailQuery) clonePage() *SystemDetailQuery {
 			c.withNamedAssets[name] = q.clonePage()
 		}
 	}
+	c.withControlImplementations = _q.withControlImplementations.clonePage()
+	if _q.withNamedControlImplementations != nil {
+		c.withNamedControlImplementations = make(map[string]*ControlImplementationQuery, len(_q.withNamedControlImplementations))
+		for name, q := range _q.withNamedControlImplementations {
+			c.withNamedControlImplementations[name] = q.clonePage()
+		}
+	}
+	c.withReviews = _q.withReviews.clonePage()
+	if _q.withNamedReviews != nil {
+		c.withNamedReviews = make(map[string]*ReviewQuery, len(_q.withNamedReviews))
+		for name, q := range _q.withNamedReviews {
+			c.withNamedReviews[name] = q.clonePage()
+		}
+	}
 	c.loadTotal = _q.loadTotal
 	return c
 }
@@ -46807,6 +49877,13 @@ func (_q *TagDefinitionQuery) clonePage() *TagDefinitionQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.loadTotal = _q.loadTotal
 	return c
@@ -46818,6 +49895,13 @@ func (_q *TaskQuery) clonePage() *TaskQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withTaskKind = _q.withTaskKind.clonePage()
 	c.withEnvironment = _q.withEnvironment.clonePage()
@@ -46968,6 +50052,13 @@ func (_q *TemplateQuery) clonePage() *TemplateQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withEnvironment = _q.withEnvironment.clonePage()
 	c.withScope = _q.withScope.clonePage()
@@ -47484,6 +50575,20 @@ func (_q *UserQuery) clonePage() *UserQuery {
 			c.withNamedProgramsOwned[name] = q.clonePage()
 		}
 	}
+	c.withReports = _q.withReports.clonePage()
+	if _q.withNamedReports != nil {
+		c.withNamedReports = make(map[string]*ReportQuery, len(_q.withNamedReports))
+		for name, q := range _q.withNamedReports {
+			c.withNamedReports[name] = q.clonePage()
+		}
+	}
+	c.withReportsOwned = _q.withReportsOwned.clonePage()
+	if _q.withNamedReportsOwned != nil {
+		c.withNamedReportsOwned = make(map[string]*ReportQuery, len(_q.withNamedReportsOwned))
+		for name, q := range _q.withNamedReportsOwned {
+			c.withNamedReportsOwned[name] = q.clonePage()
+		}
+	}
 	c.withPlatformsOwned = _q.withPlatformsOwned.clonePage()
 	if _q.withNamedPlatformsOwned != nil {
 		c.withNamedPlatformsOwned = make(map[string]*PlatformQuery, len(_q.withNamedPlatformsOwned))
@@ -47533,6 +50638,13 @@ func (_q *UserQuery) clonePage() *UserQuery {
 			c.withNamedProgramMemberships[name] = q.clonePage()
 		}
 	}
+	c.withReportMemberships = _q.withReportMemberships.clonePage()
+	if _q.withNamedReportMemberships != nil {
+		c.withNamedReportMemberships = make(map[string]*ReportMembershipQuery, len(_q.withNamedReportMemberships))
+		for name, q := range _q.withNamedReportMemberships {
+			c.withNamedReportMemberships[name] = q.clonePage()
+		}
+	}
 	c.loadTotal = _q.loadTotal
 	return c
 }
@@ -47556,6 +50668,13 @@ func (_q *VendorRiskScoreQuery) clonePage() *VendorRiskScoreQuery {
 	}
 	c := _q.Clone()
 	c.withOwner = _q.withOwner.clonePage()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withVendorScoringConfig = _q.withVendorScoringConfig.clonePage()
 	c.withEntity = _q.withEntity.clonePage()
 	c.withAssessmentResponse = _q.withAssessmentResponse.clonePage()

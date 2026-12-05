@@ -233,6 +233,34 @@ func (_c *EntityHistoryCreate) SetNillableIntegrationRunID(v *string) *EntityHis
 	return _c
 }
 
+// SetSourceKey sets the "source_key" field.
+func (_c *EntityHistoryCreate) SetSourceKey(v string) *EntityHistoryCreate {
+	_c.mutation.SetSourceKey(v)
+	return _c
+}
+
+// SetNillableSourceKey sets the "source_key" field if the given value is not nil.
+func (_c *EntityHistoryCreate) SetNillableSourceKey(v *string) *EntityHistoryCreate {
+	if v != nil {
+		_c.SetSourceKey(*v)
+	}
+	return _c
+}
+
+// SetExternalID sets the "external_id" field.
+func (_c *EntityHistoryCreate) SetExternalID(v string) *EntityHistoryCreate {
+	_c.mutation.SetExternalID(v)
+	return _c
+}
+
+// SetNillableExternalID sets the "external_id" field if the given value is not nil.
+func (_c *EntityHistoryCreate) SetNillableExternalID(v *string) *EntityHistoryCreate {
+	if v != nil {
+		_c.SetExternalID(*v)
+	}
+	return _c
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (_c *EntityHistoryCreate) SetOwnerID(v string) *EntityHistoryCreate {
 	_c.mutation.SetOwnerID(v)
@@ -415,16 +443,16 @@ func (_c *EntityHistoryCreate) SetNillableSystemInternalID(v *string) *EntityHis
 	return _c
 }
 
-// SetCatalogEntityID sets the "catalog_entity_id" field.
-func (_c *EntityHistoryCreate) SetCatalogEntityID(v string) *EntityHistoryCreate {
-	_c.mutation.SetCatalogEntityID(v)
+// SetCatalogID sets the "catalog_id" field.
+func (_c *EntityHistoryCreate) SetCatalogID(v string) *EntityHistoryCreate {
+	_c.mutation.SetCatalogID(v)
 	return _c
 }
 
-// SetNillableCatalogEntityID sets the "catalog_entity_id" field if the given value is not nil.
-func (_c *EntityHistoryCreate) SetNillableCatalogEntityID(v *string) *EntityHistoryCreate {
+// SetNillableCatalogID sets the "catalog_id" field if the given value is not nil.
+func (_c *EntityHistoryCreate) SetNillableCatalogID(v *string) *EntityHistoryCreate {
 	if v != nil {
-		_c.SetCatalogEntityID(*v)
+		_c.SetCatalogID(*v)
 	}
 	return _c
 }
@@ -443,17 +471,23 @@ func (_c *EntityHistoryCreate) SetNillableExternallyVisible(v *bool) *EntityHist
 	return _c
 }
 
-// SetCatalogEntityKey sets the "catalog_entity_key" field.
-func (_c *EntityHistoryCreate) SetCatalogEntityKey(v string) *EntityHistoryCreate {
-	_c.mutation.SetCatalogEntityKey(v)
+// SetCatalogKey sets the "catalog_key" field.
+func (_c *EntityHistoryCreate) SetCatalogKey(v string) *EntityHistoryCreate {
+	_c.mutation.SetCatalogKey(v)
 	return _c
 }
 
-// SetNillableCatalogEntityKey sets the "catalog_entity_key" field if the given value is not nil.
-func (_c *EntityHistoryCreate) SetNillableCatalogEntityKey(v *string) *EntityHistoryCreate {
+// SetNillableCatalogKey sets the "catalog_key" field if the given value is not nil.
+func (_c *EntityHistoryCreate) SetNillableCatalogKey(v *string) *EntityHistoryCreate {
 	if v != nil {
-		_c.SetCatalogEntityKey(*v)
+		_c.SetCatalogKey(*v)
 	}
+	return _c
+}
+
+// SetRawIngestPayload sets the "raw_ingest_payload" field.
+func (_c *EntityHistoryCreate) SetRawIngestPayload(v map[string]interface{}) *EntityHistoryCreate {
+	_c.mutation.SetRawIngestPayload(v)
 	return _c
 }
 
@@ -537,6 +571,34 @@ func (_c *EntityHistoryCreate) SetEntitySourceTypeID(v string) *EntityHistoryCre
 func (_c *EntityHistoryCreate) SetNillableEntitySourceTypeID(v *string) *EntityHistoryCreate {
 	if v != nil {
 		_c.SetEntitySourceTypeID(*v)
+	}
+	return _c
+}
+
+// SetEntityCategoryName sets the "entity_category_name" field.
+func (_c *EntityHistoryCreate) SetEntityCategoryName(v string) *EntityHistoryCreate {
+	_c.mutation.SetEntityCategoryName(v)
+	return _c
+}
+
+// SetNillableEntityCategoryName sets the "entity_category_name" field if the given value is not nil.
+func (_c *EntityHistoryCreate) SetNillableEntityCategoryName(v *string) *EntityHistoryCreate {
+	if v != nil {
+		_c.SetEntityCategoryName(*v)
+	}
+	return _c
+}
+
+// SetEntityCategoryID sets the "entity_category_id" field.
+func (_c *EntityHistoryCreate) SetEntityCategoryID(v string) *EntityHistoryCreate {
+	_c.mutation.SetEntityCategoryID(v)
+	return _c
+}
+
+// SetNillableEntityCategoryID sets the "entity_category_id" field if the given value is not nil.
+func (_c *EntityHistoryCreate) SetNillableEntityCategoryID(v *string) *EntityHistoryCreate {
+	if v != nil {
+		_c.SetEntityCategoryID(*v)
 	}
 	return _c
 }
@@ -1039,20 +1101,6 @@ func (_c *EntityHistoryCreate) SetNillableLogoFileID(v *string) *EntityHistoryCr
 	return _c
 }
 
-// SetExternalID sets the "external_id" field.
-func (_c *EntityHistoryCreate) SetExternalID(v string) *EntityHistoryCreate {
-	_c.mutation.SetExternalID(v)
-	return _c
-}
-
-// SetNillableExternalID sets the "external_id" field if the given value is not nil.
-func (_c *EntityHistoryCreate) SetNillableExternalID(v *string) *EntityHistoryCreate {
-	if v != nil {
-		_c.SetExternalID(*v)
-	}
-	return _c
-}
-
 // SetObservedAt sets the "observed_at" field.
 func (_c *EntityHistoryCreate) SetObservedAt(v models.DateTime) *EntityHistoryCreate {
 	_c.mutation.SetObservedAt(v)
@@ -1063,6 +1111,34 @@ func (_c *EntityHistoryCreate) SetObservedAt(v models.DateTime) *EntityHistoryCr
 func (_c *EntityHistoryCreate) SetNillableObservedAt(v *models.DateTime) *EntityHistoryCreate {
 	if v != nil {
 		_c.SetObservedAt(*v)
+	}
+	return _c
+}
+
+// SetVatNumber sets the "vat_number" field.
+func (_c *EntityHistoryCreate) SetVatNumber(v string) *EntityHistoryCreate {
+	_c.mutation.SetVatNumber(v)
+	return _c
+}
+
+// SetNillableVatNumber sets the "vat_number" field if the given value is not nil.
+func (_c *EntityHistoryCreate) SetNillableVatNumber(v *string) *EntityHistoryCreate {
+	if v != nil {
+		_c.SetVatNumber(*v)
+	}
+	return _c
+}
+
+// SetAddress sets the "address" field.
+func (_c *EntityHistoryCreate) SetAddress(v models.Address) *EntityHistoryCreate {
+	_c.mutation.SetAddress(v)
+	return _c
+}
+
+// SetNillableAddress sets the "address" field if the given value is not nil.
+func (_c *EntityHistoryCreate) SetNillableAddress(v *models.Address) *EntityHistoryCreate {
+	if v != nil {
+		_c.SetAddress(*v)
 	}
 	return _c
 }
@@ -1340,6 +1416,14 @@ func (_c *EntityHistoryCreate) createSpec() (*EntityHistory, *sqlgraph.CreateSpe
 		_spec.SetField(entityhistory.FieldIntegrationRunID, field.TypeString, value)
 		_node.IntegrationRunID = value
 	}
+	if value, ok := _c.mutation.SourceKey(); ok {
+		_spec.SetField(entityhistory.FieldSourceKey, field.TypeString, value)
+		_node.SourceKey = value
+	}
+	if value, ok := _c.mutation.ExternalID(); ok {
+		_spec.SetField(entityhistory.FieldExternalID, field.TypeString, value)
+		_node.ExternalID = value
+	}
 	if value, ok := _c.mutation.OwnerID(); ok {
 		_spec.SetField(entityhistory.FieldOwnerID, field.TypeString, value)
 		_node.OwnerID = value
@@ -1392,17 +1476,21 @@ func (_c *EntityHistoryCreate) createSpec() (*EntityHistory, *sqlgraph.CreateSpe
 		_spec.SetField(entityhistory.FieldSystemInternalID, field.TypeString, value)
 		_node.SystemInternalID = &value
 	}
-	if value, ok := _c.mutation.CatalogEntityID(); ok {
-		_spec.SetField(entityhistory.FieldCatalogEntityID, field.TypeString, value)
-		_node.CatalogEntityID = value
+	if value, ok := _c.mutation.CatalogID(); ok {
+		_spec.SetField(entityhistory.FieldCatalogID, field.TypeString, value)
+		_node.CatalogID = value
 	}
 	if value, ok := _c.mutation.ExternallyVisible(); ok {
 		_spec.SetField(entityhistory.FieldExternallyVisible, field.TypeBool, value)
 		_node.ExternallyVisible = value
 	}
-	if value, ok := _c.mutation.CatalogEntityKey(); ok {
-		_spec.SetField(entityhistory.FieldCatalogEntityKey, field.TypeString, value)
-		_node.CatalogEntityKey = value
+	if value, ok := _c.mutation.CatalogKey(); ok {
+		_spec.SetField(entityhistory.FieldCatalogKey, field.TypeString, value)
+		_node.CatalogKey = value
+	}
+	if value, ok := _c.mutation.RawIngestPayload(); ok {
+		_spec.SetField(entityhistory.FieldRawIngestPayload, field.TypeJSON, value)
+		_node.RawIngestPayload = value
 	}
 	if value, ok := _c.mutation.EntityRelationshipStateName(); ok {
 		_spec.SetField(entityhistory.FieldEntityRelationshipStateName, field.TypeString, value)
@@ -1427,6 +1515,14 @@ func (_c *EntityHistoryCreate) createSpec() (*EntityHistory, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.EntitySourceTypeID(); ok {
 		_spec.SetField(entityhistory.FieldEntitySourceTypeID, field.TypeString, value)
 		_node.EntitySourceTypeID = value
+	}
+	if value, ok := _c.mutation.EntityCategoryName(); ok {
+		_spec.SetField(entityhistory.FieldEntityCategoryName, field.TypeString, value)
+		_node.EntityCategoryName = value
+	}
+	if value, ok := _c.mutation.EntityCategoryID(); ok {
+		_spec.SetField(entityhistory.FieldEntityCategoryID, field.TypeString, value)
+		_node.EntityCategoryID = value
 	}
 	if value, ok := _c.mutation.EnvironmentName(); ok {
 		_spec.SetField(entityhistory.FieldEnvironmentName, field.TypeString, value)
@@ -1584,13 +1680,17 @@ func (_c *EntityHistoryCreate) createSpec() (*EntityHistory, *sqlgraph.CreateSpe
 		_spec.SetField(entityhistory.FieldLogoFileID, field.TypeString, value)
 		_node.LogoFileID = &value
 	}
-	if value, ok := _c.mutation.ExternalID(); ok {
-		_spec.SetField(entityhistory.FieldExternalID, field.TypeString, value)
-		_node.ExternalID = value
-	}
 	if value, ok := _c.mutation.ObservedAt(); ok {
 		_spec.SetField(entityhistory.FieldObservedAt, field.TypeTime, value)
 		_node.ObservedAt = &value
+	}
+	if value, ok := _c.mutation.VatNumber(); ok {
+		_spec.SetField(entityhistory.FieldVatNumber, field.TypeString, value)
+		_node.VatNumber = value
+	}
+	if value, ok := _c.mutation.Address(); ok {
+		_spec.SetField(entityhistory.FieldAddress, field.TypeJSON, value)
+		_node.Address = value
 	}
 	return _node, _spec
 }

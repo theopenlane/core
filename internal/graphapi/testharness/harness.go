@@ -15,9 +15,10 @@ import (
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/handler/transport"
 	"github.com/mcuadros/go-defaults"
+	"github.com/redis/go-redis/v9"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/mock"
-	"github.com/stretchr/testify/require"
+	"gotest.tools/v3/assert"
 
 	echo "github.com/theopenlane/echox"
 	"github.com/theopenlane/iam/fgax"
@@ -44,8 +45,10 @@ import (
 	"github.com/theopenlane/core/v2/internal/httpserve/config"
 	cloudflaredef "github.com/theopenlane/core/v2/internal/integrations/definitions/cloudflare"
 	emaildef "github.com/theopenlane/core/v2/internal/integrations/definitions/email"
+	"github.com/theopenlane/core/v2/internal/integrations/definitions/objectstore"
 	slackdef "github.com/theopenlane/core/v2/internal/integrations/definitions/slack"
 	systemdef "github.com/theopenlane/core/v2/internal/integrations/definitions/system"
+	webhookdef "github.com/theopenlane/core/v2/internal/integrations/definitions/webhook"
 	intruntime "github.com/theopenlane/core/v2/internal/integrations/runtime"
 	"github.com/theopenlane/core/v2/internal/keystore"
 	"github.com/theopenlane/core/v2/internal/objects"
@@ -55,11 +58,11 @@ import (
 	"github.com/theopenlane/core/v2/internal/workflows/engine"
 	"github.com/theopenlane/core/v2/pkg/entitlements/mocks"
 	"github.com/theopenlane/core/v2/pkg/gala"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	authmw "github.com/theopenlane/core/v2/pkg/middleware/auth"
 	mock_shared "github.com/theopenlane/core/v2/pkg/objects/mocks"
 	"github.com/theopenlane/core/v2/pkg/objects/storage"
 	"github.com/theopenlane/core/v2/pkg/summarizer"
+	"github.com/theopenlane/logx"
 
 	// import generated runtime which is required to prevent cyclical dependencies
 	_ "github.com/theopenlane/core/v2/internal/ent/generated/runtime"
@@ -91,9 +94,11 @@ type GraphTestSuite struct {
 	CacheRefreshServer *httptest.Server
 	GalaRuntime        *gala.Gala
 	IntegrationsRT     *intruntime.Runtime
+	IntegrationsRedis  *redis.Client
 	WorkflowEngine     *engine.WorkflowEngine
 	SlackMock          *slackdef.MockSlackRuntime
 	CloudflareMock     *cloudflaredef.MockCloudflareRuntime
+	ObjectStoreRuntime objectstore.RuntimeConfig
 }
 
 // Client contains all the clients the test need to interact with
@@ -122,6 +127,9 @@ func repoRoot() string {
 
 // fgaModuleFile is the fga model the test containers are seeded with
 var fgaModuleFile = filepath.Join(repoRoot(), "fga", "model", "fga.mod")
+
+// objectStoreFixtureDir is the committed record bucket the objectstore runtime reads in tests
+var objectStoreFixtureDir = filepath.Join(repoRoot(), "internal", "graphapi", "testharness", "testdata", "objectstore")
 
 // Suite is the shared harness instance used by each graphapi test suite
 var Suite = &GraphTestSuite{}
@@ -284,13 +292,15 @@ func (suite *GraphTestSuite) SetupSuite(t *testing.T) {
 
 	// durable gala runtime for integration dispatch
 	galaInstance, err := gala.NewGala(ctx, gala.Config{
-		DispatchMode:      gala.DispatchModeDurable,
-		ConnectionURI:     suite.TF.URI,
-		QueueName:         "graphapi_integration_test",
-		WorkerCount:       5, //nolint:mnd
-		RunMigrations:     true,
-		FetchCooldown:     time.Millisecond,
-		FetchPollInterval: 10 * time.Millisecond, //nolint:mnd
+		DispatchMode:         gala.DispatchModeDurable,
+		ConnectionURI:        suite.TF.URI,
+		QueueName:            "graphapi_integration_test",
+		WorkerCount:          5, //nolint:mnd
+		RunMigrations:        true,
+		FetchCooldown:        time.Millisecond,
+		FetchPollInterval:    10 * time.Millisecond, //nolint:mnd
+		WaitIdlePollInterval: 10 * time.Millisecond, //nolint:mnd
+		CompleteJobsInline:   true,
 	})
 	RequireNoError(t, err)
 
@@ -327,21 +337,31 @@ func (suite *GraphTestSuite) SetupSuite(t *testing.T) {
 	suite.SlackMock = slackdef.NewMockSlackRuntime()
 	suite.CloudflareMock = cloudflaredef.NewMockCloudflareRuntime()
 
+	suite.ObjectStoreRuntime = objectstore.RuntimeConfig{
+		Providers: storage.Providers{Disk: storage.DiskConfig{ProviderCommon: storage.ProviderCommon{Enabled: true, Bucket: objectStoreFixtureDir}}},
+		Import:    objectstore.ImportSpec{Prefix: "vendors/"},
+	}
+
 	reg, err := testint.VersionedRegistry(
 		emaildef.Builder(emaildef.MockRuntimeConfig(), false),
 		suite.SlackMock.Builder(),
 		suite.CloudflareMock.Builder(),
-		systemdef.Builder(systemdef.PaymentReminderConfig{}, systemdef.OrganizationDeleteConfig{}, systemdef.IntegrationLifecycleConfig{}),
+		systemdef.Builder(systemdef.PaymentReminderConfig{}, systemdef.OrganizationDeleteConfig{}, systemdef.IntegrationLifecycleConfig{}, systemdef.FileOrphanConfig{}),
+		objectstore.Builder(&suite.ObjectStoreRuntime, "", objectstore.Config{}),
 		testint.Builder(),
 		testint.MockHTTPBuilder(),
+		// dev mode, so tests can deliver to a local endpoint
+		webhookdef.Builder(true),
 	)
 	RequireNoError(t, err)
+
+	suite.IntegrationsRedis = coreutils.NewRedisClient()
 
 	rt, err := intruntime.New(intruntime.Config{
 		DB:          c.DB,
 		Gala:        galaInstance,
 		Keystore:    credStore,
-		RedisClient: coreutils.NewRedisClient(),
+		RedisClient: suite.IntegrationsRedis,
 		Registry:    reg,
 	})
 	RequireNoError(t, err)
@@ -411,7 +431,7 @@ func NewTestGraphServer(t *testing.T) http.Handler {
 
 	// get keys from the token manager
 	keys, err := Suite.Client.DB.TokenManager.Keys()
-	require.NoError(t, err)
+	assert.NilError(t, err)
 
 	// local validator to avoid JWK cache issues
 	validator := tokens.NewJWKSValidator(keys, "http://localhost:17608", "http://localhost:17608")

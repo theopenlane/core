@@ -8,13 +8,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/google/cel-go/cel"
-	"github.com/google/cel-go/common/decls"
-	celtypes "github.com/google/cel-go/common/types"
+	"cel.dev/cel-go/cel"
+	"cel.dev/cel-go/common/decls"
+	celtypes "cel.dev/cel-go/common/types"
 
 	"github.com/theopenlane/core/v2/internal/integrations/types"
 	"github.com/theopenlane/core/v2/pkg/celx"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
+	"github.com/theopenlane/utils/jsonx"
 )
 
 const (
@@ -81,6 +81,7 @@ func buildEnvelopeEnv() (*cel.Env, error) {
 		ParserExpressionSizeLimit:   celExpressionSizeLimit,
 		ExtendedValidations:         true,
 		CrossTypeNumericComparisons: true,
+		OptionalTypes:               true,
 	}
 
 	return celx.NewEnv(cfg, cel.VariableDecls(

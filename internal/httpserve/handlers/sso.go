@@ -10,6 +10,7 @@ import (
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/sessions"
 	"github.com/theopenlane/utils/contextx"
+	"github.com/theopenlane/utils/rout"
 	"github.com/zitadel/oidc/v3/pkg/client/rp"
 	"github.com/zitadel/oidc/v3/pkg/oidc"
 	"golang.org/x/oauth2"
@@ -19,19 +20,22 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 	apimodels "github.com/theopenlane/core/common/openapi"
+	"github.com/theopenlane/logx"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
+	"github.com/theopenlane/core/v2/internal/ent/generated/privacy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/token"
 	entval "github.com/theopenlane/core/v2/internal/ent/validator"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/core/v2/pkg/metrics"
 	"github.com/theopenlane/core/v2/pkg/middleware/transaction"
-	"github.com/theopenlane/utils/rout"
 )
 
 const (
 	authenticatedUserSSOCookieName  = "user_sso"
 	authenticatedUserSSOCookieValue = "1"
+	ssoVerificationCookieValue      = "test"
 	stateLength                     = 16
 )
 
@@ -62,22 +66,45 @@ func (h *Handler) SSOLoginHandler(ctx echo.Context) error {
 		sessions.SetCookie(ctx.Response().Writer, in.ReturnURL, "return", cfg)
 	}
 
-	if in.IsTest {
-		sessions.SetCookie(ctx.Response().Writer, authenticatedUserSSOCookieValue, authenticatedUserSSOCookieName, cfg)
-	}
-
 	authURL, err := h.generateSSOAuthURL(ctx, orgID)
 	if err != nil {
 		metrics.RecordLogin(false)
 		return h.BadRequest(ctx, err)
 	}
 
+	if in.IsTest {
+		sessions.SetCookie(ctx.Response().Writer, ssoVerificationCookieValue, authenticatedUserSSOCookieName, cfg)
+	}
+
 	out := apimodels.SSOLoginResponse{
-		Reply:       rout.Reply{Success: true},
+		Success:     true,
 		RedirectURI: authURL,
 	}
 
 	return h.Success(ctx, out)
+}
+
+func (h *Handler) SSOTestHandler(ctx echo.Context) error {
+	reqCtx := ctx.Request().Context()
+
+	caller, ok := auth.InteractiveUserCallerFromContext(reqCtx)
+	if !ok || caller.OrganizationID == "" {
+		return h.Unauthorized(ctx, ErrUnauthorized)
+	}
+
+	if err := rule.CheckCurrentOrgAccess(reqCtx, nil, rule.CanEditOrganizationSetting); !errors.Is(err, privacy.Allow) {
+		return h.Forbidden(ctx, ErrUnauthorized)
+	}
+
+	authURL, err := h.generateSSOAuthURL(ctx, caller.OrganizationID)
+	if err != nil {
+		return h.BadRequest(ctx, err)
+	}
+
+	return h.Success(ctx, apimodels.SSOLoginResponse{
+		Success:     true,
+		RedirectURI: authURL,
+	})
 }
 
 // SSOInitiateHandler resolves an organization by its public slug and starts the SSO login flow, keyed by
@@ -111,7 +138,7 @@ func (h *Handler) SSOInitiateHandler(ctx echo.Context) error {
 	}
 
 	return h.Success(ctx, apimodels.SSOLoginResponse{
-		Reply:       rout.Reply{Success: true},
+		Success:     true,
 		RedirectURI: authURL,
 	})
 }
@@ -119,6 +146,16 @@ func (h *Handler) SSOInitiateHandler(ctx echo.Context) error {
 // SSOCallbackHandler completes the OIDC login flow after the user returns from the IdP
 // It validates state/nonce, exchanges the code for tokens, provisions the user if needed, and issues a session
 func (h *Handler) SSOCallbackHandler(ctx echo.Context) error {
+	return h.handleSSOCallback(ctx, false)
+}
+
+// SSOTestCallbackHandler completes the OIDC verification flow before SSO can
+// be enforced for an org
+func (h *Handler) SSOTestCallbackHandler(ctx echo.Context) error {
+	return h.handleSSOCallback(ctx, true)
+}
+
+func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 	reqCtx := ctx.Request().Context()
 
 	in, err := BindAndValidate[apimodels.SSOCallbackRequest](ctx)
@@ -153,6 +190,13 @@ func (h *Handler) SSOCallbackHandler(ctx echo.Context) error {
 		return h.BadRequest(ctx, ErrNonceMissing)
 	}
 
+	// the organization whose identity provider authenticates the user is the only one the session can be issued for
+	orgCookie, err := sessions.GetCookie(ctx.Request(), "organization_id")
+	if err != nil || orgCookie.Value != in.OrganizationID {
+		metrics.RecordLogin(false)
+		return h.BadRequest(ctx, ErrSSOOrganizationMismatch)
+	}
+
 	// attach nonce to context for OIDC token validation
 	nonceCtx := ssoNonceContextKey.Set(reqCtx, nonce(nonceCookie.Value))
 	// exchange the code for OIDC tokens
@@ -160,6 +204,48 @@ func (h *Handler) SSOCallbackHandler(ctx echo.Context) error {
 	if err != nil {
 		metrics.RecordLogin(false)
 		return h.BadRequest(ctx, err)
+	}
+
+	// some providers (e.g. Entra ID) omit email_verified, so only an explicit false is rejected
+	if _, ok := tokens.IDTokenClaims.Claims["email_verified"]; ok && !bool(tokens.IDTokenClaims.EmailVerified) {
+		metrics.RecordLogin(false)
+		return h.BadRequest(ctx, ErrSSOEmailNotVerified)
+	}
+
+	if isSSOTest {
+		// we need to double check the user is authenticated if they are testing sso auth
+		caller, ok := auth.InteractiveUserCallerFromContext(reqCtx)
+		if !ok || caller.OrganizationID != in.OrganizationID {
+			return h.Forbidden(ctx, ErrUnauthorized)
+		}
+
+		if !strings.EqualFold(caller.SubjectEmail, tokens.IDTokenClaims.Email) {
+			return h.Forbidden(ctx, ErrUnauthorized)
+		}
+
+		if err := h.setIDPAuthTested(reqCtx, in.OrganizationID); err != nil {
+			return err
+		}
+
+		h.clearAuthFlowCookies(ctx.Response().Writer, "state", "nonce", "organization_id")
+
+		return h.Success(ctx, rout.Reply{Success: true})
+	}
+
+	// an existing user can only be signed in by the identity provider of an organization they already belong to
+	allowed, err := h.ssoExistingUserAllowed(reqCtx, tokens.IDTokenClaims.Email, in.OrganizationID)
+	if err != nil {
+		metrics.RecordLogin(false)
+		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to check sso user organization membership")
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	if !allowed {
+		metrics.RecordLogin(false)
+		logx.FromContext(reqCtx).Warn().Str("email", tokens.IDTokenClaims.Email).Str("organization_id", in.OrganizationID).Msg("existing user is not a member of the sso organization")
+
+		return h.Forbidden(ctx, ErrSSONoOrganizationAccess)
 	}
 
 	// attach the OIDC email to the context for user provisioning
@@ -195,12 +281,6 @@ func (h *Handler) SSOCallbackHandler(ctx echo.Context) error {
 	// set the context for the authenticated user
 	userCtx := setAuthenticatedContext(ctxWithToken, entUser)
 
-	orgCookie, err := sessions.GetCookie(ctx.Request(), "organization_id")
-	if err != nil {
-		metrics.RecordLogin(false)
-		return h.BadRequest(ctx, err)
-	}
-
 	// just-in-time provision the user into the organization when SSO is enforced and the org opts in,
 	// so a directory-authenticated user gains access instead of falling back to their personal org
 	if err := h.jitProvisionMembership(userCtx, orgCookie.Value, entUser); err != nil {
@@ -208,6 +288,35 @@ func (h *Handler) SSOCallbackHandler(ctx echo.Context) error {
 		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to provision organization membership for sso user")
 
 		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	testCookie, err := sessions.GetCookie(ctx.Request(), authenticatedUserSSOCookieName)
+	hasSSOCookie := err == nil && testCookie != nil
+	isTestingSSO := hasSSOCookie && testCookie.Value == ssoVerificationCookieValue
+	hasSSOTestMarker := hasSSOCookie && (isTestingSSO || testCookie.Value == authenticatedUserSSOCookieValue)
+
+	h.clearAuthFlowCookies(ctx.Response().Writer, authenticatedUserSSOCookieName)
+
+	orgStatus, err := h.fetchSSOStatus(auth.WithInternalReadContext(userCtx), in.OrganizationID, entUser.ID)
+
+	// jit may not have created the user early if it is disabled or domain not allowed
+	// send the correct header instead of generic 500
+	if generated.IsNotFound(err) {
+		return h.Forbidden(ctx, ErrSSONoOrganizationAccess)
+	}
+
+	if err != nil {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to resolve sso enforcement during callback")
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	if !isTestingSSO {
+		switch {
+		case entUser.Edges.Setting.IsTfaEnabled:
+			return h.startTFAAuthentication(ctx, entUser.ID, in.OrganizationID)
+		case orgStatus.OrgTFAEnforced:
+			return h.startTFAEnrollment(ctx, entUser, in.OrganizationID)
+		}
 	}
 
 	// build the OAuth session request
@@ -238,24 +347,25 @@ func (h *Handler) SSOCallbackHandler(ctx echo.Context) error {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
+	// we need this set up so it works for both testing sso and the other flows
+	ssoCaller, ok := auth.CallerFromContext(userCtx)
+	if !ok {
+		logx.FromContext(reqCtx).Error().Msg("missing caller context for SSO callback")
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	ssoCaller.OrganizationIDs = []string{orgCookie.Value}
+	ssoCaller.OrganizationID = orgCookie.Value
+
+	userCtx = auth.WithCaller(userCtx, ssoCaller)
+
 	if tokenID, tErr := sessions.GetCookie(ctx.Request(), "token_id"); tErr == nil {
 		tokenType, err := sessions.GetCookie(ctx.Request(), "token_type")
 		if err != nil {
 			return h.BadRequest(ctx, err)
 		}
 
-		ssoCaller, ok := auth.CallerFromContext(userCtx)
-		if !ok {
-			logx.FromContext(reqCtx).Error().Msg("missing caller context for SSO token authorization")
-			return h.InternalServerError(ctx, ErrProcessingRequest)
-		}
-
-		ssoCaller.OrganizationIDs = []string{orgCookie.Value}
-		ssoCaller.OrganizationID = orgCookie.Value
-
-		userCtx = auth.WithCaller(userCtx, ssoCaller)
-
-		aErr := h.authorizeTokenSSO(auth.WithInternalOperationContext(userCtx), tokenType.Value, tokenID.Value, orgCookie.Value)
+		aErr := h.authorizeTokenSSO(auth.WithInternalOperationContext(userCtx), tokenType.Value, tokenID.Value, orgCookie.Value, ssoCaller.SubjectID)
 		if aErr != nil {
 			logx.FromContext(reqCtx).Error().Err(aErr).Msg("unable to authorize token for SSO")
 
@@ -265,15 +375,14 @@ func (h *Handler) SSOCallbackHandler(ctx echo.Context) error {
 		h.clearAuthFlowCookies(ctx.Response().Writer, "token_id", "token_type")
 	}
 
-	ssoTestCookie, err := sessions.GetCookie(ctx.Request(), authenticatedUserSSOCookieName)
-	if err == nil && ssoTestCookie != nil && ssoTestCookie.Value == authenticatedUserSSOCookieValue {
+	if hasSSOTestMarker {
 		if err := h.setIDPAuthTested(userCtx, in.OrganizationID); err != nil {
 			return err
 		}
 	}
 
 	out := apimodels.LoginResponse{
-		Reply:      rout.Reply{Success: true},
+		Success:    true,
 		TFAEnabled: entUser.Edges.Setting.IsTfaEnabled,
 		Message:    "success",
 		AuthData:   *authData,
@@ -430,12 +539,17 @@ func (h *Handler) orgEnforcementsForUser(ctx context.Context, email string) *api
 }
 
 // authorizeTokenSSO updates the SSO authorization timestamp for a token type (API or Personal Access Token)
-func (h *Handler) authorizeTokenSSO(ctx context.Context, tokenType, tokenID, orgID string) error {
+func (h *Handler) authorizeTokenSSO(ctx context.Context, tokenType, tokenID, orgID, userID string) error {
 	switch tokenType {
 	case "api":
 		apiToken, err := transaction.FromContext(ctx).APIToken.Get(ctx, tokenID)
 		if err != nil {
 			return err
+		}
+
+		// an api token can only be authorized for the organization that owns it
+		if apiToken.OwnerID != orgID {
+			return generated.ErrPermissionDenied
 		}
 
 		auths := apiToken.SSOAuthorizations
@@ -454,6 +568,11 @@ func (h *Handler) authorizeTokenSSO(ctx context.Context, tokenType, tokenID, org
 		pat, err := transaction.FromContext(ctx).PersonalAccessToken.Get(ctx, tokenID)
 		if err != nil {
 			return err
+		}
+
+		// a personal access token can only be authorized by the user who owns it
+		if pat.OwnerID != userID {
+			return generated.ErrPermissionDenied
 		}
 
 		auths := pat.SSOAuthorizations
@@ -507,6 +626,7 @@ func (h *Handler) generateSSOAuthURL(ctx echo.Context, orgID string) (string, er
 		"state":           state,
 		"nonce":           nonce,
 	})
+	h.clearAuthFlowCookies(ctx.Response().Writer, authenticatedUserSSOCookieName)
 
 	return rpCfg.OAuthConfig().AuthCodeURL(state, oauth2.SetAuthURLParam("nonce", nonce)), nil
 }

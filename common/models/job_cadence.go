@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/theopenlane/core/common/enums"
-	"github.com/theopenlane/core/v2/pkg/mapx"
+	"github.com/theopenlane/utils/mapx"
 )
 
 var (
@@ -50,7 +50,7 @@ func (c JobCadence) MarshalGQL(w io.Writer) {
 }
 
 // UnmarshalGQL implement the Unmarshaler interface for gqlgen
-func (c *JobCadence) UnmarshalGQL(v interface{}) error {
+func (c *JobCadence) UnmarshalGQL(v any) error {
 	return unmarshalGQLJSON(v, c)
 }
 

@@ -10,10 +10,10 @@ import (
 	"github.com/samber/lo"
 
 	generated "github.com/theopenlane/core/v2/internal/ent/generated"
-	"github.com/theopenlane/core/v2/pkg/jsonx"
+	"github.com/theopenlane/utils/jsonx"
 )
 
-// InjectCreateLinks resolves each link's target entities via selectTargets and writes the matched
+// InjectCreateLinks resolves each link's target entities via SelectTargets and writes the matched
 // ids into the create-input payload under the edge's create-input key, so the source object is
 // created with its edges already set in the same mutation rather than linked in a post-create step.
 // A unique edge sets the scalar <edge>ID create field; a to-many edge sets the <edge>IDs list. Links
@@ -39,7 +39,7 @@ func InjectCreateLinks(ctx context.Context, client *generated.Client, ownerID st
 		selector.SourceContext = payload
 		selector.Unique = edge.Unique
 
-		refs, err := selectTargets(ctx, client, ownerID, selector)
+		refs, err := SelectTargets(ctx, client, ownerID, selector)
 		if err != nil {
 			return nil, fmt.Errorf("%w: %w", ErrLinkFailed, err)
 		}
@@ -49,7 +49,7 @@ func InjectCreateLinks(ctx context.Context, client *generated.Client, ownerID st
 		}
 
 		edges[edge.Name] = edge
-		edgeIDs[edge.Name] = append(edgeIDs[edge.Name], lo.Map(refs, func(ref entityRef, _ int) string {
+		edgeIDs[edge.Name] = append(edgeIDs[edge.Name], lo.Map(refs, func(ref EntityRef, _ int) string {
 			return ref.ID
 		})...)
 	}
@@ -103,6 +103,7 @@ func PrefetchLinkTargets(ctx context.Context, client *generated.Client, ownerID 
 		}
 
 		field := link.Target.KeyMatch.TargetField
+		descriptor, _ := edge.Target.FieldByName(field)
 
 		for _, chunk := range lo.Chunk(values, ingestQueryChunkSize) {
 			rows, err := edge.Target.QueryByKey(ctx, client, ownerID, field, chunk)
@@ -112,13 +113,14 @@ func PrefetchLinkTargets(ctx context.Context, client *generated.Client, ownerID 
 
 			byValue := map[string][]json.RawMessage{}
 			for _, row := range rows {
-				value := lookupValue(row, field)
-				byValue[value] = append(byValue[value], row)
+				for _, value := range rowMatchValues(edge.Target, row, field) {
+					byValue[value] = append(byValue[value], row)
+				}
 			}
 
 			for _, value := range chunk {
 				key := linkTargetCacheKey{schema: edge.Target.Snake, field: field, value: value}
-				cache[key] = append(cache[key], byValue[value]...)
+				cache[key] = append(cache[key], byValue[lookupCacheValue(descriptor, value)]...)
 			}
 		}
 	}

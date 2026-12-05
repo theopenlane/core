@@ -113,7 +113,7 @@ func (Evidence) Fields() []ent.Field {
 		field.Time("renewal_date").
 			Comment("the date the evidence should be renewed, defaults to a year from entry date").
 			Default(func() models.DateTime {
-				defaultRenewal := time.Now().AddDate(1, 0, 0)
+				defaultRenewal := time.Now().UTC().AddDate(1, 0, 0)
 				return models.DateTime(defaultRenewal)
 			}).
 			GoType(models.DateTime{}).
@@ -168,6 +168,7 @@ func (e Evidence) Mixin() []ent.Mixin {
 	return mixinConfig{
 		prefix: "EVD",
 		additionalMixins: []ent.Mixin{
+			newProvenanceMixin(e),
 			newObjectOwnedMixin[generated.Evidence](e,
 				withParents(
 					Control{}, Subcontrol{}, ControlObjective{}, Program{},
@@ -246,6 +247,7 @@ func (e Evidence) Edges() []ent.Edge {
 			comment:    "conversations related to the evidence",
 			annotations: []schema.Annotation{
 				accessmap.EdgeAuthCheck(Note{}.Name()),
+				entx.CSVRef().FromColumn("Comment").CreateChild("text"),
 			},
 		}),
 		edgeFromWithPagination(&edgeDefinition{
@@ -281,6 +283,8 @@ func (e Evidence) Annotations() []schema.Annotation {
 			),
 			oscalgen.WithOSCALAssembly("back-matter-resource"),
 		),
+		entx.IntegrationMappingSchema().
+			StockPersist(),
 	}
 }
 
@@ -289,6 +293,7 @@ func (Evidence) Hooks() []ent.Hook {
 	return []ent.Hook{
 		hooks.HookEvidenceReviewDate(),
 		hooks.HookEvidenceFiles(),
+		hooks.HookFiles("evidenceFiles"),
 		hooks.HookSystemOwnedControls(),
 	}
 }

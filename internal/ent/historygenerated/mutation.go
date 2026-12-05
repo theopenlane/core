@@ -48,6 +48,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/notehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/notificationpreferencehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/notificationtemplatehistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/organizationbrandingsettinghistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/organizationhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/organizationsettinghistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/orgmembershiphistory"
@@ -57,6 +58,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/programhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/programmembershiphistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/remediationhistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/reporthistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/reportmembershiphistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/reviewhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/riskhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/sladefinitionhistory"
@@ -95,73 +98,76 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeActionPlanHistory                 = "ActionPlanHistory"
-	TypeAssessmentHistory                 = "AssessmentHistory"
-	TypeAssessmentPolicyHistory           = "AssessmentPolicyHistory"
-	TypeAssessmentResponseHistory         = "AssessmentResponseHistory"
-	TypeAssetHistory                      = "AssetHistory"
-	TypeCampaignHistory                   = "CampaignHistory"
-	TypeCampaignTargetHistory             = "CampaignTargetHistory"
-	TypeContactHistory                    = "ContactHistory"
-	TypeControlHistory                    = "ControlHistory"
-	TypeControlImplementationHistory      = "ControlImplementationHistory"
-	TypeControlObjectiveHistory           = "ControlObjectiveHistory"
-	TypeCustomDomainHistory               = "CustomDomainHistory"
-	TypeDiscussionHistory                 = "DiscussionHistory"
-	TypeDocumentDataHistory               = "DocumentDataHistory"
-	TypeEmailTemplateHistory              = "EmailTemplateHistory"
-	TypeEntityHistory                     = "EntityHistory"
-	TypeEntityTypeHistory                 = "EntityTypeHistory"
-	TypeEvidenceHistory                   = "EvidenceHistory"
-	TypeFileHistory                       = "FileHistory"
-	TypeFindingControlHistory             = "FindingControlHistory"
-	TypeFindingHistory                    = "FindingHistory"
-	TypeGroupHistory                      = "GroupHistory"
-	TypeGroupMembershipHistory            = "GroupMembershipHistory"
-	TypeGroupSettingHistory               = "GroupSettingHistory"
-	TypeHushHistory                       = "HushHistory"
-	TypeIdentityHolderHistory             = "IdentityHolderHistory"
-	TypeInternalPolicyHistory             = "InternalPolicyHistory"
-	TypeMappableDomainHistory             = "MappableDomainHistory"
-	TypeMappedControlHistory              = "MappedControlHistory"
-	TypeNarrativeHistory                  = "NarrativeHistory"
-	TypeNoteHistory                       = "NoteHistory"
-	TypeNotificationPreferenceHistory     = "NotificationPreferenceHistory"
-	TypeNotificationTemplateHistory       = "NotificationTemplateHistory"
-	TypeOrgMembershipHistory              = "OrgMembershipHistory"
-	TypeOrganizationHistory               = "OrganizationHistory"
-	TypeOrganizationSettingHistory        = "OrganizationSettingHistory"
-	TypePlatformHistory                   = "PlatformHistory"
-	TypeProcedureHistory                  = "ProcedureHistory"
-	TypeProgramHistory                    = "ProgramHistory"
-	TypeProgramMembershipHistory          = "ProgramMembershipHistory"
-	TypeRemediationHistory                = "RemediationHistory"
-	TypeReviewHistory                     = "ReviewHistory"
-	TypeRiskHistory                       = "RiskHistory"
-	TypeSLADefinitionHistory              = "SLADefinitionHistory"
-	TypeStandardHistory                   = "StandardHistory"
-	TypeSubcontrolHistory                 = "SubcontrolHistory"
-	TypeSubprocessorHistory               = "SubprocessorHistory"
-	TypeSystemDetailHistory               = "SystemDetailHistory"
-	TypeTaskHistory                       = "TaskHistory"
-	TypeTemplateHistory                   = "TemplateHistory"
-	TypeTrustCenterComplianceHistory      = "TrustCenterComplianceHistory"
-	TypeTrustCenterDocHistory             = "TrustCenterDocHistory"
-	TypeTrustCenterEntityHistory          = "TrustCenterEntityHistory"
-	TypeTrustCenterFAQHistory             = "TrustCenterFAQHistory"
-	TypeTrustCenterHistory                = "TrustCenterHistory"
-	TypeTrustCenterNDARequestHistory      = "TrustCenterNDARequestHistory"
-	TypeTrustCenterSettingHistory         = "TrustCenterSettingHistory"
-	TypeTrustCenterSubprocessorHistory    = "TrustCenterSubprocessorHistory"
-	TypeTrustCenterWatermarkConfigHistory = "TrustCenterWatermarkConfigHistory"
-	TypeUserHistory                       = "UserHistory"
-	TypeUserSettingHistory                = "UserSettingHistory"
-	TypeVendorRiskScoreHistory            = "VendorRiskScoreHistory"
-	TypeVendorScoringConfigHistory        = "VendorScoringConfigHistory"
-	TypeVulnerabilityHistory              = "VulnerabilityHistory"
-	TypeWorkflowAssignmentHistory         = "WorkflowAssignmentHistory"
-	TypeWorkflowAssignmentTargetHistory   = "WorkflowAssignmentTargetHistory"
-	TypeWorkflowDefinitionHistory         = "WorkflowDefinitionHistory"
+	TypeActionPlanHistory                  = "ActionPlanHistory"
+	TypeAssessmentHistory                  = "AssessmentHistory"
+	TypeAssessmentPolicyHistory            = "AssessmentPolicyHistory"
+	TypeAssessmentResponseHistory          = "AssessmentResponseHistory"
+	TypeAssetHistory                       = "AssetHistory"
+	TypeCampaignHistory                    = "CampaignHistory"
+	TypeCampaignTargetHistory              = "CampaignTargetHistory"
+	TypeContactHistory                     = "ContactHistory"
+	TypeControlHistory                     = "ControlHistory"
+	TypeControlImplementationHistory       = "ControlImplementationHistory"
+	TypeControlObjectiveHistory            = "ControlObjectiveHistory"
+	TypeCustomDomainHistory                = "CustomDomainHistory"
+	TypeDiscussionHistory                  = "DiscussionHistory"
+	TypeDocumentDataHistory                = "DocumentDataHistory"
+	TypeEmailTemplateHistory               = "EmailTemplateHistory"
+	TypeEntityHistory                      = "EntityHistory"
+	TypeEntityTypeHistory                  = "EntityTypeHistory"
+	TypeEvidenceHistory                    = "EvidenceHistory"
+	TypeFileHistory                        = "FileHistory"
+	TypeFindingControlHistory              = "FindingControlHistory"
+	TypeFindingHistory                     = "FindingHistory"
+	TypeGroupHistory                       = "GroupHistory"
+	TypeGroupMembershipHistory             = "GroupMembershipHistory"
+	TypeGroupSettingHistory                = "GroupSettingHistory"
+	TypeHushHistory                        = "HushHistory"
+	TypeIdentityHolderHistory              = "IdentityHolderHistory"
+	TypeInternalPolicyHistory              = "InternalPolicyHistory"
+	TypeMappableDomainHistory              = "MappableDomainHistory"
+	TypeMappedControlHistory               = "MappedControlHistory"
+	TypeNarrativeHistory                   = "NarrativeHistory"
+	TypeNoteHistory                        = "NoteHistory"
+	TypeNotificationPreferenceHistory      = "NotificationPreferenceHistory"
+	TypeNotificationTemplateHistory        = "NotificationTemplateHistory"
+	TypeOrgMembershipHistory               = "OrgMembershipHistory"
+	TypeOrganizationBrandingSettingHistory = "OrganizationBrandingSettingHistory"
+	TypeOrganizationHistory                = "OrganizationHistory"
+	TypeOrganizationSettingHistory         = "OrganizationSettingHistory"
+	TypePlatformHistory                    = "PlatformHistory"
+	TypeProcedureHistory                   = "ProcedureHistory"
+	TypeProgramHistory                     = "ProgramHistory"
+	TypeProgramMembershipHistory           = "ProgramMembershipHistory"
+	TypeRemediationHistory                 = "RemediationHistory"
+	TypeReportHistory                      = "ReportHistory"
+	TypeReportMembershipHistory            = "ReportMembershipHistory"
+	TypeReviewHistory                      = "ReviewHistory"
+	TypeRiskHistory                        = "RiskHistory"
+	TypeSLADefinitionHistory               = "SLADefinitionHistory"
+	TypeStandardHistory                    = "StandardHistory"
+	TypeSubcontrolHistory                  = "SubcontrolHistory"
+	TypeSubprocessorHistory                = "SubprocessorHistory"
+	TypeSystemDetailHistory                = "SystemDetailHistory"
+	TypeTaskHistory                        = "TaskHistory"
+	TypeTemplateHistory                    = "TemplateHistory"
+	TypeTrustCenterComplianceHistory       = "TrustCenterComplianceHistory"
+	TypeTrustCenterDocHistory              = "TrustCenterDocHistory"
+	TypeTrustCenterEntityHistory           = "TrustCenterEntityHistory"
+	TypeTrustCenterFAQHistory              = "TrustCenterFAQHistory"
+	TypeTrustCenterHistory                 = "TrustCenterHistory"
+	TypeTrustCenterNDARequestHistory       = "TrustCenterNDARequestHistory"
+	TypeTrustCenterSettingHistory          = "TrustCenterSettingHistory"
+	TypeTrustCenterSubprocessorHistory     = "TrustCenterSubprocessorHistory"
+	TypeTrustCenterWatermarkConfigHistory  = "TrustCenterWatermarkConfigHistory"
+	TypeUserHistory                        = "UserHistory"
+	TypeUserSettingHistory                 = "UserSettingHistory"
+	TypeVendorRiskScoreHistory             = "VendorRiskScoreHistory"
+	TypeVendorScoringConfigHistory         = "VendorScoringConfigHistory"
+	TypeVulnerabilityHistory               = "VulnerabilityHistory"
+	TypeWorkflowAssignmentHistory          = "WorkflowAssignmentHistory"
+	TypeWorkflowAssignmentTargetHistory    = "WorkflowAssignmentTargetHistory"
+	TypeWorkflowDefinitionHistory          = "WorkflowDefinitionHistory"
 )
 
 // ActionPlanHistoryMutation represents an operation that mutates the ActionPlanHistory nodes in the graph.
@@ -188,6 +194,8 @@ type ActionPlanHistoryMutation struct {
 	source_instance_id                      *string
 	managed_by                              *string
 	integration_run_id                      *string
+	source_key                              *string
+	external_id                             *string
 	name                                    *string
 	status                                  *enums.DocumentStatus
 	management_mode                         *enums.DocumentManagementMode
@@ -223,6 +231,10 @@ type ActionPlanHistoryMutation struct {
 	action_plan_kind_name                   *string
 	action_plan_kind_id                     *string
 	workflow_eligible_marker                *bool
+	internal_owner                          *string
+	internal_owner_user_id                  *string
+	internal_owner_group_id                 *string
+	internal_owner_identity_holder_id       *string
 	title                                   *string
 	description                             *string
 	due_date                                *time.Time
@@ -1165,6 +1177,104 @@ func (m *ActionPlanHistoryMutation) IntegrationRunIDCleared() bool {
 func (m *ActionPlanHistoryMutation) ResetIntegrationRunID() {
 	m.integration_run_id = nil
 	delete(m.clearedFields, actionplanhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *ActionPlanHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *ActionPlanHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the ActionPlanHistory entity.
+// If the ActionPlanHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActionPlanHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *ActionPlanHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[actionplanhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *ActionPlanHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[actionplanhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *ActionPlanHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, actionplanhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *ActionPlanHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *ActionPlanHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the ActionPlanHistory entity.
+// If the ActionPlanHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActionPlanHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *ActionPlanHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[actionplanhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *ActionPlanHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[actionplanhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *ActionPlanHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, actionplanhistory.FieldExternalID)
 }
 
 // SetName sets the "name" field.
@@ -2638,6 +2748,202 @@ func (m *ActionPlanHistoryMutation) ResetWorkflowEligibleMarker() {
 	delete(m.clearedFields, actionplanhistory.FieldWorkflowEligibleMarker)
 }
 
+// SetInternalOwner sets the "internal_owner" field.
+func (m *ActionPlanHistoryMutation) SetInternalOwner(s string) {
+	m.internal_owner = &s
+}
+
+// InternalOwner returns the value of the "internal_owner" field in the mutation.
+func (m *ActionPlanHistoryMutation) InternalOwner() (r string, exists bool) {
+	v := m.internal_owner
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwner returns the old "internal_owner" field's value of the ActionPlanHistory entity.
+// If the ActionPlanHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActionPlanHistoryMutation) OldInternalOwner(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwner is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwner requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwner: %w", err)
+	}
+	return oldValue.InternalOwner, nil
+}
+
+// ClearInternalOwner clears the value of the "internal_owner" field.
+func (m *ActionPlanHistoryMutation) ClearInternalOwner() {
+	m.internal_owner = nil
+	m.clearedFields[actionplanhistory.FieldInternalOwner] = struct{}{}
+}
+
+// InternalOwnerCleared returns if the "internal_owner" field was cleared in this mutation.
+func (m *ActionPlanHistoryMutation) InternalOwnerCleared() bool {
+	_, ok := m.clearedFields[actionplanhistory.FieldInternalOwner]
+	return ok
+}
+
+// ResetInternalOwner resets all changes to the "internal_owner" field.
+func (m *ActionPlanHistoryMutation) ResetInternalOwner() {
+	m.internal_owner = nil
+	delete(m.clearedFields, actionplanhistory.FieldInternalOwner)
+}
+
+// SetInternalOwnerUserID sets the "internal_owner_user_id" field.
+func (m *ActionPlanHistoryMutation) SetInternalOwnerUserID(s string) {
+	m.internal_owner_user_id = &s
+}
+
+// InternalOwnerUserID returns the value of the "internal_owner_user_id" field in the mutation.
+func (m *ActionPlanHistoryMutation) InternalOwnerUserID() (r string, exists bool) {
+	v := m.internal_owner_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwnerUserID returns the old "internal_owner_user_id" field's value of the ActionPlanHistory entity.
+// If the ActionPlanHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActionPlanHistoryMutation) OldInternalOwnerUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwnerUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwnerUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwnerUserID: %w", err)
+	}
+	return oldValue.InternalOwnerUserID, nil
+}
+
+// ClearInternalOwnerUserID clears the value of the "internal_owner_user_id" field.
+func (m *ActionPlanHistoryMutation) ClearInternalOwnerUserID() {
+	m.internal_owner_user_id = nil
+	m.clearedFields[actionplanhistory.FieldInternalOwnerUserID] = struct{}{}
+}
+
+// InternalOwnerUserIDCleared returns if the "internal_owner_user_id" field was cleared in this mutation.
+func (m *ActionPlanHistoryMutation) InternalOwnerUserIDCleared() bool {
+	_, ok := m.clearedFields[actionplanhistory.FieldInternalOwnerUserID]
+	return ok
+}
+
+// ResetInternalOwnerUserID resets all changes to the "internal_owner_user_id" field.
+func (m *ActionPlanHistoryMutation) ResetInternalOwnerUserID() {
+	m.internal_owner_user_id = nil
+	delete(m.clearedFields, actionplanhistory.FieldInternalOwnerUserID)
+}
+
+// SetInternalOwnerGroupID sets the "internal_owner_group_id" field.
+func (m *ActionPlanHistoryMutation) SetInternalOwnerGroupID(s string) {
+	m.internal_owner_group_id = &s
+}
+
+// InternalOwnerGroupID returns the value of the "internal_owner_group_id" field in the mutation.
+func (m *ActionPlanHistoryMutation) InternalOwnerGroupID() (r string, exists bool) {
+	v := m.internal_owner_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwnerGroupID returns the old "internal_owner_group_id" field's value of the ActionPlanHistory entity.
+// If the ActionPlanHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActionPlanHistoryMutation) OldInternalOwnerGroupID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwnerGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwnerGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwnerGroupID: %w", err)
+	}
+	return oldValue.InternalOwnerGroupID, nil
+}
+
+// ClearInternalOwnerGroupID clears the value of the "internal_owner_group_id" field.
+func (m *ActionPlanHistoryMutation) ClearInternalOwnerGroupID() {
+	m.internal_owner_group_id = nil
+	m.clearedFields[actionplanhistory.FieldInternalOwnerGroupID] = struct{}{}
+}
+
+// InternalOwnerGroupIDCleared returns if the "internal_owner_group_id" field was cleared in this mutation.
+func (m *ActionPlanHistoryMutation) InternalOwnerGroupIDCleared() bool {
+	_, ok := m.clearedFields[actionplanhistory.FieldInternalOwnerGroupID]
+	return ok
+}
+
+// ResetInternalOwnerGroupID resets all changes to the "internal_owner_group_id" field.
+func (m *ActionPlanHistoryMutation) ResetInternalOwnerGroupID() {
+	m.internal_owner_group_id = nil
+	delete(m.clearedFields, actionplanhistory.FieldInternalOwnerGroupID)
+}
+
+// SetInternalOwnerIdentityHolderID sets the "internal_owner_identity_holder_id" field.
+func (m *ActionPlanHistoryMutation) SetInternalOwnerIdentityHolderID(s string) {
+	m.internal_owner_identity_holder_id = &s
+}
+
+// InternalOwnerIdentityHolderID returns the value of the "internal_owner_identity_holder_id" field in the mutation.
+func (m *ActionPlanHistoryMutation) InternalOwnerIdentityHolderID() (r string, exists bool) {
+	v := m.internal_owner_identity_holder_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwnerIdentityHolderID returns the old "internal_owner_identity_holder_id" field's value of the ActionPlanHistory entity.
+// If the ActionPlanHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActionPlanHistoryMutation) OldInternalOwnerIdentityHolderID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwnerIdentityHolderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwnerIdentityHolderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwnerIdentityHolderID: %w", err)
+	}
+	return oldValue.InternalOwnerIdentityHolderID, nil
+}
+
+// ClearInternalOwnerIdentityHolderID clears the value of the "internal_owner_identity_holder_id" field.
+func (m *ActionPlanHistoryMutation) ClearInternalOwnerIdentityHolderID() {
+	m.internal_owner_identity_holder_id = nil
+	m.clearedFields[actionplanhistory.FieldInternalOwnerIdentityHolderID] = struct{}{}
+}
+
+// InternalOwnerIdentityHolderIDCleared returns if the "internal_owner_identity_holder_id" field was cleared in this mutation.
+func (m *ActionPlanHistoryMutation) InternalOwnerIdentityHolderIDCleared() bool {
+	_, ok := m.clearedFields[actionplanhistory.FieldInternalOwnerIdentityHolderID]
+	return ok
+}
+
+// ResetInternalOwnerIdentityHolderID resets all changes to the "internal_owner_identity_holder_id" field.
+func (m *ActionPlanHistoryMutation) ResetInternalOwnerIdentityHolderID() {
+	m.internal_owner_identity_holder_id = nil
+	delete(m.clearedFields, actionplanhistory.FieldInternalOwnerIdentityHolderID)
+}
+
 // SetTitle sets the "title" field.
 func (m *ActionPlanHistoryMutation) SetTitle(s string) {
 	m.title = &s
@@ -3172,7 +3478,7 @@ func (m *ActionPlanHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ActionPlanHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 56)
+	fields := make([]string, 0, 62)
 	if m.history_time != nil {
 		fields = append(fields, actionplanhistory.FieldHistoryTime)
 	}
@@ -3223,6 +3529,12 @@ func (m *ActionPlanHistoryMutation) Fields() []string {
 	}
 	if m.integration_run_id != nil {
 		fields = append(fields, actionplanhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, actionplanhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, actionplanhistory.FieldExternalID)
 	}
 	if m.name != nil {
 		fields = append(fields, actionplanhistory.FieldName)
@@ -3308,6 +3620,18 @@ func (m *ActionPlanHistoryMutation) Fields() []string {
 	if m.workflow_eligible_marker != nil {
 		fields = append(fields, actionplanhistory.FieldWorkflowEligibleMarker)
 	}
+	if m.internal_owner != nil {
+		fields = append(fields, actionplanhistory.FieldInternalOwner)
+	}
+	if m.internal_owner_user_id != nil {
+		fields = append(fields, actionplanhistory.FieldInternalOwnerUserID)
+	}
+	if m.internal_owner_group_id != nil {
+		fields = append(fields, actionplanhistory.FieldInternalOwnerGroupID)
+	}
+	if m.internal_owner_identity_holder_id != nil {
+		fields = append(fields, actionplanhistory.FieldInternalOwnerIdentityHolderID)
+	}
 	if m.title != nil {
 		fields = append(fields, actionplanhistory.FieldTitle)
 	}
@@ -3383,6 +3707,10 @@ func (m *ActionPlanHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.ManagedBy()
 	case actionplanhistory.FieldIntegrationRunID:
 		return m.IntegrationRunID()
+	case actionplanhistory.FieldSourceKey:
+		return m.SourceKey()
+	case actionplanhistory.FieldExternalID:
+		return m.ExternalID()
 	case actionplanhistory.FieldName:
 		return m.Name()
 	case actionplanhistory.FieldStatus:
@@ -3439,6 +3767,14 @@ func (m *ActionPlanHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.ActionPlanKindID()
 	case actionplanhistory.FieldWorkflowEligibleMarker:
 		return m.WorkflowEligibleMarker()
+	case actionplanhistory.FieldInternalOwner:
+		return m.InternalOwner()
+	case actionplanhistory.FieldInternalOwnerUserID:
+		return m.InternalOwnerUserID()
+	case actionplanhistory.FieldInternalOwnerGroupID:
+		return m.InternalOwnerGroupID()
+	case actionplanhistory.FieldInternalOwnerIdentityHolderID:
+		return m.InternalOwnerIdentityHolderID()
 	case actionplanhistory.FieldTitle:
 		return m.Title()
 	case actionplanhistory.FieldDescription:
@@ -3504,6 +3840,10 @@ func (m *ActionPlanHistoryMutation) OldField(ctx context.Context, name string) (
 		return m.OldManagedBy(ctx)
 	case actionplanhistory.FieldIntegrationRunID:
 		return m.OldIntegrationRunID(ctx)
+	case actionplanhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case actionplanhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case actionplanhistory.FieldName:
 		return m.OldName(ctx)
 	case actionplanhistory.FieldStatus:
@@ -3560,6 +3900,14 @@ func (m *ActionPlanHistoryMutation) OldField(ctx context.Context, name string) (
 		return m.OldActionPlanKindID(ctx)
 	case actionplanhistory.FieldWorkflowEligibleMarker:
 		return m.OldWorkflowEligibleMarker(ctx)
+	case actionplanhistory.FieldInternalOwner:
+		return m.OldInternalOwner(ctx)
+	case actionplanhistory.FieldInternalOwnerUserID:
+		return m.OldInternalOwnerUserID(ctx)
+	case actionplanhistory.FieldInternalOwnerGroupID:
+		return m.OldInternalOwnerGroupID(ctx)
+	case actionplanhistory.FieldInternalOwnerIdentityHolderID:
+		return m.OldInternalOwnerIdentityHolderID(ctx)
 	case actionplanhistory.FieldTitle:
 		return m.OldTitle(ctx)
 	case actionplanhistory.FieldDescription:
@@ -3709,6 +4057,20 @@ func (m *ActionPlanHistoryMutation) SetField(name string, value ent.Value) error
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIntegrationRunID(v)
+		return nil
+	case actionplanhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case actionplanhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case actionplanhistory.FieldName:
 		v, ok := value.(string)
@@ -3906,6 +4268,34 @@ func (m *ActionPlanHistoryMutation) SetField(name string, value ent.Value) error
 		}
 		m.SetWorkflowEligibleMarker(v)
 		return nil
+	case actionplanhistory.FieldInternalOwner:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwner(v)
+		return nil
+	case actionplanhistory.FieldInternalOwnerUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwnerUserID(v)
+		return nil
+	case actionplanhistory.FieldInternalOwnerGroupID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwnerGroupID(v)
+		return nil
+	case actionplanhistory.FieldInternalOwnerIdentityHolderID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwnerIdentityHolderID(v)
+		return nil
 	case actionplanhistory.FieldTitle:
 		v, ok := value.(string)
 		if !ok {
@@ -4058,6 +4448,12 @@ func (m *ActionPlanHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(actionplanhistory.FieldIntegrationRunID) {
 		fields = append(fields, actionplanhistory.FieldIntegrationRunID)
 	}
+	if m.FieldCleared(actionplanhistory.FieldSourceKey) {
+		fields = append(fields, actionplanhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(actionplanhistory.FieldExternalID) {
+		fields = append(fields, actionplanhistory.FieldExternalID)
+	}
 	if m.FieldCleared(actionplanhistory.FieldStatus) {
 		fields = append(fields, actionplanhistory.FieldStatus)
 	}
@@ -4138,6 +4534,18 @@ func (m *ActionPlanHistoryMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(actionplanhistory.FieldWorkflowEligibleMarker) {
 		fields = append(fields, actionplanhistory.FieldWorkflowEligibleMarker)
+	}
+	if m.FieldCleared(actionplanhistory.FieldInternalOwner) {
+		fields = append(fields, actionplanhistory.FieldInternalOwner)
+	}
+	if m.FieldCleared(actionplanhistory.FieldInternalOwnerUserID) {
+		fields = append(fields, actionplanhistory.FieldInternalOwnerUserID)
+	}
+	if m.FieldCleared(actionplanhistory.FieldInternalOwnerGroupID) {
+		fields = append(fields, actionplanhistory.FieldInternalOwnerGroupID)
+	}
+	if m.FieldCleared(actionplanhistory.FieldInternalOwnerIdentityHolderID) {
+		fields = append(fields, actionplanhistory.FieldInternalOwnerIdentityHolderID)
 	}
 	if m.FieldCleared(actionplanhistory.FieldDescription) {
 		fields = append(fields, actionplanhistory.FieldDescription)
@@ -4222,6 +4630,12 @@ func (m *ActionPlanHistoryMutation) ClearField(name string) error {
 	case actionplanhistory.FieldIntegrationRunID:
 		m.ClearIntegrationRunID()
 		return nil
+	case actionplanhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case actionplanhistory.FieldExternalID:
+		m.ClearExternalID()
+		return nil
 	case actionplanhistory.FieldStatus:
 		m.ClearStatus()
 		return nil
@@ -4302,6 +4716,18 @@ func (m *ActionPlanHistoryMutation) ClearField(name string) error {
 		return nil
 	case actionplanhistory.FieldWorkflowEligibleMarker:
 		m.ClearWorkflowEligibleMarker()
+		return nil
+	case actionplanhistory.FieldInternalOwner:
+		m.ClearInternalOwner()
+		return nil
+	case actionplanhistory.FieldInternalOwnerUserID:
+		m.ClearInternalOwnerUserID()
+		return nil
+	case actionplanhistory.FieldInternalOwnerGroupID:
+		m.ClearInternalOwnerGroupID()
+		return nil
+	case actionplanhistory.FieldInternalOwnerIdentityHolderID:
+		m.ClearInternalOwnerIdentityHolderID()
 		return nil
 	case actionplanhistory.FieldDescription:
 		m.ClearDescription()
@@ -4386,6 +4812,12 @@ func (m *ActionPlanHistoryMutation) ResetField(name string) error {
 	case actionplanhistory.FieldIntegrationRunID:
 		m.ResetIntegrationRunID()
 		return nil
+	case actionplanhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case actionplanhistory.FieldExternalID:
+		m.ResetExternalID()
+		return nil
 	case actionplanhistory.FieldName:
 		m.ResetName()
 		return nil
@@ -4469,6 +4901,18 @@ func (m *ActionPlanHistoryMutation) ResetField(name string) error {
 		return nil
 	case actionplanhistory.FieldWorkflowEligibleMarker:
 		m.ResetWorkflowEligibleMarker()
+		return nil
+	case actionplanhistory.FieldInternalOwner:
+		m.ResetInternalOwner()
+		return nil
+	case actionplanhistory.FieldInternalOwnerUserID:
+		m.ResetInternalOwnerUserID()
+		return nil
+	case actionplanhistory.FieldInternalOwnerGroupID:
+		m.ResetInternalOwnerGroupID()
+		return nil
+	case actionplanhistory.FieldInternalOwnerIdentityHolderID:
+		m.ResetInternalOwnerIdentityHolderID()
 		return nil
 	case actionplanhistory.FieldTitle:
 		m.ResetTitle()
@@ -4558,37 +5002,44 @@ func (m *ActionPlanHistoryMutation) ResetEdge(name string) error {
 // AssessmentHistoryMutation represents an operation that mutates the AssessmentHistory nodes in the graph.
 type AssessmentHistoryMutation struct {
 	config
-	op                       Op
-	typ                      string
-	id                       *string
-	history_time             *time.Time
-	ref                      *string
-	operation                *history.OpType
-	created_at               *time.Time
-	updated_at               *time.Time
-	created_by               *string
-	updated_by               *string
-	updated_by_impersonator  *string
-	deleted_at               *time.Time
-	deleted_by               *string
-	tags                     *[]string
-	appendtags               []string
-	owner_id                 *string
-	system_owned             *bool
-	internal_notes           *string
-	system_internal_id       *string
-	workflow_eligible_marker *bool
-	name                     *string
-	assessment_type          *enums.AssessmentType
-	template_id              *string
-	jsonconfig               *map[string]interface{}
-	uischema                 *map[string]interface{}
-	response_due_duration    *int64
-	addresponse_due_duration *int64
-	clearedFields            map[string]struct{}
-	done                     bool
-	oldValue                 func(context.Context) (*AssessmentHistory, error)
-	predicates               []predicate.AssessmentHistory
+	op                        Op
+	typ                       string
+	id                        *string
+	history_time              *time.Time
+	ref                       *string
+	operation                 *history.OpType
+	created_at                *time.Time
+	updated_at                *time.Time
+	created_by                *string
+	updated_by                *string
+	updated_by_impersonator   *string
+	deleted_at                *time.Time
+	deleted_by                *string
+	tags                      *[]string
+	appendtags                []string
+	source_definition_id      *string
+	source_definition_version *string
+	source_instance_id        *string
+	managed_by                *string
+	integration_run_id        *string
+	source_key                *string
+	external_id               *string
+	owner_id                  *string
+	system_owned              *bool
+	internal_notes            *string
+	system_internal_id        *string
+	workflow_eligible_marker  *bool
+	name                      *string
+	assessment_type           *enums.AssessmentType
+	template_id               *string
+	jsonconfig                *map[string]interface{}
+	uischema                  *map[string]interface{}
+	response_due_duration     *int64
+	addresponse_due_duration  *int64
+	clearedFields             map[string]struct{}
+	done                      bool
+	oldValue                  func(context.Context) (*AssessmentHistory, error)
+	predicates                []predicate.AssessmentHistory
 }
 
 var _ ent.Mutation = (*AssessmentHistoryMutation)(nil)
@@ -5224,6 +5675,349 @@ func (m *AssessmentHistoryMutation) ResetTags() {
 	delete(m.clearedFields, assessmenthistory.FieldTags)
 }
 
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *AssessmentHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *AssessmentHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the AssessmentHistory entity.
+// If the AssessmentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssessmentHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *AssessmentHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[assessmenthistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *AssessmentHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[assessmenthistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *AssessmentHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, assessmenthistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *AssessmentHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *AssessmentHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the AssessmentHistory entity.
+// If the AssessmentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssessmentHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *AssessmentHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[assessmenthistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *AssessmentHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[assessmenthistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *AssessmentHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, assessmenthistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *AssessmentHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *AssessmentHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the AssessmentHistory entity.
+// If the AssessmentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssessmentHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *AssessmentHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[assessmenthistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *AssessmentHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[assessmenthistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *AssessmentHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, assessmenthistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *AssessmentHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *AssessmentHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the AssessmentHistory entity.
+// If the AssessmentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssessmentHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *AssessmentHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[assessmenthistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *AssessmentHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[assessmenthistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *AssessmentHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, assessmenthistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *AssessmentHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *AssessmentHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the AssessmentHistory entity.
+// If the AssessmentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssessmentHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *AssessmentHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[assessmenthistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *AssessmentHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[assessmenthistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *AssessmentHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, assessmenthistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *AssessmentHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *AssessmentHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the AssessmentHistory entity.
+// If the AssessmentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssessmentHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *AssessmentHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[assessmenthistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *AssessmentHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[assessmenthistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *AssessmentHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, assessmenthistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *AssessmentHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *AssessmentHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the AssessmentHistory entity.
+// If the AssessmentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssessmentHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *AssessmentHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[assessmenthistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *AssessmentHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[assessmenthistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *AssessmentHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, assessmenthistory.FieldExternalID)
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (m *AssessmentHistoryMutation) SetOwnerID(s string) {
 	m.owner_id = &s
@@ -5792,7 +6586,7 @@ func (m *AssessmentHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AssessmentHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 22)
+	fields := make([]string, 0, 29)
 	if m.history_time != nil {
 		fields = append(fields, assessmenthistory.FieldHistoryTime)
 	}
@@ -5825,6 +6619,27 @@ func (m *AssessmentHistoryMutation) Fields() []string {
 	}
 	if m.tags != nil {
 		fields = append(fields, assessmenthistory.FieldTags)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, assessmenthistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, assessmenthistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, assessmenthistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, assessmenthistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, assessmenthistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, assessmenthistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, assessmenthistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, assessmenthistory.FieldOwnerID)
@@ -5889,6 +6704,20 @@ func (m *AssessmentHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DeletedBy()
 	case assessmenthistory.FieldTags:
 		return m.Tags()
+	case assessmenthistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case assessmenthistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case assessmenthistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case assessmenthistory.FieldManagedBy:
+		return m.ManagedBy()
+	case assessmenthistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case assessmenthistory.FieldSourceKey:
+		return m.SourceKey()
+	case assessmenthistory.FieldExternalID:
+		return m.ExternalID()
 	case assessmenthistory.FieldOwnerID:
 		return m.OwnerID()
 	case assessmenthistory.FieldSystemOwned:
@@ -5942,6 +6771,20 @@ func (m *AssessmentHistoryMutation) OldField(ctx context.Context, name string) (
 		return m.OldDeletedBy(ctx)
 	case assessmenthistory.FieldTags:
 		return m.OldTags(ctx)
+	case assessmenthistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case assessmenthistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case assessmenthistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case assessmenthistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case assessmenthistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case assessmenthistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case assessmenthistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case assessmenthistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case assessmenthistory.FieldSystemOwned:
@@ -6049,6 +6892,55 @@ func (m *AssessmentHistoryMutation) SetField(name string, value ent.Value) error
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTags(v)
+		return nil
+	case assessmenthistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case assessmenthistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case assessmenthistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case assessmenthistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case assessmenthistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case assessmenthistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case assessmenthistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case assessmenthistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -6199,6 +7091,27 @@ func (m *AssessmentHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(assessmenthistory.FieldTags) {
 		fields = append(fields, assessmenthistory.FieldTags)
 	}
+	if m.FieldCleared(assessmenthistory.FieldSourceDefinitionID) {
+		fields = append(fields, assessmenthistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(assessmenthistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, assessmenthistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(assessmenthistory.FieldSourceInstanceID) {
+		fields = append(fields, assessmenthistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(assessmenthistory.FieldManagedBy) {
+		fields = append(fields, assessmenthistory.FieldManagedBy)
+	}
+	if m.FieldCleared(assessmenthistory.FieldIntegrationRunID) {
+		fields = append(fields, assessmenthistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(assessmenthistory.FieldSourceKey) {
+		fields = append(fields, assessmenthistory.FieldSourceKey)
+	}
+	if m.FieldCleared(assessmenthistory.FieldExternalID) {
+		fields = append(fields, assessmenthistory.FieldExternalID)
+	}
 	if m.FieldCleared(assessmenthistory.FieldOwnerID) {
 		fields = append(fields, assessmenthistory.FieldOwnerID)
 	}
@@ -6267,6 +7180,27 @@ func (m *AssessmentHistoryMutation) ClearField(name string) error {
 	case assessmenthistory.FieldTags:
 		m.ClearTags()
 		return nil
+	case assessmenthistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case assessmenthistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case assessmenthistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case assessmenthistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case assessmenthistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case assessmenthistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case assessmenthistory.FieldExternalID:
+		m.ClearExternalID()
+		return nil
 	case assessmenthistory.FieldOwnerID:
 		m.ClearOwnerID()
 		return nil
@@ -6334,6 +7268,27 @@ func (m *AssessmentHistoryMutation) ResetField(name string) error {
 		return nil
 	case assessmenthistory.FieldTags:
 		m.ResetTags()
+		return nil
+	case assessmenthistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case assessmenthistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case assessmenthistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case assessmenthistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case assessmenthistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case assessmenthistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case assessmenthistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case assessmenthistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -6423,25 +7378,32 @@ func (m *AssessmentHistoryMutation) ResetEdge(name string) error {
 // AssessmentPolicyHistoryMutation represents an operation that mutates the AssessmentPolicyHistory nodes in the graph.
 type AssessmentPolicyHistoryMutation struct {
 	config
-	op                      Op
-	typ                     string
-	id                      *string
-	history_time            *time.Time
-	ref                     *string
-	operation               *history.OpType
-	created_at              *time.Time
-	updated_at              *time.Time
-	created_by              *string
-	updated_by              *string
-	updated_by_impersonator *string
-	owner_id                *string
-	assessment_id           *string
-	internal_policy_id      *string
-	policy_revision         *string
-	clearedFields           map[string]struct{}
-	done                    bool
-	oldValue                func(context.Context) (*AssessmentPolicyHistory, error)
-	predicates              []predicate.AssessmentPolicyHistory
+	op                        Op
+	typ                       string
+	id                        *string
+	history_time              *time.Time
+	ref                       *string
+	operation                 *history.OpType
+	created_at                *time.Time
+	updated_at                *time.Time
+	created_by                *string
+	updated_by                *string
+	updated_by_impersonator   *string
+	source_definition_id      *string
+	source_definition_version *string
+	source_instance_id        *string
+	managed_by                *string
+	integration_run_id        *string
+	source_key                *string
+	external_id               *string
+	owner_id                  *string
+	assessment_id             *string
+	internal_policy_id        *string
+	policy_revision           *string
+	clearedFields             map[string]struct{}
+	done                      bool
+	oldValue                  func(context.Context) (*AssessmentPolicyHistory, error)
+	predicates                []predicate.AssessmentPolicyHistory
 }
 
 var _ ent.Mutation = (*AssessmentPolicyHistoryMutation)(nil)
@@ -6914,6 +7876,349 @@ func (m *AssessmentPolicyHistoryMutation) ResetUpdatedByImpersonator() {
 	delete(m.clearedFields, assessmentpolicyhistory.FieldUpdatedByImpersonator)
 }
 
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *AssessmentPolicyHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *AssessmentPolicyHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the AssessmentPolicyHistory entity.
+// If the AssessmentPolicyHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssessmentPolicyHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *AssessmentPolicyHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[assessmentpolicyhistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *AssessmentPolicyHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[assessmentpolicyhistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *AssessmentPolicyHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, assessmentpolicyhistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *AssessmentPolicyHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *AssessmentPolicyHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the AssessmentPolicyHistory entity.
+// If the AssessmentPolicyHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssessmentPolicyHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *AssessmentPolicyHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[assessmentpolicyhistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *AssessmentPolicyHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[assessmentpolicyhistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *AssessmentPolicyHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, assessmentpolicyhistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *AssessmentPolicyHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *AssessmentPolicyHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the AssessmentPolicyHistory entity.
+// If the AssessmentPolicyHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssessmentPolicyHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *AssessmentPolicyHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[assessmentpolicyhistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *AssessmentPolicyHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[assessmentpolicyhistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *AssessmentPolicyHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, assessmentpolicyhistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *AssessmentPolicyHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *AssessmentPolicyHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the AssessmentPolicyHistory entity.
+// If the AssessmentPolicyHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssessmentPolicyHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *AssessmentPolicyHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[assessmentpolicyhistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *AssessmentPolicyHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[assessmentpolicyhistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *AssessmentPolicyHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, assessmentpolicyhistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *AssessmentPolicyHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *AssessmentPolicyHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the AssessmentPolicyHistory entity.
+// If the AssessmentPolicyHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssessmentPolicyHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *AssessmentPolicyHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[assessmentpolicyhistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *AssessmentPolicyHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[assessmentpolicyhistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *AssessmentPolicyHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, assessmentpolicyhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *AssessmentPolicyHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *AssessmentPolicyHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the AssessmentPolicyHistory entity.
+// If the AssessmentPolicyHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssessmentPolicyHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *AssessmentPolicyHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[assessmentpolicyhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *AssessmentPolicyHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[assessmentpolicyhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *AssessmentPolicyHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, assessmentpolicyhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *AssessmentPolicyHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *AssessmentPolicyHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the AssessmentPolicyHistory entity.
+// If the AssessmentPolicyHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssessmentPolicyHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *AssessmentPolicyHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[assessmentpolicyhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *AssessmentPolicyHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[assessmentpolicyhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *AssessmentPolicyHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, assessmentpolicyhistory.FieldExternalID)
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (m *AssessmentPolicyHistoryMutation) SetOwnerID(s string) {
 	m.owner_id = &s
@@ -7118,7 +8423,7 @@ func (m *AssessmentPolicyHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AssessmentPolicyHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 19)
 	if m.history_time != nil {
 		fields = append(fields, assessmentpolicyhistory.FieldHistoryTime)
 	}
@@ -7142,6 +8447,27 @@ func (m *AssessmentPolicyHistoryMutation) Fields() []string {
 	}
 	if m.updated_by_impersonator != nil {
 		fields = append(fields, assessmentpolicyhistory.FieldUpdatedByImpersonator)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, assessmentpolicyhistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, assessmentpolicyhistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, assessmentpolicyhistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, assessmentpolicyhistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, assessmentpolicyhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, assessmentpolicyhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, assessmentpolicyhistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, assessmentpolicyhistory.FieldOwnerID)
@@ -7179,6 +8505,20 @@ func (m *AssessmentPolicyHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedBy()
 	case assessmentpolicyhistory.FieldUpdatedByImpersonator:
 		return m.UpdatedByImpersonator()
+	case assessmentpolicyhistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case assessmentpolicyhistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case assessmentpolicyhistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case assessmentpolicyhistory.FieldManagedBy:
+		return m.ManagedBy()
+	case assessmentpolicyhistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case assessmentpolicyhistory.FieldSourceKey:
+		return m.SourceKey()
+	case assessmentpolicyhistory.FieldExternalID:
+		return m.ExternalID()
 	case assessmentpolicyhistory.FieldOwnerID:
 		return m.OwnerID()
 	case assessmentpolicyhistory.FieldAssessmentID:
@@ -7212,6 +8552,20 @@ func (m *AssessmentPolicyHistoryMutation) OldField(ctx context.Context, name str
 		return m.OldUpdatedBy(ctx)
 	case assessmentpolicyhistory.FieldUpdatedByImpersonator:
 		return m.OldUpdatedByImpersonator(ctx)
+	case assessmentpolicyhistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case assessmentpolicyhistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case assessmentpolicyhistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case assessmentpolicyhistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case assessmentpolicyhistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case assessmentpolicyhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case assessmentpolicyhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case assessmentpolicyhistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case assessmentpolicyhistory.FieldAssessmentID:
@@ -7284,6 +8638,55 @@ func (m *AssessmentPolicyHistoryMutation) SetField(name string, value ent.Value)
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedByImpersonator(v)
+		return nil
+	case assessmentpolicyhistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case assessmentpolicyhistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case assessmentpolicyhistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case assessmentpolicyhistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case assessmentpolicyhistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case assessmentpolicyhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case assessmentpolicyhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case assessmentpolicyhistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -7361,6 +8764,27 @@ func (m *AssessmentPolicyHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(assessmentpolicyhistory.FieldUpdatedByImpersonator) {
 		fields = append(fields, assessmentpolicyhistory.FieldUpdatedByImpersonator)
 	}
+	if m.FieldCleared(assessmentpolicyhistory.FieldSourceDefinitionID) {
+		fields = append(fields, assessmentpolicyhistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(assessmentpolicyhistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, assessmentpolicyhistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(assessmentpolicyhistory.FieldSourceInstanceID) {
+		fields = append(fields, assessmentpolicyhistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(assessmentpolicyhistory.FieldManagedBy) {
+		fields = append(fields, assessmentpolicyhistory.FieldManagedBy)
+	}
+	if m.FieldCleared(assessmentpolicyhistory.FieldIntegrationRunID) {
+		fields = append(fields, assessmentpolicyhistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(assessmentpolicyhistory.FieldSourceKey) {
+		fields = append(fields, assessmentpolicyhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(assessmentpolicyhistory.FieldExternalID) {
+		fields = append(fields, assessmentpolicyhistory.FieldExternalID)
+	}
 	if m.FieldCleared(assessmentpolicyhistory.FieldOwnerID) {
 		fields = append(fields, assessmentpolicyhistory.FieldOwnerID)
 	}
@@ -7399,6 +8823,27 @@ func (m *AssessmentPolicyHistoryMutation) ClearField(name string) error {
 	case assessmentpolicyhistory.FieldUpdatedByImpersonator:
 		m.ClearUpdatedByImpersonator()
 		return nil
+	case assessmentpolicyhistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case assessmentpolicyhistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case assessmentpolicyhistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case assessmentpolicyhistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case assessmentpolicyhistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case assessmentpolicyhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case assessmentpolicyhistory.FieldExternalID:
+		m.ClearExternalID()
+		return nil
 	case assessmentpolicyhistory.FieldOwnerID:
 		m.ClearOwnerID()
 		return nil
@@ -7436,6 +8881,27 @@ func (m *AssessmentPolicyHistoryMutation) ResetField(name string) error {
 		return nil
 	case assessmentpolicyhistory.FieldUpdatedByImpersonator:
 		m.ResetUpdatedByImpersonator()
+		return nil
+	case assessmentpolicyhistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case assessmentpolicyhistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case assessmentpolicyhistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case assessmentpolicyhistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case assessmentpolicyhistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case assessmentpolicyhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case assessmentpolicyhistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case assessmentpolicyhistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -10220,6 +11686,8 @@ type AssetHistoryMutation struct {
 	source_instance_id                *string
 	managed_by                        *string
 	integration_run_id                *string
+	source_key                        *string
+	external_id                       *string
 	owner_id                          *string
 	internal_owner                    *string
 	internal_owner_user_id            *string
@@ -11147,6 +12615,104 @@ func (m *AssetHistoryMutation) IntegrationRunIDCleared() bool {
 func (m *AssetHistoryMutation) ResetIntegrationRunID() {
 	m.integration_run_id = nil
 	delete(m.clearedFields, assethistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *AssetHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *AssetHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the AssetHistory entity.
+// If the AssetHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *AssetHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[assethistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *AssetHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[assethistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *AssetHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, assethistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *AssetHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *AssetHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the AssetHistory entity.
+// If the AssetHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *AssetHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[assethistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *AssetHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[assethistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *AssetHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, assethistory.FieldExternalID)
 }
 
 // SetOwnerID sets the "owner_id" field.
@@ -13288,7 +14854,7 @@ func (m *AssetHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AssetHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 59)
+	fields := make([]string, 0, 61)
 	if m.history_time != nil {
 		fields = append(fields, assethistory.FieldHistoryTime)
 	}
@@ -13336,6 +14902,12 @@ func (m *AssetHistoryMutation) Fields() []string {
 	}
 	if m.integration_run_id != nil {
 		fields = append(fields, assethistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, assethistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, assethistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, assethistory.FieldOwnerID)
@@ -13506,6 +15078,10 @@ func (m *AssetHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.ManagedBy()
 	case assethistory.FieldIntegrationRunID:
 		return m.IntegrationRunID()
+	case assethistory.FieldSourceKey:
+		return m.SourceKey()
+	case assethistory.FieldExternalID:
+		return m.ExternalID()
 	case assethistory.FieldOwnerID:
 		return m.OwnerID()
 	case assethistory.FieldInternalOwner:
@@ -13633,6 +15209,10 @@ func (m *AssetHistoryMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldManagedBy(ctx)
 	case assethistory.FieldIntegrationRunID:
 		return m.OldIntegrationRunID(ctx)
+	case assethistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case assethistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case assethistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case assethistory.FieldInternalOwner:
@@ -13839,6 +15419,20 @@ func (m *AssetHistoryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIntegrationRunID(v)
+		return nil
+	case assethistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case assethistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case assethistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -14228,6 +15822,12 @@ func (m *AssetHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(assethistory.FieldIntegrationRunID) {
 		fields = append(fields, assethistory.FieldIntegrationRunID)
 	}
+	if m.FieldCleared(assethistory.FieldSourceKey) {
+		fields = append(fields, assethistory.FieldSourceKey)
+	}
+	if m.FieldCleared(assethistory.FieldExternalID) {
+		fields = append(fields, assethistory.FieldExternalID)
+	}
 	if m.FieldCleared(assethistory.FieldOwnerID) {
 		fields = append(fields, assethistory.FieldOwnerID)
 	}
@@ -14404,6 +16004,12 @@ func (m *AssetHistoryMutation) ClearField(name string) error {
 	case assethistory.FieldIntegrationRunID:
 		m.ClearIntegrationRunID()
 		return nil
+	case assethistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case assethistory.FieldExternalID:
+		m.ClearExternalID()
+		return nil
 	case assethistory.FieldOwnerID:
 		m.ClearOwnerID()
 		return nil
@@ -14579,6 +16185,12 @@ func (m *AssetHistoryMutation) ResetField(name string) error {
 		return nil
 	case assethistory.FieldIntegrationRunID:
 		m.ResetIntegrationRunID()
+		return nil
+	case assethistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case assethistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case assethistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -14780,6 +16392,13 @@ type CampaignHistoryMutation struct {
 	display_id                        *string
 	tags                              *[]string
 	appendtags                        []string
+	source_definition_id              *string
+	source_definition_version         *string
+	source_instance_id                *string
+	managed_by                        *string
+	integration_run_id                *string
+	source_key                        *string
+	external_id                       *string
 	owner_id                          *string
 	internal_owner                    *string
 	internal_owner_user_id            *string
@@ -15490,6 +17109,349 @@ func (m *CampaignHistoryMutation) ResetTags() {
 	m.tags = nil
 	m.appendtags = nil
 	delete(m.clearedFields, campaignhistory.FieldTags)
+}
+
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *CampaignHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *CampaignHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the CampaignHistory entity.
+// If the CampaignHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *CampaignHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[campaignhistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *CampaignHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[campaignhistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *CampaignHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, campaignhistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *CampaignHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *CampaignHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the CampaignHistory entity.
+// If the CampaignHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *CampaignHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[campaignhistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *CampaignHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[campaignhistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *CampaignHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, campaignhistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *CampaignHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *CampaignHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the CampaignHistory entity.
+// If the CampaignHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *CampaignHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[campaignhistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *CampaignHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[campaignhistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *CampaignHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, campaignhistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *CampaignHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *CampaignHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the CampaignHistory entity.
+// If the CampaignHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *CampaignHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[campaignhistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *CampaignHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[campaignhistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *CampaignHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, campaignhistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *CampaignHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *CampaignHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the CampaignHistory entity.
+// If the CampaignHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *CampaignHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[campaignhistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *CampaignHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[campaignhistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *CampaignHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, campaignhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *CampaignHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *CampaignHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the CampaignHistory entity.
+// If the CampaignHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *CampaignHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[campaignhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *CampaignHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[campaignhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *CampaignHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, campaignhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *CampaignHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *CampaignHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the CampaignHistory entity.
+// If the CampaignHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *CampaignHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[campaignhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *CampaignHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[campaignhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *CampaignHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, campaignhistory.FieldExternalID)
 }
 
 // SetOwnerID sets the "owner_id" field.
@@ -17190,7 +19152,7 @@ func (m *CampaignHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *CampaignHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 46)
+	fields := make([]string, 0, 53)
 	if m.history_time != nil {
 		fields = append(fields, campaignhistory.FieldHistoryTime)
 	}
@@ -17226,6 +19188,27 @@ func (m *CampaignHistoryMutation) Fields() []string {
 	}
 	if m.tags != nil {
 		fields = append(fields, campaignhistory.FieldTags)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, campaignhistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, campaignhistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, campaignhistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, campaignhistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, campaignhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, campaignhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, campaignhistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, campaignhistory.FieldOwnerID)
@@ -17361,6 +19344,20 @@ func (m *CampaignHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DisplayID()
 	case campaignhistory.FieldTags:
 		return m.Tags()
+	case campaignhistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case campaignhistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case campaignhistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case campaignhistory.FieldManagedBy:
+		return m.ManagedBy()
+	case campaignhistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case campaignhistory.FieldSourceKey:
+		return m.SourceKey()
+	case campaignhistory.FieldExternalID:
+		return m.ExternalID()
 	case campaignhistory.FieldOwnerID:
 		return m.OwnerID()
 	case campaignhistory.FieldInternalOwner:
@@ -17462,6 +19459,20 @@ func (m *CampaignHistoryMutation) OldField(ctx context.Context, name string) (en
 		return m.OldDisplayID(ctx)
 	case campaignhistory.FieldTags:
 		return m.OldTags(ctx)
+	case campaignhistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case campaignhistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case campaignhistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case campaignhistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case campaignhistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case campaignhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case campaignhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case campaignhistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case campaignhistory.FieldInternalOwner:
@@ -17622,6 +19633,55 @@ func (m *CampaignHistoryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTags(v)
+		return nil
+	case campaignhistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case campaignhistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case campaignhistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case campaignhistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case campaignhistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case campaignhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case campaignhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case campaignhistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -17957,6 +20017,27 @@ func (m *CampaignHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(campaignhistory.FieldTags) {
 		fields = append(fields, campaignhistory.FieldTags)
 	}
+	if m.FieldCleared(campaignhistory.FieldSourceDefinitionID) {
+		fields = append(fields, campaignhistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(campaignhistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, campaignhistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(campaignhistory.FieldSourceInstanceID) {
+		fields = append(fields, campaignhistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(campaignhistory.FieldManagedBy) {
+		fields = append(fields, campaignhistory.FieldManagedBy)
+	}
+	if m.FieldCleared(campaignhistory.FieldIntegrationRunID) {
+		fields = append(fields, campaignhistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(campaignhistory.FieldSourceKey) {
+		fields = append(fields, campaignhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(campaignhistory.FieldExternalID) {
+		fields = append(fields, campaignhistory.FieldExternalID)
+	}
 	if m.FieldCleared(campaignhistory.FieldOwnerID) {
 		fields = append(fields, campaignhistory.FieldOwnerID)
 	}
@@ -18084,6 +20165,27 @@ func (m *CampaignHistoryMutation) ClearField(name string) error {
 		return nil
 	case campaignhistory.FieldTags:
 		m.ClearTags()
+		return nil
+	case campaignhistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case campaignhistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case campaignhistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case campaignhistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case campaignhistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case campaignhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case campaignhistory.FieldExternalID:
+		m.ClearExternalID()
 		return nil
 	case campaignhistory.FieldOwnerID:
 		m.ClearOwnerID()
@@ -18215,6 +20317,27 @@ func (m *CampaignHistoryMutation) ResetField(name string) error {
 		return nil
 	case campaignhistory.FieldTags:
 		m.ResetTags()
+		return nil
+	case campaignhistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case campaignhistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case campaignhistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case campaignhistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case campaignhistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case campaignhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case campaignhistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case campaignhistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -20277,6 +22400,8 @@ type ContactHistoryMutation struct {
 	source_instance_id        *string
 	managed_by                *string
 	integration_run_id        *string
+	source_key                *string
+	external_id               *string
 	owner_id                  *string
 	full_name                 *string
 	title                     *string
@@ -20285,7 +22410,6 @@ type ContactHistoryMutation struct {
 	phone_number              *string
 	address                   *string
 	status                    *enums.UserStatus
-	external_id               *string
 	integration_id            *string
 	observed_at               *models.DateTime
 	clearedFields             map[string]struct{}
@@ -21172,6 +23296,104 @@ func (m *ContactHistoryMutation) ResetIntegrationRunID() {
 	delete(m.clearedFields, contacthistory.FieldIntegrationRunID)
 }
 
+// SetSourceKey sets the "source_key" field.
+func (m *ContactHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *ContactHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the ContactHistory entity.
+// If the ContactHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *ContactHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[contacthistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *ContactHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[contacthistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *ContactHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, contacthistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *ContactHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *ContactHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the ContactHistory entity.
+// If the ContactHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *ContactHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[contacthistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *ContactHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[contacthistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *ContactHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, contacthistory.FieldExternalID)
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (m *ContactHistoryMutation) SetOwnerID(s string) {
 	m.owner_id = &s
@@ -21551,55 +23773,6 @@ func (m *ContactHistoryMutation) ResetStatus() {
 	m.status = nil
 }
 
-// SetExternalID sets the "external_id" field.
-func (m *ContactHistoryMutation) SetExternalID(s string) {
-	m.external_id = &s
-}
-
-// ExternalID returns the value of the "external_id" field in the mutation.
-func (m *ContactHistoryMutation) ExternalID() (r string, exists bool) {
-	v := m.external_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldExternalID returns the old "external_id" field's value of the ContactHistory entity.
-// If the ContactHistory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ContactHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldExternalID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
-	}
-	return oldValue.ExternalID, nil
-}
-
-// ClearExternalID clears the value of the "external_id" field.
-func (m *ContactHistoryMutation) ClearExternalID() {
-	m.external_id = nil
-	m.clearedFields[contacthistory.FieldExternalID] = struct{}{}
-}
-
-// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
-func (m *ContactHistoryMutation) ExternalIDCleared() bool {
-	_, ok := m.clearedFields[contacthistory.FieldExternalID]
-	return ok
-}
-
-// ResetExternalID resets all changes to the "external_id" field.
-func (m *ContactHistoryMutation) ResetExternalID() {
-	m.external_id = nil
-	delete(m.clearedFields, contacthistory.FieldExternalID)
-}
-
 // SetIntegrationID sets the "integration_id" field.
 func (m *ContactHistoryMutation) SetIntegrationID(s string) {
 	m.integration_id = &s
@@ -21732,7 +23905,7 @@ func (m *ContactHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ContactHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 27)
+	fields := make([]string, 0, 28)
 	if m.history_time != nil {
 		fields = append(fields, contacthistory.FieldHistoryTime)
 	}
@@ -21781,6 +23954,12 @@ func (m *ContactHistoryMutation) Fields() []string {
 	if m.integration_run_id != nil {
 		fields = append(fields, contacthistory.FieldIntegrationRunID)
 	}
+	if m.source_key != nil {
+		fields = append(fields, contacthistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, contacthistory.FieldExternalID)
+	}
 	if m.owner_id != nil {
 		fields = append(fields, contacthistory.FieldOwnerID)
 	}
@@ -21804,9 +23983,6 @@ func (m *ContactHistoryMutation) Fields() []string {
 	}
 	if m.status != nil {
 		fields = append(fields, contacthistory.FieldStatus)
-	}
-	if m.external_id != nil {
-		fields = append(fields, contacthistory.FieldExternalID)
 	}
 	if m.integration_id != nil {
 		fields = append(fields, contacthistory.FieldIntegrationID)
@@ -21854,6 +24030,10 @@ func (m *ContactHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.ManagedBy()
 	case contacthistory.FieldIntegrationRunID:
 		return m.IntegrationRunID()
+	case contacthistory.FieldSourceKey:
+		return m.SourceKey()
+	case contacthistory.FieldExternalID:
+		return m.ExternalID()
 	case contacthistory.FieldOwnerID:
 		return m.OwnerID()
 	case contacthistory.FieldFullName:
@@ -21870,8 +24050,6 @@ func (m *ContactHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.Address()
 	case contacthistory.FieldStatus:
 		return m.Status()
-	case contacthistory.FieldExternalID:
-		return m.ExternalID()
 	case contacthistory.FieldIntegrationID:
 		return m.IntegrationID()
 	case contacthistory.FieldObservedAt:
@@ -21917,6 +24095,10 @@ func (m *ContactHistoryMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldManagedBy(ctx)
 	case contacthistory.FieldIntegrationRunID:
 		return m.OldIntegrationRunID(ctx)
+	case contacthistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case contacthistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case contacthistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case contacthistory.FieldFullName:
@@ -21933,8 +24115,6 @@ func (m *ContactHistoryMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldAddress(ctx)
 	case contacthistory.FieldStatus:
 		return m.OldStatus(ctx)
-	case contacthistory.FieldExternalID:
-		return m.OldExternalID(ctx)
 	case contacthistory.FieldIntegrationID:
 		return m.OldIntegrationID(ctx)
 	case contacthistory.FieldObservedAt:
@@ -22060,6 +24240,20 @@ func (m *ContactHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetIntegrationRunID(v)
 		return nil
+	case contacthistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case contacthistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
+		return nil
 	case contacthistory.FieldOwnerID:
 		v, ok := value.(string)
 		if !ok {
@@ -22115,13 +24309,6 @@ func (m *ContactHistoryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetStatus(v)
-		return nil
-	case contacthistory.FieldExternalID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetExternalID(v)
 		return nil
 	case contacthistory.FieldIntegrationID:
 		v, ok := value.(string)
@@ -22209,6 +24396,12 @@ func (m *ContactHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(contacthistory.FieldIntegrationRunID) {
 		fields = append(fields, contacthistory.FieldIntegrationRunID)
 	}
+	if m.FieldCleared(contacthistory.FieldSourceKey) {
+		fields = append(fields, contacthistory.FieldSourceKey)
+	}
+	if m.FieldCleared(contacthistory.FieldExternalID) {
+		fields = append(fields, contacthistory.FieldExternalID)
+	}
 	if m.FieldCleared(contacthistory.FieldOwnerID) {
 		fields = append(fields, contacthistory.FieldOwnerID)
 	}
@@ -22229,9 +24422,6 @@ func (m *ContactHistoryMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(contacthistory.FieldAddress) {
 		fields = append(fields, contacthistory.FieldAddress)
-	}
-	if m.FieldCleared(contacthistory.FieldExternalID) {
-		fields = append(fields, contacthistory.FieldExternalID)
 	}
 	if m.FieldCleared(contacthistory.FieldIntegrationID) {
 		fields = append(fields, contacthistory.FieldIntegrationID)
@@ -22295,6 +24485,12 @@ func (m *ContactHistoryMutation) ClearField(name string) error {
 	case contacthistory.FieldIntegrationRunID:
 		m.ClearIntegrationRunID()
 		return nil
+	case contacthistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case contacthistory.FieldExternalID:
+		m.ClearExternalID()
+		return nil
 	case contacthistory.FieldOwnerID:
 		m.ClearOwnerID()
 		return nil
@@ -22315,9 +24511,6 @@ func (m *ContactHistoryMutation) ClearField(name string) error {
 		return nil
 	case contacthistory.FieldAddress:
 		m.ClearAddress()
-		return nil
-	case contacthistory.FieldExternalID:
-		m.ClearExternalID()
 		return nil
 	case contacthistory.FieldIntegrationID:
 		m.ClearIntegrationID()
@@ -22381,6 +24574,12 @@ func (m *ContactHistoryMutation) ResetField(name string) error {
 	case contacthistory.FieldIntegrationRunID:
 		m.ResetIntegrationRunID()
 		return nil
+	case contacthistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case contacthistory.FieldExternalID:
+		m.ResetExternalID()
+		return nil
 	case contacthistory.FieldOwnerID:
 		m.ResetOwnerID()
 		return nil
@@ -22404,9 +24603,6 @@ func (m *ContactHistoryMutation) ResetField(name string) error {
 		return nil
 	case contacthistory.FieldStatus:
 		m.ResetStatus()
-		return nil
-	case contacthistory.FieldExternalID:
-		m.ResetExternalID()
 		return nil
 	case contacthistory.FieldIntegrationID:
 		m.ResetIntegrationID()
@@ -22485,6 +24681,13 @@ type ControlHistoryMutation struct {
 	display_id                    *string
 	tags                          *[]string
 	appendtags                    []string
+	source_definition_id          *string
+	source_definition_version     *string
+	source_instance_id            *string
+	managed_by                    *string
+	integration_run_id            *string
+	source_key                    *string
+	external_id                   *string
 	external_uuid                 *string
 	title                         *string
 	description                   *string
@@ -22532,6 +24735,8 @@ type ControlHistoryMutation struct {
 	system_internal_id            *string
 	control_kind_name             *string
 	control_kind_id               *string
+	control_origin_name           *string
+	control_origin_id             *string
 	environment_name              *string
 	environment_id                *string
 	scope_name                    *string
@@ -23214,6 +25419,349 @@ func (m *ControlHistoryMutation) ResetTags() {
 	m.tags = nil
 	m.appendtags = nil
 	delete(m.clearedFields, controlhistory.FieldTags)
+}
+
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *ControlHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *ControlHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the ControlHistory entity.
+// If the ControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *ControlHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[controlhistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *ControlHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[controlhistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *ControlHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, controlhistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *ControlHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *ControlHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the ControlHistory entity.
+// If the ControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *ControlHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[controlhistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *ControlHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[controlhistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *ControlHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, controlhistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *ControlHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *ControlHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the ControlHistory entity.
+// If the ControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *ControlHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[controlhistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *ControlHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[controlhistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *ControlHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, controlhistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *ControlHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *ControlHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the ControlHistory entity.
+// If the ControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *ControlHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[controlhistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *ControlHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[controlhistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *ControlHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, controlhistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *ControlHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *ControlHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the ControlHistory entity.
+// If the ControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *ControlHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[controlhistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *ControlHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[controlhistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *ControlHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, controlhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *ControlHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *ControlHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the ControlHistory entity.
+// If the ControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *ControlHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[controlhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *ControlHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[controlhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *ControlHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, controlhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *ControlHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *ControlHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the ControlHistory entity.
+// If the ControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *ControlHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[controlhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *ControlHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[controlhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *ControlHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, controlhistory.FieldExternalID)
 }
 
 // SetExternalUUID sets the "external_uuid" field.
@@ -25156,6 +27704,104 @@ func (m *ControlHistoryMutation) ResetControlKindID() {
 	delete(m.clearedFields, controlhistory.FieldControlKindID)
 }
 
+// SetControlOriginName sets the "control_origin_name" field.
+func (m *ControlHistoryMutation) SetControlOriginName(s string) {
+	m.control_origin_name = &s
+}
+
+// ControlOriginName returns the value of the "control_origin_name" field in the mutation.
+func (m *ControlHistoryMutation) ControlOriginName() (r string, exists bool) {
+	v := m.control_origin_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldControlOriginName returns the old "control_origin_name" field's value of the ControlHistory entity.
+// If the ControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlHistoryMutation) OldControlOriginName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldControlOriginName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldControlOriginName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldControlOriginName: %w", err)
+	}
+	return oldValue.ControlOriginName, nil
+}
+
+// ClearControlOriginName clears the value of the "control_origin_name" field.
+func (m *ControlHistoryMutation) ClearControlOriginName() {
+	m.control_origin_name = nil
+	m.clearedFields[controlhistory.FieldControlOriginName] = struct{}{}
+}
+
+// ControlOriginNameCleared returns if the "control_origin_name" field was cleared in this mutation.
+func (m *ControlHistoryMutation) ControlOriginNameCleared() bool {
+	_, ok := m.clearedFields[controlhistory.FieldControlOriginName]
+	return ok
+}
+
+// ResetControlOriginName resets all changes to the "control_origin_name" field.
+func (m *ControlHistoryMutation) ResetControlOriginName() {
+	m.control_origin_name = nil
+	delete(m.clearedFields, controlhistory.FieldControlOriginName)
+}
+
+// SetControlOriginID sets the "control_origin_id" field.
+func (m *ControlHistoryMutation) SetControlOriginID(s string) {
+	m.control_origin_id = &s
+}
+
+// ControlOriginID returns the value of the "control_origin_id" field in the mutation.
+func (m *ControlHistoryMutation) ControlOriginID() (r string, exists bool) {
+	v := m.control_origin_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldControlOriginID returns the old "control_origin_id" field's value of the ControlHistory entity.
+// If the ControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlHistoryMutation) OldControlOriginID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldControlOriginID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldControlOriginID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldControlOriginID: %w", err)
+	}
+	return oldValue.ControlOriginID, nil
+}
+
+// ClearControlOriginID clears the value of the "control_origin_id" field.
+func (m *ControlHistoryMutation) ClearControlOriginID() {
+	m.control_origin_id = nil
+	m.clearedFields[controlhistory.FieldControlOriginID] = struct{}{}
+}
+
+// ControlOriginIDCleared returns if the "control_origin_id" field was cleared in this mutation.
+func (m *ControlHistoryMutation) ControlOriginIDCleared() bool {
+	_, ok := m.clearedFields[controlhistory.FieldControlOriginID]
+	return ok
+}
+
+// ResetControlOriginID resets all changes to the "control_origin_id" field.
+func (m *ControlHistoryMutation) ResetControlOriginID() {
+	m.control_origin_id = nil
+	delete(m.clearedFields, controlhistory.FieldControlOriginID)
+}
+
 // SetEnvironmentName sets the "environment_name" field.
 func (m *ControlHistoryMutation) SetEnvironmentName(s string) {
 	m.environment_name = &s
@@ -25618,7 +28264,7 @@ func (m *ControlHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ControlHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 57)
+	fields := make([]string, 0, 66)
 	if m.history_time != nil {
 		fields = append(fields, controlhistory.FieldHistoryTime)
 	}
@@ -25654,6 +28300,27 @@ func (m *ControlHistoryMutation) Fields() []string {
 	}
 	if m.tags != nil {
 		fields = append(fields, controlhistory.FieldTags)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, controlhistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, controlhistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, controlhistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, controlhistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, controlhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, controlhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, controlhistory.FieldExternalID)
 	}
 	if m.external_uuid != nil {
 		fields = append(fields, controlhistory.FieldExternalUUID)
@@ -25763,6 +28430,12 @@ func (m *ControlHistoryMutation) Fields() []string {
 	if m.control_kind_id != nil {
 		fields = append(fields, controlhistory.FieldControlKindID)
 	}
+	if m.control_origin_name != nil {
+		fields = append(fields, controlhistory.FieldControlOriginName)
+	}
+	if m.control_origin_id != nil {
+		fields = append(fields, controlhistory.FieldControlOriginID)
+	}
 	if m.environment_name != nil {
 		fields = append(fields, controlhistory.FieldEnvironmentName)
 	}
@@ -25822,6 +28495,20 @@ func (m *ControlHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DisplayID()
 	case controlhistory.FieldTags:
 		return m.Tags()
+	case controlhistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case controlhistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case controlhistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case controlhistory.FieldManagedBy:
+		return m.ManagedBy()
+	case controlhistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case controlhistory.FieldSourceKey:
+		return m.SourceKey()
+	case controlhistory.FieldExternalID:
+		return m.ExternalID()
 	case controlhistory.FieldExternalUUID:
 		return m.ExternalUUID()
 	case controlhistory.FieldTitle:
@@ -25894,6 +28581,10 @@ func (m *ControlHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.ControlKindName()
 	case controlhistory.FieldControlKindID:
 		return m.ControlKindID()
+	case controlhistory.FieldControlOriginName:
+		return m.ControlOriginName()
+	case controlhistory.FieldControlOriginID:
+		return m.ControlOriginID()
 	case controlhistory.FieldEnvironmentName:
 		return m.EnvironmentName()
 	case controlhistory.FieldEnvironmentID:
@@ -25945,6 +28636,20 @@ func (m *ControlHistoryMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldDisplayID(ctx)
 	case controlhistory.FieldTags:
 		return m.OldTags(ctx)
+	case controlhistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case controlhistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case controlhistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case controlhistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case controlhistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case controlhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case controlhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case controlhistory.FieldExternalUUID:
 		return m.OldExternalUUID(ctx)
 	case controlhistory.FieldTitle:
@@ -26017,6 +28722,10 @@ func (m *ControlHistoryMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldControlKindName(ctx)
 	case controlhistory.FieldControlKindID:
 		return m.OldControlKindID(ctx)
+	case controlhistory.FieldControlOriginName:
+		return m.OldControlOriginName(ctx)
+	case controlhistory.FieldControlOriginID:
+		return m.OldControlOriginID(ctx)
 	case controlhistory.FieldEnvironmentName:
 		return m.OldEnvironmentName(ctx)
 	case controlhistory.FieldEnvironmentID:
@@ -26127,6 +28836,55 @@ func (m *ControlHistoryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTags(v)
+		return nil
+	case controlhistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case controlhistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case controlhistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case controlhistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case controlhistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case controlhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case controlhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case controlhistory.FieldExternalUUID:
 		v, ok := value.(string)
@@ -26380,6 +29138,20 @@ func (m *ControlHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetControlKindID(v)
 		return nil
+	case controlhistory.FieldControlOriginName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetControlOriginName(v)
+		return nil
+	case controlhistory.FieldControlOriginID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetControlOriginID(v)
+		return nil
 	case controlhistory.FieldEnvironmentName:
 		v, ok := value.(string)
 		if !ok {
@@ -26500,6 +29272,27 @@ func (m *ControlHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(controlhistory.FieldTags) {
 		fields = append(fields, controlhistory.FieldTags)
 	}
+	if m.FieldCleared(controlhistory.FieldSourceDefinitionID) {
+		fields = append(fields, controlhistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(controlhistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, controlhistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(controlhistory.FieldSourceInstanceID) {
+		fields = append(fields, controlhistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(controlhistory.FieldManagedBy) {
+		fields = append(fields, controlhistory.FieldManagedBy)
+	}
+	if m.FieldCleared(controlhistory.FieldIntegrationRunID) {
+		fields = append(fields, controlhistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(controlhistory.FieldSourceKey) {
+		fields = append(fields, controlhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(controlhistory.FieldExternalID) {
+		fields = append(fields, controlhistory.FieldExternalID)
+	}
 	if m.FieldCleared(controlhistory.FieldExternalUUID) {
 		fields = append(fields, controlhistory.FieldExternalUUID)
 	}
@@ -26608,6 +29401,12 @@ func (m *ControlHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(controlhistory.FieldControlKindID) {
 		fields = append(fields, controlhistory.FieldControlKindID)
 	}
+	if m.FieldCleared(controlhistory.FieldControlOriginName) {
+		fields = append(fields, controlhistory.FieldControlOriginName)
+	}
+	if m.FieldCleared(controlhistory.FieldControlOriginID) {
+		fields = append(fields, controlhistory.FieldControlOriginID)
+	}
 	if m.FieldCleared(controlhistory.FieldEnvironmentName) {
 		fields = append(fields, controlhistory.FieldEnvironmentName)
 	}
@@ -26672,6 +29471,27 @@ func (m *ControlHistoryMutation) ClearField(name string) error {
 		return nil
 	case controlhistory.FieldTags:
 		m.ClearTags()
+		return nil
+	case controlhistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case controlhistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case controlhistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case controlhistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case controlhistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case controlhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case controlhistory.FieldExternalID:
+		m.ClearExternalID()
 		return nil
 	case controlhistory.FieldExternalUUID:
 		m.ClearExternalUUID()
@@ -26781,6 +29601,12 @@ func (m *ControlHistoryMutation) ClearField(name string) error {
 	case controlhistory.FieldControlKindID:
 		m.ClearControlKindID()
 		return nil
+	case controlhistory.FieldControlOriginName:
+		m.ClearControlOriginName()
+		return nil
+	case controlhistory.FieldControlOriginID:
+		m.ClearControlOriginID()
+		return nil
 	case controlhistory.FieldEnvironmentName:
 		m.ClearEnvironmentName()
 		return nil
@@ -26848,6 +29674,27 @@ func (m *ControlHistoryMutation) ResetField(name string) error {
 		return nil
 	case controlhistory.FieldTags:
 		m.ResetTags()
+		return nil
+	case controlhistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case controlhistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case controlhistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case controlhistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case controlhistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case controlhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case controlhistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case controlhistory.FieldExternalUUID:
 		m.ResetExternalUUID()
@@ -26957,6 +29804,12 @@ func (m *ControlHistoryMutation) ResetField(name string) error {
 	case controlhistory.FieldControlKindID:
 		m.ResetControlKindID()
 		return nil
+	case controlhistory.FieldControlOriginName:
+		m.ResetControlOriginName()
+		return nil
+	case controlhistory.FieldControlOriginID:
+		m.ResetControlOriginID()
+		return nil
 	case controlhistory.FieldEnvironmentName:
 		m.ResetEnvironmentName()
 		return nil
@@ -27039,36 +29892,52 @@ func (m *ControlHistoryMutation) ResetEdge(name string) error {
 // ControlImplementationHistoryMutation represents an operation that mutates the ControlImplementationHistory nodes in the graph.
 type ControlImplementationHistoryMutation struct {
 	config
-	op                      Op
-	typ                     string
-	id                      *string
-	history_time            *time.Time
-	ref                     *string
-	operation               *history.OpType
-	created_at              *time.Time
-	updated_at              *time.Time
-	created_by              *string
-	updated_by              *string
-	updated_by_impersonator *string
-	deleted_at              *time.Time
-	deleted_by              *string
-	tags                    *[]string
-	appendtags              []string
-	owner_id                *string
-	system_owned            *bool
-	internal_notes          *string
-	system_internal_id      *string
-	status                  *enums.DocumentStatus
-	implementation_date     *time.Time
-	verified                *bool
-	verification_date       *time.Time
-	details                 *string
-	details_json            *[]interface{}
-	appenddetails_json      []interface{}
-	clearedFields           map[string]struct{}
-	done                    bool
-	oldValue                func(context.Context) (*ControlImplementationHistory, error)
-	predicates              []predicate.ControlImplementationHistory
+	op                                Op
+	typ                               string
+	id                                *string
+	history_time                      *time.Time
+	ref                               *string
+	operation                         *history.OpType
+	created_at                        *time.Time
+	updated_at                        *time.Time
+	created_by                        *string
+	updated_by                        *string
+	updated_by_impersonator           *string
+	deleted_at                        *time.Time
+	deleted_by                        *string
+	tags                              *[]string
+	appendtags                        []string
+	source_definition_id              *string
+	source_definition_version         *string
+	source_instance_id                *string
+	managed_by                        *string
+	integration_run_id                *string
+	source_key                        *string
+	external_id                       *string
+	owner_id                          *string
+	internal_owner                    *string
+	internal_owner_user_id            *string
+	internal_owner_group_id           *string
+	internal_owner_identity_holder_id *string
+	delegate_name                     *string
+	delegate_user_id                  *string
+	delegate_group_id                 *string
+	delegate_identity_holder_id       *string
+	system_owned                      *bool
+	internal_notes                    *string
+	system_internal_id                *string
+	title                             *string
+	status                            *enums.DocumentStatus
+	implementation_date               *time.Time
+	verified                          *bool
+	verification_date                 *time.Time
+	details                           *string
+	details_json                      *[]interface{}
+	appenddetails_json                []interface{}
+	clearedFields                     map[string]struct{}
+	done                              bool
+	oldValue                          func(context.Context) (*ControlImplementationHistory, error)
+	predicates                        []predicate.ControlImplementationHistory
 }
 
 var _ ent.Mutation = (*ControlImplementationHistoryMutation)(nil)
@@ -27704,6 +30573,349 @@ func (m *ControlImplementationHistoryMutation) ResetTags() {
 	delete(m.clearedFields, controlimplementationhistory.FieldTags)
 }
 
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *ControlImplementationHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *ControlImplementationHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *ControlImplementationHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[controlimplementationhistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *ControlImplementationHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *ControlImplementationHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *ControlImplementationHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *ControlImplementationHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[controlimplementationhistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *ControlImplementationHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *ControlImplementationHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *ControlImplementationHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *ControlImplementationHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[controlimplementationhistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *ControlImplementationHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *ControlImplementationHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *ControlImplementationHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *ControlImplementationHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[controlimplementationhistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *ControlImplementationHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *ControlImplementationHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *ControlImplementationHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *ControlImplementationHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[controlimplementationhistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *ControlImplementationHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *ControlImplementationHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *ControlImplementationHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *ControlImplementationHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[controlimplementationhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *ControlImplementationHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *ControlImplementationHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *ControlImplementationHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *ControlImplementationHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[controlimplementationhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *ControlImplementationHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldExternalID)
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (m *ControlImplementationHistoryMutation) SetOwnerID(s string) {
 	m.owner_id = &s
@@ -27751,6 +30963,398 @@ func (m *ControlImplementationHistoryMutation) OwnerIDCleared() bool {
 func (m *ControlImplementationHistoryMutation) ResetOwnerID() {
 	m.owner_id = nil
 	delete(m.clearedFields, controlimplementationhistory.FieldOwnerID)
+}
+
+// SetInternalOwner sets the "internal_owner" field.
+func (m *ControlImplementationHistoryMutation) SetInternalOwner(s string) {
+	m.internal_owner = &s
+}
+
+// InternalOwner returns the value of the "internal_owner" field in the mutation.
+func (m *ControlImplementationHistoryMutation) InternalOwner() (r string, exists bool) {
+	v := m.internal_owner
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwner returns the old "internal_owner" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldInternalOwner(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwner is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwner requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwner: %w", err)
+	}
+	return oldValue.InternalOwner, nil
+}
+
+// ClearInternalOwner clears the value of the "internal_owner" field.
+func (m *ControlImplementationHistoryMutation) ClearInternalOwner() {
+	m.internal_owner = nil
+	m.clearedFields[controlimplementationhistory.FieldInternalOwner] = struct{}{}
+}
+
+// InternalOwnerCleared returns if the "internal_owner" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) InternalOwnerCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldInternalOwner]
+	return ok
+}
+
+// ResetInternalOwner resets all changes to the "internal_owner" field.
+func (m *ControlImplementationHistoryMutation) ResetInternalOwner() {
+	m.internal_owner = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldInternalOwner)
+}
+
+// SetInternalOwnerUserID sets the "internal_owner_user_id" field.
+func (m *ControlImplementationHistoryMutation) SetInternalOwnerUserID(s string) {
+	m.internal_owner_user_id = &s
+}
+
+// InternalOwnerUserID returns the value of the "internal_owner_user_id" field in the mutation.
+func (m *ControlImplementationHistoryMutation) InternalOwnerUserID() (r string, exists bool) {
+	v := m.internal_owner_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwnerUserID returns the old "internal_owner_user_id" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldInternalOwnerUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwnerUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwnerUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwnerUserID: %w", err)
+	}
+	return oldValue.InternalOwnerUserID, nil
+}
+
+// ClearInternalOwnerUserID clears the value of the "internal_owner_user_id" field.
+func (m *ControlImplementationHistoryMutation) ClearInternalOwnerUserID() {
+	m.internal_owner_user_id = nil
+	m.clearedFields[controlimplementationhistory.FieldInternalOwnerUserID] = struct{}{}
+}
+
+// InternalOwnerUserIDCleared returns if the "internal_owner_user_id" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) InternalOwnerUserIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldInternalOwnerUserID]
+	return ok
+}
+
+// ResetInternalOwnerUserID resets all changes to the "internal_owner_user_id" field.
+func (m *ControlImplementationHistoryMutation) ResetInternalOwnerUserID() {
+	m.internal_owner_user_id = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldInternalOwnerUserID)
+}
+
+// SetInternalOwnerGroupID sets the "internal_owner_group_id" field.
+func (m *ControlImplementationHistoryMutation) SetInternalOwnerGroupID(s string) {
+	m.internal_owner_group_id = &s
+}
+
+// InternalOwnerGroupID returns the value of the "internal_owner_group_id" field in the mutation.
+func (m *ControlImplementationHistoryMutation) InternalOwnerGroupID() (r string, exists bool) {
+	v := m.internal_owner_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwnerGroupID returns the old "internal_owner_group_id" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldInternalOwnerGroupID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwnerGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwnerGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwnerGroupID: %w", err)
+	}
+	return oldValue.InternalOwnerGroupID, nil
+}
+
+// ClearInternalOwnerGroupID clears the value of the "internal_owner_group_id" field.
+func (m *ControlImplementationHistoryMutation) ClearInternalOwnerGroupID() {
+	m.internal_owner_group_id = nil
+	m.clearedFields[controlimplementationhistory.FieldInternalOwnerGroupID] = struct{}{}
+}
+
+// InternalOwnerGroupIDCleared returns if the "internal_owner_group_id" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) InternalOwnerGroupIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldInternalOwnerGroupID]
+	return ok
+}
+
+// ResetInternalOwnerGroupID resets all changes to the "internal_owner_group_id" field.
+func (m *ControlImplementationHistoryMutation) ResetInternalOwnerGroupID() {
+	m.internal_owner_group_id = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldInternalOwnerGroupID)
+}
+
+// SetInternalOwnerIdentityHolderID sets the "internal_owner_identity_holder_id" field.
+func (m *ControlImplementationHistoryMutation) SetInternalOwnerIdentityHolderID(s string) {
+	m.internal_owner_identity_holder_id = &s
+}
+
+// InternalOwnerIdentityHolderID returns the value of the "internal_owner_identity_holder_id" field in the mutation.
+func (m *ControlImplementationHistoryMutation) InternalOwnerIdentityHolderID() (r string, exists bool) {
+	v := m.internal_owner_identity_holder_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwnerIdentityHolderID returns the old "internal_owner_identity_holder_id" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldInternalOwnerIdentityHolderID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwnerIdentityHolderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwnerIdentityHolderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwnerIdentityHolderID: %w", err)
+	}
+	return oldValue.InternalOwnerIdentityHolderID, nil
+}
+
+// ClearInternalOwnerIdentityHolderID clears the value of the "internal_owner_identity_holder_id" field.
+func (m *ControlImplementationHistoryMutation) ClearInternalOwnerIdentityHolderID() {
+	m.internal_owner_identity_holder_id = nil
+	m.clearedFields[controlimplementationhistory.FieldInternalOwnerIdentityHolderID] = struct{}{}
+}
+
+// InternalOwnerIdentityHolderIDCleared returns if the "internal_owner_identity_holder_id" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) InternalOwnerIdentityHolderIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldInternalOwnerIdentityHolderID]
+	return ok
+}
+
+// ResetInternalOwnerIdentityHolderID resets all changes to the "internal_owner_identity_holder_id" field.
+func (m *ControlImplementationHistoryMutation) ResetInternalOwnerIdentityHolderID() {
+	m.internal_owner_identity_holder_id = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldInternalOwnerIdentityHolderID)
+}
+
+// SetDelegateName sets the "delegate_name" field.
+func (m *ControlImplementationHistoryMutation) SetDelegateName(s string) {
+	m.delegate_name = &s
+}
+
+// DelegateName returns the value of the "delegate_name" field in the mutation.
+func (m *ControlImplementationHistoryMutation) DelegateName() (r string, exists bool) {
+	v := m.delegate_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateName returns the old "delegate_name" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldDelegateName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateName: %w", err)
+	}
+	return oldValue.DelegateName, nil
+}
+
+// ClearDelegateName clears the value of the "delegate_name" field.
+func (m *ControlImplementationHistoryMutation) ClearDelegateName() {
+	m.delegate_name = nil
+	m.clearedFields[controlimplementationhistory.FieldDelegateName] = struct{}{}
+}
+
+// DelegateNameCleared returns if the "delegate_name" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) DelegateNameCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldDelegateName]
+	return ok
+}
+
+// ResetDelegateName resets all changes to the "delegate_name" field.
+func (m *ControlImplementationHistoryMutation) ResetDelegateName() {
+	m.delegate_name = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldDelegateName)
+}
+
+// SetDelegateUserID sets the "delegate_user_id" field.
+func (m *ControlImplementationHistoryMutation) SetDelegateUserID(s string) {
+	m.delegate_user_id = &s
+}
+
+// DelegateUserID returns the value of the "delegate_user_id" field in the mutation.
+func (m *ControlImplementationHistoryMutation) DelegateUserID() (r string, exists bool) {
+	v := m.delegate_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateUserID returns the old "delegate_user_id" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldDelegateUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateUserID: %w", err)
+	}
+	return oldValue.DelegateUserID, nil
+}
+
+// ClearDelegateUserID clears the value of the "delegate_user_id" field.
+func (m *ControlImplementationHistoryMutation) ClearDelegateUserID() {
+	m.delegate_user_id = nil
+	m.clearedFields[controlimplementationhistory.FieldDelegateUserID] = struct{}{}
+}
+
+// DelegateUserIDCleared returns if the "delegate_user_id" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) DelegateUserIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldDelegateUserID]
+	return ok
+}
+
+// ResetDelegateUserID resets all changes to the "delegate_user_id" field.
+func (m *ControlImplementationHistoryMutation) ResetDelegateUserID() {
+	m.delegate_user_id = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldDelegateUserID)
+}
+
+// SetDelegateGroupID sets the "delegate_group_id" field.
+func (m *ControlImplementationHistoryMutation) SetDelegateGroupID(s string) {
+	m.delegate_group_id = &s
+}
+
+// DelegateGroupID returns the value of the "delegate_group_id" field in the mutation.
+func (m *ControlImplementationHistoryMutation) DelegateGroupID() (r string, exists bool) {
+	v := m.delegate_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateGroupID returns the old "delegate_group_id" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldDelegateGroupID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateGroupID: %w", err)
+	}
+	return oldValue.DelegateGroupID, nil
+}
+
+// ClearDelegateGroupID clears the value of the "delegate_group_id" field.
+func (m *ControlImplementationHistoryMutation) ClearDelegateGroupID() {
+	m.delegate_group_id = nil
+	m.clearedFields[controlimplementationhistory.FieldDelegateGroupID] = struct{}{}
+}
+
+// DelegateGroupIDCleared returns if the "delegate_group_id" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) DelegateGroupIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldDelegateGroupID]
+	return ok
+}
+
+// ResetDelegateGroupID resets all changes to the "delegate_group_id" field.
+func (m *ControlImplementationHistoryMutation) ResetDelegateGroupID() {
+	m.delegate_group_id = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldDelegateGroupID)
+}
+
+// SetDelegateIdentityHolderID sets the "delegate_identity_holder_id" field.
+func (m *ControlImplementationHistoryMutation) SetDelegateIdentityHolderID(s string) {
+	m.delegate_identity_holder_id = &s
+}
+
+// DelegateIdentityHolderID returns the value of the "delegate_identity_holder_id" field in the mutation.
+func (m *ControlImplementationHistoryMutation) DelegateIdentityHolderID() (r string, exists bool) {
+	v := m.delegate_identity_holder_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateIdentityHolderID returns the old "delegate_identity_holder_id" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldDelegateIdentityHolderID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateIdentityHolderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateIdentityHolderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateIdentityHolderID: %w", err)
+	}
+	return oldValue.DelegateIdentityHolderID, nil
+}
+
+// ClearDelegateIdentityHolderID clears the value of the "delegate_identity_holder_id" field.
+func (m *ControlImplementationHistoryMutation) ClearDelegateIdentityHolderID() {
+	m.delegate_identity_holder_id = nil
+	m.clearedFields[controlimplementationhistory.FieldDelegateIdentityHolderID] = struct{}{}
+}
+
+// DelegateIdentityHolderIDCleared returns if the "delegate_identity_holder_id" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) DelegateIdentityHolderIDCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldDelegateIdentityHolderID]
+	return ok
+}
+
+// ResetDelegateIdentityHolderID resets all changes to the "delegate_identity_holder_id" field.
+func (m *ControlImplementationHistoryMutation) ResetDelegateIdentityHolderID() {
+	m.delegate_identity_holder_id = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldDelegateIdentityHolderID)
 }
 
 // SetSystemOwned sets the "system_owned" field.
@@ -27898,6 +31502,55 @@ func (m *ControlImplementationHistoryMutation) SystemInternalIDCleared() bool {
 func (m *ControlImplementationHistoryMutation) ResetSystemInternalID() {
 	m.system_internal_id = nil
 	delete(m.clearedFields, controlimplementationhistory.FieldSystemInternalID)
+}
+
+// SetTitle sets the "title" field.
+func (m *ControlImplementationHistoryMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *ControlImplementationHistoryMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ClearTitle clears the value of the "title" field.
+func (m *ControlImplementationHistoryMutation) ClearTitle() {
+	m.title = nil
+	m.clearedFields[controlimplementationhistory.FieldTitle] = struct{}{}
+}
+
+// TitleCleared returns if the "title" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) TitleCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldTitle]
+	return ok
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *ControlImplementationHistoryMutation) ResetTitle() {
+	m.title = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldTitle)
 }
 
 // SetStatus sets the "status" field.
@@ -28244,7 +31897,7 @@ func (m *ControlImplementationHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ControlImplementationHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 21)
+	fields := make([]string, 0, 37)
 	if m.history_time != nil {
 		fields = append(fields, controlimplementationhistory.FieldHistoryTime)
 	}
@@ -28278,8 +31931,53 @@ func (m *ControlImplementationHistoryMutation) Fields() []string {
 	if m.tags != nil {
 		fields = append(fields, controlimplementationhistory.FieldTags)
 	}
+	if m.source_definition_id != nil {
+		fields = append(fields, controlimplementationhistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, controlimplementationhistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, controlimplementationhistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, controlimplementationhistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, controlimplementationhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, controlimplementationhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, controlimplementationhistory.FieldExternalID)
+	}
 	if m.owner_id != nil {
 		fields = append(fields, controlimplementationhistory.FieldOwnerID)
+	}
+	if m.internal_owner != nil {
+		fields = append(fields, controlimplementationhistory.FieldInternalOwner)
+	}
+	if m.internal_owner_user_id != nil {
+		fields = append(fields, controlimplementationhistory.FieldInternalOwnerUserID)
+	}
+	if m.internal_owner_group_id != nil {
+		fields = append(fields, controlimplementationhistory.FieldInternalOwnerGroupID)
+	}
+	if m.internal_owner_identity_holder_id != nil {
+		fields = append(fields, controlimplementationhistory.FieldInternalOwnerIdentityHolderID)
+	}
+	if m.delegate_name != nil {
+		fields = append(fields, controlimplementationhistory.FieldDelegateName)
+	}
+	if m.delegate_user_id != nil {
+		fields = append(fields, controlimplementationhistory.FieldDelegateUserID)
+	}
+	if m.delegate_group_id != nil {
+		fields = append(fields, controlimplementationhistory.FieldDelegateGroupID)
+	}
+	if m.delegate_identity_holder_id != nil {
+		fields = append(fields, controlimplementationhistory.FieldDelegateIdentityHolderID)
 	}
 	if m.system_owned != nil {
 		fields = append(fields, controlimplementationhistory.FieldSystemOwned)
@@ -28289,6 +31987,9 @@ func (m *ControlImplementationHistoryMutation) Fields() []string {
 	}
 	if m.system_internal_id != nil {
 		fields = append(fields, controlimplementationhistory.FieldSystemInternalID)
+	}
+	if m.title != nil {
+		fields = append(fields, controlimplementationhistory.FieldTitle)
 	}
 	if m.status != nil {
 		fields = append(fields, controlimplementationhistory.FieldStatus)
@@ -28338,14 +32039,46 @@ func (m *ControlImplementationHistoryMutation) Field(name string) (ent.Value, bo
 		return m.DeletedBy()
 	case controlimplementationhistory.FieldTags:
 		return m.Tags()
+	case controlimplementationhistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case controlimplementationhistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case controlimplementationhistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case controlimplementationhistory.FieldManagedBy:
+		return m.ManagedBy()
+	case controlimplementationhistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case controlimplementationhistory.FieldSourceKey:
+		return m.SourceKey()
+	case controlimplementationhistory.FieldExternalID:
+		return m.ExternalID()
 	case controlimplementationhistory.FieldOwnerID:
 		return m.OwnerID()
+	case controlimplementationhistory.FieldInternalOwner:
+		return m.InternalOwner()
+	case controlimplementationhistory.FieldInternalOwnerUserID:
+		return m.InternalOwnerUserID()
+	case controlimplementationhistory.FieldInternalOwnerGroupID:
+		return m.InternalOwnerGroupID()
+	case controlimplementationhistory.FieldInternalOwnerIdentityHolderID:
+		return m.InternalOwnerIdentityHolderID()
+	case controlimplementationhistory.FieldDelegateName:
+		return m.DelegateName()
+	case controlimplementationhistory.FieldDelegateUserID:
+		return m.DelegateUserID()
+	case controlimplementationhistory.FieldDelegateGroupID:
+		return m.DelegateGroupID()
+	case controlimplementationhistory.FieldDelegateIdentityHolderID:
+		return m.DelegateIdentityHolderID()
 	case controlimplementationhistory.FieldSystemOwned:
 		return m.SystemOwned()
 	case controlimplementationhistory.FieldInternalNotes:
 		return m.InternalNotes()
 	case controlimplementationhistory.FieldSystemInternalID:
 		return m.SystemInternalID()
+	case controlimplementationhistory.FieldTitle:
+		return m.Title()
 	case controlimplementationhistory.FieldStatus:
 		return m.Status()
 	case controlimplementationhistory.FieldImplementationDate:
@@ -28389,14 +32122,46 @@ func (m *ControlImplementationHistoryMutation) OldField(ctx context.Context, nam
 		return m.OldDeletedBy(ctx)
 	case controlimplementationhistory.FieldTags:
 		return m.OldTags(ctx)
+	case controlimplementationhistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case controlimplementationhistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case controlimplementationhistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case controlimplementationhistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case controlimplementationhistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case controlimplementationhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case controlimplementationhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case controlimplementationhistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
+	case controlimplementationhistory.FieldInternalOwner:
+		return m.OldInternalOwner(ctx)
+	case controlimplementationhistory.FieldInternalOwnerUserID:
+		return m.OldInternalOwnerUserID(ctx)
+	case controlimplementationhistory.FieldInternalOwnerGroupID:
+		return m.OldInternalOwnerGroupID(ctx)
+	case controlimplementationhistory.FieldInternalOwnerIdentityHolderID:
+		return m.OldInternalOwnerIdentityHolderID(ctx)
+	case controlimplementationhistory.FieldDelegateName:
+		return m.OldDelegateName(ctx)
+	case controlimplementationhistory.FieldDelegateUserID:
+		return m.OldDelegateUserID(ctx)
+	case controlimplementationhistory.FieldDelegateGroupID:
+		return m.OldDelegateGroupID(ctx)
+	case controlimplementationhistory.FieldDelegateIdentityHolderID:
+		return m.OldDelegateIdentityHolderID(ctx)
 	case controlimplementationhistory.FieldSystemOwned:
 		return m.OldSystemOwned(ctx)
 	case controlimplementationhistory.FieldInternalNotes:
 		return m.OldInternalNotes(ctx)
 	case controlimplementationhistory.FieldSystemInternalID:
 		return m.OldSystemInternalID(ctx)
+	case controlimplementationhistory.FieldTitle:
+		return m.OldTitle(ctx)
 	case controlimplementationhistory.FieldStatus:
 		return m.OldStatus(ctx)
 	case controlimplementationhistory.FieldImplementationDate:
@@ -28495,12 +32260,117 @@ func (m *ControlImplementationHistoryMutation) SetField(name string, value ent.V
 		}
 		m.SetTags(v)
 		return nil
+	case controlimplementationhistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case controlimplementationhistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case controlimplementationhistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case controlimplementationhistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case controlimplementationhistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case controlimplementationhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case controlimplementationhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
+		return nil
 	case controlimplementationhistory.FieldOwnerID:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOwnerID(v)
+		return nil
+	case controlimplementationhistory.FieldInternalOwner:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwner(v)
+		return nil
+	case controlimplementationhistory.FieldInternalOwnerUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwnerUserID(v)
+		return nil
+	case controlimplementationhistory.FieldInternalOwnerGroupID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwnerGroupID(v)
+		return nil
+	case controlimplementationhistory.FieldInternalOwnerIdentityHolderID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwnerIdentityHolderID(v)
+		return nil
+	case controlimplementationhistory.FieldDelegateName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateName(v)
+		return nil
+	case controlimplementationhistory.FieldDelegateUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateUserID(v)
+		return nil
+	case controlimplementationhistory.FieldDelegateGroupID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateGroupID(v)
+		return nil
+	case controlimplementationhistory.FieldDelegateIdentityHolderID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateIdentityHolderID(v)
 		return nil
 	case controlimplementationhistory.FieldSystemOwned:
 		v, ok := value.(bool)
@@ -28522,6 +32392,13 @@ func (m *ControlImplementationHistoryMutation) SetField(name string, value ent.V
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSystemInternalID(v)
+		return nil
+	case controlimplementationhistory.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
 		return nil
 	case controlimplementationhistory.FieldStatus:
 		v, ok := value.(enums.DocumentStatus)
@@ -28622,8 +32499,53 @@ func (m *ControlImplementationHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(controlimplementationhistory.FieldTags) {
 		fields = append(fields, controlimplementationhistory.FieldTags)
 	}
+	if m.FieldCleared(controlimplementationhistory.FieldSourceDefinitionID) {
+		fields = append(fields, controlimplementationhistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(controlimplementationhistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, controlimplementationhistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(controlimplementationhistory.FieldSourceInstanceID) {
+		fields = append(fields, controlimplementationhistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(controlimplementationhistory.FieldManagedBy) {
+		fields = append(fields, controlimplementationhistory.FieldManagedBy)
+	}
+	if m.FieldCleared(controlimplementationhistory.FieldIntegrationRunID) {
+		fields = append(fields, controlimplementationhistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(controlimplementationhistory.FieldSourceKey) {
+		fields = append(fields, controlimplementationhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(controlimplementationhistory.FieldExternalID) {
+		fields = append(fields, controlimplementationhistory.FieldExternalID)
+	}
 	if m.FieldCleared(controlimplementationhistory.FieldOwnerID) {
 		fields = append(fields, controlimplementationhistory.FieldOwnerID)
+	}
+	if m.FieldCleared(controlimplementationhistory.FieldInternalOwner) {
+		fields = append(fields, controlimplementationhistory.FieldInternalOwner)
+	}
+	if m.FieldCleared(controlimplementationhistory.FieldInternalOwnerUserID) {
+		fields = append(fields, controlimplementationhistory.FieldInternalOwnerUserID)
+	}
+	if m.FieldCleared(controlimplementationhistory.FieldInternalOwnerGroupID) {
+		fields = append(fields, controlimplementationhistory.FieldInternalOwnerGroupID)
+	}
+	if m.FieldCleared(controlimplementationhistory.FieldInternalOwnerIdentityHolderID) {
+		fields = append(fields, controlimplementationhistory.FieldInternalOwnerIdentityHolderID)
+	}
+	if m.FieldCleared(controlimplementationhistory.FieldDelegateName) {
+		fields = append(fields, controlimplementationhistory.FieldDelegateName)
+	}
+	if m.FieldCleared(controlimplementationhistory.FieldDelegateUserID) {
+		fields = append(fields, controlimplementationhistory.FieldDelegateUserID)
+	}
+	if m.FieldCleared(controlimplementationhistory.FieldDelegateGroupID) {
+		fields = append(fields, controlimplementationhistory.FieldDelegateGroupID)
+	}
+	if m.FieldCleared(controlimplementationhistory.FieldDelegateIdentityHolderID) {
+		fields = append(fields, controlimplementationhistory.FieldDelegateIdentityHolderID)
 	}
 	if m.FieldCleared(controlimplementationhistory.FieldSystemOwned) {
 		fields = append(fields, controlimplementationhistory.FieldSystemOwned)
@@ -28633,6 +32555,9 @@ func (m *ControlImplementationHistoryMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(controlimplementationhistory.FieldSystemInternalID) {
 		fields = append(fields, controlimplementationhistory.FieldSystemInternalID)
+	}
+	if m.FieldCleared(controlimplementationhistory.FieldTitle) {
+		fields = append(fields, controlimplementationhistory.FieldTitle)
 	}
 	if m.FieldCleared(controlimplementationhistory.FieldStatus) {
 		fields = append(fields, controlimplementationhistory.FieldStatus)
@@ -28693,8 +32618,53 @@ func (m *ControlImplementationHistoryMutation) ClearField(name string) error {
 	case controlimplementationhistory.FieldTags:
 		m.ClearTags()
 		return nil
+	case controlimplementationhistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case controlimplementationhistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case controlimplementationhistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case controlimplementationhistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case controlimplementationhistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case controlimplementationhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case controlimplementationhistory.FieldExternalID:
+		m.ClearExternalID()
+		return nil
 	case controlimplementationhistory.FieldOwnerID:
 		m.ClearOwnerID()
+		return nil
+	case controlimplementationhistory.FieldInternalOwner:
+		m.ClearInternalOwner()
+		return nil
+	case controlimplementationhistory.FieldInternalOwnerUserID:
+		m.ClearInternalOwnerUserID()
+		return nil
+	case controlimplementationhistory.FieldInternalOwnerGroupID:
+		m.ClearInternalOwnerGroupID()
+		return nil
+	case controlimplementationhistory.FieldInternalOwnerIdentityHolderID:
+		m.ClearInternalOwnerIdentityHolderID()
+		return nil
+	case controlimplementationhistory.FieldDelegateName:
+		m.ClearDelegateName()
+		return nil
+	case controlimplementationhistory.FieldDelegateUserID:
+		m.ClearDelegateUserID()
+		return nil
+	case controlimplementationhistory.FieldDelegateGroupID:
+		m.ClearDelegateGroupID()
+		return nil
+	case controlimplementationhistory.FieldDelegateIdentityHolderID:
+		m.ClearDelegateIdentityHolderID()
 		return nil
 	case controlimplementationhistory.FieldSystemOwned:
 		m.ClearSystemOwned()
@@ -28704,6 +32674,9 @@ func (m *ControlImplementationHistoryMutation) ClearField(name string) error {
 		return nil
 	case controlimplementationhistory.FieldSystemInternalID:
 		m.ClearSystemInternalID()
+		return nil
+	case controlimplementationhistory.FieldTitle:
+		m.ClearTitle()
 		return nil
 	case controlimplementationhistory.FieldStatus:
 		m.ClearStatus()
@@ -28764,8 +32737,53 @@ func (m *ControlImplementationHistoryMutation) ResetField(name string) error {
 	case controlimplementationhistory.FieldTags:
 		m.ResetTags()
 		return nil
+	case controlimplementationhistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case controlimplementationhistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case controlimplementationhistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case controlimplementationhistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case controlimplementationhistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case controlimplementationhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case controlimplementationhistory.FieldExternalID:
+		m.ResetExternalID()
+		return nil
 	case controlimplementationhistory.FieldOwnerID:
 		m.ResetOwnerID()
+		return nil
+	case controlimplementationhistory.FieldInternalOwner:
+		m.ResetInternalOwner()
+		return nil
+	case controlimplementationhistory.FieldInternalOwnerUserID:
+		m.ResetInternalOwnerUserID()
+		return nil
+	case controlimplementationhistory.FieldInternalOwnerGroupID:
+		m.ResetInternalOwnerGroupID()
+		return nil
+	case controlimplementationhistory.FieldInternalOwnerIdentityHolderID:
+		m.ResetInternalOwnerIdentityHolderID()
+		return nil
+	case controlimplementationhistory.FieldDelegateName:
+		m.ResetDelegateName()
+		return nil
+	case controlimplementationhistory.FieldDelegateUserID:
+		m.ResetDelegateUserID()
+		return nil
+	case controlimplementationhistory.FieldDelegateGroupID:
+		m.ResetDelegateGroupID()
+		return nil
+	case controlimplementationhistory.FieldDelegateIdentityHolderID:
+		m.ResetDelegateIdentityHolderID()
 		return nil
 	case controlimplementationhistory.FieldSystemOwned:
 		m.ResetSystemOwned()
@@ -28775,6 +32793,9 @@ func (m *ControlImplementationHistoryMutation) ResetField(name string) error {
 		return nil
 	case controlimplementationhistory.FieldSystemInternalID:
 		m.ResetSystemInternalID()
+		return nil
+	case controlimplementationhistory.FieldTitle:
+		m.ResetTitle()
 		return nil
 	case controlimplementationhistory.FieldStatus:
 		m.ResetStatus()
@@ -28866,6 +32887,13 @@ type ControlObjectiveHistoryMutation struct {
 	tags                       *[]string
 	appendtags                 []string
 	revision                   *string
+	source_definition_id       *string
+	source_definition_version  *string
+	source_instance_id         *string
+	managed_by                 *string
+	integration_run_id         *string
+	source_key                 *string
+	external_id                *string
 	owner_id                   *string
 	system_owned               *bool
 	internal_notes             *string
@@ -29603,6 +33631,349 @@ func (m *ControlObjectiveHistoryMutation) ResetRevision() {
 	delete(m.clearedFields, controlobjectivehistory.FieldRevision)
 }
 
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *ControlObjectiveHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *ControlObjectiveHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the ControlObjectiveHistory entity.
+// If the ControlObjectiveHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlObjectiveHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *ControlObjectiveHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[controlobjectivehistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *ControlObjectiveHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[controlobjectivehistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *ControlObjectiveHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, controlobjectivehistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *ControlObjectiveHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *ControlObjectiveHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the ControlObjectiveHistory entity.
+// If the ControlObjectiveHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlObjectiveHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *ControlObjectiveHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[controlobjectivehistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *ControlObjectiveHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[controlobjectivehistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *ControlObjectiveHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, controlobjectivehistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *ControlObjectiveHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *ControlObjectiveHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the ControlObjectiveHistory entity.
+// If the ControlObjectiveHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlObjectiveHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *ControlObjectiveHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[controlobjectivehistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *ControlObjectiveHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[controlobjectivehistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *ControlObjectiveHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, controlobjectivehistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *ControlObjectiveHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *ControlObjectiveHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the ControlObjectiveHistory entity.
+// If the ControlObjectiveHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlObjectiveHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *ControlObjectiveHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[controlobjectivehistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *ControlObjectiveHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[controlobjectivehistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *ControlObjectiveHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, controlobjectivehistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *ControlObjectiveHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *ControlObjectiveHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the ControlObjectiveHistory entity.
+// If the ControlObjectiveHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlObjectiveHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *ControlObjectiveHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[controlobjectivehistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *ControlObjectiveHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[controlobjectivehistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *ControlObjectiveHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, controlobjectivehistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *ControlObjectiveHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *ControlObjectiveHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the ControlObjectiveHistory entity.
+// If the ControlObjectiveHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlObjectiveHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *ControlObjectiveHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[controlobjectivehistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *ControlObjectiveHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[controlobjectivehistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *ControlObjectiveHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, controlobjectivehistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *ControlObjectiveHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *ControlObjectiveHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the ControlObjectiveHistory entity.
+// If the ControlObjectiveHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlObjectiveHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *ControlObjectiveHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[controlobjectivehistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *ControlObjectiveHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[controlobjectivehistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *ControlObjectiveHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, controlobjectivehistory.FieldExternalID)
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (m *ControlObjectiveHistoryMutation) SetOwnerID(s string) {
 	m.owner_id = &s
@@ -30228,7 +34599,7 @@ func (m *ControlObjectiveHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ControlObjectiveHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 25)
+	fields := make([]string, 0, 32)
 	if m.history_time != nil {
 		fields = append(fields, controlobjectivehistory.FieldHistoryTime)
 	}
@@ -30267,6 +34638,27 @@ func (m *ControlObjectiveHistoryMutation) Fields() []string {
 	}
 	if m.revision != nil {
 		fields = append(fields, controlobjectivehistory.FieldRevision)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, controlobjectivehistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, controlobjectivehistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, controlobjectivehistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, controlobjectivehistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, controlobjectivehistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, controlobjectivehistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, controlobjectivehistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, controlobjectivehistory.FieldOwnerID)
@@ -30338,6 +34730,20 @@ func (m *ControlObjectiveHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.Tags()
 	case controlobjectivehistory.FieldRevision:
 		return m.Revision()
+	case controlobjectivehistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case controlobjectivehistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case controlobjectivehistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case controlobjectivehistory.FieldManagedBy:
+		return m.ManagedBy()
+	case controlobjectivehistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case controlobjectivehistory.FieldSourceKey:
+		return m.SourceKey()
+	case controlobjectivehistory.FieldExternalID:
+		return m.ExternalID()
 	case controlobjectivehistory.FieldOwnerID:
 		return m.OwnerID()
 	case controlobjectivehistory.FieldSystemOwned:
@@ -30397,6 +34803,20 @@ func (m *ControlObjectiveHistoryMutation) OldField(ctx context.Context, name str
 		return m.OldTags(ctx)
 	case controlobjectivehistory.FieldRevision:
 		return m.OldRevision(ctx)
+	case controlobjectivehistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case controlobjectivehistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case controlobjectivehistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case controlobjectivehistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case controlobjectivehistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case controlobjectivehistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case controlobjectivehistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case controlobjectivehistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case controlobjectivehistory.FieldSystemOwned:
@@ -30520,6 +34940,55 @@ func (m *ControlObjectiveHistoryMutation) SetField(name string, value ent.Value)
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRevision(v)
+		return nil
+	case controlobjectivehistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case controlobjectivehistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case controlobjectivehistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case controlobjectivehistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case controlobjectivehistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case controlobjectivehistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case controlobjectivehistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case controlobjectivehistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -30665,6 +35134,27 @@ func (m *ControlObjectiveHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(controlobjectivehistory.FieldRevision) {
 		fields = append(fields, controlobjectivehistory.FieldRevision)
 	}
+	if m.FieldCleared(controlobjectivehistory.FieldSourceDefinitionID) {
+		fields = append(fields, controlobjectivehistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(controlobjectivehistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, controlobjectivehistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(controlobjectivehistory.FieldSourceInstanceID) {
+		fields = append(fields, controlobjectivehistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(controlobjectivehistory.FieldManagedBy) {
+		fields = append(fields, controlobjectivehistory.FieldManagedBy)
+	}
+	if m.FieldCleared(controlobjectivehistory.FieldIntegrationRunID) {
+		fields = append(fields, controlobjectivehistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(controlobjectivehistory.FieldSourceKey) {
+		fields = append(fields, controlobjectivehistory.FieldSourceKey)
+	}
+	if m.FieldCleared(controlobjectivehistory.FieldExternalID) {
+		fields = append(fields, controlobjectivehistory.FieldExternalID)
+	}
 	if m.FieldCleared(controlobjectivehistory.FieldOwnerID) {
 		fields = append(fields, controlobjectivehistory.FieldOwnerID)
 	}
@@ -30741,6 +35231,27 @@ func (m *ControlObjectiveHistoryMutation) ClearField(name string) error {
 		return nil
 	case controlobjectivehistory.FieldRevision:
 		m.ClearRevision()
+		return nil
+	case controlobjectivehistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case controlobjectivehistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case controlobjectivehistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case controlobjectivehistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case controlobjectivehistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case controlobjectivehistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case controlobjectivehistory.FieldExternalID:
+		m.ClearExternalID()
 		return nil
 	case controlobjectivehistory.FieldOwnerID:
 		m.ClearOwnerID()
@@ -30821,6 +35332,27 @@ func (m *ControlObjectiveHistoryMutation) ResetField(name string) error {
 		return nil
 	case controlobjectivehistory.FieldRevision:
 		m.ResetRevision()
+		return nil
+	case controlobjectivehistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case controlobjectivehistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case controlobjectivehistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case controlobjectivehistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case controlobjectivehistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case controlobjectivehistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case controlobjectivehistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case controlobjectivehistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -30937,6 +35469,7 @@ type CustomDomainHistoryMutation struct {
 	dns_verification_id     *string
 	trust_center_id         *string
 	domain_type             *enums.CustomDomainType
+	purpose                 *enums.DomainPurpose
 	clearedFields           map[string]struct{}
 	done                    bool
 	oldValue                func(context.Context) (*CustomDomainHistory, error)
@@ -31978,6 +36511,55 @@ func (m *CustomDomainHistoryMutation) ResetDomainType() {
 	m.domain_type = nil
 }
 
+// SetPurpose sets the "purpose" field.
+func (m *CustomDomainHistoryMutation) SetPurpose(ep enums.DomainPurpose) {
+	m.purpose = &ep
+}
+
+// Purpose returns the value of the "purpose" field in the mutation.
+func (m *CustomDomainHistoryMutation) Purpose() (r enums.DomainPurpose, exists bool) {
+	v := m.purpose
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPurpose returns the old "purpose" field's value of the CustomDomainHistory entity.
+// If the CustomDomainHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CustomDomainHistoryMutation) OldPurpose(ctx context.Context) (v enums.DomainPurpose, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPurpose is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPurpose requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPurpose: %w", err)
+	}
+	return oldValue.Purpose, nil
+}
+
+// ClearPurpose clears the value of the "purpose" field.
+func (m *CustomDomainHistoryMutation) ClearPurpose() {
+	m.purpose = nil
+	m.clearedFields[customdomainhistory.FieldPurpose] = struct{}{}
+}
+
+// PurposeCleared returns if the "purpose" field was cleared in this mutation.
+func (m *CustomDomainHistoryMutation) PurposeCleared() bool {
+	_, ok := m.clearedFields[customdomainhistory.FieldPurpose]
+	return ok
+}
+
+// ResetPurpose resets all changes to the "purpose" field.
+func (m *CustomDomainHistoryMutation) ResetPurpose() {
+	m.purpose = nil
+	delete(m.clearedFields, customdomainhistory.FieldPurpose)
+}
+
 // Where appends a list predicates to the CustomDomainHistoryMutation builder.
 func (m *CustomDomainHistoryMutation) Where(ps ...predicate.CustomDomainHistory) {
 	m.predicates = append(m.predicates, ps...)
@@ -32012,7 +36594,7 @@ func (m *CustomDomainHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *CustomDomainHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 21)
 	if m.history_time != nil {
 		fields = append(fields, customdomainhistory.FieldHistoryTime)
 	}
@@ -32073,6 +36655,9 @@ func (m *CustomDomainHistoryMutation) Fields() []string {
 	if m.domain_type != nil {
 		fields = append(fields, customdomainhistory.FieldDomainType)
 	}
+	if m.purpose != nil {
+		fields = append(fields, customdomainhistory.FieldPurpose)
+	}
 	return fields
 }
 
@@ -32121,6 +36706,8 @@ func (m *CustomDomainHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.TrustCenterID()
 	case customdomainhistory.FieldDomainType:
 		return m.DomainType()
+	case customdomainhistory.FieldPurpose:
+		return m.Purpose()
 	}
 	return nil, false
 }
@@ -32170,6 +36757,8 @@ func (m *CustomDomainHistoryMutation) OldField(ctx context.Context, name string)
 		return m.OldTrustCenterID(ctx)
 	case customdomainhistory.FieldDomainType:
 		return m.OldDomainType(ctx)
+	case customdomainhistory.FieldPurpose:
+		return m.OldPurpose(ctx)
 	}
 	return nil, fmt.Errorf("unknown CustomDomainHistory field %s", name)
 }
@@ -32319,6 +36908,13 @@ func (m *CustomDomainHistoryMutation) SetField(name string, value ent.Value) err
 		}
 		m.SetDomainType(v)
 		return nil
+	case customdomainhistory.FieldPurpose:
+		v, ok := value.(enums.DomainPurpose)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPurpose(v)
+		return nil
 	}
 	return fmt.Errorf("unknown CustomDomainHistory field %s", name)
 }
@@ -32394,6 +36990,9 @@ func (m *CustomDomainHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(customdomainhistory.FieldTrustCenterID) {
 		fields = append(fields, customdomainhistory.FieldTrustCenterID)
 	}
+	if m.FieldCleared(customdomainhistory.FieldPurpose) {
+		fields = append(fields, customdomainhistory.FieldPurpose)
+	}
 	return fields
 }
 
@@ -32452,6 +37051,9 @@ func (m *CustomDomainHistoryMutation) ClearField(name string) error {
 		return nil
 	case customdomainhistory.FieldTrustCenterID:
 		m.ClearTrustCenterID()
+		return nil
+	case customdomainhistory.FieldPurpose:
+		m.ClearPurpose()
 		return nil
 	}
 	return fmt.Errorf("unknown CustomDomainHistory nullable field %s", name)
@@ -32520,6 +37122,9 @@ func (m *CustomDomainHistoryMutation) ResetField(name string) error {
 		return nil
 	case customdomainhistory.FieldDomainType:
 		m.ResetDomainType()
+		return nil
+	case customdomainhistory.FieldPurpose:
+		m.ResetPurpose()
 		return nil
 	}
 	return fmt.Errorf("unknown CustomDomainHistory field %s", name)
@@ -35304,49 +39909,56 @@ func (m *DocumentDataHistoryMutation) ResetEdge(name string) error {
 // EmailTemplateHistoryMutation represents an operation that mutates the EmailTemplateHistory nodes in the graph.
 type EmailTemplateHistoryMutation struct {
 	config
-	op                      Op
-	typ                     string
-	id                      *string
-	history_time            *time.Time
-	ref                     *string
-	operation               *history.OpType
-	created_at              *time.Time
-	updated_at              *time.Time
-	created_by              *string
-	updated_by              *string
-	updated_by_impersonator *string
-	deleted_at              *time.Time
-	deleted_by              *string
-	revision                *string
-	owner_id                *string
-	system_owned            *bool
-	internal_notes          *string
-	system_internal_id      *string
-	key                     *string
-	name                    *string
-	description             *string
-	format                  *enums.NotificationTemplateFormat
-	locale                  *string
-	subject_template        *string
-	preheader_template      *string
-	body_template           *string
-	text_template           *string
-	jsonconfig              *map[string]interface{}
-	uischema                *map[string]interface{}
-	metadata                *map[string]interface{}
-	active                  *bool
-	version                 *int
-	addversion              *int
-	template_context        *enums.TemplateContext
-	defaults                *map[string]interface{}
-	integration_id          *string
-	workflow_definition_id  *string
-	workflow_instance_id    *string
-	trust_center_id         *string
-	clearedFields           map[string]struct{}
-	done                    bool
-	oldValue                func(context.Context) (*EmailTemplateHistory, error)
-	predicates              []predicate.EmailTemplateHistory
+	op                        Op
+	typ                       string
+	id                        *string
+	history_time              *time.Time
+	ref                       *string
+	operation                 *history.OpType
+	created_at                *time.Time
+	updated_at                *time.Time
+	created_by                *string
+	updated_by                *string
+	updated_by_impersonator   *string
+	deleted_at                *time.Time
+	deleted_by                *string
+	revision                  *string
+	source_definition_id      *string
+	source_definition_version *string
+	source_instance_id        *string
+	managed_by                *string
+	integration_run_id        *string
+	source_key                *string
+	external_id               *string
+	owner_id                  *string
+	system_owned              *bool
+	internal_notes            *string
+	system_internal_id        *string
+	key                       *string
+	name                      *string
+	description               *string
+	format                    *enums.NotificationTemplateFormat
+	locale                    *string
+	subject_template          *string
+	preheader_template        *string
+	body_template             *string
+	text_template             *string
+	jsonconfig                *map[string]interface{}
+	uischema                  *map[string]interface{}
+	metadata                  *map[string]interface{}
+	active                    *bool
+	version                   *int
+	addversion                *int
+	template_context          *enums.TemplateContext
+	defaults                  *map[string]interface{}
+	integration_id            *string
+	workflow_definition_id    *string
+	workflow_instance_id      *string
+	trust_center_id           *string
+	clearedFields             map[string]struct{}
+	done                      bool
+	oldValue                  func(context.Context) (*EmailTemplateHistory, error)
+	predicates                []predicate.EmailTemplateHistory
 }
 
 var _ ent.Mutation = (*EmailTemplateHistoryMutation)(nil)
@@ -35964,6 +40576,349 @@ func (m *EmailTemplateHistoryMutation) RevisionCleared() bool {
 func (m *EmailTemplateHistoryMutation) ResetRevision() {
 	m.revision = nil
 	delete(m.clearedFields, emailtemplatehistory.FieldRevision)
+}
+
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *EmailTemplateHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *EmailTemplateHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the EmailTemplateHistory entity.
+// If the EmailTemplateHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *EmailTemplateHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[emailtemplatehistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *EmailTemplateHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[emailtemplatehistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *EmailTemplateHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, emailtemplatehistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *EmailTemplateHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *EmailTemplateHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the EmailTemplateHistory entity.
+// If the EmailTemplateHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *EmailTemplateHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[emailtemplatehistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *EmailTemplateHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[emailtemplatehistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *EmailTemplateHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, emailtemplatehistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *EmailTemplateHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *EmailTemplateHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the EmailTemplateHistory entity.
+// If the EmailTemplateHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *EmailTemplateHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[emailtemplatehistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *EmailTemplateHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[emailtemplatehistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *EmailTemplateHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, emailtemplatehistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *EmailTemplateHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *EmailTemplateHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the EmailTemplateHistory entity.
+// If the EmailTemplateHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *EmailTemplateHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[emailtemplatehistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *EmailTemplateHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[emailtemplatehistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *EmailTemplateHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, emailtemplatehistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *EmailTemplateHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *EmailTemplateHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the EmailTemplateHistory entity.
+// If the EmailTemplateHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *EmailTemplateHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[emailtemplatehistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *EmailTemplateHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[emailtemplatehistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *EmailTemplateHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, emailtemplatehistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *EmailTemplateHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *EmailTemplateHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the EmailTemplateHistory entity.
+// If the EmailTemplateHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *EmailTemplateHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[emailtemplatehistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *EmailTemplateHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[emailtemplatehistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *EmailTemplateHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, emailtemplatehistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *EmailTemplateHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *EmailTemplateHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the EmailTemplateHistory entity.
+// If the EmailTemplateHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EmailTemplateHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *EmailTemplateHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[emailtemplatehistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *EmailTemplateHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[emailtemplatehistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *EmailTemplateHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, emailtemplatehistory.FieldExternalID)
 }
 
 // SetOwnerID sets the "owner_id" field.
@@ -37131,7 +42086,7 @@ func (m *EmailTemplateHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EmailTemplateHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 35)
+	fields := make([]string, 0, 42)
 	if m.history_time != nil {
 		fields = append(fields, emailtemplatehistory.FieldHistoryTime)
 	}
@@ -37164,6 +42119,27 @@ func (m *EmailTemplateHistoryMutation) Fields() []string {
 	}
 	if m.revision != nil {
 		fields = append(fields, emailtemplatehistory.FieldRevision)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, emailtemplatehistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, emailtemplatehistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, emailtemplatehistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, emailtemplatehistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, emailtemplatehistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, emailtemplatehistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, emailtemplatehistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, emailtemplatehistory.FieldOwnerID)
@@ -37267,6 +42243,20 @@ func (m *EmailTemplateHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DeletedBy()
 	case emailtemplatehistory.FieldRevision:
 		return m.Revision()
+	case emailtemplatehistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case emailtemplatehistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case emailtemplatehistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case emailtemplatehistory.FieldManagedBy:
+		return m.ManagedBy()
+	case emailtemplatehistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case emailtemplatehistory.FieldSourceKey:
+		return m.SourceKey()
+	case emailtemplatehistory.FieldExternalID:
+		return m.ExternalID()
 	case emailtemplatehistory.FieldOwnerID:
 		return m.OwnerID()
 	case emailtemplatehistory.FieldSystemOwned:
@@ -37346,6 +42336,20 @@ func (m *EmailTemplateHistoryMutation) OldField(ctx context.Context, name string
 		return m.OldDeletedBy(ctx)
 	case emailtemplatehistory.FieldRevision:
 		return m.OldRevision(ctx)
+	case emailtemplatehistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case emailtemplatehistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case emailtemplatehistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case emailtemplatehistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case emailtemplatehistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case emailtemplatehistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case emailtemplatehistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case emailtemplatehistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case emailtemplatehistory.FieldSystemOwned:
@@ -37479,6 +42483,55 @@ func (m *EmailTemplateHistoryMutation) SetField(name string, value ent.Value) er
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRevision(v)
+		return nil
+	case emailtemplatehistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case emailtemplatehistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case emailtemplatehistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case emailtemplatehistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case emailtemplatehistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case emailtemplatehistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case emailtemplatehistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case emailtemplatehistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -37720,6 +42773,27 @@ func (m *EmailTemplateHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(emailtemplatehistory.FieldRevision) {
 		fields = append(fields, emailtemplatehistory.FieldRevision)
 	}
+	if m.FieldCleared(emailtemplatehistory.FieldSourceDefinitionID) {
+		fields = append(fields, emailtemplatehistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(emailtemplatehistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, emailtemplatehistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(emailtemplatehistory.FieldSourceInstanceID) {
+		fields = append(fields, emailtemplatehistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(emailtemplatehistory.FieldManagedBy) {
+		fields = append(fields, emailtemplatehistory.FieldManagedBy)
+	}
+	if m.FieldCleared(emailtemplatehistory.FieldIntegrationRunID) {
+		fields = append(fields, emailtemplatehistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(emailtemplatehistory.FieldSourceKey) {
+		fields = append(fields, emailtemplatehistory.FieldSourceKey)
+	}
+	if m.FieldCleared(emailtemplatehistory.FieldExternalID) {
+		fields = append(fields, emailtemplatehistory.FieldExternalID)
+	}
 	if m.FieldCleared(emailtemplatehistory.FieldOwnerID) {
 		fields = append(fields, emailtemplatehistory.FieldOwnerID)
 	}
@@ -37818,6 +42892,27 @@ func (m *EmailTemplateHistoryMutation) ClearField(name string) error {
 	case emailtemplatehistory.FieldRevision:
 		m.ClearRevision()
 		return nil
+	case emailtemplatehistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case emailtemplatehistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case emailtemplatehistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case emailtemplatehistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case emailtemplatehistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case emailtemplatehistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case emailtemplatehistory.FieldExternalID:
+		m.ClearExternalID()
+		return nil
 	case emailtemplatehistory.FieldOwnerID:
 		m.ClearOwnerID()
 		return nil
@@ -37915,6 +43010,27 @@ func (m *EmailTemplateHistoryMutation) ResetField(name string) error {
 		return nil
 	case emailtemplatehistory.FieldRevision:
 		m.ResetRevision()
+		return nil
+	case emailtemplatehistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case emailtemplatehistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case emailtemplatehistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case emailtemplatehistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case emailtemplatehistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case emailtemplatehistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case emailtemplatehistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case emailtemplatehistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -38063,6 +43179,8 @@ type EntityHistoryMutation struct {
 	source_instance_id                        *string
 	managed_by                                *string
 	integration_run_id                        *string
+	source_key                                *string
+	external_id                               *string
 	owner_id                                  *string
 	internal_owner                            *string
 	internal_owner_user_id                    *string
@@ -38076,15 +43194,18 @@ type EntityHistoryMutation struct {
 	system_owned                              *bool
 	internal_notes                            *string
 	system_internal_id                        *string
-	catalog_entity_id                         *string
+	catalog_id                                *string
 	externally_visible                        *bool
-	catalog_entity_key                        *string
+	catalog_key                               *string
+	raw_ingest_payload                        *map[string]interface{}
 	entity_relationship_state_name            *string
 	entity_relationship_state_id              *string
 	entity_security_questionnaire_status_name *string
 	entity_security_questionnaire_status_id   *string
 	entity_source_type_name                   *string
 	entity_source_type_id                     *string
+	entity_category_name                      *string
+	entity_category_id                        *string
 	environment_name                          *string
 	environment_id                            *string
 	scope_name                                *string
@@ -38133,8 +43254,9 @@ type EntityHistoryMutation struct {
 	vendor_metadata                           *map[string]interface{}
 	logo_remote_url                           *string
 	logo_file_id                              *string
-	external_id                               *string
 	observed_at                               *models.DateTime
+	vat_number                                *string
+	address                                   *models.Address
 	clearedFields                             map[string]struct{}
 	done                                      bool
 	oldValue                                  func(context.Context) (*EntityHistory, error)
@@ -39019,6 +44141,104 @@ func (m *EntityHistoryMutation) ResetIntegrationRunID() {
 	delete(m.clearedFields, entityhistory.FieldIntegrationRunID)
 }
 
+// SetSourceKey sets the "source_key" field.
+func (m *EntityHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *EntityHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the EntityHistory entity.
+// If the EntityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *EntityHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[entityhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *EntityHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[entityhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *EntityHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, entityhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *EntityHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *EntityHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the EntityHistory entity.
+// If the EntityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *EntityHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[entityhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *EntityHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[entityhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *EntityHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, entityhistory.FieldExternalID)
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (m *EntityHistoryMutation) SetOwnerID(s string) {
 	m.owner_id = &s
@@ -39656,53 +44876,53 @@ func (m *EntityHistoryMutation) ResetSystemInternalID() {
 	delete(m.clearedFields, entityhistory.FieldSystemInternalID)
 }
 
-// SetCatalogEntityID sets the "catalog_entity_id" field.
-func (m *EntityHistoryMutation) SetCatalogEntityID(s string) {
-	m.catalog_entity_id = &s
+// SetCatalogID sets the "catalog_id" field.
+func (m *EntityHistoryMutation) SetCatalogID(s string) {
+	m.catalog_id = &s
 }
 
-// CatalogEntityID returns the value of the "catalog_entity_id" field in the mutation.
-func (m *EntityHistoryMutation) CatalogEntityID() (r string, exists bool) {
-	v := m.catalog_entity_id
+// CatalogID returns the value of the "catalog_id" field in the mutation.
+func (m *EntityHistoryMutation) CatalogID() (r string, exists bool) {
+	v := m.catalog_id
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldCatalogEntityID returns the old "catalog_entity_id" field's value of the EntityHistory entity.
+// OldCatalogID returns the old "catalog_id" field's value of the EntityHistory entity.
 // If the EntityHistory object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EntityHistoryMutation) OldCatalogEntityID(ctx context.Context) (v string, err error) {
+func (m *EntityHistoryMutation) OldCatalogID(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCatalogEntityID is only allowed on UpdateOne operations")
+		return v, errors.New("OldCatalogID is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCatalogEntityID requires an ID field in the mutation")
+		return v, errors.New("OldCatalogID requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCatalogEntityID: %w", err)
+		return v, fmt.Errorf("querying old value for OldCatalogID: %w", err)
 	}
-	return oldValue.CatalogEntityID, nil
+	return oldValue.CatalogID, nil
 }
 
-// ClearCatalogEntityID clears the value of the "catalog_entity_id" field.
-func (m *EntityHistoryMutation) ClearCatalogEntityID() {
-	m.catalog_entity_id = nil
-	m.clearedFields[entityhistory.FieldCatalogEntityID] = struct{}{}
+// ClearCatalogID clears the value of the "catalog_id" field.
+func (m *EntityHistoryMutation) ClearCatalogID() {
+	m.catalog_id = nil
+	m.clearedFields[entityhistory.FieldCatalogID] = struct{}{}
 }
 
-// CatalogEntityIDCleared returns if the "catalog_entity_id" field was cleared in this mutation.
-func (m *EntityHistoryMutation) CatalogEntityIDCleared() bool {
-	_, ok := m.clearedFields[entityhistory.FieldCatalogEntityID]
+// CatalogIDCleared returns if the "catalog_id" field was cleared in this mutation.
+func (m *EntityHistoryMutation) CatalogIDCleared() bool {
+	_, ok := m.clearedFields[entityhistory.FieldCatalogID]
 	return ok
 }
 
-// ResetCatalogEntityID resets all changes to the "catalog_entity_id" field.
-func (m *EntityHistoryMutation) ResetCatalogEntityID() {
-	m.catalog_entity_id = nil
-	delete(m.clearedFields, entityhistory.FieldCatalogEntityID)
+// ResetCatalogID resets all changes to the "catalog_id" field.
+func (m *EntityHistoryMutation) ResetCatalogID() {
+	m.catalog_id = nil
+	delete(m.clearedFields, entityhistory.FieldCatalogID)
 }
 
 // SetExternallyVisible sets the "externally_visible" field.
@@ -39754,53 +44974,102 @@ func (m *EntityHistoryMutation) ResetExternallyVisible() {
 	delete(m.clearedFields, entityhistory.FieldExternallyVisible)
 }
 
-// SetCatalogEntityKey sets the "catalog_entity_key" field.
-func (m *EntityHistoryMutation) SetCatalogEntityKey(s string) {
-	m.catalog_entity_key = &s
+// SetCatalogKey sets the "catalog_key" field.
+func (m *EntityHistoryMutation) SetCatalogKey(s string) {
+	m.catalog_key = &s
 }
 
-// CatalogEntityKey returns the value of the "catalog_entity_key" field in the mutation.
-func (m *EntityHistoryMutation) CatalogEntityKey() (r string, exists bool) {
-	v := m.catalog_entity_key
+// CatalogKey returns the value of the "catalog_key" field in the mutation.
+func (m *EntityHistoryMutation) CatalogKey() (r string, exists bool) {
+	v := m.catalog_key
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldCatalogEntityKey returns the old "catalog_entity_key" field's value of the EntityHistory entity.
+// OldCatalogKey returns the old "catalog_key" field's value of the EntityHistory entity.
 // If the EntityHistory object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EntityHistoryMutation) OldCatalogEntityKey(ctx context.Context) (v string, err error) {
+func (m *EntityHistoryMutation) OldCatalogKey(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCatalogEntityKey is only allowed on UpdateOne operations")
+		return v, errors.New("OldCatalogKey is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCatalogEntityKey requires an ID field in the mutation")
+		return v, errors.New("OldCatalogKey requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCatalogEntityKey: %w", err)
+		return v, fmt.Errorf("querying old value for OldCatalogKey: %w", err)
 	}
-	return oldValue.CatalogEntityKey, nil
+	return oldValue.CatalogKey, nil
 }
 
-// ClearCatalogEntityKey clears the value of the "catalog_entity_key" field.
-func (m *EntityHistoryMutation) ClearCatalogEntityKey() {
-	m.catalog_entity_key = nil
-	m.clearedFields[entityhistory.FieldCatalogEntityKey] = struct{}{}
+// ClearCatalogKey clears the value of the "catalog_key" field.
+func (m *EntityHistoryMutation) ClearCatalogKey() {
+	m.catalog_key = nil
+	m.clearedFields[entityhistory.FieldCatalogKey] = struct{}{}
 }
 
-// CatalogEntityKeyCleared returns if the "catalog_entity_key" field was cleared in this mutation.
-func (m *EntityHistoryMutation) CatalogEntityKeyCleared() bool {
-	_, ok := m.clearedFields[entityhistory.FieldCatalogEntityKey]
+// CatalogKeyCleared returns if the "catalog_key" field was cleared in this mutation.
+func (m *EntityHistoryMutation) CatalogKeyCleared() bool {
+	_, ok := m.clearedFields[entityhistory.FieldCatalogKey]
 	return ok
 }
 
-// ResetCatalogEntityKey resets all changes to the "catalog_entity_key" field.
-func (m *EntityHistoryMutation) ResetCatalogEntityKey() {
-	m.catalog_entity_key = nil
-	delete(m.clearedFields, entityhistory.FieldCatalogEntityKey)
+// ResetCatalogKey resets all changes to the "catalog_key" field.
+func (m *EntityHistoryMutation) ResetCatalogKey() {
+	m.catalog_key = nil
+	delete(m.clearedFields, entityhistory.FieldCatalogKey)
+}
+
+// SetRawIngestPayload sets the "raw_ingest_payload" field.
+func (m *EntityHistoryMutation) SetRawIngestPayload(value map[string]interface{}) {
+	m.raw_ingest_payload = &value
+}
+
+// RawIngestPayload returns the value of the "raw_ingest_payload" field in the mutation.
+func (m *EntityHistoryMutation) RawIngestPayload() (r map[string]interface{}, exists bool) {
+	v := m.raw_ingest_payload
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRawIngestPayload returns the old "raw_ingest_payload" field's value of the EntityHistory entity.
+// If the EntityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityHistoryMutation) OldRawIngestPayload(ctx context.Context) (v map[string]interface{}, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRawIngestPayload is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRawIngestPayload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRawIngestPayload: %w", err)
+	}
+	return oldValue.RawIngestPayload, nil
+}
+
+// ClearRawIngestPayload clears the value of the "raw_ingest_payload" field.
+func (m *EntityHistoryMutation) ClearRawIngestPayload() {
+	m.raw_ingest_payload = nil
+	m.clearedFields[entityhistory.FieldRawIngestPayload] = struct{}{}
+}
+
+// RawIngestPayloadCleared returns if the "raw_ingest_payload" field was cleared in this mutation.
+func (m *EntityHistoryMutation) RawIngestPayloadCleared() bool {
+	_, ok := m.clearedFields[entityhistory.FieldRawIngestPayload]
+	return ok
+}
+
+// ResetRawIngestPayload resets all changes to the "raw_ingest_payload" field.
+func (m *EntityHistoryMutation) ResetRawIngestPayload() {
+	m.raw_ingest_payload = nil
+	delete(m.clearedFields, entityhistory.FieldRawIngestPayload)
 }
 
 // SetEntityRelationshipStateName sets the "entity_relationship_state_name" field.
@@ -40095,6 +45364,104 @@ func (m *EntityHistoryMutation) EntitySourceTypeIDCleared() bool {
 func (m *EntityHistoryMutation) ResetEntitySourceTypeID() {
 	m.entity_source_type_id = nil
 	delete(m.clearedFields, entityhistory.FieldEntitySourceTypeID)
+}
+
+// SetEntityCategoryName sets the "entity_category_name" field.
+func (m *EntityHistoryMutation) SetEntityCategoryName(s string) {
+	m.entity_category_name = &s
+}
+
+// EntityCategoryName returns the value of the "entity_category_name" field in the mutation.
+func (m *EntityHistoryMutation) EntityCategoryName() (r string, exists bool) {
+	v := m.entity_category_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntityCategoryName returns the old "entity_category_name" field's value of the EntityHistory entity.
+// If the EntityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityHistoryMutation) OldEntityCategoryName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntityCategoryName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntityCategoryName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntityCategoryName: %w", err)
+	}
+	return oldValue.EntityCategoryName, nil
+}
+
+// ClearEntityCategoryName clears the value of the "entity_category_name" field.
+func (m *EntityHistoryMutation) ClearEntityCategoryName() {
+	m.entity_category_name = nil
+	m.clearedFields[entityhistory.FieldEntityCategoryName] = struct{}{}
+}
+
+// EntityCategoryNameCleared returns if the "entity_category_name" field was cleared in this mutation.
+func (m *EntityHistoryMutation) EntityCategoryNameCleared() bool {
+	_, ok := m.clearedFields[entityhistory.FieldEntityCategoryName]
+	return ok
+}
+
+// ResetEntityCategoryName resets all changes to the "entity_category_name" field.
+func (m *EntityHistoryMutation) ResetEntityCategoryName() {
+	m.entity_category_name = nil
+	delete(m.clearedFields, entityhistory.FieldEntityCategoryName)
+}
+
+// SetEntityCategoryID sets the "entity_category_id" field.
+func (m *EntityHistoryMutation) SetEntityCategoryID(s string) {
+	m.entity_category_id = &s
+}
+
+// EntityCategoryID returns the value of the "entity_category_id" field in the mutation.
+func (m *EntityHistoryMutation) EntityCategoryID() (r string, exists bool) {
+	v := m.entity_category_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntityCategoryID returns the old "entity_category_id" field's value of the EntityHistory entity.
+// If the EntityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityHistoryMutation) OldEntityCategoryID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntityCategoryID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntityCategoryID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntityCategoryID: %w", err)
+	}
+	return oldValue.EntityCategoryID, nil
+}
+
+// ClearEntityCategoryID clears the value of the "entity_category_id" field.
+func (m *EntityHistoryMutation) ClearEntityCategoryID() {
+	m.entity_category_id = nil
+	m.clearedFields[entityhistory.FieldEntityCategoryID] = struct{}{}
+}
+
+// EntityCategoryIDCleared returns if the "entity_category_id" field was cleared in this mutation.
+func (m *EntityHistoryMutation) EntityCategoryIDCleared() bool {
+	_, ok := m.clearedFields[entityhistory.FieldEntityCategoryID]
+	return ok
+}
+
+// ResetEntityCategoryID resets all changes to the "entity_category_id" field.
+func (m *EntityHistoryMutation) ResetEntityCategoryID() {
+	m.entity_category_id = nil
+	delete(m.clearedFields, entityhistory.FieldEntityCategoryID)
 }
 
 // SetEnvironmentName sets the "environment_name" field.
@@ -42172,55 +47539,6 @@ func (m *EntityHistoryMutation) ResetLogoFileID() {
 	delete(m.clearedFields, entityhistory.FieldLogoFileID)
 }
 
-// SetExternalID sets the "external_id" field.
-func (m *EntityHistoryMutation) SetExternalID(s string) {
-	m.external_id = &s
-}
-
-// ExternalID returns the value of the "external_id" field in the mutation.
-func (m *EntityHistoryMutation) ExternalID() (r string, exists bool) {
-	v := m.external_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldExternalID returns the old "external_id" field's value of the EntityHistory entity.
-// If the EntityHistory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EntityHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldExternalID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
-	}
-	return oldValue.ExternalID, nil
-}
-
-// ClearExternalID clears the value of the "external_id" field.
-func (m *EntityHistoryMutation) ClearExternalID() {
-	m.external_id = nil
-	m.clearedFields[entityhistory.FieldExternalID] = struct{}{}
-}
-
-// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
-func (m *EntityHistoryMutation) ExternalIDCleared() bool {
-	_, ok := m.clearedFields[entityhistory.FieldExternalID]
-	return ok
-}
-
-// ResetExternalID resets all changes to the "external_id" field.
-func (m *EntityHistoryMutation) ResetExternalID() {
-	m.external_id = nil
-	delete(m.clearedFields, entityhistory.FieldExternalID)
-}
-
 // SetObservedAt sets the "observed_at" field.
 func (m *EntityHistoryMutation) SetObservedAt(mt models.DateTime) {
 	m.observed_at = &mt
@@ -42270,6 +47588,104 @@ func (m *EntityHistoryMutation) ResetObservedAt() {
 	delete(m.clearedFields, entityhistory.FieldObservedAt)
 }
 
+// SetVatNumber sets the "vat_number" field.
+func (m *EntityHistoryMutation) SetVatNumber(s string) {
+	m.vat_number = &s
+}
+
+// VatNumber returns the value of the "vat_number" field in the mutation.
+func (m *EntityHistoryMutation) VatNumber() (r string, exists bool) {
+	v := m.vat_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVatNumber returns the old "vat_number" field's value of the EntityHistory entity.
+// If the EntityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityHistoryMutation) OldVatNumber(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVatNumber is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVatNumber requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVatNumber: %w", err)
+	}
+	return oldValue.VatNumber, nil
+}
+
+// ClearVatNumber clears the value of the "vat_number" field.
+func (m *EntityHistoryMutation) ClearVatNumber() {
+	m.vat_number = nil
+	m.clearedFields[entityhistory.FieldVatNumber] = struct{}{}
+}
+
+// VatNumberCleared returns if the "vat_number" field was cleared in this mutation.
+func (m *EntityHistoryMutation) VatNumberCleared() bool {
+	_, ok := m.clearedFields[entityhistory.FieldVatNumber]
+	return ok
+}
+
+// ResetVatNumber resets all changes to the "vat_number" field.
+func (m *EntityHistoryMutation) ResetVatNumber() {
+	m.vat_number = nil
+	delete(m.clearedFields, entityhistory.FieldVatNumber)
+}
+
+// SetAddress sets the "address" field.
+func (m *EntityHistoryMutation) SetAddress(value models.Address) {
+	m.address = &value
+}
+
+// Address returns the value of the "address" field in the mutation.
+func (m *EntityHistoryMutation) Address() (r models.Address, exists bool) {
+	v := m.address
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAddress returns the old "address" field's value of the EntityHistory entity.
+// If the EntityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EntityHistoryMutation) OldAddress(ctx context.Context) (v models.Address, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAddress is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAddress requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAddress: %w", err)
+	}
+	return oldValue.Address, nil
+}
+
+// ClearAddress clears the value of the "address" field.
+func (m *EntityHistoryMutation) ClearAddress() {
+	m.address = nil
+	m.clearedFields[entityhistory.FieldAddress] = struct{}{}
+}
+
+// AddressCleared returns if the "address" field was cleared in this mutation.
+func (m *EntityHistoryMutation) AddressCleared() bool {
+	_, ok := m.clearedFields[entityhistory.FieldAddress]
+	return ok
+}
+
+// ResetAddress resets all changes to the "address" field.
+func (m *EntityHistoryMutation) ResetAddress() {
+	m.address = nil
+	delete(m.clearedFields, entityhistory.FieldAddress)
+}
+
 // Where appends a list predicates to the EntityHistoryMutation builder.
 func (m *EntityHistoryMutation) Where(ps ...predicate.EntityHistory) {
 	m.predicates = append(m.predicates, ps...)
@@ -42304,7 +47720,7 @@ func (m *EntityHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EntityHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 79)
+	fields := make([]string, 0, 85)
 	if m.history_time != nil {
 		fields = append(fields, entityhistory.FieldHistoryTime)
 	}
@@ -42353,6 +47769,12 @@ func (m *EntityHistoryMutation) Fields() []string {
 	if m.integration_run_id != nil {
 		fields = append(fields, entityhistory.FieldIntegrationRunID)
 	}
+	if m.source_key != nil {
+		fields = append(fields, entityhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, entityhistory.FieldExternalID)
+	}
 	if m.owner_id != nil {
 		fields = append(fields, entityhistory.FieldOwnerID)
 	}
@@ -42392,14 +47814,17 @@ func (m *EntityHistoryMutation) Fields() []string {
 	if m.system_internal_id != nil {
 		fields = append(fields, entityhistory.FieldSystemInternalID)
 	}
-	if m.catalog_entity_id != nil {
-		fields = append(fields, entityhistory.FieldCatalogEntityID)
+	if m.catalog_id != nil {
+		fields = append(fields, entityhistory.FieldCatalogID)
 	}
 	if m.externally_visible != nil {
 		fields = append(fields, entityhistory.FieldExternallyVisible)
 	}
-	if m.catalog_entity_key != nil {
-		fields = append(fields, entityhistory.FieldCatalogEntityKey)
+	if m.catalog_key != nil {
+		fields = append(fields, entityhistory.FieldCatalogKey)
+	}
+	if m.raw_ingest_payload != nil {
+		fields = append(fields, entityhistory.FieldRawIngestPayload)
 	}
 	if m.entity_relationship_state_name != nil {
 		fields = append(fields, entityhistory.FieldEntityRelationshipStateName)
@@ -42418,6 +47843,12 @@ func (m *EntityHistoryMutation) Fields() []string {
 	}
 	if m.entity_source_type_id != nil {
 		fields = append(fields, entityhistory.FieldEntitySourceTypeID)
+	}
+	if m.entity_category_name != nil {
+		fields = append(fields, entityhistory.FieldEntityCategoryName)
+	}
+	if m.entity_category_id != nil {
+		fields = append(fields, entityhistory.FieldEntityCategoryID)
 	}
 	if m.environment_name != nil {
 		fields = append(fields, entityhistory.FieldEnvironmentName)
@@ -42536,11 +47967,14 @@ func (m *EntityHistoryMutation) Fields() []string {
 	if m.logo_file_id != nil {
 		fields = append(fields, entityhistory.FieldLogoFileID)
 	}
-	if m.external_id != nil {
-		fields = append(fields, entityhistory.FieldExternalID)
-	}
 	if m.observed_at != nil {
 		fields = append(fields, entityhistory.FieldObservedAt)
+	}
+	if m.vat_number != nil {
+		fields = append(fields, entityhistory.FieldVatNumber)
+	}
+	if m.address != nil {
+		fields = append(fields, entityhistory.FieldAddress)
 	}
 	return fields
 }
@@ -42582,6 +48016,10 @@ func (m *EntityHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.ManagedBy()
 	case entityhistory.FieldIntegrationRunID:
 		return m.IntegrationRunID()
+	case entityhistory.FieldSourceKey:
+		return m.SourceKey()
+	case entityhistory.FieldExternalID:
+		return m.ExternalID()
 	case entityhistory.FieldOwnerID:
 		return m.OwnerID()
 	case entityhistory.FieldInternalOwner:
@@ -42608,12 +48046,14 @@ func (m *EntityHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.InternalNotes()
 	case entityhistory.FieldSystemInternalID:
 		return m.SystemInternalID()
-	case entityhistory.FieldCatalogEntityID:
-		return m.CatalogEntityID()
+	case entityhistory.FieldCatalogID:
+		return m.CatalogID()
 	case entityhistory.FieldExternallyVisible:
 		return m.ExternallyVisible()
-	case entityhistory.FieldCatalogEntityKey:
-		return m.CatalogEntityKey()
+	case entityhistory.FieldCatalogKey:
+		return m.CatalogKey()
+	case entityhistory.FieldRawIngestPayload:
+		return m.RawIngestPayload()
 	case entityhistory.FieldEntityRelationshipStateName:
 		return m.EntityRelationshipStateName()
 	case entityhistory.FieldEntityRelationshipStateID:
@@ -42626,6 +48066,10 @@ func (m *EntityHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.EntitySourceTypeName()
 	case entityhistory.FieldEntitySourceTypeID:
 		return m.EntitySourceTypeID()
+	case entityhistory.FieldEntityCategoryName:
+		return m.EntityCategoryName()
+	case entityhistory.FieldEntityCategoryID:
+		return m.EntityCategoryID()
 	case entityhistory.FieldEnvironmentName:
 		return m.EnvironmentName()
 	case entityhistory.FieldEnvironmentID:
@@ -42704,10 +48148,12 @@ func (m *EntityHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.LogoRemoteURL()
 	case entityhistory.FieldLogoFileID:
 		return m.LogoFileID()
-	case entityhistory.FieldExternalID:
-		return m.ExternalID()
 	case entityhistory.FieldObservedAt:
 		return m.ObservedAt()
+	case entityhistory.FieldVatNumber:
+		return m.VatNumber()
+	case entityhistory.FieldAddress:
+		return m.Address()
 	}
 	return nil, false
 }
@@ -42749,6 +48195,10 @@ func (m *EntityHistoryMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldManagedBy(ctx)
 	case entityhistory.FieldIntegrationRunID:
 		return m.OldIntegrationRunID(ctx)
+	case entityhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case entityhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case entityhistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case entityhistory.FieldInternalOwner:
@@ -42775,12 +48225,14 @@ func (m *EntityHistoryMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldInternalNotes(ctx)
 	case entityhistory.FieldSystemInternalID:
 		return m.OldSystemInternalID(ctx)
-	case entityhistory.FieldCatalogEntityID:
-		return m.OldCatalogEntityID(ctx)
+	case entityhistory.FieldCatalogID:
+		return m.OldCatalogID(ctx)
 	case entityhistory.FieldExternallyVisible:
 		return m.OldExternallyVisible(ctx)
-	case entityhistory.FieldCatalogEntityKey:
-		return m.OldCatalogEntityKey(ctx)
+	case entityhistory.FieldCatalogKey:
+		return m.OldCatalogKey(ctx)
+	case entityhistory.FieldRawIngestPayload:
+		return m.OldRawIngestPayload(ctx)
 	case entityhistory.FieldEntityRelationshipStateName:
 		return m.OldEntityRelationshipStateName(ctx)
 	case entityhistory.FieldEntityRelationshipStateID:
@@ -42793,6 +48245,10 @@ func (m *EntityHistoryMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldEntitySourceTypeName(ctx)
 	case entityhistory.FieldEntitySourceTypeID:
 		return m.OldEntitySourceTypeID(ctx)
+	case entityhistory.FieldEntityCategoryName:
+		return m.OldEntityCategoryName(ctx)
+	case entityhistory.FieldEntityCategoryID:
+		return m.OldEntityCategoryID(ctx)
 	case entityhistory.FieldEnvironmentName:
 		return m.OldEnvironmentName(ctx)
 	case entityhistory.FieldEnvironmentID:
@@ -42871,10 +48327,12 @@ func (m *EntityHistoryMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldLogoRemoteURL(ctx)
 	case entityhistory.FieldLogoFileID:
 		return m.OldLogoFileID(ctx)
-	case entityhistory.FieldExternalID:
-		return m.OldExternalID(ctx)
 	case entityhistory.FieldObservedAt:
 		return m.OldObservedAt(ctx)
+	case entityhistory.FieldVatNumber:
+		return m.OldVatNumber(ctx)
+	case entityhistory.FieldAddress:
+		return m.OldAddress(ctx)
 	}
 	return nil, fmt.Errorf("unknown EntityHistory field %s", name)
 }
@@ -42996,6 +48454,20 @@ func (m *EntityHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetIntegrationRunID(v)
 		return nil
+	case entityhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case entityhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
+		return nil
 	case entityhistory.FieldOwnerID:
 		v, ok := value.(string)
 		if !ok {
@@ -43087,12 +48559,12 @@ func (m *EntityHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSystemInternalID(v)
 		return nil
-	case entityhistory.FieldCatalogEntityID:
+	case entityhistory.FieldCatalogID:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetCatalogEntityID(v)
+		m.SetCatalogID(v)
 		return nil
 	case entityhistory.FieldExternallyVisible:
 		v, ok := value.(bool)
@@ -43101,12 +48573,19 @@ func (m *EntityHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetExternallyVisible(v)
 		return nil
-	case entityhistory.FieldCatalogEntityKey:
+	case entityhistory.FieldCatalogKey:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetCatalogEntityKey(v)
+		m.SetCatalogKey(v)
+		return nil
+	case entityhistory.FieldRawIngestPayload:
+		v, ok := value.(map[string]interface{})
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRawIngestPayload(v)
 		return nil
 	case entityhistory.FieldEntityRelationshipStateName:
 		v, ok := value.(string)
@@ -43149,6 +48628,20 @@ func (m *EntityHistoryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEntitySourceTypeID(v)
+		return nil
+	case entityhistory.FieldEntityCategoryName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntityCategoryName(v)
+		return nil
+	case entityhistory.FieldEntityCategoryID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntityCategoryID(v)
 		return nil
 	case entityhistory.FieldEnvironmentName:
 		v, ok := value.(string)
@@ -43423,19 +48916,26 @@ func (m *EntityHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLogoFileID(v)
 		return nil
-	case entityhistory.FieldExternalID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetExternalID(v)
-		return nil
 	case entityhistory.FieldObservedAt:
 		v, ok := value.(models.DateTime)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetObservedAt(v)
+		return nil
+	case entityhistory.FieldVatNumber:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVatNumber(v)
+		return nil
+	case entityhistory.FieldAddress:
+		v, ok := value.(models.Address)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAddress(v)
 		return nil
 	}
 	return fmt.Errorf("unknown EntityHistory field %s", name)
@@ -43560,6 +49060,12 @@ func (m *EntityHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(entityhistory.FieldIntegrationRunID) {
 		fields = append(fields, entityhistory.FieldIntegrationRunID)
 	}
+	if m.FieldCleared(entityhistory.FieldSourceKey) {
+		fields = append(fields, entityhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(entityhistory.FieldExternalID) {
+		fields = append(fields, entityhistory.FieldExternalID)
+	}
 	if m.FieldCleared(entityhistory.FieldOwnerID) {
 		fields = append(fields, entityhistory.FieldOwnerID)
 	}
@@ -43599,14 +49105,17 @@ func (m *EntityHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(entityhistory.FieldSystemInternalID) {
 		fields = append(fields, entityhistory.FieldSystemInternalID)
 	}
-	if m.FieldCleared(entityhistory.FieldCatalogEntityID) {
-		fields = append(fields, entityhistory.FieldCatalogEntityID)
+	if m.FieldCleared(entityhistory.FieldCatalogID) {
+		fields = append(fields, entityhistory.FieldCatalogID)
 	}
 	if m.FieldCleared(entityhistory.FieldExternallyVisible) {
 		fields = append(fields, entityhistory.FieldExternallyVisible)
 	}
-	if m.FieldCleared(entityhistory.FieldCatalogEntityKey) {
-		fields = append(fields, entityhistory.FieldCatalogEntityKey)
+	if m.FieldCleared(entityhistory.FieldCatalogKey) {
+		fields = append(fields, entityhistory.FieldCatalogKey)
+	}
+	if m.FieldCleared(entityhistory.FieldRawIngestPayload) {
+		fields = append(fields, entityhistory.FieldRawIngestPayload)
 	}
 	if m.FieldCleared(entityhistory.FieldEntityRelationshipStateName) {
 		fields = append(fields, entityhistory.FieldEntityRelationshipStateName)
@@ -43625,6 +49134,12 @@ func (m *EntityHistoryMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(entityhistory.FieldEntitySourceTypeID) {
 		fields = append(fields, entityhistory.FieldEntitySourceTypeID)
+	}
+	if m.FieldCleared(entityhistory.FieldEntityCategoryName) {
+		fields = append(fields, entityhistory.FieldEntityCategoryName)
+	}
+	if m.FieldCleared(entityhistory.FieldEntityCategoryID) {
+		fields = append(fields, entityhistory.FieldEntityCategoryID)
 	}
 	if m.FieldCleared(entityhistory.FieldEnvironmentName) {
 		fields = append(fields, entityhistory.FieldEnvironmentName)
@@ -43743,11 +49258,14 @@ func (m *EntityHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(entityhistory.FieldLogoFileID) {
 		fields = append(fields, entityhistory.FieldLogoFileID)
 	}
-	if m.FieldCleared(entityhistory.FieldExternalID) {
-		fields = append(fields, entityhistory.FieldExternalID)
-	}
 	if m.FieldCleared(entityhistory.FieldObservedAt) {
 		fields = append(fields, entityhistory.FieldObservedAt)
+	}
+	if m.FieldCleared(entityhistory.FieldVatNumber) {
+		fields = append(fields, entityhistory.FieldVatNumber)
+	}
+	if m.FieldCleared(entityhistory.FieldAddress) {
+		fields = append(fields, entityhistory.FieldAddress)
 	}
 	return fields
 }
@@ -43805,6 +49323,12 @@ func (m *EntityHistoryMutation) ClearField(name string) error {
 	case entityhistory.FieldIntegrationRunID:
 		m.ClearIntegrationRunID()
 		return nil
+	case entityhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case entityhistory.FieldExternalID:
+		m.ClearExternalID()
+		return nil
 	case entityhistory.FieldOwnerID:
 		m.ClearOwnerID()
 		return nil
@@ -43844,14 +49368,17 @@ func (m *EntityHistoryMutation) ClearField(name string) error {
 	case entityhistory.FieldSystemInternalID:
 		m.ClearSystemInternalID()
 		return nil
-	case entityhistory.FieldCatalogEntityID:
-		m.ClearCatalogEntityID()
+	case entityhistory.FieldCatalogID:
+		m.ClearCatalogID()
 		return nil
 	case entityhistory.FieldExternallyVisible:
 		m.ClearExternallyVisible()
 		return nil
-	case entityhistory.FieldCatalogEntityKey:
-		m.ClearCatalogEntityKey()
+	case entityhistory.FieldCatalogKey:
+		m.ClearCatalogKey()
+		return nil
+	case entityhistory.FieldRawIngestPayload:
+		m.ClearRawIngestPayload()
 		return nil
 	case entityhistory.FieldEntityRelationshipStateName:
 		m.ClearEntityRelationshipStateName()
@@ -43870,6 +49397,12 @@ func (m *EntityHistoryMutation) ClearField(name string) error {
 		return nil
 	case entityhistory.FieldEntitySourceTypeID:
 		m.ClearEntitySourceTypeID()
+		return nil
+	case entityhistory.FieldEntityCategoryName:
+		m.ClearEntityCategoryName()
+		return nil
+	case entityhistory.FieldEntityCategoryID:
+		m.ClearEntityCategoryID()
 		return nil
 	case entityhistory.FieldEnvironmentName:
 		m.ClearEnvironmentName()
@@ -43988,11 +49521,14 @@ func (m *EntityHistoryMutation) ClearField(name string) error {
 	case entityhistory.FieldLogoFileID:
 		m.ClearLogoFileID()
 		return nil
-	case entityhistory.FieldExternalID:
-		m.ClearExternalID()
-		return nil
 	case entityhistory.FieldObservedAt:
 		m.ClearObservedAt()
+		return nil
+	case entityhistory.FieldVatNumber:
+		m.ClearVatNumber()
+		return nil
+	case entityhistory.FieldAddress:
+		m.ClearAddress()
 		return nil
 	}
 	return fmt.Errorf("unknown EntityHistory nullable field %s", name)
@@ -44050,6 +49586,12 @@ func (m *EntityHistoryMutation) ResetField(name string) error {
 	case entityhistory.FieldIntegrationRunID:
 		m.ResetIntegrationRunID()
 		return nil
+	case entityhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case entityhistory.FieldExternalID:
+		m.ResetExternalID()
+		return nil
 	case entityhistory.FieldOwnerID:
 		m.ResetOwnerID()
 		return nil
@@ -44089,14 +49631,17 @@ func (m *EntityHistoryMutation) ResetField(name string) error {
 	case entityhistory.FieldSystemInternalID:
 		m.ResetSystemInternalID()
 		return nil
-	case entityhistory.FieldCatalogEntityID:
-		m.ResetCatalogEntityID()
+	case entityhistory.FieldCatalogID:
+		m.ResetCatalogID()
 		return nil
 	case entityhistory.FieldExternallyVisible:
 		m.ResetExternallyVisible()
 		return nil
-	case entityhistory.FieldCatalogEntityKey:
-		m.ResetCatalogEntityKey()
+	case entityhistory.FieldCatalogKey:
+		m.ResetCatalogKey()
+		return nil
+	case entityhistory.FieldRawIngestPayload:
+		m.ResetRawIngestPayload()
 		return nil
 	case entityhistory.FieldEntityRelationshipStateName:
 		m.ResetEntityRelationshipStateName()
@@ -44115,6 +49660,12 @@ func (m *EntityHistoryMutation) ResetField(name string) error {
 		return nil
 	case entityhistory.FieldEntitySourceTypeID:
 		m.ResetEntitySourceTypeID()
+		return nil
+	case entityhistory.FieldEntityCategoryName:
+		m.ResetEntityCategoryName()
+		return nil
+	case entityhistory.FieldEntityCategoryID:
+		m.ResetEntityCategoryID()
 		return nil
 	case entityhistory.FieldEnvironmentName:
 		m.ResetEnvironmentName()
@@ -44233,11 +49784,14 @@ func (m *EntityHistoryMutation) ResetField(name string) error {
 	case entityhistory.FieldLogoFileID:
 		m.ResetLogoFileID()
 		return nil
-	case entityhistory.FieldExternalID:
-		m.ResetExternalID()
-		return nil
 	case entityhistory.FieldObservedAt:
 		m.ResetObservedAt()
+		return nil
+	case entityhistory.FieldVatNumber:
+		m.ResetVatNumber()
+		return nil
+	case entityhistory.FieldAddress:
+		m.ResetAddress()
 		return nil
 	}
 	return fmt.Errorf("unknown EntityHistory field %s", name)
@@ -45703,44 +51257,51 @@ func (m *EntityTypeHistoryMutation) ResetEdge(name string) error {
 // EvidenceHistoryMutation represents an operation that mutates the EvidenceHistory nodes in the graph.
 type EvidenceHistoryMutation struct {
 	config
-	op                       Op
-	typ                      string
-	id                       *string
-	history_time             *time.Time
-	ref                      *string
-	operation                *history.OpType
-	created_at               *time.Time
-	updated_at               *time.Time
-	created_by               *string
-	updated_by               *string
-	updated_by_impersonator  *string
-	deleted_at               *time.Time
-	deleted_by               *string
-	display_id               *string
-	tags                     *[]string
-	appendtags               []string
-	owner_id                 *string
-	environment_name         *string
-	environment_id           *string
-	scope_name               *string
-	scope_id                 *string
-	workflow_eligible_marker *bool
-	external_uuid            *string
-	name                     *string
-	description              *string
-	collection_procedure     *string
-	creation_date            *models.DateTime
-	renewal_date             *models.DateTime
-	source                   *string
-	is_automated             *bool
-	url                      *string
-	status                   *enums.EvidenceStatus
-	review_frequency         *enums.Frequency
-	auditor_reference_id     *string
-	clearedFields            map[string]struct{}
-	done                     bool
-	oldValue                 func(context.Context) (*EvidenceHistory, error)
-	predicates               []predicate.EvidenceHistory
+	op                        Op
+	typ                       string
+	id                        *string
+	history_time              *time.Time
+	ref                       *string
+	operation                 *history.OpType
+	created_at                *time.Time
+	updated_at                *time.Time
+	created_by                *string
+	updated_by                *string
+	updated_by_impersonator   *string
+	deleted_at                *time.Time
+	deleted_by                *string
+	display_id                *string
+	tags                      *[]string
+	appendtags                []string
+	source_definition_id      *string
+	source_definition_version *string
+	source_instance_id        *string
+	managed_by                *string
+	integration_run_id        *string
+	source_key                *string
+	external_id               *string
+	owner_id                  *string
+	environment_name          *string
+	environment_id            *string
+	scope_name                *string
+	scope_id                  *string
+	workflow_eligible_marker  *bool
+	external_uuid             *string
+	name                      *string
+	description               *string
+	collection_procedure      *string
+	creation_date             *models.DateTime
+	renewal_date              *models.DateTime
+	source                    *string
+	is_automated              *bool
+	url                       *string
+	status                    *enums.EvidenceStatus
+	review_frequency          *enums.Frequency
+	auditor_reference_id      *string
+	clearedFields             map[string]struct{}
+	done                      bool
+	oldValue                  func(context.Context) (*EvidenceHistory, error)
+	predicates                []predicate.EvidenceHistory
 }
 
 var _ ent.Mutation = (*EvidenceHistoryMutation)(nil)
@@ -46410,6 +51971,349 @@ func (m *EvidenceHistoryMutation) ResetTags() {
 	m.tags = nil
 	m.appendtags = nil
 	delete(m.clearedFields, evidencehistory.FieldTags)
+}
+
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *EvidenceHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *EvidenceHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the EvidenceHistory entity.
+// If the EvidenceHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EvidenceHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *EvidenceHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[evidencehistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *EvidenceHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[evidencehistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *EvidenceHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, evidencehistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *EvidenceHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *EvidenceHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the EvidenceHistory entity.
+// If the EvidenceHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EvidenceHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *EvidenceHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[evidencehistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *EvidenceHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[evidencehistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *EvidenceHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, evidencehistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *EvidenceHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *EvidenceHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the EvidenceHistory entity.
+// If the EvidenceHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EvidenceHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *EvidenceHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[evidencehistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *EvidenceHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[evidencehistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *EvidenceHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, evidencehistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *EvidenceHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *EvidenceHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the EvidenceHistory entity.
+// If the EvidenceHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EvidenceHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *EvidenceHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[evidencehistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *EvidenceHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[evidencehistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *EvidenceHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, evidencehistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *EvidenceHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *EvidenceHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the EvidenceHistory entity.
+// If the EvidenceHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EvidenceHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *EvidenceHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[evidencehistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *EvidenceHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[evidencehistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *EvidenceHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, evidencehistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *EvidenceHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *EvidenceHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the EvidenceHistory entity.
+// If the EvidenceHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EvidenceHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *EvidenceHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[evidencehistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *EvidenceHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[evidencehistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *EvidenceHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, evidencehistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *EvidenceHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *EvidenceHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the EvidenceHistory entity.
+// If the EvidenceHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EvidenceHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *EvidenceHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[evidencehistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *EvidenceHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[evidencehistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *EvidenceHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, evidencehistory.FieldExternalID)
 }
 
 // SetOwnerID sets the "owner_id" field.
@@ -47302,7 +53206,7 @@ func (m *EvidenceHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EvidenceHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 30)
+	fields := make([]string, 0, 37)
 	if m.history_time != nil {
 		fields = append(fields, evidencehistory.FieldHistoryTime)
 	}
@@ -47338,6 +53242,27 @@ func (m *EvidenceHistoryMutation) Fields() []string {
 	}
 	if m.tags != nil {
 		fields = append(fields, evidencehistory.FieldTags)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, evidencehistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, evidencehistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, evidencehistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, evidencehistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, evidencehistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, evidencehistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, evidencehistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, evidencehistory.FieldOwnerID)
@@ -47425,6 +53350,20 @@ func (m *EvidenceHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DisplayID()
 	case evidencehistory.FieldTags:
 		return m.Tags()
+	case evidencehistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case evidencehistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case evidencehistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case evidencehistory.FieldManagedBy:
+		return m.ManagedBy()
+	case evidencehistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case evidencehistory.FieldSourceKey:
+		return m.SourceKey()
+	case evidencehistory.FieldExternalID:
+		return m.ExternalID()
 	case evidencehistory.FieldOwnerID:
 		return m.OwnerID()
 	case evidencehistory.FieldEnvironmentName:
@@ -47494,6 +53433,20 @@ func (m *EvidenceHistoryMutation) OldField(ctx context.Context, name string) (en
 		return m.OldDisplayID(ctx)
 	case evidencehistory.FieldTags:
 		return m.OldTags(ctx)
+	case evidencehistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case evidencehistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case evidencehistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case evidencehistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case evidencehistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case evidencehistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case evidencehistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case evidencehistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case evidencehistory.FieldEnvironmentName:
@@ -47622,6 +53575,55 @@ func (m *EvidenceHistoryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTags(v)
+		return nil
+	case evidencehistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case evidencehistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case evidencehistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case evidencehistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case evidencehistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case evidencehistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case evidencehistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case evidencehistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -47806,6 +53808,27 @@ func (m *EvidenceHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(evidencehistory.FieldTags) {
 		fields = append(fields, evidencehistory.FieldTags)
 	}
+	if m.FieldCleared(evidencehistory.FieldSourceDefinitionID) {
+		fields = append(fields, evidencehistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(evidencehistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, evidencehistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(evidencehistory.FieldSourceInstanceID) {
+		fields = append(fields, evidencehistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(evidencehistory.FieldManagedBy) {
+		fields = append(fields, evidencehistory.FieldManagedBy)
+	}
+	if m.FieldCleared(evidencehistory.FieldIntegrationRunID) {
+		fields = append(fields, evidencehistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(evidencehistory.FieldSourceKey) {
+		fields = append(fields, evidencehistory.FieldSourceKey)
+	}
+	if m.FieldCleared(evidencehistory.FieldExternalID) {
+		fields = append(fields, evidencehistory.FieldExternalID)
+	}
 	if m.FieldCleared(evidencehistory.FieldOwnerID) {
 		fields = append(fields, evidencehistory.FieldOwnerID)
 	}
@@ -47894,6 +53917,27 @@ func (m *EvidenceHistoryMutation) ClearField(name string) error {
 		return nil
 	case evidencehistory.FieldTags:
 		m.ClearTags()
+		return nil
+	case evidencehistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case evidencehistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case evidencehistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case evidencehistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case evidencehistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case evidencehistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case evidencehistory.FieldExternalID:
+		m.ClearExternalID()
 		return nil
 	case evidencehistory.FieldOwnerID:
 		m.ClearOwnerID()
@@ -47986,6 +54030,27 @@ func (m *EvidenceHistoryMutation) ResetField(name string) error {
 		return nil
 	case evidencehistory.FieldTags:
 		m.ResetTags()
+		return nil
+	case evidencehistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case evidencehistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case evidencehistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case evidencehistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case evidencehistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case evidencehistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case evidencehistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case evidencehistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -52757,6 +58822,8 @@ type FindingHistoryMutation struct {
 	source_instance_id                *string
 	managed_by                        *string
 	integration_run_id                *string
+	source_key                        *string
+	external_id                       *string
 	owner_id                          *string
 	internal_owner                    *string
 	internal_owner_user_id            *string
@@ -52780,7 +58847,6 @@ type FindingHistoryMutation struct {
 	finding_status_name               *string
 	finding_status_id                 *string
 	workflow_eligible_marker          *bool
-	external_id                       *string
 	security_level                    *enums.SecurityLevel
 	external_owner_id                 *string
 	source                            *string
@@ -53744,6 +59810,104 @@ func (m *FindingHistoryMutation) IntegrationRunIDCleared() bool {
 func (m *FindingHistoryMutation) ResetIntegrationRunID() {
 	m.integration_run_id = nil
 	delete(m.clearedFields, findinghistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *FindingHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *FindingHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the FindingHistory entity.
+// If the FindingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FindingHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *FindingHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[findinghistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *FindingHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[findinghistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *FindingHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, findinghistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *FindingHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *FindingHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the FindingHistory entity.
+// If the FindingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FindingHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *FindingHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[findinghistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *FindingHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[findinghistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *FindingHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, findinghistory.FieldExternalID)
 }
 
 // SetOwnerID sets the "owner_id" field.
@@ -54871,55 +61035,6 @@ func (m *FindingHistoryMutation) WorkflowEligibleMarkerCleared() bool {
 func (m *FindingHistoryMutation) ResetWorkflowEligibleMarker() {
 	m.workflow_eligible_marker = nil
 	delete(m.clearedFields, findinghistory.FieldWorkflowEligibleMarker)
-}
-
-// SetExternalID sets the "external_id" field.
-func (m *FindingHistoryMutation) SetExternalID(s string) {
-	m.external_id = &s
-}
-
-// ExternalID returns the value of the "external_id" field in the mutation.
-func (m *FindingHistoryMutation) ExternalID() (r string, exists bool) {
-	v := m.external_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldExternalID returns the old "external_id" field's value of the FindingHistory entity.
-// If the FindingHistory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FindingHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldExternalID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
-	}
-	return oldValue.ExternalID, nil
-}
-
-// ClearExternalID clears the value of the "external_id" field.
-func (m *FindingHistoryMutation) ClearExternalID() {
-	m.external_id = nil
-	m.clearedFields[findinghistory.FieldExternalID] = struct{}{}
-}
-
-// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
-func (m *FindingHistoryMutation) ExternalIDCleared() bool {
-	_, ok := m.clearedFields[findinghistory.FieldExternalID]
-	return ok
-}
-
-// ResetExternalID resets all changes to the "external_id" field.
-func (m *FindingHistoryMutation) ResetExternalID() {
-	m.external_id = nil
-	delete(m.clearedFields, findinghistory.FieldExternalID)
 }
 
 // SetSecurityLevel sets the "security_level" field.
@@ -56889,7 +63004,7 @@ func (m *FindingHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FindingHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 77)
+	fields := make([]string, 0, 78)
 	if m.history_time != nil {
 		fields = append(fields, findinghistory.FieldHistoryTime)
 	}
@@ -56940,6 +63055,12 @@ func (m *FindingHistoryMutation) Fields() []string {
 	}
 	if m.integration_run_id != nil {
 		fields = append(fields, findinghistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, findinghistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, findinghistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, findinghistory.FieldOwnerID)
@@ -57009,9 +63130,6 @@ func (m *FindingHistoryMutation) Fields() []string {
 	}
 	if m.workflow_eligible_marker != nil {
 		fields = append(fields, findinghistory.FieldWorkflowEligibleMarker)
-	}
-	if m.external_id != nil {
-		fields = append(fields, findinghistory.FieldExternalID)
 	}
 	if m.security_level != nil {
 		fields = append(fields, findinghistory.FieldSecurityLevel)
@@ -57163,6 +63281,10 @@ func (m *FindingHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.ManagedBy()
 	case findinghistory.FieldIntegrationRunID:
 		return m.IntegrationRunID()
+	case findinghistory.FieldSourceKey:
+		return m.SourceKey()
+	case findinghistory.FieldExternalID:
+		return m.ExternalID()
 	case findinghistory.FieldOwnerID:
 		return m.OwnerID()
 	case findinghistory.FieldInternalOwner:
@@ -57209,8 +63331,6 @@ func (m *FindingHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.FindingStatusID()
 	case findinghistory.FieldWorkflowEligibleMarker:
 		return m.WorkflowEligibleMarker()
-	case findinghistory.FieldExternalID:
-		return m.ExternalID()
 	case findinghistory.FieldSecurityLevel:
 		return m.SecurityLevel()
 	case findinghistory.FieldExternalOwnerID:
@@ -57326,6 +63446,10 @@ func (m *FindingHistoryMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldManagedBy(ctx)
 	case findinghistory.FieldIntegrationRunID:
 		return m.OldIntegrationRunID(ctx)
+	case findinghistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case findinghistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case findinghistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case findinghistory.FieldInternalOwner:
@@ -57372,8 +63496,6 @@ func (m *FindingHistoryMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldFindingStatusID(ctx)
 	case findinghistory.FieldWorkflowEligibleMarker:
 		return m.OldWorkflowEligibleMarker(ctx)
-	case findinghistory.FieldExternalID:
-		return m.OldExternalID(ctx)
 	case findinghistory.FieldSecurityLevel:
 		return m.OldSecurityLevel(ctx)
 	case findinghistory.FieldExternalOwnerID:
@@ -57574,6 +63696,20 @@ func (m *FindingHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetIntegrationRunID(v)
 		return nil
+	case findinghistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case findinghistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
+		return nil
 	case findinghistory.FieldOwnerID:
 		v, ok := value.(string)
 		if !ok {
@@ -57734,13 +63870,6 @@ func (m *FindingHistoryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetWorkflowEligibleMarker(v)
-		return nil
-	case findinghistory.FieldExternalID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetExternalID(v)
 		return nil
 	case findinghistory.FieldSecurityLevel:
 		v, ok := value.(enums.SecurityLevel)
@@ -58129,6 +64258,12 @@ func (m *FindingHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(findinghistory.FieldIntegrationRunID) {
 		fields = append(fields, findinghistory.FieldIntegrationRunID)
 	}
+	if m.FieldCleared(findinghistory.FieldSourceKey) {
+		fields = append(fields, findinghistory.FieldSourceKey)
+	}
+	if m.FieldCleared(findinghistory.FieldExternalID) {
+		fields = append(fields, findinghistory.FieldExternalID)
+	}
 	if m.FieldCleared(findinghistory.FieldOwnerID) {
 		fields = append(fields, findinghistory.FieldOwnerID)
 	}
@@ -58197,9 +64332,6 @@ func (m *FindingHistoryMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(findinghistory.FieldWorkflowEligibleMarker) {
 		fields = append(fields, findinghistory.FieldWorkflowEligibleMarker)
-	}
-	if m.FieldCleared(findinghistory.FieldExternalID) {
-		fields = append(fields, findinghistory.FieldExternalID)
 	}
 	if m.FieldCleared(findinghistory.FieldSecurityLevel) {
 		fields = append(fields, findinghistory.FieldSecurityLevel)
@@ -58365,6 +64497,12 @@ func (m *FindingHistoryMutation) ClearField(name string) error {
 	case findinghistory.FieldIntegrationRunID:
 		m.ClearIntegrationRunID()
 		return nil
+	case findinghistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case findinghistory.FieldExternalID:
+		m.ClearExternalID()
+		return nil
 	case findinghistory.FieldOwnerID:
 		m.ClearOwnerID()
 		return nil
@@ -58433,9 +64571,6 @@ func (m *FindingHistoryMutation) ClearField(name string) error {
 		return nil
 	case findinghistory.FieldWorkflowEligibleMarker:
 		m.ClearWorkflowEligibleMarker()
-		return nil
-	case findinghistory.FieldExternalID:
-		m.ClearExternalID()
 		return nil
 	case findinghistory.FieldSecurityLevel:
 		m.ClearSecurityLevel()
@@ -58604,6 +64739,12 @@ func (m *FindingHistoryMutation) ResetField(name string) error {
 	case findinghistory.FieldIntegrationRunID:
 		m.ResetIntegrationRunID()
 		return nil
+	case findinghistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case findinghistory.FieldExternalID:
+		m.ResetExternalID()
+		return nil
 	case findinghistory.FieldOwnerID:
 		m.ResetOwnerID()
 		return nil
@@ -58672,9 +64813,6 @@ func (m *FindingHistoryMutation) ResetField(name string) error {
 		return nil
 	case findinghistory.FieldWorkflowEligibleMarker:
 		m.ResetWorkflowEligibleMarker()
-		return nil
-	case findinghistory.FieldExternalID:
-		m.ResetExternalID()
 		return nil
 	case findinghistory.FieldSecurityLevel:
 		m.ResetSecurityLevel()
@@ -58855,6 +64993,13 @@ type GroupHistoryMutation struct {
 	display_id                *string
 	tags                      *[]string
 	appendtags                []string
+	source_definition_id      *string
+	source_definition_version *string
+	source_instance_id        *string
+	managed_by                *string
+	integration_run_id        *string
+	source_key                *string
+	external_id               *string
 	owner_id                  *string
 	name                      *string
 	description               *string
@@ -59544,6 +65689,349 @@ func (m *GroupHistoryMutation) ResetTags() {
 	m.tags = nil
 	m.appendtags = nil
 	delete(m.clearedFields, grouphistory.FieldTags)
+}
+
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *GroupHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *GroupHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the GroupHistory entity.
+// If the GroupHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *GroupHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[grouphistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *GroupHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[grouphistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *GroupHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, grouphistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *GroupHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *GroupHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the GroupHistory entity.
+// If the GroupHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *GroupHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[grouphistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *GroupHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[grouphistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *GroupHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, grouphistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *GroupHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *GroupHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the GroupHistory entity.
+// If the GroupHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *GroupHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[grouphistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *GroupHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[grouphistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *GroupHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, grouphistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *GroupHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *GroupHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the GroupHistory entity.
+// If the GroupHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *GroupHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[grouphistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *GroupHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[grouphistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *GroupHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, grouphistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *GroupHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *GroupHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the GroupHistory entity.
+// If the GroupHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *GroupHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[grouphistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *GroupHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[grouphistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *GroupHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, grouphistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *GroupHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *GroupHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the GroupHistory entity.
+// If the GroupHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *GroupHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[grouphistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *GroupHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[grouphistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *GroupHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, grouphistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *GroupHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *GroupHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the GroupHistory entity.
+// If the GroupHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *GroupHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[grouphistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *GroupHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[grouphistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *GroupHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, grouphistory.FieldExternalID)
 }
 
 // SetOwnerID sets the "owner_id" field.
@@ -60305,7 +66793,7 @@ func (m *GroupHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *GroupHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 27)
+	fields := make([]string, 0, 34)
 	if m.history_time != nil {
 		fields = append(fields, grouphistory.FieldHistoryTime)
 	}
@@ -60341,6 +66829,27 @@ func (m *GroupHistoryMutation) Fields() []string {
 	}
 	if m.tags != nil {
 		fields = append(fields, grouphistory.FieldTags)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, grouphistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, grouphistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, grouphistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, grouphistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, grouphistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, grouphistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, grouphistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, grouphistory.FieldOwnerID)
@@ -60419,6 +66928,20 @@ func (m *GroupHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DisplayID()
 	case grouphistory.FieldTags:
 		return m.Tags()
+	case grouphistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case grouphistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case grouphistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case grouphistory.FieldManagedBy:
+		return m.ManagedBy()
+	case grouphistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case grouphistory.FieldSourceKey:
+		return m.SourceKey()
+	case grouphistory.FieldExternalID:
+		return m.ExternalID()
 	case grouphistory.FieldOwnerID:
 		return m.OwnerID()
 	case grouphistory.FieldName:
@@ -60482,6 +67005,20 @@ func (m *GroupHistoryMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldDisplayID(ctx)
 	case grouphistory.FieldTags:
 		return m.OldTags(ctx)
+	case grouphistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case grouphistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case grouphistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case grouphistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case grouphistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case grouphistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case grouphistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case grouphistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case grouphistory.FieldName:
@@ -60604,6 +67141,55 @@ func (m *GroupHistoryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTags(v)
+		return nil
+	case grouphistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case grouphistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case grouphistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case grouphistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case grouphistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case grouphistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case grouphistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case grouphistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -60767,6 +67353,27 @@ func (m *GroupHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(grouphistory.FieldTags) {
 		fields = append(fields, grouphistory.FieldTags)
 	}
+	if m.FieldCleared(grouphistory.FieldSourceDefinitionID) {
+		fields = append(fields, grouphistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(grouphistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, grouphistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(grouphistory.FieldSourceInstanceID) {
+		fields = append(fields, grouphistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(grouphistory.FieldManagedBy) {
+		fields = append(fields, grouphistory.FieldManagedBy)
+	}
+	if m.FieldCleared(grouphistory.FieldIntegrationRunID) {
+		fields = append(fields, grouphistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(grouphistory.FieldSourceKey) {
+		fields = append(fields, grouphistory.FieldSourceKey)
+	}
+	if m.FieldCleared(grouphistory.FieldExternalID) {
+		fields = append(fields, grouphistory.FieldExternalID)
+	}
 	if m.FieldCleared(grouphistory.FieldOwnerID) {
 		fields = append(fields, grouphistory.FieldOwnerID)
 	}
@@ -60846,6 +67453,27 @@ func (m *GroupHistoryMutation) ClearField(name string) error {
 		return nil
 	case grouphistory.FieldTags:
 		m.ClearTags()
+		return nil
+	case grouphistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case grouphistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case grouphistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case grouphistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case grouphistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case grouphistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case grouphistory.FieldExternalID:
+		m.ClearExternalID()
 		return nil
 	case grouphistory.FieldOwnerID:
 		m.ClearOwnerID()
@@ -60929,6 +67557,27 @@ func (m *GroupHistoryMutation) ResetField(name string) error {
 		return nil
 	case grouphistory.FieldTags:
 		m.ResetTags()
+		return nil
+	case grouphistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case grouphistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case grouphistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case grouphistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case grouphistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case grouphistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case grouphistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case grouphistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -65238,6 +71887,13 @@ type IdentityHolderHistoryMutation struct {
 	display_id                        *string
 	tags                              *[]string
 	appendtags                        []string
+	source_definition_id              *string
+	source_definition_version         *string
+	source_instance_id                *string
+	managed_by                        *string
+	integration_run_id                *string
+	source_key                        *string
+	external_id                       *string
 	owner_id                          *string
 	internal_owner                    *string
 	internal_owner_user_id            *string
@@ -65943,6 +72599,349 @@ func (m *IdentityHolderHistoryMutation) ResetTags() {
 	m.tags = nil
 	m.appendtags = nil
 	delete(m.clearedFields, identityholderhistory.FieldTags)
+}
+
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *IdentityHolderHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *IdentityHolderHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the IdentityHolderHistory entity.
+// If the IdentityHolderHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IdentityHolderHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *IdentityHolderHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[identityholderhistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *IdentityHolderHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[identityholderhistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *IdentityHolderHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, identityholderhistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *IdentityHolderHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *IdentityHolderHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the IdentityHolderHistory entity.
+// If the IdentityHolderHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IdentityHolderHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *IdentityHolderHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[identityholderhistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *IdentityHolderHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[identityholderhistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *IdentityHolderHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, identityholderhistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *IdentityHolderHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *IdentityHolderHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the IdentityHolderHistory entity.
+// If the IdentityHolderHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IdentityHolderHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *IdentityHolderHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[identityholderhistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *IdentityHolderHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[identityholderhistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *IdentityHolderHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, identityholderhistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *IdentityHolderHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *IdentityHolderHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the IdentityHolderHistory entity.
+// If the IdentityHolderHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IdentityHolderHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *IdentityHolderHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[identityholderhistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *IdentityHolderHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[identityholderhistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *IdentityHolderHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, identityholderhistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *IdentityHolderHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *IdentityHolderHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the IdentityHolderHistory entity.
+// If the IdentityHolderHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IdentityHolderHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *IdentityHolderHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[identityholderhistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *IdentityHolderHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[identityholderhistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *IdentityHolderHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, identityholderhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *IdentityHolderHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *IdentityHolderHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the IdentityHolderHistory entity.
+// If the IdentityHolderHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IdentityHolderHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *IdentityHolderHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[identityholderhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *IdentityHolderHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[identityholderhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *IdentityHolderHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, identityholderhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *IdentityHolderHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *IdentityHolderHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the IdentityHolderHistory entity.
+// If the IdentityHolderHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IdentityHolderHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *IdentityHolderHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[identityholderhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *IdentityHolderHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[identityholderhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *IdentityHolderHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, identityholderhistory.FieldExternalID)
 }
 
 // SetOwnerID sets the "owner_id" field.
@@ -67449,7 +74448,7 @@ func (m *IdentityHolderHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *IdentityHolderHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 43)
+	fields := make([]string, 0, 50)
 	if m.history_time != nil {
 		fields = append(fields, identityholderhistory.FieldHistoryTime)
 	}
@@ -67485,6 +74484,27 @@ func (m *IdentityHolderHistoryMutation) Fields() []string {
 	}
 	if m.tags != nil {
 		fields = append(fields, identityholderhistory.FieldTags)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, identityholderhistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, identityholderhistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, identityholderhistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, identityholderhistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, identityholderhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, identityholderhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, identityholderhistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, identityholderhistory.FieldOwnerID)
@@ -67611,6 +74631,20 @@ func (m *IdentityHolderHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DisplayID()
 	case identityholderhistory.FieldTags:
 		return m.Tags()
+	case identityholderhistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case identityholderhistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case identityholderhistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case identityholderhistory.FieldManagedBy:
+		return m.ManagedBy()
+	case identityholderhistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case identityholderhistory.FieldSourceKey:
+		return m.SourceKey()
+	case identityholderhistory.FieldExternalID:
+		return m.ExternalID()
 	case identityholderhistory.FieldOwnerID:
 		return m.OwnerID()
 	case identityholderhistory.FieldInternalOwner:
@@ -67706,6 +74740,20 @@ func (m *IdentityHolderHistoryMutation) OldField(ctx context.Context, name strin
 		return m.OldDisplayID(ctx)
 	case identityholderhistory.FieldTags:
 		return m.OldTags(ctx)
+	case identityholderhistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case identityholderhistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case identityholderhistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case identityholderhistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case identityholderhistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case identityholderhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case identityholderhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case identityholderhistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case identityholderhistory.FieldInternalOwner:
@@ -67860,6 +74908,55 @@ func (m *IdentityHolderHistoryMutation) SetField(name string, value ent.Value) e
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTags(v)
+		return nil
+	case identityholderhistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case identityholderhistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case identityholderhistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case identityholderhistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case identityholderhistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case identityholderhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case identityholderhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case identityholderhistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -68135,6 +75232,27 @@ func (m *IdentityHolderHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(identityholderhistory.FieldTags) {
 		fields = append(fields, identityholderhistory.FieldTags)
 	}
+	if m.FieldCleared(identityholderhistory.FieldSourceDefinitionID) {
+		fields = append(fields, identityholderhistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(identityholderhistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, identityholderhistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(identityholderhistory.FieldSourceInstanceID) {
+		fields = append(fields, identityholderhistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(identityholderhistory.FieldManagedBy) {
+		fields = append(fields, identityholderhistory.FieldManagedBy)
+	}
+	if m.FieldCleared(identityholderhistory.FieldIntegrationRunID) {
+		fields = append(fields, identityholderhistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(identityholderhistory.FieldSourceKey) {
+		fields = append(fields, identityholderhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(identityholderhistory.FieldExternalID) {
+		fields = append(fields, identityholderhistory.FieldExternalID)
+	}
 	if m.FieldCleared(identityholderhistory.FieldOwnerID) {
 		fields = append(fields, identityholderhistory.FieldOwnerID)
 	}
@@ -68253,6 +75371,27 @@ func (m *IdentityHolderHistoryMutation) ClearField(name string) error {
 		return nil
 	case identityholderhistory.FieldTags:
 		m.ClearTags()
+		return nil
+	case identityholderhistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case identityholderhistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case identityholderhistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case identityholderhistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case identityholderhistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case identityholderhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case identityholderhistory.FieldExternalID:
+		m.ClearExternalID()
 		return nil
 	case identityholderhistory.FieldOwnerID:
 		m.ClearOwnerID()
@@ -68375,6 +75514,27 @@ func (m *IdentityHolderHistoryMutation) ResetField(name string) error {
 		return nil
 	case identityholderhistory.FieldTags:
 		m.ResetTags()
+		return nil
+	case identityholderhistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case identityholderhistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case identityholderhistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case identityholderhistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case identityholderhistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case identityholderhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case identityholderhistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case identityholderhistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -68546,6 +75706,8 @@ type InternalPolicyHistoryMutation struct {
 	source_instance_id                      *string
 	managed_by                              *string
 	integration_run_id                      *string
+	source_key                              *string
+	external_id                             *string
 	owner_id                                *string
 	system_owned                            *bool
 	internal_notes                          *string
@@ -69553,6 +76715,104 @@ func (m *InternalPolicyHistoryMutation) IntegrationRunIDCleared() bool {
 func (m *InternalPolicyHistoryMutation) ResetIntegrationRunID() {
 	m.integration_run_id = nil
 	delete(m.clearedFields, internalpolicyhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *InternalPolicyHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *InternalPolicyHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the InternalPolicyHistory entity.
+// If the InternalPolicyHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InternalPolicyHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *InternalPolicyHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[internalpolicyhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *InternalPolicyHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[internalpolicyhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *InternalPolicyHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, internalpolicyhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *InternalPolicyHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *InternalPolicyHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the InternalPolicyHistory entity.
+// If the InternalPolicyHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InternalPolicyHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *InternalPolicyHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[internalpolicyhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *InternalPolicyHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[internalpolicyhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *InternalPolicyHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, internalpolicyhistory.FieldExternalID)
 }
 
 // SetOwnerID sets the "owner_id" field.
@@ -71305,7 +78565,7 @@ func (m *InternalPolicyHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *InternalPolicyHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 51)
+	fields := make([]string, 0, 53)
 	if m.history_time != nil {
 		fields = append(fields, internalpolicyhistory.FieldHistoryTime)
 	}
@@ -71359,6 +78619,12 @@ func (m *InternalPolicyHistoryMutation) Fields() []string {
 	}
 	if m.integration_run_id != nil {
 		fields = append(fields, internalpolicyhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, internalpolicyhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, internalpolicyhistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, internalpolicyhistory.FieldOwnerID)
@@ -71503,6 +78769,10 @@ func (m *InternalPolicyHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.ManagedBy()
 	case internalpolicyhistory.FieldIntegrationRunID:
 		return m.IntegrationRunID()
+	case internalpolicyhistory.FieldSourceKey:
+		return m.SourceKey()
+	case internalpolicyhistory.FieldExternalID:
+		return m.ExternalID()
 	case internalpolicyhistory.FieldOwnerID:
 		return m.OwnerID()
 	case internalpolicyhistory.FieldSystemOwned:
@@ -71614,6 +78884,10 @@ func (m *InternalPolicyHistoryMutation) OldField(ctx context.Context, name strin
 		return m.OldManagedBy(ctx)
 	case internalpolicyhistory.FieldIntegrationRunID:
 		return m.OldIntegrationRunID(ctx)
+	case internalpolicyhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case internalpolicyhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case internalpolicyhistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case internalpolicyhistory.FieldSystemOwned:
@@ -71814,6 +79088,20 @@ func (m *InternalPolicyHistoryMutation) SetField(name string, value ent.Value) e
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIntegrationRunID(v)
+		return nil
+	case internalpolicyhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case internalpolicyhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case internalpolicyhistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -72121,6 +79409,12 @@ func (m *InternalPolicyHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(internalpolicyhistory.FieldIntegrationRunID) {
 		fields = append(fields, internalpolicyhistory.FieldIntegrationRunID)
 	}
+	if m.FieldCleared(internalpolicyhistory.FieldSourceKey) {
+		fields = append(fields, internalpolicyhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(internalpolicyhistory.FieldExternalID) {
+		fields = append(fields, internalpolicyhistory.FieldExternalID)
+	}
 	if m.FieldCleared(internalpolicyhistory.FieldOwnerID) {
 		fields = append(fields, internalpolicyhistory.FieldOwnerID)
 	}
@@ -72275,6 +79569,12 @@ func (m *InternalPolicyHistoryMutation) ClearField(name string) error {
 		return nil
 	case internalpolicyhistory.FieldIntegrationRunID:
 		m.ClearIntegrationRunID()
+		return nil
+	case internalpolicyhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case internalpolicyhistory.FieldExternalID:
+		m.ClearExternalID()
 		return nil
 	case internalpolicyhistory.FieldOwnerID:
 		m.ClearOwnerID()
@@ -72433,6 +79733,12 @@ func (m *InternalPolicyHistoryMutation) ResetField(name string) error {
 		return nil
 	case internalpolicyhistory.FieldIntegrationRunID:
 		m.ResetIntegrationRunID()
+		return nil
+	case internalpolicyhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case internalpolicyhistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case internalpolicyhistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -73759,34 +81065,41 @@ func (m *MappableDomainHistoryMutation) ResetEdge(name string) error {
 // MappedControlHistoryMutation represents an operation that mutates the MappedControlHistory nodes in the graph.
 type MappedControlHistoryMutation struct {
 	config
-	op                      Op
-	typ                     string
-	id                      *string
-	history_time            *time.Time
-	ref                     *string
-	operation               *history.OpType
-	created_at              *time.Time
-	updated_at              *time.Time
-	created_by              *string
-	updated_by              *string
-	updated_by_impersonator *string
-	deleted_at              *time.Time
-	deleted_by              *string
-	tags                    *[]string
-	appendtags              []string
-	system_owned            *bool
-	internal_notes          *string
-	system_internal_id      *string
-	owner_id                *string
-	mapping_type            *enums.MappingType
-	relation                *string
-	confidence              *int
-	addconfidence           *int
-	source                  *enums.MappingSource
-	clearedFields           map[string]struct{}
-	done                    bool
-	oldValue                func(context.Context) (*MappedControlHistory, error)
-	predicates              []predicate.MappedControlHistory
+	op                        Op
+	typ                       string
+	id                        *string
+	history_time              *time.Time
+	ref                       *string
+	operation                 *history.OpType
+	created_at                *time.Time
+	updated_at                *time.Time
+	created_by                *string
+	updated_by                *string
+	updated_by_impersonator   *string
+	deleted_at                *time.Time
+	deleted_by                *string
+	tags                      *[]string
+	appendtags                []string
+	source_definition_id      *string
+	source_definition_version *string
+	source_instance_id        *string
+	managed_by                *string
+	integration_run_id        *string
+	source_key                *string
+	external_id               *string
+	system_owned              *bool
+	internal_notes            *string
+	system_internal_id        *string
+	owner_id                  *string
+	mapping_type              *enums.MappingType
+	relation                  *string
+	confidence                *int
+	addconfidence             *int
+	source                    *enums.MappingSource
+	clearedFields             map[string]struct{}
+	done                      bool
+	oldValue                  func(context.Context) (*MappedControlHistory, error)
+	predicates                []predicate.MappedControlHistory
 }
 
 var _ ent.Mutation = (*MappedControlHistoryMutation)(nil)
@@ -74422,6 +81735,349 @@ func (m *MappedControlHistoryMutation) ResetTags() {
 	delete(m.clearedFields, mappedcontrolhistory.FieldTags)
 }
 
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *MappedControlHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *MappedControlHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the MappedControlHistory entity.
+// If the MappedControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MappedControlHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *MappedControlHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[mappedcontrolhistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *MappedControlHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[mappedcontrolhistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *MappedControlHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, mappedcontrolhistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *MappedControlHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *MappedControlHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the MappedControlHistory entity.
+// If the MappedControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MappedControlHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *MappedControlHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[mappedcontrolhistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *MappedControlHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[mappedcontrolhistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *MappedControlHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, mappedcontrolhistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *MappedControlHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *MappedControlHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the MappedControlHistory entity.
+// If the MappedControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MappedControlHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *MappedControlHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[mappedcontrolhistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *MappedControlHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[mappedcontrolhistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *MappedControlHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, mappedcontrolhistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *MappedControlHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *MappedControlHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the MappedControlHistory entity.
+// If the MappedControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MappedControlHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *MappedControlHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[mappedcontrolhistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *MappedControlHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[mappedcontrolhistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *MappedControlHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, mappedcontrolhistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *MappedControlHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *MappedControlHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the MappedControlHistory entity.
+// If the MappedControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MappedControlHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *MappedControlHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[mappedcontrolhistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *MappedControlHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[mappedcontrolhistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *MappedControlHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, mappedcontrolhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *MappedControlHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *MappedControlHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the MappedControlHistory entity.
+// If the MappedControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MappedControlHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *MappedControlHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[mappedcontrolhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *MappedControlHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[mappedcontrolhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *MappedControlHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, mappedcontrolhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *MappedControlHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *MappedControlHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the MappedControlHistory entity.
+// If the MappedControlHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MappedControlHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *MappedControlHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[mappedcontrolhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *MappedControlHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[mappedcontrolhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *MappedControlHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, mappedcontrolhistory.FieldExternalID)
+}
+
 // SetSystemOwned sets the "system_owned" field.
 func (m *MappedControlHistoryMutation) SetSystemOwned(b bool) {
 	m.system_owned = &b
@@ -74856,7 +82512,7 @@ func (m *MappedControlHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MappedControlHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 19)
+	fields := make([]string, 0, 26)
 	if m.history_time != nil {
 		fields = append(fields, mappedcontrolhistory.FieldHistoryTime)
 	}
@@ -74889,6 +82545,27 @@ func (m *MappedControlHistoryMutation) Fields() []string {
 	}
 	if m.tags != nil {
 		fields = append(fields, mappedcontrolhistory.FieldTags)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, mappedcontrolhistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, mappedcontrolhistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, mappedcontrolhistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, mappedcontrolhistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, mappedcontrolhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, mappedcontrolhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, mappedcontrolhistory.FieldExternalID)
 	}
 	if m.system_owned != nil {
 		fields = append(fields, mappedcontrolhistory.FieldSystemOwned)
@@ -74944,6 +82621,20 @@ func (m *MappedControlHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DeletedBy()
 	case mappedcontrolhistory.FieldTags:
 		return m.Tags()
+	case mappedcontrolhistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case mappedcontrolhistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case mappedcontrolhistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case mappedcontrolhistory.FieldManagedBy:
+		return m.ManagedBy()
+	case mappedcontrolhistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case mappedcontrolhistory.FieldSourceKey:
+		return m.SourceKey()
+	case mappedcontrolhistory.FieldExternalID:
+		return m.ExternalID()
 	case mappedcontrolhistory.FieldSystemOwned:
 		return m.SystemOwned()
 	case mappedcontrolhistory.FieldInternalNotes:
@@ -74991,6 +82682,20 @@ func (m *MappedControlHistoryMutation) OldField(ctx context.Context, name string
 		return m.OldDeletedBy(ctx)
 	case mappedcontrolhistory.FieldTags:
 		return m.OldTags(ctx)
+	case mappedcontrolhistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case mappedcontrolhistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case mappedcontrolhistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case mappedcontrolhistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case mappedcontrolhistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case mappedcontrolhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case mappedcontrolhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case mappedcontrolhistory.FieldSystemOwned:
 		return m.OldSystemOwned(ctx)
 	case mappedcontrolhistory.FieldInternalNotes:
@@ -75092,6 +82797,55 @@ func (m *MappedControlHistoryMutation) SetField(name string, value ent.Value) er
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTags(v)
+		return nil
+	case mappedcontrolhistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case mappedcontrolhistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case mappedcontrolhistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case mappedcontrolhistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case mappedcontrolhistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case mappedcontrolhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case mappedcontrolhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case mappedcontrolhistory.FieldSystemOwned:
 		v, ok := value.(bool)
@@ -75221,6 +82975,27 @@ func (m *MappedControlHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(mappedcontrolhistory.FieldTags) {
 		fields = append(fields, mappedcontrolhistory.FieldTags)
 	}
+	if m.FieldCleared(mappedcontrolhistory.FieldSourceDefinitionID) {
+		fields = append(fields, mappedcontrolhistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(mappedcontrolhistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, mappedcontrolhistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(mappedcontrolhistory.FieldSourceInstanceID) {
+		fields = append(fields, mappedcontrolhistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(mappedcontrolhistory.FieldManagedBy) {
+		fields = append(fields, mappedcontrolhistory.FieldManagedBy)
+	}
+	if m.FieldCleared(mappedcontrolhistory.FieldIntegrationRunID) {
+		fields = append(fields, mappedcontrolhistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(mappedcontrolhistory.FieldSourceKey) {
+		fields = append(fields, mappedcontrolhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(mappedcontrolhistory.FieldExternalID) {
+		fields = append(fields, mappedcontrolhistory.FieldExternalID)
+	}
 	if m.FieldCleared(mappedcontrolhistory.FieldSystemOwned) {
 		fields = append(fields, mappedcontrolhistory.FieldSystemOwned)
 	}
@@ -75283,6 +83058,27 @@ func (m *MappedControlHistoryMutation) ClearField(name string) error {
 	case mappedcontrolhistory.FieldTags:
 		m.ClearTags()
 		return nil
+	case mappedcontrolhistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case mappedcontrolhistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case mappedcontrolhistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case mappedcontrolhistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case mappedcontrolhistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case mappedcontrolhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case mappedcontrolhistory.FieldExternalID:
+		m.ClearExternalID()
+		return nil
 	case mappedcontrolhistory.FieldSystemOwned:
 		m.ClearSystemOwned()
 		return nil
@@ -75344,6 +83140,27 @@ func (m *MappedControlHistoryMutation) ResetField(name string) error {
 		return nil
 	case mappedcontrolhistory.FieldTags:
 		m.ResetTags()
+		return nil
+	case mappedcontrolhistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case mappedcontrolhistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case mappedcontrolhistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case mappedcontrolhistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case mappedcontrolhistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case mappedcontrolhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case mappedcontrolhistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case mappedcontrolhistory.FieldSystemOwned:
 		m.ResetSystemOwned()
@@ -75424,33 +83241,40 @@ func (m *MappedControlHistoryMutation) ResetEdge(name string) error {
 // NarrativeHistoryMutation represents an operation that mutates the NarrativeHistory nodes in the graph.
 type NarrativeHistoryMutation struct {
 	config
-	op                      Op
-	typ                     string
-	id                      *string
-	history_time            *time.Time
-	ref                     *string
-	operation               *history.OpType
-	created_at              *time.Time
-	updated_at              *time.Time
-	created_by              *string
-	updated_by              *string
-	updated_by_impersonator *string
-	deleted_at              *time.Time
-	deleted_by              *string
-	display_id              *string
-	tags                    *[]string
-	appendtags              []string
-	owner_id                *string
-	system_owned            *bool
-	internal_notes          *string
-	system_internal_id      *string
-	name                    *string
-	description             *string
-	details                 *string
-	clearedFields           map[string]struct{}
-	done                    bool
-	oldValue                func(context.Context) (*NarrativeHistory, error)
-	predicates              []predicate.NarrativeHistory
+	op                        Op
+	typ                       string
+	id                        *string
+	history_time              *time.Time
+	ref                       *string
+	operation                 *history.OpType
+	created_at                *time.Time
+	updated_at                *time.Time
+	created_by                *string
+	updated_by                *string
+	updated_by_impersonator   *string
+	deleted_at                *time.Time
+	deleted_by                *string
+	display_id                *string
+	tags                      *[]string
+	appendtags                []string
+	source_definition_id      *string
+	source_definition_version *string
+	source_instance_id        *string
+	managed_by                *string
+	integration_run_id        *string
+	source_key                *string
+	external_id               *string
+	owner_id                  *string
+	system_owned              *bool
+	internal_notes            *string
+	system_internal_id        *string
+	name                      *string
+	description               *string
+	details                   *string
+	clearedFields             map[string]struct{}
+	done                      bool
+	oldValue                  func(context.Context) (*NarrativeHistory, error)
+	predicates                []predicate.NarrativeHistory
 }
 
 var _ ent.Mutation = (*NarrativeHistoryMutation)(nil)
@@ -76122,6 +83946,349 @@ func (m *NarrativeHistoryMutation) ResetTags() {
 	delete(m.clearedFields, narrativehistory.FieldTags)
 }
 
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *NarrativeHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *NarrativeHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the NarrativeHistory entity.
+// If the NarrativeHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NarrativeHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *NarrativeHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[narrativehistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *NarrativeHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[narrativehistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *NarrativeHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, narrativehistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *NarrativeHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *NarrativeHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the NarrativeHistory entity.
+// If the NarrativeHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NarrativeHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *NarrativeHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[narrativehistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *NarrativeHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[narrativehistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *NarrativeHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, narrativehistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *NarrativeHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *NarrativeHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the NarrativeHistory entity.
+// If the NarrativeHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NarrativeHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *NarrativeHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[narrativehistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *NarrativeHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[narrativehistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *NarrativeHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, narrativehistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *NarrativeHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *NarrativeHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the NarrativeHistory entity.
+// If the NarrativeHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NarrativeHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *NarrativeHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[narrativehistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *NarrativeHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[narrativehistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *NarrativeHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, narrativehistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *NarrativeHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *NarrativeHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the NarrativeHistory entity.
+// If the NarrativeHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NarrativeHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *NarrativeHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[narrativehistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *NarrativeHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[narrativehistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *NarrativeHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, narrativehistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *NarrativeHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *NarrativeHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the NarrativeHistory entity.
+// If the NarrativeHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NarrativeHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *NarrativeHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[narrativehistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *NarrativeHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[narrativehistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *NarrativeHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, narrativehistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *NarrativeHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *NarrativeHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the NarrativeHistory entity.
+// If the NarrativeHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NarrativeHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *NarrativeHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[narrativehistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *NarrativeHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[narrativehistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *NarrativeHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, narrativehistory.FieldExternalID)
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (m *NarrativeHistoryMutation) SetOwnerID(s string) {
 	m.owner_id = &s
@@ -76486,7 +84653,7 @@ func (m *NarrativeHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *NarrativeHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 19)
+	fields := make([]string, 0, 26)
 	if m.history_time != nil {
 		fields = append(fields, narrativehistory.FieldHistoryTime)
 	}
@@ -76522,6 +84689,27 @@ func (m *NarrativeHistoryMutation) Fields() []string {
 	}
 	if m.tags != nil {
 		fields = append(fields, narrativehistory.FieldTags)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, narrativehistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, narrativehistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, narrativehistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, narrativehistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, narrativehistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, narrativehistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, narrativehistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, narrativehistory.FieldOwnerID)
@@ -76576,6 +84764,20 @@ func (m *NarrativeHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DisplayID()
 	case narrativehistory.FieldTags:
 		return m.Tags()
+	case narrativehistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case narrativehistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case narrativehistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case narrativehistory.FieldManagedBy:
+		return m.ManagedBy()
+	case narrativehistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case narrativehistory.FieldSourceKey:
+		return m.SourceKey()
+	case narrativehistory.FieldExternalID:
+		return m.ExternalID()
 	case narrativehistory.FieldOwnerID:
 		return m.OwnerID()
 	case narrativehistory.FieldSystemOwned:
@@ -76623,6 +84825,20 @@ func (m *NarrativeHistoryMutation) OldField(ctx context.Context, name string) (e
 		return m.OldDisplayID(ctx)
 	case narrativehistory.FieldTags:
 		return m.OldTags(ctx)
+	case narrativehistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case narrativehistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case narrativehistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case narrativehistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case narrativehistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case narrativehistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case narrativehistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case narrativehistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case narrativehistory.FieldSystemOwned:
@@ -76730,6 +84946,55 @@ func (m *NarrativeHistoryMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetTags(v)
 		return nil
+	case narrativehistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case narrativehistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case narrativehistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case narrativehistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case narrativehistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case narrativehistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case narrativehistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
+		return nil
 	case narrativehistory.FieldOwnerID:
 		v, ok := value.(string)
 		if !ok {
@@ -76836,6 +85101,27 @@ func (m *NarrativeHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(narrativehistory.FieldTags) {
 		fields = append(fields, narrativehistory.FieldTags)
 	}
+	if m.FieldCleared(narrativehistory.FieldSourceDefinitionID) {
+		fields = append(fields, narrativehistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(narrativehistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, narrativehistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(narrativehistory.FieldSourceInstanceID) {
+		fields = append(fields, narrativehistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(narrativehistory.FieldManagedBy) {
+		fields = append(fields, narrativehistory.FieldManagedBy)
+	}
+	if m.FieldCleared(narrativehistory.FieldIntegrationRunID) {
+		fields = append(fields, narrativehistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(narrativehistory.FieldSourceKey) {
+		fields = append(fields, narrativehistory.FieldSourceKey)
+	}
+	if m.FieldCleared(narrativehistory.FieldExternalID) {
+		fields = append(fields, narrativehistory.FieldExternalID)
+	}
 	if m.FieldCleared(narrativehistory.FieldOwnerID) {
 		fields = append(fields, narrativehistory.FieldOwnerID)
 	}
@@ -76894,6 +85180,27 @@ func (m *NarrativeHistoryMutation) ClearField(name string) error {
 		return nil
 	case narrativehistory.FieldTags:
 		m.ClearTags()
+		return nil
+	case narrativehistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case narrativehistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case narrativehistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case narrativehistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case narrativehistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case narrativehistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case narrativehistory.FieldExternalID:
+		m.ClearExternalID()
 		return nil
 	case narrativehistory.FieldOwnerID:
 		m.ClearOwnerID()
@@ -76956,6 +85263,27 @@ func (m *NarrativeHistoryMutation) ResetField(name string) error {
 		return nil
 	case narrativehistory.FieldTags:
 		m.ResetTags()
+		return nil
+	case narrativehistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case narrativehistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case narrativehistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case narrativehistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case narrativehistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case narrativehistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case narrativehistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case narrativehistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -85685,6 +94013,1580 @@ func (m *OrgMembershipHistoryMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown OrgMembershipHistory edge %s", name)
 }
 
+// OrganizationBrandingSettingHistoryMutation represents an operation that mutates the OrganizationBrandingSettingHistory nodes in the graph.
+type OrganizationBrandingSettingHistoryMutation struct {
+	config
+	op                         Op
+	typ                        string
+	id                         *string
+	history_time               *time.Time
+	ref                        *string
+	operation                  *history.OpType
+	created_at                 *time.Time
+	updated_at                 *time.Time
+	created_by                 *string
+	updated_by                 *string
+	updated_by_impersonator    *string
+	deleted_at                 *time.Time
+	deleted_by                 *string
+	tags                       *[]string
+	appendtags                 []string
+	organization_id            *string
+	remove_assessment_branding *bool
+	primary_color              *string
+	secondary_color            *string
+	background_color           *string
+	text_color                 *string
+	font_family                *string
+	clearedFields              map[string]struct{}
+	done                       bool
+	oldValue                   func(context.Context) (*OrganizationBrandingSettingHistory, error)
+	predicates                 []predicate.OrganizationBrandingSettingHistory
+}
+
+var _ ent.Mutation = (*OrganizationBrandingSettingHistoryMutation)(nil)
+
+// organizationbrandingsettinghistoryOption allows management of the mutation configuration using functional options.
+type organizationbrandingsettinghistoryOption func(*OrganizationBrandingSettingHistoryMutation)
+
+// newOrganizationBrandingSettingHistoryMutation creates new mutation for the OrganizationBrandingSettingHistory entity.
+func newOrganizationBrandingSettingHistoryMutation(c config, op Op, opts ...organizationbrandingsettinghistoryOption) *OrganizationBrandingSettingHistoryMutation {
+	m := &OrganizationBrandingSettingHistoryMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeOrganizationBrandingSettingHistory,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withOrganizationBrandingSettingHistoryID sets the ID field of the mutation.
+func withOrganizationBrandingSettingHistoryID(id string) organizationbrandingsettinghistoryOption {
+	return func(m *OrganizationBrandingSettingHistoryMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *OrganizationBrandingSettingHistory
+		)
+		m.oldValue = func(ctx context.Context) (*OrganizationBrandingSettingHistory, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().OrganizationBrandingSettingHistory.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withOrganizationBrandingSettingHistory sets the old OrganizationBrandingSettingHistory of the mutation.
+func withOrganizationBrandingSettingHistory(node *OrganizationBrandingSettingHistory) organizationbrandingsettinghistoryOption {
+	return func(m *OrganizationBrandingSettingHistoryMutation) {
+		m.oldValue = func(context.Context) (*OrganizationBrandingSettingHistory, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OrganizationBrandingSettingHistoryMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OrganizationBrandingSettingHistoryMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("historygenerated: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of OrganizationBrandingSettingHistory entities.
+func (m *OrganizationBrandingSettingHistoryMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OrganizationBrandingSettingHistoryMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().OrganizationBrandingSettingHistory.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetHistoryTime sets the "history_time" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetHistoryTime(t time.Time) {
+	m.history_time = &t
+}
+
+// HistoryTime returns the value of the "history_time" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) HistoryTime() (r time.Time, exists bool) {
+	v := m.history_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHistoryTime returns the old "history_time" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldHistoryTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHistoryTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHistoryTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHistoryTime: %w", err)
+	}
+	return oldValue.HistoryTime, nil
+}
+
+// ResetHistoryTime resets all changes to the "history_time" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetHistoryTime() {
+	m.history_time = nil
+}
+
+// SetRef sets the "ref" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetRef(s string) {
+	m.ref = &s
+}
+
+// Ref returns the value of the "ref" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) Ref() (r string, exists bool) {
+	v := m.ref
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRef returns the old "ref" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldRef(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRef is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRef requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRef: %w", err)
+	}
+	return oldValue.Ref, nil
+}
+
+// ClearRef clears the value of the "ref" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearRef() {
+	m.ref = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldRef] = struct{}{}
+}
+
+// RefCleared returns if the "ref" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) RefCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldRef]
+	return ok
+}
+
+// ResetRef resets all changes to the "ref" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetRef() {
+	m.ref = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldRef)
+}
+
+// SetOperation sets the "operation" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetOperation(ht history.OpType) {
+	m.operation = &ht
+}
+
+// Operation returns the value of the "operation" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) Operation() (r history.OpType, exists bool) {
+	v := m.operation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperation returns the old "operation" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldOperation(ctx context.Context) (v history.OpType, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperation is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperation requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperation: %w", err)
+	}
+	return oldValue.Operation, nil
+}
+
+// ResetOperation resets all changes to the "operation" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetOperation() {
+	m.operation = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldCreatedAt]
+	return ok
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetCreatedAt() {
+	m.created_at = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldCreatedAt)
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldUpdatedAt]
+	return ok
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldUpdatedAt)
+}
+
+// SetCreatedBy sets the "created_by" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetCreatedBy(s string) {
+	m.created_by = &s
+}
+
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) CreatedBy() (r string, exists bool) {
+	v := m.created_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldCreatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// ClearCreatedBy clears the value of the "created_by" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearCreatedBy() {
+	m.created_by = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldCreatedBy] = struct{}{}
+}
+
+// CreatedByCleared returns if the "created_by" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) CreatedByCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldCreatedBy]
+	return ok
+}
+
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetCreatedBy() {
+	m.created_by = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldCreatedBy)
+}
+
+// SetUpdatedBy sets the "updated_by" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetUpdatedBy(s string) {
+	m.updated_by = &s
+}
+
+// UpdatedBy returns the value of the "updated_by" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) UpdatedBy() (r string, exists bool) {
+	v := m.updated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedBy returns the old "updated_by" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldUpdatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedBy: %w", err)
+	}
+	return oldValue.UpdatedBy, nil
+}
+
+// ClearUpdatedBy clears the value of the "updated_by" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearUpdatedBy() {
+	m.updated_by = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldUpdatedBy] = struct{}{}
+}
+
+// UpdatedByCleared returns if the "updated_by" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) UpdatedByCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldUpdatedBy]
+	return ok
+}
+
+// ResetUpdatedBy resets all changes to the "updated_by" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetUpdatedBy() {
+	m.updated_by = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldUpdatedBy)
+}
+
+// SetUpdatedByImpersonator sets the "updated_by_impersonator" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetUpdatedByImpersonator(s string) {
+	m.updated_by_impersonator = &s
+}
+
+// UpdatedByImpersonator returns the value of the "updated_by_impersonator" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) UpdatedByImpersonator() (r string, exists bool) {
+	v := m.updated_by_impersonator
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedByImpersonator returns the old "updated_by_impersonator" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldUpdatedByImpersonator(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedByImpersonator is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedByImpersonator requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedByImpersonator: %w", err)
+	}
+	return oldValue.UpdatedByImpersonator, nil
+}
+
+// ClearUpdatedByImpersonator clears the value of the "updated_by_impersonator" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldUpdatedByImpersonator] = struct{}{}
+}
+
+// UpdatedByImpersonatorCleared returns if the "updated_by_impersonator" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) UpdatedByImpersonatorCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldUpdatedByImpersonator]
+	return ok
+}
+
+// ResetUpdatedByImpersonator resets all changes to the "updated_by_impersonator" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldUpdatedByImpersonator)
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldDeletedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldDeletedAt)
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetDeletedBy(s string) {
+	m.deleted_by = &s
+}
+
+// DeletedBy returns the value of the "deleted_by" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) DeletedBy() (r string, exists bool) {
+	v := m.deleted_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedBy returns the old "deleted_by" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldDeletedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedBy: %w", err)
+	}
+	return oldValue.DeletedBy, nil
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearDeletedBy() {
+	m.deleted_by = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldDeletedBy] = struct{}{}
+}
+
+// DeletedByCleared returns if the "deleted_by" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) DeletedByCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldDeletedBy]
+	return ok
+}
+
+// ResetDeletedBy resets all changes to the "deleted_by" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetDeletedBy() {
+	m.deleted_by = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldDeletedBy)
+}
+
+// SetTags sets the "tags" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetTags(s []string) {
+	m.tags = &s
+	m.appendtags = nil
+}
+
+// Tags returns the value of the "tags" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) Tags() (r []string, exists bool) {
+	v := m.tags
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTags returns the old "tags" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldTags(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTags is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTags requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTags: %w", err)
+	}
+	return oldValue.Tags, nil
+}
+
+// AppendTags adds s to the "tags" field.
+func (m *OrganizationBrandingSettingHistoryMutation) AppendTags(s []string) {
+	m.appendtags = append(m.appendtags, s...)
+}
+
+// AppendedTags returns the list of values that were appended to the "tags" field in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) AppendedTags() ([]string, bool) {
+	if len(m.appendtags) == 0 {
+		return nil, false
+	}
+	return m.appendtags, true
+}
+
+// ClearTags clears the value of the "tags" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearTags() {
+	m.tags = nil
+	m.appendtags = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldTags] = struct{}{}
+}
+
+// TagsCleared returns if the "tags" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) TagsCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldTags]
+	return ok
+}
+
+// ResetTags resets all changes to the "tags" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetTags() {
+	m.tags = nil
+	m.appendtags = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldTags)
+}
+
+// SetOrganizationID sets the "organization_id" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetOrganizationID(s string) {
+	m.organization_id = &s
+}
+
+// OrganizationID returns the value of the "organization_id" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) OrganizationID() (r string, exists bool) {
+	v := m.organization_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrganizationID returns the old "organization_id" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldOrganizationID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrganizationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrganizationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrganizationID: %w", err)
+	}
+	return oldValue.OrganizationID, nil
+}
+
+// ClearOrganizationID clears the value of the "organization_id" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearOrganizationID() {
+	m.organization_id = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldOrganizationID] = struct{}{}
+}
+
+// OrganizationIDCleared returns if the "organization_id" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) OrganizationIDCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldOrganizationID]
+	return ok
+}
+
+// ResetOrganizationID resets all changes to the "organization_id" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetOrganizationID() {
+	m.organization_id = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldOrganizationID)
+}
+
+// SetRemoveAssessmentBranding sets the "remove_assessment_branding" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetRemoveAssessmentBranding(b bool) {
+	m.remove_assessment_branding = &b
+}
+
+// RemoveAssessmentBranding returns the value of the "remove_assessment_branding" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) RemoveAssessmentBranding() (r bool, exists bool) {
+	v := m.remove_assessment_branding
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemoveAssessmentBranding returns the old "remove_assessment_branding" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldRemoveAssessmentBranding(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemoveAssessmentBranding is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemoveAssessmentBranding requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemoveAssessmentBranding: %w", err)
+	}
+	return oldValue.RemoveAssessmentBranding, nil
+}
+
+// ClearRemoveAssessmentBranding clears the value of the "remove_assessment_branding" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearRemoveAssessmentBranding() {
+	m.remove_assessment_branding = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldRemoveAssessmentBranding] = struct{}{}
+}
+
+// RemoveAssessmentBrandingCleared returns if the "remove_assessment_branding" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) RemoveAssessmentBrandingCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldRemoveAssessmentBranding]
+	return ok
+}
+
+// ResetRemoveAssessmentBranding resets all changes to the "remove_assessment_branding" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetRemoveAssessmentBranding() {
+	m.remove_assessment_branding = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldRemoveAssessmentBranding)
+}
+
+// SetPrimaryColor sets the "primary_color" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetPrimaryColor(s string) {
+	m.primary_color = &s
+}
+
+// PrimaryColor returns the value of the "primary_color" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) PrimaryColor() (r string, exists bool) {
+	v := m.primary_color
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPrimaryColor returns the old "primary_color" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldPrimaryColor(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPrimaryColor is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPrimaryColor requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPrimaryColor: %w", err)
+	}
+	return oldValue.PrimaryColor, nil
+}
+
+// ClearPrimaryColor clears the value of the "primary_color" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearPrimaryColor() {
+	m.primary_color = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldPrimaryColor] = struct{}{}
+}
+
+// PrimaryColorCleared returns if the "primary_color" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) PrimaryColorCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldPrimaryColor]
+	return ok
+}
+
+// ResetPrimaryColor resets all changes to the "primary_color" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetPrimaryColor() {
+	m.primary_color = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldPrimaryColor)
+}
+
+// SetSecondaryColor sets the "secondary_color" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetSecondaryColor(s string) {
+	m.secondary_color = &s
+}
+
+// SecondaryColor returns the value of the "secondary_color" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) SecondaryColor() (r string, exists bool) {
+	v := m.secondary_color
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSecondaryColor returns the old "secondary_color" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldSecondaryColor(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSecondaryColor is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSecondaryColor requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSecondaryColor: %w", err)
+	}
+	return oldValue.SecondaryColor, nil
+}
+
+// ClearSecondaryColor clears the value of the "secondary_color" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearSecondaryColor() {
+	m.secondary_color = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldSecondaryColor] = struct{}{}
+}
+
+// SecondaryColorCleared returns if the "secondary_color" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) SecondaryColorCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldSecondaryColor]
+	return ok
+}
+
+// ResetSecondaryColor resets all changes to the "secondary_color" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetSecondaryColor() {
+	m.secondary_color = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldSecondaryColor)
+}
+
+// SetBackgroundColor sets the "background_color" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetBackgroundColor(s string) {
+	m.background_color = &s
+}
+
+// BackgroundColor returns the value of the "background_color" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) BackgroundColor() (r string, exists bool) {
+	v := m.background_color
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBackgroundColor returns the old "background_color" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldBackgroundColor(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBackgroundColor is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBackgroundColor requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBackgroundColor: %w", err)
+	}
+	return oldValue.BackgroundColor, nil
+}
+
+// ClearBackgroundColor clears the value of the "background_color" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearBackgroundColor() {
+	m.background_color = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldBackgroundColor] = struct{}{}
+}
+
+// BackgroundColorCleared returns if the "background_color" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) BackgroundColorCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldBackgroundColor]
+	return ok
+}
+
+// ResetBackgroundColor resets all changes to the "background_color" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetBackgroundColor() {
+	m.background_color = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldBackgroundColor)
+}
+
+// SetTextColor sets the "text_color" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetTextColor(s string) {
+	m.text_color = &s
+}
+
+// TextColor returns the value of the "text_color" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) TextColor() (r string, exists bool) {
+	v := m.text_color
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTextColor returns the old "text_color" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldTextColor(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTextColor is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTextColor requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTextColor: %w", err)
+	}
+	return oldValue.TextColor, nil
+}
+
+// ClearTextColor clears the value of the "text_color" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearTextColor() {
+	m.text_color = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldTextColor] = struct{}{}
+}
+
+// TextColorCleared returns if the "text_color" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) TextColorCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldTextColor]
+	return ok
+}
+
+// ResetTextColor resets all changes to the "text_color" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetTextColor() {
+	m.text_color = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldTextColor)
+}
+
+// SetFontFamily sets the "font_family" field.
+func (m *OrganizationBrandingSettingHistoryMutation) SetFontFamily(s string) {
+	m.font_family = &s
+}
+
+// FontFamily returns the value of the "font_family" field in the mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) FontFamily() (r string, exists bool) {
+	v := m.font_family
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFontFamily returns the old "font_family" field's value of the OrganizationBrandingSettingHistory entity.
+// If the OrganizationBrandingSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingHistoryMutation) OldFontFamily(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFontFamily is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFontFamily requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFontFamily: %w", err)
+	}
+	return oldValue.FontFamily, nil
+}
+
+// ClearFontFamily clears the value of the "font_family" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearFontFamily() {
+	m.font_family = nil
+	m.clearedFields[organizationbrandingsettinghistory.FieldFontFamily] = struct{}{}
+}
+
+// FontFamilyCleared returns if the "font_family" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) FontFamilyCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsettinghistory.FieldFontFamily]
+	return ok
+}
+
+// ResetFontFamily resets all changes to the "font_family" field.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetFontFamily() {
+	m.font_family = nil
+	delete(m.clearedFields, organizationbrandingsettinghistory.FieldFontFamily)
+}
+
+// Where appends a list predicates to the OrganizationBrandingSettingHistoryMutation builder.
+func (m *OrganizationBrandingSettingHistoryMutation) Where(ps ...predicate.OrganizationBrandingSettingHistory) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the OrganizationBrandingSettingHistoryMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *OrganizationBrandingSettingHistoryMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.OrganizationBrandingSettingHistory, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *OrganizationBrandingSettingHistoryMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *OrganizationBrandingSettingHistoryMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (OrganizationBrandingSettingHistory).
+func (m *OrganizationBrandingSettingHistoryMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *OrganizationBrandingSettingHistoryMutation) Fields() []string {
+	fields := make([]string, 0, 18)
+	if m.history_time != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldHistoryTime)
+	}
+	if m.ref != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldRef)
+	}
+	if m.operation != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldOperation)
+	}
+	if m.created_at != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldUpdatedAt)
+	}
+	if m.created_by != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldCreatedBy)
+	}
+	if m.updated_by != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldUpdatedBy)
+	}
+	if m.updated_by_impersonator != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldUpdatedByImpersonator)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldDeletedAt)
+	}
+	if m.deleted_by != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldDeletedBy)
+	}
+	if m.tags != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldTags)
+	}
+	if m.organization_id != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldOrganizationID)
+	}
+	if m.remove_assessment_branding != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldRemoveAssessmentBranding)
+	}
+	if m.primary_color != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldPrimaryColor)
+	}
+	if m.secondary_color != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldSecondaryColor)
+	}
+	if m.background_color != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldBackgroundColor)
+	}
+	if m.text_color != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldTextColor)
+	}
+	if m.font_family != nil {
+		fields = append(fields, organizationbrandingsettinghistory.FieldFontFamily)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *OrganizationBrandingSettingHistoryMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case organizationbrandingsettinghistory.FieldHistoryTime:
+		return m.HistoryTime()
+	case organizationbrandingsettinghistory.FieldRef:
+		return m.Ref()
+	case organizationbrandingsettinghistory.FieldOperation:
+		return m.Operation()
+	case organizationbrandingsettinghistory.FieldCreatedAt:
+		return m.CreatedAt()
+	case organizationbrandingsettinghistory.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case organizationbrandingsettinghistory.FieldCreatedBy:
+		return m.CreatedBy()
+	case organizationbrandingsettinghistory.FieldUpdatedBy:
+		return m.UpdatedBy()
+	case organizationbrandingsettinghistory.FieldUpdatedByImpersonator:
+		return m.UpdatedByImpersonator()
+	case organizationbrandingsettinghistory.FieldDeletedAt:
+		return m.DeletedAt()
+	case organizationbrandingsettinghistory.FieldDeletedBy:
+		return m.DeletedBy()
+	case organizationbrandingsettinghistory.FieldTags:
+		return m.Tags()
+	case organizationbrandingsettinghistory.FieldOrganizationID:
+		return m.OrganizationID()
+	case organizationbrandingsettinghistory.FieldRemoveAssessmentBranding:
+		return m.RemoveAssessmentBranding()
+	case organizationbrandingsettinghistory.FieldPrimaryColor:
+		return m.PrimaryColor()
+	case organizationbrandingsettinghistory.FieldSecondaryColor:
+		return m.SecondaryColor()
+	case organizationbrandingsettinghistory.FieldBackgroundColor:
+		return m.BackgroundColor()
+	case organizationbrandingsettinghistory.FieldTextColor:
+		return m.TextColor()
+	case organizationbrandingsettinghistory.FieldFontFamily:
+		return m.FontFamily()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *OrganizationBrandingSettingHistoryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case organizationbrandingsettinghistory.FieldHistoryTime:
+		return m.OldHistoryTime(ctx)
+	case organizationbrandingsettinghistory.FieldRef:
+		return m.OldRef(ctx)
+	case organizationbrandingsettinghistory.FieldOperation:
+		return m.OldOperation(ctx)
+	case organizationbrandingsettinghistory.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case organizationbrandingsettinghistory.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case organizationbrandingsettinghistory.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case organizationbrandingsettinghistory.FieldUpdatedBy:
+		return m.OldUpdatedBy(ctx)
+	case organizationbrandingsettinghistory.FieldUpdatedByImpersonator:
+		return m.OldUpdatedByImpersonator(ctx)
+	case organizationbrandingsettinghistory.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	case organizationbrandingsettinghistory.FieldDeletedBy:
+		return m.OldDeletedBy(ctx)
+	case organizationbrandingsettinghistory.FieldTags:
+		return m.OldTags(ctx)
+	case organizationbrandingsettinghistory.FieldOrganizationID:
+		return m.OldOrganizationID(ctx)
+	case organizationbrandingsettinghistory.FieldRemoveAssessmentBranding:
+		return m.OldRemoveAssessmentBranding(ctx)
+	case organizationbrandingsettinghistory.FieldPrimaryColor:
+		return m.OldPrimaryColor(ctx)
+	case organizationbrandingsettinghistory.FieldSecondaryColor:
+		return m.OldSecondaryColor(ctx)
+	case organizationbrandingsettinghistory.FieldBackgroundColor:
+		return m.OldBackgroundColor(ctx)
+	case organizationbrandingsettinghistory.FieldTextColor:
+		return m.OldTextColor(ctx)
+	case organizationbrandingsettinghistory.FieldFontFamily:
+		return m.OldFontFamily(ctx)
+	}
+	return nil, fmt.Errorf("unknown OrganizationBrandingSettingHistory field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *OrganizationBrandingSettingHistoryMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case organizationbrandingsettinghistory.FieldHistoryTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHistoryTime(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldRef:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRef(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldOperation:
+		v, ok := value.(history.OpType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperation(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldCreatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedBy(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldUpdatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedBy(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldUpdatedByImpersonator:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedByImpersonator(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldDeletedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedBy(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldTags:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTags(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldOrganizationID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrganizationID(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldRemoveAssessmentBranding:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemoveAssessmentBranding(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldPrimaryColor:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPrimaryColor(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldSecondaryColor:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSecondaryColor(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldBackgroundColor:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBackgroundColor(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldTextColor:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTextColor(v)
+		return nil
+	case organizationbrandingsettinghistory.FieldFontFamily:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFontFamily(v)
+		return nil
+	}
+	return fmt.Errorf("unknown OrganizationBrandingSettingHistory field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *OrganizationBrandingSettingHistoryMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *OrganizationBrandingSettingHistoryMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown OrganizationBrandingSettingHistory numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldRef) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldRef)
+	}
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldCreatedAt) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldCreatedAt)
+	}
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldUpdatedAt) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldUpdatedAt)
+	}
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldCreatedBy) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldCreatedBy)
+	}
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldUpdatedBy) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldUpdatedBy)
+	}
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldUpdatedByImpersonator) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldUpdatedByImpersonator)
+	}
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldDeletedAt) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldDeletedAt)
+	}
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldDeletedBy) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldDeletedBy)
+	}
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldTags) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldTags)
+	}
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldOrganizationID) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldOrganizationID)
+	}
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldRemoveAssessmentBranding) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldRemoveAssessmentBranding)
+	}
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldPrimaryColor) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldPrimaryColor)
+	}
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldSecondaryColor) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldSecondaryColor)
+	}
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldBackgroundColor) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldBackgroundColor)
+	}
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldTextColor) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldTextColor)
+	}
+	if m.FieldCleared(organizationbrandingsettinghistory.FieldFontFamily) {
+		fields = append(fields, organizationbrandingsettinghistory.FieldFontFamily)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearField(name string) error {
+	switch name {
+	case organizationbrandingsettinghistory.FieldRef:
+		m.ClearRef()
+		return nil
+	case organizationbrandingsettinghistory.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case organizationbrandingsettinghistory.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	case organizationbrandingsettinghistory.FieldCreatedBy:
+		m.ClearCreatedBy()
+		return nil
+	case organizationbrandingsettinghistory.FieldUpdatedBy:
+		m.ClearUpdatedBy()
+		return nil
+	case organizationbrandingsettinghistory.FieldUpdatedByImpersonator:
+		m.ClearUpdatedByImpersonator()
+		return nil
+	case organizationbrandingsettinghistory.FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	case organizationbrandingsettinghistory.FieldDeletedBy:
+		m.ClearDeletedBy()
+		return nil
+	case organizationbrandingsettinghistory.FieldTags:
+		m.ClearTags()
+		return nil
+	case organizationbrandingsettinghistory.FieldOrganizationID:
+		m.ClearOrganizationID()
+		return nil
+	case organizationbrandingsettinghistory.FieldRemoveAssessmentBranding:
+		m.ClearRemoveAssessmentBranding()
+		return nil
+	case organizationbrandingsettinghistory.FieldPrimaryColor:
+		m.ClearPrimaryColor()
+		return nil
+	case organizationbrandingsettinghistory.FieldSecondaryColor:
+		m.ClearSecondaryColor()
+		return nil
+	case organizationbrandingsettinghistory.FieldBackgroundColor:
+		m.ClearBackgroundColor()
+		return nil
+	case organizationbrandingsettinghistory.FieldTextColor:
+		m.ClearTextColor()
+		return nil
+	case organizationbrandingsettinghistory.FieldFontFamily:
+		m.ClearFontFamily()
+		return nil
+	}
+	return fmt.Errorf("unknown OrganizationBrandingSettingHistory nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetField(name string) error {
+	switch name {
+	case organizationbrandingsettinghistory.FieldHistoryTime:
+		m.ResetHistoryTime()
+		return nil
+	case organizationbrandingsettinghistory.FieldRef:
+		m.ResetRef()
+		return nil
+	case organizationbrandingsettinghistory.FieldOperation:
+		m.ResetOperation()
+		return nil
+	case organizationbrandingsettinghistory.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case organizationbrandingsettinghistory.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case organizationbrandingsettinghistory.FieldCreatedBy:
+		m.ResetCreatedBy()
+		return nil
+	case organizationbrandingsettinghistory.FieldUpdatedBy:
+		m.ResetUpdatedBy()
+		return nil
+	case organizationbrandingsettinghistory.FieldUpdatedByImpersonator:
+		m.ResetUpdatedByImpersonator()
+		return nil
+	case organizationbrandingsettinghistory.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	case organizationbrandingsettinghistory.FieldDeletedBy:
+		m.ResetDeletedBy()
+		return nil
+	case organizationbrandingsettinghistory.FieldTags:
+		m.ResetTags()
+		return nil
+	case organizationbrandingsettinghistory.FieldOrganizationID:
+		m.ResetOrganizationID()
+		return nil
+	case organizationbrandingsettinghistory.FieldRemoveAssessmentBranding:
+		m.ResetRemoveAssessmentBranding()
+		return nil
+	case organizationbrandingsettinghistory.FieldPrimaryColor:
+		m.ResetPrimaryColor()
+		return nil
+	case organizationbrandingsettinghistory.FieldSecondaryColor:
+		m.ResetSecondaryColor()
+		return nil
+	case organizationbrandingsettinghistory.FieldBackgroundColor:
+		m.ResetBackgroundColor()
+		return nil
+	case organizationbrandingsettinghistory.FieldTextColor:
+		m.ResetTextColor()
+		return nil
+	case organizationbrandingsettinghistory.FieldFontFamily:
+		m.ResetFontFamily()
+		return nil
+	}
+	return fmt.Errorf("unknown OrganizationBrandingSettingHistory field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *OrganizationBrandingSettingHistoryMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *OrganizationBrandingSettingHistoryMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown OrganizationBrandingSettingHistory unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *OrganizationBrandingSettingHistoryMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown OrganizationBrandingSettingHistory edge %s", name)
+}
+
 // OrganizationHistoryMutation represents an operation that mutates the OrganizationHistory nodes in the graph.
 type OrganizationHistoryMutation struct {
 	config
@@ -87471,6 +97373,7 @@ type OrganizationSettingHistoryMutation struct {
 	allowed_email_domains               *[]string
 	appendallowed_email_domains         []string
 	allow_matching_domains_autojoin     *bool
+	external_sharing_enabled            *bool
 	identity_provider                   *enums.SSOProvider
 	identity_provider_client_id         *string
 	identity_provider_client_secret     *string
@@ -87489,7 +97392,6 @@ type OrganizationSettingHistoryMutation struct {
 	sso_exempt_domains                  *[]string
 	appendsso_exempt_domains            []string
 	allow_support_access                *bool
-	compliance_webhook_token            *string
 	payment_method_added                *bool
 	pending_deletion_at                 *models.DateTime
 	clearedFields                       map[string]struct{}
@@ -88689,6 +98591,55 @@ func (m *OrganizationSettingHistoryMutation) ResetAllowMatchingDomainsAutojoin()
 	delete(m.clearedFields, organizationsettinghistory.FieldAllowMatchingDomainsAutojoin)
 }
 
+// SetExternalSharingEnabled sets the "external_sharing_enabled" field.
+func (m *OrganizationSettingHistoryMutation) SetExternalSharingEnabled(b bool) {
+	m.external_sharing_enabled = &b
+}
+
+// ExternalSharingEnabled returns the value of the "external_sharing_enabled" field in the mutation.
+func (m *OrganizationSettingHistoryMutation) ExternalSharingEnabled() (r bool, exists bool) {
+	v := m.external_sharing_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalSharingEnabled returns the old "external_sharing_enabled" field's value of the OrganizationSettingHistory entity.
+// If the OrganizationSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationSettingHistoryMutation) OldExternalSharingEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalSharingEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalSharingEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalSharingEnabled: %w", err)
+	}
+	return oldValue.ExternalSharingEnabled, nil
+}
+
+// ClearExternalSharingEnabled clears the value of the "external_sharing_enabled" field.
+func (m *OrganizationSettingHistoryMutation) ClearExternalSharingEnabled() {
+	m.external_sharing_enabled = nil
+	m.clearedFields[organizationsettinghistory.FieldExternalSharingEnabled] = struct{}{}
+}
+
+// ExternalSharingEnabledCleared returns if the "external_sharing_enabled" field was cleared in this mutation.
+func (m *OrganizationSettingHistoryMutation) ExternalSharingEnabledCleared() bool {
+	_, ok := m.clearedFields[organizationsettinghistory.FieldExternalSharingEnabled]
+	return ok
+}
+
+// ResetExternalSharingEnabled resets all changes to the "external_sharing_enabled" field.
+func (m *OrganizationSettingHistoryMutation) ResetExternalSharingEnabled() {
+	m.external_sharing_enabled = nil
+	delete(m.clearedFields, organizationsettinghistory.FieldExternalSharingEnabled)
+}
+
 // SetIdentityProvider sets the "identity_provider" field.
 func (m *OrganizationSettingHistoryMutation) SetIdentityProvider(ep enums.SSOProvider) {
 	m.identity_provider = &ep
@@ -89466,55 +99417,6 @@ func (m *OrganizationSettingHistoryMutation) ResetAllowSupportAccess() {
 	delete(m.clearedFields, organizationsettinghistory.FieldAllowSupportAccess)
 }
 
-// SetComplianceWebhookToken sets the "compliance_webhook_token" field.
-func (m *OrganizationSettingHistoryMutation) SetComplianceWebhookToken(s string) {
-	m.compliance_webhook_token = &s
-}
-
-// ComplianceWebhookToken returns the value of the "compliance_webhook_token" field in the mutation.
-func (m *OrganizationSettingHistoryMutation) ComplianceWebhookToken() (r string, exists bool) {
-	v := m.compliance_webhook_token
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldComplianceWebhookToken returns the old "compliance_webhook_token" field's value of the OrganizationSettingHistory entity.
-// If the OrganizationSettingHistory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OrganizationSettingHistoryMutation) OldComplianceWebhookToken(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldComplianceWebhookToken is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldComplianceWebhookToken requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldComplianceWebhookToken: %w", err)
-	}
-	return oldValue.ComplianceWebhookToken, nil
-}
-
-// ClearComplianceWebhookToken clears the value of the "compliance_webhook_token" field.
-func (m *OrganizationSettingHistoryMutation) ClearComplianceWebhookToken() {
-	m.compliance_webhook_token = nil
-	m.clearedFields[organizationsettinghistory.FieldComplianceWebhookToken] = struct{}{}
-}
-
-// ComplianceWebhookTokenCleared returns if the "compliance_webhook_token" field was cleared in this mutation.
-func (m *OrganizationSettingHistoryMutation) ComplianceWebhookTokenCleared() bool {
-	_, ok := m.clearedFields[organizationsettinghistory.FieldComplianceWebhookToken]
-	return ok
-}
-
-// ResetComplianceWebhookToken resets all changes to the "compliance_webhook_token" field.
-func (m *OrganizationSettingHistoryMutation) ResetComplianceWebhookToken() {
-	m.compliance_webhook_token = nil
-	delete(m.clearedFields, organizationsettinghistory.FieldComplianceWebhookToken)
-}
-
 // SetPaymentMethodAdded sets the "payment_method_added" field.
 func (m *OrganizationSettingHistoryMutation) SetPaymentMethodAdded(b bool) {
 	m.payment_method_added = &b
@@ -89701,6 +99603,9 @@ func (m *OrganizationSettingHistoryMutation) Fields() []string {
 	if m.allow_matching_domains_autojoin != nil {
 		fields = append(fields, organizationsettinghistory.FieldAllowMatchingDomainsAutojoin)
 	}
+	if m.external_sharing_enabled != nil {
+		fields = append(fields, organizationsettinghistory.FieldExternalSharingEnabled)
+	}
 	if m.identity_provider != nil {
 		fields = append(fields, organizationsettinghistory.FieldIdentityProvider)
 	}
@@ -89748,9 +99653,6 @@ func (m *OrganizationSettingHistoryMutation) Fields() []string {
 	}
 	if m.allow_support_access != nil {
 		fields = append(fields, organizationsettinghistory.FieldAllowSupportAccess)
-	}
-	if m.compliance_webhook_token != nil {
-		fields = append(fields, organizationsettinghistory.FieldComplianceWebhookToken)
 	}
 	if m.payment_method_added != nil {
 		fields = append(fields, organizationsettinghistory.FieldPaymentMethodAdded)
@@ -89810,6 +99712,8 @@ func (m *OrganizationSettingHistoryMutation) Field(name string) (ent.Value, bool
 		return m.AllowedEmailDomains()
 	case organizationsettinghistory.FieldAllowMatchingDomainsAutojoin:
 		return m.AllowMatchingDomainsAutojoin()
+	case organizationsettinghistory.FieldExternalSharingEnabled:
+		return m.ExternalSharingEnabled()
 	case organizationsettinghistory.FieldIdentityProvider:
 		return m.IdentityProvider()
 	case organizationsettinghistory.FieldIdentityProviderClientID:
@@ -89842,8 +99746,6 @@ func (m *OrganizationSettingHistoryMutation) Field(name string) (ent.Value, bool
 		return m.SSOExemptDomains()
 	case organizationsettinghistory.FieldAllowSupportAccess:
 		return m.AllowSupportAccess()
-	case organizationsettinghistory.FieldComplianceWebhookToken:
-		return m.ComplianceWebhookToken()
 	case organizationsettinghistory.FieldPaymentMethodAdded:
 		return m.PaymentMethodAdded()
 	case organizationsettinghistory.FieldPendingDeletionAt:
@@ -89901,6 +99803,8 @@ func (m *OrganizationSettingHistoryMutation) OldField(ctx context.Context, name 
 		return m.OldAllowedEmailDomains(ctx)
 	case organizationsettinghistory.FieldAllowMatchingDomainsAutojoin:
 		return m.OldAllowMatchingDomainsAutojoin(ctx)
+	case organizationsettinghistory.FieldExternalSharingEnabled:
+		return m.OldExternalSharingEnabled(ctx)
 	case organizationsettinghistory.FieldIdentityProvider:
 		return m.OldIdentityProvider(ctx)
 	case organizationsettinghistory.FieldIdentityProviderClientID:
@@ -89933,8 +99837,6 @@ func (m *OrganizationSettingHistoryMutation) OldField(ctx context.Context, name 
 		return m.OldSSOExemptDomains(ctx)
 	case organizationsettinghistory.FieldAllowSupportAccess:
 		return m.OldAllowSupportAccess(ctx)
-	case organizationsettinghistory.FieldComplianceWebhookToken:
-		return m.OldComplianceWebhookToken(ctx)
 	case organizationsettinghistory.FieldPaymentMethodAdded:
 		return m.OldPaymentMethodAdded(ctx)
 	case organizationsettinghistory.FieldPendingDeletionAt:
@@ -90102,6 +100004,13 @@ func (m *OrganizationSettingHistoryMutation) SetField(name string, value ent.Val
 		}
 		m.SetAllowMatchingDomainsAutojoin(v)
 		return nil
+	case organizationsettinghistory.FieldExternalSharingEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalSharingEnabled(v)
+		return nil
 	case organizationsettinghistory.FieldIdentityProvider:
 		v, ok := value.(enums.SSOProvider)
 		if !ok {
@@ -90214,13 +100123,6 @@ func (m *OrganizationSettingHistoryMutation) SetField(name string, value ent.Val
 		}
 		m.SetAllowSupportAccess(v)
 		return nil
-	case organizationsettinghistory.FieldComplianceWebhookToken:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetComplianceWebhookToken(v)
-		return nil
 	case organizationsettinghistory.FieldPaymentMethodAdded:
 		v, ok := value.(bool)
 		if !ok {
@@ -90322,6 +100224,9 @@ func (m *OrganizationSettingHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(organizationsettinghistory.FieldAllowMatchingDomainsAutojoin) {
 		fields = append(fields, organizationsettinghistory.FieldAllowMatchingDomainsAutojoin)
 	}
+	if m.FieldCleared(organizationsettinghistory.FieldExternalSharingEnabled) {
+		fields = append(fields, organizationsettinghistory.FieldExternalSharingEnabled)
+	}
 	if m.FieldCleared(organizationsettinghistory.FieldIdentityProvider) {
 		fields = append(fields, organizationsettinghistory.FieldIdentityProvider)
 	}
@@ -90360,9 +100265,6 @@ func (m *OrganizationSettingHistoryMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(organizationsettinghistory.FieldAllowSupportAccess) {
 		fields = append(fields, organizationsettinghistory.FieldAllowSupportAccess)
-	}
-	if m.FieldCleared(organizationsettinghistory.FieldComplianceWebhookToken) {
-		fields = append(fields, organizationsettinghistory.FieldComplianceWebhookToken)
 	}
 	if m.FieldCleared(organizationsettinghistory.FieldPendingDeletionAt) {
 		fields = append(fields, organizationsettinghistory.FieldPendingDeletionAt)
@@ -90438,6 +100340,9 @@ func (m *OrganizationSettingHistoryMutation) ClearField(name string) error {
 	case organizationsettinghistory.FieldAllowMatchingDomainsAutojoin:
 		m.ClearAllowMatchingDomainsAutojoin()
 		return nil
+	case organizationsettinghistory.FieldExternalSharingEnabled:
+		m.ClearExternalSharingEnabled()
+		return nil
 	case organizationsettinghistory.FieldIdentityProvider:
 		m.ClearIdentityProvider()
 		return nil
@@ -90476,9 +100381,6 @@ func (m *OrganizationSettingHistoryMutation) ClearField(name string) error {
 		return nil
 	case organizationsettinghistory.FieldAllowSupportAccess:
 		m.ClearAllowSupportAccess()
-		return nil
-	case organizationsettinghistory.FieldComplianceWebhookToken:
-		m.ClearComplianceWebhookToken()
 		return nil
 	case organizationsettinghistory.FieldPendingDeletionAt:
 		m.ClearPendingDeletionAt()
@@ -90557,6 +100459,9 @@ func (m *OrganizationSettingHistoryMutation) ResetField(name string) error {
 	case organizationsettinghistory.FieldAllowMatchingDomainsAutojoin:
 		m.ResetAllowMatchingDomainsAutojoin()
 		return nil
+	case organizationsettinghistory.FieldExternalSharingEnabled:
+		m.ResetExternalSharingEnabled()
+		return nil
 	case organizationsettinghistory.FieldIdentityProvider:
 		m.ResetIdentityProvider()
 		return nil
@@ -90604,9 +100509,6 @@ func (m *OrganizationSettingHistoryMutation) ResetField(name string) error {
 		return nil
 	case organizationsettinghistory.FieldAllowSupportAccess:
 		m.ResetAllowSupportAccess()
-		return nil
-	case organizationsettinghistory.FieldComplianceWebhookToken:
-		m.ResetComplianceWebhookToken()
 		return nil
 	case organizationsettinghistory.FieldPaymentMethodAdded:
 		m.ResetPaymentMethodAdded()
@@ -90685,6 +100587,13 @@ type PlatformHistoryMutation struct {
 	display_id                         *string
 	tags                               *[]string
 	appendtags                         []string
+	source_definition_id               *string
+	source_definition_version          *string
+	source_instance_id                 *string
+	managed_by                         *string
+	integration_run_id                 *string
+	source_key                         *string
+	external_id                        *string
 	owner_id                           *string
 	internal_owner                     *string
 	internal_owner_user_id             *string
@@ -91412,6 +101321,349 @@ func (m *PlatformHistoryMutation) ResetTags() {
 	m.tags = nil
 	m.appendtags = nil
 	delete(m.clearedFields, platformhistory.FieldTags)
+}
+
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *PlatformHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *PlatformHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the PlatformHistory entity.
+// If the PlatformHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlatformHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *PlatformHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[platformhistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *PlatformHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[platformhistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *PlatformHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, platformhistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *PlatformHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *PlatformHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the PlatformHistory entity.
+// If the PlatformHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlatformHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *PlatformHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[platformhistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *PlatformHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[platformhistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *PlatformHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, platformhistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *PlatformHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *PlatformHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the PlatformHistory entity.
+// If the PlatformHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlatformHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *PlatformHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[platformhistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *PlatformHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[platformhistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *PlatformHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, platformhistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *PlatformHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *PlatformHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the PlatformHistory entity.
+// If the PlatformHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlatformHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *PlatformHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[platformhistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *PlatformHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[platformhistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *PlatformHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, platformhistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *PlatformHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *PlatformHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the PlatformHistory entity.
+// If the PlatformHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlatformHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *PlatformHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[platformhistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *PlatformHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[platformhistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *PlatformHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, platformhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *PlatformHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *PlatformHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the PlatformHistory entity.
+// If the PlatformHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlatformHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *PlatformHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[platformhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *PlatformHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[platformhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *PlatformHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, platformhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *PlatformHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *PlatformHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the PlatformHistory entity.
+// If the PlatformHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlatformHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *PlatformHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[platformhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *PlatformHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[platformhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *PlatformHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, platformhistory.FieldExternalID)
 }
 
 // SetOwnerID sets the "owner_id" field.
@@ -94027,7 +104279,7 @@ func (m *PlatformHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PlatformHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 65)
+	fields := make([]string, 0, 72)
 	if m.history_time != nil {
 		fields = append(fields, platformhistory.FieldHistoryTime)
 	}
@@ -94063,6 +104315,27 @@ func (m *PlatformHistoryMutation) Fields() []string {
 	}
 	if m.tags != nil {
 		fields = append(fields, platformhistory.FieldTags)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, platformhistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, platformhistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, platformhistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, platformhistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, platformhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, platformhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, platformhistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, platformhistory.FieldOwnerID)
@@ -94255,6 +104528,20 @@ func (m *PlatformHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DisplayID()
 	case platformhistory.FieldTags:
 		return m.Tags()
+	case platformhistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case platformhistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case platformhistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case platformhistory.FieldManagedBy:
+		return m.ManagedBy()
+	case platformhistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case platformhistory.FieldSourceKey:
+		return m.SourceKey()
+	case platformhistory.FieldExternalID:
+		return m.ExternalID()
 	case platformhistory.FieldOwnerID:
 		return m.OwnerID()
 	case platformhistory.FieldInternalOwner:
@@ -94394,6 +104681,20 @@ func (m *PlatformHistoryMutation) OldField(ctx context.Context, name string) (en
 		return m.OldDisplayID(ctx)
 	case platformhistory.FieldTags:
 		return m.OldTags(ctx)
+	case platformhistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case platformhistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case platformhistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case platformhistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case platformhistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case platformhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case platformhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case platformhistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case platformhistory.FieldInternalOwner:
@@ -94592,6 +104893,55 @@ func (m *PlatformHistoryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTags(v)
+		return nil
+	case platformhistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case platformhistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case platformhistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case platformhistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case platformhistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case platformhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case platformhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case platformhistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -95036,6 +105386,27 @@ func (m *PlatformHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(platformhistory.FieldTags) {
 		fields = append(fields, platformhistory.FieldTags)
 	}
+	if m.FieldCleared(platformhistory.FieldSourceDefinitionID) {
+		fields = append(fields, platformhistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(platformhistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, platformhistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(platformhistory.FieldSourceInstanceID) {
+		fields = append(fields, platformhistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(platformhistory.FieldManagedBy) {
+		fields = append(fields, platformhistory.FieldManagedBy)
+	}
+	if m.FieldCleared(platformhistory.FieldIntegrationRunID) {
+		fields = append(fields, platformhistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(platformhistory.FieldSourceKey) {
+		fields = append(fields, platformhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(platformhistory.FieldExternalID) {
+		fields = append(fields, platformhistory.FieldExternalID)
+	}
 	if m.FieldCleared(platformhistory.FieldOwnerID) {
 		fields = append(fields, platformhistory.FieldOwnerID)
 	}
@@ -95226,6 +105597,27 @@ func (m *PlatformHistoryMutation) ClearField(name string) error {
 		return nil
 	case platformhistory.FieldTags:
 		m.ClearTags()
+		return nil
+	case platformhistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case platformhistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case platformhistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case platformhistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case platformhistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case platformhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case platformhistory.FieldExternalID:
+		m.ClearExternalID()
 		return nil
 	case platformhistory.FieldOwnerID:
 		m.ClearOwnerID()
@@ -95420,6 +105812,27 @@ func (m *PlatformHistoryMutation) ResetField(name string) error {
 		return nil
 	case platformhistory.FieldTags:
 		m.ResetTags()
+		return nil
+	case platformhistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case platformhistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case platformhistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case platformhistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case platformhistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case platformhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case platformhistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case platformhistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -95657,6 +106070,8 @@ type ProcedureHistoryMutation struct {
 	source_instance_id                      *string
 	managed_by                              *string
 	integration_run_id                      *string
+	source_key                              *string
+	external_id                             *string
 	owner_id                                *string
 	name                                    *string
 	status                                  *enums.DocumentStatus
@@ -96663,6 +107078,104 @@ func (m *ProcedureHistoryMutation) IntegrationRunIDCleared() bool {
 func (m *ProcedureHistoryMutation) ResetIntegrationRunID() {
 	m.integration_run_id = nil
 	delete(m.clearedFields, procedurehistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *ProcedureHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *ProcedureHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the ProcedureHistory entity.
+// If the ProcedureHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProcedureHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *ProcedureHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[procedurehistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *ProcedureHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[procedurehistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *ProcedureHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, procedurehistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *ProcedureHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *ProcedureHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the ProcedureHistory entity.
+// If the ProcedureHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProcedureHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *ProcedureHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[procedurehistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *ProcedureHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[procedurehistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *ProcedureHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, procedurehistory.FieldExternalID)
 }
 
 // SetOwnerID sets the "owner_id" field.
@@ -98366,7 +108879,7 @@ func (m *ProcedureHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ProcedureHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 50)
+	fields := make([]string, 0, 52)
 	if m.history_time != nil {
 		fields = append(fields, procedurehistory.FieldHistoryTime)
 	}
@@ -98420,6 +108933,12 @@ func (m *ProcedureHistoryMutation) Fields() []string {
 	}
 	if m.integration_run_id != nil {
 		fields = append(fields, procedurehistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, procedurehistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, procedurehistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, procedurehistory.FieldOwnerID)
@@ -98561,6 +109080,10 @@ func (m *ProcedureHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.ManagedBy()
 	case procedurehistory.FieldIntegrationRunID:
 		return m.IntegrationRunID()
+	case procedurehistory.FieldSourceKey:
+		return m.SourceKey()
+	case procedurehistory.FieldExternalID:
+		return m.ExternalID()
 	case procedurehistory.FieldOwnerID:
 		return m.OwnerID()
 	case procedurehistory.FieldName:
@@ -98670,6 +109193,10 @@ func (m *ProcedureHistoryMutation) OldField(ctx context.Context, name string) (e
 		return m.OldManagedBy(ctx)
 	case procedurehistory.FieldIntegrationRunID:
 		return m.OldIntegrationRunID(ctx)
+	case procedurehistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case procedurehistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case procedurehistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case procedurehistory.FieldName:
@@ -98868,6 +109395,20 @@ func (m *ProcedureHistoryMutation) SetField(name string, value ent.Value) error 
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIntegrationRunID(v)
+		return nil
+	case procedurehistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case procedurehistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case procedurehistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -99168,6 +109709,12 @@ func (m *ProcedureHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(procedurehistory.FieldIntegrationRunID) {
 		fields = append(fields, procedurehistory.FieldIntegrationRunID)
 	}
+	if m.FieldCleared(procedurehistory.FieldSourceKey) {
+		fields = append(fields, procedurehistory.FieldSourceKey)
+	}
+	if m.FieldCleared(procedurehistory.FieldExternalID) {
+		fields = append(fields, procedurehistory.FieldExternalID)
+	}
 	if m.FieldCleared(procedurehistory.FieldOwnerID) {
 		fields = append(fields, procedurehistory.FieldOwnerID)
 	}
@@ -99319,6 +109866,12 @@ func (m *ProcedureHistoryMutation) ClearField(name string) error {
 		return nil
 	case procedurehistory.FieldIntegrationRunID:
 		m.ClearIntegrationRunID()
+		return nil
+	case procedurehistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case procedurehistory.FieldExternalID:
+		m.ClearExternalID()
 		return nil
 	case procedurehistory.FieldOwnerID:
 		m.ClearOwnerID()
@@ -99474,6 +110027,12 @@ func (m *ProcedureHistoryMutation) ResetField(name string) error {
 		return nil
 	case procedurehistory.FieldIntegrationRunID:
 		m.ResetIntegrationRunID()
+		return nil
+	case procedurehistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case procedurehistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case procedurehistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -99642,6 +110201,13 @@ type ProgramHistoryMutation struct {
 	display_id                    *string
 	tags                          *[]string
 	appendtags                    []string
+	source_definition_id          *string
+	source_definition_version     *string
+	source_instance_id            *string
+	managed_by                    *string
+	integration_run_id            *string
+	source_key                    *string
+	external_id                   *string
 	owner_id                      *string
 	program_kind_name             *string
 	program_kind_id               *string
@@ -100336,6 +110902,349 @@ func (m *ProgramHistoryMutation) ResetTags() {
 	m.tags = nil
 	m.appendtags = nil
 	delete(m.clearedFields, programhistory.FieldTags)
+}
+
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *ProgramHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *ProgramHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the ProgramHistory entity.
+// If the ProgramHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProgramHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *ProgramHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[programhistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *ProgramHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[programhistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *ProgramHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, programhistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *ProgramHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *ProgramHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the ProgramHistory entity.
+// If the ProgramHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProgramHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *ProgramHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[programhistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *ProgramHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[programhistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *ProgramHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, programhistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *ProgramHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *ProgramHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the ProgramHistory entity.
+// If the ProgramHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProgramHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *ProgramHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[programhistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *ProgramHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[programhistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *ProgramHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, programhistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *ProgramHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *ProgramHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the ProgramHistory entity.
+// If the ProgramHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProgramHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *ProgramHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[programhistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *ProgramHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[programhistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *ProgramHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, programhistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *ProgramHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *ProgramHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the ProgramHistory entity.
+// If the ProgramHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProgramHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *ProgramHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[programhistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *ProgramHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[programhistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *ProgramHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, programhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *ProgramHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *ProgramHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the ProgramHistory entity.
+// If the ProgramHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProgramHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *ProgramHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[programhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *ProgramHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[programhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *ProgramHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, programhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *ProgramHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *ProgramHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the ProgramHistory entity.
+// If the ProgramHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProgramHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *ProgramHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[programhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *ProgramHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[programhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *ProgramHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, programhistory.FieldExternalID)
 }
 
 // SetOwnerID sets the "owner_id" field.
@@ -101336,7 +112245,7 @@ func (m *ProgramHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ProgramHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 33)
+	fields := make([]string, 0, 40)
 	if m.history_time != nil {
 		fields = append(fields, programhistory.FieldHistoryTime)
 	}
@@ -101372,6 +112281,27 @@ func (m *ProgramHistoryMutation) Fields() []string {
 	}
 	if m.tags != nil {
 		fields = append(fields, programhistory.FieldTags)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, programhistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, programhistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, programhistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, programhistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, programhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, programhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, programhistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, programhistory.FieldOwnerID)
@@ -101468,6 +112398,20 @@ func (m *ProgramHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DisplayID()
 	case programhistory.FieldTags:
 		return m.Tags()
+	case programhistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case programhistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case programhistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case programhistory.FieldManagedBy:
+		return m.ManagedBy()
+	case programhistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case programhistory.FieldSourceKey:
+		return m.SourceKey()
+	case programhistory.FieldExternalID:
+		return m.ExternalID()
 	case programhistory.FieldOwnerID:
 		return m.OwnerID()
 	case programhistory.FieldProgramKindName:
@@ -101543,6 +112487,20 @@ func (m *ProgramHistoryMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldDisplayID(ctx)
 	case programhistory.FieldTags:
 		return m.OldTags(ctx)
+	case programhistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case programhistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case programhistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case programhistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case programhistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case programhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case programhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case programhistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case programhistory.FieldProgramKindName:
@@ -101677,6 +112635,55 @@ func (m *ProgramHistoryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTags(v)
+		return nil
+	case programhistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case programhistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case programhistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case programhistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case programhistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case programhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case programhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case programhistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -101882,6 +112889,27 @@ func (m *ProgramHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(programhistory.FieldTags) {
 		fields = append(fields, programhistory.FieldTags)
 	}
+	if m.FieldCleared(programhistory.FieldSourceDefinitionID) {
+		fields = append(fields, programhistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(programhistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, programhistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(programhistory.FieldSourceInstanceID) {
+		fields = append(fields, programhistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(programhistory.FieldManagedBy) {
+		fields = append(fields, programhistory.FieldManagedBy)
+	}
+	if m.FieldCleared(programhistory.FieldIntegrationRunID) {
+		fields = append(fields, programhistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(programhistory.FieldSourceKey) {
+		fields = append(fields, programhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(programhistory.FieldExternalID) {
+		fields = append(fields, programhistory.FieldExternalID)
+	}
 	if m.FieldCleared(programhistory.FieldOwnerID) {
 		fields = append(fields, programhistory.FieldOwnerID)
 	}
@@ -101970,6 +112998,27 @@ func (m *ProgramHistoryMutation) ClearField(name string) error {
 		return nil
 	case programhistory.FieldTags:
 		m.ClearTags()
+		return nil
+	case programhistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case programhistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case programhistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case programhistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case programhistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case programhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case programhistory.FieldExternalID:
+		m.ClearExternalID()
 		return nil
 	case programhistory.FieldOwnerID:
 		m.ClearOwnerID()
@@ -102062,6 +113111,27 @@ func (m *ProgramHistoryMutation) ResetField(name string) error {
 		return nil
 	case programhistory.FieldTags:
 		m.ResetTags()
+		return nil
+	case programhistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case programhistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case programhistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case programhistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case programhistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case programhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case programhistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case programhistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -103170,55 +114240,61 @@ func (m *ProgramMembershipHistoryMutation) ResetEdge(name string) error {
 // RemediationHistoryMutation represents an operation that mutates the RemediationHistory nodes in the graph.
 type RemediationHistoryMutation struct {
 	config
-	op                       Op
-	typ                      string
-	id                       *string
-	history_time             *time.Time
-	ref                      *string
-	operation                *history.OpType
-	created_at               *time.Time
-	updated_at               *time.Time
-	created_by               *string
-	updated_by               *string
-	updated_by_impersonator  *string
-	deleted_at               *time.Time
-	deleted_by               *string
-	display_id               *string
-	tags                     *[]string
-	appendtags               []string
-	owner_id                 *string
-	system_owned             *bool
-	internal_notes           *string
-	system_internal_id       *string
-	environment_name         *string
-	environment_id           *string
-	scope_name               *string
-	scope_id                 *string
-	workflow_eligible_marker *bool
-	external_id              *string
-	external_owner_id        *string
-	title                    *string
-	status                   *enums.RemediationStatus
-	state                    *string
-	intent                   *string
-	summary                  *string
-	explanation              *string
-	instructions             *string
-	owner_reference          *string
-	repository_uri           *string
-	pull_request_uri         *string
-	ticket_reference         *string
-	due_at                   *models.DateTime
-	completed_at             *models.DateTime
-	pr_generated_at          *models.DateTime
-	error                    *string
-	source                   *string
-	external_uri             *string
-	metadata                 *map[string]interface{}
-	clearedFields            map[string]struct{}
-	done                     bool
-	oldValue                 func(context.Context) (*RemediationHistory, error)
-	predicates               []predicate.RemediationHistory
+	op                        Op
+	typ                       string
+	id                        *string
+	history_time              *time.Time
+	ref                       *string
+	operation                 *history.OpType
+	created_at                *time.Time
+	updated_at                *time.Time
+	created_by                *string
+	updated_by                *string
+	updated_by_impersonator   *string
+	deleted_at                *time.Time
+	deleted_by                *string
+	display_id                *string
+	tags                      *[]string
+	appendtags                []string
+	source_definition_id      *string
+	source_definition_version *string
+	source_instance_id        *string
+	managed_by                *string
+	integration_run_id        *string
+	source_key                *string
+	external_id               *string
+	owner_id                  *string
+	system_owned              *bool
+	internal_notes            *string
+	system_internal_id        *string
+	environment_name          *string
+	environment_id            *string
+	scope_name                *string
+	scope_id                  *string
+	workflow_eligible_marker  *bool
+	external_owner_id         *string
+	title                     *string
+	status                    *enums.RemediationStatus
+	state                     *string
+	intent                    *string
+	summary                   *string
+	explanation               *string
+	instructions              *string
+	owner_reference           *string
+	repository_uri            *string
+	pull_request_uri          *string
+	ticket_reference          *string
+	due_at                    *models.DateTime
+	completed_at              *models.DateTime
+	pr_generated_at           *models.DateTime
+	error                     *string
+	source                    *string
+	external_uri              *string
+	metadata                  *map[string]interface{}
+	clearedFields             map[string]struct{}
+	done                      bool
+	oldValue                  func(context.Context) (*RemediationHistory, error)
+	predicates                []predicate.RemediationHistory
 }
 
 var _ ent.Mutation = (*RemediationHistoryMutation)(nil)
@@ -103890,6 +114966,349 @@ func (m *RemediationHistoryMutation) ResetTags() {
 	delete(m.clearedFields, remediationhistory.FieldTags)
 }
 
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *RemediationHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *RemediationHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the RemediationHistory entity.
+// If the RemediationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RemediationHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *RemediationHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[remediationhistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *RemediationHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[remediationhistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *RemediationHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, remediationhistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *RemediationHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *RemediationHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the RemediationHistory entity.
+// If the RemediationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RemediationHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *RemediationHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[remediationhistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *RemediationHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[remediationhistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *RemediationHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, remediationhistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *RemediationHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *RemediationHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the RemediationHistory entity.
+// If the RemediationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RemediationHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *RemediationHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[remediationhistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *RemediationHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[remediationhistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *RemediationHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, remediationhistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *RemediationHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *RemediationHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the RemediationHistory entity.
+// If the RemediationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RemediationHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *RemediationHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[remediationhistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *RemediationHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[remediationhistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *RemediationHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, remediationhistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *RemediationHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *RemediationHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the RemediationHistory entity.
+// If the RemediationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RemediationHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *RemediationHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[remediationhistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *RemediationHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[remediationhistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *RemediationHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, remediationhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *RemediationHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *RemediationHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the RemediationHistory entity.
+// If the RemediationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RemediationHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *RemediationHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[remediationhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *RemediationHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[remediationhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *RemediationHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, remediationhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *RemediationHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *RemediationHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the RemediationHistory entity.
+// If the RemediationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RemediationHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *RemediationHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[remediationhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *RemediationHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[remediationhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *RemediationHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, remediationhistory.FieldExternalID)
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (m *RemediationHistoryMutation) SetOwnerID(s string) {
 	m.owner_id = &s
@@ -104329,55 +115748,6 @@ func (m *RemediationHistoryMutation) WorkflowEligibleMarkerCleared() bool {
 func (m *RemediationHistoryMutation) ResetWorkflowEligibleMarker() {
 	m.workflow_eligible_marker = nil
 	delete(m.clearedFields, remediationhistory.FieldWorkflowEligibleMarker)
-}
-
-// SetExternalID sets the "external_id" field.
-func (m *RemediationHistoryMutation) SetExternalID(s string) {
-	m.external_id = &s
-}
-
-// ExternalID returns the value of the "external_id" field in the mutation.
-func (m *RemediationHistoryMutation) ExternalID() (r string, exists bool) {
-	v := m.external_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldExternalID returns the old "external_id" field's value of the RemediationHistory entity.
-// If the RemediationHistory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RemediationHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldExternalID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
-	}
-	return oldValue.ExternalID, nil
-}
-
-// ClearExternalID clears the value of the "external_id" field.
-func (m *RemediationHistoryMutation) ClearExternalID() {
-	m.external_id = nil
-	m.clearedFields[remediationhistory.FieldExternalID] = struct{}{}
-}
-
-// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
-func (m *RemediationHistoryMutation) ExternalIDCleared() bool {
-	_, ok := m.clearedFields[remediationhistory.FieldExternalID]
-	return ok
-}
-
-// ResetExternalID resets all changes to the "external_id" field.
-func (m *RemediationHistoryMutation) ResetExternalID() {
-	m.external_id = nil
-	delete(m.clearedFields, remediationhistory.FieldExternalID)
 }
 
 // SetExternalOwnerID sets the "external_owner_id" field.
@@ -105345,7 +116715,7 @@ func (m *RemediationHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RemediationHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 41)
+	fields := make([]string, 0, 47)
 	if m.history_time != nil {
 		fields = append(fields, remediationhistory.FieldHistoryTime)
 	}
@@ -105382,6 +116752,27 @@ func (m *RemediationHistoryMutation) Fields() []string {
 	if m.tags != nil {
 		fields = append(fields, remediationhistory.FieldTags)
 	}
+	if m.source_definition_id != nil {
+		fields = append(fields, remediationhistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, remediationhistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, remediationhistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, remediationhistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, remediationhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, remediationhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, remediationhistory.FieldExternalID)
+	}
 	if m.owner_id != nil {
 		fields = append(fields, remediationhistory.FieldOwnerID)
 	}
@@ -105408,9 +116799,6 @@ func (m *RemediationHistoryMutation) Fields() []string {
 	}
 	if m.workflow_eligible_marker != nil {
 		fields = append(fields, remediationhistory.FieldWorkflowEligibleMarker)
-	}
-	if m.external_id != nil {
-		fields = append(fields, remediationhistory.FieldExternalID)
 	}
 	if m.external_owner_id != nil {
 		fields = append(fields, remediationhistory.FieldExternalOwnerID)
@@ -105501,6 +116889,20 @@ func (m *RemediationHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DisplayID()
 	case remediationhistory.FieldTags:
 		return m.Tags()
+	case remediationhistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case remediationhistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case remediationhistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case remediationhistory.FieldManagedBy:
+		return m.ManagedBy()
+	case remediationhistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case remediationhistory.FieldSourceKey:
+		return m.SourceKey()
+	case remediationhistory.FieldExternalID:
+		return m.ExternalID()
 	case remediationhistory.FieldOwnerID:
 		return m.OwnerID()
 	case remediationhistory.FieldSystemOwned:
@@ -105519,8 +116921,6 @@ func (m *RemediationHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.ScopeID()
 	case remediationhistory.FieldWorkflowEligibleMarker:
 		return m.WorkflowEligibleMarker()
-	case remediationhistory.FieldExternalID:
-		return m.ExternalID()
 	case remediationhistory.FieldExternalOwnerID:
 		return m.ExternalOwnerID()
 	case remediationhistory.FieldTitle:
@@ -105592,6 +116992,20 @@ func (m *RemediationHistoryMutation) OldField(ctx context.Context, name string) 
 		return m.OldDisplayID(ctx)
 	case remediationhistory.FieldTags:
 		return m.OldTags(ctx)
+	case remediationhistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case remediationhistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case remediationhistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case remediationhistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case remediationhistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case remediationhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case remediationhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case remediationhistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case remediationhistory.FieldSystemOwned:
@@ -105610,8 +117024,6 @@ func (m *RemediationHistoryMutation) OldField(ctx context.Context, name string) 
 		return m.OldScopeID(ctx)
 	case remediationhistory.FieldWorkflowEligibleMarker:
 		return m.OldWorkflowEligibleMarker(ctx)
-	case remediationhistory.FieldExternalID:
-		return m.OldExternalID(ctx)
 	case remediationhistory.FieldExternalOwnerID:
 		return m.OldExternalOwnerID(ctx)
 	case remediationhistory.FieldTitle:
@@ -105743,6 +117155,55 @@ func (m *RemediationHistoryMutation) SetField(name string, value ent.Value) erro
 		}
 		m.SetTags(v)
 		return nil
+	case remediationhistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case remediationhistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case remediationhistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case remediationhistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case remediationhistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case remediationhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case remediationhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
+		return nil
 	case remediationhistory.FieldOwnerID:
 		v, ok := value.(string)
 		if !ok {
@@ -105805,13 +117266,6 @@ func (m *RemediationHistoryMutation) SetField(name string, value ent.Value) erro
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetWorkflowEligibleMarker(v)
-		return nil
-	case remediationhistory.FieldExternalID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetExternalID(v)
 		return nil
 	case remediationhistory.FieldExternalOwnerID:
 		v, ok := value.(string)
@@ -106003,6 +117457,27 @@ func (m *RemediationHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(remediationhistory.FieldTags) {
 		fields = append(fields, remediationhistory.FieldTags)
 	}
+	if m.FieldCleared(remediationhistory.FieldSourceDefinitionID) {
+		fields = append(fields, remediationhistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(remediationhistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, remediationhistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(remediationhistory.FieldSourceInstanceID) {
+		fields = append(fields, remediationhistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(remediationhistory.FieldManagedBy) {
+		fields = append(fields, remediationhistory.FieldManagedBy)
+	}
+	if m.FieldCleared(remediationhistory.FieldIntegrationRunID) {
+		fields = append(fields, remediationhistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(remediationhistory.FieldSourceKey) {
+		fields = append(fields, remediationhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(remediationhistory.FieldExternalID) {
+		fields = append(fields, remediationhistory.FieldExternalID)
+	}
 	if m.FieldCleared(remediationhistory.FieldOwnerID) {
 		fields = append(fields, remediationhistory.FieldOwnerID)
 	}
@@ -106029,9 +117504,6 @@ func (m *RemediationHistoryMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(remediationhistory.FieldWorkflowEligibleMarker) {
 		fields = append(fields, remediationhistory.FieldWorkflowEligibleMarker)
-	}
-	if m.FieldCleared(remediationhistory.FieldExternalID) {
-		fields = append(fields, remediationhistory.FieldExternalID)
 	}
 	if m.FieldCleared(remediationhistory.FieldExternalOwnerID) {
 		fields = append(fields, remediationhistory.FieldExternalOwnerID)
@@ -106131,6 +117603,27 @@ func (m *RemediationHistoryMutation) ClearField(name string) error {
 	case remediationhistory.FieldTags:
 		m.ClearTags()
 		return nil
+	case remediationhistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case remediationhistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case remediationhistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case remediationhistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case remediationhistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case remediationhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case remediationhistory.FieldExternalID:
+		m.ClearExternalID()
+		return nil
 	case remediationhistory.FieldOwnerID:
 		m.ClearOwnerID()
 		return nil
@@ -106157,9 +117650,6 @@ func (m *RemediationHistoryMutation) ClearField(name string) error {
 		return nil
 	case remediationhistory.FieldWorkflowEligibleMarker:
 		m.ClearWorkflowEligibleMarker()
-		return nil
-	case remediationhistory.FieldExternalID:
-		m.ClearExternalID()
 		return nil
 	case remediationhistory.FieldExternalOwnerID:
 		m.ClearExternalOwnerID()
@@ -106262,6 +117752,27 @@ func (m *RemediationHistoryMutation) ResetField(name string) error {
 	case remediationhistory.FieldTags:
 		m.ResetTags()
 		return nil
+	case remediationhistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case remediationhistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case remediationhistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case remediationhistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case remediationhistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case remediationhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case remediationhistory.FieldExternalID:
+		m.ResetExternalID()
+		return nil
 	case remediationhistory.FieldOwnerID:
 		m.ResetOwnerID()
 		return nil
@@ -106288,9 +117799,6 @@ func (m *RemediationHistoryMutation) ResetField(name string) error {
 		return nil
 	case remediationhistory.FieldWorkflowEligibleMarker:
 		m.ResetWorkflowEligibleMarker()
-		return nil
-	case remediationhistory.FieldExternalID:
-		m.ResetExternalID()
 		return nil
 	case remediationhistory.FieldExternalOwnerID:
 		m.ResetExternalOwnerID()
@@ -106401,8 +117909,8 @@ func (m *RemediationHistoryMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown RemediationHistory edge %s", name)
 }
 
-// ReviewHistoryMutation represents an operation that mutates the ReviewHistory nodes in the graph.
-type ReviewHistoryMutation struct {
+// ReportHistoryMutation represents an operation that mutates the ReportHistory nodes in the graph.
+type ReportHistoryMutation struct {
 	config
 	op                      Op
 	typ                     string
@@ -106417,39 +117925,2842 @@ type ReviewHistoryMutation struct {
 	updated_by_impersonator *string
 	deleted_at              *time.Time
 	deleted_by              *string
+	display_id              *string
 	tags                    *[]string
 	appendtags              []string
+	requestor_id            *string
 	owner_id                *string
-	system_owned            *bool
-	internal_notes          *string
-	system_internal_id      *string
-	environment_name        *string
-	environment_id          *string
-	scope_name              *string
-	scope_id                *string
-	external_id             *string
-	external_owner_id       *string
-	title                   *string
-	state                   *string
-	status                  *enums.ReviewStatus
-	category                *string
-	classification          *string
-	summary                 *string
-	details                 *string
-	reporter                *string
-	approved                *bool
-	reviewed_at             *models.DateTime
-	reported_at             *models.DateTime
-	approved_at             *models.DateTime
-	reviewer_id             *string
-	source                  *string
-	external_uri            *string
-	metadata                *map[string]interface{}
-	raw_payload             *map[string]interface{}
+	report_kind_name        *string
+	report_kind_id          *string
+	name                    *string
+	query                   *string
+	variables               *map[string]interface{}
+	status                  *enums.ReportStatus
+	visibility              *enums.ReportVisibility
+	report_owner_id         *string
 	clearedFields           map[string]struct{}
 	done                    bool
-	oldValue                func(context.Context) (*ReviewHistory, error)
-	predicates              []predicate.ReviewHistory
+	oldValue                func(context.Context) (*ReportHistory, error)
+	predicates              []predicate.ReportHistory
+}
+
+var _ ent.Mutation = (*ReportHistoryMutation)(nil)
+
+// reporthistoryOption allows management of the mutation configuration using functional options.
+type reporthistoryOption func(*ReportHistoryMutation)
+
+// newReportHistoryMutation creates new mutation for the ReportHistory entity.
+func newReportHistoryMutation(c config, op Op, opts ...reporthistoryOption) *ReportHistoryMutation {
+	m := &ReportHistoryMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeReportHistory,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withReportHistoryID sets the ID field of the mutation.
+func withReportHistoryID(id string) reporthistoryOption {
+	return func(m *ReportHistoryMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ReportHistory
+		)
+		m.oldValue = func(ctx context.Context) (*ReportHistory, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ReportHistory.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withReportHistory sets the old ReportHistory of the mutation.
+func withReportHistory(node *ReportHistory) reporthistoryOption {
+	return func(m *ReportHistoryMutation) {
+		m.oldValue = func(context.Context) (*ReportHistory, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ReportHistoryMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ReportHistoryMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("historygenerated: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ReportHistory entities.
+func (m *ReportHistoryMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ReportHistoryMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ReportHistoryMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ReportHistory.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetHistoryTime sets the "history_time" field.
+func (m *ReportHistoryMutation) SetHistoryTime(t time.Time) {
+	m.history_time = &t
+}
+
+// HistoryTime returns the value of the "history_time" field in the mutation.
+func (m *ReportHistoryMutation) HistoryTime() (r time.Time, exists bool) {
+	v := m.history_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHistoryTime returns the old "history_time" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldHistoryTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHistoryTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHistoryTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHistoryTime: %w", err)
+	}
+	return oldValue.HistoryTime, nil
+}
+
+// ResetHistoryTime resets all changes to the "history_time" field.
+func (m *ReportHistoryMutation) ResetHistoryTime() {
+	m.history_time = nil
+}
+
+// SetRef sets the "ref" field.
+func (m *ReportHistoryMutation) SetRef(s string) {
+	m.ref = &s
+}
+
+// Ref returns the value of the "ref" field in the mutation.
+func (m *ReportHistoryMutation) Ref() (r string, exists bool) {
+	v := m.ref
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRef returns the old "ref" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldRef(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRef is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRef requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRef: %w", err)
+	}
+	return oldValue.Ref, nil
+}
+
+// ClearRef clears the value of the "ref" field.
+func (m *ReportHistoryMutation) ClearRef() {
+	m.ref = nil
+	m.clearedFields[reporthistory.FieldRef] = struct{}{}
+}
+
+// RefCleared returns if the "ref" field was cleared in this mutation.
+func (m *ReportHistoryMutation) RefCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldRef]
+	return ok
+}
+
+// ResetRef resets all changes to the "ref" field.
+func (m *ReportHistoryMutation) ResetRef() {
+	m.ref = nil
+	delete(m.clearedFields, reporthistory.FieldRef)
+}
+
+// SetOperation sets the "operation" field.
+func (m *ReportHistoryMutation) SetOperation(ht history.OpType) {
+	m.operation = &ht
+}
+
+// Operation returns the value of the "operation" field in the mutation.
+func (m *ReportHistoryMutation) Operation() (r history.OpType, exists bool) {
+	v := m.operation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperation returns the old "operation" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldOperation(ctx context.Context) (v history.OpType, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperation is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperation requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperation: %w", err)
+	}
+	return oldValue.Operation, nil
+}
+
+// ResetOperation resets all changes to the "operation" field.
+func (m *ReportHistoryMutation) ResetOperation() {
+	m.operation = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ReportHistoryMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ReportHistoryMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *ReportHistoryMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[reporthistory.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *ReportHistoryMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldCreatedAt]
+	return ok
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ReportHistoryMutation) ResetCreatedAt() {
+	m.created_at = nil
+	delete(m.clearedFields, reporthistory.FieldCreatedAt)
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ReportHistoryMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ReportHistoryMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *ReportHistoryMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[reporthistory.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *ReportHistoryMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldUpdatedAt]
+	return ok
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ReportHistoryMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+	delete(m.clearedFields, reporthistory.FieldUpdatedAt)
+}
+
+// SetCreatedBy sets the "created_by" field.
+func (m *ReportHistoryMutation) SetCreatedBy(s string) {
+	m.created_by = &s
+}
+
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *ReportHistoryMutation) CreatedBy() (r string, exists bool) {
+	v := m.created_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldCreatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// ClearCreatedBy clears the value of the "created_by" field.
+func (m *ReportHistoryMutation) ClearCreatedBy() {
+	m.created_by = nil
+	m.clearedFields[reporthistory.FieldCreatedBy] = struct{}{}
+}
+
+// CreatedByCleared returns if the "created_by" field was cleared in this mutation.
+func (m *ReportHistoryMutation) CreatedByCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldCreatedBy]
+	return ok
+}
+
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *ReportHistoryMutation) ResetCreatedBy() {
+	m.created_by = nil
+	delete(m.clearedFields, reporthistory.FieldCreatedBy)
+}
+
+// SetUpdatedBy sets the "updated_by" field.
+func (m *ReportHistoryMutation) SetUpdatedBy(s string) {
+	m.updated_by = &s
+}
+
+// UpdatedBy returns the value of the "updated_by" field in the mutation.
+func (m *ReportHistoryMutation) UpdatedBy() (r string, exists bool) {
+	v := m.updated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedBy returns the old "updated_by" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldUpdatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedBy: %w", err)
+	}
+	return oldValue.UpdatedBy, nil
+}
+
+// ClearUpdatedBy clears the value of the "updated_by" field.
+func (m *ReportHistoryMutation) ClearUpdatedBy() {
+	m.updated_by = nil
+	m.clearedFields[reporthistory.FieldUpdatedBy] = struct{}{}
+}
+
+// UpdatedByCleared returns if the "updated_by" field was cleared in this mutation.
+func (m *ReportHistoryMutation) UpdatedByCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldUpdatedBy]
+	return ok
+}
+
+// ResetUpdatedBy resets all changes to the "updated_by" field.
+func (m *ReportHistoryMutation) ResetUpdatedBy() {
+	m.updated_by = nil
+	delete(m.clearedFields, reporthistory.FieldUpdatedBy)
+}
+
+// SetUpdatedByImpersonator sets the "updated_by_impersonator" field.
+func (m *ReportHistoryMutation) SetUpdatedByImpersonator(s string) {
+	m.updated_by_impersonator = &s
+}
+
+// UpdatedByImpersonator returns the value of the "updated_by_impersonator" field in the mutation.
+func (m *ReportHistoryMutation) UpdatedByImpersonator() (r string, exists bool) {
+	v := m.updated_by_impersonator
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedByImpersonator returns the old "updated_by_impersonator" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldUpdatedByImpersonator(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedByImpersonator is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedByImpersonator requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedByImpersonator: %w", err)
+	}
+	return oldValue.UpdatedByImpersonator, nil
+}
+
+// ClearUpdatedByImpersonator clears the value of the "updated_by_impersonator" field.
+func (m *ReportHistoryMutation) ClearUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	m.clearedFields[reporthistory.FieldUpdatedByImpersonator] = struct{}{}
+}
+
+// UpdatedByImpersonatorCleared returns if the "updated_by_impersonator" field was cleared in this mutation.
+func (m *ReportHistoryMutation) UpdatedByImpersonatorCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldUpdatedByImpersonator]
+	return ok
+}
+
+// ResetUpdatedByImpersonator resets all changes to the "updated_by_impersonator" field.
+func (m *ReportHistoryMutation) ResetUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	delete(m.clearedFields, reporthistory.FieldUpdatedByImpersonator)
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *ReportHistoryMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *ReportHistoryMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldDeletedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *ReportHistoryMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[reporthistory.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *ReportHistoryMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *ReportHistoryMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, reporthistory.FieldDeletedAt)
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (m *ReportHistoryMutation) SetDeletedBy(s string) {
+	m.deleted_by = &s
+}
+
+// DeletedBy returns the value of the "deleted_by" field in the mutation.
+func (m *ReportHistoryMutation) DeletedBy() (r string, exists bool) {
+	v := m.deleted_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedBy returns the old "deleted_by" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldDeletedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedBy: %w", err)
+	}
+	return oldValue.DeletedBy, nil
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (m *ReportHistoryMutation) ClearDeletedBy() {
+	m.deleted_by = nil
+	m.clearedFields[reporthistory.FieldDeletedBy] = struct{}{}
+}
+
+// DeletedByCleared returns if the "deleted_by" field was cleared in this mutation.
+func (m *ReportHistoryMutation) DeletedByCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldDeletedBy]
+	return ok
+}
+
+// ResetDeletedBy resets all changes to the "deleted_by" field.
+func (m *ReportHistoryMutation) ResetDeletedBy() {
+	m.deleted_by = nil
+	delete(m.clearedFields, reporthistory.FieldDeletedBy)
+}
+
+// SetDisplayID sets the "display_id" field.
+func (m *ReportHistoryMutation) SetDisplayID(s string) {
+	m.display_id = &s
+}
+
+// DisplayID returns the value of the "display_id" field in the mutation.
+func (m *ReportHistoryMutation) DisplayID() (r string, exists bool) {
+	v := m.display_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDisplayID returns the old "display_id" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldDisplayID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDisplayID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDisplayID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDisplayID: %w", err)
+	}
+	return oldValue.DisplayID, nil
+}
+
+// ResetDisplayID resets all changes to the "display_id" field.
+func (m *ReportHistoryMutation) ResetDisplayID() {
+	m.display_id = nil
+}
+
+// SetTags sets the "tags" field.
+func (m *ReportHistoryMutation) SetTags(s []string) {
+	m.tags = &s
+	m.appendtags = nil
+}
+
+// Tags returns the value of the "tags" field in the mutation.
+func (m *ReportHistoryMutation) Tags() (r []string, exists bool) {
+	v := m.tags
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTags returns the old "tags" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldTags(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTags is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTags requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTags: %w", err)
+	}
+	return oldValue.Tags, nil
+}
+
+// AppendTags adds s to the "tags" field.
+func (m *ReportHistoryMutation) AppendTags(s []string) {
+	m.appendtags = append(m.appendtags, s...)
+}
+
+// AppendedTags returns the list of values that were appended to the "tags" field in this mutation.
+func (m *ReportHistoryMutation) AppendedTags() ([]string, bool) {
+	if len(m.appendtags) == 0 {
+		return nil, false
+	}
+	return m.appendtags, true
+}
+
+// ClearTags clears the value of the "tags" field.
+func (m *ReportHistoryMutation) ClearTags() {
+	m.tags = nil
+	m.appendtags = nil
+	m.clearedFields[reporthistory.FieldTags] = struct{}{}
+}
+
+// TagsCleared returns if the "tags" field was cleared in this mutation.
+func (m *ReportHistoryMutation) TagsCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldTags]
+	return ok
+}
+
+// ResetTags resets all changes to the "tags" field.
+func (m *ReportHistoryMutation) ResetTags() {
+	m.tags = nil
+	m.appendtags = nil
+	delete(m.clearedFields, reporthistory.FieldTags)
+}
+
+// SetRequestorID sets the "requestor_id" field.
+func (m *ReportHistoryMutation) SetRequestorID(s string) {
+	m.requestor_id = &s
+}
+
+// RequestorID returns the value of the "requestor_id" field in the mutation.
+func (m *ReportHistoryMutation) RequestorID() (r string, exists bool) {
+	v := m.requestor_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequestorID returns the old "requestor_id" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldRequestorID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequestorID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequestorID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequestorID: %w", err)
+	}
+	return oldValue.RequestorID, nil
+}
+
+// ClearRequestorID clears the value of the "requestor_id" field.
+func (m *ReportHistoryMutation) ClearRequestorID() {
+	m.requestor_id = nil
+	m.clearedFields[reporthistory.FieldRequestorID] = struct{}{}
+}
+
+// RequestorIDCleared returns if the "requestor_id" field was cleared in this mutation.
+func (m *ReportHistoryMutation) RequestorIDCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldRequestorID]
+	return ok
+}
+
+// ResetRequestorID resets all changes to the "requestor_id" field.
+func (m *ReportHistoryMutation) ResetRequestorID() {
+	m.requestor_id = nil
+	delete(m.clearedFields, reporthistory.FieldRequestorID)
+}
+
+// SetOwnerID sets the "owner_id" field.
+func (m *ReportHistoryMutation) SetOwnerID(s string) {
+	m.owner_id = &s
+}
+
+// OwnerID returns the value of the "owner_id" field in the mutation.
+func (m *ReportHistoryMutation) OwnerID() (r string, exists bool) {
+	v := m.owner_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerID returns the old "owner_id" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldOwnerID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+	}
+	return oldValue.OwnerID, nil
+}
+
+// ClearOwnerID clears the value of the "owner_id" field.
+func (m *ReportHistoryMutation) ClearOwnerID() {
+	m.owner_id = nil
+	m.clearedFields[reporthistory.FieldOwnerID] = struct{}{}
+}
+
+// OwnerIDCleared returns if the "owner_id" field was cleared in this mutation.
+func (m *ReportHistoryMutation) OwnerIDCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldOwnerID]
+	return ok
+}
+
+// ResetOwnerID resets all changes to the "owner_id" field.
+func (m *ReportHistoryMutation) ResetOwnerID() {
+	m.owner_id = nil
+	delete(m.clearedFields, reporthistory.FieldOwnerID)
+}
+
+// SetReportKindName sets the "report_kind_name" field.
+func (m *ReportHistoryMutation) SetReportKindName(s string) {
+	m.report_kind_name = &s
+}
+
+// ReportKindName returns the value of the "report_kind_name" field in the mutation.
+func (m *ReportHistoryMutation) ReportKindName() (r string, exists bool) {
+	v := m.report_kind_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReportKindName returns the old "report_kind_name" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldReportKindName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReportKindName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReportKindName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReportKindName: %w", err)
+	}
+	return oldValue.ReportKindName, nil
+}
+
+// ClearReportKindName clears the value of the "report_kind_name" field.
+func (m *ReportHistoryMutation) ClearReportKindName() {
+	m.report_kind_name = nil
+	m.clearedFields[reporthistory.FieldReportKindName] = struct{}{}
+}
+
+// ReportKindNameCleared returns if the "report_kind_name" field was cleared in this mutation.
+func (m *ReportHistoryMutation) ReportKindNameCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldReportKindName]
+	return ok
+}
+
+// ResetReportKindName resets all changes to the "report_kind_name" field.
+func (m *ReportHistoryMutation) ResetReportKindName() {
+	m.report_kind_name = nil
+	delete(m.clearedFields, reporthistory.FieldReportKindName)
+}
+
+// SetReportKindID sets the "report_kind_id" field.
+func (m *ReportHistoryMutation) SetReportKindID(s string) {
+	m.report_kind_id = &s
+}
+
+// ReportKindID returns the value of the "report_kind_id" field in the mutation.
+func (m *ReportHistoryMutation) ReportKindID() (r string, exists bool) {
+	v := m.report_kind_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReportKindID returns the old "report_kind_id" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldReportKindID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReportKindID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReportKindID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReportKindID: %w", err)
+	}
+	return oldValue.ReportKindID, nil
+}
+
+// ClearReportKindID clears the value of the "report_kind_id" field.
+func (m *ReportHistoryMutation) ClearReportKindID() {
+	m.report_kind_id = nil
+	m.clearedFields[reporthistory.FieldReportKindID] = struct{}{}
+}
+
+// ReportKindIDCleared returns if the "report_kind_id" field was cleared in this mutation.
+func (m *ReportHistoryMutation) ReportKindIDCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldReportKindID]
+	return ok
+}
+
+// ResetReportKindID resets all changes to the "report_kind_id" field.
+func (m *ReportHistoryMutation) ResetReportKindID() {
+	m.report_kind_id = nil
+	delete(m.clearedFields, reporthistory.FieldReportKindID)
+}
+
+// SetName sets the "name" field.
+func (m *ReportHistoryMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *ReportHistoryMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *ReportHistoryMutation) ResetName() {
+	m.name = nil
+}
+
+// SetQuery sets the "query" field.
+func (m *ReportHistoryMutation) SetQuery(s string) {
+	m.query = &s
+}
+
+// Query returns the value of the "query" field in the mutation.
+func (m *ReportHistoryMutation) Query() (r string, exists bool) {
+	v := m.query
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQuery returns the old "query" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldQuery(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQuery is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQuery requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQuery: %w", err)
+	}
+	return oldValue.Query, nil
+}
+
+// ResetQuery resets all changes to the "query" field.
+func (m *ReportHistoryMutation) ResetQuery() {
+	m.query = nil
+}
+
+// SetVariables sets the "variables" field.
+func (m *ReportHistoryMutation) SetVariables(value map[string]interface{}) {
+	m.variables = &value
+}
+
+// Variables returns the value of the "variables" field in the mutation.
+func (m *ReportHistoryMutation) Variables() (r map[string]interface{}, exists bool) {
+	v := m.variables
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVariables returns the old "variables" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldVariables(ctx context.Context) (v map[string]interface{}, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVariables is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVariables requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVariables: %w", err)
+	}
+	return oldValue.Variables, nil
+}
+
+// ClearVariables clears the value of the "variables" field.
+func (m *ReportHistoryMutation) ClearVariables() {
+	m.variables = nil
+	m.clearedFields[reporthistory.FieldVariables] = struct{}{}
+}
+
+// VariablesCleared returns if the "variables" field was cleared in this mutation.
+func (m *ReportHistoryMutation) VariablesCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldVariables]
+	return ok
+}
+
+// ResetVariables resets all changes to the "variables" field.
+func (m *ReportHistoryMutation) ResetVariables() {
+	m.variables = nil
+	delete(m.clearedFields, reporthistory.FieldVariables)
+}
+
+// SetStatus sets the "status" field.
+func (m *ReportHistoryMutation) SetStatus(es enums.ReportStatus) {
+	m.status = &es
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *ReportHistoryMutation) Status() (r enums.ReportStatus, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldStatus(ctx context.Context) (v enums.ReportStatus, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *ReportHistoryMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetVisibility sets the "visibility" field.
+func (m *ReportHistoryMutation) SetVisibility(ev enums.ReportVisibility) {
+	m.visibility = &ev
+}
+
+// Visibility returns the value of the "visibility" field in the mutation.
+func (m *ReportHistoryMutation) Visibility() (r enums.ReportVisibility, exists bool) {
+	v := m.visibility
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVisibility returns the old "visibility" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldVisibility(ctx context.Context) (v enums.ReportVisibility, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVisibility is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVisibility requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVisibility: %w", err)
+	}
+	return oldValue.Visibility, nil
+}
+
+// ClearVisibility clears the value of the "visibility" field.
+func (m *ReportHistoryMutation) ClearVisibility() {
+	m.visibility = nil
+	m.clearedFields[reporthistory.FieldVisibility] = struct{}{}
+}
+
+// VisibilityCleared returns if the "visibility" field was cleared in this mutation.
+func (m *ReportHistoryMutation) VisibilityCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldVisibility]
+	return ok
+}
+
+// ResetVisibility resets all changes to the "visibility" field.
+func (m *ReportHistoryMutation) ResetVisibility() {
+	m.visibility = nil
+	delete(m.clearedFields, reporthistory.FieldVisibility)
+}
+
+// SetReportOwnerID sets the "report_owner_id" field.
+func (m *ReportHistoryMutation) SetReportOwnerID(s string) {
+	m.report_owner_id = &s
+}
+
+// ReportOwnerID returns the value of the "report_owner_id" field in the mutation.
+func (m *ReportHistoryMutation) ReportOwnerID() (r string, exists bool) {
+	v := m.report_owner_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReportOwnerID returns the old "report_owner_id" field's value of the ReportHistory entity.
+// If the ReportHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportHistoryMutation) OldReportOwnerID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReportOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReportOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReportOwnerID: %w", err)
+	}
+	return oldValue.ReportOwnerID, nil
+}
+
+// ClearReportOwnerID clears the value of the "report_owner_id" field.
+func (m *ReportHistoryMutation) ClearReportOwnerID() {
+	m.report_owner_id = nil
+	m.clearedFields[reporthistory.FieldReportOwnerID] = struct{}{}
+}
+
+// ReportOwnerIDCleared returns if the "report_owner_id" field was cleared in this mutation.
+func (m *ReportHistoryMutation) ReportOwnerIDCleared() bool {
+	_, ok := m.clearedFields[reporthistory.FieldReportOwnerID]
+	return ok
+}
+
+// ResetReportOwnerID resets all changes to the "report_owner_id" field.
+func (m *ReportHistoryMutation) ResetReportOwnerID() {
+	m.report_owner_id = nil
+	delete(m.clearedFields, reporthistory.FieldReportOwnerID)
+}
+
+// Where appends a list predicates to the ReportHistoryMutation builder.
+func (m *ReportHistoryMutation) Where(ps ...predicate.ReportHistory) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ReportHistoryMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ReportHistoryMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ReportHistory, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ReportHistoryMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ReportHistoryMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ReportHistory).
+func (m *ReportHistoryMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ReportHistoryMutation) Fields() []string {
+	fields := make([]string, 0, 22)
+	if m.history_time != nil {
+		fields = append(fields, reporthistory.FieldHistoryTime)
+	}
+	if m.ref != nil {
+		fields = append(fields, reporthistory.FieldRef)
+	}
+	if m.operation != nil {
+		fields = append(fields, reporthistory.FieldOperation)
+	}
+	if m.created_at != nil {
+		fields = append(fields, reporthistory.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, reporthistory.FieldUpdatedAt)
+	}
+	if m.created_by != nil {
+		fields = append(fields, reporthistory.FieldCreatedBy)
+	}
+	if m.updated_by != nil {
+		fields = append(fields, reporthistory.FieldUpdatedBy)
+	}
+	if m.updated_by_impersonator != nil {
+		fields = append(fields, reporthistory.FieldUpdatedByImpersonator)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, reporthistory.FieldDeletedAt)
+	}
+	if m.deleted_by != nil {
+		fields = append(fields, reporthistory.FieldDeletedBy)
+	}
+	if m.display_id != nil {
+		fields = append(fields, reporthistory.FieldDisplayID)
+	}
+	if m.tags != nil {
+		fields = append(fields, reporthistory.FieldTags)
+	}
+	if m.requestor_id != nil {
+		fields = append(fields, reporthistory.FieldRequestorID)
+	}
+	if m.owner_id != nil {
+		fields = append(fields, reporthistory.FieldOwnerID)
+	}
+	if m.report_kind_name != nil {
+		fields = append(fields, reporthistory.FieldReportKindName)
+	}
+	if m.report_kind_id != nil {
+		fields = append(fields, reporthistory.FieldReportKindID)
+	}
+	if m.name != nil {
+		fields = append(fields, reporthistory.FieldName)
+	}
+	if m.query != nil {
+		fields = append(fields, reporthistory.FieldQuery)
+	}
+	if m.variables != nil {
+		fields = append(fields, reporthistory.FieldVariables)
+	}
+	if m.status != nil {
+		fields = append(fields, reporthistory.FieldStatus)
+	}
+	if m.visibility != nil {
+		fields = append(fields, reporthistory.FieldVisibility)
+	}
+	if m.report_owner_id != nil {
+		fields = append(fields, reporthistory.FieldReportOwnerID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ReportHistoryMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case reporthistory.FieldHistoryTime:
+		return m.HistoryTime()
+	case reporthistory.FieldRef:
+		return m.Ref()
+	case reporthistory.FieldOperation:
+		return m.Operation()
+	case reporthistory.FieldCreatedAt:
+		return m.CreatedAt()
+	case reporthistory.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case reporthistory.FieldCreatedBy:
+		return m.CreatedBy()
+	case reporthistory.FieldUpdatedBy:
+		return m.UpdatedBy()
+	case reporthistory.FieldUpdatedByImpersonator:
+		return m.UpdatedByImpersonator()
+	case reporthistory.FieldDeletedAt:
+		return m.DeletedAt()
+	case reporthistory.FieldDeletedBy:
+		return m.DeletedBy()
+	case reporthistory.FieldDisplayID:
+		return m.DisplayID()
+	case reporthistory.FieldTags:
+		return m.Tags()
+	case reporthistory.FieldRequestorID:
+		return m.RequestorID()
+	case reporthistory.FieldOwnerID:
+		return m.OwnerID()
+	case reporthistory.FieldReportKindName:
+		return m.ReportKindName()
+	case reporthistory.FieldReportKindID:
+		return m.ReportKindID()
+	case reporthistory.FieldName:
+		return m.Name()
+	case reporthistory.FieldQuery:
+		return m.Query()
+	case reporthistory.FieldVariables:
+		return m.Variables()
+	case reporthistory.FieldStatus:
+		return m.Status()
+	case reporthistory.FieldVisibility:
+		return m.Visibility()
+	case reporthistory.FieldReportOwnerID:
+		return m.ReportOwnerID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ReportHistoryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case reporthistory.FieldHistoryTime:
+		return m.OldHistoryTime(ctx)
+	case reporthistory.FieldRef:
+		return m.OldRef(ctx)
+	case reporthistory.FieldOperation:
+		return m.OldOperation(ctx)
+	case reporthistory.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case reporthistory.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case reporthistory.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case reporthistory.FieldUpdatedBy:
+		return m.OldUpdatedBy(ctx)
+	case reporthistory.FieldUpdatedByImpersonator:
+		return m.OldUpdatedByImpersonator(ctx)
+	case reporthistory.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	case reporthistory.FieldDeletedBy:
+		return m.OldDeletedBy(ctx)
+	case reporthistory.FieldDisplayID:
+		return m.OldDisplayID(ctx)
+	case reporthistory.FieldTags:
+		return m.OldTags(ctx)
+	case reporthistory.FieldRequestorID:
+		return m.OldRequestorID(ctx)
+	case reporthistory.FieldOwnerID:
+		return m.OldOwnerID(ctx)
+	case reporthistory.FieldReportKindName:
+		return m.OldReportKindName(ctx)
+	case reporthistory.FieldReportKindID:
+		return m.OldReportKindID(ctx)
+	case reporthistory.FieldName:
+		return m.OldName(ctx)
+	case reporthistory.FieldQuery:
+		return m.OldQuery(ctx)
+	case reporthistory.FieldVariables:
+		return m.OldVariables(ctx)
+	case reporthistory.FieldStatus:
+		return m.OldStatus(ctx)
+	case reporthistory.FieldVisibility:
+		return m.OldVisibility(ctx)
+	case reporthistory.FieldReportOwnerID:
+		return m.OldReportOwnerID(ctx)
+	}
+	return nil, fmt.Errorf("unknown ReportHistory field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ReportHistoryMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case reporthistory.FieldHistoryTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHistoryTime(v)
+		return nil
+	case reporthistory.FieldRef:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRef(v)
+		return nil
+	case reporthistory.FieldOperation:
+		v, ok := value.(history.OpType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperation(v)
+		return nil
+	case reporthistory.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case reporthistory.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case reporthistory.FieldCreatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedBy(v)
+		return nil
+	case reporthistory.FieldUpdatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedBy(v)
+		return nil
+	case reporthistory.FieldUpdatedByImpersonator:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedByImpersonator(v)
+		return nil
+	case reporthistory.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	case reporthistory.FieldDeletedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedBy(v)
+		return nil
+	case reporthistory.FieldDisplayID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDisplayID(v)
+		return nil
+	case reporthistory.FieldTags:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTags(v)
+		return nil
+	case reporthistory.FieldRequestorID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequestorID(v)
+		return nil
+	case reporthistory.FieldOwnerID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerID(v)
+		return nil
+	case reporthistory.FieldReportKindName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReportKindName(v)
+		return nil
+	case reporthistory.FieldReportKindID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReportKindID(v)
+		return nil
+	case reporthistory.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case reporthistory.FieldQuery:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQuery(v)
+		return nil
+	case reporthistory.FieldVariables:
+		v, ok := value.(map[string]interface{})
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVariables(v)
+		return nil
+	case reporthistory.FieldStatus:
+		v, ok := value.(enums.ReportStatus)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case reporthistory.FieldVisibility:
+		v, ok := value.(enums.ReportVisibility)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVisibility(v)
+		return nil
+	case reporthistory.FieldReportOwnerID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReportOwnerID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ReportHistory field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ReportHistoryMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ReportHistoryMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ReportHistoryMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown ReportHistory numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ReportHistoryMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(reporthistory.FieldRef) {
+		fields = append(fields, reporthistory.FieldRef)
+	}
+	if m.FieldCleared(reporthistory.FieldCreatedAt) {
+		fields = append(fields, reporthistory.FieldCreatedAt)
+	}
+	if m.FieldCleared(reporthistory.FieldUpdatedAt) {
+		fields = append(fields, reporthistory.FieldUpdatedAt)
+	}
+	if m.FieldCleared(reporthistory.FieldCreatedBy) {
+		fields = append(fields, reporthistory.FieldCreatedBy)
+	}
+	if m.FieldCleared(reporthistory.FieldUpdatedBy) {
+		fields = append(fields, reporthistory.FieldUpdatedBy)
+	}
+	if m.FieldCleared(reporthistory.FieldUpdatedByImpersonator) {
+		fields = append(fields, reporthistory.FieldUpdatedByImpersonator)
+	}
+	if m.FieldCleared(reporthistory.FieldDeletedAt) {
+		fields = append(fields, reporthistory.FieldDeletedAt)
+	}
+	if m.FieldCleared(reporthistory.FieldDeletedBy) {
+		fields = append(fields, reporthistory.FieldDeletedBy)
+	}
+	if m.FieldCleared(reporthistory.FieldTags) {
+		fields = append(fields, reporthistory.FieldTags)
+	}
+	if m.FieldCleared(reporthistory.FieldRequestorID) {
+		fields = append(fields, reporthistory.FieldRequestorID)
+	}
+	if m.FieldCleared(reporthistory.FieldOwnerID) {
+		fields = append(fields, reporthistory.FieldOwnerID)
+	}
+	if m.FieldCleared(reporthistory.FieldReportKindName) {
+		fields = append(fields, reporthistory.FieldReportKindName)
+	}
+	if m.FieldCleared(reporthistory.FieldReportKindID) {
+		fields = append(fields, reporthistory.FieldReportKindID)
+	}
+	if m.FieldCleared(reporthistory.FieldVariables) {
+		fields = append(fields, reporthistory.FieldVariables)
+	}
+	if m.FieldCleared(reporthistory.FieldVisibility) {
+		fields = append(fields, reporthistory.FieldVisibility)
+	}
+	if m.FieldCleared(reporthistory.FieldReportOwnerID) {
+		fields = append(fields, reporthistory.FieldReportOwnerID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ReportHistoryMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ReportHistoryMutation) ClearField(name string) error {
+	switch name {
+	case reporthistory.FieldRef:
+		m.ClearRef()
+		return nil
+	case reporthistory.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case reporthistory.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	case reporthistory.FieldCreatedBy:
+		m.ClearCreatedBy()
+		return nil
+	case reporthistory.FieldUpdatedBy:
+		m.ClearUpdatedBy()
+		return nil
+	case reporthistory.FieldUpdatedByImpersonator:
+		m.ClearUpdatedByImpersonator()
+		return nil
+	case reporthistory.FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	case reporthistory.FieldDeletedBy:
+		m.ClearDeletedBy()
+		return nil
+	case reporthistory.FieldTags:
+		m.ClearTags()
+		return nil
+	case reporthistory.FieldRequestorID:
+		m.ClearRequestorID()
+		return nil
+	case reporthistory.FieldOwnerID:
+		m.ClearOwnerID()
+		return nil
+	case reporthistory.FieldReportKindName:
+		m.ClearReportKindName()
+		return nil
+	case reporthistory.FieldReportKindID:
+		m.ClearReportKindID()
+		return nil
+	case reporthistory.FieldVariables:
+		m.ClearVariables()
+		return nil
+	case reporthistory.FieldVisibility:
+		m.ClearVisibility()
+		return nil
+	case reporthistory.FieldReportOwnerID:
+		m.ClearReportOwnerID()
+		return nil
+	}
+	return fmt.Errorf("unknown ReportHistory nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ReportHistoryMutation) ResetField(name string) error {
+	switch name {
+	case reporthistory.FieldHistoryTime:
+		m.ResetHistoryTime()
+		return nil
+	case reporthistory.FieldRef:
+		m.ResetRef()
+		return nil
+	case reporthistory.FieldOperation:
+		m.ResetOperation()
+		return nil
+	case reporthistory.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case reporthistory.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case reporthistory.FieldCreatedBy:
+		m.ResetCreatedBy()
+		return nil
+	case reporthistory.FieldUpdatedBy:
+		m.ResetUpdatedBy()
+		return nil
+	case reporthistory.FieldUpdatedByImpersonator:
+		m.ResetUpdatedByImpersonator()
+		return nil
+	case reporthistory.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	case reporthistory.FieldDeletedBy:
+		m.ResetDeletedBy()
+		return nil
+	case reporthistory.FieldDisplayID:
+		m.ResetDisplayID()
+		return nil
+	case reporthistory.FieldTags:
+		m.ResetTags()
+		return nil
+	case reporthistory.FieldRequestorID:
+		m.ResetRequestorID()
+		return nil
+	case reporthistory.FieldOwnerID:
+		m.ResetOwnerID()
+		return nil
+	case reporthistory.FieldReportKindName:
+		m.ResetReportKindName()
+		return nil
+	case reporthistory.FieldReportKindID:
+		m.ResetReportKindID()
+		return nil
+	case reporthistory.FieldName:
+		m.ResetName()
+		return nil
+	case reporthistory.FieldQuery:
+		m.ResetQuery()
+		return nil
+	case reporthistory.FieldVariables:
+		m.ResetVariables()
+		return nil
+	case reporthistory.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case reporthistory.FieldVisibility:
+		m.ResetVisibility()
+		return nil
+	case reporthistory.FieldReportOwnerID:
+		m.ResetReportOwnerID()
+		return nil
+	}
+	return fmt.Errorf("unknown ReportHistory field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ReportHistoryMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ReportHistoryMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ReportHistoryMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ReportHistoryMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ReportHistoryMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ReportHistoryMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ReportHistoryMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown ReportHistory unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ReportHistoryMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown ReportHistory edge %s", name)
+}
+
+// ReportMembershipHistoryMutation represents an operation that mutates the ReportMembershipHistory nodes in the graph.
+type ReportMembershipHistoryMutation struct {
+	config
+	op                      Op
+	typ                     string
+	id                      *string
+	history_time            *time.Time
+	ref                     *string
+	operation               *history.OpType
+	created_at              *time.Time
+	updated_at              *time.Time
+	created_by              *string
+	updated_by              *string
+	updated_by_impersonator *string
+	role                    *enums.Role
+	report_id               *string
+	user_id                 *string
+	clearedFields           map[string]struct{}
+	done                    bool
+	oldValue                func(context.Context) (*ReportMembershipHistory, error)
+	predicates              []predicate.ReportMembershipHistory
+}
+
+var _ ent.Mutation = (*ReportMembershipHistoryMutation)(nil)
+
+// reportmembershiphistoryOption allows management of the mutation configuration using functional options.
+type reportmembershiphistoryOption func(*ReportMembershipHistoryMutation)
+
+// newReportMembershipHistoryMutation creates new mutation for the ReportMembershipHistory entity.
+func newReportMembershipHistoryMutation(c config, op Op, opts ...reportmembershiphistoryOption) *ReportMembershipHistoryMutation {
+	m := &ReportMembershipHistoryMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeReportMembershipHistory,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withReportMembershipHistoryID sets the ID field of the mutation.
+func withReportMembershipHistoryID(id string) reportmembershiphistoryOption {
+	return func(m *ReportMembershipHistoryMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ReportMembershipHistory
+		)
+		m.oldValue = func(ctx context.Context) (*ReportMembershipHistory, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ReportMembershipHistory.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withReportMembershipHistory sets the old ReportMembershipHistory of the mutation.
+func withReportMembershipHistory(node *ReportMembershipHistory) reportmembershiphistoryOption {
+	return func(m *ReportMembershipHistoryMutation) {
+		m.oldValue = func(context.Context) (*ReportMembershipHistory, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ReportMembershipHistoryMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ReportMembershipHistoryMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("historygenerated: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ReportMembershipHistory entities.
+func (m *ReportMembershipHistoryMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ReportMembershipHistoryMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ReportMembershipHistoryMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ReportMembershipHistory.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetHistoryTime sets the "history_time" field.
+func (m *ReportMembershipHistoryMutation) SetHistoryTime(t time.Time) {
+	m.history_time = &t
+}
+
+// HistoryTime returns the value of the "history_time" field in the mutation.
+func (m *ReportMembershipHistoryMutation) HistoryTime() (r time.Time, exists bool) {
+	v := m.history_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHistoryTime returns the old "history_time" field's value of the ReportMembershipHistory entity.
+// If the ReportMembershipHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportMembershipHistoryMutation) OldHistoryTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHistoryTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHistoryTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHistoryTime: %w", err)
+	}
+	return oldValue.HistoryTime, nil
+}
+
+// ResetHistoryTime resets all changes to the "history_time" field.
+func (m *ReportMembershipHistoryMutation) ResetHistoryTime() {
+	m.history_time = nil
+}
+
+// SetRef sets the "ref" field.
+func (m *ReportMembershipHistoryMutation) SetRef(s string) {
+	m.ref = &s
+}
+
+// Ref returns the value of the "ref" field in the mutation.
+func (m *ReportMembershipHistoryMutation) Ref() (r string, exists bool) {
+	v := m.ref
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRef returns the old "ref" field's value of the ReportMembershipHistory entity.
+// If the ReportMembershipHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportMembershipHistoryMutation) OldRef(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRef is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRef requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRef: %w", err)
+	}
+	return oldValue.Ref, nil
+}
+
+// ClearRef clears the value of the "ref" field.
+func (m *ReportMembershipHistoryMutation) ClearRef() {
+	m.ref = nil
+	m.clearedFields[reportmembershiphistory.FieldRef] = struct{}{}
+}
+
+// RefCleared returns if the "ref" field was cleared in this mutation.
+func (m *ReportMembershipHistoryMutation) RefCleared() bool {
+	_, ok := m.clearedFields[reportmembershiphistory.FieldRef]
+	return ok
+}
+
+// ResetRef resets all changes to the "ref" field.
+func (m *ReportMembershipHistoryMutation) ResetRef() {
+	m.ref = nil
+	delete(m.clearedFields, reportmembershiphistory.FieldRef)
+}
+
+// SetOperation sets the "operation" field.
+func (m *ReportMembershipHistoryMutation) SetOperation(ht history.OpType) {
+	m.operation = &ht
+}
+
+// Operation returns the value of the "operation" field in the mutation.
+func (m *ReportMembershipHistoryMutation) Operation() (r history.OpType, exists bool) {
+	v := m.operation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperation returns the old "operation" field's value of the ReportMembershipHistory entity.
+// If the ReportMembershipHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportMembershipHistoryMutation) OldOperation(ctx context.Context) (v history.OpType, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperation is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperation requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperation: %w", err)
+	}
+	return oldValue.Operation, nil
+}
+
+// ResetOperation resets all changes to the "operation" field.
+func (m *ReportMembershipHistoryMutation) ResetOperation() {
+	m.operation = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ReportMembershipHistoryMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ReportMembershipHistoryMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ReportMembershipHistory entity.
+// If the ReportMembershipHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportMembershipHistoryMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *ReportMembershipHistoryMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[reportmembershiphistory.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *ReportMembershipHistoryMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[reportmembershiphistory.FieldCreatedAt]
+	return ok
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ReportMembershipHistoryMutation) ResetCreatedAt() {
+	m.created_at = nil
+	delete(m.clearedFields, reportmembershiphistory.FieldCreatedAt)
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ReportMembershipHistoryMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ReportMembershipHistoryMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ReportMembershipHistory entity.
+// If the ReportMembershipHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportMembershipHistoryMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *ReportMembershipHistoryMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[reportmembershiphistory.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *ReportMembershipHistoryMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[reportmembershiphistory.FieldUpdatedAt]
+	return ok
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ReportMembershipHistoryMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+	delete(m.clearedFields, reportmembershiphistory.FieldUpdatedAt)
+}
+
+// SetCreatedBy sets the "created_by" field.
+func (m *ReportMembershipHistoryMutation) SetCreatedBy(s string) {
+	m.created_by = &s
+}
+
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *ReportMembershipHistoryMutation) CreatedBy() (r string, exists bool) {
+	v := m.created_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the ReportMembershipHistory entity.
+// If the ReportMembershipHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportMembershipHistoryMutation) OldCreatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// ClearCreatedBy clears the value of the "created_by" field.
+func (m *ReportMembershipHistoryMutation) ClearCreatedBy() {
+	m.created_by = nil
+	m.clearedFields[reportmembershiphistory.FieldCreatedBy] = struct{}{}
+}
+
+// CreatedByCleared returns if the "created_by" field was cleared in this mutation.
+func (m *ReportMembershipHistoryMutation) CreatedByCleared() bool {
+	_, ok := m.clearedFields[reportmembershiphistory.FieldCreatedBy]
+	return ok
+}
+
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *ReportMembershipHistoryMutation) ResetCreatedBy() {
+	m.created_by = nil
+	delete(m.clearedFields, reportmembershiphistory.FieldCreatedBy)
+}
+
+// SetUpdatedBy sets the "updated_by" field.
+func (m *ReportMembershipHistoryMutation) SetUpdatedBy(s string) {
+	m.updated_by = &s
+}
+
+// UpdatedBy returns the value of the "updated_by" field in the mutation.
+func (m *ReportMembershipHistoryMutation) UpdatedBy() (r string, exists bool) {
+	v := m.updated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedBy returns the old "updated_by" field's value of the ReportMembershipHistory entity.
+// If the ReportMembershipHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportMembershipHistoryMutation) OldUpdatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedBy: %w", err)
+	}
+	return oldValue.UpdatedBy, nil
+}
+
+// ClearUpdatedBy clears the value of the "updated_by" field.
+func (m *ReportMembershipHistoryMutation) ClearUpdatedBy() {
+	m.updated_by = nil
+	m.clearedFields[reportmembershiphistory.FieldUpdatedBy] = struct{}{}
+}
+
+// UpdatedByCleared returns if the "updated_by" field was cleared in this mutation.
+func (m *ReportMembershipHistoryMutation) UpdatedByCleared() bool {
+	_, ok := m.clearedFields[reportmembershiphistory.FieldUpdatedBy]
+	return ok
+}
+
+// ResetUpdatedBy resets all changes to the "updated_by" field.
+func (m *ReportMembershipHistoryMutation) ResetUpdatedBy() {
+	m.updated_by = nil
+	delete(m.clearedFields, reportmembershiphistory.FieldUpdatedBy)
+}
+
+// SetUpdatedByImpersonator sets the "updated_by_impersonator" field.
+func (m *ReportMembershipHistoryMutation) SetUpdatedByImpersonator(s string) {
+	m.updated_by_impersonator = &s
+}
+
+// UpdatedByImpersonator returns the value of the "updated_by_impersonator" field in the mutation.
+func (m *ReportMembershipHistoryMutation) UpdatedByImpersonator() (r string, exists bool) {
+	v := m.updated_by_impersonator
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedByImpersonator returns the old "updated_by_impersonator" field's value of the ReportMembershipHistory entity.
+// If the ReportMembershipHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportMembershipHistoryMutation) OldUpdatedByImpersonator(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedByImpersonator is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedByImpersonator requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedByImpersonator: %w", err)
+	}
+	return oldValue.UpdatedByImpersonator, nil
+}
+
+// ClearUpdatedByImpersonator clears the value of the "updated_by_impersonator" field.
+func (m *ReportMembershipHistoryMutation) ClearUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	m.clearedFields[reportmembershiphistory.FieldUpdatedByImpersonator] = struct{}{}
+}
+
+// UpdatedByImpersonatorCleared returns if the "updated_by_impersonator" field was cleared in this mutation.
+func (m *ReportMembershipHistoryMutation) UpdatedByImpersonatorCleared() bool {
+	_, ok := m.clearedFields[reportmembershiphistory.FieldUpdatedByImpersonator]
+	return ok
+}
+
+// ResetUpdatedByImpersonator resets all changes to the "updated_by_impersonator" field.
+func (m *ReportMembershipHistoryMutation) ResetUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	delete(m.clearedFields, reportmembershiphistory.FieldUpdatedByImpersonator)
+}
+
+// SetRole sets the "role" field.
+func (m *ReportMembershipHistoryMutation) SetRole(e enums.Role) {
+	m.role = &e
+}
+
+// Role returns the value of the "role" field in the mutation.
+func (m *ReportMembershipHistoryMutation) Role() (r enums.Role, exists bool) {
+	v := m.role
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRole returns the old "role" field's value of the ReportMembershipHistory entity.
+// If the ReportMembershipHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportMembershipHistoryMutation) OldRole(ctx context.Context) (v enums.Role, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRole is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRole requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRole: %w", err)
+	}
+	return oldValue.Role, nil
+}
+
+// ResetRole resets all changes to the "role" field.
+func (m *ReportMembershipHistoryMutation) ResetRole() {
+	m.role = nil
+}
+
+// SetReportID sets the "report_id" field.
+func (m *ReportMembershipHistoryMutation) SetReportID(s string) {
+	m.report_id = &s
+}
+
+// ReportID returns the value of the "report_id" field in the mutation.
+func (m *ReportMembershipHistoryMutation) ReportID() (r string, exists bool) {
+	v := m.report_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReportID returns the old "report_id" field's value of the ReportMembershipHistory entity.
+// If the ReportMembershipHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportMembershipHistoryMutation) OldReportID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReportID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReportID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReportID: %w", err)
+	}
+	return oldValue.ReportID, nil
+}
+
+// ResetReportID resets all changes to the "report_id" field.
+func (m *ReportMembershipHistoryMutation) ResetReportID() {
+	m.report_id = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *ReportMembershipHistoryMutation) SetUserID(s string) {
+	m.user_id = &s
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *ReportMembershipHistoryMutation) UserID() (r string, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the ReportMembershipHistory entity.
+// If the ReportMembershipHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReportMembershipHistoryMutation) OldUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *ReportMembershipHistoryMutation) ResetUserID() {
+	m.user_id = nil
+}
+
+// Where appends a list predicates to the ReportMembershipHistoryMutation builder.
+func (m *ReportMembershipHistoryMutation) Where(ps ...predicate.ReportMembershipHistory) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ReportMembershipHistoryMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ReportMembershipHistoryMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ReportMembershipHistory, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ReportMembershipHistoryMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ReportMembershipHistoryMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ReportMembershipHistory).
+func (m *ReportMembershipHistoryMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ReportMembershipHistoryMutation) Fields() []string {
+	fields := make([]string, 0, 11)
+	if m.history_time != nil {
+		fields = append(fields, reportmembershiphistory.FieldHistoryTime)
+	}
+	if m.ref != nil {
+		fields = append(fields, reportmembershiphistory.FieldRef)
+	}
+	if m.operation != nil {
+		fields = append(fields, reportmembershiphistory.FieldOperation)
+	}
+	if m.created_at != nil {
+		fields = append(fields, reportmembershiphistory.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, reportmembershiphistory.FieldUpdatedAt)
+	}
+	if m.created_by != nil {
+		fields = append(fields, reportmembershiphistory.FieldCreatedBy)
+	}
+	if m.updated_by != nil {
+		fields = append(fields, reportmembershiphistory.FieldUpdatedBy)
+	}
+	if m.updated_by_impersonator != nil {
+		fields = append(fields, reportmembershiphistory.FieldUpdatedByImpersonator)
+	}
+	if m.role != nil {
+		fields = append(fields, reportmembershiphistory.FieldRole)
+	}
+	if m.report_id != nil {
+		fields = append(fields, reportmembershiphistory.FieldReportID)
+	}
+	if m.user_id != nil {
+		fields = append(fields, reportmembershiphistory.FieldUserID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ReportMembershipHistoryMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case reportmembershiphistory.FieldHistoryTime:
+		return m.HistoryTime()
+	case reportmembershiphistory.FieldRef:
+		return m.Ref()
+	case reportmembershiphistory.FieldOperation:
+		return m.Operation()
+	case reportmembershiphistory.FieldCreatedAt:
+		return m.CreatedAt()
+	case reportmembershiphistory.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case reportmembershiphistory.FieldCreatedBy:
+		return m.CreatedBy()
+	case reportmembershiphistory.FieldUpdatedBy:
+		return m.UpdatedBy()
+	case reportmembershiphistory.FieldUpdatedByImpersonator:
+		return m.UpdatedByImpersonator()
+	case reportmembershiphistory.FieldRole:
+		return m.Role()
+	case reportmembershiphistory.FieldReportID:
+		return m.ReportID()
+	case reportmembershiphistory.FieldUserID:
+		return m.UserID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ReportMembershipHistoryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case reportmembershiphistory.FieldHistoryTime:
+		return m.OldHistoryTime(ctx)
+	case reportmembershiphistory.FieldRef:
+		return m.OldRef(ctx)
+	case reportmembershiphistory.FieldOperation:
+		return m.OldOperation(ctx)
+	case reportmembershiphistory.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case reportmembershiphistory.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case reportmembershiphistory.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case reportmembershiphistory.FieldUpdatedBy:
+		return m.OldUpdatedBy(ctx)
+	case reportmembershiphistory.FieldUpdatedByImpersonator:
+		return m.OldUpdatedByImpersonator(ctx)
+	case reportmembershiphistory.FieldRole:
+		return m.OldRole(ctx)
+	case reportmembershiphistory.FieldReportID:
+		return m.OldReportID(ctx)
+	case reportmembershiphistory.FieldUserID:
+		return m.OldUserID(ctx)
+	}
+	return nil, fmt.Errorf("unknown ReportMembershipHistory field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ReportMembershipHistoryMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case reportmembershiphistory.FieldHistoryTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHistoryTime(v)
+		return nil
+	case reportmembershiphistory.FieldRef:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRef(v)
+		return nil
+	case reportmembershiphistory.FieldOperation:
+		v, ok := value.(history.OpType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperation(v)
+		return nil
+	case reportmembershiphistory.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case reportmembershiphistory.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case reportmembershiphistory.FieldCreatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedBy(v)
+		return nil
+	case reportmembershiphistory.FieldUpdatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedBy(v)
+		return nil
+	case reportmembershiphistory.FieldUpdatedByImpersonator:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedByImpersonator(v)
+		return nil
+	case reportmembershiphistory.FieldRole:
+		v, ok := value.(enums.Role)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRole(v)
+		return nil
+	case reportmembershiphistory.FieldReportID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReportID(v)
+		return nil
+	case reportmembershiphistory.FieldUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ReportMembershipHistory field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ReportMembershipHistoryMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ReportMembershipHistoryMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ReportMembershipHistoryMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown ReportMembershipHistory numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ReportMembershipHistoryMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(reportmembershiphistory.FieldRef) {
+		fields = append(fields, reportmembershiphistory.FieldRef)
+	}
+	if m.FieldCleared(reportmembershiphistory.FieldCreatedAt) {
+		fields = append(fields, reportmembershiphistory.FieldCreatedAt)
+	}
+	if m.FieldCleared(reportmembershiphistory.FieldUpdatedAt) {
+		fields = append(fields, reportmembershiphistory.FieldUpdatedAt)
+	}
+	if m.FieldCleared(reportmembershiphistory.FieldCreatedBy) {
+		fields = append(fields, reportmembershiphistory.FieldCreatedBy)
+	}
+	if m.FieldCleared(reportmembershiphistory.FieldUpdatedBy) {
+		fields = append(fields, reportmembershiphistory.FieldUpdatedBy)
+	}
+	if m.FieldCleared(reportmembershiphistory.FieldUpdatedByImpersonator) {
+		fields = append(fields, reportmembershiphistory.FieldUpdatedByImpersonator)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ReportMembershipHistoryMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ReportMembershipHistoryMutation) ClearField(name string) error {
+	switch name {
+	case reportmembershiphistory.FieldRef:
+		m.ClearRef()
+		return nil
+	case reportmembershiphistory.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case reportmembershiphistory.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	case reportmembershiphistory.FieldCreatedBy:
+		m.ClearCreatedBy()
+		return nil
+	case reportmembershiphistory.FieldUpdatedBy:
+		m.ClearUpdatedBy()
+		return nil
+	case reportmembershiphistory.FieldUpdatedByImpersonator:
+		m.ClearUpdatedByImpersonator()
+		return nil
+	}
+	return fmt.Errorf("unknown ReportMembershipHistory nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ReportMembershipHistoryMutation) ResetField(name string) error {
+	switch name {
+	case reportmembershiphistory.FieldHistoryTime:
+		m.ResetHistoryTime()
+		return nil
+	case reportmembershiphistory.FieldRef:
+		m.ResetRef()
+		return nil
+	case reportmembershiphistory.FieldOperation:
+		m.ResetOperation()
+		return nil
+	case reportmembershiphistory.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case reportmembershiphistory.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case reportmembershiphistory.FieldCreatedBy:
+		m.ResetCreatedBy()
+		return nil
+	case reportmembershiphistory.FieldUpdatedBy:
+		m.ResetUpdatedBy()
+		return nil
+	case reportmembershiphistory.FieldUpdatedByImpersonator:
+		m.ResetUpdatedByImpersonator()
+		return nil
+	case reportmembershiphistory.FieldRole:
+		m.ResetRole()
+		return nil
+	case reportmembershiphistory.FieldReportID:
+		m.ResetReportID()
+		return nil
+	case reportmembershiphistory.FieldUserID:
+		m.ResetUserID()
+		return nil
+	}
+	return fmt.Errorf("unknown ReportMembershipHistory field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ReportMembershipHistoryMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ReportMembershipHistoryMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ReportMembershipHistoryMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ReportMembershipHistoryMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ReportMembershipHistoryMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ReportMembershipHistoryMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ReportMembershipHistoryMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown ReportMembershipHistory unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ReportMembershipHistoryMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown ReportMembershipHistory edge %s", name)
+}
+
+// ReviewHistoryMutation represents an operation that mutates the ReviewHistory nodes in the graph.
+type ReviewHistoryMutation struct {
+	config
+	op                                Op
+	typ                               string
+	id                                *string
+	history_time                      *time.Time
+	ref                               *string
+	operation                         *history.OpType
+	created_at                        *time.Time
+	updated_at                        *time.Time
+	created_by                        *string
+	updated_by                        *string
+	updated_by_impersonator           *string
+	deleted_at                        *time.Time
+	deleted_by                        *string
+	tags                              *[]string
+	appendtags                        []string
+	source_definition_id              *string
+	source_definition_version         *string
+	source_instance_id                *string
+	managed_by                        *string
+	integration_run_id                *string
+	source_key                        *string
+	external_id                       *string
+	owner_id                          *string
+	internal_owner                    *string
+	internal_owner_user_id            *string
+	internal_owner_group_id           *string
+	internal_owner_identity_holder_id *string
+	reviewed_by                       *string
+	reviewed_by_user_id               *string
+	reviewed_by_group_id              *string
+	reviewed_by_identity_holder_id    *string
+	delegate_name                     *string
+	delegate_user_id                  *string
+	delegate_group_id                 *string
+	delegate_identity_holder_id       *string
+	system_owned                      *bool
+	internal_notes                    *string
+	system_internal_id                *string
+	review_kind_name                  *string
+	review_kind_id                    *string
+	review_classification_name        *string
+	review_classification_id          *string
+	review_state_name                 *string
+	review_state_id                   *string
+	environment_name                  *string
+	environment_id                    *string
+	scope_name                        *string
+	scope_id                          *string
+	external_owner_id                 *string
+	title                             *string
+	state                             *string
+	status                            *enums.ReviewStatus
+	category                          *string
+	classification                    *string
+	summary                           *string
+	details                           *string
+	reporter                          *string
+	approved                          *bool
+	reviewed_at                       *models.DateTime
+	reported_at                       *models.DateTime
+	approved_at                       *models.DateTime
+	reviewer_id                       *string
+	source                            *string
+	external_uri                      *string
+	metadata                          *map[string]interface{}
+	raw_payload                       *map[string]interface{}
+	clearedFields                     map[string]struct{}
+	done                              bool
+	oldValue                          func(context.Context) (*ReviewHistory, error)
+	predicates                        []predicate.ReviewHistory
 }
 
 var _ ent.Mutation = (*ReviewHistoryMutation)(nil)
@@ -107085,6 +121396,349 @@ func (m *ReviewHistoryMutation) ResetTags() {
 	delete(m.clearedFields, reviewhistory.FieldTags)
 }
 
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *ReviewHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *ReviewHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *ReviewHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[reviewhistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *ReviewHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, reviewhistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *ReviewHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *ReviewHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *ReviewHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[reviewhistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *ReviewHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, reviewhistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *ReviewHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *ReviewHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *ReviewHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[reviewhistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *ReviewHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, reviewhistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *ReviewHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *ReviewHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *ReviewHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[reviewhistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *ReviewHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, reviewhistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *ReviewHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *ReviewHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *ReviewHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[reviewhistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *ReviewHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, reviewhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *ReviewHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *ReviewHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *ReviewHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[reviewhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *ReviewHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, reviewhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *ReviewHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *ReviewHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *ReviewHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[reviewhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *ReviewHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, reviewhistory.FieldExternalID)
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (m *ReviewHistoryMutation) SetOwnerID(s string) {
 	m.owner_id = &s
@@ -107132,6 +121786,594 @@ func (m *ReviewHistoryMutation) OwnerIDCleared() bool {
 func (m *ReviewHistoryMutation) ResetOwnerID() {
 	m.owner_id = nil
 	delete(m.clearedFields, reviewhistory.FieldOwnerID)
+}
+
+// SetInternalOwner sets the "internal_owner" field.
+func (m *ReviewHistoryMutation) SetInternalOwner(s string) {
+	m.internal_owner = &s
+}
+
+// InternalOwner returns the value of the "internal_owner" field in the mutation.
+func (m *ReviewHistoryMutation) InternalOwner() (r string, exists bool) {
+	v := m.internal_owner
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwner returns the old "internal_owner" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldInternalOwner(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwner is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwner requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwner: %w", err)
+	}
+	return oldValue.InternalOwner, nil
+}
+
+// ClearInternalOwner clears the value of the "internal_owner" field.
+func (m *ReviewHistoryMutation) ClearInternalOwner() {
+	m.internal_owner = nil
+	m.clearedFields[reviewhistory.FieldInternalOwner] = struct{}{}
+}
+
+// InternalOwnerCleared returns if the "internal_owner" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) InternalOwnerCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldInternalOwner]
+	return ok
+}
+
+// ResetInternalOwner resets all changes to the "internal_owner" field.
+func (m *ReviewHistoryMutation) ResetInternalOwner() {
+	m.internal_owner = nil
+	delete(m.clearedFields, reviewhistory.FieldInternalOwner)
+}
+
+// SetInternalOwnerUserID sets the "internal_owner_user_id" field.
+func (m *ReviewHistoryMutation) SetInternalOwnerUserID(s string) {
+	m.internal_owner_user_id = &s
+}
+
+// InternalOwnerUserID returns the value of the "internal_owner_user_id" field in the mutation.
+func (m *ReviewHistoryMutation) InternalOwnerUserID() (r string, exists bool) {
+	v := m.internal_owner_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwnerUserID returns the old "internal_owner_user_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldInternalOwnerUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwnerUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwnerUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwnerUserID: %w", err)
+	}
+	return oldValue.InternalOwnerUserID, nil
+}
+
+// ClearInternalOwnerUserID clears the value of the "internal_owner_user_id" field.
+func (m *ReviewHistoryMutation) ClearInternalOwnerUserID() {
+	m.internal_owner_user_id = nil
+	m.clearedFields[reviewhistory.FieldInternalOwnerUserID] = struct{}{}
+}
+
+// InternalOwnerUserIDCleared returns if the "internal_owner_user_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) InternalOwnerUserIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldInternalOwnerUserID]
+	return ok
+}
+
+// ResetInternalOwnerUserID resets all changes to the "internal_owner_user_id" field.
+func (m *ReviewHistoryMutation) ResetInternalOwnerUserID() {
+	m.internal_owner_user_id = nil
+	delete(m.clearedFields, reviewhistory.FieldInternalOwnerUserID)
+}
+
+// SetInternalOwnerGroupID sets the "internal_owner_group_id" field.
+func (m *ReviewHistoryMutation) SetInternalOwnerGroupID(s string) {
+	m.internal_owner_group_id = &s
+}
+
+// InternalOwnerGroupID returns the value of the "internal_owner_group_id" field in the mutation.
+func (m *ReviewHistoryMutation) InternalOwnerGroupID() (r string, exists bool) {
+	v := m.internal_owner_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwnerGroupID returns the old "internal_owner_group_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldInternalOwnerGroupID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwnerGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwnerGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwnerGroupID: %w", err)
+	}
+	return oldValue.InternalOwnerGroupID, nil
+}
+
+// ClearInternalOwnerGroupID clears the value of the "internal_owner_group_id" field.
+func (m *ReviewHistoryMutation) ClearInternalOwnerGroupID() {
+	m.internal_owner_group_id = nil
+	m.clearedFields[reviewhistory.FieldInternalOwnerGroupID] = struct{}{}
+}
+
+// InternalOwnerGroupIDCleared returns if the "internal_owner_group_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) InternalOwnerGroupIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldInternalOwnerGroupID]
+	return ok
+}
+
+// ResetInternalOwnerGroupID resets all changes to the "internal_owner_group_id" field.
+func (m *ReviewHistoryMutation) ResetInternalOwnerGroupID() {
+	m.internal_owner_group_id = nil
+	delete(m.clearedFields, reviewhistory.FieldInternalOwnerGroupID)
+}
+
+// SetInternalOwnerIdentityHolderID sets the "internal_owner_identity_holder_id" field.
+func (m *ReviewHistoryMutation) SetInternalOwnerIdentityHolderID(s string) {
+	m.internal_owner_identity_holder_id = &s
+}
+
+// InternalOwnerIdentityHolderID returns the value of the "internal_owner_identity_holder_id" field in the mutation.
+func (m *ReviewHistoryMutation) InternalOwnerIdentityHolderID() (r string, exists bool) {
+	v := m.internal_owner_identity_holder_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalOwnerIdentityHolderID returns the old "internal_owner_identity_holder_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldInternalOwnerIdentityHolderID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalOwnerIdentityHolderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalOwnerIdentityHolderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalOwnerIdentityHolderID: %w", err)
+	}
+	return oldValue.InternalOwnerIdentityHolderID, nil
+}
+
+// ClearInternalOwnerIdentityHolderID clears the value of the "internal_owner_identity_holder_id" field.
+func (m *ReviewHistoryMutation) ClearInternalOwnerIdentityHolderID() {
+	m.internal_owner_identity_holder_id = nil
+	m.clearedFields[reviewhistory.FieldInternalOwnerIdentityHolderID] = struct{}{}
+}
+
+// InternalOwnerIdentityHolderIDCleared returns if the "internal_owner_identity_holder_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) InternalOwnerIdentityHolderIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldInternalOwnerIdentityHolderID]
+	return ok
+}
+
+// ResetInternalOwnerIdentityHolderID resets all changes to the "internal_owner_identity_holder_id" field.
+func (m *ReviewHistoryMutation) ResetInternalOwnerIdentityHolderID() {
+	m.internal_owner_identity_holder_id = nil
+	delete(m.clearedFields, reviewhistory.FieldInternalOwnerIdentityHolderID)
+}
+
+// SetReviewedBy sets the "reviewed_by" field.
+func (m *ReviewHistoryMutation) SetReviewedBy(s string) {
+	m.reviewed_by = &s
+}
+
+// ReviewedBy returns the value of the "reviewed_by" field in the mutation.
+func (m *ReviewHistoryMutation) ReviewedBy() (r string, exists bool) {
+	v := m.reviewed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewedBy returns the old "reviewed_by" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldReviewedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewedBy: %w", err)
+	}
+	return oldValue.ReviewedBy, nil
+}
+
+// ClearReviewedBy clears the value of the "reviewed_by" field.
+func (m *ReviewHistoryMutation) ClearReviewedBy() {
+	m.reviewed_by = nil
+	m.clearedFields[reviewhistory.FieldReviewedBy] = struct{}{}
+}
+
+// ReviewedByCleared returns if the "reviewed_by" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) ReviewedByCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldReviewedBy]
+	return ok
+}
+
+// ResetReviewedBy resets all changes to the "reviewed_by" field.
+func (m *ReviewHistoryMutation) ResetReviewedBy() {
+	m.reviewed_by = nil
+	delete(m.clearedFields, reviewhistory.FieldReviewedBy)
+}
+
+// SetReviewedByUserID sets the "reviewed_by_user_id" field.
+func (m *ReviewHistoryMutation) SetReviewedByUserID(s string) {
+	m.reviewed_by_user_id = &s
+}
+
+// ReviewedByUserID returns the value of the "reviewed_by_user_id" field in the mutation.
+func (m *ReviewHistoryMutation) ReviewedByUserID() (r string, exists bool) {
+	v := m.reviewed_by_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewedByUserID returns the old "reviewed_by_user_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldReviewedByUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewedByUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewedByUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewedByUserID: %w", err)
+	}
+	return oldValue.ReviewedByUserID, nil
+}
+
+// ClearReviewedByUserID clears the value of the "reviewed_by_user_id" field.
+func (m *ReviewHistoryMutation) ClearReviewedByUserID() {
+	m.reviewed_by_user_id = nil
+	m.clearedFields[reviewhistory.FieldReviewedByUserID] = struct{}{}
+}
+
+// ReviewedByUserIDCleared returns if the "reviewed_by_user_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) ReviewedByUserIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldReviewedByUserID]
+	return ok
+}
+
+// ResetReviewedByUserID resets all changes to the "reviewed_by_user_id" field.
+func (m *ReviewHistoryMutation) ResetReviewedByUserID() {
+	m.reviewed_by_user_id = nil
+	delete(m.clearedFields, reviewhistory.FieldReviewedByUserID)
+}
+
+// SetReviewedByGroupID sets the "reviewed_by_group_id" field.
+func (m *ReviewHistoryMutation) SetReviewedByGroupID(s string) {
+	m.reviewed_by_group_id = &s
+}
+
+// ReviewedByGroupID returns the value of the "reviewed_by_group_id" field in the mutation.
+func (m *ReviewHistoryMutation) ReviewedByGroupID() (r string, exists bool) {
+	v := m.reviewed_by_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewedByGroupID returns the old "reviewed_by_group_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldReviewedByGroupID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewedByGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewedByGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewedByGroupID: %w", err)
+	}
+	return oldValue.ReviewedByGroupID, nil
+}
+
+// ClearReviewedByGroupID clears the value of the "reviewed_by_group_id" field.
+func (m *ReviewHistoryMutation) ClearReviewedByGroupID() {
+	m.reviewed_by_group_id = nil
+	m.clearedFields[reviewhistory.FieldReviewedByGroupID] = struct{}{}
+}
+
+// ReviewedByGroupIDCleared returns if the "reviewed_by_group_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) ReviewedByGroupIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldReviewedByGroupID]
+	return ok
+}
+
+// ResetReviewedByGroupID resets all changes to the "reviewed_by_group_id" field.
+func (m *ReviewHistoryMutation) ResetReviewedByGroupID() {
+	m.reviewed_by_group_id = nil
+	delete(m.clearedFields, reviewhistory.FieldReviewedByGroupID)
+}
+
+// SetReviewedByIdentityHolderID sets the "reviewed_by_identity_holder_id" field.
+func (m *ReviewHistoryMutation) SetReviewedByIdentityHolderID(s string) {
+	m.reviewed_by_identity_holder_id = &s
+}
+
+// ReviewedByIdentityHolderID returns the value of the "reviewed_by_identity_holder_id" field in the mutation.
+func (m *ReviewHistoryMutation) ReviewedByIdentityHolderID() (r string, exists bool) {
+	v := m.reviewed_by_identity_holder_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewedByIdentityHolderID returns the old "reviewed_by_identity_holder_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldReviewedByIdentityHolderID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewedByIdentityHolderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewedByIdentityHolderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewedByIdentityHolderID: %w", err)
+	}
+	return oldValue.ReviewedByIdentityHolderID, nil
+}
+
+// ClearReviewedByIdentityHolderID clears the value of the "reviewed_by_identity_holder_id" field.
+func (m *ReviewHistoryMutation) ClearReviewedByIdentityHolderID() {
+	m.reviewed_by_identity_holder_id = nil
+	m.clearedFields[reviewhistory.FieldReviewedByIdentityHolderID] = struct{}{}
+}
+
+// ReviewedByIdentityHolderIDCleared returns if the "reviewed_by_identity_holder_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) ReviewedByIdentityHolderIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldReviewedByIdentityHolderID]
+	return ok
+}
+
+// ResetReviewedByIdentityHolderID resets all changes to the "reviewed_by_identity_holder_id" field.
+func (m *ReviewHistoryMutation) ResetReviewedByIdentityHolderID() {
+	m.reviewed_by_identity_holder_id = nil
+	delete(m.clearedFields, reviewhistory.FieldReviewedByIdentityHolderID)
+}
+
+// SetDelegateName sets the "delegate_name" field.
+func (m *ReviewHistoryMutation) SetDelegateName(s string) {
+	m.delegate_name = &s
+}
+
+// DelegateName returns the value of the "delegate_name" field in the mutation.
+func (m *ReviewHistoryMutation) DelegateName() (r string, exists bool) {
+	v := m.delegate_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateName returns the old "delegate_name" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldDelegateName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateName: %w", err)
+	}
+	return oldValue.DelegateName, nil
+}
+
+// ClearDelegateName clears the value of the "delegate_name" field.
+func (m *ReviewHistoryMutation) ClearDelegateName() {
+	m.delegate_name = nil
+	m.clearedFields[reviewhistory.FieldDelegateName] = struct{}{}
+}
+
+// DelegateNameCleared returns if the "delegate_name" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) DelegateNameCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldDelegateName]
+	return ok
+}
+
+// ResetDelegateName resets all changes to the "delegate_name" field.
+func (m *ReviewHistoryMutation) ResetDelegateName() {
+	m.delegate_name = nil
+	delete(m.clearedFields, reviewhistory.FieldDelegateName)
+}
+
+// SetDelegateUserID sets the "delegate_user_id" field.
+func (m *ReviewHistoryMutation) SetDelegateUserID(s string) {
+	m.delegate_user_id = &s
+}
+
+// DelegateUserID returns the value of the "delegate_user_id" field in the mutation.
+func (m *ReviewHistoryMutation) DelegateUserID() (r string, exists bool) {
+	v := m.delegate_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateUserID returns the old "delegate_user_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldDelegateUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateUserID: %w", err)
+	}
+	return oldValue.DelegateUserID, nil
+}
+
+// ClearDelegateUserID clears the value of the "delegate_user_id" field.
+func (m *ReviewHistoryMutation) ClearDelegateUserID() {
+	m.delegate_user_id = nil
+	m.clearedFields[reviewhistory.FieldDelegateUserID] = struct{}{}
+}
+
+// DelegateUserIDCleared returns if the "delegate_user_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) DelegateUserIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldDelegateUserID]
+	return ok
+}
+
+// ResetDelegateUserID resets all changes to the "delegate_user_id" field.
+func (m *ReviewHistoryMutation) ResetDelegateUserID() {
+	m.delegate_user_id = nil
+	delete(m.clearedFields, reviewhistory.FieldDelegateUserID)
+}
+
+// SetDelegateGroupID sets the "delegate_group_id" field.
+func (m *ReviewHistoryMutation) SetDelegateGroupID(s string) {
+	m.delegate_group_id = &s
+}
+
+// DelegateGroupID returns the value of the "delegate_group_id" field in the mutation.
+func (m *ReviewHistoryMutation) DelegateGroupID() (r string, exists bool) {
+	v := m.delegate_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateGroupID returns the old "delegate_group_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldDelegateGroupID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateGroupID: %w", err)
+	}
+	return oldValue.DelegateGroupID, nil
+}
+
+// ClearDelegateGroupID clears the value of the "delegate_group_id" field.
+func (m *ReviewHistoryMutation) ClearDelegateGroupID() {
+	m.delegate_group_id = nil
+	m.clearedFields[reviewhistory.FieldDelegateGroupID] = struct{}{}
+}
+
+// DelegateGroupIDCleared returns if the "delegate_group_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) DelegateGroupIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldDelegateGroupID]
+	return ok
+}
+
+// ResetDelegateGroupID resets all changes to the "delegate_group_id" field.
+func (m *ReviewHistoryMutation) ResetDelegateGroupID() {
+	m.delegate_group_id = nil
+	delete(m.clearedFields, reviewhistory.FieldDelegateGroupID)
+}
+
+// SetDelegateIdentityHolderID sets the "delegate_identity_holder_id" field.
+func (m *ReviewHistoryMutation) SetDelegateIdentityHolderID(s string) {
+	m.delegate_identity_holder_id = &s
+}
+
+// DelegateIdentityHolderID returns the value of the "delegate_identity_holder_id" field in the mutation.
+func (m *ReviewHistoryMutation) DelegateIdentityHolderID() (r string, exists bool) {
+	v := m.delegate_identity_holder_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDelegateIdentityHolderID returns the old "delegate_identity_holder_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldDelegateIdentityHolderID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDelegateIdentityHolderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDelegateIdentityHolderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDelegateIdentityHolderID: %w", err)
+	}
+	return oldValue.DelegateIdentityHolderID, nil
+}
+
+// ClearDelegateIdentityHolderID clears the value of the "delegate_identity_holder_id" field.
+func (m *ReviewHistoryMutation) ClearDelegateIdentityHolderID() {
+	m.delegate_identity_holder_id = nil
+	m.clearedFields[reviewhistory.FieldDelegateIdentityHolderID] = struct{}{}
+}
+
+// DelegateIdentityHolderIDCleared returns if the "delegate_identity_holder_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) DelegateIdentityHolderIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldDelegateIdentityHolderID]
+	return ok
+}
+
+// ResetDelegateIdentityHolderID resets all changes to the "delegate_identity_holder_id" field.
+func (m *ReviewHistoryMutation) ResetDelegateIdentityHolderID() {
+	m.delegate_identity_holder_id = nil
+	delete(m.clearedFields, reviewhistory.FieldDelegateIdentityHolderID)
 }
 
 // SetSystemOwned sets the "system_owned" field.
@@ -107279,6 +122521,300 @@ func (m *ReviewHistoryMutation) SystemInternalIDCleared() bool {
 func (m *ReviewHistoryMutation) ResetSystemInternalID() {
 	m.system_internal_id = nil
 	delete(m.clearedFields, reviewhistory.FieldSystemInternalID)
+}
+
+// SetReviewKindName sets the "review_kind_name" field.
+func (m *ReviewHistoryMutation) SetReviewKindName(s string) {
+	m.review_kind_name = &s
+}
+
+// ReviewKindName returns the value of the "review_kind_name" field in the mutation.
+func (m *ReviewHistoryMutation) ReviewKindName() (r string, exists bool) {
+	v := m.review_kind_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewKindName returns the old "review_kind_name" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldReviewKindName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewKindName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewKindName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewKindName: %w", err)
+	}
+	return oldValue.ReviewKindName, nil
+}
+
+// ClearReviewKindName clears the value of the "review_kind_name" field.
+func (m *ReviewHistoryMutation) ClearReviewKindName() {
+	m.review_kind_name = nil
+	m.clearedFields[reviewhistory.FieldReviewKindName] = struct{}{}
+}
+
+// ReviewKindNameCleared returns if the "review_kind_name" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) ReviewKindNameCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldReviewKindName]
+	return ok
+}
+
+// ResetReviewKindName resets all changes to the "review_kind_name" field.
+func (m *ReviewHistoryMutation) ResetReviewKindName() {
+	m.review_kind_name = nil
+	delete(m.clearedFields, reviewhistory.FieldReviewKindName)
+}
+
+// SetReviewKindID sets the "review_kind_id" field.
+func (m *ReviewHistoryMutation) SetReviewKindID(s string) {
+	m.review_kind_id = &s
+}
+
+// ReviewKindID returns the value of the "review_kind_id" field in the mutation.
+func (m *ReviewHistoryMutation) ReviewKindID() (r string, exists bool) {
+	v := m.review_kind_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewKindID returns the old "review_kind_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldReviewKindID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewKindID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewKindID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewKindID: %w", err)
+	}
+	return oldValue.ReviewKindID, nil
+}
+
+// ClearReviewKindID clears the value of the "review_kind_id" field.
+func (m *ReviewHistoryMutation) ClearReviewKindID() {
+	m.review_kind_id = nil
+	m.clearedFields[reviewhistory.FieldReviewKindID] = struct{}{}
+}
+
+// ReviewKindIDCleared returns if the "review_kind_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) ReviewKindIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldReviewKindID]
+	return ok
+}
+
+// ResetReviewKindID resets all changes to the "review_kind_id" field.
+func (m *ReviewHistoryMutation) ResetReviewKindID() {
+	m.review_kind_id = nil
+	delete(m.clearedFields, reviewhistory.FieldReviewKindID)
+}
+
+// SetReviewClassificationName sets the "review_classification_name" field.
+func (m *ReviewHistoryMutation) SetReviewClassificationName(s string) {
+	m.review_classification_name = &s
+}
+
+// ReviewClassificationName returns the value of the "review_classification_name" field in the mutation.
+func (m *ReviewHistoryMutation) ReviewClassificationName() (r string, exists bool) {
+	v := m.review_classification_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewClassificationName returns the old "review_classification_name" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldReviewClassificationName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewClassificationName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewClassificationName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewClassificationName: %w", err)
+	}
+	return oldValue.ReviewClassificationName, nil
+}
+
+// ClearReviewClassificationName clears the value of the "review_classification_name" field.
+func (m *ReviewHistoryMutation) ClearReviewClassificationName() {
+	m.review_classification_name = nil
+	m.clearedFields[reviewhistory.FieldReviewClassificationName] = struct{}{}
+}
+
+// ReviewClassificationNameCleared returns if the "review_classification_name" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) ReviewClassificationNameCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldReviewClassificationName]
+	return ok
+}
+
+// ResetReviewClassificationName resets all changes to the "review_classification_name" field.
+func (m *ReviewHistoryMutation) ResetReviewClassificationName() {
+	m.review_classification_name = nil
+	delete(m.clearedFields, reviewhistory.FieldReviewClassificationName)
+}
+
+// SetReviewClassificationID sets the "review_classification_id" field.
+func (m *ReviewHistoryMutation) SetReviewClassificationID(s string) {
+	m.review_classification_id = &s
+}
+
+// ReviewClassificationID returns the value of the "review_classification_id" field in the mutation.
+func (m *ReviewHistoryMutation) ReviewClassificationID() (r string, exists bool) {
+	v := m.review_classification_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewClassificationID returns the old "review_classification_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldReviewClassificationID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewClassificationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewClassificationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewClassificationID: %w", err)
+	}
+	return oldValue.ReviewClassificationID, nil
+}
+
+// ClearReviewClassificationID clears the value of the "review_classification_id" field.
+func (m *ReviewHistoryMutation) ClearReviewClassificationID() {
+	m.review_classification_id = nil
+	m.clearedFields[reviewhistory.FieldReviewClassificationID] = struct{}{}
+}
+
+// ReviewClassificationIDCleared returns if the "review_classification_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) ReviewClassificationIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldReviewClassificationID]
+	return ok
+}
+
+// ResetReviewClassificationID resets all changes to the "review_classification_id" field.
+func (m *ReviewHistoryMutation) ResetReviewClassificationID() {
+	m.review_classification_id = nil
+	delete(m.clearedFields, reviewhistory.FieldReviewClassificationID)
+}
+
+// SetReviewStateName sets the "review_state_name" field.
+func (m *ReviewHistoryMutation) SetReviewStateName(s string) {
+	m.review_state_name = &s
+}
+
+// ReviewStateName returns the value of the "review_state_name" field in the mutation.
+func (m *ReviewHistoryMutation) ReviewStateName() (r string, exists bool) {
+	v := m.review_state_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewStateName returns the old "review_state_name" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldReviewStateName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewStateName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewStateName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewStateName: %w", err)
+	}
+	return oldValue.ReviewStateName, nil
+}
+
+// ClearReviewStateName clears the value of the "review_state_name" field.
+func (m *ReviewHistoryMutation) ClearReviewStateName() {
+	m.review_state_name = nil
+	m.clearedFields[reviewhistory.FieldReviewStateName] = struct{}{}
+}
+
+// ReviewStateNameCleared returns if the "review_state_name" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) ReviewStateNameCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldReviewStateName]
+	return ok
+}
+
+// ResetReviewStateName resets all changes to the "review_state_name" field.
+func (m *ReviewHistoryMutation) ResetReviewStateName() {
+	m.review_state_name = nil
+	delete(m.clearedFields, reviewhistory.FieldReviewStateName)
+}
+
+// SetReviewStateID sets the "review_state_id" field.
+func (m *ReviewHistoryMutation) SetReviewStateID(s string) {
+	m.review_state_id = &s
+}
+
+// ReviewStateID returns the value of the "review_state_id" field in the mutation.
+func (m *ReviewHistoryMutation) ReviewStateID() (r string, exists bool) {
+	v := m.review_state_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReviewStateID returns the old "review_state_id" field's value of the ReviewHistory entity.
+// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewHistoryMutation) OldReviewStateID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReviewStateID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReviewStateID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReviewStateID: %w", err)
+	}
+	return oldValue.ReviewStateID, nil
+}
+
+// ClearReviewStateID clears the value of the "review_state_id" field.
+func (m *ReviewHistoryMutation) ClearReviewStateID() {
+	m.review_state_id = nil
+	m.clearedFields[reviewhistory.FieldReviewStateID] = struct{}{}
+}
+
+// ReviewStateIDCleared returns if the "review_state_id" field was cleared in this mutation.
+func (m *ReviewHistoryMutation) ReviewStateIDCleared() bool {
+	_, ok := m.clearedFields[reviewhistory.FieldReviewStateID]
+	return ok
+}
+
+// ResetReviewStateID resets all changes to the "review_state_id" field.
+func (m *ReviewHistoryMutation) ResetReviewStateID() {
+	m.review_state_id = nil
+	delete(m.clearedFields, reviewhistory.FieldReviewStateID)
 }
 
 // SetEnvironmentName sets the "environment_name" field.
@@ -107475,55 +123011,6 @@ func (m *ReviewHistoryMutation) ScopeIDCleared() bool {
 func (m *ReviewHistoryMutation) ResetScopeID() {
 	m.scope_id = nil
 	delete(m.clearedFields, reviewhistory.FieldScopeID)
-}
-
-// SetExternalID sets the "external_id" field.
-func (m *ReviewHistoryMutation) SetExternalID(s string) {
-	m.external_id = &s
-}
-
-// ExternalID returns the value of the "external_id" field in the mutation.
-func (m *ReviewHistoryMutation) ExternalID() (r string, exists bool) {
-	v := m.external_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldExternalID returns the old "external_id" field's value of the ReviewHistory entity.
-// If the ReviewHistory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ReviewHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldExternalID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
-	}
-	return oldValue.ExternalID, nil
-}
-
-// ClearExternalID clears the value of the "external_id" field.
-func (m *ReviewHistoryMutation) ClearExternalID() {
-	m.external_id = nil
-	m.clearedFields[reviewhistory.FieldExternalID] = struct{}{}
-}
-
-// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
-func (m *ReviewHistoryMutation) ExternalIDCleared() bool {
-	_, ok := m.clearedFields[reviewhistory.FieldExternalID]
-	return ok
-}
-
-// ResetExternalID resets all changes to the "external_id" field.
-func (m *ReviewHistoryMutation) ResetExternalID() {
-	m.external_id = nil
-	delete(m.clearedFields, reviewhistory.FieldExternalID)
 }
 
 // SetExternalOwnerID sets the "external_owner_id" field.
@@ -108429,7 +123916,7 @@ func (m *ReviewHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ReviewHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 38)
+	fields := make([]string, 0, 62)
 	if m.history_time != nil {
 		fields = append(fields, reviewhistory.FieldHistoryTime)
 	}
@@ -108463,8 +123950,65 @@ func (m *ReviewHistoryMutation) Fields() []string {
 	if m.tags != nil {
 		fields = append(fields, reviewhistory.FieldTags)
 	}
+	if m.source_definition_id != nil {
+		fields = append(fields, reviewhistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, reviewhistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, reviewhistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, reviewhistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, reviewhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, reviewhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, reviewhistory.FieldExternalID)
+	}
 	if m.owner_id != nil {
 		fields = append(fields, reviewhistory.FieldOwnerID)
+	}
+	if m.internal_owner != nil {
+		fields = append(fields, reviewhistory.FieldInternalOwner)
+	}
+	if m.internal_owner_user_id != nil {
+		fields = append(fields, reviewhistory.FieldInternalOwnerUserID)
+	}
+	if m.internal_owner_group_id != nil {
+		fields = append(fields, reviewhistory.FieldInternalOwnerGroupID)
+	}
+	if m.internal_owner_identity_holder_id != nil {
+		fields = append(fields, reviewhistory.FieldInternalOwnerIdentityHolderID)
+	}
+	if m.reviewed_by != nil {
+		fields = append(fields, reviewhistory.FieldReviewedBy)
+	}
+	if m.reviewed_by_user_id != nil {
+		fields = append(fields, reviewhistory.FieldReviewedByUserID)
+	}
+	if m.reviewed_by_group_id != nil {
+		fields = append(fields, reviewhistory.FieldReviewedByGroupID)
+	}
+	if m.reviewed_by_identity_holder_id != nil {
+		fields = append(fields, reviewhistory.FieldReviewedByIdentityHolderID)
+	}
+	if m.delegate_name != nil {
+		fields = append(fields, reviewhistory.FieldDelegateName)
+	}
+	if m.delegate_user_id != nil {
+		fields = append(fields, reviewhistory.FieldDelegateUserID)
+	}
+	if m.delegate_group_id != nil {
+		fields = append(fields, reviewhistory.FieldDelegateGroupID)
+	}
+	if m.delegate_identity_holder_id != nil {
+		fields = append(fields, reviewhistory.FieldDelegateIdentityHolderID)
 	}
 	if m.system_owned != nil {
 		fields = append(fields, reviewhistory.FieldSystemOwned)
@@ -108474,6 +124018,24 @@ func (m *ReviewHistoryMutation) Fields() []string {
 	}
 	if m.system_internal_id != nil {
 		fields = append(fields, reviewhistory.FieldSystemInternalID)
+	}
+	if m.review_kind_name != nil {
+		fields = append(fields, reviewhistory.FieldReviewKindName)
+	}
+	if m.review_kind_id != nil {
+		fields = append(fields, reviewhistory.FieldReviewKindID)
+	}
+	if m.review_classification_name != nil {
+		fields = append(fields, reviewhistory.FieldReviewClassificationName)
+	}
+	if m.review_classification_id != nil {
+		fields = append(fields, reviewhistory.FieldReviewClassificationID)
+	}
+	if m.review_state_name != nil {
+		fields = append(fields, reviewhistory.FieldReviewStateName)
+	}
+	if m.review_state_id != nil {
+		fields = append(fields, reviewhistory.FieldReviewStateID)
 	}
 	if m.environment_name != nil {
 		fields = append(fields, reviewhistory.FieldEnvironmentName)
@@ -108486,9 +124048,6 @@ func (m *ReviewHistoryMutation) Fields() []string {
 	}
 	if m.scope_id != nil {
 		fields = append(fields, reviewhistory.FieldScopeID)
-	}
-	if m.external_id != nil {
-		fields = append(fields, reviewhistory.FieldExternalID)
 	}
 	if m.external_owner_id != nil {
 		fields = append(fields, reviewhistory.FieldExternalOwnerID)
@@ -108574,14 +124133,64 @@ func (m *ReviewHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DeletedBy()
 	case reviewhistory.FieldTags:
 		return m.Tags()
+	case reviewhistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case reviewhistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case reviewhistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case reviewhistory.FieldManagedBy:
+		return m.ManagedBy()
+	case reviewhistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case reviewhistory.FieldSourceKey:
+		return m.SourceKey()
+	case reviewhistory.FieldExternalID:
+		return m.ExternalID()
 	case reviewhistory.FieldOwnerID:
 		return m.OwnerID()
+	case reviewhistory.FieldInternalOwner:
+		return m.InternalOwner()
+	case reviewhistory.FieldInternalOwnerUserID:
+		return m.InternalOwnerUserID()
+	case reviewhistory.FieldInternalOwnerGroupID:
+		return m.InternalOwnerGroupID()
+	case reviewhistory.FieldInternalOwnerIdentityHolderID:
+		return m.InternalOwnerIdentityHolderID()
+	case reviewhistory.FieldReviewedBy:
+		return m.ReviewedBy()
+	case reviewhistory.FieldReviewedByUserID:
+		return m.ReviewedByUserID()
+	case reviewhistory.FieldReviewedByGroupID:
+		return m.ReviewedByGroupID()
+	case reviewhistory.FieldReviewedByIdentityHolderID:
+		return m.ReviewedByIdentityHolderID()
+	case reviewhistory.FieldDelegateName:
+		return m.DelegateName()
+	case reviewhistory.FieldDelegateUserID:
+		return m.DelegateUserID()
+	case reviewhistory.FieldDelegateGroupID:
+		return m.DelegateGroupID()
+	case reviewhistory.FieldDelegateIdentityHolderID:
+		return m.DelegateIdentityHolderID()
 	case reviewhistory.FieldSystemOwned:
 		return m.SystemOwned()
 	case reviewhistory.FieldInternalNotes:
 		return m.InternalNotes()
 	case reviewhistory.FieldSystemInternalID:
 		return m.SystemInternalID()
+	case reviewhistory.FieldReviewKindName:
+		return m.ReviewKindName()
+	case reviewhistory.FieldReviewKindID:
+		return m.ReviewKindID()
+	case reviewhistory.FieldReviewClassificationName:
+		return m.ReviewClassificationName()
+	case reviewhistory.FieldReviewClassificationID:
+		return m.ReviewClassificationID()
+	case reviewhistory.FieldReviewStateName:
+		return m.ReviewStateName()
+	case reviewhistory.FieldReviewStateID:
+		return m.ReviewStateID()
 	case reviewhistory.FieldEnvironmentName:
 		return m.EnvironmentName()
 	case reviewhistory.FieldEnvironmentID:
@@ -108590,8 +124199,6 @@ func (m *ReviewHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.ScopeName()
 	case reviewhistory.FieldScopeID:
 		return m.ScopeID()
-	case reviewhistory.FieldExternalID:
-		return m.ExternalID()
 	case reviewhistory.FieldExternalOwnerID:
 		return m.ExternalOwnerID()
 	case reviewhistory.FieldTitle:
@@ -108659,14 +124266,64 @@ func (m *ReviewHistoryMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldDeletedBy(ctx)
 	case reviewhistory.FieldTags:
 		return m.OldTags(ctx)
+	case reviewhistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case reviewhistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case reviewhistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case reviewhistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case reviewhistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case reviewhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case reviewhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case reviewhistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
+	case reviewhistory.FieldInternalOwner:
+		return m.OldInternalOwner(ctx)
+	case reviewhistory.FieldInternalOwnerUserID:
+		return m.OldInternalOwnerUserID(ctx)
+	case reviewhistory.FieldInternalOwnerGroupID:
+		return m.OldInternalOwnerGroupID(ctx)
+	case reviewhistory.FieldInternalOwnerIdentityHolderID:
+		return m.OldInternalOwnerIdentityHolderID(ctx)
+	case reviewhistory.FieldReviewedBy:
+		return m.OldReviewedBy(ctx)
+	case reviewhistory.FieldReviewedByUserID:
+		return m.OldReviewedByUserID(ctx)
+	case reviewhistory.FieldReviewedByGroupID:
+		return m.OldReviewedByGroupID(ctx)
+	case reviewhistory.FieldReviewedByIdentityHolderID:
+		return m.OldReviewedByIdentityHolderID(ctx)
+	case reviewhistory.FieldDelegateName:
+		return m.OldDelegateName(ctx)
+	case reviewhistory.FieldDelegateUserID:
+		return m.OldDelegateUserID(ctx)
+	case reviewhistory.FieldDelegateGroupID:
+		return m.OldDelegateGroupID(ctx)
+	case reviewhistory.FieldDelegateIdentityHolderID:
+		return m.OldDelegateIdentityHolderID(ctx)
 	case reviewhistory.FieldSystemOwned:
 		return m.OldSystemOwned(ctx)
 	case reviewhistory.FieldInternalNotes:
 		return m.OldInternalNotes(ctx)
 	case reviewhistory.FieldSystemInternalID:
 		return m.OldSystemInternalID(ctx)
+	case reviewhistory.FieldReviewKindName:
+		return m.OldReviewKindName(ctx)
+	case reviewhistory.FieldReviewKindID:
+		return m.OldReviewKindID(ctx)
+	case reviewhistory.FieldReviewClassificationName:
+		return m.OldReviewClassificationName(ctx)
+	case reviewhistory.FieldReviewClassificationID:
+		return m.OldReviewClassificationID(ctx)
+	case reviewhistory.FieldReviewStateName:
+		return m.OldReviewStateName(ctx)
+	case reviewhistory.FieldReviewStateID:
+		return m.OldReviewStateID(ctx)
 	case reviewhistory.FieldEnvironmentName:
 		return m.OldEnvironmentName(ctx)
 	case reviewhistory.FieldEnvironmentID:
@@ -108675,8 +124332,6 @@ func (m *ReviewHistoryMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldScopeName(ctx)
 	case reviewhistory.FieldScopeID:
 		return m.OldScopeID(ctx)
-	case reviewhistory.FieldExternalID:
-		return m.OldExternalID(ctx)
 	case reviewhistory.FieldExternalOwnerID:
 		return m.OldExternalOwnerID(ctx)
 	case reviewhistory.FieldTitle:
@@ -108799,12 +124454,145 @@ func (m *ReviewHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTags(v)
 		return nil
+	case reviewhistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case reviewhistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case reviewhistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case reviewhistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case reviewhistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case reviewhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case reviewhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
+		return nil
 	case reviewhistory.FieldOwnerID:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOwnerID(v)
+		return nil
+	case reviewhistory.FieldInternalOwner:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwner(v)
+		return nil
+	case reviewhistory.FieldInternalOwnerUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwnerUserID(v)
+		return nil
+	case reviewhistory.FieldInternalOwnerGroupID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwnerGroupID(v)
+		return nil
+	case reviewhistory.FieldInternalOwnerIdentityHolderID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalOwnerIdentityHolderID(v)
+		return nil
+	case reviewhistory.FieldReviewedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewedBy(v)
+		return nil
+	case reviewhistory.FieldReviewedByUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewedByUserID(v)
+		return nil
+	case reviewhistory.FieldReviewedByGroupID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewedByGroupID(v)
+		return nil
+	case reviewhistory.FieldReviewedByIdentityHolderID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewedByIdentityHolderID(v)
+		return nil
+	case reviewhistory.FieldDelegateName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateName(v)
+		return nil
+	case reviewhistory.FieldDelegateUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateUserID(v)
+		return nil
+	case reviewhistory.FieldDelegateGroupID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateGroupID(v)
+		return nil
+	case reviewhistory.FieldDelegateIdentityHolderID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDelegateIdentityHolderID(v)
 		return nil
 	case reviewhistory.FieldSystemOwned:
 		v, ok := value.(bool)
@@ -108826,6 +124614,48 @@ func (m *ReviewHistoryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSystemInternalID(v)
+		return nil
+	case reviewhistory.FieldReviewKindName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewKindName(v)
+		return nil
+	case reviewhistory.FieldReviewKindID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewKindID(v)
+		return nil
+	case reviewhistory.FieldReviewClassificationName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewClassificationName(v)
+		return nil
+	case reviewhistory.FieldReviewClassificationID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewClassificationID(v)
+		return nil
+	case reviewhistory.FieldReviewStateName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewStateName(v)
+		return nil
+	case reviewhistory.FieldReviewStateID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReviewStateID(v)
 		return nil
 	case reviewhistory.FieldEnvironmentName:
 		v, ok := value.(string)
@@ -108854,13 +124684,6 @@ func (m *ReviewHistoryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetScopeID(v)
-		return nil
-	case reviewhistory.FieldExternalID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetExternalID(v)
 		return nil
 	case reviewhistory.FieldExternalOwnerID:
 		v, ok := value.(string)
@@ -109045,8 +124868,65 @@ func (m *ReviewHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(reviewhistory.FieldTags) {
 		fields = append(fields, reviewhistory.FieldTags)
 	}
+	if m.FieldCleared(reviewhistory.FieldSourceDefinitionID) {
+		fields = append(fields, reviewhistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(reviewhistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, reviewhistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(reviewhistory.FieldSourceInstanceID) {
+		fields = append(fields, reviewhistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(reviewhistory.FieldManagedBy) {
+		fields = append(fields, reviewhistory.FieldManagedBy)
+	}
+	if m.FieldCleared(reviewhistory.FieldIntegrationRunID) {
+		fields = append(fields, reviewhistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(reviewhistory.FieldSourceKey) {
+		fields = append(fields, reviewhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(reviewhistory.FieldExternalID) {
+		fields = append(fields, reviewhistory.FieldExternalID)
+	}
 	if m.FieldCleared(reviewhistory.FieldOwnerID) {
 		fields = append(fields, reviewhistory.FieldOwnerID)
+	}
+	if m.FieldCleared(reviewhistory.FieldInternalOwner) {
+		fields = append(fields, reviewhistory.FieldInternalOwner)
+	}
+	if m.FieldCleared(reviewhistory.FieldInternalOwnerUserID) {
+		fields = append(fields, reviewhistory.FieldInternalOwnerUserID)
+	}
+	if m.FieldCleared(reviewhistory.FieldInternalOwnerGroupID) {
+		fields = append(fields, reviewhistory.FieldInternalOwnerGroupID)
+	}
+	if m.FieldCleared(reviewhistory.FieldInternalOwnerIdentityHolderID) {
+		fields = append(fields, reviewhistory.FieldInternalOwnerIdentityHolderID)
+	}
+	if m.FieldCleared(reviewhistory.FieldReviewedBy) {
+		fields = append(fields, reviewhistory.FieldReviewedBy)
+	}
+	if m.FieldCleared(reviewhistory.FieldReviewedByUserID) {
+		fields = append(fields, reviewhistory.FieldReviewedByUserID)
+	}
+	if m.FieldCleared(reviewhistory.FieldReviewedByGroupID) {
+		fields = append(fields, reviewhistory.FieldReviewedByGroupID)
+	}
+	if m.FieldCleared(reviewhistory.FieldReviewedByIdentityHolderID) {
+		fields = append(fields, reviewhistory.FieldReviewedByIdentityHolderID)
+	}
+	if m.FieldCleared(reviewhistory.FieldDelegateName) {
+		fields = append(fields, reviewhistory.FieldDelegateName)
+	}
+	if m.FieldCleared(reviewhistory.FieldDelegateUserID) {
+		fields = append(fields, reviewhistory.FieldDelegateUserID)
+	}
+	if m.FieldCleared(reviewhistory.FieldDelegateGroupID) {
+		fields = append(fields, reviewhistory.FieldDelegateGroupID)
+	}
+	if m.FieldCleared(reviewhistory.FieldDelegateIdentityHolderID) {
+		fields = append(fields, reviewhistory.FieldDelegateIdentityHolderID)
 	}
 	if m.FieldCleared(reviewhistory.FieldSystemOwned) {
 		fields = append(fields, reviewhistory.FieldSystemOwned)
@@ -109056,6 +124936,24 @@ func (m *ReviewHistoryMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(reviewhistory.FieldSystemInternalID) {
 		fields = append(fields, reviewhistory.FieldSystemInternalID)
+	}
+	if m.FieldCleared(reviewhistory.FieldReviewKindName) {
+		fields = append(fields, reviewhistory.FieldReviewKindName)
+	}
+	if m.FieldCleared(reviewhistory.FieldReviewKindID) {
+		fields = append(fields, reviewhistory.FieldReviewKindID)
+	}
+	if m.FieldCleared(reviewhistory.FieldReviewClassificationName) {
+		fields = append(fields, reviewhistory.FieldReviewClassificationName)
+	}
+	if m.FieldCleared(reviewhistory.FieldReviewClassificationID) {
+		fields = append(fields, reviewhistory.FieldReviewClassificationID)
+	}
+	if m.FieldCleared(reviewhistory.FieldReviewStateName) {
+		fields = append(fields, reviewhistory.FieldReviewStateName)
+	}
+	if m.FieldCleared(reviewhistory.FieldReviewStateID) {
+		fields = append(fields, reviewhistory.FieldReviewStateID)
 	}
 	if m.FieldCleared(reviewhistory.FieldEnvironmentName) {
 		fields = append(fields, reviewhistory.FieldEnvironmentName)
@@ -109068,9 +124966,6 @@ func (m *ReviewHistoryMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(reviewhistory.FieldScopeID) {
 		fields = append(fields, reviewhistory.FieldScopeID)
-	}
-	if m.FieldCleared(reviewhistory.FieldExternalID) {
-		fields = append(fields, reviewhistory.FieldExternalID)
 	}
 	if m.FieldCleared(reviewhistory.FieldExternalOwnerID) {
 		fields = append(fields, reviewhistory.FieldExternalOwnerID)
@@ -109164,8 +125059,65 @@ func (m *ReviewHistoryMutation) ClearField(name string) error {
 	case reviewhistory.FieldTags:
 		m.ClearTags()
 		return nil
+	case reviewhistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case reviewhistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case reviewhistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case reviewhistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case reviewhistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case reviewhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case reviewhistory.FieldExternalID:
+		m.ClearExternalID()
+		return nil
 	case reviewhistory.FieldOwnerID:
 		m.ClearOwnerID()
+		return nil
+	case reviewhistory.FieldInternalOwner:
+		m.ClearInternalOwner()
+		return nil
+	case reviewhistory.FieldInternalOwnerUserID:
+		m.ClearInternalOwnerUserID()
+		return nil
+	case reviewhistory.FieldInternalOwnerGroupID:
+		m.ClearInternalOwnerGroupID()
+		return nil
+	case reviewhistory.FieldInternalOwnerIdentityHolderID:
+		m.ClearInternalOwnerIdentityHolderID()
+		return nil
+	case reviewhistory.FieldReviewedBy:
+		m.ClearReviewedBy()
+		return nil
+	case reviewhistory.FieldReviewedByUserID:
+		m.ClearReviewedByUserID()
+		return nil
+	case reviewhistory.FieldReviewedByGroupID:
+		m.ClearReviewedByGroupID()
+		return nil
+	case reviewhistory.FieldReviewedByIdentityHolderID:
+		m.ClearReviewedByIdentityHolderID()
+		return nil
+	case reviewhistory.FieldDelegateName:
+		m.ClearDelegateName()
+		return nil
+	case reviewhistory.FieldDelegateUserID:
+		m.ClearDelegateUserID()
+		return nil
+	case reviewhistory.FieldDelegateGroupID:
+		m.ClearDelegateGroupID()
+		return nil
+	case reviewhistory.FieldDelegateIdentityHolderID:
+		m.ClearDelegateIdentityHolderID()
 		return nil
 	case reviewhistory.FieldSystemOwned:
 		m.ClearSystemOwned()
@@ -109175,6 +125127,24 @@ func (m *ReviewHistoryMutation) ClearField(name string) error {
 		return nil
 	case reviewhistory.FieldSystemInternalID:
 		m.ClearSystemInternalID()
+		return nil
+	case reviewhistory.FieldReviewKindName:
+		m.ClearReviewKindName()
+		return nil
+	case reviewhistory.FieldReviewKindID:
+		m.ClearReviewKindID()
+		return nil
+	case reviewhistory.FieldReviewClassificationName:
+		m.ClearReviewClassificationName()
+		return nil
+	case reviewhistory.FieldReviewClassificationID:
+		m.ClearReviewClassificationID()
+		return nil
+	case reviewhistory.FieldReviewStateName:
+		m.ClearReviewStateName()
+		return nil
+	case reviewhistory.FieldReviewStateID:
+		m.ClearReviewStateID()
 		return nil
 	case reviewhistory.FieldEnvironmentName:
 		m.ClearEnvironmentName()
@@ -109187,9 +125157,6 @@ func (m *ReviewHistoryMutation) ClearField(name string) error {
 		return nil
 	case reviewhistory.FieldScopeID:
 		m.ClearScopeID()
-		return nil
-	case reviewhistory.FieldExternalID:
-		m.ClearExternalID()
 		return nil
 	case reviewhistory.FieldExternalOwnerID:
 		m.ClearExternalOwnerID()
@@ -109283,8 +125250,65 @@ func (m *ReviewHistoryMutation) ResetField(name string) error {
 	case reviewhistory.FieldTags:
 		m.ResetTags()
 		return nil
+	case reviewhistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case reviewhistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case reviewhistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case reviewhistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case reviewhistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case reviewhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case reviewhistory.FieldExternalID:
+		m.ResetExternalID()
+		return nil
 	case reviewhistory.FieldOwnerID:
 		m.ResetOwnerID()
+		return nil
+	case reviewhistory.FieldInternalOwner:
+		m.ResetInternalOwner()
+		return nil
+	case reviewhistory.FieldInternalOwnerUserID:
+		m.ResetInternalOwnerUserID()
+		return nil
+	case reviewhistory.FieldInternalOwnerGroupID:
+		m.ResetInternalOwnerGroupID()
+		return nil
+	case reviewhistory.FieldInternalOwnerIdentityHolderID:
+		m.ResetInternalOwnerIdentityHolderID()
+		return nil
+	case reviewhistory.FieldReviewedBy:
+		m.ResetReviewedBy()
+		return nil
+	case reviewhistory.FieldReviewedByUserID:
+		m.ResetReviewedByUserID()
+		return nil
+	case reviewhistory.FieldReviewedByGroupID:
+		m.ResetReviewedByGroupID()
+		return nil
+	case reviewhistory.FieldReviewedByIdentityHolderID:
+		m.ResetReviewedByIdentityHolderID()
+		return nil
+	case reviewhistory.FieldDelegateName:
+		m.ResetDelegateName()
+		return nil
+	case reviewhistory.FieldDelegateUserID:
+		m.ResetDelegateUserID()
+		return nil
+	case reviewhistory.FieldDelegateGroupID:
+		m.ResetDelegateGroupID()
+		return nil
+	case reviewhistory.FieldDelegateIdentityHolderID:
+		m.ResetDelegateIdentityHolderID()
 		return nil
 	case reviewhistory.FieldSystemOwned:
 		m.ResetSystemOwned()
@@ -109294,6 +125318,24 @@ func (m *ReviewHistoryMutation) ResetField(name string) error {
 		return nil
 	case reviewhistory.FieldSystemInternalID:
 		m.ResetSystemInternalID()
+		return nil
+	case reviewhistory.FieldReviewKindName:
+		m.ResetReviewKindName()
+		return nil
+	case reviewhistory.FieldReviewKindID:
+		m.ResetReviewKindID()
+		return nil
+	case reviewhistory.FieldReviewClassificationName:
+		m.ResetReviewClassificationName()
+		return nil
+	case reviewhistory.FieldReviewClassificationID:
+		m.ResetReviewClassificationID()
+		return nil
+	case reviewhistory.FieldReviewStateName:
+		m.ResetReviewStateName()
+		return nil
+	case reviewhistory.FieldReviewStateID:
+		m.ResetReviewStateID()
 		return nil
 	case reviewhistory.FieldEnvironmentName:
 		m.ResetEnvironmentName()
@@ -109306,9 +125348,6 @@ func (m *ReviewHistoryMutation) ResetField(name string) error {
 		return nil
 	case reviewhistory.FieldScopeID:
 		m.ResetScopeID()
-		return nil
-	case reviewhistory.FieldExternalID:
-		m.ResetExternalID()
 		return nil
 	case reviewhistory.FieldExternalOwnerID:
 		m.ResetExternalOwnerID()
@@ -109440,6 +125479,8 @@ type RiskHistoryMutation struct {
 	source_instance_id             *string
 	managed_by                     *string
 	integration_run_id             *string
+	source_key                     *string
+	external_id                    *string
 	owner_id                       *string
 	stakeholder_name               *string
 	stakeholder_user_id            *string
@@ -109458,7 +125499,6 @@ type RiskHistoryMutation struct {
 	scope_name                     *string
 	scope_id                       *string
 	workflow_eligible_marker       *bool
-	external_id                    *string
 	integration_id                 *string
 	observed_at                    *models.DateTime
 	external_uuid                  *string
@@ -109466,8 +125506,8 @@ type RiskHistoryMutation struct {
 	status                         *enums.RiskStatus
 	impact                         *enums.RiskImpact
 	likelihood                     *enums.RiskLikelihood
-	score                          *int
-	addscore                       *int
+	score                          *float64
+	addscore                       *float64
 	mitigation                     *string
 	mitigation_json                *[]interface{}
 	appendmitigation_json          []interface{}
@@ -109485,8 +125525,10 @@ type RiskHistoryMutation struct {
 	review_frequency               *enums.Frequency
 	due_date                       *models.DateTime
 	next_review_due_at             *models.DateTime
-	residual_score                 *int
-	addresidual_score              *int
+	residual_score                 *float64
+	addresidual_score              *float64
+	residual_impact                *enums.RiskImpact
+	residual_likelihood            *enums.RiskLikelihood
 	risk_decision                  *enums.RiskDecision
 	clearedFields                  map[string]struct{}
 	done                           bool
@@ -110408,6 +126450,104 @@ func (m *RiskHistoryMutation) ResetIntegrationRunID() {
 	delete(m.clearedFields, riskhistory.FieldIntegrationRunID)
 }
 
+// SetSourceKey sets the "source_key" field.
+func (m *RiskHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *RiskHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the RiskHistory entity.
+// If the RiskHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RiskHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *RiskHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[riskhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *RiskHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[riskhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *RiskHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, riskhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *RiskHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *RiskHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the RiskHistory entity.
+// If the RiskHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RiskHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *RiskHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[riskhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *RiskHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[riskhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *RiskHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, riskhistory.FieldExternalID)
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (m *RiskHistoryMutation) SetOwnerID(s string) {
 	m.owner_id = &s
@@ -111290,55 +127430,6 @@ func (m *RiskHistoryMutation) ResetWorkflowEligibleMarker() {
 	delete(m.clearedFields, riskhistory.FieldWorkflowEligibleMarker)
 }
 
-// SetExternalID sets the "external_id" field.
-func (m *RiskHistoryMutation) SetExternalID(s string) {
-	m.external_id = &s
-}
-
-// ExternalID returns the value of the "external_id" field in the mutation.
-func (m *RiskHistoryMutation) ExternalID() (r string, exists bool) {
-	v := m.external_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldExternalID returns the old "external_id" field's value of the RiskHistory entity.
-// If the RiskHistory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RiskHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldExternalID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
-	}
-	return oldValue.ExternalID, nil
-}
-
-// ClearExternalID clears the value of the "external_id" field.
-func (m *RiskHistoryMutation) ClearExternalID() {
-	m.external_id = nil
-	m.clearedFields[riskhistory.FieldExternalID] = struct{}{}
-}
-
-// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
-func (m *RiskHistoryMutation) ExternalIDCleared() bool {
-	_, ok := m.clearedFields[riskhistory.FieldExternalID]
-	return ok
-}
-
-// ResetExternalID resets all changes to the "external_id" field.
-func (m *RiskHistoryMutation) ResetExternalID() {
-	m.external_id = nil
-	delete(m.clearedFields, riskhistory.FieldExternalID)
-}
-
 // SetIntegrationID sets the "integration_id" field.
 func (m *RiskHistoryMutation) SetIntegrationID(s string) {
 	m.integration_id = &s
@@ -111670,13 +127761,13 @@ func (m *RiskHistoryMutation) ResetLikelihood() {
 }
 
 // SetScore sets the "score" field.
-func (m *RiskHistoryMutation) SetScore(i int) {
-	m.score = &i
+func (m *RiskHistoryMutation) SetScore(f float64) {
+	m.score = &f
 	m.addscore = nil
 }
 
 // Score returns the value of the "score" field in the mutation.
-func (m *RiskHistoryMutation) Score() (r int, exists bool) {
+func (m *RiskHistoryMutation) Score() (r float64, exists bool) {
 	v := m.score
 	if v == nil {
 		return
@@ -111687,7 +127778,7 @@ func (m *RiskHistoryMutation) Score() (r int, exists bool) {
 // OldScore returns the old "score" field's value of the RiskHistory entity.
 // If the RiskHistory object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RiskHistoryMutation) OldScore(ctx context.Context) (v int, err error) {
+func (m *RiskHistoryMutation) OldScore(ctx context.Context) (v float64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldScore is only allowed on UpdateOne operations")
 	}
@@ -111701,17 +127792,17 @@ func (m *RiskHistoryMutation) OldScore(ctx context.Context) (v int, err error) {
 	return oldValue.Score, nil
 }
 
-// AddScore adds i to the "score" field.
-func (m *RiskHistoryMutation) AddScore(i int) {
+// AddScore adds f to the "score" field.
+func (m *RiskHistoryMutation) AddScore(f float64) {
 	if m.addscore != nil {
-		*m.addscore += i
+		*m.addscore += f
 	} else {
-		m.addscore = &i
+		m.addscore = &f
 	}
 }
 
 // AddedScore returns the value that was added to the "score" field in this mutation.
-func (m *RiskHistoryMutation) AddedScore() (r int, exists bool) {
+func (m *RiskHistoryMutation) AddedScore() (r float64, exists bool) {
 	v := m.addscore
 	if v == nil {
 		return
@@ -112474,13 +128565,13 @@ func (m *RiskHistoryMutation) ResetNextReviewDueAt() {
 }
 
 // SetResidualScore sets the "residual_score" field.
-func (m *RiskHistoryMutation) SetResidualScore(i int) {
-	m.residual_score = &i
+func (m *RiskHistoryMutation) SetResidualScore(f float64) {
+	m.residual_score = &f
 	m.addresidual_score = nil
 }
 
 // ResidualScore returns the value of the "residual_score" field in the mutation.
-func (m *RiskHistoryMutation) ResidualScore() (r int, exists bool) {
+func (m *RiskHistoryMutation) ResidualScore() (r float64, exists bool) {
 	v := m.residual_score
 	if v == nil {
 		return
@@ -112491,7 +128582,7 @@ func (m *RiskHistoryMutation) ResidualScore() (r int, exists bool) {
 // OldResidualScore returns the old "residual_score" field's value of the RiskHistory entity.
 // If the RiskHistory object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RiskHistoryMutation) OldResidualScore(ctx context.Context) (v int, err error) {
+func (m *RiskHistoryMutation) OldResidualScore(ctx context.Context) (v *float64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldResidualScore is only allowed on UpdateOne operations")
 	}
@@ -112505,17 +128596,17 @@ func (m *RiskHistoryMutation) OldResidualScore(ctx context.Context) (v int, err 
 	return oldValue.ResidualScore, nil
 }
 
-// AddResidualScore adds i to the "residual_score" field.
-func (m *RiskHistoryMutation) AddResidualScore(i int) {
+// AddResidualScore adds f to the "residual_score" field.
+func (m *RiskHistoryMutation) AddResidualScore(f float64) {
 	if m.addresidual_score != nil {
-		*m.addresidual_score += i
+		*m.addresidual_score += f
 	} else {
-		m.addresidual_score = &i
+		m.addresidual_score = &f
 	}
 }
 
 // AddedResidualScore returns the value that was added to the "residual_score" field in this mutation.
-func (m *RiskHistoryMutation) AddedResidualScore() (r int, exists bool) {
+func (m *RiskHistoryMutation) AddedResidualScore() (r float64, exists bool) {
 	v := m.addresidual_score
 	if v == nil {
 		return
@@ -112541,6 +128632,104 @@ func (m *RiskHistoryMutation) ResetResidualScore() {
 	m.residual_score = nil
 	m.addresidual_score = nil
 	delete(m.clearedFields, riskhistory.FieldResidualScore)
+}
+
+// SetResidualImpact sets the "residual_impact" field.
+func (m *RiskHistoryMutation) SetResidualImpact(ei enums.RiskImpact) {
+	m.residual_impact = &ei
+}
+
+// ResidualImpact returns the value of the "residual_impact" field in the mutation.
+func (m *RiskHistoryMutation) ResidualImpact() (r enums.RiskImpact, exists bool) {
+	v := m.residual_impact
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResidualImpact returns the old "residual_impact" field's value of the RiskHistory entity.
+// If the RiskHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RiskHistoryMutation) OldResidualImpact(ctx context.Context) (v *enums.RiskImpact, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResidualImpact is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResidualImpact requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResidualImpact: %w", err)
+	}
+	return oldValue.ResidualImpact, nil
+}
+
+// ClearResidualImpact clears the value of the "residual_impact" field.
+func (m *RiskHistoryMutation) ClearResidualImpact() {
+	m.residual_impact = nil
+	m.clearedFields[riskhistory.FieldResidualImpact] = struct{}{}
+}
+
+// ResidualImpactCleared returns if the "residual_impact" field was cleared in this mutation.
+func (m *RiskHistoryMutation) ResidualImpactCleared() bool {
+	_, ok := m.clearedFields[riskhistory.FieldResidualImpact]
+	return ok
+}
+
+// ResetResidualImpact resets all changes to the "residual_impact" field.
+func (m *RiskHistoryMutation) ResetResidualImpact() {
+	m.residual_impact = nil
+	delete(m.clearedFields, riskhistory.FieldResidualImpact)
+}
+
+// SetResidualLikelihood sets the "residual_likelihood" field.
+func (m *RiskHistoryMutation) SetResidualLikelihood(el enums.RiskLikelihood) {
+	m.residual_likelihood = &el
+}
+
+// ResidualLikelihood returns the value of the "residual_likelihood" field in the mutation.
+func (m *RiskHistoryMutation) ResidualLikelihood() (r enums.RiskLikelihood, exists bool) {
+	v := m.residual_likelihood
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResidualLikelihood returns the old "residual_likelihood" field's value of the RiskHistory entity.
+// If the RiskHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RiskHistoryMutation) OldResidualLikelihood(ctx context.Context) (v *enums.RiskLikelihood, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResidualLikelihood is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResidualLikelihood requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResidualLikelihood: %w", err)
+	}
+	return oldValue.ResidualLikelihood, nil
+}
+
+// ClearResidualLikelihood clears the value of the "residual_likelihood" field.
+func (m *RiskHistoryMutation) ClearResidualLikelihood() {
+	m.residual_likelihood = nil
+	m.clearedFields[riskhistory.FieldResidualLikelihood] = struct{}{}
+}
+
+// ResidualLikelihoodCleared returns if the "residual_likelihood" field was cleared in this mutation.
+func (m *RiskHistoryMutation) ResidualLikelihoodCleared() bool {
+	_, ok := m.clearedFields[riskhistory.FieldResidualLikelihood]
+	return ok
+}
+
+// ResetResidualLikelihood resets all changes to the "residual_likelihood" field.
+func (m *RiskHistoryMutation) ResetResidualLikelihood() {
+	m.residual_likelihood = nil
+	delete(m.clearedFields, riskhistory.FieldResidualLikelihood)
 }
 
 // SetRiskDecision sets the "risk_decision" field.
@@ -112626,7 +128815,7 @@ func (m *RiskHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RiskHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 60)
+	fields := make([]string, 0, 63)
 	if m.history_time != nil {
 		fields = append(fields, riskhistory.FieldHistoryTime)
 	}
@@ -112677,6 +128866,12 @@ func (m *RiskHistoryMutation) Fields() []string {
 	}
 	if m.integration_run_id != nil {
 		fields = append(fields, riskhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, riskhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, riskhistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, riskhistory.FieldOwnerID)
@@ -112731,9 +128926,6 @@ func (m *RiskHistoryMutation) Fields() []string {
 	}
 	if m.workflow_eligible_marker != nil {
 		fields = append(fields, riskhistory.FieldWorkflowEligibleMarker)
-	}
-	if m.external_id != nil {
-		fields = append(fields, riskhistory.FieldExternalID)
 	}
 	if m.integration_id != nil {
 		fields = append(fields, riskhistory.FieldIntegrationID)
@@ -112804,6 +128996,12 @@ func (m *RiskHistoryMutation) Fields() []string {
 	if m.residual_score != nil {
 		fields = append(fields, riskhistory.FieldResidualScore)
 	}
+	if m.residual_impact != nil {
+		fields = append(fields, riskhistory.FieldResidualImpact)
+	}
+	if m.residual_likelihood != nil {
+		fields = append(fields, riskhistory.FieldResidualLikelihood)
+	}
 	if m.risk_decision != nil {
 		fields = append(fields, riskhistory.FieldRiskDecision)
 	}
@@ -112849,6 +129047,10 @@ func (m *RiskHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.ManagedBy()
 	case riskhistory.FieldIntegrationRunID:
 		return m.IntegrationRunID()
+	case riskhistory.FieldSourceKey:
+		return m.SourceKey()
+	case riskhistory.FieldExternalID:
+		return m.ExternalID()
 	case riskhistory.FieldOwnerID:
 		return m.OwnerID()
 	case riskhistory.FieldStakeholderName:
@@ -112885,8 +129087,6 @@ func (m *RiskHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.ScopeID()
 	case riskhistory.FieldWorkflowEligibleMarker:
 		return m.WorkflowEligibleMarker()
-	case riskhistory.FieldExternalID:
-		return m.ExternalID()
 	case riskhistory.FieldIntegrationID:
 		return m.IntegrationID()
 	case riskhistory.FieldObservedAt:
@@ -112933,6 +129133,10 @@ func (m *RiskHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.NextReviewDueAt()
 	case riskhistory.FieldResidualScore:
 		return m.ResidualScore()
+	case riskhistory.FieldResidualImpact:
+		return m.ResidualImpact()
+	case riskhistory.FieldResidualLikelihood:
+		return m.ResidualLikelihood()
 	case riskhistory.FieldRiskDecision:
 		return m.RiskDecision()
 	}
@@ -112978,6 +129182,10 @@ func (m *RiskHistoryMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldManagedBy(ctx)
 	case riskhistory.FieldIntegrationRunID:
 		return m.OldIntegrationRunID(ctx)
+	case riskhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case riskhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case riskhistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case riskhistory.FieldStakeholderName:
@@ -113014,8 +129222,6 @@ func (m *RiskHistoryMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldScopeID(ctx)
 	case riskhistory.FieldWorkflowEligibleMarker:
 		return m.OldWorkflowEligibleMarker(ctx)
-	case riskhistory.FieldExternalID:
-		return m.OldExternalID(ctx)
 	case riskhistory.FieldIntegrationID:
 		return m.OldIntegrationID(ctx)
 	case riskhistory.FieldObservedAt:
@@ -113062,6 +129268,10 @@ func (m *RiskHistoryMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldNextReviewDueAt(ctx)
 	case riskhistory.FieldResidualScore:
 		return m.OldResidualScore(ctx)
+	case riskhistory.FieldResidualImpact:
+		return m.OldResidualImpact(ctx)
+	case riskhistory.FieldResidualLikelihood:
+		return m.OldResidualLikelihood(ctx)
 	case riskhistory.FieldRiskDecision:
 		return m.OldRiskDecision(ctx)
 	}
@@ -113192,6 +129402,20 @@ func (m *RiskHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetIntegrationRunID(v)
 		return nil
+	case riskhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case riskhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
+		return nil
 	case riskhistory.FieldOwnerID:
 		v, ok := value.(string)
 		if !ok {
@@ -113318,13 +129542,6 @@ func (m *RiskHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetWorkflowEligibleMarker(v)
 		return nil
-	case riskhistory.FieldExternalID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetExternalID(v)
-		return nil
 	case riskhistory.FieldIntegrationID:
 		v, ok := value.(string)
 		if !ok {
@@ -113375,7 +129592,7 @@ func (m *RiskHistoryMutation) SetField(name string, value ent.Value) error {
 		m.SetLikelihood(v)
 		return nil
 	case riskhistory.FieldScore:
-		v, ok := value.(int)
+		v, ok := value.(float64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -113480,11 +129697,25 @@ func (m *RiskHistoryMutation) SetField(name string, value ent.Value) error {
 		m.SetNextReviewDueAt(v)
 		return nil
 	case riskhistory.FieldResidualScore:
-		v, ok := value.(int)
+		v, ok := value.(float64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetResidualScore(v)
+		return nil
+	case riskhistory.FieldResidualImpact:
+		v, ok := value.(enums.RiskImpact)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResidualImpact(v)
+		return nil
+	case riskhistory.FieldResidualLikelihood:
+		v, ok := value.(enums.RiskLikelihood)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResidualLikelihood(v)
 		return nil
 	case riskhistory.FieldRiskDecision:
 		v, ok := value.(enums.RiskDecision)
@@ -113529,14 +129760,14 @@ func (m *RiskHistoryMutation) AddedField(name string) (ent.Value, bool) {
 func (m *RiskHistoryMutation) AddField(name string, value ent.Value) error {
 	switch name {
 	case riskhistory.FieldScore:
-		v, ok := value.(int)
+		v, ok := value.(float64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddScore(v)
 		return nil
 	case riskhistory.FieldResidualScore:
-		v, ok := value.(int)
+		v, ok := value.(float64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -113592,6 +129823,12 @@ func (m *RiskHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(riskhistory.FieldIntegrationRunID) {
 		fields = append(fields, riskhistory.FieldIntegrationRunID)
 	}
+	if m.FieldCleared(riskhistory.FieldSourceKey) {
+		fields = append(fields, riskhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(riskhistory.FieldExternalID) {
+		fields = append(fields, riskhistory.FieldExternalID)
+	}
 	if m.FieldCleared(riskhistory.FieldOwnerID) {
 		fields = append(fields, riskhistory.FieldOwnerID)
 	}
@@ -113645,9 +129882,6 @@ func (m *RiskHistoryMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(riskhistory.FieldWorkflowEligibleMarker) {
 		fields = append(fields, riskhistory.FieldWorkflowEligibleMarker)
-	}
-	if m.FieldCleared(riskhistory.FieldExternalID) {
-		fields = append(fields, riskhistory.FieldExternalID)
 	}
 	if m.FieldCleared(riskhistory.FieldIntegrationID) {
 		fields = append(fields, riskhistory.FieldIntegrationID)
@@ -113715,6 +129949,12 @@ func (m *RiskHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(riskhistory.FieldResidualScore) {
 		fields = append(fields, riskhistory.FieldResidualScore)
 	}
+	if m.FieldCleared(riskhistory.FieldResidualImpact) {
+		fields = append(fields, riskhistory.FieldResidualImpact)
+	}
+	if m.FieldCleared(riskhistory.FieldResidualLikelihood) {
+		fields = append(fields, riskhistory.FieldResidualLikelihood)
+	}
 	if m.FieldCleared(riskhistory.FieldRiskDecision) {
 		fields = append(fields, riskhistory.FieldRiskDecision)
 	}
@@ -113774,6 +130014,12 @@ func (m *RiskHistoryMutation) ClearField(name string) error {
 	case riskhistory.FieldIntegrationRunID:
 		m.ClearIntegrationRunID()
 		return nil
+	case riskhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case riskhistory.FieldExternalID:
+		m.ClearExternalID()
+		return nil
 	case riskhistory.FieldOwnerID:
 		m.ClearOwnerID()
 		return nil
@@ -113827,9 +130073,6 @@ func (m *RiskHistoryMutation) ClearField(name string) error {
 		return nil
 	case riskhistory.FieldWorkflowEligibleMarker:
 		m.ClearWorkflowEligibleMarker()
-		return nil
-	case riskhistory.FieldExternalID:
-		m.ClearExternalID()
 		return nil
 	case riskhistory.FieldIntegrationID:
 		m.ClearIntegrationID()
@@ -113897,6 +130140,12 @@ func (m *RiskHistoryMutation) ClearField(name string) error {
 	case riskhistory.FieldResidualScore:
 		m.ClearResidualScore()
 		return nil
+	case riskhistory.FieldResidualImpact:
+		m.ClearResidualImpact()
+		return nil
+	case riskhistory.FieldResidualLikelihood:
+		m.ClearResidualLikelihood()
+		return nil
 	case riskhistory.FieldRiskDecision:
 		m.ClearRiskDecision()
 		return nil
@@ -113959,6 +130208,12 @@ func (m *RiskHistoryMutation) ResetField(name string) error {
 	case riskhistory.FieldIntegrationRunID:
 		m.ResetIntegrationRunID()
 		return nil
+	case riskhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case riskhistory.FieldExternalID:
+		m.ResetExternalID()
+		return nil
 	case riskhistory.FieldOwnerID:
 		m.ResetOwnerID()
 		return nil
@@ -114012,9 +130267,6 @@ func (m *RiskHistoryMutation) ResetField(name string) error {
 		return nil
 	case riskhistory.FieldWorkflowEligibleMarker:
 		m.ResetWorkflowEligibleMarker()
-		return nil
-	case riskhistory.FieldExternalID:
-		m.ResetExternalID()
 		return nil
 	case riskhistory.FieldIntegrationID:
 		m.ResetIntegrationID()
@@ -114084,6 +130336,12 @@ func (m *RiskHistoryMutation) ResetField(name string) error {
 		return nil
 	case riskhistory.FieldResidualScore:
 		m.ResetResidualScore()
+		return nil
+	case riskhistory.FieldResidualImpact:
+		m.ResetResidualImpact()
+		return nil
+	case riskhistory.FieldResidualLikelihood:
+		m.ResetResidualLikelihood()
 		return nil
 	case riskhistory.FieldRiskDecision:
 		m.ResetRiskDecision()
@@ -117941,6 +134199,13 @@ type SubcontrolHistoryMutation struct {
 	display_id                    *string
 	tags                          *[]string
 	appendtags                    []string
+	source_definition_id          *string
+	source_definition_version     *string
+	source_instance_id            *string
+	managed_by                    *string
+	integration_run_id            *string
+	source_key                    *string
+	external_id                   *string
 	external_uuid                 *string
 	title                         *string
 	description                   *string
@@ -117988,6 +134253,8 @@ type SubcontrolHistoryMutation struct {
 	system_internal_id            *string
 	subcontrol_kind_name          *string
 	subcontrol_kind_id            *string
+	control_origin_name           *string
+	control_origin_id             *string
 	workflow_eligible_marker      *bool
 	ref_code                      *string
 	control_id                    *string
@@ -118664,6 +134931,349 @@ func (m *SubcontrolHistoryMutation) ResetTags() {
 	m.tags = nil
 	m.appendtags = nil
 	delete(m.clearedFields, subcontrolhistory.FieldTags)
+}
+
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *SubcontrolHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *SubcontrolHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the SubcontrolHistory entity.
+// If the SubcontrolHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubcontrolHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *SubcontrolHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[subcontrolhistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *SubcontrolHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[subcontrolhistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *SubcontrolHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, subcontrolhistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *SubcontrolHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *SubcontrolHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the SubcontrolHistory entity.
+// If the SubcontrolHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubcontrolHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *SubcontrolHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[subcontrolhistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *SubcontrolHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[subcontrolhistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *SubcontrolHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, subcontrolhistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *SubcontrolHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *SubcontrolHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the SubcontrolHistory entity.
+// If the SubcontrolHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubcontrolHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *SubcontrolHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[subcontrolhistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *SubcontrolHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[subcontrolhistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *SubcontrolHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, subcontrolhistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *SubcontrolHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *SubcontrolHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the SubcontrolHistory entity.
+// If the SubcontrolHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubcontrolHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *SubcontrolHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[subcontrolhistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *SubcontrolHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[subcontrolhistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *SubcontrolHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, subcontrolhistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *SubcontrolHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *SubcontrolHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the SubcontrolHistory entity.
+// If the SubcontrolHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubcontrolHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *SubcontrolHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[subcontrolhistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *SubcontrolHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[subcontrolhistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *SubcontrolHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, subcontrolhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *SubcontrolHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *SubcontrolHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the SubcontrolHistory entity.
+// If the SubcontrolHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubcontrolHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *SubcontrolHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[subcontrolhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *SubcontrolHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[subcontrolhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *SubcontrolHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, subcontrolhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *SubcontrolHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *SubcontrolHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the SubcontrolHistory entity.
+// If the SubcontrolHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubcontrolHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *SubcontrolHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[subcontrolhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *SubcontrolHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[subcontrolhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *SubcontrolHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, subcontrolhistory.FieldExternalID)
 }
 
 // SetExternalUUID sets the "external_uuid" field.
@@ -120606,6 +137216,104 @@ func (m *SubcontrolHistoryMutation) ResetSubcontrolKindID() {
 	delete(m.clearedFields, subcontrolhistory.FieldSubcontrolKindID)
 }
 
+// SetControlOriginName sets the "control_origin_name" field.
+func (m *SubcontrolHistoryMutation) SetControlOriginName(s string) {
+	m.control_origin_name = &s
+}
+
+// ControlOriginName returns the value of the "control_origin_name" field in the mutation.
+func (m *SubcontrolHistoryMutation) ControlOriginName() (r string, exists bool) {
+	v := m.control_origin_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldControlOriginName returns the old "control_origin_name" field's value of the SubcontrolHistory entity.
+// If the SubcontrolHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubcontrolHistoryMutation) OldControlOriginName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldControlOriginName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldControlOriginName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldControlOriginName: %w", err)
+	}
+	return oldValue.ControlOriginName, nil
+}
+
+// ClearControlOriginName clears the value of the "control_origin_name" field.
+func (m *SubcontrolHistoryMutation) ClearControlOriginName() {
+	m.control_origin_name = nil
+	m.clearedFields[subcontrolhistory.FieldControlOriginName] = struct{}{}
+}
+
+// ControlOriginNameCleared returns if the "control_origin_name" field was cleared in this mutation.
+func (m *SubcontrolHistoryMutation) ControlOriginNameCleared() bool {
+	_, ok := m.clearedFields[subcontrolhistory.FieldControlOriginName]
+	return ok
+}
+
+// ResetControlOriginName resets all changes to the "control_origin_name" field.
+func (m *SubcontrolHistoryMutation) ResetControlOriginName() {
+	m.control_origin_name = nil
+	delete(m.clearedFields, subcontrolhistory.FieldControlOriginName)
+}
+
+// SetControlOriginID sets the "control_origin_id" field.
+func (m *SubcontrolHistoryMutation) SetControlOriginID(s string) {
+	m.control_origin_id = &s
+}
+
+// ControlOriginID returns the value of the "control_origin_id" field in the mutation.
+func (m *SubcontrolHistoryMutation) ControlOriginID() (r string, exists bool) {
+	v := m.control_origin_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldControlOriginID returns the old "control_origin_id" field's value of the SubcontrolHistory entity.
+// If the SubcontrolHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubcontrolHistoryMutation) OldControlOriginID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldControlOriginID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldControlOriginID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldControlOriginID: %w", err)
+	}
+	return oldValue.ControlOriginID, nil
+}
+
+// ClearControlOriginID clears the value of the "control_origin_id" field.
+func (m *SubcontrolHistoryMutation) ClearControlOriginID() {
+	m.control_origin_id = nil
+	m.clearedFields[subcontrolhistory.FieldControlOriginID] = struct{}{}
+}
+
+// ControlOriginIDCleared returns if the "control_origin_id" field was cleared in this mutation.
+func (m *SubcontrolHistoryMutation) ControlOriginIDCleared() bool {
+	_, ok := m.clearedFields[subcontrolhistory.FieldControlOriginID]
+	return ok
+}
+
+// ResetControlOriginID resets all changes to the "control_origin_id" field.
+func (m *SubcontrolHistoryMutation) ResetControlOriginID() {
+	m.control_origin_id = nil
+	delete(m.clearedFields, subcontrolhistory.FieldControlOriginID)
+}
+
 // SetWorkflowEligibleMarker sets the "workflow_eligible_marker" field.
 func (m *SubcontrolHistoryMutation) SetWorkflowEligibleMarker(b bool) {
 	m.workflow_eligible_marker = &b
@@ -120761,7 +137469,7 @@ func (m *SubcontrolHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SubcontrolHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 51)
+	fields := make([]string, 0, 60)
 	if m.history_time != nil {
 		fields = append(fields, subcontrolhistory.FieldHistoryTime)
 	}
@@ -120797,6 +137505,27 @@ func (m *SubcontrolHistoryMutation) Fields() []string {
 	}
 	if m.tags != nil {
 		fields = append(fields, subcontrolhistory.FieldTags)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, subcontrolhistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, subcontrolhistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, subcontrolhistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, subcontrolhistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, subcontrolhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, subcontrolhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, subcontrolhistory.FieldExternalID)
 	}
 	if m.external_uuid != nil {
 		fields = append(fields, subcontrolhistory.FieldExternalUUID)
@@ -120906,6 +137635,12 @@ func (m *SubcontrolHistoryMutation) Fields() []string {
 	if m.subcontrol_kind_id != nil {
 		fields = append(fields, subcontrolhistory.FieldSubcontrolKindID)
 	}
+	if m.control_origin_name != nil {
+		fields = append(fields, subcontrolhistory.FieldControlOriginName)
+	}
+	if m.control_origin_id != nil {
+		fields = append(fields, subcontrolhistory.FieldControlOriginID)
+	}
 	if m.workflow_eligible_marker != nil {
 		fields = append(fields, subcontrolhistory.FieldWorkflowEligibleMarker)
 	}
@@ -120947,6 +137682,20 @@ func (m *SubcontrolHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DisplayID()
 	case subcontrolhistory.FieldTags:
 		return m.Tags()
+	case subcontrolhistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case subcontrolhistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case subcontrolhistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case subcontrolhistory.FieldManagedBy:
+		return m.ManagedBy()
+	case subcontrolhistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case subcontrolhistory.FieldSourceKey:
+		return m.SourceKey()
+	case subcontrolhistory.FieldExternalID:
+		return m.ExternalID()
 	case subcontrolhistory.FieldExternalUUID:
 		return m.ExternalUUID()
 	case subcontrolhistory.FieldTitle:
@@ -121019,6 +137768,10 @@ func (m *SubcontrolHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.SubcontrolKindName()
 	case subcontrolhistory.FieldSubcontrolKindID:
 		return m.SubcontrolKindID()
+	case subcontrolhistory.FieldControlOriginName:
+		return m.ControlOriginName()
+	case subcontrolhistory.FieldControlOriginID:
+		return m.ControlOriginID()
 	case subcontrolhistory.FieldWorkflowEligibleMarker:
 		return m.WorkflowEligibleMarker()
 	case subcontrolhistory.FieldRefCode:
@@ -121058,6 +137811,20 @@ func (m *SubcontrolHistoryMutation) OldField(ctx context.Context, name string) (
 		return m.OldDisplayID(ctx)
 	case subcontrolhistory.FieldTags:
 		return m.OldTags(ctx)
+	case subcontrolhistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case subcontrolhistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case subcontrolhistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case subcontrolhistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case subcontrolhistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case subcontrolhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case subcontrolhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case subcontrolhistory.FieldExternalUUID:
 		return m.OldExternalUUID(ctx)
 	case subcontrolhistory.FieldTitle:
@@ -121130,6 +137897,10 @@ func (m *SubcontrolHistoryMutation) OldField(ctx context.Context, name string) (
 		return m.OldSubcontrolKindName(ctx)
 	case subcontrolhistory.FieldSubcontrolKindID:
 		return m.OldSubcontrolKindID(ctx)
+	case subcontrolhistory.FieldControlOriginName:
+		return m.OldControlOriginName(ctx)
+	case subcontrolhistory.FieldControlOriginID:
+		return m.OldControlOriginID(ctx)
 	case subcontrolhistory.FieldWorkflowEligibleMarker:
 		return m.OldWorkflowEligibleMarker(ctx)
 	case subcontrolhistory.FieldRefCode:
@@ -121228,6 +137999,55 @@ func (m *SubcontrolHistoryMutation) SetField(name string, value ent.Value) error
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTags(v)
+		return nil
+	case subcontrolhistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case subcontrolhistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case subcontrolhistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case subcontrolhistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case subcontrolhistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case subcontrolhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case subcontrolhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case subcontrolhistory.FieldExternalUUID:
 		v, ok := value.(string)
@@ -121481,6 +138301,20 @@ func (m *SubcontrolHistoryMutation) SetField(name string, value ent.Value) error
 		}
 		m.SetSubcontrolKindID(v)
 		return nil
+	case subcontrolhistory.FieldControlOriginName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetControlOriginName(v)
+		return nil
+	case subcontrolhistory.FieldControlOriginID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetControlOriginID(v)
+		return nil
 	case subcontrolhistory.FieldWorkflowEligibleMarker:
 		v, ok := value.(bool)
 		if !ok {
@@ -121558,6 +138392,27 @@ func (m *SubcontrolHistoryMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(subcontrolhistory.FieldTags) {
 		fields = append(fields, subcontrolhistory.FieldTags)
+	}
+	if m.FieldCleared(subcontrolhistory.FieldSourceDefinitionID) {
+		fields = append(fields, subcontrolhistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(subcontrolhistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, subcontrolhistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(subcontrolhistory.FieldSourceInstanceID) {
+		fields = append(fields, subcontrolhistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(subcontrolhistory.FieldManagedBy) {
+		fields = append(fields, subcontrolhistory.FieldManagedBy)
+	}
+	if m.FieldCleared(subcontrolhistory.FieldIntegrationRunID) {
+		fields = append(fields, subcontrolhistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(subcontrolhistory.FieldSourceKey) {
+		fields = append(fields, subcontrolhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(subcontrolhistory.FieldExternalID) {
+		fields = append(fields, subcontrolhistory.FieldExternalID)
 	}
 	if m.FieldCleared(subcontrolhistory.FieldExternalUUID) {
 		fields = append(fields, subcontrolhistory.FieldExternalUUID)
@@ -121667,6 +138522,12 @@ func (m *SubcontrolHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(subcontrolhistory.FieldSubcontrolKindID) {
 		fields = append(fields, subcontrolhistory.FieldSubcontrolKindID)
 	}
+	if m.FieldCleared(subcontrolhistory.FieldControlOriginName) {
+		fields = append(fields, subcontrolhistory.FieldControlOriginName)
+	}
+	if m.FieldCleared(subcontrolhistory.FieldControlOriginID) {
+		fields = append(fields, subcontrolhistory.FieldControlOriginID)
+	}
 	if m.FieldCleared(subcontrolhistory.FieldWorkflowEligibleMarker) {
 		fields = append(fields, subcontrolhistory.FieldWorkflowEligibleMarker)
 	}
@@ -121710,6 +138571,27 @@ func (m *SubcontrolHistoryMutation) ClearField(name string) error {
 		return nil
 	case subcontrolhistory.FieldTags:
 		m.ClearTags()
+		return nil
+	case subcontrolhistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case subcontrolhistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case subcontrolhistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case subcontrolhistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case subcontrolhistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case subcontrolhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case subcontrolhistory.FieldExternalID:
+		m.ClearExternalID()
 		return nil
 	case subcontrolhistory.FieldExternalUUID:
 		m.ClearExternalUUID()
@@ -121819,6 +138701,12 @@ func (m *SubcontrolHistoryMutation) ClearField(name string) error {
 	case subcontrolhistory.FieldSubcontrolKindID:
 		m.ClearSubcontrolKindID()
 		return nil
+	case subcontrolhistory.FieldControlOriginName:
+		m.ClearControlOriginName()
+		return nil
+	case subcontrolhistory.FieldControlOriginID:
+		m.ClearControlOriginID()
+		return nil
 	case subcontrolhistory.FieldWorkflowEligibleMarker:
 		m.ClearWorkflowEligibleMarker()
 		return nil
@@ -121865,6 +138753,27 @@ func (m *SubcontrolHistoryMutation) ResetField(name string) error {
 		return nil
 	case subcontrolhistory.FieldTags:
 		m.ResetTags()
+		return nil
+	case subcontrolhistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case subcontrolhistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case subcontrolhistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case subcontrolhistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case subcontrolhistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case subcontrolhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case subcontrolhistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case subcontrolhistory.FieldExternalUUID:
 		m.ResetExternalUUID()
@@ -121973,6 +138882,12 @@ func (m *SubcontrolHistoryMutation) ResetField(name string) error {
 		return nil
 	case subcontrolhistory.FieldSubcontrolKindID:
 		m.ResetSubcontrolKindID()
+		return nil
+	case subcontrolhistory.FieldControlOriginName:
+		m.ResetControlOriginName()
+		return nil
+	case subcontrolhistory.FieldControlOriginID:
+		m.ResetControlOriginID()
 		return nil
 	case subcontrolhistory.FieldWorkflowEligibleMarker:
 		m.ResetWorkflowEligibleMarker()
@@ -123666,36 +140581,43 @@ func (m *SubprocessorHistoryMutation) ResetEdge(name string) error {
 // SystemDetailHistoryMutation represents an operation that mutates the SystemDetailHistory nodes in the graph.
 type SystemDetailHistoryMutation struct {
 	config
-	op                      Op
-	typ                     string
-	id                      *string
-	history_time            *time.Time
-	ref                     *string
-	operation               *history.OpType
-	created_at              *time.Time
-	updated_at              *time.Time
-	created_by              *string
-	updated_by              *string
-	updated_by_impersonator *string
-	deleted_at              *time.Time
-	deleted_by              *string
-	display_id              *string
-	tags                    *[]string
-	appendtags              []string
-	owner_id                *string
-	system_name             *string
-	version                 *string
-	description             *string
-	authorization_boundary  *string
-	sensitivity_level       *enums.SystemSensitivityLevel
-	last_reviewed           *models.DateTime
-	revision_history        *[]interface{}
-	appendrevision_history  []interface{}
-	oscal_metadata_json     *map[string]interface{}
-	clearedFields           map[string]struct{}
-	done                    bool
-	oldValue                func(context.Context) (*SystemDetailHistory, error)
-	predicates              []predicate.SystemDetailHistory
+	op                        Op
+	typ                       string
+	id                        *string
+	history_time              *time.Time
+	ref                       *string
+	operation                 *history.OpType
+	created_at                *time.Time
+	updated_at                *time.Time
+	created_by                *string
+	updated_by                *string
+	updated_by_impersonator   *string
+	deleted_at                *time.Time
+	deleted_by                *string
+	display_id                *string
+	tags                      *[]string
+	appendtags                []string
+	source_definition_id      *string
+	source_definition_version *string
+	source_instance_id        *string
+	managed_by                *string
+	integration_run_id        *string
+	source_key                *string
+	external_id               *string
+	owner_id                  *string
+	system_name               *string
+	version                   *string
+	description               *string
+	authorization_boundary    *string
+	sensitivity_level         *enums.SystemSensitivityLevel
+	last_reviewed             *models.DateTime
+	revision_history          *[]interface{}
+	appendrevision_history    []interface{}
+	oscal_metadata_json       *map[string]interface{}
+	clearedFields             map[string]struct{}
+	done                      bool
+	oldValue                  func(context.Context) (*SystemDetailHistory, error)
+	predicates                []predicate.SystemDetailHistory
 }
 
 var _ ent.Mutation = (*SystemDetailHistoryMutation)(nil)
@@ -124367,6 +141289,349 @@ func (m *SystemDetailHistoryMutation) ResetTags() {
 	delete(m.clearedFields, systemdetailhistory.FieldTags)
 }
 
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *SystemDetailHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *SystemDetailHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the SystemDetailHistory entity.
+// If the SystemDetailHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemDetailHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *SystemDetailHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[systemdetailhistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *SystemDetailHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[systemdetailhistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *SystemDetailHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, systemdetailhistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *SystemDetailHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *SystemDetailHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the SystemDetailHistory entity.
+// If the SystemDetailHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemDetailHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *SystemDetailHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[systemdetailhistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *SystemDetailHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[systemdetailhistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *SystemDetailHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, systemdetailhistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *SystemDetailHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *SystemDetailHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the SystemDetailHistory entity.
+// If the SystemDetailHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemDetailHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *SystemDetailHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[systemdetailhistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *SystemDetailHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[systemdetailhistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *SystemDetailHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, systemdetailhistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *SystemDetailHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *SystemDetailHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the SystemDetailHistory entity.
+// If the SystemDetailHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemDetailHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *SystemDetailHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[systemdetailhistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *SystemDetailHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[systemdetailhistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *SystemDetailHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, systemdetailhistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *SystemDetailHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *SystemDetailHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the SystemDetailHistory entity.
+// If the SystemDetailHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemDetailHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *SystemDetailHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[systemdetailhistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *SystemDetailHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[systemdetailhistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *SystemDetailHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, systemdetailhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *SystemDetailHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *SystemDetailHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the SystemDetailHistory entity.
+// If the SystemDetailHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemDetailHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *SystemDetailHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[systemdetailhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *SystemDetailHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[systemdetailhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *SystemDetailHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, systemdetailhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *SystemDetailHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *SystemDetailHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the SystemDetailHistory entity.
+// If the SystemDetailHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemDetailHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *SystemDetailHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[systemdetailhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *SystemDetailHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[systemdetailhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *SystemDetailHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, systemdetailhistory.FieldExternalID)
+}
+
 // SetOwnerID sets the "owner_id" field.
 func (m *SystemDetailHistoryMutation) SetOwnerID(s string) {
 	m.owner_id = &s
@@ -124845,7 +142110,7 @@ func (m *SystemDetailHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SystemDetailHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 21)
+	fields := make([]string, 0, 28)
 	if m.history_time != nil {
 		fields = append(fields, systemdetailhistory.FieldHistoryTime)
 	}
@@ -124881,6 +142146,27 @@ func (m *SystemDetailHistoryMutation) Fields() []string {
 	}
 	if m.tags != nil {
 		fields = append(fields, systemdetailhistory.FieldTags)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, systemdetailhistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, systemdetailhistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, systemdetailhistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, systemdetailhistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, systemdetailhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, systemdetailhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, systemdetailhistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, systemdetailhistory.FieldOwnerID)
@@ -124941,6 +142227,20 @@ func (m *SystemDetailHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DisplayID()
 	case systemdetailhistory.FieldTags:
 		return m.Tags()
+	case systemdetailhistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case systemdetailhistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case systemdetailhistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case systemdetailhistory.FieldManagedBy:
+		return m.ManagedBy()
+	case systemdetailhistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case systemdetailhistory.FieldSourceKey:
+		return m.SourceKey()
+	case systemdetailhistory.FieldExternalID:
+		return m.ExternalID()
 	case systemdetailhistory.FieldOwnerID:
 		return m.OwnerID()
 	case systemdetailhistory.FieldSystemName:
@@ -124992,6 +142292,20 @@ func (m *SystemDetailHistoryMutation) OldField(ctx context.Context, name string)
 		return m.OldDisplayID(ctx)
 	case systemdetailhistory.FieldTags:
 		return m.OldTags(ctx)
+	case systemdetailhistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case systemdetailhistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case systemdetailhistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case systemdetailhistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case systemdetailhistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case systemdetailhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case systemdetailhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case systemdetailhistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case systemdetailhistory.FieldSystemName:
@@ -125102,6 +142416,55 @@ func (m *SystemDetailHistoryMutation) SetField(name string, value ent.Value) err
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTags(v)
+		return nil
+	case systemdetailhistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case systemdetailhistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case systemdetailhistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case systemdetailhistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case systemdetailhistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case systemdetailhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case systemdetailhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case systemdetailhistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -125223,6 +142586,27 @@ func (m *SystemDetailHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(systemdetailhistory.FieldTags) {
 		fields = append(fields, systemdetailhistory.FieldTags)
 	}
+	if m.FieldCleared(systemdetailhistory.FieldSourceDefinitionID) {
+		fields = append(fields, systemdetailhistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(systemdetailhistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, systemdetailhistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(systemdetailhistory.FieldSourceInstanceID) {
+		fields = append(fields, systemdetailhistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(systemdetailhistory.FieldManagedBy) {
+		fields = append(fields, systemdetailhistory.FieldManagedBy)
+	}
+	if m.FieldCleared(systemdetailhistory.FieldIntegrationRunID) {
+		fields = append(fields, systemdetailhistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(systemdetailhistory.FieldSourceKey) {
+		fields = append(fields, systemdetailhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(systemdetailhistory.FieldExternalID) {
+		fields = append(fields, systemdetailhistory.FieldExternalID)
+	}
 	if m.FieldCleared(systemdetailhistory.FieldOwnerID) {
 		fields = append(fields, systemdetailhistory.FieldOwnerID)
 	}
@@ -125287,6 +142671,27 @@ func (m *SystemDetailHistoryMutation) ClearField(name string) error {
 		return nil
 	case systemdetailhistory.FieldTags:
 		m.ClearTags()
+		return nil
+	case systemdetailhistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case systemdetailhistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case systemdetailhistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case systemdetailhistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case systemdetailhistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case systemdetailhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case systemdetailhistory.FieldExternalID:
+		m.ClearExternalID()
 		return nil
 	case systemdetailhistory.FieldOwnerID:
 		m.ClearOwnerID()
@@ -125355,6 +142760,27 @@ func (m *SystemDetailHistoryMutation) ResetField(name string) error {
 		return nil
 	case systemdetailhistory.FieldTags:
 		m.ResetTags()
+		return nil
+	case systemdetailhistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case systemdetailhistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case systemdetailhistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case systemdetailhistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case systemdetailhistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case systemdetailhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case systemdetailhistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case systemdetailhistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -125454,6 +142880,13 @@ type TaskHistoryMutation struct {
 	display_id                   *string
 	tags                         *[]string
 	appendtags                   []string
+	source_definition_id         *string
+	source_definition_version    *string
+	source_instance_id           *string
+	managed_by                   *string
+	integration_run_id           *string
+	source_key                   *string
+	external_id                  *string
 	owner_id                     *string
 	task_kind_name               *string
 	task_kind_id                 *string
@@ -125479,7 +142912,6 @@ type TaskHistoryMutation struct {
 	priority                     *int
 	addpriority                  *int
 	source                       *string
-	source_key                   *string
 	idempotency_key              *string
 	external_reference_url       *[]string
 	appendexternal_reference_url []string
@@ -126157,6 +143589,349 @@ func (m *TaskHistoryMutation) ResetTags() {
 	m.tags = nil
 	m.appendtags = nil
 	delete(m.clearedFields, taskhistory.FieldTags)
+}
+
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *TaskHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *TaskHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the TaskHistory entity.
+// If the TaskHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *TaskHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[taskhistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *TaskHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[taskhistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *TaskHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, taskhistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *TaskHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *TaskHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the TaskHistory entity.
+// If the TaskHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *TaskHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[taskhistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *TaskHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[taskhistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *TaskHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, taskhistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *TaskHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *TaskHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the TaskHistory entity.
+// If the TaskHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *TaskHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[taskhistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *TaskHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[taskhistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *TaskHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, taskhistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *TaskHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *TaskHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the TaskHistory entity.
+// If the TaskHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *TaskHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[taskhistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *TaskHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[taskhistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *TaskHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, taskhistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *TaskHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *TaskHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the TaskHistory entity.
+// If the TaskHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *TaskHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[taskhistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *TaskHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[taskhistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *TaskHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, taskhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *TaskHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *TaskHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the TaskHistory entity.
+// If the TaskHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *TaskHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[taskhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *TaskHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[taskhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *TaskHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, taskhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *TaskHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *TaskHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the TaskHistory entity.
+// If the TaskHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TaskHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *TaskHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[taskhistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *TaskHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[taskhistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *TaskHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, taskhistory.FieldExternalID)
 }
 
 // SetOwnerID sets the "owner_id" field.
@@ -127244,55 +145019,6 @@ func (m *TaskHistoryMutation) ResetSource() {
 	delete(m.clearedFields, taskhistory.FieldSource)
 }
 
-// SetSourceKey sets the "source_key" field.
-func (m *TaskHistoryMutation) SetSourceKey(s string) {
-	m.source_key = &s
-}
-
-// SourceKey returns the value of the "source_key" field in the mutation.
-func (m *TaskHistoryMutation) SourceKey() (r string, exists bool) {
-	v := m.source_key
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceKey returns the old "source_key" field's value of the TaskHistory entity.
-// If the TaskHistory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *TaskHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceKey requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
-	}
-	return oldValue.SourceKey, nil
-}
-
-// ClearSourceKey clears the value of the "source_key" field.
-func (m *TaskHistoryMutation) ClearSourceKey() {
-	m.source_key = nil
-	m.clearedFields[taskhistory.FieldSourceKey] = struct{}{}
-}
-
-// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
-func (m *TaskHistoryMutation) SourceKeyCleared() bool {
-	_, ok := m.clearedFields[taskhistory.FieldSourceKey]
-	return ok
-}
-
-// ResetSourceKey resets all changes to the "source_key" field.
-func (m *TaskHistoryMutation) ResetSourceKey() {
-	m.source_key = nil
-	delete(m.clearedFields, taskhistory.FieldSourceKey)
-}
-
 // SetIdempotencyKey sets the "idempotency_key" field.
 func (m *TaskHistoryMutation) SetIdempotencyKey(s string) {
 	m.idempotency_key = &s
@@ -127490,7 +145216,7 @@ func (m *TaskHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TaskHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 39)
+	fields := make([]string, 0, 45)
 	if m.history_time != nil {
 		fields = append(fields, taskhistory.FieldHistoryTime)
 	}
@@ -127526,6 +145252,27 @@ func (m *TaskHistoryMutation) Fields() []string {
 	}
 	if m.tags != nil {
 		fields = append(fields, taskhistory.FieldTags)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, taskhistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, taskhistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, taskhistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, taskhistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, taskhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, taskhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, taskhistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, taskhistory.FieldOwnerID)
@@ -127596,9 +145343,6 @@ func (m *TaskHistoryMutation) Fields() []string {
 	if m.source != nil {
 		fields = append(fields, taskhistory.FieldSource)
 	}
-	if m.source_key != nil {
-		fields = append(fields, taskhistory.FieldSourceKey)
-	}
 	if m.idempotency_key != nil {
 		fields = append(fields, taskhistory.FieldIdempotencyKey)
 	}
@@ -127640,6 +145384,20 @@ func (m *TaskHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DisplayID()
 	case taskhistory.FieldTags:
 		return m.Tags()
+	case taskhistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case taskhistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case taskhistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case taskhistory.FieldManagedBy:
+		return m.ManagedBy()
+	case taskhistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case taskhistory.FieldSourceKey:
+		return m.SourceKey()
+	case taskhistory.FieldExternalID:
+		return m.ExternalID()
 	case taskhistory.FieldOwnerID:
 		return m.OwnerID()
 	case taskhistory.FieldTaskKindName:
@@ -127686,8 +145444,6 @@ func (m *TaskHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.Priority()
 	case taskhistory.FieldSource:
 		return m.Source()
-	case taskhistory.FieldSourceKey:
-		return m.SourceKey()
 	case taskhistory.FieldIdempotencyKey:
 		return m.IdempotencyKey()
 	case taskhistory.FieldExternalReferenceURL:
@@ -127727,6 +145483,20 @@ func (m *TaskHistoryMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldDisplayID(ctx)
 	case taskhistory.FieldTags:
 		return m.OldTags(ctx)
+	case taskhistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case taskhistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case taskhistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case taskhistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case taskhistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case taskhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case taskhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case taskhistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case taskhistory.FieldTaskKindName:
@@ -127773,8 +145543,6 @@ func (m *TaskHistoryMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldPriority(ctx)
 	case taskhistory.FieldSource:
 		return m.OldSource(ctx)
-	case taskhistory.FieldSourceKey:
-		return m.OldSourceKey(ctx)
 	case taskhistory.FieldIdempotencyKey:
 		return m.OldIdempotencyKey(ctx)
 	case taskhistory.FieldExternalReferenceURL:
@@ -127873,6 +145641,55 @@ func (m *TaskHistoryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTags(v)
+		return nil
+	case taskhistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case taskhistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case taskhistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case taskhistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case taskhistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case taskhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case taskhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case taskhistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -128035,13 +145852,6 @@ func (m *TaskHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSource(v)
 		return nil
-	case taskhistory.FieldSourceKey:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceKey(v)
-		return nil
 	case taskhistory.FieldIdempotencyKey:
 		v, ok := value.(string)
 		if !ok {
@@ -128135,6 +145945,27 @@ func (m *TaskHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(taskhistory.FieldTags) {
 		fields = append(fields, taskhistory.FieldTags)
 	}
+	if m.FieldCleared(taskhistory.FieldSourceDefinitionID) {
+		fields = append(fields, taskhistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(taskhistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, taskhistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(taskhistory.FieldSourceInstanceID) {
+		fields = append(fields, taskhistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(taskhistory.FieldManagedBy) {
+		fields = append(fields, taskhistory.FieldManagedBy)
+	}
+	if m.FieldCleared(taskhistory.FieldIntegrationRunID) {
+		fields = append(fields, taskhistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(taskhistory.FieldSourceKey) {
+		fields = append(fields, taskhistory.FieldSourceKey)
+	}
+	if m.FieldCleared(taskhistory.FieldExternalID) {
+		fields = append(fields, taskhistory.FieldExternalID)
+	}
 	if m.FieldCleared(taskhistory.FieldOwnerID) {
 		fields = append(fields, taskhistory.FieldOwnerID)
 	}
@@ -128186,9 +146017,6 @@ func (m *TaskHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(taskhistory.FieldSource) {
 		fields = append(fields, taskhistory.FieldSource)
 	}
-	if m.FieldCleared(taskhistory.FieldSourceKey) {
-		fields = append(fields, taskhistory.FieldSourceKey)
-	}
 	if m.FieldCleared(taskhistory.FieldIdempotencyKey) {
 		fields = append(fields, taskhistory.FieldIdempotencyKey)
 	}
@@ -128238,6 +146066,27 @@ func (m *TaskHistoryMutation) ClearField(name string) error {
 		return nil
 	case taskhistory.FieldTags:
 		m.ClearTags()
+		return nil
+	case taskhistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case taskhistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case taskhistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case taskhistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case taskhistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case taskhistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case taskhistory.FieldExternalID:
+		m.ClearExternalID()
 		return nil
 	case taskhistory.FieldOwnerID:
 		m.ClearOwnerID()
@@ -128289,9 +146138,6 @@ func (m *TaskHistoryMutation) ClearField(name string) error {
 		return nil
 	case taskhistory.FieldSource:
 		m.ClearSource()
-		return nil
-	case taskhistory.FieldSourceKey:
-		m.ClearSourceKey()
 		return nil
 	case taskhistory.FieldIdempotencyKey:
 		m.ClearIdempotencyKey()
@@ -128345,6 +146191,27 @@ func (m *TaskHistoryMutation) ResetField(name string) error {
 		return nil
 	case taskhistory.FieldTags:
 		m.ResetTags()
+		return nil
+	case taskhistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case taskhistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case taskhistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case taskhistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case taskhistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case taskhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case taskhistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case taskhistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -128415,9 +146282,6 @@ func (m *TaskHistoryMutation) ResetField(name string) error {
 	case taskhistory.FieldSource:
 		m.ResetSource()
 		return nil
-	case taskhistory.FieldSourceKey:
-		m.ResetSourceKey()
-		return nil
 	case taskhistory.FieldIdempotencyKey:
 		m.ResetIdempotencyKey()
 		return nil
@@ -128482,41 +146346,48 @@ func (m *TaskHistoryMutation) ResetEdge(name string) error {
 // TemplateHistoryMutation represents an operation that mutates the TemplateHistory nodes in the graph.
 type TemplateHistoryMutation struct {
 	config
-	op                      Op
-	typ                     string
-	id                      *string
-	history_time            *time.Time
-	ref                     *string
-	operation               *history.OpType
-	created_at              *time.Time
-	updated_at              *time.Time
-	created_by              *string
-	updated_by              *string
-	updated_by_impersonator *string
-	deleted_at              *time.Time
-	deleted_by              *string
-	tags                    *[]string
-	appendtags              []string
-	owner_id                *string
-	system_owned            *bool
-	internal_notes          *string
-	system_internal_id      *string
-	environment_name        *string
-	environment_id          *string
-	scope_name              *string
-	scope_id                *string
-	name                    *string
-	template_type           *enums.DocumentType
-	description             *string
-	kind                    *enums.TemplateKind
-	jsonconfig              *map[string]interface{}
-	uischema                *map[string]interface{}
-	trust_center_id         *string
-	transform_configuration *models.TemplateProjectionConfig
-	clearedFields           map[string]struct{}
-	done                    bool
-	oldValue                func(context.Context) (*TemplateHistory, error)
-	predicates              []predicate.TemplateHistory
+	op                        Op
+	typ                       string
+	id                        *string
+	history_time              *time.Time
+	ref                       *string
+	operation                 *history.OpType
+	created_at                *time.Time
+	updated_at                *time.Time
+	created_by                *string
+	updated_by                *string
+	updated_by_impersonator   *string
+	deleted_at                *time.Time
+	deleted_by                *string
+	tags                      *[]string
+	appendtags                []string
+	source_definition_id      *string
+	source_definition_version *string
+	source_instance_id        *string
+	managed_by                *string
+	integration_run_id        *string
+	source_key                *string
+	external_id               *string
+	owner_id                  *string
+	system_owned              *bool
+	internal_notes            *string
+	system_internal_id        *string
+	environment_name          *string
+	environment_id            *string
+	scope_name                *string
+	scope_id                  *string
+	name                      *string
+	template_type             *enums.DocumentType
+	description               *string
+	kind                      *enums.TemplateKind
+	jsonconfig                *map[string]interface{}
+	uischema                  *map[string]interface{}
+	trust_center_id           *string
+	transform_configuration   *models.TemplateProjectionConfig
+	clearedFields             map[string]struct{}
+	done                      bool
+	oldValue                  func(context.Context) (*TemplateHistory, error)
+	predicates                []predicate.TemplateHistory
 }
 
 var _ ent.Mutation = (*TemplateHistoryMutation)(nil)
@@ -129150,6 +147021,349 @@ func (m *TemplateHistoryMutation) ResetTags() {
 	m.tags = nil
 	m.appendtags = nil
 	delete(m.clearedFields, templatehistory.FieldTags)
+}
+
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *TemplateHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *TemplateHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the TemplateHistory entity.
+// If the TemplateHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *TemplateHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[templatehistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *TemplateHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[templatehistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *TemplateHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, templatehistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *TemplateHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *TemplateHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the TemplateHistory entity.
+// If the TemplateHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *TemplateHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[templatehistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *TemplateHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[templatehistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *TemplateHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, templatehistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *TemplateHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *TemplateHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the TemplateHistory entity.
+// If the TemplateHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *TemplateHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[templatehistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *TemplateHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[templatehistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *TemplateHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, templatehistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *TemplateHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *TemplateHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the TemplateHistory entity.
+// If the TemplateHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *TemplateHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[templatehistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *TemplateHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[templatehistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *TemplateHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, templatehistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *TemplateHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *TemplateHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the TemplateHistory entity.
+// If the TemplateHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *TemplateHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[templatehistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *TemplateHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[templatehistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *TemplateHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, templatehistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *TemplateHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *TemplateHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the TemplateHistory entity.
+// If the TemplateHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *TemplateHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[templatehistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *TemplateHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[templatehistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *TemplateHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, templatehistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *TemplateHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *TemplateHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the TemplateHistory entity.
+// If the TemplateHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *TemplateHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[templatehistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *TemplateHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[templatehistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *TemplateHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, templatehistory.FieldExternalID)
 }
 
 // SetOwnerID sets the "owner_id" field.
@@ -129931,7 +148145,7 @@ func (m *TemplateHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TemplateHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 27)
+	fields := make([]string, 0, 34)
 	if m.history_time != nil {
 		fields = append(fields, templatehistory.FieldHistoryTime)
 	}
@@ -129964,6 +148178,27 @@ func (m *TemplateHistoryMutation) Fields() []string {
 	}
 	if m.tags != nil {
 		fields = append(fields, templatehistory.FieldTags)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, templatehistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, templatehistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, templatehistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, templatehistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, templatehistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, templatehistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, templatehistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, templatehistory.FieldOwnerID)
@@ -130043,6 +148278,20 @@ func (m *TemplateHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DeletedBy()
 	case templatehistory.FieldTags:
 		return m.Tags()
+	case templatehistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case templatehistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case templatehistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case templatehistory.FieldManagedBy:
+		return m.ManagedBy()
+	case templatehistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case templatehistory.FieldSourceKey:
+		return m.SourceKey()
+	case templatehistory.FieldExternalID:
+		return m.ExternalID()
 	case templatehistory.FieldOwnerID:
 		return m.OwnerID()
 	case templatehistory.FieldSystemOwned:
@@ -130106,6 +148355,20 @@ func (m *TemplateHistoryMutation) OldField(ctx context.Context, name string) (en
 		return m.OldDeletedBy(ctx)
 	case templatehistory.FieldTags:
 		return m.OldTags(ctx)
+	case templatehistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case templatehistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case templatehistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case templatehistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case templatehistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case templatehistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case templatehistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case templatehistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case templatehistory.FieldSystemOwned:
@@ -130223,6 +148486,55 @@ func (m *TemplateHistoryMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTags(v)
+		return nil
+	case templatehistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case templatehistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case templatehistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case templatehistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case templatehistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case templatehistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case templatehistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case templatehistory.FieldOwnerID:
 		v, ok := value.(string)
@@ -130393,6 +148705,27 @@ func (m *TemplateHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(templatehistory.FieldTags) {
 		fields = append(fields, templatehistory.FieldTags)
 	}
+	if m.FieldCleared(templatehistory.FieldSourceDefinitionID) {
+		fields = append(fields, templatehistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(templatehistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, templatehistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(templatehistory.FieldSourceInstanceID) {
+		fields = append(fields, templatehistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(templatehistory.FieldManagedBy) {
+		fields = append(fields, templatehistory.FieldManagedBy)
+	}
+	if m.FieldCleared(templatehistory.FieldIntegrationRunID) {
+		fields = append(fields, templatehistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(templatehistory.FieldSourceKey) {
+		fields = append(fields, templatehistory.FieldSourceKey)
+	}
+	if m.FieldCleared(templatehistory.FieldExternalID) {
+		fields = append(fields, templatehistory.FieldExternalID)
+	}
 	if m.FieldCleared(templatehistory.FieldOwnerID) {
 		fields = append(fields, templatehistory.FieldOwnerID)
 	}
@@ -130473,6 +148806,27 @@ func (m *TemplateHistoryMutation) ClearField(name string) error {
 	case templatehistory.FieldTags:
 		m.ClearTags()
 		return nil
+	case templatehistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case templatehistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case templatehistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case templatehistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case templatehistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case templatehistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case templatehistory.FieldExternalID:
+		m.ClearExternalID()
+		return nil
 	case templatehistory.FieldOwnerID:
 		m.ClearOwnerID()
 		return nil
@@ -130552,6 +148906,27 @@ func (m *TemplateHistoryMutation) ResetField(name string) error {
 		return nil
 	case templatehistory.FieldTags:
 		m.ResetTags()
+		return nil
+	case templatehistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case templatehistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case templatehistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case templatehistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case templatehistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case templatehistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case templatehistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case templatehistory.FieldOwnerID:
 		m.ResetOwnerID()
@@ -138113,6 +156488,7 @@ type TrustCenterNDARequestHistoryMutation struct {
 	status                  *enums.TrustCenterNDARequestStatus
 	approved_at             *models.DateTime
 	approved_by_user_id     *string
+	auto_approved           *bool
 	signed_at               *models.DateTime
 	document_data_id        *string
 	file_id                 *string
@@ -139206,6 +157582,55 @@ func (m *TrustCenterNDARequestHistoryMutation) ResetApprovedByUserID() {
 	delete(m.clearedFields, trustcenterndarequesthistory.FieldApprovedByUserID)
 }
 
+// SetAutoApproved sets the "auto_approved" field.
+func (m *TrustCenterNDARequestHistoryMutation) SetAutoApproved(b bool) {
+	m.auto_approved = &b
+}
+
+// AutoApproved returns the value of the "auto_approved" field in the mutation.
+func (m *TrustCenterNDARequestHistoryMutation) AutoApproved() (r bool, exists bool) {
+	v := m.auto_approved
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutoApproved returns the old "auto_approved" field's value of the TrustCenterNDARequestHistory entity.
+// If the TrustCenterNDARequestHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterNDARequestHistoryMutation) OldAutoApproved(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutoApproved is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutoApproved requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutoApproved: %w", err)
+	}
+	return oldValue.AutoApproved, nil
+}
+
+// ClearAutoApproved clears the value of the "auto_approved" field.
+func (m *TrustCenterNDARequestHistoryMutation) ClearAutoApproved() {
+	m.auto_approved = nil
+	m.clearedFields[trustcenterndarequesthistory.FieldAutoApproved] = struct{}{}
+}
+
+// AutoApprovedCleared returns if the "auto_approved" field was cleared in this mutation.
+func (m *TrustCenterNDARequestHistoryMutation) AutoApprovedCleared() bool {
+	_, ok := m.clearedFields[trustcenterndarequesthistory.FieldAutoApproved]
+	return ok
+}
+
+// ResetAutoApproved resets all changes to the "auto_approved" field.
+func (m *TrustCenterNDARequestHistoryMutation) ResetAutoApproved() {
+	m.auto_approved = nil
+	delete(m.clearedFields, trustcenterndarequesthistory.FieldAutoApproved)
+}
+
 // SetSignedAt sets the "signed_at" field.
 func (m *TrustCenterNDARequestHistoryMutation) SetSignedAt(mt models.DateTime) {
 	m.signed_at = &mt
@@ -139387,7 +157812,7 @@ func (m *TrustCenterNDARequestHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TrustCenterNDARequestHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 24)
+	fields := make([]string, 0, 25)
 	if m.history_time != nil {
 		fields = append(fields, trustcenterndarequesthistory.FieldHistoryTime)
 	}
@@ -139451,6 +157876,9 @@ func (m *TrustCenterNDARequestHistoryMutation) Fields() []string {
 	if m.approved_by_user_id != nil {
 		fields = append(fields, trustcenterndarequesthistory.FieldApprovedByUserID)
 	}
+	if m.auto_approved != nil {
+		fields = append(fields, trustcenterndarequesthistory.FieldAutoApproved)
+	}
 	if m.signed_at != nil {
 		fields = append(fields, trustcenterndarequesthistory.FieldSignedAt)
 	}
@@ -139510,6 +157938,8 @@ func (m *TrustCenterNDARequestHistoryMutation) Field(name string) (ent.Value, bo
 		return m.ApprovedAt()
 	case trustcenterndarequesthistory.FieldApprovedByUserID:
 		return m.ApprovedByUserID()
+	case trustcenterndarequesthistory.FieldAutoApproved:
+		return m.AutoApproved()
 	case trustcenterndarequesthistory.FieldSignedAt:
 		return m.SignedAt()
 	case trustcenterndarequesthistory.FieldDocumentDataID:
@@ -139567,6 +157997,8 @@ func (m *TrustCenterNDARequestHistoryMutation) OldField(ctx context.Context, nam
 		return m.OldApprovedAt(ctx)
 	case trustcenterndarequesthistory.FieldApprovedByUserID:
 		return m.OldApprovedByUserID(ctx)
+	case trustcenterndarequesthistory.FieldAutoApproved:
+		return m.OldAutoApproved(ctx)
 	case trustcenterndarequesthistory.FieldSignedAt:
 		return m.OldSignedAt(ctx)
 	case trustcenterndarequesthistory.FieldDocumentDataID:
@@ -139729,6 +158161,13 @@ func (m *TrustCenterNDARequestHistoryMutation) SetField(name string, value ent.V
 		}
 		m.SetApprovedByUserID(v)
 		return nil
+	case trustcenterndarequesthistory.FieldAutoApproved:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutoApproved(v)
+		return nil
 	case trustcenterndarequesthistory.FieldSignedAt:
 		v, ok := value.(models.DateTime)
 		if !ok {
@@ -139828,6 +158267,9 @@ func (m *TrustCenterNDARequestHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(trustcenterndarequesthistory.FieldApprovedByUserID) {
 		fields = append(fields, trustcenterndarequesthistory.FieldApprovedByUserID)
 	}
+	if m.FieldCleared(trustcenterndarequesthistory.FieldAutoApproved) {
+		fields = append(fields, trustcenterndarequesthistory.FieldAutoApproved)
+	}
 	if m.FieldCleared(trustcenterndarequesthistory.FieldSignedAt) {
 		fields = append(fields, trustcenterndarequesthistory.FieldSignedAt)
 	}
@@ -139898,6 +158340,9 @@ func (m *TrustCenterNDARequestHistoryMutation) ClearField(name string) error {
 		return nil
 	case trustcenterndarequesthistory.FieldApprovedByUserID:
 		m.ClearApprovedByUserID()
+		return nil
+	case trustcenterndarequesthistory.FieldAutoApproved:
+		m.ClearAutoApproved()
 		return nil
 	case trustcenterndarequesthistory.FieldSignedAt:
 		m.ClearSignedAt()
@@ -139978,6 +158423,9 @@ func (m *TrustCenterNDARequestHistoryMutation) ResetField(name string) error {
 		return nil
 	case trustcenterndarequesthistory.FieldApprovedByUserID:
 		m.ResetApprovedByUserID()
+		return nil
+	case trustcenterndarequesthistory.FieldAutoApproved:
+		m.ResetAutoApproved()
 		return nil
 	case trustcenterndarequesthistory.FieldSignedAt:
 		m.ResetSignedAt()
@@ -140085,6 +158533,9 @@ type TrustCenterSettingHistoryMutation struct {
 	nda_approver_group_id                     *string
 	status_page_url                           *string
 	noindex_default_domain                    *bool
+	enable_auto_approval                      *bool
+	auto_approval_rules                       *models.TrustCenterNDARequestSetting
+	disable_default_domain                    *bool
 	clearedFields                             map[string]struct{}
 	done                                      bool
 	oldValue                                  func(context.Context) (*TrustCenterSettingHistory, error)
@@ -142080,6 +160531,153 @@ func (m *TrustCenterSettingHistoryMutation) ResetNoindexDefaultDomain() {
 	delete(m.clearedFields, trustcentersettinghistory.FieldNoindexDefaultDomain)
 }
 
+// SetEnableAutoApproval sets the "enable_auto_approval" field.
+func (m *TrustCenterSettingHistoryMutation) SetEnableAutoApproval(b bool) {
+	m.enable_auto_approval = &b
+}
+
+// EnableAutoApproval returns the value of the "enable_auto_approval" field in the mutation.
+func (m *TrustCenterSettingHistoryMutation) EnableAutoApproval() (r bool, exists bool) {
+	v := m.enable_auto_approval
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnableAutoApproval returns the old "enable_auto_approval" field's value of the TrustCenterSettingHistory entity.
+// If the TrustCenterSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingHistoryMutation) OldEnableAutoApproval(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnableAutoApproval is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnableAutoApproval requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnableAutoApproval: %w", err)
+	}
+	return oldValue.EnableAutoApproval, nil
+}
+
+// ClearEnableAutoApproval clears the value of the "enable_auto_approval" field.
+func (m *TrustCenterSettingHistoryMutation) ClearEnableAutoApproval() {
+	m.enable_auto_approval = nil
+	m.clearedFields[trustcentersettinghistory.FieldEnableAutoApproval] = struct{}{}
+}
+
+// EnableAutoApprovalCleared returns if the "enable_auto_approval" field was cleared in this mutation.
+func (m *TrustCenterSettingHistoryMutation) EnableAutoApprovalCleared() bool {
+	_, ok := m.clearedFields[trustcentersettinghistory.FieldEnableAutoApproval]
+	return ok
+}
+
+// ResetEnableAutoApproval resets all changes to the "enable_auto_approval" field.
+func (m *TrustCenterSettingHistoryMutation) ResetEnableAutoApproval() {
+	m.enable_auto_approval = nil
+	delete(m.clearedFields, trustcentersettinghistory.FieldEnableAutoApproval)
+}
+
+// SetAutoApprovalRules sets the "auto_approval_rules" field.
+func (m *TrustCenterSettingHistoryMutation) SetAutoApprovalRules(mcnrs models.TrustCenterNDARequestSetting) {
+	m.auto_approval_rules = &mcnrs
+}
+
+// AutoApprovalRules returns the value of the "auto_approval_rules" field in the mutation.
+func (m *TrustCenterSettingHistoryMutation) AutoApprovalRules() (r models.TrustCenterNDARequestSetting, exists bool) {
+	v := m.auto_approval_rules
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutoApprovalRules returns the old "auto_approval_rules" field's value of the TrustCenterSettingHistory entity.
+// If the TrustCenterSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingHistoryMutation) OldAutoApprovalRules(ctx context.Context) (v models.TrustCenterNDARequestSetting, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutoApprovalRules is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutoApprovalRules requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutoApprovalRules: %w", err)
+	}
+	return oldValue.AutoApprovalRules, nil
+}
+
+// ClearAutoApprovalRules clears the value of the "auto_approval_rules" field.
+func (m *TrustCenterSettingHistoryMutation) ClearAutoApprovalRules() {
+	m.auto_approval_rules = nil
+	m.clearedFields[trustcentersettinghistory.FieldAutoApprovalRules] = struct{}{}
+}
+
+// AutoApprovalRulesCleared returns if the "auto_approval_rules" field was cleared in this mutation.
+func (m *TrustCenterSettingHistoryMutation) AutoApprovalRulesCleared() bool {
+	_, ok := m.clearedFields[trustcentersettinghistory.FieldAutoApprovalRules]
+	return ok
+}
+
+// ResetAutoApprovalRules resets all changes to the "auto_approval_rules" field.
+func (m *TrustCenterSettingHistoryMutation) ResetAutoApprovalRules() {
+	m.auto_approval_rules = nil
+	delete(m.clearedFields, trustcentersettinghistory.FieldAutoApprovalRules)
+}
+
+// SetDisableDefaultDomain sets the "disable_default_domain" field.
+func (m *TrustCenterSettingHistoryMutation) SetDisableDefaultDomain(b bool) {
+	m.disable_default_domain = &b
+}
+
+// DisableDefaultDomain returns the value of the "disable_default_domain" field in the mutation.
+func (m *TrustCenterSettingHistoryMutation) DisableDefaultDomain() (r bool, exists bool) {
+	v := m.disable_default_domain
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDisableDefaultDomain returns the old "disable_default_domain" field's value of the TrustCenterSettingHistory entity.
+// If the TrustCenterSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingHistoryMutation) OldDisableDefaultDomain(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDisableDefaultDomain is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDisableDefaultDomain requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDisableDefaultDomain: %w", err)
+	}
+	return oldValue.DisableDefaultDomain, nil
+}
+
+// ClearDisableDefaultDomain clears the value of the "disable_default_domain" field.
+func (m *TrustCenterSettingHistoryMutation) ClearDisableDefaultDomain() {
+	m.disable_default_domain = nil
+	m.clearedFields[trustcentersettinghistory.FieldDisableDefaultDomain] = struct{}{}
+}
+
+// DisableDefaultDomainCleared returns if the "disable_default_domain" field was cleared in this mutation.
+func (m *TrustCenterSettingHistoryMutation) DisableDefaultDomainCleared() bool {
+	_, ok := m.clearedFields[trustcentersettinghistory.FieldDisableDefaultDomain]
+	return ok
+}
+
+// ResetDisableDefaultDomain resets all changes to the "disable_default_domain" field.
+func (m *TrustCenterSettingHistoryMutation) ResetDisableDefaultDomain() {
+	m.disable_default_domain = nil
+	delete(m.clearedFields, trustcentersettinghistory.FieldDisableDefaultDomain)
+}
+
 // Where appends a list predicates to the TrustCenterSettingHistoryMutation builder.
 func (m *TrustCenterSettingHistoryMutation) Where(ps ...predicate.TrustCenterSettingHistory) {
 	m.predicates = append(m.predicates, ps...)
@@ -142114,7 +160712,7 @@ func (m *TrustCenterSettingHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TrustCenterSettingHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 39)
+	fields := make([]string, 0, 42)
 	if m.history_time != nil {
 		fields = append(fields, trustcentersettinghistory.FieldHistoryTime)
 	}
@@ -142232,6 +160830,15 @@ func (m *TrustCenterSettingHistoryMutation) Fields() []string {
 	if m.noindex_default_domain != nil {
 		fields = append(fields, trustcentersettinghistory.FieldNoindexDefaultDomain)
 	}
+	if m.enable_auto_approval != nil {
+		fields = append(fields, trustcentersettinghistory.FieldEnableAutoApproval)
+	}
+	if m.auto_approval_rules != nil {
+		fields = append(fields, trustcentersettinghistory.FieldAutoApprovalRules)
+	}
+	if m.disable_default_domain != nil {
+		fields = append(fields, trustcentersettinghistory.FieldDisableDefaultDomain)
+	}
 	return fields
 }
 
@@ -142318,6 +160925,12 @@ func (m *TrustCenterSettingHistoryMutation) Field(name string) (ent.Value, bool)
 		return m.StatusPageURL()
 	case trustcentersettinghistory.FieldNoindexDefaultDomain:
 		return m.NoindexDefaultDomain()
+	case trustcentersettinghistory.FieldEnableAutoApproval:
+		return m.EnableAutoApproval()
+	case trustcentersettinghistory.FieldAutoApprovalRules:
+		return m.AutoApprovalRules()
+	case trustcentersettinghistory.FieldDisableDefaultDomain:
+		return m.DisableDefaultDomain()
 	}
 	return nil, false
 }
@@ -142405,6 +161018,12 @@ func (m *TrustCenterSettingHistoryMutation) OldField(ctx context.Context, name s
 		return m.OldStatusPageURL(ctx)
 	case trustcentersettinghistory.FieldNoindexDefaultDomain:
 		return m.OldNoindexDefaultDomain(ctx)
+	case trustcentersettinghistory.FieldEnableAutoApproval:
+		return m.OldEnableAutoApproval(ctx)
+	case trustcentersettinghistory.FieldAutoApprovalRules:
+		return m.OldAutoApprovalRules(ctx)
+	case trustcentersettinghistory.FieldDisableDefaultDomain:
+		return m.OldDisableDefaultDomain(ctx)
 	}
 	return nil, fmt.Errorf("unknown TrustCenterSettingHistory field %s", name)
 }
@@ -142687,6 +161306,27 @@ func (m *TrustCenterSettingHistoryMutation) SetField(name string, value ent.Valu
 		}
 		m.SetNoindexDefaultDomain(v)
 		return nil
+	case trustcentersettinghistory.FieldEnableAutoApproval:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnableAutoApproval(v)
+		return nil
+	case trustcentersettinghistory.FieldAutoApprovalRules:
+		v, ok := value.(models.TrustCenterNDARequestSetting)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutoApprovalRules(v)
+		return nil
+	case trustcentersettinghistory.FieldDisableDefaultDomain:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDisableDefaultDomain(v)
+		return nil
 	}
 	return fmt.Errorf("unknown TrustCenterSettingHistory field %s", name)
 }
@@ -142828,6 +161468,15 @@ func (m *TrustCenterSettingHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(trustcentersettinghistory.FieldNoindexDefaultDomain) {
 		fields = append(fields, trustcentersettinghistory.FieldNoindexDefaultDomain)
 	}
+	if m.FieldCleared(trustcentersettinghistory.FieldEnableAutoApproval) {
+		fields = append(fields, trustcentersettinghistory.FieldEnableAutoApproval)
+	}
+	if m.FieldCleared(trustcentersettinghistory.FieldAutoApprovalRules) {
+		fields = append(fields, trustcentersettinghistory.FieldAutoApprovalRules)
+	}
+	if m.FieldCleared(trustcentersettinghistory.FieldDisableDefaultDomain) {
+		fields = append(fields, trustcentersettinghistory.FieldDisableDefaultDomain)
+	}
 	return fields
 }
 
@@ -142953,6 +161602,15 @@ func (m *TrustCenterSettingHistoryMutation) ClearField(name string) error {
 	case trustcentersettinghistory.FieldNoindexDefaultDomain:
 		m.ClearNoindexDefaultDomain()
 		return nil
+	case trustcentersettinghistory.FieldEnableAutoApproval:
+		m.ClearEnableAutoApproval()
+		return nil
+	case trustcentersettinghistory.FieldAutoApprovalRules:
+		m.ClearAutoApprovalRules()
+		return nil
+	case trustcentersettinghistory.FieldDisableDefaultDomain:
+		m.ClearDisableDefaultDomain()
+		return nil
 	}
 	return fmt.Errorf("unknown TrustCenterSettingHistory nullable field %s", name)
 }
@@ -143077,6 +161735,15 @@ func (m *TrustCenterSettingHistoryMutation) ResetField(name string) error {
 		return nil
 	case trustcentersettinghistory.FieldNoindexDefaultDomain:
 		m.ResetNoindexDefaultDomain()
+		return nil
+	case trustcentersettinghistory.FieldEnableAutoApproval:
+		m.ResetEnableAutoApproval()
+		return nil
+	case trustcentersettinghistory.FieldAutoApprovalRules:
+		m.ResetAutoApprovalRules()
+		return nil
+	case trustcentersettinghistory.FieldDisableDefaultDomain:
+		m.ResetDisableDefaultDomain()
 		return nil
 	}
 	return fmt.Errorf("unknown TrustCenterSettingHistory field %s", name)
@@ -150460,40 +169127,47 @@ func (m *UserSettingHistoryMutation) ResetEdge(name string) error {
 // VendorRiskScoreHistoryMutation represents an operation that mutates the VendorRiskScoreHistory nodes in the graph.
 type VendorRiskScoreHistoryMutation struct {
 	config
-	op                       Op
-	typ                      string
-	id                       *string
-	history_time             *time.Time
-	ref                      *string
-	operation                *history.OpType
-	created_at               *time.Time
-	updated_at               *time.Time
-	created_by               *string
-	updated_by               *string
-	updated_by_impersonator  *string
-	deleted_at               *time.Time
-	deleted_by               *string
-	tags                     *[]string
-	appendtags               []string
-	owner_id                 *string
-	question_key             *string
-	question_name            *string
-	question_description     *string
-	question_category        *enums.VendorScoringCategory
-	answer_type              *enums.VendorScoringAnswerType
-	impact                   *enums.VendorRiskImpact
-	likelihood               *enums.VendorRiskLikelihood
-	score                    *float64
-	addscore                 *float64
-	answer                   *string
-	notes                    *string
-	vendor_scoring_config_id *string
-	entity_id                *string
-	assessment_response_id   *string
-	clearedFields            map[string]struct{}
-	done                     bool
-	oldValue                 func(context.Context) (*VendorRiskScoreHistory, error)
-	predicates               []predicate.VendorRiskScoreHistory
+	op                        Op
+	typ                       string
+	id                        *string
+	history_time              *time.Time
+	ref                       *string
+	operation                 *history.OpType
+	created_at                *time.Time
+	updated_at                *time.Time
+	created_by                *string
+	updated_by                *string
+	updated_by_impersonator   *string
+	deleted_at                *time.Time
+	deleted_by                *string
+	tags                      *[]string
+	appendtags                []string
+	owner_id                  *string
+	source_definition_id      *string
+	source_definition_version *string
+	source_instance_id        *string
+	managed_by                *string
+	integration_run_id        *string
+	source_key                *string
+	external_id               *string
+	question_key              *string
+	question_name             *string
+	question_description      *string
+	question_category         *enums.VendorScoringCategory
+	answer_type               *enums.VendorScoringAnswerType
+	impact                    *enums.VendorRiskImpact
+	likelihood                *enums.VendorRiskLikelihood
+	score                     *float64
+	addscore                  *float64
+	answer                    *string
+	notes                     *string
+	vendor_scoring_config_id  *string
+	entity_id                 *string
+	assessment_response_id    *string
+	clearedFields             map[string]struct{}
+	done                      bool
+	oldValue                  func(context.Context) (*VendorRiskScoreHistory, error)
+	predicates                []predicate.VendorRiskScoreHistory
 }
 
 var _ ent.Mutation = (*VendorRiskScoreHistoryMutation)(nil)
@@ -151178,6 +169852,349 @@ func (m *VendorRiskScoreHistoryMutation) ResetOwnerID() {
 	delete(m.clearedFields, vendorriskscorehistory.FieldOwnerID)
 }
 
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *VendorRiskScoreHistoryMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *VendorRiskScoreHistoryMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the VendorRiskScoreHistory entity.
+// If the VendorRiskScoreHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VendorRiskScoreHistoryMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *VendorRiskScoreHistoryMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[vendorriskscorehistory.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *VendorRiskScoreHistoryMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[vendorriskscorehistory.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *VendorRiskScoreHistoryMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, vendorriskscorehistory.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *VendorRiskScoreHistoryMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *VendorRiskScoreHistoryMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the VendorRiskScoreHistory entity.
+// If the VendorRiskScoreHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VendorRiskScoreHistoryMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *VendorRiskScoreHistoryMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[vendorriskscorehistory.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *VendorRiskScoreHistoryMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[vendorriskscorehistory.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *VendorRiskScoreHistoryMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, vendorriskscorehistory.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *VendorRiskScoreHistoryMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *VendorRiskScoreHistoryMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the VendorRiskScoreHistory entity.
+// If the VendorRiskScoreHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VendorRiskScoreHistoryMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *VendorRiskScoreHistoryMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[vendorriskscorehistory.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *VendorRiskScoreHistoryMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[vendorriskscorehistory.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *VendorRiskScoreHistoryMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, vendorriskscorehistory.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *VendorRiskScoreHistoryMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *VendorRiskScoreHistoryMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the VendorRiskScoreHistory entity.
+// If the VendorRiskScoreHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VendorRiskScoreHistoryMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *VendorRiskScoreHistoryMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[vendorriskscorehistory.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *VendorRiskScoreHistoryMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[vendorriskscorehistory.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *VendorRiskScoreHistoryMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, vendorriskscorehistory.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *VendorRiskScoreHistoryMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *VendorRiskScoreHistoryMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the VendorRiskScoreHistory entity.
+// If the VendorRiskScoreHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VendorRiskScoreHistoryMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *VendorRiskScoreHistoryMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[vendorriskscorehistory.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *VendorRiskScoreHistoryMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[vendorriskscorehistory.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *VendorRiskScoreHistoryMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, vendorriskscorehistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *VendorRiskScoreHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *VendorRiskScoreHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the VendorRiskScoreHistory entity.
+// If the VendorRiskScoreHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VendorRiskScoreHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *VendorRiskScoreHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[vendorriskscorehistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *VendorRiskScoreHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[vendorriskscorehistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *VendorRiskScoreHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, vendorriskscorehistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *VendorRiskScoreHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *VendorRiskScoreHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the VendorRiskScoreHistory entity.
+// If the VendorRiskScoreHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VendorRiskScoreHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ClearExternalID clears the value of the "external_id" field.
+func (m *VendorRiskScoreHistoryMutation) ClearExternalID() {
+	m.external_id = nil
+	m.clearedFields[vendorriskscorehistory.FieldExternalID] = struct{}{}
+}
+
+// ExternalIDCleared returns if the "external_id" field was cleared in this mutation.
+func (m *VendorRiskScoreHistoryMutation) ExternalIDCleared() bool {
+	_, ok := m.clearedFields[vendorriskscorehistory.FieldExternalID]
+	return ok
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *VendorRiskScoreHistoryMutation) ResetExternalID() {
+	m.external_id = nil
+	delete(m.clearedFields, vendorriskscorehistory.FieldExternalID)
+}
+
 // SetQuestionKey sets the "question_key" field.
 func (m *VendorRiskScoreHistoryMutation) SetQuestionKey(s string) {
 	m.question_key = &s
@@ -151765,7 +170782,7 @@ func (m *VendorRiskScoreHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *VendorRiskScoreHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 25)
+	fields := make([]string, 0, 32)
 	if m.history_time != nil {
 		fields = append(fields, vendorriskscorehistory.FieldHistoryTime)
 	}
@@ -151801,6 +170818,27 @@ func (m *VendorRiskScoreHistoryMutation) Fields() []string {
 	}
 	if m.owner_id != nil {
 		fields = append(fields, vendorriskscorehistory.FieldOwnerID)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, vendorriskscorehistory.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, vendorriskscorehistory.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, vendorriskscorehistory.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, vendorriskscorehistory.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, vendorriskscorehistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, vendorriskscorehistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, vendorriskscorehistory.FieldExternalID)
 	}
 	if m.question_key != nil {
 		fields = append(fields, vendorriskscorehistory.FieldQuestionKey)
@@ -151873,6 +170911,20 @@ func (m *VendorRiskScoreHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.Tags()
 	case vendorriskscorehistory.FieldOwnerID:
 		return m.OwnerID()
+	case vendorriskscorehistory.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case vendorriskscorehistory.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case vendorriskscorehistory.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case vendorriskscorehistory.FieldManagedBy:
+		return m.ManagedBy()
+	case vendorriskscorehistory.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case vendorriskscorehistory.FieldSourceKey:
+		return m.SourceKey()
+	case vendorriskscorehistory.FieldExternalID:
+		return m.ExternalID()
 	case vendorriskscorehistory.FieldQuestionKey:
 		return m.QuestionKey()
 	case vendorriskscorehistory.FieldQuestionName:
@@ -151932,6 +170984,20 @@ func (m *VendorRiskScoreHistoryMutation) OldField(ctx context.Context, name stri
 		return m.OldTags(ctx)
 	case vendorriskscorehistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
+	case vendorriskscorehistory.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case vendorriskscorehistory.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case vendorriskscorehistory.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case vendorriskscorehistory.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case vendorriskscorehistory.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case vendorriskscorehistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case vendorriskscorehistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case vendorriskscorehistory.FieldQuestionKey:
 		return m.OldQuestionKey(ctx)
 	case vendorriskscorehistory.FieldQuestionName:
@@ -152050,6 +171116,55 @@ func (m *VendorRiskScoreHistoryMutation) SetField(name string, value ent.Value) 
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOwnerID(v)
+		return nil
+	case vendorriskscorehistory.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case vendorriskscorehistory.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case vendorriskscorehistory.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case vendorriskscorehistory.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case vendorriskscorehistory.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case vendorriskscorehistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case vendorriskscorehistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
 		return nil
 	case vendorriskscorehistory.FieldQuestionKey:
 		v, ok := value.(string)
@@ -152217,6 +171332,27 @@ func (m *VendorRiskScoreHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(vendorriskscorehistory.FieldOwnerID) {
 		fields = append(fields, vendorriskscorehistory.FieldOwnerID)
 	}
+	if m.FieldCleared(vendorriskscorehistory.FieldSourceDefinitionID) {
+		fields = append(fields, vendorriskscorehistory.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(vendorriskscorehistory.FieldSourceDefinitionVersion) {
+		fields = append(fields, vendorriskscorehistory.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(vendorriskscorehistory.FieldSourceInstanceID) {
+		fields = append(fields, vendorriskscorehistory.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(vendorriskscorehistory.FieldManagedBy) {
+		fields = append(fields, vendorriskscorehistory.FieldManagedBy)
+	}
+	if m.FieldCleared(vendorriskscorehistory.FieldIntegrationRunID) {
+		fields = append(fields, vendorriskscorehistory.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(vendorriskscorehistory.FieldSourceKey) {
+		fields = append(fields, vendorriskscorehistory.FieldSourceKey)
+	}
+	if m.FieldCleared(vendorriskscorehistory.FieldExternalID) {
+		fields = append(fields, vendorriskscorehistory.FieldExternalID)
+	}
 	if m.FieldCleared(vendorriskscorehistory.FieldQuestionDescription) {
 		fields = append(fields, vendorriskscorehistory.FieldQuestionDescription)
 	}
@@ -152276,6 +171412,27 @@ func (m *VendorRiskScoreHistoryMutation) ClearField(name string) error {
 	case vendorriskscorehistory.FieldOwnerID:
 		m.ClearOwnerID()
 		return nil
+	case vendorriskscorehistory.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case vendorriskscorehistory.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case vendorriskscorehistory.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case vendorriskscorehistory.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case vendorriskscorehistory.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case vendorriskscorehistory.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
+	case vendorriskscorehistory.FieldExternalID:
+		m.ClearExternalID()
+		return nil
 	case vendorriskscorehistory.FieldQuestionDescription:
 		m.ClearQuestionDescription()
 		return nil
@@ -152334,6 +171491,27 @@ func (m *VendorRiskScoreHistoryMutation) ResetField(name string) error {
 		return nil
 	case vendorriskscorehistory.FieldOwnerID:
 		m.ResetOwnerID()
+		return nil
+	case vendorriskscorehistory.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case vendorriskscorehistory.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case vendorriskscorehistory.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case vendorriskscorehistory.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case vendorriskscorehistory.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case vendorriskscorehistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case vendorriskscorehistory.FieldExternalID:
+		m.ResetExternalID()
 		return nil
 	case vendorriskscorehistory.FieldQuestionKey:
 		m.ResetQuestionKey()
@@ -153748,6 +172926,8 @@ type VulnerabilityHistoryMutation struct {
 	source_instance_id                *string
 	managed_by                        *string
 	integration_run_id                *string
+	source_key                        *string
+	external_id                       *string
 	owner_id                          *string
 	internal_owner                    *string
 	internal_owner_user_id            *string
@@ -153773,7 +172953,6 @@ type VulnerabilityHistoryMutation struct {
 	workflow_eligible_marker          *bool
 	external_owner_id                 *string
 	security_level                    *enums.SecurityLevel
-	external_id                       *string
 	cve_id                            *string
 	source                            *string
 	display_name                      *string
@@ -154738,6 +173917,91 @@ func (m *VulnerabilityHistoryMutation) IntegrationRunIDCleared() bool {
 func (m *VulnerabilityHistoryMutation) ResetIntegrationRunID() {
 	m.integration_run_id = nil
 	delete(m.clearedFields, vulnerabilityhistory.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *VulnerabilityHistoryMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *VulnerabilityHistoryMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the VulnerabilityHistory entity.
+// If the VulnerabilityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VulnerabilityHistoryMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *VulnerabilityHistoryMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[vulnerabilityhistory.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *VulnerabilityHistoryMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[vulnerabilityhistory.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *VulnerabilityHistoryMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, vulnerabilityhistory.FieldSourceKey)
+}
+
+// SetExternalID sets the "external_id" field.
+func (m *VulnerabilityHistoryMutation) SetExternalID(s string) {
+	m.external_id = &s
+}
+
+// ExternalID returns the value of the "external_id" field in the mutation.
+func (m *VulnerabilityHistoryMutation) ExternalID() (r string, exists bool) {
+	v := m.external_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExternalID returns the old "external_id" field's value of the VulnerabilityHistory entity.
+// If the VulnerabilityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VulnerabilityHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExternalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
+	}
+	return oldValue.ExternalID, nil
+}
+
+// ResetExternalID resets all changes to the "external_id" field.
+func (m *VulnerabilityHistoryMutation) ResetExternalID() {
+	m.external_id = nil
 }
 
 // SetOwnerID sets the "owner_id" field.
@@ -155963,42 +175227,6 @@ func (m *VulnerabilityHistoryMutation) SecurityLevelCleared() bool {
 func (m *VulnerabilityHistoryMutation) ResetSecurityLevel() {
 	m.security_level = nil
 	delete(m.clearedFields, vulnerabilityhistory.FieldSecurityLevel)
-}
-
-// SetExternalID sets the "external_id" field.
-func (m *VulnerabilityHistoryMutation) SetExternalID(s string) {
-	m.external_id = &s
-}
-
-// ExternalID returns the value of the "external_id" field in the mutation.
-func (m *VulnerabilityHistoryMutation) ExternalID() (r string, exists bool) {
-	v := m.external_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldExternalID returns the old "external_id" field's value of the VulnerabilityHistory entity.
-// If the VulnerabilityHistory object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *VulnerabilityHistoryMutation) OldExternalID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldExternalID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldExternalID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldExternalID: %w", err)
-	}
-	return oldValue.ExternalID, nil
-}
-
-// ResetExternalID resets all changes to the "external_id" field.
-func (m *VulnerabilityHistoryMutation) ResetExternalID() {
-	m.external_id = nil
 }
 
 // SetCveID sets the "cve_id" field.
@@ -158078,7 +177306,7 @@ func (m *VulnerabilityHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *VulnerabilityHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 82)
+	fields := make([]string, 0, 83)
 	if m.history_time != nil {
 		fields = append(fields, vulnerabilityhistory.FieldHistoryTime)
 	}
@@ -158129,6 +177357,12 @@ func (m *VulnerabilityHistoryMutation) Fields() []string {
 	}
 	if m.integration_run_id != nil {
 		fields = append(fields, vulnerabilityhistory.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, vulnerabilityhistory.FieldSourceKey)
+	}
+	if m.external_id != nil {
+		fields = append(fields, vulnerabilityhistory.FieldExternalID)
 	}
 	if m.owner_id != nil {
 		fields = append(fields, vulnerabilityhistory.FieldOwnerID)
@@ -158204,9 +177438,6 @@ func (m *VulnerabilityHistoryMutation) Fields() []string {
 	}
 	if m.security_level != nil {
 		fields = append(fields, vulnerabilityhistory.FieldSecurityLevel)
-	}
-	if m.external_id != nil {
-		fields = append(fields, vulnerabilityhistory.FieldExternalID)
 	}
 	if m.cve_id != nil {
 		fields = append(fields, vulnerabilityhistory.FieldCveID)
@@ -158367,6 +177598,10 @@ func (m *VulnerabilityHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.ManagedBy()
 	case vulnerabilityhistory.FieldIntegrationRunID:
 		return m.IntegrationRunID()
+	case vulnerabilityhistory.FieldSourceKey:
+		return m.SourceKey()
+	case vulnerabilityhistory.FieldExternalID:
+		return m.ExternalID()
 	case vulnerabilityhistory.FieldOwnerID:
 		return m.OwnerID()
 	case vulnerabilityhistory.FieldInternalOwner:
@@ -158417,8 +177652,6 @@ func (m *VulnerabilityHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.ExternalOwnerID()
 	case vulnerabilityhistory.FieldSecurityLevel:
 		return m.SecurityLevel()
-	case vulnerabilityhistory.FieldExternalID:
-		return m.ExternalID()
 	case vulnerabilityhistory.FieldCveID:
 		return m.CveID()
 	case vulnerabilityhistory.FieldSource:
@@ -158540,6 +177773,10 @@ func (m *VulnerabilityHistoryMutation) OldField(ctx context.Context, name string
 		return m.OldManagedBy(ctx)
 	case vulnerabilityhistory.FieldIntegrationRunID:
 		return m.OldIntegrationRunID(ctx)
+	case vulnerabilityhistory.FieldSourceKey:
+		return m.OldSourceKey(ctx)
+	case vulnerabilityhistory.FieldExternalID:
+		return m.OldExternalID(ctx)
 	case vulnerabilityhistory.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case vulnerabilityhistory.FieldInternalOwner:
@@ -158590,8 +177827,6 @@ func (m *VulnerabilityHistoryMutation) OldField(ctx context.Context, name string
 		return m.OldExternalOwnerID(ctx)
 	case vulnerabilityhistory.FieldSecurityLevel:
 		return m.OldSecurityLevel(ctx)
-	case vulnerabilityhistory.FieldExternalID:
-		return m.OldExternalID(ctx)
 	case vulnerabilityhistory.FieldCveID:
 		return m.OldCveID(ctx)
 	case vulnerabilityhistory.FieldSource:
@@ -158798,6 +178033,20 @@ func (m *VulnerabilityHistoryMutation) SetField(name string, value ent.Value) er
 		}
 		m.SetIntegrationRunID(v)
 		return nil
+	case vulnerabilityhistory.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
+		return nil
+	case vulnerabilityhistory.FieldExternalID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExternalID(v)
+		return nil
 	case vulnerabilityhistory.FieldOwnerID:
 		v, ok := value.(string)
 		if !ok {
@@ -158972,13 +178221,6 @@ func (m *VulnerabilityHistoryMutation) SetField(name string, value ent.Value) er
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSecurityLevel(v)
-		return nil
-	case vulnerabilityhistory.FieldExternalID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetExternalID(v)
 		return nil
 	case vulnerabilityhistory.FieldCveID:
 		v, ok := value.(string)
@@ -159376,6 +178618,9 @@ func (m *VulnerabilityHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(vulnerabilityhistory.FieldIntegrationRunID) {
 		fields = append(fields, vulnerabilityhistory.FieldIntegrationRunID)
 	}
+	if m.FieldCleared(vulnerabilityhistory.FieldSourceKey) {
+		fields = append(fields, vulnerabilityhistory.FieldSourceKey)
+	}
 	if m.FieldCleared(vulnerabilityhistory.FieldOwnerID) {
 		fields = append(fields, vulnerabilityhistory.FieldOwnerID)
 	}
@@ -159623,6 +178868,9 @@ func (m *VulnerabilityHistoryMutation) ClearField(name string) error {
 		return nil
 	case vulnerabilityhistory.FieldIntegrationRunID:
 		m.ClearIntegrationRunID()
+		return nil
+	case vulnerabilityhistory.FieldSourceKey:
+		m.ClearSourceKey()
 		return nil
 	case vulnerabilityhistory.FieldOwnerID:
 		m.ClearOwnerID()
@@ -159875,6 +179123,12 @@ func (m *VulnerabilityHistoryMutation) ResetField(name string) error {
 	case vulnerabilityhistory.FieldIntegrationRunID:
 		m.ResetIntegrationRunID()
 		return nil
+	case vulnerabilityhistory.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
+	case vulnerabilityhistory.FieldExternalID:
+		m.ResetExternalID()
+		return nil
 	case vulnerabilityhistory.FieldOwnerID:
 		m.ResetOwnerID()
 		return nil
@@ -159949,9 +179203,6 @@ func (m *VulnerabilityHistoryMutation) ResetField(name string) error {
 		return nil
 	case vulnerabilityhistory.FieldSecurityLevel:
 		m.ResetSecurityLevel()
-		return nil
-	case vulnerabilityhistory.FieldExternalID:
-		m.ResetExternalID()
 		return nil
 	case vulnerabilityhistory.FieldCveID:
 		m.ResetCveID()

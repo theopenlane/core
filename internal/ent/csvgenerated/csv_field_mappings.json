@@ -14,6 +14,21 @@
       "csvColumn": "DocumentDelegateGroupName",
       "targetField": "DelegateID",
       "isSlice": false
+    },
+    {
+      "csvColumn": "InternalOwnerGroupName",
+      "targetField": "InternalOwnerGroupID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "InternalOwnerIdentityHolderEmail",
+      "targetField": "InternalOwnerIdentityHolderID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "InternalOwnerUserEmail",
+      "targetField": "InternalOwnerUserID",
+      "isSlice": false
     }
   ],
   "Assessment": [
@@ -143,12 +158,61 @@
       "csvColumn": "RiskNames",
       "targetField": "RiskIDs",
       "isSlice": true
+    },
+    {
+      "csvColumn": "Comment",
+      "targetField": "Note.Text",
+      "isSlice": false
+    }
+  ],
+  "ControlImplementation": [
+    {
+      "csvColumn": "DelegateGroupName",
+      "targetField": "DelegateGroupID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "DelegateIdentityHolderEmail",
+      "targetField": "DelegateIdentityHolderID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "DelegateUserEmail",
+      "targetField": "DelegateUserID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "InternalOwnerGroupName",
+      "targetField": "InternalOwnerGroupID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "InternalOwnerIdentityHolderEmail",
+      "targetField": "InternalOwnerIdentityHolderID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "InternalOwnerUserEmail",
+      "targetField": "InternalOwnerUserID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "Comment",
+      "targetField": "Note.Text",
+      "isSlice": false
     }
   ],
   "DirectoryAccount": [
     {
       "csvColumn": "DirectoryAccountIdentityHolderEmail",
       "targetField": "IdentityHolderID",
+      "isSlice": false
+    }
+  ],
+  "Discussion": [
+    {
+      "csvColumn": "Comment",
+      "targetField": "Note.Text",
       "isSlice": false
     }
   ],
@@ -189,6 +253,11 @@
       "csvColumn": "ControlRefCodes",
       "targetField": "ControlIDs",
       "isSlice": true
+    },
+    {
+      "csvColumn": "Comment",
+      "targetField": "Note.Text",
+      "isSlice": false
     }
   ],
   "Finding": [
@@ -236,6 +305,11 @@
       "csvColumn": "ReviewedByUserEmail",
       "targetField": "ReviewedByUserID",
       "isSlice": false
+    },
+    {
+      "csvColumn": "Comment",
+      "targetField": "Note.Text",
+      "isSlice": false
     }
   ],
   "IdentityHolder": [
@@ -279,6 +353,11 @@
     {
       "csvColumn": "DocumentDelegateGroupName",
       "targetField": "DelegateID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "Comment",
+      "targetField": "Note.Text",
       "isSlice": false
     }
   ],
@@ -384,6 +463,11 @@
       "csvColumn": "DocumentDelegateGroupName",
       "targetField": "DelegateID",
       "isSlice": false
+    },
+    {
+      "csvColumn": "Comment",
+      "targetField": "Note.Text",
+      "isSlice": false
     }
   ],
   "Program": [
@@ -410,11 +494,68 @@
       "isSlice": true
     }
   ],
+  "Report": [
+    {
+      "csvColumn": "ReportOwnerEmail",
+      "targetField": "ReportOwnerID",
+      "isSlice": false
+    }
+  ],
   "Review": [
     {
       "csvColumn": "ControlRefCodes",
       "targetField": "ControlIDs",
       "isSlice": true
+    },
+    {
+      "csvColumn": "DelegateGroupName",
+      "targetField": "DelegateGroupID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "DelegateIdentityHolderEmail",
+      "targetField": "DelegateIdentityHolderID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "DelegateUserEmail",
+      "targetField": "DelegateUserID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "InternalOwnerGroupName",
+      "targetField": "InternalOwnerGroupID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "InternalOwnerIdentityHolderEmail",
+      "targetField": "InternalOwnerIdentityHolderID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "InternalOwnerUserEmail",
+      "targetField": "InternalOwnerUserID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "ReviewedByGroupName",
+      "targetField": "ReviewedByGroupID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "ReviewedByIdentityHolderEmail",
+      "targetField": "ReviewedByIdentityHolderID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "ReviewedByUserEmail",
+      "targetField": "ReviewedByUserID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "Comment",
+      "targetField": "Note.Text",
+      "isSlice": false
     }
   ],
   "Risk": [
@@ -482,6 +623,11 @@
       "csvColumn": "SubcontrolRefCodes",
       "targetField": "SubcontrolIDs",
       "isSlice": true
+    },
+    {
+      "csvColumn": "Comment",
+      "targetField": "Note.Text",
+      "isSlice": false
     }
   ],
   "Scan": [
@@ -571,6 +717,11 @@
       "csvColumn": "RiskNames",
       "targetField": "RiskIDs",
       "isSlice": true
+    },
+    {
+      "csvColumn": "Comment",
+      "targetField": "Note.Text",
+      "isSlice": false
     }
   ],
   "Task": [
@@ -588,6 +739,11 @@
       "csvColumn": "ControlRefCodes",
       "targetField": "ControlIDs",
       "isSlice": true
+    },
+    {
+      "csvColumn": "Comment",
+      "targetField": "Note.Text",
+      "isSlice": false
     }
   ],
   "VendorRiskScore": [
@@ -646,6 +802,11 @@
     {
       "csvColumn": "ReviewedByUserEmail",
       "targetField": "ReviewedByUserID",
+      "isSlice": false
+    },
+    {
+      "csvColumn": "Comment",
+      "targetField": "Note.Text",
       "isSlice": false
     }
   ]

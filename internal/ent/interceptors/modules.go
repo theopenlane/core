@@ -2,19 +2,17 @@ package interceptors
 
 import (
 	"context"
-	"strings"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/99designs/gqlgen/graphql"
-	"github.com/gertd/go-pluralize"
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	entintercept "github.com/theopenlane/core/v2/internal/ent/generated/intercept"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	features "github.com/theopenlane/core/v2/internal/entitlements/features"
 	"github.com/theopenlane/core/v2/internal/graphapi/gqlerrors"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/contextx"
 	"github.com/vektah/gqlparser/v2/ast"
 	"github.com/vektah/gqlparser/v2/gqlerror"
@@ -26,7 +24,7 @@ var moduleInterceptorContextKey = contextx.NewKey[struct{}]()
 // from the auto generated pipeline
 func InterceptorModules(modulesEnabled bool) ent.Interceptor {
 	return entintercept.TraverseFunc(func(ctx context.Context, q entintercept.Query) error {
-		if !modulesEnabled {
+		if !modulesEnabled || features.SkipQueryCheckForModule[q.Type()] {
 			return nil
 		}
 
@@ -82,7 +80,7 @@ func InterceptorModules(modulesEnabled bool) ent.Interceptor {
 				s.Where(sql.ExprP("1=0"))
 			})
 
-			entity := pluralize.NewClient().Plural(strings.ToLower(q.Type()))
+			entity := listQueryName(q.Type())
 
 			path := graphql.GetPath(ctx)
 

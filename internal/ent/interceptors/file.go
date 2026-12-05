@@ -4,9 +4,11 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
+	"maps"
 	"time"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/sql"
 
 	"github.com/samber/lo"
 	"github.com/theopenlane/gqlgen-plugins/graphutils"
@@ -19,10 +21,10 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/core/v2/pkg/objects/storage"
 	dbprovider "github.com/theopenlane/core/v2/pkg/objects/storage/providers/database"
 	"github.com/theopenlane/core/v2/pkg/objects/storage/proxy"
+	"github.com/theopenlane/logx"
 )
 
 // InterceptorFile is an ent interceptor that filters the file query on the organization id
@@ -40,6 +42,11 @@ func InterceptorFile() ent.Interceptor {
 		if caller.Has(auth.CapSystemAdmin) {
 			logx.FromContext(ctx).Debug().Msg("user is system admin, skipping organization filter")
 
+			return nil
+		}
+
+		// sweeps and backfills have no organizations, so the filter would hide every file
+		if auth.HasFullSystemCapabilities(ctx) {
 			return nil
 		}
 
@@ -66,6 +73,23 @@ func InterceptorFile() ent.Interceptor {
 
 		return nil
 	})
+}
+
+// AnonScopeFile limits anonymous trust center callers to the files displayed by rows they can see
+func AnonScopeFile(trustCenterID string) func(*sql.Selector) {
+	inTrustCenter := AnonScopeTrustCenterID(trustCenterID)
+
+	return file.Or(
+		file.HasTemplateWith(inTrustCenter),
+		file.HasTrustCenterDocWith(inTrustCenter),
+		file.HasOriginalTrustCenterDocWith(inTrustCenter),
+		file.HasTrustCenterSettingLogoWith(inTrustCenter),
+		file.HasTrustCenterSettingFaviconWith(inTrustCenter),
+		file.HasTrustCenterSettingHeroImageWith(inTrustCenter),
+		file.HasTrustCenterEntityLogoWith(inTrustCenter),
+		file.HasSubprocessorLogoWith(AnonScopeSubprocessor(trustCenterID)),
+		file.HasStandardLogoWith(AnonScopeStandard(trustCenterID)),
+	)
 }
 
 // InterceptorPresignedURL is an ent interceptor that sets the presignedURL field on the file query
@@ -168,9 +192,7 @@ func StorageFileFromEnt(file *generated.File) *storagetypes.File {
 
 	if file.Metadata != nil {
 		metadata := make(map[string]any)
-		for k, v := range file.Metadata {
-			metadata[k] = v
-		}
+		maps.Copy(metadata, file.Metadata)
 
 		storageFile.Metadata = metadata
 	}

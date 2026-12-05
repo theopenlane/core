@@ -15,8 +15,9 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/programmembership"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/core/v2/pkg/logx"
 	"github.com/theopenlane/gqlgen-plugins/graphutils"
+	"github.com/theopenlane/iam/entfga"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
 )
 
@@ -43,7 +44,7 @@ func (r *mutationResolver) CreateProgramWithMembers(ctx context.Context, input m
 			cf.StandardVersion = input.StandardVersion
 		}
 
-		bulkControls, err := r.cloneControlsFromStandard(ctx, cf, nil)
+		bulkControls, err := r.controlCloner().FromStandard(ctx, cf, nil)
 		if err != nil {
 			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "program"})
 		}
@@ -108,7 +109,7 @@ func (r *mutationResolver) CreateFullProgram(ctx context.Context, input model.Cr
 	createdProgram := withTransactionalMutation(ctx).Program.Create()
 
 	if hasStandardFilter(input) {
-		bulkControls, err := r.cloneControlsFromStandard(ctx, controls.CloneFilterOptions{StandardID: input.StandardID}, nil)
+		bulkControls, err := r.controlCloner().FromStandard(ctx, controls.CloneFilterOptions{StandardID: input.StandardID}, nil)
 		if err != nil {
 			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "program"})
 		}
@@ -305,6 +306,7 @@ func (r *updateProgramInputResolver) RemoveProgramMembers(ctx context.Context, o
 	}
 
 	c := withTransactionalMutation(ctx)
+	ctx = entfga.WithDeleteTuplesFirst(ctx)
 
 	for _, id := range data {
 		if err := c.ProgramMembership.DeleteOneID(id).

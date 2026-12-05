@@ -8,8 +8,10 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	echo "github.com/theopenlane/echox"
 	"github.com/theopenlane/httpsling"
+	"github.com/theopenlane/iam/auth"
 
 	"github.com/theopenlane/core/v2/internal/httpserve/handlers"
+	authmw "github.com/theopenlane/core/v2/pkg/middleware/auth"
 	"github.com/theopenlane/core/v2/pkg/middleware/cors"
 	"github.com/theopenlane/core/v2/pkg/middleware/impersonation"
 	"github.com/theopenlane/core/v2/pkg/middleware/mime"
@@ -84,12 +86,20 @@ var (
 	mw = []echo.MiddlewareFunc{}
 	// authMW is the middleware that is used on authenticated routes, it includes the transaction middleware, the auth middleware, and any additional middleware after the auth middleware
 	authMW = []echo.MiddlewareFunc{}
+	// questionnaireMW is authMW that also accepts anonymous questionnaire respondents
+	questionnaireMW = []echo.MiddlewareFunc{}
+	// tfaEnrollmentMW is authMW that also accepts enrollment-only sessions
+	tfaEnrollmentMW = []echo.MiddlewareFunc{}
 )
 
 // Middleware Semantic Names for better readability
 var (
 	// authenticatedEndpoint for endpoints requiring authentication
 	authenticatedEndpoint = &authMW
+	// questionnaireEndpoint for authenticated endpoints that also serve anonymous questionnaire respondents
+	questionnaireEndpoint = &questionnaireMW
+	// tfaEnrollmentEndpoint for authenticated endpoints that also serve callers still enrolling in two factor authentication
+	tfaEnrollmentEndpoint = &tfaEnrollmentMW
 	// publicEndpoint for standard public endpoints
 	publicEndpoint = &mw
 	// unauthenticatedEndpoint for basic endpoints with minimal middleware
@@ -349,6 +359,8 @@ func RegisterRoutes(router *Router) error {
 	baseMW = baseMiddleware(router)
 	// Middleware for authenticated endpoints
 	authMW = authMiddleware(router)
+	questionnaireMW = authMiddleware(router, auth.CapQuestionnaireAnonymous)
+	tfaEnrollmentMW = tfaEnrollmentMiddleware(router)
 	// Default middleware for other routes which includes additional middleware
 	mw = defaultMiddleware(router)
 
@@ -393,6 +405,7 @@ func RegisterRoutes(router *Router) error {
 		registerFaviconHandler,
 		registerOpenAPIHandler,
 		registerLoginHandler,
+		registerLogin2FAHandler,
 		registerAccountAccessHandler,
 		registerAccountRolesHandler,
 		registerAccountRolesMeHandler,
@@ -405,6 +418,8 @@ func RegisterRoutes(router *Router) error {
 		registerCSRFHandler,
 		registerWebfingerHandler,
 		registerSSOLoginHandler,
+		registerSSOTestHandler,
+		registerSSOTestCallbackHandler,
 		registerSSOInitiateHandler,
 		registerSSOCallbackHandler,
 		registerSSOTokenAuthorizeHandler,
@@ -418,7 +433,6 @@ func RegisterRoutes(router *Router) error {
 		registerSupportCallbackHandler,
 		registerProductCatalogHandler,
 		registerFileDownloadHandler,
-		registerIntegrationWebhookHandler,
 		registerSCIMRoutes,
 		registerEmailTestSendHandler,
 		registerScopesHandler,
@@ -444,6 +458,16 @@ func RegisterRoutes(router *Router) error {
 
 	if router.LocalFilePath != "" {
 		routeHandlers = append(routeHandlers, registerUploadsHandler)
+	}
+
+	// Register the share link callbacks only when storage links are enabled and the forwarder secret is configured
+	if router.Handler.ObjectStore != nil && router.Handler.ObjectStore.Links().Enabled && router.Handler.ForwarderSecret != "" {
+		routeHandlers = append(routeHandlers,
+			registerShareLinkResolveHandler,
+			registerShareLinkCodeHandler,
+			registerShareLinkVerifyHandler,
+			registerShareLinkConsumeHandler,
+		)
 	}
 
 	for _, route := range routeHandlers {
@@ -473,13 +497,25 @@ func baseMiddleware(router *Router) []echo.MiddlewareFunc {
 
 // authMiddleware returns the middleware for the router that is used on authenticated routes
 // it includes the transaction middleware, the auth middleware, and any additional middleware
-// after the auth middleware
-func authMiddleware(router *Router) []echo.MiddlewareFunc {
+// after the auth middleware; enrollment-only sessions are rejected
+func authMiddleware(router *Router, allowedAnonymous ...auth.Capability) []echo.MiddlewareFunc {
+	return callerMiddleware(router, authmw.BlockAnonymous(allowedAnonymous...), authmw.BlockTFAEnrollmentRequired())
+}
+
+// tfaEnrollmentMiddleware returns the authenticated route middleware that also admits enrollment-only sessions
+func tfaEnrollmentMiddleware(router *Router) []echo.MiddlewareFunc {
+	return callerMiddleware(router, authmw.BlockAnonymous())
+}
+
+// callerMiddleware builds the authenticated route middleware with the given caller gates placed after authentication
+func callerMiddleware(router *Router, gates ...echo.MiddlewareFunc) []echo.MiddlewareFunc {
 	mw := baseMW
 	// add the impersonation middleware to identify and validate impersonated requests
 	mw = append(mw, impersonationMiddleware(router))
 	// add the auth middleware
 	mw = append(mw, router.Handler.AuthMiddleware...)
+	// reject callers the route does not serve (anonymous, enrollment-only)
+	mw = append(mw, gates...)
 	// add system admin user context middleware (after auth, so we know if user is system admin)
 	mw = append(mw, impersonation.SystemAdminUserContextMiddleware())
 	// append any additional middleware after the auth middleware (includes csrf)

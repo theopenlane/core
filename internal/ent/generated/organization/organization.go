@@ -137,12 +137,18 @@ const (
 	EdgeProgramMembershipCreators = "program_membership_creators"
 	// EdgeRemediationCreators holds the string denoting the remediation_creators edge name in mutations.
 	EdgeRemediationCreators = "remediation_creators"
+	// EdgeReportCreators holds the string denoting the report_creators edge name in mutations.
+	EdgeReportCreators = "report_creators"
+	// EdgeReportMembershipCreators holds the string denoting the report_membership_creators edge name in mutations.
+	EdgeReportMembershipCreators = "report_membership_creators"
 	// EdgeReviewCreators holds the string denoting the review_creators edge name in mutations.
 	EdgeReviewCreators = "review_creators"
 	// EdgeRiskCreators holds the string denoting the risk_creators edge name in mutations.
 	EdgeRiskCreators = "risk_creators"
 	// EdgeScanCreators holds the string denoting the scan_creators edge name in mutations.
 	EdgeScanCreators = "scan_creators"
+	// EdgeShareLinkCreators holds the string denoting the share_link_creators edge name in mutations.
+	EdgeShareLinkCreators = "share_link_creators"
 	// EdgeSLADefinitionCreators holds the string denoting the sla_definition_creators edge name in mutations.
 	EdgeSLADefinitionCreators = "sla_definition_creators"
 	// EdgeStandardCreators holds the string denoting the standard_creators edge name in mutations.
@@ -185,22 +191,26 @@ const (
 	EdgeVulnerabilityCreators = "vulnerability_creators"
 	// EdgeWorkflowDefinitionCreators holds the string denoting the workflow_definition_creators edge name in mutations.
 	EdgeWorkflowDefinitionCreators = "workflow_definition_creators"
-	// EdgeCampaignsManager holds the string denoting the campaigns_manager edge name in mutations.
-	EdgeCampaignsManager = "campaigns_manager"
+	// EdgeCampaignManager holds the string denoting the campaign_manager edge name in mutations.
+	EdgeCampaignManager = "campaign_manager"
 	// EdgeComplianceManager holds the string denoting the compliance_manager edge name in mutations.
 	EdgeComplianceManager = "compliance_manager"
 	// EdgeGroupManager holds the string denoting the group_manager edge name in mutations.
 	EdgeGroupManager = "group_manager"
-	// EdgePoliciesManager holds the string denoting the policies_manager edge name in mutations.
-	EdgePoliciesManager = "policies_manager"
+	// EdgeIntegrationManager holds the string denoting the integration_manager edge name in mutations.
+	EdgeIntegrationManager = "integration_manager"
+	// EdgePolicyManager holds the string denoting the policy_manager edge name in mutations.
+	EdgePolicyManager = "policy_manager"
 	// EdgeRegistryManager holds the string denoting the registry_manager edge name in mutations.
 	EdgeRegistryManager = "registry_manager"
 	// EdgeRiskManager holds the string denoting the risk_manager edge name in mutations.
 	EdgeRiskManager = "risk_manager"
+	// EdgeShareLinkManager holds the string denoting the share_link_manager edge name in mutations.
+	EdgeShareLinkManager = "share_link_manager"
 	// EdgeTrustCenterManager holds the string denoting the trust_center_manager edge name in mutations.
 	EdgeTrustCenterManager = "trust_center_manager"
-	// EdgeWorkflowsManager holds the string denoting the workflows_manager edge name in mutations.
-	EdgeWorkflowsManager = "workflows_manager"
+	// EdgeWorkflowManager holds the string denoting the workflow_manager edge name in mutations.
+	EdgeWorkflowManager = "workflow_manager"
 	// EdgeParent holds the string denoting the parent edge name in mutations.
 	EdgeParent = "parent"
 	// EdgeChildren holds the string denoting the children edge name in mutations.
@@ -209,6 +219,8 @@ const (
 	EdgeSetting = "setting"
 	// EdgePersonalAccessTokens holds the string denoting the personal_access_tokens edge name in mutations.
 	EdgePersonalAccessTokens = "personal_access_tokens"
+	// EdgeBrandingSetting holds the string denoting the branding_setting edge name in mutations.
+	EdgeBrandingSetting = "branding_setting"
 	// EdgeAPITokens holds the string denoting the api_tokens edge name in mutations.
 	EdgeAPITokens = "api_tokens"
 	// EdgeEmailTemplates holds the string denoting the email_templates edge name in mutations.
@@ -271,6 +283,8 @@ const (
 	EdgeTasks = "tasks"
 	// EdgePrograms holds the string denoting the programs edge name in mutations.
 	EdgePrograms = "programs"
+	// EdgeReports holds the string denoting the reports edge name in mutations.
+	EdgeReports = "reports"
 	// EdgeSystemDetails holds the string denoting the system_details edge name in mutations.
 	EdgeSystemDetails = "system_details"
 	// EdgeProcedures holds the string denoting the procedures edge name in mutations.
@@ -365,6 +379,12 @@ const (
 	EdgeVendorScoringConfigs = "vendor_scoring_configs"
 	// EdgeVendorRiskScores holds the string denoting the vendor_risk_scores edge name in mutations.
 	EdgeVendorRiskScores = "vendor_risk_scores"
+	// EdgeCheckResults holds the string denoting the check_results edge name in mutations.
+	EdgeCheckResults = "check_results"
+	// EdgeShareLinks holds the string denoting the share_links edge name in mutations.
+	EdgeShareLinks = "share_links"
+	// EdgeShareLinkAccessEvents holds the string denoting the share_link_access_events edge name in mutations.
+	EdgeShareLinkAccessEvents = "share_link_access_events"
 	// EdgeMembers holds the string denoting the members edge name in mutations.
 	EdgeMembers = "members"
 	// Table holds the table name of the organization in the database.
@@ -670,6 +690,20 @@ const (
 	RemediationCreatorsInverseTable = "groups"
 	// RemediationCreatorsColumn is the table column denoting the remediation_creators relation/edge.
 	RemediationCreatorsColumn = "organization_remediation_creators"
+	// ReportCreatorsTable is the table that holds the report_creators relation/edge.
+	ReportCreatorsTable = "groups"
+	// ReportCreatorsInverseTable is the table name for the Group entity.
+	// It exists in this package in order to avoid circular dependency with the "group" package.
+	ReportCreatorsInverseTable = "groups"
+	// ReportCreatorsColumn is the table column denoting the report_creators relation/edge.
+	ReportCreatorsColumn = "organization_report_creators"
+	// ReportMembershipCreatorsTable is the table that holds the report_membership_creators relation/edge.
+	ReportMembershipCreatorsTable = "groups"
+	// ReportMembershipCreatorsInverseTable is the table name for the Group entity.
+	// It exists in this package in order to avoid circular dependency with the "group" package.
+	ReportMembershipCreatorsInverseTable = "groups"
+	// ReportMembershipCreatorsColumn is the table column denoting the report_membership_creators relation/edge.
+	ReportMembershipCreatorsColumn = "organization_report_membership_creators"
 	// ReviewCreatorsTable is the table that holds the review_creators relation/edge.
 	ReviewCreatorsTable = "groups"
 	// ReviewCreatorsInverseTable is the table name for the Group entity.
@@ -691,6 +725,13 @@ const (
 	ScanCreatorsInverseTable = "groups"
 	// ScanCreatorsColumn is the table column denoting the scan_creators relation/edge.
 	ScanCreatorsColumn = "organization_scan_creators"
+	// ShareLinkCreatorsTable is the table that holds the share_link_creators relation/edge.
+	ShareLinkCreatorsTable = "groups"
+	// ShareLinkCreatorsInverseTable is the table name for the Group entity.
+	// It exists in this package in order to avoid circular dependency with the "group" package.
+	ShareLinkCreatorsInverseTable = "groups"
+	// ShareLinkCreatorsColumn is the table column denoting the share_link_creators relation/edge.
+	ShareLinkCreatorsColumn = "organization_share_link_creators"
 	// SLADefinitionCreatorsTable is the table that holds the sla_definition_creators relation/edge.
 	SLADefinitionCreatorsTable = "groups"
 	// SLADefinitionCreatorsInverseTable is the table name for the Group entity.
@@ -838,13 +879,13 @@ const (
 	WorkflowDefinitionCreatorsInverseTable = "groups"
 	// WorkflowDefinitionCreatorsColumn is the table column denoting the workflow_definition_creators relation/edge.
 	WorkflowDefinitionCreatorsColumn = "organization_workflow_definition_creators"
-	// CampaignsManagerTable is the table that holds the campaigns_manager relation/edge.
-	CampaignsManagerTable = "groups"
-	// CampaignsManagerInverseTable is the table name for the Group entity.
+	// CampaignManagerTable is the table that holds the campaign_manager relation/edge.
+	CampaignManagerTable = "groups"
+	// CampaignManagerInverseTable is the table name for the Group entity.
 	// It exists in this package in order to avoid circular dependency with the "group" package.
-	CampaignsManagerInverseTable = "groups"
-	// CampaignsManagerColumn is the table column denoting the campaigns_manager relation/edge.
-	CampaignsManagerColumn = "organization_campaigns_manager"
+	CampaignManagerInverseTable = "groups"
+	// CampaignManagerColumn is the table column denoting the campaign_manager relation/edge.
+	CampaignManagerColumn = "organization_campaign_manager"
 	// ComplianceManagerTable is the table that holds the compliance_manager relation/edge.
 	ComplianceManagerTable = "groups"
 	// ComplianceManagerInverseTable is the table name for the Group entity.
@@ -859,13 +900,20 @@ const (
 	GroupManagerInverseTable = "groups"
 	// GroupManagerColumn is the table column denoting the group_manager relation/edge.
 	GroupManagerColumn = "organization_group_manager"
-	// PoliciesManagerTable is the table that holds the policies_manager relation/edge.
-	PoliciesManagerTable = "groups"
-	// PoliciesManagerInverseTable is the table name for the Group entity.
+	// IntegrationManagerTable is the table that holds the integration_manager relation/edge.
+	IntegrationManagerTable = "groups"
+	// IntegrationManagerInverseTable is the table name for the Group entity.
 	// It exists in this package in order to avoid circular dependency with the "group" package.
-	PoliciesManagerInverseTable = "groups"
-	// PoliciesManagerColumn is the table column denoting the policies_manager relation/edge.
-	PoliciesManagerColumn = "organization_policies_manager"
+	IntegrationManagerInverseTable = "groups"
+	// IntegrationManagerColumn is the table column denoting the integration_manager relation/edge.
+	IntegrationManagerColumn = "organization_integration_manager"
+	// PolicyManagerTable is the table that holds the policy_manager relation/edge.
+	PolicyManagerTable = "groups"
+	// PolicyManagerInverseTable is the table name for the Group entity.
+	// It exists in this package in order to avoid circular dependency with the "group" package.
+	PolicyManagerInverseTable = "groups"
+	// PolicyManagerColumn is the table column denoting the policy_manager relation/edge.
+	PolicyManagerColumn = "organization_policy_manager"
 	// RegistryManagerTable is the table that holds the registry_manager relation/edge.
 	RegistryManagerTable = "groups"
 	// RegistryManagerInverseTable is the table name for the Group entity.
@@ -880,6 +928,13 @@ const (
 	RiskManagerInverseTable = "groups"
 	// RiskManagerColumn is the table column denoting the risk_manager relation/edge.
 	RiskManagerColumn = "organization_risk_manager"
+	// ShareLinkManagerTable is the table that holds the share_link_manager relation/edge.
+	ShareLinkManagerTable = "groups"
+	// ShareLinkManagerInverseTable is the table name for the Group entity.
+	// It exists in this package in order to avoid circular dependency with the "group" package.
+	ShareLinkManagerInverseTable = "groups"
+	// ShareLinkManagerColumn is the table column denoting the share_link_manager relation/edge.
+	ShareLinkManagerColumn = "organization_share_link_manager"
 	// TrustCenterManagerTable is the table that holds the trust_center_manager relation/edge.
 	TrustCenterManagerTable = "groups"
 	// TrustCenterManagerInverseTable is the table name for the Group entity.
@@ -887,13 +942,13 @@ const (
 	TrustCenterManagerInverseTable = "groups"
 	// TrustCenterManagerColumn is the table column denoting the trust_center_manager relation/edge.
 	TrustCenterManagerColumn = "organization_trust_center_manager"
-	// WorkflowsManagerTable is the table that holds the workflows_manager relation/edge.
-	WorkflowsManagerTable = "groups"
-	// WorkflowsManagerInverseTable is the table name for the Group entity.
+	// WorkflowManagerTable is the table that holds the workflow_manager relation/edge.
+	WorkflowManagerTable = "groups"
+	// WorkflowManagerInverseTable is the table name for the Group entity.
 	// It exists in this package in order to avoid circular dependency with the "group" package.
-	WorkflowsManagerInverseTable = "groups"
-	// WorkflowsManagerColumn is the table column denoting the workflows_manager relation/edge.
-	WorkflowsManagerColumn = "organization_workflows_manager"
+	WorkflowManagerInverseTable = "groups"
+	// WorkflowManagerColumn is the table column denoting the workflow_manager relation/edge.
+	WorkflowManagerColumn = "organization_workflow_manager"
 	// ParentTable is the table that holds the parent relation/edge.
 	ParentTable = "organizations"
 	// ParentColumn is the table column denoting the parent relation/edge.
@@ -914,6 +969,13 @@ const (
 	// PersonalAccessTokensInverseTable is the table name for the PersonalAccessToken entity.
 	// It exists in this package in order to avoid circular dependency with the "personalaccesstoken" package.
 	PersonalAccessTokensInverseTable = "personal_access_tokens"
+	// BrandingSettingTable is the table that holds the branding_setting relation/edge.
+	BrandingSettingTable = "organization_branding_settings"
+	// BrandingSettingInverseTable is the table name for the OrganizationBrandingSetting entity.
+	// It exists in this package in order to avoid circular dependency with the "organizationbrandingsetting" package.
+	BrandingSettingInverseTable = "organization_branding_settings"
+	// BrandingSettingColumn is the table column denoting the branding_setting relation/edge.
+	BrandingSettingColumn = "organization_id"
 	// APITokensTable is the table that holds the api_tokens relation/edge.
 	APITokensTable = "api_tokens"
 	// APITokensInverseTable is the table name for the APIToken entity.
@@ -1125,6 +1187,13 @@ const (
 	ProgramsInverseTable = "programs"
 	// ProgramsColumn is the table column denoting the programs relation/edge.
 	ProgramsColumn = "owner_id"
+	// ReportsTable is the table that holds the reports relation/edge.
+	ReportsTable = "reports"
+	// ReportsInverseTable is the table name for the Report entity.
+	// It exists in this package in order to avoid circular dependency with the "report" package.
+	ReportsInverseTable = "reports"
+	// ReportsColumn is the table column denoting the reports relation/edge.
+	ReportsColumn = "owner_id"
 	// SystemDetailsTable is the table that holds the system_details relation/edge.
 	SystemDetailsTable = "system_details"
 	// SystemDetailsInverseTable is the table name for the SystemDetail entity.
@@ -1454,6 +1523,27 @@ const (
 	VendorRiskScoresInverseTable = "vendor_risk_scores"
 	// VendorRiskScoresColumn is the table column denoting the vendor_risk_scores relation/edge.
 	VendorRiskScoresColumn = "owner_id"
+	// CheckResultsTable is the table that holds the check_results relation/edge.
+	CheckResultsTable = "check_results"
+	// CheckResultsInverseTable is the table name for the CheckResult entity.
+	// It exists in this package in order to avoid circular dependency with the "checkresult" package.
+	CheckResultsInverseTable = "check_results"
+	// CheckResultsColumn is the table column denoting the check_results relation/edge.
+	CheckResultsColumn = "owner_id"
+	// ShareLinksTable is the table that holds the share_links relation/edge.
+	ShareLinksTable = "share_links"
+	// ShareLinksInverseTable is the table name for the ShareLink entity.
+	// It exists in this package in order to avoid circular dependency with the "sharelink" package.
+	ShareLinksInverseTable = "share_links"
+	// ShareLinksColumn is the table column denoting the share_links relation/edge.
+	ShareLinksColumn = "owner_id"
+	// ShareLinkAccessEventsTable is the table that holds the share_link_access_events relation/edge.
+	ShareLinkAccessEventsTable = "share_link_access_events"
+	// ShareLinkAccessEventsInverseTable is the table name for the ShareLinkAccessEvent entity.
+	// It exists in this package in order to avoid circular dependency with the "sharelinkaccessevent" package.
+	ShareLinkAccessEventsInverseTable = "share_link_access_events"
+	// ShareLinkAccessEventsColumn is the table column denoting the share_link_access_events relation/edge.
+	ShareLinkAccessEventsColumn = "owner_id"
 	// MembersTable is the table that holds the members relation/edge.
 	MembersTable = "org_memberships"
 	// MembersInverseTable is the table name for the OrgMembership entity.
@@ -1517,7 +1607,7 @@ func ValidColumn(column string) bool {
 //
 //	import _ "github.com/theopenlane/core/v2/internal/ent/generated/runtime"
 var (
-	Hooks        [83]ent.Hook
+	Hooks        [88]ent.Hook
 	Interceptors [2]ent.Interceptor
 	Policy       ent.Policy
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -2241,6 +2331,34 @@ func ByRemediationCreators(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOpti
 	}
 }
 
+// ByReportCreatorsCount orders the results by report_creators count.
+func ByReportCreatorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newReportCreatorsStep(), opts...)
+	}
+}
+
+// ByReportCreators orders the results by report_creators terms.
+func ByReportCreators(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newReportCreatorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByReportMembershipCreatorsCount orders the results by report_membership_creators count.
+func ByReportMembershipCreatorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newReportMembershipCreatorsStep(), opts...)
+	}
+}
+
+// ByReportMembershipCreators orders the results by report_membership_creators terms.
+func ByReportMembershipCreators(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newReportMembershipCreatorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByReviewCreatorsCount orders the results by review_creators count.
 func ByReviewCreatorsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2280,6 +2398,20 @@ func ByScanCreatorsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByScanCreators(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newScanCreatorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByShareLinkCreatorsCount orders the results by share_link_creators count.
+func ByShareLinkCreatorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newShareLinkCreatorsStep(), opts...)
+	}
+}
+
+// ByShareLinkCreators orders the results by share_link_creators terms.
+func ByShareLinkCreators(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newShareLinkCreatorsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -2577,17 +2709,17 @@ func ByWorkflowDefinitionCreators(term sql.OrderTerm, terms ...sql.OrderTerm) Or
 	}
 }
 
-// ByCampaignsManagerCount orders the results by campaigns_manager count.
-func ByCampaignsManagerCount(opts ...sql.OrderTermOption) OrderOption {
+// ByCampaignManagerCount orders the results by campaign_manager count.
+func ByCampaignManagerCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newCampaignsManagerStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newCampaignManagerStep(), opts...)
 	}
 }
 
-// ByCampaignsManager orders the results by campaigns_manager terms.
-func ByCampaignsManager(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByCampaignManager orders the results by campaign_manager terms.
+func ByCampaignManager(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newCampaignsManagerStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newCampaignManagerStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -2619,17 +2751,31 @@ func ByGroupManager(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByPoliciesManagerCount orders the results by policies_manager count.
-func ByPoliciesManagerCount(opts ...sql.OrderTermOption) OrderOption {
+// ByIntegrationManagerCount orders the results by integration_manager count.
+func ByIntegrationManagerCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newPoliciesManagerStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newIntegrationManagerStep(), opts...)
 	}
 }
 
-// ByPoliciesManager orders the results by policies_manager terms.
-func ByPoliciesManager(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByIntegrationManager orders the results by integration_manager terms.
+func ByIntegrationManager(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newPoliciesManagerStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newIntegrationManagerStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByPolicyManagerCount orders the results by policy_manager count.
+func ByPolicyManagerCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newPolicyManagerStep(), opts...)
+	}
+}
+
+// ByPolicyManager orders the results by policy_manager terms.
+func ByPolicyManager(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newPolicyManagerStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -2661,6 +2807,20 @@ func ByRiskManager(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByShareLinkManagerCount orders the results by share_link_manager count.
+func ByShareLinkManagerCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newShareLinkManagerStep(), opts...)
+	}
+}
+
+// ByShareLinkManager orders the results by share_link_manager terms.
+func ByShareLinkManager(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newShareLinkManagerStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByTrustCenterManagerCount orders the results by trust_center_manager count.
 func ByTrustCenterManagerCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2675,17 +2835,17 @@ func ByTrustCenterManager(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOptio
 	}
 }
 
-// ByWorkflowsManagerCount orders the results by workflows_manager count.
-func ByWorkflowsManagerCount(opts ...sql.OrderTermOption) OrderOption {
+// ByWorkflowManagerCount orders the results by workflow_manager count.
+func ByWorkflowManagerCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newWorkflowsManagerStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newWorkflowManagerStep(), opts...)
 	}
 }
 
-// ByWorkflowsManager orders the results by workflows_manager terms.
-func ByWorkflowsManager(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByWorkflowManager orders the results by workflow_manager terms.
+func ByWorkflowManager(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newWorkflowsManagerStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newWorkflowManagerStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -2728,6 +2888,13 @@ func ByPersonalAccessTokensCount(opts ...sql.OrderTermOption) OrderOption {
 func ByPersonalAccessTokens(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newPersonalAccessTokensStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByBrandingSettingField orders the results by branding_setting field.
+func ByBrandingSettingField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newBrandingSettingStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -3155,6 +3322,20 @@ func ByProgramsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByPrograms(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newProgramsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByReportsCount orders the results by reports count.
+func ByReportsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newReportsStep(), opts...)
+	}
+}
+
+// ByReports orders the results by reports terms.
+func ByReports(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newReportsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -3816,6 +3997,48 @@ func ByVendorRiskScores(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption 
 	}
 }
 
+// ByCheckResultsCount orders the results by check_results count.
+func ByCheckResultsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newCheckResultsStep(), opts...)
+	}
+}
+
+// ByCheckResults orders the results by check_results terms.
+func ByCheckResults(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newCheckResultsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByShareLinksCount orders the results by share_links count.
+func ByShareLinksCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newShareLinksStep(), opts...)
+	}
+}
+
+// ByShareLinks orders the results by share_links terms.
+func ByShareLinks(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newShareLinksStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByShareLinkAccessEventsCount orders the results by share_link_access_events count.
+func ByShareLinkAccessEventsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newShareLinkAccessEventsStep(), opts...)
+	}
+}
+
+// ByShareLinkAccessEvents orders the results by share_link_access_events terms.
+func ByShareLinkAccessEvents(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newShareLinkAccessEventsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByMembersCount orders the results by members count.
 func ByMembersCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -4130,6 +4353,20 @@ func newRemediationCreatorsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, RemediationCreatorsTable, RemediationCreatorsColumn),
 	)
 }
+func newReportCreatorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ReportCreatorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ReportCreatorsTable, ReportCreatorsColumn),
+	)
+}
+func newReportMembershipCreatorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ReportMembershipCreatorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ReportMembershipCreatorsTable, ReportMembershipCreatorsColumn),
+	)
+}
 func newReviewCreatorsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -4149,6 +4386,13 @@ func newScanCreatorsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ScanCreatorsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, ScanCreatorsTable, ScanCreatorsColumn),
+	)
+}
+func newShareLinkCreatorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ShareLinkCreatorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ShareLinkCreatorsTable, ShareLinkCreatorsColumn),
 	)
 }
 func newSLADefinitionCreatorsStep() *sqlgraph.Step {
@@ -4298,11 +4542,11 @@ func newWorkflowDefinitionCreatorsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, WorkflowDefinitionCreatorsTable, WorkflowDefinitionCreatorsColumn),
 	)
 }
-func newCampaignsManagerStep() *sqlgraph.Step {
+func newCampaignManagerStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(CampaignsManagerInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, CampaignsManagerTable, CampaignsManagerColumn),
+		sqlgraph.To(CampaignManagerInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, CampaignManagerTable, CampaignManagerColumn),
 	)
 }
 func newComplianceManagerStep() *sqlgraph.Step {
@@ -4319,11 +4563,18 @@ func newGroupManagerStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, GroupManagerTable, GroupManagerColumn),
 	)
 }
-func newPoliciesManagerStep() *sqlgraph.Step {
+func newIntegrationManagerStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(PoliciesManagerInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, PoliciesManagerTable, PoliciesManagerColumn),
+		sqlgraph.To(IntegrationManagerInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, IntegrationManagerTable, IntegrationManagerColumn),
+	)
+}
+func newPolicyManagerStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(PolicyManagerInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, PolicyManagerTable, PolicyManagerColumn),
 	)
 }
 func newRegistryManagerStep() *sqlgraph.Step {
@@ -4340,6 +4591,13 @@ func newRiskManagerStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, RiskManagerTable, RiskManagerColumn),
 	)
 }
+func newShareLinkManagerStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ShareLinkManagerInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ShareLinkManagerTable, ShareLinkManagerColumn),
+	)
+}
 func newTrustCenterManagerStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -4347,11 +4605,11 @@ func newTrustCenterManagerStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, TrustCenterManagerTable, TrustCenterManagerColumn),
 	)
 }
-func newWorkflowsManagerStep() *sqlgraph.Step {
+func newWorkflowManagerStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(WorkflowsManagerInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, WorkflowsManagerTable, WorkflowsManagerColumn),
+		sqlgraph.To(WorkflowManagerInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, WorkflowManagerTable, WorkflowManagerColumn),
 	)
 }
 func newParentStep() *sqlgraph.Step {
@@ -4380,6 +4638,13 @@ func newPersonalAccessTokensStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(PersonalAccessTokensInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2M, false, PersonalAccessTokensTable, PersonalAccessTokensPrimaryKey...),
+	)
+}
+func newBrandingSettingStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(BrandingSettingInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, BrandingSettingTable, BrandingSettingColumn),
 	)
 }
 func newAPITokensStep() *sqlgraph.Step {
@@ -4597,6 +4862,13 @@ func newProgramsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ProgramsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, ProgramsTable, ProgramsColumn),
+	)
+}
+func newReportsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ReportsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ReportsTable, ReportsColumn),
 	)
 }
 func newSystemDetailsStep() *sqlgraph.Step {
@@ -4926,6 +5198,27 @@ func newVendorRiskScoresStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(VendorRiskScoresInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, VendorRiskScoresTable, VendorRiskScoresColumn),
+	)
+}
+func newCheckResultsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(CheckResultsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, CheckResultsTable, CheckResultsColumn),
+	)
+}
+func newShareLinksStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ShareLinksInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ShareLinksTable, ShareLinksColumn),
+	)
+}
+func newShareLinkAccessEventsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ShareLinkAccessEventsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ShareLinkAccessEventsTable, ShareLinkAccessEventsColumn),
 	)
 }
 func newMembersStep() *sqlgraph.Step {

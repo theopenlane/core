@@ -12,7 +12,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
 	intruntime "github.com/theopenlane/core/v2/internal/integrations/runtime"
-	"github.com/theopenlane/core/v2/pkg/logx"
+	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
 )
 
@@ -60,7 +60,7 @@ func (r *mutationResolver) initTestEmailState(ctx context.Context, input model.S
 
 	client := withTransactionalMutation(ctx)
 
-	campaignObj, err := client.Campaign.Get(ctx, input.CampaignID)
+	campaignObj, err := client.Campaign.Query().Where(campaign.ID(input.CampaignID)).WithEmailTemplate(selectEmailTemplateKey).Only(ctx)
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "campaign"})
 	}

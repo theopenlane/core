@@ -17,6 +17,7 @@ mutation CreateBulkCSVInternalPolicy ($input: Upload!) {
 			environmentName
 			externalContents
 			externalFileID
+			externalID
 			externalUUID
 			fileID
 			id
@@ -37,6 +38,7 @@ mutation CreateBulkCSVInternalPolicy ($input: Upload!) {
 			sourceDefinitionID
 			sourceDefinitionVersion
 			sourceInstanceID
+			sourceKey
 			status
 			summary
 			systemInternalID
@@ -78,6 +80,7 @@ mutation CreateBulkInternalPolicy ($input: [CreateInternalPolicyInput!]) {
 			environmentName
 			externalContents
 			externalFileID
+			externalID
 			externalUUID
 			fileID
 			id
@@ -98,6 +101,7 @@ mutation CreateBulkInternalPolicy ($input: [CreateInternalPolicyInput!]) {
 			sourceDefinitionID
 			sourceDefinitionVersion
 			sourceInstanceID
+			sourceKey
 			status
 			summary
 			systemInternalID
@@ -139,6 +143,7 @@ mutation CreateInternalPolicy ($input: CreateInternalPolicyInput!) {
 			environmentName
 			externalContents
 			externalFileID
+			externalID
 			externalUUID
 			fileID
 			id
@@ -159,6 +164,7 @@ mutation CreateInternalPolicy ($input: CreateInternalPolicyInput!) {
 			sourceDefinitionID
 			sourceDefinitionVersion
 			sourceInstanceID
+			sourceKey
 			status
 			summary
 			systemInternalID
@@ -291,6 +297,7 @@ query GetAllInternalPolicies ($first: Int, $last: Int, $after: Cursor, $before: 
 				environmentName
 				externalContents
 				externalFileID
+				externalID
 				externalUUID
 				fileID
 				id
@@ -311,6 +318,7 @@ query GetAllInternalPolicies ($first: Int, $last: Int, $after: Cursor, $before: 
 				sourceDefinitionID
 				sourceDefinitionVersion
 				sourceInstanceID
+				sourceKey
 				status
 				summary
 				systemInternalID
@@ -377,6 +385,7 @@ query GetInternalPolicies ($first: Int, $last: Int, $after: Cursor, $before: Cur
 				environmentName
 				externalContents
 				externalFileID
+				externalID
 				externalUUID
 				fileID
 				id
@@ -397,6 +406,7 @@ query GetInternalPolicies ($first: Int, $last: Int, $after: Cursor, $before: Cur
 				sourceDefinitionID
 				sourceDefinitionVersion
 				sourceInstanceID
+				sourceKey
 				status
 				summary
 				systemInternalID
@@ -454,6 +464,7 @@ query GetInternalPolicyByID ($internalPolicyId: ID!) {
 		environmentName
 		externalContents
 		externalFileID
+		externalID
 		externalUUID
 		fileID
 		id
@@ -474,6 +485,7 @@ query GetInternalPolicyByID ($internalPolicyId: ID!) {
 		sourceDefinitionID
 		sourceDefinitionVersion
 		sourceInstanceID
+		sourceKey
 		status
 		summary
 		systemInternalID
@@ -569,6 +581,7 @@ mutation UpdateBulkInternalPolicy ($ids: [ID!]!, $input: UpdateInternalPolicyInp
 			environmentName
 			externalContents
 			externalFileID
+			externalID
 			externalUUID
 			fileID
 			id
@@ -589,6 +602,7 @@ mutation UpdateBulkInternalPolicy ($ids: [ID!]!, $input: UpdateInternalPolicyInp
 			sourceDefinitionID
 			sourceDefinitionVersion
 			sourceInstanceID
+			sourceKey
 			status
 			summary
 			systemInternalID
@@ -633,6 +647,7 @@ mutation UpdateInternalPolicy ($updateInternalPolicyId: ID!, $input: UpdateInter
 			environmentName
 			externalContents
 			externalFileID
+			externalID
 			externalUUID
 			fileID
 			id
@@ -653,6 +668,7 @@ mutation UpdateInternalPolicy ($updateInternalPolicyId: ID!, $input: UpdateInter
 			sourceDefinitionID
 			sourceDefinitionVersion
 			sourceInstanceID
+			sourceKey
 			status
 			summary
 			systemInternalID
