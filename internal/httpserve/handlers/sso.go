@@ -35,8 +35,7 @@ import (
 const (
 	authenticatedUserSSOCookieName  = "user_sso"
 	authenticatedUserSSOCookieValue = "1"
-	ssoVerificationCookieValue      = "test"
-	stateLength                     = 16
+	stateLength                    = 16
 )
 
 var ssoNonceContextKey = contextx.NewKey[nonce]()
@@ -70,10 +69,6 @@ func (h *Handler) SSOLoginHandler(ctx echo.Context) error {
 	if err != nil {
 		metrics.RecordLogin(false)
 		return h.BadRequest(ctx, err)
-	}
-
-	if in.IsTest {
-		sessions.SetCookie(ctx.Response().Writer, ssoVerificationCookieValue, authenticatedUserSSOCookieName, cfg)
 	}
 
 	out := apimodels.SSOLoginResponse{
@@ -290,10 +285,8 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
-	testCookie, err := sessions.GetCookie(ctx.Request(), authenticatedUserSSOCookieName)
-	hasSSOCookie := err == nil && testCookie != nil
-	isTestingSSO := hasSSOCookie && testCookie.Value == ssoVerificationCookieValue
-	hasSSOTestMarker := hasSSOCookie && (isTestingSSO || testCookie.Value == authenticatedUserSSOCookieValue)
+	ssoCookie, err := sessions.GetCookie(ctx.Request(), authenticatedUserSSOCookieName)
+	hasSSOTestMarker := err == nil && ssoCookie != nil && ssoCookie.Value == authenticatedUserSSOCookieValue
 
 	h.clearAuthFlowCookies(ctx.Response().Writer, authenticatedUserSSOCookieName)
 
@@ -310,13 +303,11 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
-	if !isTestingSSO {
-		switch {
-		case entUser.Edges.Setting.IsTfaEnabled:
-			return h.startTFAAuthentication(ctx, entUser.ID, in.OrganizationID)
-		case orgStatus.OrgTFAEnforced:
-			return h.startTFAEnrollment(ctx, entUser, in.OrganizationID)
-		}
+	switch {
+	case entUser.Edges.Setting.IsTfaEnabled:
+		return h.startTFAAuthentication(ctx, entUser.ID, in.OrganizationID)
+	case orgStatus.OrgTFAEnforced:
+		return h.startTFAEnrollment(ctx, entUser, in.OrganizationID)
 	}
 
 	// build the OAuth session request
