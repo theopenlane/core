@@ -1,0 +1,33 @@
+package vulnintel
+
+import (
+	"context"
+	"encoding/json"
+
+	"github.com/theopenlane/core/v2/internal/integrations/providerkit"
+	"github.com/theopenlane/core/v2/internal/integrations/types"
+)
+
+// OSVSync configures one OSV mirror sync cycle
+type OSVSync struct {
+	// MaxPerRun caps the records the cycle writes, defaulting to 5000
+	MaxPerRun int `json:"maxPerRun,omitempty"`
+}
+
+// OSVSyncOp is the scheduled operation that seeds the OSV mirror and then keeps it current
+// it resumes from its last position, so its cadence does not matter
+var OSVSyncOp = types.OperationPayloadOf[OSVSync]().
+	HandlesRequest(runOSVSync).
+	Policy(types.ExecutionPolicy{Scheduled: true, SkipRunRecord: true}).
+	CustomerSelectable(false).
+	SkipDefaultLookback()
+
+// runOSVSync runs one sync cycle and encodes the refreshed count for adaptive scheduling
+func runOSVSync(ctx context.Context, req types.OperationRequest, cfg OSVSync) (json.RawMessage, error) {
+	written, err := newOSVSyncer(osvMirror{store: runtimeBucket(req.Services)}, cfg.MaxPerRun).run(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return providerkit.EncodeResult(types.ScheduledCycleResult{Processed: written}, ErrResultEncode)
+}
