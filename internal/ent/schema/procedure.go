@@ -149,7 +149,11 @@ func (p Procedure) Mixin() []ent.Mixin {
 		includeRevision: true,
 		additionalMixins: []ent.Mixin{
 			newProvenanceMixin(p),
-			newOrgOwnedMixin(p),
+			newOrgOwnedMixin(
+				p,
+				withFilterQueryResults[generated.Procedure](),
+				withSkipFilterInterceptor(interceptors.SkipAllQuery|interceptors.SkipIDsQuery),
+			),
 			// add group edit permissions to the procedure
 			newGroupPermissionsMixin(withSkipViewPermissions(), withGroupPermissionsInterceptor(), withWorkflowGroupEdges()),
 			// all procedures are documents
@@ -193,15 +197,6 @@ func (Procedure) Hooks() []ent.Hook {
 			hooks.OrgOwnedTuplesHook(),
 			ent.OpCreate,
 		),
-	}
-}
-
-// Interceptors of the Procedure
-func (p Procedure) Interceptors() []ent.Interceptor {
-	return []ent.Interceptor{
-		// procedures are org owned with blocked groups filtered at the SQL level by GroupPermissionsMixin;
-		// skip the FGA batch check on list/IDs queries since org membership implies view access
-		interceptors.FilterQueryResults[generated.Procedure](nil, interceptors.SkipQueryOps(interceptors.SkipAllQuery|interceptors.SkipIDsQuery)),
 	}
 }
 
