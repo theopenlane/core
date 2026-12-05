@@ -1,9 +1,14 @@
 {
-  "hash": "0fd4697219fa0becb0b0f5fd4dd05ff6b48d1e0f711d0913a8d0852c752d7f73",
-  "version": "01M7ZP09J4KHVD7XXAMA7Z7T7K",
+  "hash": "d2352a51f0dfdec546b5a21cd880f7fafa9f862f511d24e22903a4477938d3e5",
+  "version": "01M91T16RCS9984WF3BG7H4B76",
   "surface": {
     "id": "def_01K0VULNINTEL0000000000001",
     "credentials": [],
-    "connections": []
+    "connections": [],
+    "operations": [
+      {
+        "name": "OSVSync"
+      }
+    ]
   }
 }
