@@ -35,7 +35,7 @@ import (
 const (
 	authenticatedUserSSOCookieName  = "user_sso"
 	authenticatedUserSSOCookieValue = "1"
-	stateLength                    = 16
+	stateLength                     = 16
 )
 
 var ssoNonceContextKey = contextx.NewKey[nonce]()
