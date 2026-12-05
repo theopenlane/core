@@ -15,4 +15,8 @@ var (
 	ErrShareVerifiedTokenInvalid = errors.New("invalid share verified token")
 	// ErrShareVerifiedTokenType indicates the token is not a share-verified token
 	ErrShareVerifiedTokenType = errors.New("share verified token type mismatch")
+	// ErrFileAccessTokenInvalid indicates the file access token failed signature, issuer, audience, or expiry validation
+	ErrFileAccessTokenInvalid = errors.New("invalid file access token")
+	// ErrFileAccessTokenType indicates the token is not a file access token
+	ErrFileAccessTokenType = errors.New("file access token type mismatch")
 )

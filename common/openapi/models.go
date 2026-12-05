@@ -910,6 +910,45 @@ func (r *ShareLinkConsumeResponse) ExampleResponse() any {
 	}
 }
 
+// FileAuthorizeRequest contains the fields of a request to the `/files/:id/authorize` endpoint asking whether the
+// session on the request may be served a file
+type FileAuthorizeRequest struct {
+	// ID is the file ID in the path
+	ID string `param:"id" json:"-" description:"the file ID" example:"01J4HMNDSZCCQBTY93BF9CBF5D"`
+	// Token is the file access token from the file URL
+	Token string `json:"token" description:"the file access token from the file URL" example:"token"`
+}
+
+// Validate ensures the required fields are set on the FileAuthorizeRequest
+func (r *FileAuthorizeRequest) Validate() error {
+	if r.Token == "" {
+		return rout.NewMissingRequiredFieldError("token")
+	}
+
+	return nil
+}
+
+// ExampleFileAuthorizeRequest is an example of a file authorize request for OpenAPI documentation
+var ExampleFileAuthorizeRequest = FileAuthorizeRequest{
+	Token: "token",
+}
+
+// FileAuthorizeResponse holds the fields that are sent on a response to the `/files/:id/authorize` endpoint, naming
+// the stored object to serve
+type FileAuthorizeResponse struct {
+	// Key is the object key of the file
+	Key string `json:"key" description:"the object key of the file" example:"org/object/report.pdf"`
+	// ContentType is the detected content type of the file
+	ContentType string `json:"content_type" description:"the detected content type of the file" example:"application/pdf"`
+	// FileName is the file name provided at upload
+	FileName string `json:"file_name" description:"the file name provided at upload" example:"report.pdf"`
+}
+
+// ExampleResponse returns an example FileAuthorizeResponse for OpenAPI documentation
+func (r *FileAuthorizeResponse) ExampleResponse() any {
+	return FileAuthorizeResponse{Key: "org/object/report.pdf", ContentType: "application/pdf", FileName: "report.pdf"}
+}
+
 // UploadFilesResponse holds the fields that are sent on a response to the `/upload` endpoint
 type FileDownloadResponse struct {
 	// Reply is the reply value
