@@ -54,7 +54,8 @@ func DenyIfOAuthAppMissingReadScope() privacy.QueryRule {
 			return err
 		}
 
-		objectType := strings.TrimSuffix(GetFGAObjectType(query), "History")
+		// membership types have their own scopes, so use the type as is rather than GetFGAObjectType
+		objectType := strings.TrimSuffix(query.Type(), "History")
 
 		// organizations are needed for every request, like CheckSubjectScope
 		if objectType == generated.TypeOrganization {
