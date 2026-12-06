@@ -206,8 +206,7 @@ github.com/theopenlane/go-client v0.17.3 h1:cXAqBDaIopq4a23ovGngoyLOAETgZkpCBI78
 github.com/theopenlane/go-client v0.17.3/go.mod h1:720UqIHNi5E2ZdEZ1dV8hhhRXA+C6VLWGHm/qZUmkdk=
 github.com/theopenlane/httpsling v0.3.0 h1:Bad0dGdqCqAB8UVDyVo+YCevzRvGHhmkK22F7T3pXtY=
 github.com/theopenlane/httpsling v0.3.0/go.mod h1:iJc3XRLYTFIpfCnPpLZVMBP0xsWIPAb7ozARtQoclAE=
-github.com/theopenlane/iam v0.42.3 h1:TeWDh0UHvk1Lh80nLAclpxu2o7pxUEpOFKgfJsal7NM=
-github.com/theopenlane/iam v0.42.3/go.mod h1:yGibhouB5Db4T0Stp6b38gUcyA0+3Fb+Q99FR4rmjZM=
+github.com/theopenlane/iam v0.43.0 h1:EyjeLa+cFSUOZ4o/eyMlK13iwQ+2qDnqW34kGVvjiO4=
 github.com/theopenlane/logx v0.1.1 h1:V9pYUKuWdsi3ejcZ83f29h8KJbVqnZqmKhThsWU5+pE=
 github.com/theopenlane/logx v0.1.1/go.mod h1:xhSn1p6b0XUcXKv7q6NC+I5neBAgrT9G2YDJ93WrzgA=
 github.com/theopenlane/utils v0.7.4 h1:3R+Mg8rh6xwZ/2itWPOdEn0kW9ZyUygJ0pB1xWxffO0=

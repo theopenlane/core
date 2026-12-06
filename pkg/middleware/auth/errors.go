@@ -33,4 +33,10 @@ var (
 	ErrUnableToAuthenticateTransport = errors.New("unable to authenticate transport")
 	// ErrTokenRevoked is returned when a personal access or API token has been revoked
 	ErrTokenRevoked = errors.New("token has been revoked")
+	// ErrOAuthUserNotMember is returned when a personal connection's user has left the organization
+	ErrOAuthUserNotMember = errors.New("the user who connected this application is no longer a member of the organization")
+	// ErrOAuthObjectLimited is returned when an application limited to specific objects calls outside the GraphQL API
+	ErrOAuthObjectLimited = errors.New("this application is limited to specific objects and can only use the GraphQL API")
+	// ErrOAuthAppRESTWrite is returned when an application tries to change data outside the GraphQL API
+	ErrOAuthAppRESTWrite = errors.New("applications can only make changes through the GraphQL API")
 )
