@@ -65,7 +65,7 @@ func TestTrustCenterPostNotificationEmail(t *testing.T) {
 	waitForEvents()
 	mockEmailSender().Reset()
 
-	_, err = suite.IntegrationsRT.HandleReconcile(context.Background(), operations.ReconcileEnvelope{
+	_, _, err = suite.IntegrationsRT.HandleReconcile(context.Background(), operations.ReconcileEnvelope{
 		OperationContext: types.NewOperationContext("", email.TrustCenterNotificationOp.Name(), types.IntegrationSource{
 			DefinitionID: email.DefinitionID.ID(),
 			RunType:      enums.IntegrationRunTypeScheduled,
@@ -154,7 +154,7 @@ func TestTrustCenterSubprocessorNotificationEmail(t *testing.T) {
 	waitForEvents()
 	mockEmailSender().Reset()
 
-	_, err = suite.IntegrationsRT.HandleReconcile(context.Background(), operations.ReconcileEnvelope{
+	_, _, err = suite.IntegrationsRT.HandleReconcile(context.Background(), operations.ReconcileEnvelope{
 		OperationContext: types.NewOperationContext("", email.TrustCenterNotificationOp.Name(), types.IntegrationSource{
 			DefinitionID: email.DefinitionID.ID(),
 			RunType:      enums.IntegrationRunTypeScheduled,

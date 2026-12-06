@@ -91,6 +91,8 @@ type IngestResult struct {
 	Removed int
 	// Failures lists each failed record with its cause
 	Failures []RecordFailure
+	// Schemas lists the schemas the operation ingests
+	Schemas []string
 }
 
 // Merge adds the counts and failures of other onto r

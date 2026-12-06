@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/do/v2"
 	"github.com/theopenlane/iam/auth"
 	"gotest.tools/v3/assert"
@@ -167,53 +168,99 @@ func TestReconcileShouldCancelNotFoundScoping(t *testing.T) {
 	}
 }
 
-func TestOperationListenerInvokesExhaustedHook(t *testing.T) {
+// operationFollowed is the payload of the event the dispatch tests emit after an operation
+type operationFollowed struct {
+	// Note identifies the dispatch the event follows
+	Note string `json:"note"`
+}
+
+func TestDispatchedOperationEmitsTheEventFollowingIt(t *testing.T) {
 	t.Parallel()
 
 	const (
-		definitionID  = "exhaust-def"
-		operationName = "exhaust-op"
+		definitionID  = "following-def"
+		operationName = "following-op"
 	)
 
-	reg := registry.New()
-	assert.NilError(t, reg.Register(types.Definition{
-		ID: definitionID,
-		Operations: []types.OperationRegistration{{
-			Name:   operationName,
-			Handle: hookTestHandler(nil, errTestOperationFailed),
-		}},
-	}))
-
-	listeners := reg.Listeners()
-	assert.Equal(t, len(listeners), 1)
-
-	g, err := gala.NewGala(context.Background(), gala.Config{DispatchMode: gala.DispatchModeInMemory})
-	assert.NilError(t, err)
-
-	rt := NewForTesting(reg)
-	do.OverrideValue(rt.injector, g)
-
-	var (
-		gotEnvelope operations.Envelope
-		gotErr      error
-	)
-
-	rt.SetExhaustedHook(func(_ context.Context, envelope operations.Envelope, err error) {
-		gotEnvelope = envelope
-		gotErr = err
-	})
-
-	assert.NilError(t, rt.registerListeners())
-
-	envelope := operations.Envelope{
-		OperationContext: types.NewOperationContext("org-1", operationName, types.IntegrationSource{DefinitionID: definitionID, Runtime: true}),
-		Config:           json.RawMessage(`{}`),
+	tests := []struct {
+		name       string
+		handle     types.OperationHandler
+		wantState  rivertype.JobState
+		wantOutput string
+		wantError  bool
+	}{
+		{
+			name:       "a completed operation hands its response to the event following it",
+			handle:     hookTestHandler(json.RawMessage(`{"ok":true}`), nil),
+			wantState:  rivertype.JobStateCompleted,
+			wantOutput: `{"ok":true}`,
+		},
+		{
+			name:      "an operation that fails for good hands its failure to the event following it",
+			handle:    hookTestHandler(nil, errTestOperationFailed),
+			wantState: rivertype.JobStateDiscarded,
+			wantError: true,
+		},
 	}
 
-	_, err = g.EmitWithHeaders(auth.WithCaller(context.Background(), &auth.Caller{SubjectID: "test_subject"}), listeners[0].Topic, envelope, gala.Headers{})
-	assert.NilError(t, err)
-	assert.NilError(t, g.WaitIdle(context.Background()))
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 
-	assert.Equal(t, gotEnvelope.Operation, operationName)
-	assert.Assert(t, errors.Is(gotErr, errTestOperationFailed), "got %v", gotErr)
+			reg := registry.New()
+			assert.NilError(t, reg.Register(types.Definition{
+				ID:         definitionID,
+				Operations: []types.OperationRegistration{{Name: operationName, Handle: tc.handle}},
+			}))
+
+			g, err := gala.NewGala(context.Background(), gala.Config{DispatchMode: gala.DispatchModeInMemory})
+			assert.NilError(t, err)
+
+			rt := NewForTesting(reg)
+			do.OverrideValue(rt.injector, g)
+
+			assert.NilError(t, rt.registerListeners())
+
+			followed := gala.NamespacedTopic[operationFollowed](gala.IntegrationRun, "test.operation_followed")
+			outcomes := make(chan *gala.Outcome, 1)
+
+			_, err = gala.Register(g, gala.Definition[operationFollowed]{
+				Topic: followed,
+				Handle: func(ctx gala.HandlerContext, _ operationFollowed) error {
+					oc, _ := gala.OperationContextFromContext(ctx.Context)
+					outcomes <- oc.Previous
+
+					return nil
+				},
+			})
+			assert.NilError(t, err)
+
+			following, err := followed.Envelope(operationFollowed{Note: tc.name}, gala.Headers{
+				After: []rivertype.JobState{rivertype.JobStateCompleted, rivertype.JobStateCancelled, rivertype.JobStateDiscarded},
+			})
+			assert.NilError(t, err)
+
+			ctx := gala.WithFollowing(auth.WithCaller(context.Background(), &auth.Caller{SubjectID: "test_subject"}), following)
+
+			_, err = rt.Dispatch(ctx, types.DispatchRequest{
+				Runtime:      true,
+				DefinitionID: definitionID,
+				OwnerID:      "org-1",
+				Operation:    operationName,
+				Config:       json.RawMessage(`{}`),
+			})
+			assert.NilError(t, err)
+			assert.NilError(t, g.WaitIdle(context.Background()))
+
+			select {
+			case outcome := <-outcomes:
+				assert.Assert(t, outcome != nil, "the following event carried no outcome")
+				assert.Equal(t, outcome.State, tc.wantState)
+				assert.Equal(t, string(outcome.Output), tc.wantOutput)
+				assert.Equal(t, outcome.Error != "", tc.wantError)
+			default:
+				t.Fatal("the event following the operation was never handled")
+			}
+		})
+	}
 }

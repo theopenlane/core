@@ -2,11 +2,11 @@ package runtime
 
 import (
 	"context"
-	"encoding/json"
 	"time"
 
 	"github.com/redis/go-redis/v9"
 	"github.com/samber/do/v2"
+	"github.com/samber/lo"
 
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/catalog"
@@ -49,46 +49,14 @@ type Config struct {
 	DefaultLookback time.Duration
 }
 
-// OperationOutcome is one HandleOperation attempt's result
-type OperationOutcome struct {
-	// Envelope is the executed operation envelope
-	Envelope operations.Envelope
-	// Response is the operation's response, nil when it produced none
-	Response json.RawMessage
-	// Err is the attempt's failure, nil on success
-	Err error
-	// Final reports whether no retry follows: success or a cancelled failure
-	Final bool
-}
-
-// PostExecutionHook is called after each HandleOperation attempt; its error is only logged
-type PostExecutionHook func(ctx context.Context, outcome OperationOutcome) error
-
-// ExhaustedHook is called when an operation's last attempt fails
-type ExhaustedHook func(ctx context.Context, envelope operations.Envelope, err error)
-
 // Runtime bundles the integrations services behind a do injector
 type Runtime struct {
 	// injector holds all wired integration dependencies
 	injector do.Injector
-	// postExecutionHook is an optional callback invoked after each HandleOperation call
-	postExecutionHook PostExecutionHook
-	// exhaustedHook is an optional callback invoked when an operation's last attempt fails
-	exhaustedHook ExhaustedHook
 	// defaultLookback is applied as LastRunAt when an operation has no prior successful run
 	defaultLookback time.Duration
 	// devMode indicates the server is running in development mode
 	devMode bool
-}
-
-// SetPostExecutionHook registers a callback invoked after each HandleOperation call
-func (r *Runtime) SetPostExecutionHook(hook PostExecutionHook) {
-	r.postExecutionHook = hook
-}
-
-// SetExhaustedHook registers a callback invoked when an operation's last attempt fails
-func (r *Runtime) SetExhaustedHook(hook ExhaustedHook) {
-	r.exhaustedHook = hook
 }
 
 // defaultRuntime holds the process-wide integrations runtime
@@ -137,6 +105,13 @@ func (r *Runtime) Registry() *registry.Registry {
 // Definitions implements types.RuntimeServices
 func (r *Runtime) Definitions() types.DefinitionLookup {
 	return r.Registry()
+}
+
+// OperationTopics implements types.RuntimeServices
+func (r *Runtime) OperationTopics() []gala.TopicName {
+	topics := lo.Map(r.Registry().Listeners(), func(operation types.OperationRegistration, _ int) gala.TopicName { return operation.Topic })
+
+	return append(topics, operations.ReconcileTopic.Name)
 }
 
 // NewForTesting constructs a Runtime backed by the supplied registry and a stub DB client

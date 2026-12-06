@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverpgxv5"
 	"github.com/riverqueue/river/rivertype"
@@ -45,6 +46,8 @@ const rescueStuckJobsGrace = 5 * time.Minute
 type riverInsertClient interface {
 	// Insert inserts a River job with optional insert options
 	Insert(context.Context, river.JobArgs, *river.InsertOpts) (*rivertype.JobInsertResult, error)
+	// InsertTx inserts a River job inside the given transaction
+	InsertTx(context.Context, pgx.Tx, river.JobArgs, *river.InsertOpts) (*rivertype.JobInsertResult, error)
 }
 
 // riverJobController manages durable jobs after insertion
@@ -111,7 +114,12 @@ type riverJobMetadata struct {
 
 // dispatchDurable dispatches an envelope to River for processing by a Worker
 func (g *Gala) dispatchDurable(ctx context.Context, envelope Envelope) error {
-	result, err := g.insertEnvelope(ctx, envelope)
+	return g.insertReadyEnvelope(ctx, nil, envelope)
+}
+
+// insertReadyEnvelope inserts an envelope, inside tx when one is given, and fails when no job can run it
+func (g *Gala) insertReadyEnvelope(ctx context.Context, tx pgx.Tx, envelope Envelope) error {
+	result, err := g.insertEnvelope(ctx, tx, envelope)
 	if err != nil {
 		return err
 	}
@@ -130,8 +138,8 @@ func (g *Gala) dispatchDurable(ctx context.Context, envelope Envelope) error {
 	return nil
 }
 
-// insertEnvelope inserts an envelope and returns the inserted row or duplicate holder
-func (g *Gala) insertEnvelope(ctx context.Context, envelope Envelope) (dispatchResult, error) {
+// insertEnvelope inserts an envelope, inside tx when one is given, and returns the inserted row or duplicate holder
+func (g *Gala) insertEnvelope(ctx context.Context, tx pgx.Tx, envelope Envelope) (dispatchResult, error) {
 	envelopeArgs, err := newRiverDispatchArgs(envelope)
 	if err != nil {
 		return dispatchResult{}, err
@@ -184,7 +192,15 @@ func (g *Gala) insertEnvelope(ctx context.Context, envelope Envelope) (dispatchR
 
 	insertOpts.Metadata = meta
 
-	result, err := g.insertClient.Insert(ctx, args, insertOpts)
+	var result *rivertype.JobInsertResult
+
+	switch tx {
+	case nil:
+		result, err = g.insertClient.Insert(ctx, args, insertOpts)
+	default:
+		result, err = g.insertClient.InsertTx(ctx, tx, args, insertOpts)
+	}
+
 	if err != nil {
 		logx.FromContext(ctx).Err(err).Msg("gala: error inserting dispatch job")
 
@@ -243,43 +259,59 @@ func (w *riverDispatchWorker) Work(ctx context.Context, job *river.Job[EnvelopeA
 	}
 
 	runtime := w.galaProvider()
-	dispatchErr := runtime.dispatchEnvelope(ctx, envelope, job.Attempt >= job.MaxAttempts)
+	ended, dispatchErr := runtime.dispatchEnvelope(ctx, envelope, job.Attempt >= job.MaxAttempts)
 
 	// report an ended job context so River retries the job
 	if ctxErr := ctx.Err(); ctxErr != nil {
 		return errors.Join(ctxErr, dispatchErr)
 	}
 
-	if dispatchErr != nil {
-		return dispatchErr
-	}
+	switch {
+	case dispatchErr != nil && len(ended) > 0:
+		// a job that ended in failure stays queued until the events it ends with are stored
+		if err := runtime.storeEnded(ctx, nil, ended); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Int64("job_id", job.ID).Msg("failed to emit the events a failed job ends with, snoozing")
 
-	if runtime.completeJobsInline {
-		runtime.completeJobInline(ctx, job)
+			return river.JobSnooze(endedRetryDelay)
+		}
+
+		return dispatchErr
+	case dispatchErr != nil:
+		return dispatchErr
+	case len(ended) > 0:
+		return runtime.storeEnded(ctx, job, ended)
+	case runtime.completeJobsInline:
+		if err := runtime.storeEnded(ctx, job, nil); err != nil {
+			logx.FromContext(ctx).Warn().Err(err).Int64("job_id", job.ID).Msg("failed to complete job inline")
+		}
 	}
 
 	return nil
 }
 
-// completeJobInline marks a finished job completed now instead of leaving it running until
-// River's next completer flush, a failure leaves the job for that flush
-func (g *Gala) completeJobInline(ctx context.Context, job *river.Job[EnvelopeArgs]) {
+// endedRetryDelay is how long a failed job waits before retrying to store the events it ends with
+const endedRetryDelay = 30 * time.Second
+
+// storeEnded stores the events a job ends with in one transaction, completing the job in it when one is given
+func (g *Gala) storeEnded(ctx context.Context, job *river.Job[EnvelopeArgs], ended []Envelope) error {
 	tx, err := g.jobClient.GetPool().Begin(ctx)
 	if err != nil {
-		logx.FromContext(ctx).Warn().Err(err).Int64("job_id", job.ID).Msg("failed to begin inline job completion")
-
-		return
+		return err
 	}
 
 	defer func() { _ = tx.Rollback(ctx) }()
 
-	if _, err := river.JobCompleteTx[*riverpgxv5.Driver](ctx, tx, job); err != nil {
-		logx.FromContext(ctx).Warn().Err(err).Int64("job_id", job.ID).Msg("failed to complete job inline")
-
-		return
+	for _, envelope := range ended {
+		if err := g.insertReadyEnvelope(ctx, tx, envelope); err != nil {
+			return err
+		}
 	}
 
-	if err := tx.Commit(ctx); err != nil {
-		logx.FromContext(ctx).Warn().Err(err).Int64("job_id", job.ID).Msg("failed to commit inline job completion")
+	if job != nil {
+		if _, err := river.JobCompleteTx[*riverpgxv5.Driver](ctx, tx, job); err != nil {
+			return err
+		}
 	}
+
+	return tx.Commit(ctx)
 }

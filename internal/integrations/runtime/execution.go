@@ -29,6 +29,13 @@ import (
 // operationCompletedSummary is the run summary for a successful operation that ingests no records
 const operationCompletedSummary = "operation completed"
 
+const (
+	// runInterruptedError prefixes a context canceled error, which a server restart or job cancellation causes
+	runInterruptedError = "the run was interrupted before it finished, such as by a server restart, run it again or wait for the next scheduled sync"
+	// runTimedOutError prefixes a context deadline exceeded error
+	runTimedOutError = "the run did not finish within its time limit"
+)
+
 // reconcileOutput is the structured output recorded on reconcile River jobs for UI visibility
 type reconcileOutput struct {
 	// IntegrationID is the target integration identifier
@@ -49,8 +56,8 @@ type reconcileOutput struct {
 	DurationMS int64 `json:"duration_ms"`
 }
 
-// HandleReconcile executes one recurring operation cycle inline and returns the scheduling delta
-func (r *Runtime) HandleReconcile(ctx context.Context, envelope operations.ReconcileEnvelope) (int, error) {
+// HandleReconcile executes one recurring operation cycle inline and returns the scheduling delta and the operation's response
+func (r *Runtime) HandleReconcile(ctx context.Context, envelope operations.ReconcileEnvelope) (int, json.RawMessage, error) {
 	oc := envelope.OperationContext
 	src := types.IntegrationSourceFrom(oc)
 	ctx = intobvs.WithContext(ctx, oc)
@@ -63,13 +70,13 @@ func (r *Runtime) HandleReconcile(ctx context.Context, envelope operations.Recon
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("reconcile bootstrap failed")
 
-		return 0, err
+		return 0, nil, err
 	}
 
 	ctx = auth.EnsureIntegrationCaller(ctx, installation.OwnerID)
 
 	if err := r.reconcileCyclePreflight(ctx, installation, envelope.Operation); err != nil {
-		return 0, err
+		return 0, nil, err
 	}
 
 	db := r.DB()
@@ -79,23 +86,23 @@ func (r *Runtime) HandleReconcile(ctx context.Context, envelope operations.Recon
 
 	operation, err := r.Registry().Operation(src.DefinitionID, envelope.Operation)
 	if err != nil {
-		return 0, err
+		return 0, nil, err
 	}
 
 	if operation.DisabledFor(installation.OperationConfig.For(operation.Name)) {
 		logx.FromContext(ctx).Debug().Msg("operation is disabled, stopping reconcile cycle")
 
-		return 0, operations.ErrOperationDisabled
+		return 0, nil, operations.ErrOperationDisabled
 	}
 
 	// scheduled cycles were authorized when the loop was seeded, so the run record is an internal write
 	runRecord, err := operations.CreatePendingRun(auth.WithInternalOperationContext(ctx), db, installation, operation, enums.IntegrationRunTypeReconcile, nil)
 	if err != nil {
-		return 0, err
+		return 0, nil, err
 	}
 
 	if err := operations.MarkRunRunning(ctx, db, runRecord.ID); err != nil {
-		return 0, err
+		return 0, nil, err
 	}
 
 	src.RunID = runRecord.ID
@@ -106,7 +113,7 @@ func (r *Runtime) HandleReconcile(ctx context.Context, envelope operations.Recon
 
 	response, ingestResult, execErr := r.executeResolvedOperation(ctx, installation, operation, nil, false, operations.IngestOptionsFromOperationContext(oc))
 	if execErr != nil {
-		return 0, r.failReconcileCycle(ctx, cycle, response, ingestResult, execErr)
+		return 0, nil, r.failReconcileCycle(ctx, cycle, response, ingestResult, execErr)
 	}
 
 	return r.completeReconcileCycle(ctx, cycle, operation, response, ingestResult)
@@ -153,7 +160,9 @@ func (r *Runtime) reconcileCyclePreflight(ctx context.Context, installation *ent
 func (r *Runtime) failReconcileCycle(ctx context.Context, cycle reconcileCycle, response json.RawMessage, ingestResult operations.IngestResult, execErr error) error {
 	logx.FromContext(ctx).Error().Err(execErr).Msg("reconcile operation failed")
 
-	if completeErr := operations.CompleteRun(ctx, r.DB(), cycle.runID, cycle.startedAt, executionRunResult(false, response, ingestResult, execErr)); completeErr != nil {
+	result := executionRunResult(false, response, ingestResult, execErr)
+
+	if completeErr := operations.CompleteRun(ctx, r.DB(), cycle.runID, cycle.startedAt, result); completeErr != nil {
 		return errors.Join(execErr, completeErr)
 	}
 
@@ -162,8 +171,8 @@ func (r *Runtime) failReconcileCycle(ctx context.Context, cycle reconcileCycle, 
 		DefinitionID:  cycle.src.DefinitionID,
 		Operation:     cycle.operation,
 		RunID:         cycle.runID,
-		Status:        enums.IntegrationRunStatusFailed,
-		Error:         execErr.Error(),
+		Status:        result.Status,
+		Error:         result.Error,
 		DurationMS:    time.Since(cycle.startedAt).Milliseconds(),
 	}); outputErr != nil {
 		logx.FromContext(ctx).Error().Err(outputErr).Msg("failed to record river output")
@@ -186,14 +195,14 @@ func (r *Runtime) failReconcileCycle(ctx context.Context, cycle reconcileCycle, 
 	return execErr
 }
 
-// completeReconcileCycle records a successful cycle on its run and river output
-func (r *Runtime) completeReconcileCycle(ctx context.Context, cycle reconcileCycle, operation types.OperationRegistration, response json.RawMessage, ingestResult operations.IngestResult) (int, error) {
+// completeReconcileCycle records a successful cycle on its run and river output and returns the cycle's response
+func (r *Runtime) completeReconcileCycle(ctx context.Context, cycle reconcileCycle, operation types.OperationRegistration, response json.RawMessage, ingestResult operations.IngestResult) (int, json.RawMessage, error) {
 	delta := ingestResult.Changed
 
 	logx.FromContext(ctx).Info().Int("records", ingestResult.Attempted).Int("changed", delta).Msg("reconcile operation completed")
 
 	if err := operations.CompleteRun(ctx, r.DB(), cycle.runID, cycle.startedAt, executionRunResult(operation.IngestHandle != nil, response, ingestResult, nil)); err != nil {
-		return delta, err
+		return delta, nil, err
 	}
 
 	if outputErr := river.RecordOutput(ctx, reconcileOutput{
@@ -205,10 +214,10 @@ func (r *Runtime) completeReconcileCycle(ctx context.Context, cycle reconcileCyc
 		Status:        enums.IntegrationRunStatusSuccess,
 		DurationMS:    time.Since(cycle.startedAt).Milliseconds(),
 	}); outputErr != nil {
-		return delta, outputErr
+		return delta, nil, outputErr
 	}
 
-	return delta, nil
+	return delta, response, nil
 }
 
 // metricAttempted is the attempted-count key in an ingest run's metrics payload
@@ -262,7 +271,12 @@ func executionRunResult(ingest bool, response json.RawMessage, ingestResult oper
 	metrics := IngestMetrics(ingestResult)
 	metrics[metricResponse] = jsonx.DecodeAnyOrNil(response)
 
-	if execErr != nil {
+	switch {
+	case errors.Is(execErr, context.Canceled):
+		return operations.RunResult{Status: enums.IntegrationRunStatusCancelled, Error: runInterruptedError + ": " + execErr.Error(), Metrics: metrics}
+	case errors.Is(execErr, context.DeadlineExceeded):
+		return operations.RunResult{Status: enums.IntegrationRunStatusFailed, Error: runTimedOutError + ": " + execErr.Error(), Metrics: metrics}
+	case execErr != nil:
 		return operations.RunResult{Status: enums.IntegrationRunStatusFailed, Error: execErr.Error(), Metrics: metrics}
 	}
 
@@ -332,7 +346,7 @@ func (r *Runtime) executeOperationInline(ctx context.Context, integration *ent.I
 }
 
 // HandleOperation executes one queued operation envelope through the runtime-managed dependencies
-func (r *Runtime) HandleOperation(ctx context.Context, envelope operations.Envelope, policy types.ExecutionPolicy) error {
+func (r *Runtime) HandleOperation(ctx context.Context, envelope operations.Envelope) (json.RawMessage, error) {
 	oc := envelope.OperationContext
 	src := types.IntegrationSourceFrom(oc)
 	ctx = intobvs.WithContext(ctx, oc)
@@ -351,32 +365,17 @@ func (r *Runtime) HandleOperation(ctx context.Context, envelope operations.Envel
 	}
 
 	if errors.Is(bootstrapErr, ErrInstallationVersionAhead) {
-		return bootstrapErr
+		return nil, bootstrapErr
 	}
 
-	finish := func(execErr error, ingest bool, response json.RawMessage, ingestResult operations.IngestResult) error {
+	finish := func(execErr error, ingest bool, response json.RawMessage, ingestResult operations.IngestResult) (json.RawMessage, error) {
 		if tracked {
 			if completeErr := operations.CompleteRun(ctx, db, src.RunID, startedAt, executionRunResult(ingest, response, ingestResult, execErr)); completeErr != nil {
 				execErr = errors.Join(execErr, completeErr)
 			}
 		}
 
-		if r.postExecutionHook == nil {
-			return execErr
-		}
-
-		outcome := OperationOutcome{
-			Envelope: envelope,
-			Response: response,
-			Err:      execErr,
-			Final:    execErr == nil || cancelsRetry(policy, execErr),
-		}
-
-		if hookErr := r.postExecutionHook(ctx, outcome); hookErr != nil {
-			logx.FromContext(ctx).Error().Err(hookErr).Bool("final", outcome.Final).Msg("post execution hook failed")
-		}
-
-		return execErr
+		return response, execErr
 	}
 
 	logx.FromContext(ctx).Debug().Msg("operation started")
@@ -566,6 +565,8 @@ func (r *Runtime) executeResolvedOperation(ctx context.Context, integration *ent
 	if err != nil {
 		return nil, result, err
 	}
+
+	result.Schemas = lo.Map(operation.Ingest, func(contract types.IngestContract, _ int) string { return contract.Schema })
 
 	response, err := json.Marshal(result)
 	if err != nil {

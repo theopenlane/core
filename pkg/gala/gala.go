@@ -345,9 +345,33 @@ func WithRawPayload(raw json.RawMessage) EmitOption {
 // options to the envelope before dispatch, and returns the emitted event identifier;
 // headers must carry a job kind
 func (g *Gala) EmitWithHeaders(ctx context.Context, topic TopicName, payload any, headers Headers, opts ...EmitOption) (EventID, error) {
-	registration, err := g.registry.topicRegistration(topic)
+	// the outcome a handler was given describes the event before it, not the ones it emits
+	if oc, ok := OperationContextFromContext(ctx); ok && oc.Previous != nil {
+		oc.Previous = nil
+		ctx = WithOperationContext(ctx, oc)
+	}
+
+	envelope, err := g.buildEnvelope(ctx, topic, payload, headers, opts...)
 	if err != nil {
 		return "", err
+	}
+
+	if err := g.dispatch(ctx, envelope); err != nil {
+		logx.FromContext(ctx).Debug().Err(err).Str("event_id", string(envelope.ID)).Str("topic", string(topic)).Msg("gala event dispatch failed")
+
+		return envelope.ID, errors.Join(ErrDispatchFailed, err)
+	}
+
+	logx.FromContext(ctx).Debug().Str("event_id", string(envelope.ID)).Str("topic", string(topic)).Msg("gala event emitted")
+
+	return envelope.ID, nil
+}
+
+// buildEnvelope builds the envelope one emit dispatches, capturing the context it restores on the handling side
+func (g *Gala) buildEnvelope(ctx context.Context, topic TopicName, payload any, headers Headers, opts ...EmitOption) (Envelope, error) {
+	registration, err := g.registry.topicRegistration(topic)
+	if err != nil {
+		return Envelope{}, err
 	}
 
 	if headers.Kind == "" {
@@ -355,7 +379,15 @@ func (g *Gala) EmitWithHeaders(ctx context.Context, topic TopicName, payload any
 	}
 
 	if headers.Kind == "" {
-		return "", ErrJobKindRequired
+		return Envelope{}, ErrJobKindRequired
+	}
+
+	if oc, ok := OperationContextFromContext(ctx); ok {
+		for _, following := range oc.Following {
+			if _, err := g.registry.topicRegistration(following.Topic); err != nil {
+				return Envelope{}, err
+			}
+		}
 	}
 
 	envelope := Envelope{
@@ -374,7 +406,7 @@ func (g *Gala) EmitWithHeaders(ctx context.Context, topic TopicName, payload any
 	if !rawPayload {
 		encodedPayload, err := registration.encode(payload)
 		if err != nil {
-			return "", err
+			return Envelope{}, err
 		}
 
 		envelope.Payload = encodedPayload
@@ -383,7 +415,7 @@ func (g *Gala) EmitWithHeaders(ctx context.Context, topic TopicName, payload any
 	if envelope.Headers.UniqueKey == "" && !envelope.Headers.SkipUniqueKey && registration.uniqueKey != nil {
 		uniqueKey, err := registration.deriveUniqueKey(payload, envelope.Payload, rawPayload)
 		if err != nil {
-			return "", err
+			return Envelope{}, err
 		}
 
 		envelope.Headers.UniqueKey = uniqueKey
@@ -391,22 +423,14 @@ func (g *Gala) EmitWithHeaders(ctx context.Context, topic TopicName, payload any
 
 	snapshot, err := g.contextManager.Capture(ctx)
 	if err != nil {
-		return "", err
+		return Envelope{}, err
 	}
 
 	envelope.ContextSnapshot = snapshot
 
 	envelope.Headers.Listeners = g.registry.listenerNamesForTopic(topic)
 
-	if err := g.dispatch(ctx, envelope); err != nil {
-		logx.FromContext(ctx).Debug().Err(err).Str("event_id", string(envelope.ID)).Str("topic", string(topic)).Msg("gala event dispatch failed")
-
-		return envelope.ID, errors.Join(ErrDispatchFailed, err)
-	}
-
-	logx.FromContext(ctx).Debug().Str("event_id", string(envelope.ID)).Str("topic", string(topic)).Msg("gala event emitted")
-
-	return envelope.ID, nil
+	return envelope, nil
 }
 
 // dispatch routes an envelope to the transport for the configured dispatch mode
@@ -421,21 +445,44 @@ func (g *Gala) dispatch(ctx context.Context, envelope Envelope) error {
 	}
 }
 
-// dispatchEnvelope dispatches one envelope to all listeners on the topic
-func (g *Gala) dispatchEnvelope(ctx context.Context, envelope Envelope, lastAttempt bool) error {
+// CaptureContext stores the values on ctx with an unsent envelope; when the envelope follows another
+// event they replace the ones it would inherit from that event
+func (g *Gala) CaptureContext(ctx context.Context, envelope Envelope) (Envelope, error) {
+	snapshot, err := g.contextManager.Capture(ctx)
+	if err != nil {
+		return Envelope{}, err
+	}
+
+	envelope.ContextSnapshot = snapshot
+
+	return envelope, nil
+}
+
+// dispatchEnvelope dispatches one envelope to all listeners on the topic and returns the
+// envelopes to emit for the way the dispatch ended: the one following it and its outcome
+func (g *Gala) dispatchEnvelope(ctx context.Context, envelope Envelope, lastAttempt bool) ([]Envelope, error) {
 	registration, err := g.registry.topicRegistration(envelope.Topic)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	decodedPayload, err := registration.decode(envelope.Payload)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	restoredContext, err := g.contextManager.Restore(ctx, envelope.ContextSnapshot)
 	if err != nil {
-		return err
+		return nil, err
+	}
+
+	// listeners never see what follows, so events they emit do not inherit it
+	oc, _ := OperationContextFromContext(restoredContext)
+	following := oc.Following
+
+	if len(following) > 0 {
+		oc.Following = nil
+		restoredContext = WithOperationContext(restoredContext, oc)
 	}
 
 	operation := payloadOperation(decodedPayload)
@@ -451,22 +498,148 @@ func (g *Gala) dispatchEnvelope(ctx context.Context, envelope Envelope, lastAtte
 
 	listeners := g.registry.registeredListeners(envelope.Topic)
 
+	var (
+		output      json.RawMessage
+		dispatchErr error
+	)
+
 	for _, listener := range listeners {
 		if !listenerMatches(listener, operation) {
 			continue
 		}
 
-		if err := g.executeListener(handlerContext, listener, decodedPayload, operation); err != nil {
+		listenerOutput, err := g.executeListener(handlerContext, listener, decodedPayload, operation)
+		if listener.output {
+			output = listenerOutput
+		}
+
+		if err != nil {
 			// header properties are the only identity left when the emitting context carried no durable log fields
 			logx.FromContext(restoredContext).Warn().Err(err).Str("event_id", string(envelope.ID)).Str("topic", string(envelope.Topic)).Str("operation", operation).Str("listener", listener.name).Interface("envelope_properties", envelope.Headers.Properties).Msg("gala listener failed")
 
-			return err
+			dispatchErr = err
+
+			break
 		}
 	}
 
-	logx.FromContext(restoredContext).Info().Str("event_id", string(envelope.ID)).Str("topic", string(envelope.Topic)).Str("operation", operation).Int("listener_count", len(listeners)).Msg("gala event processed")
+	if dispatchErr == nil {
+		logx.FromContext(restoredContext).Info().Str("event_id", string(envelope.ID)).Str("topic", string(envelope.Topic)).Str("operation", operation).Int("listener_count", len(listeners)).Msg("gala event processed")
+	}
 
-	return nil
+	origin := oc
+	origin.Following = nil
+	origin.Previous = nil
+
+	outcome := Outcome{
+		EventID:          envelope.ID,
+		Topic:            envelope.Topic,
+		State:            endState(dispatchErr, lastAttempt),
+		Output:           output,
+		OperationContext: origin,
+	}
+	if dispatchErr != nil {
+		outcome.Error = dispatchErr.Error()
+	}
+
+	// a dispatch that runs again has not ended, so nothing follows it yet
+	if outcome.State == "" {
+		return nil, dispatchErr
+	}
+
+	originContext := WithOperationContext(restoredContext, origin)
+
+	next, err := g.followingEnvelope(originContext, following, outcome)
+	if err != nil {
+		return nil, errors.Join(dispatchErr, err)
+	}
+
+	announced, err := g.outcomeEnvelope(originContext, envelope, outcome)
+	if err != nil {
+		return nil, errors.Join(dispatchErr, err)
+	}
+
+	return append(next, announced...), dispatchErr
+}
+
+// outcomeEnvelope is the envelope announcing the outcome, none when nothing listens for the topic's outcomes
+func (g *Gala) outcomeEnvelope(ctx context.Context, envelope Envelope, outcome Outcome) ([]Envelope, error) {
+	topic := OutcomeOf(envelope.Topic).Name
+
+	if len(g.registry.registeredListeners(topic)) == 0 {
+		return nil, nil
+	}
+
+	announced, err := g.buildEnvelope(ctx, topic, outcome, Headers{
+		Kind:       envelope.Headers.Kind,
+		UniqueKey:  strings.Join([]string{string(topic), string(envelope.ID)}, uniqueKeySeparator),
+		UniqueOnce: true,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return []Envelope{announced}, nil
+}
+
+// endState reports the River state a dispatch ends its job in, empty while the job runs again
+func endState(err error, lastAttempt bool) rivertype.JobState {
+	if err == nil {
+		return rivertype.JobStateCompleted
+	}
+
+	if _, snoozed := errors.AsType[*river.JobSnoozeError](err); snoozed {
+		return ""
+	}
+
+	if _, cancelled := errors.AsType[*river.JobCancelError](err); cancelled {
+		return rivertype.JobStateCancelled
+	}
+
+	if lastAttempt {
+		return rivertype.JobStateDiscarded
+	}
+
+	return ""
+}
+
+// followingEnvelope is the envelope emitted after the outcome's end state, none when no following
+// envelope waits on that state; it runs with the ended event's context under the values captured on it
+func (g *Gala) followingEnvelope(ctx context.Context, following []Envelope, outcome Outcome) ([]Envelope, error) {
+	_, index, found := lo.FindIndexOf(following, func(candidate Envelope) bool {
+		after := candidate.Headers.After
+		if len(after) == 0 {
+			after = []rivertype.JobState{rivertype.JobStateCompleted}
+		}
+
+		return lo.Contains(after, outcome.State)
+	})
+	if !found {
+		return nil, nil
+	}
+
+	next := following[index]
+
+	ctx, err := g.contextManager.Restore(ctx, next.ContextSnapshot)
+	if err != nil {
+		return nil, err
+	}
+
+	oc, _ := OperationContextFromContext(ctx)
+	oc.Following = following[index+1:]
+	oc.Previous = &outcome
+
+	if next.Headers.UniqueKey == "" {
+		next.Headers.UniqueKey = strings.Join([]string{string(next.Topic), "after", string(outcome.EventID), string(next.ID)}, uniqueKeySeparator)
+		next.Headers.UniqueOnce = true
+	}
+
+	envelope, err := g.buildEnvelope(WithOperationContext(ctx, oc), next.Topic, nil, next.Headers, WithEventID(next.ID), WithRawPayload(next.Payload))
+	if err != nil {
+		return nil, err
+	}
+
+	return []Envelope{envelope}, nil
 }
 
 // PayloadOperation is the payload contract for listener operation routing; payloads
@@ -485,7 +658,7 @@ func payloadOperation(payload any) string {
 }
 
 // executeListener executes a single listener with panic recovery, recording delivery metrics
-func (g *Gala) executeListener(handlerContext HandlerContext, listener registeredListener, payload any, operation string) (err error) {
+func (g *Gala) executeListener(handlerContext HandlerContext, listener registeredListener, payload any, operation string) (output json.RawMessage, err error) {
 	start := time.Now()
 	labels := prometheus.Labels{
 		metricLabelTopic:     string(handlerContext.Envelope.Topic),
@@ -516,20 +689,22 @@ func (g *Gala) executeListener(handlerContext HandlerContext, listener registere
 		}
 	}()
 
-	switch listenerErr := listener.handle(handlerContext, payload, operation); {
+	output, listenerErr := listener.handle(handlerContext, payload, operation)
+
+	switch {
 	case errors.Is(listenerErr, ErrListenerGated):
 		skipped = true
 
-		return nil
+		return nil, nil
 	case listenerErr != nil:
-		return ListenerError{
+		return output, ListenerError{
 			ListenerName: listener.name,
 			Cause:        listenerErr,
 			Panicked:     false,
 		}
 	}
 
-	return nil
+	return output, nil
 }
 
 // StartWorkers starts Gala workers
