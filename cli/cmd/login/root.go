@@ -43,7 +43,7 @@ func login(ctx context.Context) (*oauth2.Token, error) {
 
 	status, err := fetchSSOStatus(ctx, client, username)
 	if err == nil && status.Enforced && status.OrganizationID != "" {
-		tokens, err := ssoAuth(ctx, client, status.OrganizationID)
+		tokens, err := SSOAuth(ctx, client, status.OrganizationID)
 		if err != nil {
 			return nil, err
 		}

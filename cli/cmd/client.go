@@ -6,8 +6,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"net/url"
 
+	"github.com/gqlgo/gqlgenc/clientv2"
 	"github.com/knadh/koanf/v2"
 	"golang.org/x/oauth2"
 
@@ -15,6 +17,7 @@ import (
 	"github.com/theopenlane/iam/tokens"
 	"github.com/theopenlane/utils/keyring"
 
+	"github.com/theopenlane/core/cli/constants"
 	models "github.com/theopenlane/core/common/openapi"
 	openlane "github.com/theopenlane/go-client"
 )
@@ -34,6 +37,19 @@ var (
 	ErrNoCookieJarSet = errors.New("client does not have a cookie jar, cannot set cookies")
 )
 
+// withUserAgent identifies the CLI and its version in the User-Agent header of graph and REST requests
+func withUserAgent() openlane.ClientOption {
+	return func(c *openlane.APIv1) error {
+		c.Config.Interceptors = append(c.Config.Interceptors, func(ctx context.Context, req *http.Request, gqlInfo *clientv2.GQLRequestInfo, res any, next clientv2.RequestInterceptorFunc) error {
+			req.Header.Set(httpsling.HeaderUserAgent, constants.UserAgent())
+
+			return next(ctx, req, gqlInfo, res)
+		})
+
+		return c.Requester.Apply(httpsling.Header(httpsling.HeaderUserAgent, constants.UserAgent()))
+	}
+}
+
 // TokenAuth uses the token or personal access token to authenticate the client
 // if the token is not provided, it will fall back to JWT and session auth
 func TokenAuth(ctx context.Context, k *koanf.Koanf) (*openlane.Client, error) {
@@ -52,6 +68,7 @@ func TokenAuth(ctx context.Context, k *koanf.Koanf) (*openlane.Client, error) {
 	var opts = []openlane.ClientOption{
 		openlane.WithAPIToken(token),
 		openlane.WithBaseURL(RootHost),
+		withUserAgent(),
 	}
 
 	// setup the logging interceptor
@@ -94,6 +111,7 @@ func SetupClientWithAuth(ctx context.Context) (*openlane.Client, error) {
 
 	opts := []openlane.ClientOption{
 		openlane.WithBaseURL(RootHost),
+		withUserAgent(),
 	}
 
 	opts = append(opts, openlane.WithCredentials(openlane.Authorization{
@@ -119,6 +137,7 @@ func SetupClientWithAuth(ctx context.Context) (*openlane.Client, error) {
 func SetupClient(ctx context.Context) (*openlane.Client, error) {
 	opts := []openlane.ClientOption{
 		openlane.WithBaseURL(RootHost),
+		withUserAgent(),
 	}
 
 	client, err := openlane.New(opts...)

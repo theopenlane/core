@@ -256,6 +256,14 @@ var (
 	ErrRecipientRequired = errors.New("recipient email is required")
 	// ErrDispatcherNotFound is returned when no dispatcher matches the requested name
 	ErrDispatcherNotFound = errors.New("no dispatcher found matching the requested name")
+	// ErrCLIAuthorizationNotFound is returned when a CLI login request is unknown, expired, or already decided
+	ErrCLIAuthorizationNotFound = errors.New("cli login request is unknown, expired, or already decided")
+	// ErrCLIAuthorizationOrganizationMismatch is returned when a CLI login is approved from a session in a different organization than the one the CLI requested
+	ErrCLIAuthorizationOrganizationMismatch = errors.New("cli login was requested for a different organization, switch to that organization and start the login again")
+	// ErrCLIAuthorizationCodeInvalid is returned when a CLI login code is unknown, expired, or already used
+	ErrCLIAuthorizationCodeInvalid = errors.New("cli login code is unknown, expired, or already used")
+	// ErrCLICodeVerifierMismatch is returned when the code verifier does not match the challenge the CLI login was registered with
+	ErrCLICodeVerifierMismatch = errors.New("code verifier does not match the registered code challenge")
 )
 
 var (
