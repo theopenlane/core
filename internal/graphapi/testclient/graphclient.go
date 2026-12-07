@@ -393,6 +393,11 @@ type TestGraphClient interface {
 	UpdateBulkCSVNotificationTemplate(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*UpdateBulkCSVNotificationTemplate, error)
 	UpdateBulkNotificationTemplate(ctx context.Context, ids []string, input UpdateNotificationTemplateInput, interceptors ...clientv2.RequestInterceptor) (*UpdateBulkNotificationTemplate, error)
 	UpdateNotificationTemplate(ctx context.Context, updateNotificationTemplateID string, input UpdateNotificationTemplateInput, interceptors ...clientv2.RequestInterceptor) (*UpdateNotificationTemplate, error)
+	DeleteOauthGrant(ctx context.Context, deleteOauthGrantID string, interceptors ...clientv2.RequestInterceptor) (*DeleteOauthGrant, error)
+	GetAllOauthGrants(ctx context.Context, first *int64, last *int64, after *string, before *string, orderBy []*OauthGrantOrder, interceptors ...clientv2.RequestInterceptor) (*GetAllOauthGrants, error)
+	GetOauthGrantByID(ctx context.Context, oauthGrantID string, interceptors ...clientv2.RequestInterceptor) (*GetOauthGrantByID, error)
+	GetOauthGrants(ctx context.Context, first *int64, last *int64, after *string, before *string, orderBy []*OauthGrantOrder, where *OauthGrantWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetOauthGrants, error)
+	UpdateOauthGrant(ctx context.Context, updateOauthGrantID string, input UpdateOauthGrantInput, interceptors ...clientv2.RequestInterceptor) (*UpdateOauthGrant, error)
 	CreateOnboarding(ctx context.Context, input CreateOnboardingInput, interceptors ...clientv2.RequestInterceptor) (*CreateOnboarding, error)
 	CreateOrganization(ctx context.Context, input CreateOrganizationInput, avatarFile *graphql.Upload, avatarFileMetadata *FileMetadataInput, interceptors ...clientv2.RequestInterceptor) (*CreateOrganization, error)
 	CreateOrganizationWithMembers(ctx context.Context, organizationInput CreateOrganizationInput, members []*OrgMembersInput, interceptors ...clientv2.RequestInterceptor) (*CreateOrganizationWithMembers, error)
@@ -85403,6 +85408,824 @@ func (t *UpdateNotificationTemplate_UpdateNotificationTemplate) GetNotificationT
 		t = &UpdateNotificationTemplate_UpdateNotificationTemplate{}
 	}
 	return &t.NotificationTemplate
+}
+
+type DeleteOauthGrant_DeleteOauthGrant struct {
+	DeletedID string `json:"deletedID" graphql:"deletedID"`
+}
+
+func (t *DeleteOauthGrant_DeleteOauthGrant) GetDeletedID() string {
+	if t == nil {
+		t = &DeleteOauthGrant_DeleteOauthGrant{}
+	}
+	return t.DeletedID
+}
+
+type GetAllOauthGrants_OauthGrants_PageInfo struct {
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
+}
+
+func (t *GetAllOauthGrants_OauthGrants_PageInfo) GetEndCursor() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.EndCursor
+}
+func (t *GetAllOauthGrants_OauthGrants_PageInfo) GetHasNextPage() bool {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.HasNextPage
+}
+func (t *GetAllOauthGrants_OauthGrants_PageInfo) GetHasPreviousPage() bool {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.HasPreviousPage
+}
+func (t *GetAllOauthGrants_OauthGrants_PageInfo) GetStartCursor() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.StartCursor
+}
+
+type GetAllOauthGrants_OauthGrants_Edges_Node struct {
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	SsoAuthorizations     *string                 `json:"ssoAuthorizations,omitempty" graphql:"ssoAuthorizations"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
+}
+
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetAccessLevel() *enums.OAuthAccessLevel {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.AccessLevel
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetClientID() string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ClientID
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetClientName() string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ClientName
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetClientURI() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ClientURI
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.CreatedAt
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetCreatedBy() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.CreatedBy
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetID() string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ID
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetInstalledByUserID() string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.InstalledByUserID
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetIsActive() bool {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.IsActive
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetKind() *enums.OAuthGrantKind {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return &t.Kind
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetLastUsedAt() *time.Time {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.LastUsedAt
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetLogoURI() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.LogoURI
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetOwnerID() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.OwnerID
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetRevokedAt() *time.Time {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.RevokedAt
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetRevokedBy() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.RevokedBy
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetRevokedReason() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.RevokedReason
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetScopes() []string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.Scopes
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetSsoAuthorizations() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.SsoAuthorizations
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetTags() []string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.Tags
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UpdatedAt
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetUpdatedBy() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UpdatedBy
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UpdatedByImpersonator
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetUserID() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UserID
+}
+
+type GetAllOauthGrants_OauthGrants_Edges struct {
+	Node *GetAllOauthGrants_OauthGrants_Edges_Node `json:"node,omitempty" graphql:"node"`
+}
+
+func (t *GetAllOauthGrants_OauthGrants_Edges) GetNode() *GetAllOauthGrants_OauthGrants_Edges_Node {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges{}
+	}
+	return t.Node
+}
+
+type GetAllOauthGrants_OauthGrants struct {
+	Edges      []*GetAllOauthGrants_OauthGrants_Edges `json:"edges,omitempty" graphql:"edges"`
+	PageInfo   GetAllOauthGrants_OauthGrants_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                                  `json:"totalCount" graphql:"totalCount"`
+}
+
+func (t *GetAllOauthGrants_OauthGrants) GetEdges() []*GetAllOauthGrants_OauthGrants_Edges {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants{}
+	}
+	return t.Edges
+}
+func (t *GetAllOauthGrants_OauthGrants) GetPageInfo() *GetAllOauthGrants_OauthGrants_PageInfo {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants{}
+	}
+	return &t.PageInfo
+}
+func (t *GetAllOauthGrants_OauthGrants) GetTotalCount() int64 {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants{}
+	}
+	return t.TotalCount
+}
+
+type GetOauthGrantByID_OauthGrant struct {
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	SsoAuthorizations     *string                 `json:"ssoAuthorizations,omitempty" graphql:"ssoAuthorizations"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
+}
+
+func (t *GetOauthGrantByID_OauthGrant) GetAccessLevel() *enums.OAuthAccessLevel {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.AccessLevel
+}
+func (t *GetOauthGrantByID_OauthGrant) GetClientID() string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.ClientID
+}
+func (t *GetOauthGrantByID_OauthGrant) GetClientName() string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.ClientName
+}
+func (t *GetOauthGrantByID_OauthGrant) GetClientURI() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.ClientURI
+}
+func (t *GetOauthGrantByID_OauthGrant) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.CreatedAt
+}
+func (t *GetOauthGrantByID_OauthGrant) GetCreatedBy() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.CreatedBy
+}
+func (t *GetOauthGrantByID_OauthGrant) GetID() string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.ID
+}
+func (t *GetOauthGrantByID_OauthGrant) GetInstalledByUserID() string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.InstalledByUserID
+}
+func (t *GetOauthGrantByID_OauthGrant) GetIsActive() bool {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.IsActive
+}
+func (t *GetOauthGrantByID_OauthGrant) GetKind() *enums.OAuthGrantKind {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return &t.Kind
+}
+func (t *GetOauthGrantByID_OauthGrant) GetLastUsedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.LastUsedAt
+}
+func (t *GetOauthGrantByID_OauthGrant) GetLogoURI() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.LogoURI
+}
+func (t *GetOauthGrantByID_OauthGrant) GetOwnerID() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.OwnerID
+}
+func (t *GetOauthGrantByID_OauthGrant) GetRevokedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.RevokedAt
+}
+func (t *GetOauthGrantByID_OauthGrant) GetRevokedBy() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.RevokedBy
+}
+func (t *GetOauthGrantByID_OauthGrant) GetRevokedReason() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.RevokedReason
+}
+func (t *GetOauthGrantByID_OauthGrant) GetScopes() []string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.Scopes
+}
+func (t *GetOauthGrantByID_OauthGrant) GetSsoAuthorizations() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.SsoAuthorizations
+}
+func (t *GetOauthGrantByID_OauthGrant) GetTags() []string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.Tags
+}
+func (t *GetOauthGrantByID_OauthGrant) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.UpdatedAt
+}
+func (t *GetOauthGrantByID_OauthGrant) GetUpdatedBy() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.UpdatedBy
+}
+func (t *GetOauthGrantByID_OauthGrant) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.UpdatedByImpersonator
+}
+func (t *GetOauthGrantByID_OauthGrant) GetUserID() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.UserID
+}
+
+type GetOauthGrants_OauthGrants_PageInfo struct {
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
+}
+
+func (t *GetOauthGrants_OauthGrants_PageInfo) GetEndCursor() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.EndCursor
+}
+func (t *GetOauthGrants_OauthGrants_PageInfo) GetHasNextPage() bool {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.HasNextPage
+}
+func (t *GetOauthGrants_OauthGrants_PageInfo) GetHasPreviousPage() bool {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.HasPreviousPage
+}
+func (t *GetOauthGrants_OauthGrants_PageInfo) GetStartCursor() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.StartCursor
+}
+
+type GetOauthGrants_OauthGrants_Edges_Node struct {
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	SsoAuthorizations     *string                 `json:"ssoAuthorizations,omitempty" graphql:"ssoAuthorizations"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
+}
+
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetAccessLevel() *enums.OAuthAccessLevel {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.AccessLevel
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetClientID() string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ClientID
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetClientName() string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ClientName
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetClientURI() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ClientURI
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.CreatedAt
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetCreatedBy() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.CreatedBy
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetID() string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ID
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetInstalledByUserID() string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.InstalledByUserID
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetIsActive() bool {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.IsActive
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetKind() *enums.OAuthGrantKind {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return &t.Kind
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetLastUsedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.LastUsedAt
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetLogoURI() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.LogoURI
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetOwnerID() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.OwnerID
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetRevokedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.RevokedAt
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetRevokedBy() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.RevokedBy
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetRevokedReason() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.RevokedReason
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetScopes() []string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.Scopes
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetSsoAuthorizations() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.SsoAuthorizations
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetTags() []string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.Tags
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UpdatedAt
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetUpdatedBy() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UpdatedBy
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UpdatedByImpersonator
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetUserID() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UserID
+}
+
+type GetOauthGrants_OauthGrants_Edges struct {
+	Node *GetOauthGrants_OauthGrants_Edges_Node `json:"node,omitempty" graphql:"node"`
+}
+
+func (t *GetOauthGrants_OauthGrants_Edges) GetNode() *GetOauthGrants_OauthGrants_Edges_Node {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges{}
+	}
+	return t.Node
+}
+
+type GetOauthGrants_OauthGrants struct {
+	Edges      []*GetOauthGrants_OauthGrants_Edges `json:"edges,omitempty" graphql:"edges"`
+	PageInfo   GetOauthGrants_OauthGrants_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                               `json:"totalCount" graphql:"totalCount"`
+}
+
+func (t *GetOauthGrants_OauthGrants) GetEdges() []*GetOauthGrants_OauthGrants_Edges {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants{}
+	}
+	return t.Edges
+}
+func (t *GetOauthGrants_OauthGrants) GetPageInfo() *GetOauthGrants_OauthGrants_PageInfo {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants{}
+	}
+	return &t.PageInfo
+}
+func (t *GetOauthGrants_OauthGrants) GetTotalCount() int64 {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants{}
+	}
+	return t.TotalCount
+}
+
+type UpdateOauthGrant_UpdateOauthGrant_OauthGrant struct {
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	SsoAuthorizations     *string                 `json:"ssoAuthorizations,omitempty" graphql:"ssoAuthorizations"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
+}
+
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetAccessLevel() *enums.OAuthAccessLevel {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.AccessLevel
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetClientID() string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.ClientID
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetClientName() string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.ClientName
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetClientURI() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.ClientURI
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.CreatedAt
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetCreatedBy() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.CreatedBy
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetID() string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.ID
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetInstalledByUserID() string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.InstalledByUserID
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetIsActive() bool {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.IsActive
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetKind() *enums.OAuthGrantKind {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return &t.Kind
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetLastUsedAt() *time.Time {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.LastUsedAt
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetLogoURI() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.LogoURI
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetOwnerID() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.OwnerID
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetRevokedAt() *time.Time {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.RevokedAt
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetRevokedBy() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.RevokedBy
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetRevokedReason() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.RevokedReason
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetScopes() []string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.Scopes
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetSsoAuthorizations() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.SsoAuthorizations
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetTags() []string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.Tags
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.UpdatedAt
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetUpdatedBy() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.UpdatedBy
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.UpdatedByImpersonator
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetUserID() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.UserID
+}
+
+type UpdateOauthGrant_UpdateOauthGrant struct {
+	OauthGrant UpdateOauthGrant_UpdateOauthGrant_OauthGrant `json:"oauthGrant" graphql:"oauthGrant"`
+}
+
+func (t *UpdateOauthGrant_UpdateOauthGrant) GetOauthGrant() *UpdateOauthGrant_UpdateOauthGrant_OauthGrant {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant{}
+	}
+	return &t.OauthGrant
 }
 
 type CreateOnboarding_CreateOnboarding_Onboarding struct {
@@ -183584,6 +184407,61 @@ func (t *UpdateNotificationTemplate) GetUpdateNotificationTemplate() *UpdateNoti
 	return &t.UpdateNotificationTemplate
 }
 
+type DeleteOauthGrant struct {
+	DeleteOauthGrant DeleteOauthGrant_DeleteOauthGrant `json:"deleteOauthGrant" graphql:"deleteOauthGrant"`
+}
+
+func (t *DeleteOauthGrant) GetDeleteOauthGrant() *DeleteOauthGrant_DeleteOauthGrant {
+	if t == nil {
+		t = &DeleteOauthGrant{}
+	}
+	return &t.DeleteOauthGrant
+}
+
+type GetAllOauthGrants struct {
+	OauthGrants GetAllOauthGrants_OauthGrants `json:"oauthGrants" graphql:"oauthGrants"`
+}
+
+func (t *GetAllOauthGrants) GetOauthGrants() *GetAllOauthGrants_OauthGrants {
+	if t == nil {
+		t = &GetAllOauthGrants{}
+	}
+	return &t.OauthGrants
+}
+
+type GetOauthGrantByID struct {
+	OauthGrant GetOauthGrantByID_OauthGrant `json:"oauthGrant" graphql:"oauthGrant"`
+}
+
+func (t *GetOauthGrantByID) GetOauthGrant() *GetOauthGrantByID_OauthGrant {
+	if t == nil {
+		t = &GetOauthGrantByID{}
+	}
+	return &t.OauthGrant
+}
+
+type GetOauthGrants struct {
+	OauthGrants GetOauthGrants_OauthGrants `json:"oauthGrants" graphql:"oauthGrants"`
+}
+
+func (t *GetOauthGrants) GetOauthGrants() *GetOauthGrants_OauthGrants {
+	if t == nil {
+		t = &GetOauthGrants{}
+	}
+	return &t.OauthGrants
+}
+
+type UpdateOauthGrant struct {
+	UpdateOauthGrant UpdateOauthGrant_UpdateOauthGrant `json:"updateOauthGrant" graphql:"updateOauthGrant"`
+}
+
+func (t *UpdateOauthGrant) GetUpdateOauthGrant() *UpdateOauthGrant_UpdateOauthGrant {
+	if t == nil {
+		t = &UpdateOauthGrant{}
+	}
+	return &t.UpdateOauthGrant
+}
+
 type CreateOnboarding struct {
 	CreateOnboarding CreateOnboarding_CreateOnboarding `json:"createOnboarding" graphql:"createOnboarding"`
 }
@@ -209443,6 +210321,248 @@ func (c *Client) UpdateNotificationTemplate(ctx context.Context, updateNotificat
 	return &res, nil
 }
 
+const DeleteOauthGrantDocument = `mutation DeleteOauthGrant ($deleteOauthGrantId: ID!) {
+	deleteOauthGrant(id: $deleteOauthGrantId) {
+		deletedID
+	}
+}
+`
+
+func (c *Client) DeleteOauthGrant(ctx context.Context, deleteOauthGrantID string, interceptors ...clientv2.RequestInterceptor) (*DeleteOauthGrant, error) {
+	vars := map[string]any{
+		"deleteOauthGrantId": deleteOauthGrantID,
+	}
+
+	var res DeleteOauthGrant
+	if err := c.Client.Post(ctx, "DeleteOauthGrant", DeleteOauthGrantDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const GetAllOauthGrantsDocument = `query GetAllOauthGrants ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $orderBy: [OauthGrantOrder!]) {
+	oauthGrants(first: $first, last: $last, after: $after, before: $before, orderBy: $orderBy) {
+		totalCount
+		pageInfo {
+			startCursor
+			endCursor
+			hasPreviousPage
+			hasNextPage
+		}
+		edges {
+			node {
+				accessLevel
+				clientID
+				clientName
+				clientURI
+				createdAt
+				createdBy
+				id
+				installedByUserID
+				isActive
+				kind
+				lastUsedAt
+				logoURI
+				ownerID
+				revokedAt
+				revokedBy
+				revokedReason
+				scopes
+				ssoAuthorizations
+				tags
+				updatedAt
+				updatedBy
+				updatedByImpersonator
+				userID
+			}
+		}
+	}
+}
+`
+
+func (c *Client) GetAllOauthGrants(ctx context.Context, first *int64, last *int64, after *string, before *string, orderBy []*OauthGrantOrder, interceptors ...clientv2.RequestInterceptor) (*GetAllOauthGrants, error) {
+	vars := map[string]any{
+		"first":   first,
+		"last":    last,
+		"after":   after,
+		"before":  before,
+		"orderBy": orderBy,
+	}
+
+	var res GetAllOauthGrants
+	if err := c.Client.Post(ctx, "GetAllOauthGrants", GetAllOauthGrantsDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const GetOauthGrantByIDDocument = `query GetOauthGrantByID ($oauthGrantId: ID!) {
+	oauthGrant(id: $oauthGrantId) {
+		accessLevel
+		clientID
+		clientName
+		clientURI
+		createdAt
+		createdBy
+		id
+		installedByUserID
+		isActive
+		kind
+		lastUsedAt
+		logoURI
+		ownerID
+		revokedAt
+		revokedBy
+		revokedReason
+		scopes
+		ssoAuthorizations
+		tags
+		updatedAt
+		updatedBy
+		updatedByImpersonator
+		userID
+	}
+}
+`
+
+func (c *Client) GetOauthGrantByID(ctx context.Context, oauthGrantID string, interceptors ...clientv2.RequestInterceptor) (*GetOauthGrantByID, error) {
+	vars := map[string]any{
+		"oauthGrantId": oauthGrantID,
+	}
+
+	var res GetOauthGrantByID
+	if err := c.Client.Post(ctx, "GetOauthGrantByID", GetOauthGrantByIDDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const GetOauthGrantsDocument = `query GetOauthGrants ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $orderBy: [OauthGrantOrder!], $where: OauthGrantWhereInput) {
+	oauthGrants(first: $first, last: $last, after: $after, before: $before, orderBy: $orderBy, where: $where) {
+		totalCount
+		pageInfo {
+			startCursor
+			endCursor
+			hasPreviousPage
+			hasNextPage
+		}
+		edges {
+			node {
+				accessLevel
+				clientID
+				clientName
+				clientURI
+				createdAt
+				createdBy
+				id
+				installedByUserID
+				isActive
+				kind
+				lastUsedAt
+				logoURI
+				ownerID
+				revokedAt
+				revokedBy
+				revokedReason
+				scopes
+				ssoAuthorizations
+				tags
+				updatedAt
+				updatedBy
+				updatedByImpersonator
+				userID
+			}
+		}
+	}
+}
+`
+
+func (c *Client) GetOauthGrants(ctx context.Context, first *int64, last *int64, after *string, before *string, orderBy []*OauthGrantOrder, where *OauthGrantWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetOauthGrants, error) {
+	vars := map[string]any{
+		"first":   first,
+		"last":    last,
+		"after":   after,
+		"before":  before,
+		"orderBy": orderBy,
+		"where":   where,
+	}
+
+	var res GetOauthGrants
+	if err := c.Client.Post(ctx, "GetOauthGrants", GetOauthGrantsDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const UpdateOauthGrantDocument = `mutation UpdateOauthGrant ($updateOauthGrantId: ID!, $input: UpdateOauthGrantInput!) {
+	updateOauthGrant(id: $updateOauthGrantId, input: $input) {
+		oauthGrant {
+			accessLevel
+			clientID
+			clientName
+			clientURI
+			createdAt
+			createdBy
+			id
+			installedByUserID
+			isActive
+			kind
+			lastUsedAt
+			logoURI
+			ownerID
+			revokedAt
+			revokedBy
+			revokedReason
+			scopes
+			ssoAuthorizations
+			tags
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+			userID
+		}
+	}
+}
+`
+
+func (c *Client) UpdateOauthGrant(ctx context.Context, updateOauthGrantID string, input UpdateOauthGrantInput, interceptors ...clientv2.RequestInterceptor) (*UpdateOauthGrant, error) {
+	vars := map[string]any{
+		"updateOauthGrantId": updateOauthGrantID,
+		"input":              input,
+	}
+
+	var res UpdateOauthGrant
+	if err := c.Client.Post(ctx, "UpdateOauthGrant", UpdateOauthGrantDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
 const CreateOnboardingDocument = `mutation CreateOnboarding ($input: CreateOnboardingInput!) {
 	createOnboarding(input: $input) {
 		onboarding {
@@ -233490,6 +234610,11 @@ var DocumentOperationNames = map[string]string{
 	UpdateBulkCSVNotificationTemplateDocument:           "UpdateBulkCSVNotificationTemplate",
 	UpdateBulkNotificationTemplateDocument:              "UpdateBulkNotificationTemplate",
 	UpdateNotificationTemplateDocument:                  "UpdateNotificationTemplate",
+	DeleteOauthGrantDocument:                            "DeleteOauthGrant",
+	GetAllOauthGrantsDocument:                           "GetAllOauthGrants",
+	GetOauthGrantByIDDocument:                           "GetOauthGrantByID",
+	GetOauthGrantsDocument:                              "GetOauthGrants",
+	UpdateOauthGrantDocument:                            "UpdateOauthGrant",
 	CreateOnboardingDocument:                            "CreateOnboarding",
 	CreateOrganizationDocument:                          "CreateOrganization",
 	CreateOrganizationWithMembersDocument:               "CreateOrganizationWithMembers",

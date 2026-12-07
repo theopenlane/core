@@ -1,0 +1,56 @@
+extend type Query {
+    """
+    Look up oauthGrant by ID
+    """
+     oauthGrant(
+        """
+        ID of the oauthGrant
+        """
+        id: ID!
+    ):  OauthGrant!
+}
+
+extend type Mutation{
+    """
+    Update an existing oauthGrant
+    """
+    updateOauthGrant(
+        """
+        ID of the oauthGrant
+        """
+        id: ID!
+        """
+        New values for the oauthGrant
+        """
+        input: UpdateOauthGrantInput!
+    ): OauthGrantUpdatePayload!
+    """
+    Delete an existing oauthGrant
+    """
+    deleteOauthGrant(
+        """
+        ID of the oauthGrant
+        """
+        id: ID!
+    ): OauthGrantDeletePayload!
+}
+
+"""
+Return response for updateOauthGrant mutation
+"""
+type OauthGrantUpdatePayload {
+    """
+    Updated oauthGrant
+    """
+    oauthGrant: OauthGrant!
+}
+
+"""
+Return response for deleteOauthGrant mutation
+"""
+type OauthGrantDeletePayload {
+    """
+    Deleted oauthGrant ID
+    """
+    deletedID: ID!
+}
