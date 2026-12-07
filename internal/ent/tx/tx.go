@@ -40,7 +40,7 @@ func FromContext(ctx context.Context) *generated.Tx {
 }
 
 // TxError wraps a transaction error with a stage marker
-type TxError struct {
+type TxError struct { //nolint:revive
 	// Stage represents the stage within the transaction the error occurs
 	Stage error
 	// Err is the error related to the stage
