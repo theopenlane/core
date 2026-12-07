@@ -497,6 +497,11 @@
             "example": "S256",
             "type": "string"
           },
+          "organization_id": {
+            "description": "The organization the CLI session must be issued for",
+            "example": "01J4EXD5MM60CX4YNYN0DEE3Y1",
+            "type": "string"
+          },
           "redirect_uri": {
             "description": "The http loopback address the CLI is listening on",
             "example": "http://127.0.0.1:53124",
