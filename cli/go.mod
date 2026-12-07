@@ -20,14 +20,13 @@ require (
 	github.com/theopenlane/core/v2 v2.19.0
 	github.com/theopenlane/go-client v0.17.3
 	github.com/theopenlane/httpsling v0.3.0
-	github.com/theopenlane/iam v0.42.3
+	github.com/theopenlane/iam v0.43.0
 	github.com/theopenlane/utils v0.7.4
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/term v0.48.0
 )
 
 require (
-	github.com/alicebob/miniredis/v2 v2.41.0 // indirect
 	github.com/antlr4-go/antlr/v4 v4.13.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/clipperhouse/displaywidth v0.11.0 // indirect

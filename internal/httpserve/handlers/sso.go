@@ -577,9 +577,36 @@ func (h *Handler) authorizeTokenSSO(ctx context.Context, tokenType, tokenID, org
 			UpdateOne(pat).
 			SetSSOAuthorizations(auths).
 			Exec(ctx)
+
+	case "oauth":
+		grant, err := transaction.FromContext(ctx).OauthGrant.Get(ctx, tokenID)
+		if err != nil {
+			return err
+		}
+
+		// only the user who connected the application can authorize it, and only for its organization
+		if grant.Kind != enums.OAuthGrantKindUser || grant.UserID != userID || grant.OwnerID != orgID {
+			return generated.ErrPermissionDenied
+		}
+
+		return transaction.FromContext(ctx).OauthGrant.
+			UpdateOne(grant).
+			SetSSOAuthorizations(withSSOAuthorization(grant.SSOAuthorizations, orgID)).
+			Exec(ctx)
 	}
 
 	return errInvalidTokenType
+}
+
+// withSSOAuthorization records an SSO authorization for the organization at the current time
+func withSSOAuthorization(auths models.SSOAuthorizationMap, orgID string) models.SSOAuthorizationMap {
+	if auths == nil {
+		auths = models.SSOAuthorizationMap{}
+	}
+
+	auths[orgID] = time.Now()
+
+	return auths
 }
 
 // generateSSOAuthURL creates an OIDC authentication URL with proper state and nonce cookies

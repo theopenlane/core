@@ -2343,6 +2343,18 @@ type NotificationUpdatePayload struct {
 	Notification *generated.Notification `json:"notification"`
 }
 
+// Return response for deleteOauthGrant mutation
+type OauthGrantDeletePayload struct {
+	// Deleted oauthGrant ID
+	DeletedID string `json:"deletedID"`
+}
+
+// Return response for updateOauthGrant mutation
+type OauthGrantUpdatePayload struct {
+	// Updated oauthGrant
+	OauthGrant *generated.OauthGrant `json:"oauthGrant"`
+}
+
 // Return response for createOnboarding mutation
 type OnboardingCreatePayload struct {
 	// Created onboarding
