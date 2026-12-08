@@ -458,8 +458,8 @@ func (r Risk) Mixin() []ent.Mixin {
 			// add groups permissions with viewer, editor, and blocked groups
 			newGroupPermissionsMixin(),
 			newResponsibilityMixin(r, withStakeholder(), withDelegate()),
-			newCustomEnumMixin(r),
-			newCustomEnumMixin(r, withEnumFieldName("category")),
+			newCustomEnumMixin(r, withGroupByEnum()),
+			newCustomEnumMixin(r, withEnumFieldName("category"), withGroupByEnum()),
 			newCustomEnumMixin(r, withEnumFieldName("environment"), withGlobalEnum()),
 			newCustomEnumMixin(r, withEnumFieldName("scope"), withGlobalEnum()),
 			WorkflowApprovalMixin{},

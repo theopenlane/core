@@ -13,6 +13,7 @@ Indicates that this field cannot be set on the input, and comes from an external
 This does not prevent the viewing of the field
 """
 directive @externalSource(source: ControlControlSource) on OBJECT | FIELD_DEFINITION
+directive @goEnum(value: String) on ENUM_VALUE
 directive @goField(forceResolver: Boolean, name: String, omittable: Boolean) on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
 directive @goModel(model: String, models: [String!], forceGenerate: Boolean) on OBJECT | INPUT_OBJECT | SCALAR | ENUM | INTERFACE | UNION
 """
@@ -10803,6 +10804,60 @@ type ControlGroup {
 	category: String!
 	controls: ControlConnection!
 }
+"""
+ControlGroupByBucket is a group of controls sharing the same value for the grouped field
+"""
+type ControlGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+	"""
+	The grouped value, null when the rows have no value
+	"""
+	key: String
+	"""
+	The number of controls in the group
+	"""
+	count: Int!
+	"""
+	The controls in the group
+	"""
+	controls(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [ControlOrder!]): ControlConnection! @goField(forceResolver: true)
+}
+"""
+ControlGroupByConnection is a paginated list of Control group by buckets
+"""
+type ControlGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+	"""
+	A list of edges
+	"""
+	edges: [ControlGroupByEdge!]!
+	"""
+	Information to aid in pagination
+	"""
+	pageInfo: PageInfo!
+	"""
+	Identifies the total count of groups in the connection
+	"""
+	totalCount: Int!
+}
+"""
+ControlGroupByEdge is a Control group by bucket with its pagination cursor
+"""
+type ControlGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+	"""
+	The bucket at the end of the edge
+	"""
+	node: ControlGroupByBucket!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: Cursor!
+}
+"""
+ControlGroupByField are the Control fields that can be grouped on
+"""
+enum ControlGroupByField {
+	CATEGORY
+	SUBCATEGORY
+}
 type ControlGroupConnection {
 	edges: [ControlGroupEdge!]!
 }
@@ -21521,6 +21576,59 @@ type CustomTypeEnumEdge {
 	cursor: Cursor!
 }
 """
+CustomTypeEnumGroupByBucket is a group of customTypeEnums sharing the same value for the grouped field
+"""
+type CustomTypeEnumGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+	"""
+	The grouped value, null when the rows have no value
+	"""
+	key: String
+	"""
+	The number of customTypeEnums in the group
+	"""
+	count: Int!
+	"""
+	The customTypeEnums in the group
+	"""
+	customTypeEnums(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [CustomTypeEnumOrder!]): CustomTypeEnumConnection! @goField(forceResolver: true)
+}
+"""
+CustomTypeEnumGroupByConnection is a paginated list of CustomTypeEnum group by buckets
+"""
+type CustomTypeEnumGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+	"""
+	A list of edges
+	"""
+	edges: [CustomTypeEnumGroupByEdge!]!
+	"""
+	Information to aid in pagination
+	"""
+	pageInfo: PageInfo!
+	"""
+	Identifies the total count of groups in the connection
+	"""
+	totalCount: Int!
+}
+"""
+CustomTypeEnumGroupByEdge is a CustomTypeEnum group by bucket with its pagination cursor
+"""
+type CustomTypeEnumGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+	"""
+	The bucket at the end of the edge
+	"""
+	node: CustomTypeEnumGroupByBucket!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: Cursor!
+}
+"""
+CustomTypeEnumGroupByField are the CustomTypeEnum fields that can be grouped on
+"""
+enum CustomTypeEnumGroupByField {
+	OBJECT_TYPE
+}
+"""
 Ordering options for CustomTypeEnum connections
 """
 input CustomTypeEnumOrder {
@@ -22825,6 +22933,59 @@ type DirectoryAccountEdge {
 	cursor: Cursor!
 }
 """
+DirectoryAccountGroupByBucket is a group of directoryAccounts sharing the same value for the grouped field
+"""
+type DirectoryAccountGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+	"""
+	The grouped value, null when the rows have no value
+	"""
+	key: String
+	"""
+	The number of directoryAccounts in the group
+	"""
+	count: Int!
+	"""
+	The directoryAccounts in the group
+	"""
+	directoryAccounts(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [DirectoryAccountOrder!]): DirectoryAccountConnection! @goField(forceResolver: true)
+}
+"""
+DirectoryAccountGroupByConnection is a paginated list of DirectoryAccount group by buckets
+"""
+type DirectoryAccountGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+	"""
+	A list of edges
+	"""
+	edges: [DirectoryAccountGroupByEdge!]!
+	"""
+	Information to aid in pagination
+	"""
+	pageInfo: PageInfo!
+	"""
+	Identifies the total count of groups in the connection
+	"""
+	totalCount: Int!
+}
+"""
+DirectoryAccountGroupByEdge is a DirectoryAccount group by bucket with its pagination cursor
+"""
+type DirectoryAccountGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+	"""
+	The bucket at the end of the edge
+	"""
+	node: DirectoryAccountGroupByBucket!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: Cursor!
+}
+"""
+DirectoryAccountGroupByField are the DirectoryAccount fields that can be grouped on
+"""
+enum DirectoryAccountGroupByField {
+	DIRECTORY_NAME
+}
+"""
 Ordering options for DirectoryAccount connections
 """
 input DirectoryAccountOrder {
@@ -23830,6 +23991,59 @@ type DirectoryGroupEdge {
 	A cursor for use in pagination.
 	"""
 	cursor: Cursor!
+}
+"""
+DirectoryGroupGroupByBucket is a group of directoryGroups sharing the same value for the grouped field
+"""
+type DirectoryGroupGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+	"""
+	The grouped value, null when the rows have no value
+	"""
+	key: String
+	"""
+	The number of directoryGroups in the group
+	"""
+	count: Int!
+	"""
+	The directoryGroups in the group
+	"""
+	directoryGroups(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [DirectoryGroupOrder!]): DirectoryGroupConnection! @goField(forceResolver: true)
+}
+"""
+DirectoryGroupGroupByConnection is a paginated list of DirectoryGroup group by buckets
+"""
+type DirectoryGroupGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+	"""
+	A list of edges
+	"""
+	edges: [DirectoryGroupGroupByEdge!]!
+	"""
+	Information to aid in pagination
+	"""
+	pageInfo: PageInfo!
+	"""
+	Identifies the total count of groups in the connection
+	"""
+	totalCount: Int!
+}
+"""
+DirectoryGroupGroupByEdge is a DirectoryGroup group by bucket with its pagination cursor
+"""
+type DirectoryGroupGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+	"""
+	The bucket at the end of the edge
+	"""
+	node: DirectoryGroupGroupByBucket!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: Cursor!
+}
+"""
+DirectoryGroupGroupByField are the DirectoryGroup fields that can be grouped on
+"""
+enum DirectoryGroupGroupByField {
+	DIRECTORY_NAME
 }
 """
 Ordering options for DirectoryGroup connections
@@ -37229,6 +37443,26 @@ type GroupBulkUpdatePayload {
 	Error message when the bulk update did not apply to every requested ID
 	"""
 	error: String
+}
+"""
+GroupByOrder is the ordering of group by buckets
+"""
+input GroupByOrder @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Order") {
+	"""
+	The ordering direction
+	"""
+	direction: OrderDirection! = DESC
+	"""
+	The field by which to order the groups
+	"""
+	field: GroupByOrderField! = COUNT
+}
+"""
+GroupByOrderField is the field group by buckets are ordered by
+"""
+enum GroupByOrderField @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.OrderField") {
+	COUNT @goEnum(value: "github.com/theopenlane/gqlgen-plugins/groupby.OrderFieldCount")
+	KEY @goEnum(value: "github.com/theopenlane/gqlgen-plugins/groupby.OrderFieldKey")
 }
 """
 A connection to a list of items.
@@ -70100,11 +70334,11 @@ type Query {
 	"""
 	All existing categories or domains used in the organization @deprecated
 	"""
-	controlCategories: [String!]
+	controlCategories: [String!] @deprecated(reason: "use controlsGroupBy and subcontrolsGroupBy with field: CATEGORY")
 	"""
 	All existing subcategories or domains used in the organization @deprecated
 	"""
-	controlSubcategories: [String!]
+	controlSubcategories: [String!] @deprecated(reason: "use controlsGroupBy and subcontrolsGroupBy with field: SUBCATEGORY")
 	"""
 	Existing categories or domains for controls used in the organization
 	"""
@@ -70118,7 +70352,7 @@ type Query {
 		Filtering options for APITokens returned from the connection.
 		"""
 		where: ControlWhereInput
-	): [ControlCategoryEdge!]
+	): [ControlCategoryEdge!] @deprecated(reason: "use controlsGroupBy with field: CATEGORY")
 	"""
 	Existing subcategories or subdomains for controls used in the organization
 	"""
@@ -70132,7 +70366,7 @@ type Query {
 		Filtering options for APITokens returned from the connection.
 		"""
 		where: ControlWhereInput
-	): [ControlCategoryEdge!]
+	): [ControlCategoryEdge!] @deprecated(reason: "use controlsGroupBy with field: SUBCATEGORY")
 	"""
 	Get controls grouped by category
 	"""
@@ -70171,7 +70405,7 @@ type Query {
 		Filter by category, used for paginated requests to pull more data per category
 		"""
 		category: String
-	): ControlGroupConnection!
+	): ControlGroupConnection! @deprecated(reason: "use controlsGroupBy with field: CATEGORY")
 	"""
 	Look up controlImplementation by ID
 	"""
@@ -70423,6 +70657,318 @@ type Query {
 		"""
 		id: ID!
 	): Group!
+	"""
+	controlsGroupBy groups controls by a field and returns each group with its count and rows
+	"""
+	controlsGroupBy(
+		"""
+		The field to group by
+		"""
+		field: ControlGroupByField!
+
+		"""
+		Filtering options for controls included in the groups
+		"""
+		where: ControlWhereInput
+
+		"""
+		Ordering options for the groups, defaults to count descending
+		"""
+		orderBy: GroupByOrder
+
+		"""
+		Returns the groups that come after the specified cursor
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ groups
+		"""
+		first: Int
+
+		"""
+		Returns the groups that come before the specified cursor
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ groups
+		"""
+		last: Int
+	): ControlGroupByConnection!
+	"""
+	customTypeEnumsGroupBy groups customTypeEnums by a field and returns each group with its count and rows
+	"""
+	customTypeEnumsGroupBy(
+		"""
+		The field to group by
+		"""
+		field: CustomTypeEnumGroupByField!
+
+		"""
+		Filtering options for customTypeEnums included in the groups
+		"""
+		where: CustomTypeEnumWhereInput
+
+		"""
+		Ordering options for the groups, defaults to count descending
+		"""
+		orderBy: GroupByOrder
+
+		"""
+		Returns the groups that come after the specified cursor
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ groups
+		"""
+		first: Int
+
+		"""
+		Returns the groups that come before the specified cursor
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ groups
+		"""
+		last: Int
+	): CustomTypeEnumGroupByConnection!
+	"""
+	directoryAccountsGroupBy groups directoryAccounts by a field and returns each group with its count and rows
+	"""
+	directoryAccountsGroupBy(
+		"""
+		The field to group by
+		"""
+		field: DirectoryAccountGroupByField!
+
+		"""
+		Filtering options for directoryAccounts included in the groups
+		"""
+		where: DirectoryAccountWhereInput
+
+		"""
+		Ordering options for the groups, defaults to count descending
+		"""
+		orderBy: GroupByOrder
+
+		"""
+		Returns the groups that come after the specified cursor
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ groups
+		"""
+		first: Int
+
+		"""
+		Returns the groups that come before the specified cursor
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ groups
+		"""
+		last: Int
+	): DirectoryAccountGroupByConnection!
+	"""
+	directoryGroupsGroupBy groups directoryGroups by a field and returns each group with its count and rows
+	"""
+	directoryGroupsGroupBy(
+		"""
+		The field to group by
+		"""
+		field: DirectoryGroupGroupByField!
+
+		"""
+		Filtering options for directoryGroups included in the groups
+		"""
+		where: DirectoryGroupWhereInput
+
+		"""
+		Ordering options for the groups, defaults to count descending
+		"""
+		orderBy: GroupByOrder
+
+		"""
+		Returns the groups that come after the specified cursor
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ groups
+		"""
+		first: Int
+
+		"""
+		Returns the groups that come before the specified cursor
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ groups
+		"""
+		last: Int
+	): DirectoryGroupGroupByConnection!
+	"""
+	reviewsGroupBy groups reviews by a field and returns each group with its count and rows
+	"""
+	reviewsGroupBy(
+		"""
+		The field to group by
+		"""
+		field: ReviewGroupByField!
+
+		"""
+		Filtering options for reviews included in the groups
+		"""
+		where: ReviewWhereInput
+
+		"""
+		Ordering options for the groups, defaults to count descending
+		"""
+		orderBy: GroupByOrder
+
+		"""
+		Returns the groups that come after the specified cursor
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ groups
+		"""
+		first: Int
+
+		"""
+		Returns the groups that come before the specified cursor
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ groups
+		"""
+		last: Int
+	): ReviewGroupByConnection!
+	"""
+	risksGroupBy groups risks by a field and returns each group with its count and rows
+	"""
+	risksGroupBy(
+		"""
+		The field to group by
+		"""
+		field: RiskGroupByField!
+
+		"""
+		Filtering options for risks included in the groups
+		"""
+		where: RiskWhereInput
+
+		"""
+		Ordering options for the groups, defaults to count descending
+		"""
+		orderBy: GroupByOrder
+
+		"""
+		Returns the groups that come after the specified cursor
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ groups
+		"""
+		first: Int
+
+		"""
+		Returns the groups that come before the specified cursor
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ groups
+		"""
+		last: Int
+	): RiskGroupByConnection!
+	"""
+	subcontrolsGroupBy groups subcontrols by a field and returns each group with its count and rows
+	"""
+	subcontrolsGroupBy(
+		"""
+		The field to group by
+		"""
+		field: SubcontrolGroupByField!
+
+		"""
+		Filtering options for subcontrols included in the groups
+		"""
+		where: SubcontrolWhereInput
+
+		"""
+		Ordering options for the groups, defaults to count descending
+		"""
+		orderBy: GroupByOrder
+
+		"""
+		Returns the groups that come after the specified cursor
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ groups
+		"""
+		first: Int
+
+		"""
+		Returns the groups that come before the specified cursor
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ groups
+		"""
+		last: Int
+	): SubcontrolGroupByConnection!
+	"""
+	vulnerabilitiesGroupBy groups vulnerabilities by a field and returns each group with its count and rows
+	"""
+	vulnerabilitiesGroupBy(
+		"""
+		The field to group by
+		"""
+		field: VulnerabilityGroupByField!
+
+		"""
+		Filtering options for vulnerabilities included in the groups
+		"""
+		where: VulnerabilityWhereInput
+
+		"""
+		Ordering options for the groups, defaults to count descending
+		"""
+		orderBy: GroupByOrder
+
+		"""
+		Returns the groups that come after the specified cursor
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ groups
+		"""
+		first: Int
+
+		"""
+		Returns the groups that come before the specified cursor
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ groups
+		"""
+		last: Int
+	): VulnerabilityGroupByConnection!
 	"""
 	Look up groupMembership by ID
 	"""
@@ -72157,7 +72703,7 @@ type Query {
 		Filtering options for vulnerabilities included in the summary.
 		"""
 		where: VulnerabilityWhereInput
-	): VulnerabilitySummary!
+	): VulnerabilitySummary! @deprecated(reason: "use vulnerabilitiesGroupBy with field: SEVERITY, SOURCE, or VULNERABILITY_STATUS_NAME")
 	"""
 	Look up workflowAssignment by ID
 	"""
@@ -75691,6 +76237,60 @@ type ReviewEdge {
 	cursor: Cursor!
 }
 """
+ReviewGroupByBucket is a group of reviews sharing the same value for the grouped field
+"""
+type ReviewGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+	"""
+	The grouped value, null when the rows have no value
+	"""
+	key: String
+	"""
+	The number of reviews in the group
+	"""
+	count: Int!
+	"""
+	The reviews in the group
+	"""
+	reviews(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [ReviewOrder!]): ReviewConnection! @goField(forceResolver: true)
+}
+"""
+ReviewGroupByConnection is a paginated list of Review group by buckets
+"""
+type ReviewGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+	"""
+	A list of edges
+	"""
+	edges: [ReviewGroupByEdge!]!
+	"""
+	Information to aid in pagination
+	"""
+	pageInfo: PageInfo!
+	"""
+	Identifies the total count of groups in the connection
+	"""
+	totalCount: Int!
+}
+"""
+ReviewGroupByEdge is a Review group by bucket with its pagination cursor
+"""
+type ReviewGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+	"""
+	The bucket at the end of the edge
+	"""
+	node: ReviewGroupByBucket!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: Cursor!
+}
+"""
+ReviewGroupByField are the Review fields that can be grouped on
+"""
+enum ReviewGroupByField {
+	REVIEW_KIND_NAME
+	REVIEW_CLASSIFICATION_NAME
+}
+"""
 Ordering options for Review connections
 """
 input ReviewOrder {
@@ -77726,6 +78326,60 @@ enum RiskFrequency @goModel(model: "github.com/theopenlane/core/common/enums.Fre
 	NONE
 	BIENNIALLY
 	TRIENNIALLY
+}
+"""
+RiskGroupByBucket is a group of risks sharing the same value for the grouped field
+"""
+type RiskGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+	"""
+	The grouped value, null when the rows have no value
+	"""
+	key: String
+	"""
+	The number of risks in the group
+	"""
+	count: Int!
+	"""
+	The risks in the group
+	"""
+	risks(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [RiskOrder!]): RiskConnection! @goField(forceResolver: true)
+}
+"""
+RiskGroupByConnection is a paginated list of Risk group by buckets
+"""
+type RiskGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+	"""
+	A list of edges
+	"""
+	edges: [RiskGroupByEdge!]!
+	"""
+	Information to aid in pagination
+	"""
+	pageInfo: PageInfo!
+	"""
+	Identifies the total count of groups in the connection
+	"""
+	totalCount: Int!
+}
+"""
+RiskGroupByEdge is a Risk group by bucket with its pagination cursor
+"""
+type RiskGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+	"""
+	The bucket at the end of the edge
+	"""
+	node: RiskGroupByBucket!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: Cursor!
+}
+"""
+RiskGroupByField are the Risk fields that can be grouped on
+"""
+enum RiskGroupByField {
+	RISK_KIND_NAME
+	RISK_CATEGORY_NAME
 }
 """
 Ordering options for Risk connections
@@ -82919,6 +83573,60 @@ type SubcontrolEdge {
 	A cursor for use in pagination.
 	"""
 	cursor: Cursor!
+}
+"""
+SubcontrolGroupByBucket is a group of subcontrols sharing the same value for the grouped field
+"""
+type SubcontrolGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+	"""
+	The grouped value, null when the rows have no value
+	"""
+	key: String
+	"""
+	The number of subcontrols in the group
+	"""
+	count: Int!
+	"""
+	The subcontrols in the group
+	"""
+	subcontrols(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [SubcontrolOrder!]): SubcontrolConnection! @goField(forceResolver: true)
+}
+"""
+SubcontrolGroupByConnection is a paginated list of Subcontrol group by buckets
+"""
+type SubcontrolGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+	"""
+	A list of edges
+	"""
+	edges: [SubcontrolGroupByEdge!]!
+	"""
+	Information to aid in pagination
+	"""
+	pageInfo: PageInfo!
+	"""
+	Identifies the total count of groups in the connection
+	"""
+	totalCount: Int!
+}
+"""
+SubcontrolGroupByEdge is a Subcontrol group by bucket with its pagination cursor
+"""
+type SubcontrolGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+	"""
+	The bucket at the end of the edge
+	"""
+	node: SubcontrolGroupByBucket!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: Cursor!
+}
+"""
+SubcontrolGroupByField are the Subcontrol fields that can be grouped on
+"""
+enum SubcontrolGroupByField {
+	CATEGORY
+	SUBCATEGORY
 }
 """
 Ordering options for Subcontrol connections
@@ -105796,6 +106504,63 @@ type VulnerabilityEdge {
 	A cursor for use in pagination.
 	"""
 	cursor: Cursor!
+}
+"""
+VulnerabilityGroupByBucket is a group of vulnerabilities sharing the same value for the grouped field
+"""
+type VulnerabilityGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+	"""
+	The grouped value, null when the rows have no value
+	"""
+	key: String
+	"""
+	The number of vulnerabilities in the group
+	"""
+	count: Int!
+	"""
+	The vulnerabilities in the group
+	"""
+	vulnerabilities(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [VulnerabilityOrder!]): VulnerabilityConnection! @goField(forceResolver: true)
+}
+"""
+VulnerabilityGroupByConnection is a paginated list of Vulnerability group by buckets
+"""
+type VulnerabilityGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+	"""
+	A list of edges
+	"""
+	edges: [VulnerabilityGroupByEdge!]!
+	"""
+	Information to aid in pagination
+	"""
+	pageInfo: PageInfo!
+	"""
+	Identifies the total count of groups in the connection
+	"""
+	totalCount: Int!
+}
+"""
+VulnerabilityGroupByEdge is a Vulnerability group by bucket with its pagination cursor
+"""
+type VulnerabilityGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+	"""
+	The bucket at the end of the edge
+	"""
+	node: VulnerabilityGroupByBucket!
+	"""
+	A cursor for use in pagination
+	"""
+	cursor: Cursor!
+}
+"""
+VulnerabilityGroupByField are the Vulnerability fields that can be grouped on
+"""
+enum VulnerabilityGroupByField {
+	VULNERABILITY_STATUS_NAME
+	EXTERNAL_OWNER_ID
+	CVE_ID
+	SOURCE
+	SEVERITY
 }
 """
 Ordering options for Vulnerability connections

@@ -13,6 +13,7 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
+	"github.com/theopenlane/gqlgen-plugins/groupby"
 	gqlparser "github.com/vektah/gqlparser/v2"
 	"github.com/vektah/gqlparser/v2/ast"
 )
@@ -31,6 +32,10 @@ type ResolverRoot interface {
 	Campaign() CampaignResolver
 	CampaignTarget() CampaignTargetResolver
 	Control() ControlResolver
+	ControlGroupByBucket() ControlGroupByBucketResolver
+	CustomTypeEnumGroupByBucket() CustomTypeEnumGroupByBucketResolver
+	DirectoryAccountGroupByBucket() DirectoryAccountGroupByBucketResolver
+	DirectoryGroupGroupByBucket() DirectoryGroupGroupByBucketResolver
 	Evidence() EvidenceResolver
 	Finding() FindingResolver
 	Group() GroupResolver
@@ -43,12 +48,16 @@ type ResolverRoot interface {
 	Procedure() ProcedureResolver
 	Query() QueryResolver
 	Remediation() RemediationResolver
+	ReviewGroupByBucket() ReviewGroupByBucketResolver
 	Risk() RiskResolver
+	RiskGroupByBucket() RiskGroupByBucketResolver
 	Subcontrol() SubcontrolResolver
+	SubcontrolGroupByBucket() SubcontrolGroupByBucketResolver
 	Subscription() SubscriptionResolver
 	Task() TaskResolver
 	TemplateContextEntry() TemplateContextEntryResolver
 	Vulnerability() VulnerabilityResolver
+	VulnerabilityGroupByBucket() VulnerabilityGroupByBucketResolver
 	WorkflowInstance() WorkflowInstanceResolver
 	WorkflowProposal() WorkflowProposalResolver
 	CreateDiscussionInput() CreateDiscussionInputResolver
@@ -1151,6 +1160,23 @@ type ComplexityRoot struct {
 		Controls func(childComplexity int) int
 	}
 
+	ControlGroupByBucket struct {
+		Controls func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder) int
+		Count    func(childComplexity int) int
+		Key      func(childComplexity int) int
+	}
+
+	ControlGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	ControlGroupByEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
 	ControlGroupConnection struct {
 		Edges func(childComplexity int) int
 	}
@@ -1526,6 +1552,23 @@ type ComplexityRoot struct {
 		Node   func(childComplexity int) int
 	}
 
+	CustomTypeEnumGroupByBucket struct {
+		Count           func(childComplexity int) int
+		CustomTypeEnums func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CustomTypeEnumOrder) int
+		Key             func(childComplexity int) int
+	}
+
+	CustomTypeEnumGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	CustomTypeEnumGroupByEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
 	CustomTypeEnumUpdatePayload struct {
 		CustomTypeEnum func(childComplexity int) int
 	}
@@ -1666,6 +1709,23 @@ type ComplexityRoot struct {
 		Node   func(childComplexity int) int
 	}
 
+	DirectoryAccountGroupByBucket struct {
+		Count             func(childComplexity int) int
+		DirectoryAccounts func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryAccountOrder) int
+		Key               func(childComplexity int) int
+	}
+
+	DirectoryAccountGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	DirectoryAccountGroupByEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
 	DirectoryAccountUpdatePayload struct {
 		DirectoryAccount func(childComplexity int) int
 	}
@@ -1738,6 +1798,23 @@ type ComplexityRoot struct {
 	}
 
 	DirectoryGroupEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	DirectoryGroupGroupByBucket struct {
+		Count           func(childComplexity int) int
+		DirectoryGroups func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryGroupOrder) int
+		Key             func(childComplexity int) int
+	}
+
+	DirectoryGroupGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	DirectoryGroupGroupByEdge struct {
 		Cursor func(childComplexity int) int
 		Node   func(childComplexity int) int
 	}
@@ -5481,18 +5558,22 @@ type ComplexityRoot struct {
 		ControlSubcategories            func(childComplexity int) int
 		ControlSubcategoriesByFramework func(childComplexity int, orderBy []*model.ControlCategoryOrder, where *generated.ControlWhereInput) int
 		Controls                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput) int
+		ControlsGroupBy                 func(childComplexity int, field model.ControlGroupByField, where *generated.ControlWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		ControlsGroupByCategory         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput, category *string) int
 		CustomDomain                    func(childComplexity int, id string) int
 		CustomDomains                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CustomDomainOrder, where *generated.CustomDomainWhereInput) int
 		CustomTypeEnum                  func(childComplexity int, id string) int
 		CustomTypeEnumSearch            func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		CustomTypeEnums                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CustomTypeEnumOrder, where *generated.CustomTypeEnumWhereInput) int
+		CustomTypeEnumsGroupBy          func(childComplexity int, field model.CustomTypeEnumGroupByField, where *generated.CustomTypeEnumWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		DNSVerification                 func(childComplexity int, id string) int
 		DNSVerifications                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DNSVerificationOrder, where *generated.DNSVerificationWhereInput) int
 		DirectoryAccount                func(childComplexity int, id string) int
 		DirectoryAccounts               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryAccountOrder, where *generated.DirectoryAccountWhereInput) int
+		DirectoryAccountsGroupBy        func(childComplexity int, field model.DirectoryAccountGroupByField, where *generated.DirectoryAccountWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		DirectoryGroup                  func(childComplexity int, id string) int
 		DirectoryGroups                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryGroupOrder, where *generated.DirectoryGroupWhereInput) int
+		DirectoryGroupsGroupBy          func(childComplexity int, field model.DirectoryGroupGroupByField, where *generated.DirectoryGroupWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		DirectoryMembership             func(childComplexity int, id string) int
 		DirectoryMemberships            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryMembershipOrder, where *generated.DirectoryMembershipWhereInput) int
 		Discussion                      func(childComplexity int, id string) int
@@ -5600,10 +5681,12 @@ type ComplexityRoot struct {
 		Review                          func(childComplexity int, id string) int
 		ReviewSearch                    func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Reviews                         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReviewOrder, where *generated.ReviewWhereInput) int
+		ReviewsGroupBy                  func(childComplexity int, field model.ReviewGroupByField, where *generated.ReviewWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Risk                            func(childComplexity int, id string) int
 		RiskScoringMatrix               func(childComplexity int) int
 		RiskSearch                      func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Risks                           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RiskOrder, where *generated.RiskWhereInput) int
+		RisksGroupBy                    func(childComplexity int, field model.RiskGroupByField, where *generated.RiskWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		SLADefinition                   func(childComplexity int, id string) int
 		SLADefinitions                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SLADefinitionOrder, where *generated.SLADefinitionWhereInput) int
 		Scan                            func(childComplexity int, id string) int
@@ -5620,6 +5703,7 @@ type ComplexityRoot struct {
 		Subcontrol                      func(childComplexity int, id string) int
 		SubcontrolSearch                func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Subcontrols                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubcontrolOrder, where *generated.SubcontrolWhereInput) int
+		SubcontrolsGroupBy              func(childComplexity int, field model.SubcontrolGroupByField, where *generated.SubcontrolWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Subprocessor                    func(childComplexity int, id string) int
 		SubprocessorSearch              func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Subprocessors                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubprocessorOrder, where *generated.SubprocessorWhereInput) int
@@ -5669,6 +5753,7 @@ type ComplexityRoot struct {
 		VendorScoringConfig             func(childComplexity int, id string) int
 		VendorScoringConfigs            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VendorScoringConfigOrder, where *generated.VendorScoringConfigWhereInput) int
 		Vulnerabilities                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VulnerabilityOrder, where *generated.VulnerabilityWhereInput) int
+		VulnerabilitiesGroupBy          func(childComplexity int, field model.VulnerabilityGroupByField, where *generated.VulnerabilityWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Vulnerability                   func(childComplexity int, id string) int
 		VulnerabilitySearch             func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		VulnerabilitySummary            func(childComplexity int, where *generated.VulnerabilityWhereInput) int
@@ -6047,6 +6132,23 @@ type ComplexityRoot struct {
 		Node   func(childComplexity int) int
 	}
 
+	ReviewGroupByBucket struct {
+		Count   func(childComplexity int) int
+		Key     func(childComplexity int) int
+		Reviews func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReviewOrder) int
+	}
+
+	ReviewGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	ReviewGroupByEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
 	ReviewUpdatePayload struct {
 		Review func(childComplexity int) int
 	}
@@ -6185,6 +6287,23 @@ type ComplexityRoot struct {
 	}
 
 	RiskEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	RiskGroupByBucket struct {
+		Count func(childComplexity int) int
+		Key   func(childComplexity int) int
+		Risks func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RiskOrder) int
+	}
+
+	RiskGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	RiskGroupByEdge struct {
 		Cursor func(childComplexity int) int
 		Node   func(childComplexity int) int
 	}
@@ -6683,6 +6802,23 @@ type ComplexityRoot struct {
 	}
 
 	SubcontrolEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	SubcontrolGroupByBucket struct {
+		Count       func(childComplexity int) int
+		Key         func(childComplexity int) int
+		Subcontrols func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubcontrolOrder) int
+	}
+
+	SubcontrolGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	SubcontrolGroupByEdge struct {
 		Cursor func(childComplexity int) int
 		Node   func(childComplexity int) int
 	}
@@ -8162,6 +8298,23 @@ type ComplexityRoot struct {
 	}
 
 	VulnerabilityEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	VulnerabilityGroupByBucket struct {
+		Count           func(childComplexity int) int
+		Key             func(childComplexity int) int
+		Vulnerabilities func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VulnerabilityOrder) int
+	}
+
+	VulnerabilityGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	VulnerabilityGroupByEdge struct {
 		Cursor func(childComplexity int) int
 		Node   func(childComplexity int) int
 	}
@@ -13795,6 +13948,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.ControlGroup.Controls(childComplexity), true
 
+	case "ControlGroupByBucket.controls":
+		if e.ComplexityRoot.ControlGroupByBucket.Controls == nil {
+			break
+		}
+
+		args, err := ec.field_ControlGroupByBucket_controls_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.ControlGroupByBucket.Controls(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.ControlOrder)), true
+	case "ControlGroupByBucket.count":
+		if e.ComplexityRoot.ControlGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlGroupByBucket.Count(childComplexity), true
+	case "ControlGroupByBucket.key":
+		if e.ComplexityRoot.ControlGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlGroupByBucket.Key(childComplexity), true
+
+	case "ControlGroupByConnection.edges":
+		if e.ComplexityRoot.ControlGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlGroupByConnection.Edges(childComplexity), true
+	case "ControlGroupByConnection.pageInfo":
+		if e.ComplexityRoot.ControlGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlGroupByConnection.PageInfo(childComplexity), true
+	case "ControlGroupByConnection.totalCount":
+		if e.ComplexityRoot.ControlGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlGroupByConnection.TotalCount(childComplexity), true
+
+	case "ControlGroupByEdge.cursor":
+		if e.ComplexityRoot.ControlGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlGroupByEdge.Cursor(childComplexity), true
+	case "ControlGroupByEdge.node":
+		if e.ComplexityRoot.ControlGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlGroupByEdge.Node(childComplexity), true
+
 	case "ControlGroupConnection.edges":
 		if e.ComplexityRoot.ControlGroupConnection.Edges == nil {
 			break
@@ -15489,6 +15698,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.CustomTypeEnumEdge.Node(childComplexity), true
 
+	case "CustomTypeEnumGroupByBucket.count":
+		if e.ComplexityRoot.CustomTypeEnumGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByBucket.Count(childComplexity), true
+	case "CustomTypeEnumGroupByBucket.customTypeEnums":
+		if e.ComplexityRoot.CustomTypeEnumGroupByBucket.CustomTypeEnums == nil {
+			break
+		}
+
+		args, err := ec.field_CustomTypeEnumGroupByBucket_customTypeEnums_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByBucket.CustomTypeEnums(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.CustomTypeEnumOrder)), true
+	case "CustomTypeEnumGroupByBucket.key":
+		if e.ComplexityRoot.CustomTypeEnumGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByBucket.Key(childComplexity), true
+
+	case "CustomTypeEnumGroupByConnection.edges":
+		if e.ComplexityRoot.CustomTypeEnumGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByConnection.Edges(childComplexity), true
+	case "CustomTypeEnumGroupByConnection.pageInfo":
+		if e.ComplexityRoot.CustomTypeEnumGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByConnection.PageInfo(childComplexity), true
+	case "CustomTypeEnumGroupByConnection.totalCount":
+		if e.ComplexityRoot.CustomTypeEnumGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByConnection.TotalCount(childComplexity), true
+
+	case "CustomTypeEnumGroupByEdge.cursor":
+		if e.ComplexityRoot.CustomTypeEnumGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByEdge.Cursor(childComplexity), true
+	case "CustomTypeEnumGroupByEdge.node":
+		if e.ComplexityRoot.CustomTypeEnumGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByEdge.Node(childComplexity), true
+
 	case "CustomTypeEnumUpdatePayload.customTypeEnum":
 		if e.ComplexityRoot.CustomTypeEnumUpdatePayload.CustomTypeEnum == nil {
 			break
@@ -16121,6 +16386,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.DirectoryAccountEdge.Node(childComplexity), true
 
+	case "DirectoryAccountGroupByBucket.count":
+		if e.ComplexityRoot.DirectoryAccountGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByBucket.Count(childComplexity), true
+	case "DirectoryAccountGroupByBucket.directoryAccounts":
+		if e.ComplexityRoot.DirectoryAccountGroupByBucket.DirectoryAccounts == nil {
+			break
+		}
+
+		args, err := ec.field_DirectoryAccountGroupByBucket_directoryAccounts_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByBucket.DirectoryAccounts(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.DirectoryAccountOrder)), true
+	case "DirectoryAccountGroupByBucket.key":
+		if e.ComplexityRoot.DirectoryAccountGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByBucket.Key(childComplexity), true
+
+	case "DirectoryAccountGroupByConnection.edges":
+		if e.ComplexityRoot.DirectoryAccountGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByConnection.Edges(childComplexity), true
+	case "DirectoryAccountGroupByConnection.pageInfo":
+		if e.ComplexityRoot.DirectoryAccountGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByConnection.PageInfo(childComplexity), true
+	case "DirectoryAccountGroupByConnection.totalCount":
+		if e.ComplexityRoot.DirectoryAccountGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByConnection.TotalCount(childComplexity), true
+
+	case "DirectoryAccountGroupByEdge.cursor":
+		if e.ComplexityRoot.DirectoryAccountGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByEdge.Cursor(childComplexity), true
+	case "DirectoryAccountGroupByEdge.node":
+		if e.ComplexityRoot.DirectoryAccountGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByEdge.Node(childComplexity), true
+
 	case "DirectoryAccountUpdatePayload.directoryAccount":
 		if e.ComplexityRoot.DirectoryAccountUpdatePayload.DirectoryAccount == nil {
 			break
@@ -16477,6 +16798,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.DirectoryGroupEdge.Node(childComplexity), true
+
+	case "DirectoryGroupGroupByBucket.count":
+		if e.ComplexityRoot.DirectoryGroupGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByBucket.Count(childComplexity), true
+	case "DirectoryGroupGroupByBucket.directoryGroups":
+		if e.ComplexityRoot.DirectoryGroupGroupByBucket.DirectoryGroups == nil {
+			break
+		}
+
+		args, err := ec.field_DirectoryGroupGroupByBucket_directoryGroups_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByBucket.DirectoryGroups(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.DirectoryGroupOrder)), true
+	case "DirectoryGroupGroupByBucket.key":
+		if e.ComplexityRoot.DirectoryGroupGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByBucket.Key(childComplexity), true
+
+	case "DirectoryGroupGroupByConnection.edges":
+		if e.ComplexityRoot.DirectoryGroupGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByConnection.Edges(childComplexity), true
+	case "DirectoryGroupGroupByConnection.pageInfo":
+		if e.ComplexityRoot.DirectoryGroupGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByConnection.PageInfo(childComplexity), true
+	case "DirectoryGroupGroupByConnection.totalCount":
+		if e.ComplexityRoot.DirectoryGroupGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByConnection.TotalCount(childComplexity), true
+
+	case "DirectoryGroupGroupByEdge.cursor":
+		if e.ComplexityRoot.DirectoryGroupGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByEdge.Cursor(childComplexity), true
+	case "DirectoryGroupGroupByEdge.node":
+		if e.ComplexityRoot.DirectoryGroupGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByEdge.Node(childComplexity), true
 
 	case "DirectoryGroupUpdatePayload.directoryGroup":
 		if e.ComplexityRoot.DirectoryGroupUpdatePayload.DirectoryGroup == nil {
@@ -38937,6 +39314,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Controls(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.ControlOrder), args["where"].(*generated.ControlWhereInput)), true
+	case "Query.controlsGroupBy":
+		if e.ComplexityRoot.Query.ControlsGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_controlsGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.ControlsGroupBy(childComplexity, args["field"].(model.ControlGroupByField), args["where"].(*generated.ControlWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.controlsGroupByCategory":
 		if e.ComplexityRoot.Query.ControlsGroupByCategory == nil {
 			break
@@ -39003,6 +39391,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.CustomTypeEnums(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.CustomTypeEnumOrder), args["where"].(*generated.CustomTypeEnumWhereInput)), true
+	case "Query.customTypeEnumsGroupBy":
+		if e.ComplexityRoot.Query.CustomTypeEnumsGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_customTypeEnumsGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.CustomTypeEnumsGroupBy(childComplexity, args["field"].(model.CustomTypeEnumGroupByField), args["where"].(*generated.CustomTypeEnumWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.dnsVerification":
 		if e.ComplexityRoot.Query.DNSVerification == nil {
 			break
@@ -39047,6 +39446,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.DirectoryAccounts(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.DirectoryAccountOrder), args["where"].(*generated.DirectoryAccountWhereInput)), true
+	case "Query.directoryAccountsGroupBy":
+		if e.ComplexityRoot.Query.DirectoryAccountsGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_directoryAccountsGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.DirectoryAccountsGroupBy(childComplexity, args["field"].(model.DirectoryAccountGroupByField), args["where"].(*generated.DirectoryAccountWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.directoryGroup":
 		if e.ComplexityRoot.Query.DirectoryGroup == nil {
 			break
@@ -39069,6 +39479,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.DirectoryGroups(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.DirectoryGroupOrder), args["where"].(*generated.DirectoryGroupWhereInput)), true
+	case "Query.directoryGroupsGroupBy":
+		if e.ComplexityRoot.Query.DirectoryGroupsGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_directoryGroupsGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.DirectoryGroupsGroupBy(childComplexity, args["field"].(model.DirectoryGroupGroupByField), args["where"].(*generated.DirectoryGroupWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.directoryMembership":
 		if e.ComplexityRoot.Query.DirectoryMembership == nil {
 			break
@@ -40242,6 +40663,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Reviews(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.ReviewOrder), args["where"].(*generated.ReviewWhereInput)), true
+	case "Query.reviewsGroupBy":
+		if e.ComplexityRoot.Query.ReviewsGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_reviewsGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.ReviewsGroupBy(childComplexity, args["field"].(model.ReviewGroupByField), args["where"].(*generated.ReviewWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.risk":
 		if e.ComplexityRoot.Query.Risk == nil {
 			break
@@ -40281,6 +40713,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Risks(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.RiskOrder), args["where"].(*generated.RiskWhereInput)), true
+	case "Query.risksGroupBy":
+		if e.ComplexityRoot.Query.RisksGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_risksGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.RisksGroupBy(childComplexity, args["field"].(model.RiskGroupByField), args["where"].(*generated.RiskWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.slaDefinition":
 		if e.ComplexityRoot.Query.SLADefinition == nil {
 			break
@@ -40452,6 +40895,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Subcontrols(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.SubcontrolOrder), args["where"].(*generated.SubcontrolWhereInput)), true
+	case "Query.subcontrolsGroupBy":
+		if e.ComplexityRoot.Query.SubcontrolsGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_subcontrolsGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.SubcontrolsGroupBy(childComplexity, args["field"].(model.SubcontrolGroupByField), args["where"].(*generated.SubcontrolWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.subprocessor":
 		if e.ComplexityRoot.Query.Subprocessor == nil {
 			break
@@ -40986,6 +41440,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Vulnerabilities(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.VulnerabilityOrder), args["where"].(*generated.VulnerabilityWhereInput)), true
+	case "Query.vulnerabilitiesGroupBy":
+		if e.ComplexityRoot.Query.VulnerabilitiesGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_vulnerabilitiesGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.VulnerabilitiesGroupBy(childComplexity, args["field"].(model.VulnerabilityGroupByField), args["where"].(*generated.VulnerabilityWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.vulnerability":
 		if e.ComplexityRoot.Query.Vulnerability == nil {
 			break
@@ -42985,6 +43450,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.ReviewEdge.Node(childComplexity), true
 
+	case "ReviewGroupByBucket.count":
+		if e.ComplexityRoot.ReviewGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewGroupByBucket.Count(childComplexity), true
+	case "ReviewGroupByBucket.key":
+		if e.ComplexityRoot.ReviewGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewGroupByBucket.Key(childComplexity), true
+	case "ReviewGroupByBucket.reviews":
+		if e.ComplexityRoot.ReviewGroupByBucket.Reviews == nil {
+			break
+		}
+
+		args, err := ec.field_ReviewGroupByBucket_reviews_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.ReviewGroupByBucket.Reviews(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.ReviewOrder)), true
+
+	case "ReviewGroupByConnection.edges":
+		if e.ComplexityRoot.ReviewGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewGroupByConnection.Edges(childComplexity), true
+	case "ReviewGroupByConnection.pageInfo":
+		if e.ComplexityRoot.ReviewGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewGroupByConnection.PageInfo(childComplexity), true
+	case "ReviewGroupByConnection.totalCount":
+		if e.ComplexityRoot.ReviewGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewGroupByConnection.TotalCount(childComplexity), true
+
+	case "ReviewGroupByEdge.cursor":
+		if e.ComplexityRoot.ReviewGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewGroupByEdge.Cursor(childComplexity), true
+	case "ReviewGroupByEdge.node":
+		if e.ComplexityRoot.ReviewGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewGroupByEdge.Node(childComplexity), true
+
 	case "ReviewUpdatePayload.review":
 		if e.ComplexityRoot.ReviewUpdatePayload.Review == nil {
 			break
@@ -43803,6 +44324,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.RiskEdge.Node(childComplexity), true
+
+	case "RiskGroupByBucket.count":
+		if e.ComplexityRoot.RiskGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskGroupByBucket.Count(childComplexity), true
+	case "RiskGroupByBucket.key":
+		if e.ComplexityRoot.RiskGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskGroupByBucket.Key(childComplexity), true
+	case "RiskGroupByBucket.risks":
+		if e.ComplexityRoot.RiskGroupByBucket.Risks == nil {
+			break
+		}
+
+		args, err := ec.field_RiskGroupByBucket_risks_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.RiskGroupByBucket.Risks(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.RiskOrder)), true
+
+	case "RiskGroupByConnection.edges":
+		if e.ComplexityRoot.RiskGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskGroupByConnection.Edges(childComplexity), true
+	case "RiskGroupByConnection.pageInfo":
+		if e.ComplexityRoot.RiskGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskGroupByConnection.PageInfo(childComplexity), true
+	case "RiskGroupByConnection.totalCount":
+		if e.ComplexityRoot.RiskGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskGroupByConnection.TotalCount(childComplexity), true
+
+	case "RiskGroupByEdge.cursor":
+		if e.ComplexityRoot.RiskGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskGroupByEdge.Cursor(childComplexity), true
+	case "RiskGroupByEdge.node":
+		if e.ComplexityRoot.RiskGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskGroupByEdge.Node(childComplexity), true
 
 	case "RiskUpdatePayload.risk":
 		if e.ComplexityRoot.RiskUpdatePayload.Risk == nil {
@@ -46217,6 +46794,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SubcontrolEdge.Node(childComplexity), true
+
+	case "SubcontrolGroupByBucket.count":
+		if e.ComplexityRoot.SubcontrolGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByBucket.Count(childComplexity), true
+	case "SubcontrolGroupByBucket.key":
+		if e.ComplexityRoot.SubcontrolGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByBucket.Key(childComplexity), true
+	case "SubcontrolGroupByBucket.subcontrols":
+		if e.ComplexityRoot.SubcontrolGroupByBucket.Subcontrols == nil {
+			break
+		}
+
+		args, err := ec.field_SubcontrolGroupByBucket_subcontrols_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByBucket.Subcontrols(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.SubcontrolOrder)), true
+
+	case "SubcontrolGroupByConnection.edges":
+		if e.ComplexityRoot.SubcontrolGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByConnection.Edges(childComplexity), true
+	case "SubcontrolGroupByConnection.pageInfo":
+		if e.ComplexityRoot.SubcontrolGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByConnection.PageInfo(childComplexity), true
+	case "SubcontrolGroupByConnection.totalCount":
+		if e.ComplexityRoot.SubcontrolGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByConnection.TotalCount(childComplexity), true
+
+	case "SubcontrolGroupByEdge.cursor":
+		if e.ComplexityRoot.SubcontrolGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByEdge.Cursor(childComplexity), true
+	case "SubcontrolGroupByEdge.node":
+		if e.ComplexityRoot.SubcontrolGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByEdge.Node(childComplexity), true
 
 	case "SubcontrolUpdatePayload.subcontrol":
 		if e.ComplexityRoot.SubcontrolUpdatePayload.Subcontrol == nil {
@@ -52670,6 +53303,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.VulnerabilityEdge.Node(childComplexity), true
 
+	case "VulnerabilityGroupByBucket.count":
+		if e.ComplexityRoot.VulnerabilityGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByBucket.Count(childComplexity), true
+	case "VulnerabilityGroupByBucket.key":
+		if e.ComplexityRoot.VulnerabilityGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByBucket.Key(childComplexity), true
+	case "VulnerabilityGroupByBucket.vulnerabilities":
+		if e.ComplexityRoot.VulnerabilityGroupByBucket.Vulnerabilities == nil {
+			break
+		}
+
+		args, err := ec.field_VulnerabilityGroupByBucket_vulnerabilities_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByBucket.Vulnerabilities(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.VulnerabilityOrder)), true
+
+	case "VulnerabilityGroupByConnection.edges":
+		if e.ComplexityRoot.VulnerabilityGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByConnection.Edges(childComplexity), true
+	case "VulnerabilityGroupByConnection.pageInfo":
+		if e.ComplexityRoot.VulnerabilityGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByConnection.PageInfo(childComplexity), true
+	case "VulnerabilityGroupByConnection.totalCount":
+		if e.ComplexityRoot.VulnerabilityGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByConnection.TotalCount(childComplexity), true
+
+	case "VulnerabilityGroupByEdge.cursor":
+		if e.ComplexityRoot.VulnerabilityGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByEdge.Cursor(childComplexity), true
+	case "VulnerabilityGroupByEdge.node":
+		if e.ComplexityRoot.VulnerabilityGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByEdge.Node(childComplexity), true
+
 	case "VulnerabilityResolvePayload.review":
 		if e.ComplexityRoot.VulnerabilityResolvePayload.Review == nil {
 			break
@@ -54845,6 +55534,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("FindingControlWhereInput", ec.unmarshalInputFindingControlWhereInput),
 			graphql.NewInputUnmarshaler("FindingOrder", ec.unmarshalInputFindingOrder),
 			graphql.NewInputUnmarshaler("FindingWhereInput", ec.unmarshalInputFindingWhereInput),
+			graphql.NewInputUnmarshaler("GroupByOrder", ec.unmarshalInputGroupByOrder),
 			graphql.NewInputUnmarshaler("GroupMembersInput", ec.unmarshalInputGroupMembersInput),
 			graphql.NewInputUnmarshaler("GroupMembershipOrder", ec.unmarshalInputGroupMembershipOrder),
 			graphql.NewInputUnmarshaler("GroupMembershipWhereInput", ec.unmarshalInputGroupMembershipWhereInput),
@@ -57605,11 +58295,11 @@ extend type Query {
     """
     All existing categories or domains used in the organization @deprecated
     """
-    controlCategories: [String!]
+    controlCategories: [String!] @deprecated(reason: "use controlsGroupBy and subcontrolsGroupBy with field: CATEGORY")
     """
     All existing subcategories or domains used in the organization @deprecated
     """
-    controlSubcategories: [String!]
+    controlSubcategories: [String!] @deprecated(reason: "use controlsGroupBy and subcontrolsGroupBy with field: SUBCATEGORY")
     """
     Existing categories or domains for controls used in the organization
     """
@@ -57623,7 +58313,7 @@ extend type Query {
         Filtering options for APITokens returned from the connection.
         """
         where: ControlWhereInput
-    ): [ControlCategoryEdge!]
+    ): [ControlCategoryEdge!] @deprecated(reason: "use controlsGroupBy with field: CATEGORY")
     """
     Existing subcategories or subdomains for controls used in the organization
     """
@@ -57636,7 +58326,7 @@ extend type Query {
         Filtering options for APITokens returned from the connection.
         """
         where: ControlWhereInput
-    ): [ControlCategoryEdge!]
+    ): [ControlCategoryEdge!] @deprecated(reason: "use controlsGroupBy with field: SUBCATEGORY")
 
     """
     Get controls grouped by category
@@ -57675,7 +58365,7 @@ extend type Query {
     Filter by category, used for paginated requests to pull more data per category
     """
     category: String
-  ): ControlGroupConnection!
+  ): ControlGroupConnection! @deprecated(reason: "use controlsGroupBy with field: CATEGORY")
 }
 
 type ControlCategory {
@@ -156322,6 +157012,726 @@ type GroupBulkUpdatePayload {
     error: String
 }
 `, BuiltIn: false},
+	{Name: "../schema/groupby.graphql", Input: `directive @goEnum(value: String) on ENUM_VALUE
+"""
+GroupByOrderField is the field group by buckets are ordered by
+"""
+enum GroupByOrderField @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.OrderField") {
+    COUNT @goEnum(value: "github.com/theopenlane/gqlgen-plugins/groupby.OrderFieldCount")
+    KEY @goEnum(value: "github.com/theopenlane/gqlgen-plugins/groupby.OrderFieldKey")
+}
+"""
+GroupByOrder is the ordering of group by buckets
+"""
+input GroupByOrder @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Order") {
+    """
+    The ordering direction
+    """
+    direction: OrderDirection! = DESC
+    """
+    The field by which to order the groups
+    """
+    field: GroupByOrderField! = COUNT
+}
+"""
+ControlGroupByField are the Control fields that can be grouped on
+"""
+enum ControlGroupByField {
+    CATEGORY
+    SUBCATEGORY
+}
+"""
+ControlGroupByBucket is a group of controls sharing the same value for the grouped field
+"""
+type ControlGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of controls in the group
+    """
+    count: Int!
+    """
+    The controls in the group
+    """
+    controls(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [ControlOrder!]): ControlConnection! @goField(forceResolver: true)
+}
+"""
+ControlGroupByEdge is a Control group by bucket with its pagination cursor
+"""
+type ControlGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: ControlGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+ControlGroupByConnection is a paginated list of Control group by buckets
+"""
+type ControlGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [ControlGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+"""
+CustomTypeEnumGroupByField are the CustomTypeEnum fields that can be grouped on
+"""
+enum CustomTypeEnumGroupByField {
+    OBJECT_TYPE
+}
+"""
+CustomTypeEnumGroupByBucket is a group of customTypeEnums sharing the same value for the grouped field
+"""
+type CustomTypeEnumGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of customTypeEnums in the group
+    """
+    count: Int!
+    """
+    The customTypeEnums in the group
+    """
+    customTypeEnums(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [CustomTypeEnumOrder!]): CustomTypeEnumConnection! @goField(forceResolver: true)
+}
+"""
+CustomTypeEnumGroupByEdge is a CustomTypeEnum group by bucket with its pagination cursor
+"""
+type CustomTypeEnumGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: CustomTypeEnumGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+CustomTypeEnumGroupByConnection is a paginated list of CustomTypeEnum group by buckets
+"""
+type CustomTypeEnumGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [CustomTypeEnumGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+"""
+DirectoryAccountGroupByField are the DirectoryAccount fields that can be grouped on
+"""
+enum DirectoryAccountGroupByField {
+    DIRECTORY_NAME
+}
+"""
+DirectoryAccountGroupByBucket is a group of directoryAccounts sharing the same value for the grouped field
+"""
+type DirectoryAccountGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of directoryAccounts in the group
+    """
+    count: Int!
+    """
+    The directoryAccounts in the group
+    """
+    directoryAccounts(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [DirectoryAccountOrder!]): DirectoryAccountConnection! @goField(forceResolver: true)
+}
+"""
+DirectoryAccountGroupByEdge is a DirectoryAccount group by bucket with its pagination cursor
+"""
+type DirectoryAccountGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: DirectoryAccountGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+DirectoryAccountGroupByConnection is a paginated list of DirectoryAccount group by buckets
+"""
+type DirectoryAccountGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [DirectoryAccountGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+"""
+DirectoryGroupGroupByField are the DirectoryGroup fields that can be grouped on
+"""
+enum DirectoryGroupGroupByField {
+    DIRECTORY_NAME
+}
+"""
+DirectoryGroupGroupByBucket is a group of directoryGroups sharing the same value for the grouped field
+"""
+type DirectoryGroupGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of directoryGroups in the group
+    """
+    count: Int!
+    """
+    The directoryGroups in the group
+    """
+    directoryGroups(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [DirectoryGroupOrder!]): DirectoryGroupConnection! @goField(forceResolver: true)
+}
+"""
+DirectoryGroupGroupByEdge is a DirectoryGroup group by bucket with its pagination cursor
+"""
+type DirectoryGroupGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: DirectoryGroupGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+DirectoryGroupGroupByConnection is a paginated list of DirectoryGroup group by buckets
+"""
+type DirectoryGroupGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [DirectoryGroupGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+"""
+ReviewGroupByField are the Review fields that can be grouped on
+"""
+enum ReviewGroupByField {
+    REVIEW_KIND_NAME
+    REVIEW_CLASSIFICATION_NAME
+}
+"""
+ReviewGroupByBucket is a group of reviews sharing the same value for the grouped field
+"""
+type ReviewGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of reviews in the group
+    """
+    count: Int!
+    """
+    The reviews in the group
+    """
+    reviews(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [ReviewOrder!]): ReviewConnection! @goField(forceResolver: true)
+}
+"""
+ReviewGroupByEdge is a Review group by bucket with its pagination cursor
+"""
+type ReviewGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: ReviewGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+ReviewGroupByConnection is a paginated list of Review group by buckets
+"""
+type ReviewGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [ReviewGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+"""
+RiskGroupByField are the Risk fields that can be grouped on
+"""
+enum RiskGroupByField {
+    RISK_KIND_NAME
+    RISK_CATEGORY_NAME
+}
+"""
+RiskGroupByBucket is a group of risks sharing the same value for the grouped field
+"""
+type RiskGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of risks in the group
+    """
+    count: Int!
+    """
+    The risks in the group
+    """
+    risks(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [RiskOrder!]): RiskConnection! @goField(forceResolver: true)
+}
+"""
+RiskGroupByEdge is a Risk group by bucket with its pagination cursor
+"""
+type RiskGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: RiskGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+RiskGroupByConnection is a paginated list of Risk group by buckets
+"""
+type RiskGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [RiskGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+"""
+SubcontrolGroupByField are the Subcontrol fields that can be grouped on
+"""
+enum SubcontrolGroupByField {
+    CATEGORY
+    SUBCATEGORY
+}
+"""
+SubcontrolGroupByBucket is a group of subcontrols sharing the same value for the grouped field
+"""
+type SubcontrolGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of subcontrols in the group
+    """
+    count: Int!
+    """
+    The subcontrols in the group
+    """
+    subcontrols(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [SubcontrolOrder!]): SubcontrolConnection! @goField(forceResolver: true)
+}
+"""
+SubcontrolGroupByEdge is a Subcontrol group by bucket with its pagination cursor
+"""
+type SubcontrolGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: SubcontrolGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+SubcontrolGroupByConnection is a paginated list of Subcontrol group by buckets
+"""
+type SubcontrolGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [SubcontrolGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+"""
+VulnerabilityGroupByField are the Vulnerability fields that can be grouped on
+"""
+enum VulnerabilityGroupByField {
+    VULNERABILITY_STATUS_NAME
+    EXTERNAL_OWNER_ID
+    CVE_ID
+    SOURCE
+    SEVERITY
+}
+"""
+VulnerabilityGroupByBucket is a group of vulnerabilities sharing the same value for the grouped field
+"""
+type VulnerabilityGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of vulnerabilities in the group
+    """
+    count: Int!
+    """
+    The vulnerabilities in the group
+    """
+    vulnerabilities(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [VulnerabilityOrder!]): VulnerabilityConnection! @goField(forceResolver: true)
+}
+"""
+VulnerabilityGroupByEdge is a Vulnerability group by bucket with its pagination cursor
+"""
+type VulnerabilityGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: VulnerabilityGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+VulnerabilityGroupByConnection is a paginated list of Vulnerability group by buckets
+"""
+type VulnerabilityGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [VulnerabilityGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+extend type Query {
+    """
+    controlsGroupBy groups controls by a field and returns each group with its count and rows
+    """
+    controlsGroupBy(
+        """
+        The field to group by
+        """
+        field: ControlGroupByField!
+        """
+        Filtering options for controls included in the groups
+        """
+        where: ControlWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): ControlGroupByConnection!
+    """
+    customTypeEnumsGroupBy groups customTypeEnums by a field and returns each group with its count and rows
+    """
+    customTypeEnumsGroupBy(
+        """
+        The field to group by
+        """
+        field: CustomTypeEnumGroupByField!
+        """
+        Filtering options for customTypeEnums included in the groups
+        """
+        where: CustomTypeEnumWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): CustomTypeEnumGroupByConnection!
+    """
+    directoryAccountsGroupBy groups directoryAccounts by a field and returns each group with its count and rows
+    """
+    directoryAccountsGroupBy(
+        """
+        The field to group by
+        """
+        field: DirectoryAccountGroupByField!
+        """
+        Filtering options for directoryAccounts included in the groups
+        """
+        where: DirectoryAccountWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): DirectoryAccountGroupByConnection!
+    """
+    directoryGroupsGroupBy groups directoryGroups by a field and returns each group with its count and rows
+    """
+    directoryGroupsGroupBy(
+        """
+        The field to group by
+        """
+        field: DirectoryGroupGroupByField!
+        """
+        Filtering options for directoryGroups included in the groups
+        """
+        where: DirectoryGroupWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): DirectoryGroupGroupByConnection!
+    """
+    reviewsGroupBy groups reviews by a field and returns each group with its count and rows
+    """
+    reviewsGroupBy(
+        """
+        The field to group by
+        """
+        field: ReviewGroupByField!
+        """
+        Filtering options for reviews included in the groups
+        """
+        where: ReviewWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): ReviewGroupByConnection!
+    """
+    risksGroupBy groups risks by a field and returns each group with its count and rows
+    """
+    risksGroupBy(
+        """
+        The field to group by
+        """
+        field: RiskGroupByField!
+        """
+        Filtering options for risks included in the groups
+        """
+        where: RiskWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): RiskGroupByConnection!
+    """
+    subcontrolsGroupBy groups subcontrols by a field and returns each group with its count and rows
+    """
+    subcontrolsGroupBy(
+        """
+        The field to group by
+        """
+        field: SubcontrolGroupByField!
+        """
+        Filtering options for subcontrols included in the groups
+        """
+        where: SubcontrolWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): SubcontrolGroupByConnection!
+    """
+    vulnerabilitiesGroupBy groups vulnerabilities by a field and returns each group with its count and rows
+    """
+    vulnerabilitiesGroupBy(
+        """
+        The field to group by
+        """
+        field: VulnerabilityGroupByField!
+        """
+        Filtering options for vulnerabilities included in the groups
+        """
+        where: VulnerabilityWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): VulnerabilityGroupByConnection!
+}
+`, BuiltIn: false},
 	{Name: "../schema/groupextended.graphql", Input: `extend input CreateGroupInput {
   createGroupSettings: CreateGroupSettingInput
 }
@@ -166534,7 +167944,7 @@ extend type Query {
     Filtering options for vulnerabilities included in the summary.
     """
     where: VulnerabilityWhereInput
-  ): VulnerabilitySummary!
+  ): VulnerabilitySummary! @deprecated(reason: "use vulnerabilitiesGroupBy with field: SEVERITY, SOURCE, or VULNERABILITY_STATUS_NAME")
 }
 `, BuiltIn: false},
 	{Name: "../schema/webauthn.graphql", Input: `extend type Mutation{
@@ -169370,6 +170780,40 @@ func (ec *executionContext) childFields_ControlGroup(ctx context.Context, field 
 	return nil, fmt.Errorf("no field named %q was found under type ControlGroup", field.Name)
 }
 
+func (ec *executionContext) childFields_ControlGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_ControlGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_ControlGroupByBucket_count(ctx, field)
+	case "controls":
+		return ec.fieldContext_ControlGroupByBucket_controls(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ControlGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_ControlGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_ControlGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_ControlGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_ControlGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ControlGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_ControlGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_ControlGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_ControlGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ControlGroupByEdge", field.Name)
+}
+
 func (ec *executionContext) childFields_ControlGroupConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "edges":
@@ -170120,6 +171564,40 @@ func (ec *executionContext) childFields_CustomTypeEnumEdge(ctx context.Context, 
 	return nil, fmt.Errorf("no field named %q was found under type CustomTypeEnumEdge", field.Name)
 }
 
+func (ec *executionContext) childFields_CustomTypeEnumGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_CustomTypeEnumGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_CustomTypeEnumGroupByBucket_count(ctx, field)
+	case "customTypeEnums":
+		return ec.fieldContext_CustomTypeEnumGroupByBucket_customTypeEnums(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type CustomTypeEnumGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_CustomTypeEnumGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_CustomTypeEnumGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_CustomTypeEnumGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_CustomTypeEnumGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type CustomTypeEnumGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_CustomTypeEnumGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_CustomTypeEnumGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_CustomTypeEnumGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type CustomTypeEnumGroupByEdge", field.Name)
+}
+
 func (ec *executionContext) childFields_CustomTypeEnumUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "customTypeEnum":
@@ -170400,6 +171878,40 @@ func (ec *executionContext) childFields_DirectoryAccountEdge(ctx context.Context
 	return nil, fmt.Errorf("no field named %q was found under type DirectoryAccountEdge", field.Name)
 }
 
+func (ec *executionContext) childFields_DirectoryAccountGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_DirectoryAccountGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_DirectoryAccountGroupByBucket_count(ctx, field)
+	case "directoryAccounts":
+		return ec.fieldContext_DirectoryAccountGroupByBucket_directoryAccounts(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DirectoryAccountGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_DirectoryAccountGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_DirectoryAccountGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_DirectoryAccountGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_DirectoryAccountGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DirectoryAccountGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_DirectoryAccountGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_DirectoryAccountGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_DirectoryAccountGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DirectoryAccountGroupByEdge", field.Name)
+}
+
 func (ec *executionContext) childFields_DirectoryAccountUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "directoryAccount":
@@ -170550,6 +172062,40 @@ func (ec *executionContext) childFields_DirectoryGroupEdge(ctx context.Context, 
 		return ec.fieldContext_DirectoryGroupEdge_cursor(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type DirectoryGroupEdge", field.Name)
+}
+
+func (ec *executionContext) childFields_DirectoryGroupGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_DirectoryGroupGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_DirectoryGroupGroupByBucket_count(ctx, field)
+	case "directoryGroups":
+		return ec.fieldContext_DirectoryGroupGroupByBucket_directoryGroups(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DirectoryGroupGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_DirectoryGroupGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_DirectoryGroupGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_DirectoryGroupGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_DirectoryGroupGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DirectoryGroupGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_DirectoryGroupGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_DirectoryGroupGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_DirectoryGroupGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DirectoryGroupGroupByEdge", field.Name)
 }
 
 func (ec *executionContext) childFields_DirectoryGroupUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -177426,6 +178972,40 @@ func (ec *executionContext) childFields_ReviewEdge(ctx context.Context, field gr
 	return nil, fmt.Errorf("no field named %q was found under type ReviewEdge", field.Name)
 }
 
+func (ec *executionContext) childFields_ReviewGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_ReviewGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_ReviewGroupByBucket_count(ctx, field)
+	case "reviews":
+		return ec.fieldContext_ReviewGroupByBucket_reviews(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReviewGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_ReviewGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_ReviewGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_ReviewGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_ReviewGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReviewGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_ReviewGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_ReviewGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_ReviewGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReviewGroupByEdge", field.Name)
+}
+
 func (ec *executionContext) childFields_ReviewUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "review":
@@ -177708,6 +179288,40 @@ func (ec *executionContext) childFields_RiskEdge(ctx context.Context, field grap
 		return ec.fieldContext_RiskEdge_cursor(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type RiskEdge", field.Name)
+}
+
+func (ec *executionContext) childFields_RiskGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_RiskGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_RiskGroupByBucket_count(ctx, field)
+	case "risks":
+		return ec.fieldContext_RiskGroupByBucket_risks(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RiskGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_RiskGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_RiskGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_RiskGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_RiskGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RiskGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_RiskGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_RiskGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_RiskGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RiskGroupByEdge", field.Name)
 }
 
 func (ec *executionContext) childFields_RiskUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -178696,6 +180310,40 @@ func (ec *executionContext) childFields_SubcontrolEdge(ctx context.Context, fiel
 		return ec.fieldContext_SubcontrolEdge_cursor(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type SubcontrolEdge", field.Name)
+}
+
+func (ec *executionContext) childFields_SubcontrolGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_SubcontrolGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_SubcontrolGroupByBucket_count(ctx, field)
+	case "subcontrols":
+		return ec.fieldContext_SubcontrolGroupByBucket_subcontrols(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SubcontrolGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_SubcontrolGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_SubcontrolGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_SubcontrolGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_SubcontrolGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SubcontrolGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_SubcontrolGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_SubcontrolGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_SubcontrolGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SubcontrolGroupByEdge", field.Name)
 }
 
 func (ec *executionContext) childFields_SubcontrolUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -181622,6 +183270,40 @@ func (ec *executionContext) childFields_VulnerabilityEdge(ctx context.Context, f
 		return ec.fieldContext_VulnerabilityEdge_cursor(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type VulnerabilityEdge", field.Name)
+}
+
+func (ec *executionContext) childFields_VulnerabilityGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_VulnerabilityGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_VulnerabilityGroupByBucket_count(ctx, field)
+	case "vulnerabilities":
+		return ec.fieldContext_VulnerabilityGroupByBucket_vulnerabilities(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type VulnerabilityGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_VulnerabilityGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_VulnerabilityGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_VulnerabilityGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_VulnerabilityGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type VulnerabilityGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_VulnerabilityGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_VulnerabilityGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_VulnerabilityGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type VulnerabilityGroupByEdge", field.Name)
 }
 
 func (ec *executionContext) childFields_VulnerabilityResolvePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
