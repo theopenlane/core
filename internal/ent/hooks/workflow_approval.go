@@ -18,6 +18,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
 	"github.com/theopenlane/core/v2/internal/ent/generated/workflowinstance"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
+	"github.com/theopenlane/core/v2/internal/ent/tx"
 	"github.com/theopenlane/core/v2/internal/workflows"
 	"github.com/theopenlane/core/v2/internal/workflows/engine"
 )
@@ -350,7 +351,7 @@ func ensureInstanceForExistingProposal(ctx context.Context, client *generated.Cl
 	}
 
 	var created *generated.WorkflowInstance
-	_, err = workflows.WithTx(allowCtx, client, nil, func(allowCtx context.Context, tx *generated.Tx) (string, error) {
+	_, err = tx.WithTx(allowCtx, client, func(allowCtx context.Context, tx *generated.Tx) (string, error) {
 		createdInstance, _, createErr := workflows.CreateWorkflowInstanceWithObjectRef(allowCtx, tx, workflows.WorkflowInstanceBuilderParams{
 			WorkflowDefinitionID: def.ID,
 			DefinitionSnapshot:   def.DefinitionJSON,
@@ -389,9 +390,9 @@ func ensureInstanceForExistingProposal(ctx context.Context, client *generated.Cl
 	})
 	if err != nil {
 		switch {
-		case errors.Is(err, workflows.ErrTxBegin):
+		case errors.Is(err, tx.ErrTxBegin):
 			return nil, ErrFailedToBeginTransaction
-		case errors.Is(err, workflows.ErrTxCommit):
+		case errors.Is(err, tx.ErrTxCommit):
 			return nil, ErrFailedToCommitProposalTransaction
 		}
 		return nil, err
@@ -452,7 +453,7 @@ func createProposalWithInstance(ctx context.Context, client *generated.Client, d
 
 	var result proposalCreationResult
 
-	_, err := workflows.WithTx(allowCtx, client, nil, func(allowCtx context.Context, tx *generated.Tx) (string, error) {
+	_, err := tx.WithTx(allowCtx, client, func(allowCtx context.Context, tx *generated.Tx) (string, error) {
 		instance, objRef, createErr := workflows.CreateWorkflowInstanceWithObjectRef(allowCtx, tx, workflows.WorkflowInstanceBuilderParams{
 			WorkflowDefinitionID: def.ID,
 			DefinitionSnapshot:   def.DefinitionJSON,
@@ -529,9 +530,9 @@ func createProposalWithInstance(ctx context.Context, client *generated.Client, d
 	})
 	if err != nil {
 		switch {
-		case errors.Is(err, workflows.ErrTxBegin):
+		case errors.Is(err, tx.ErrTxBegin):
 			return nil, ErrFailedToBeginTransaction
-		case errors.Is(err, workflows.ErrTxCommit):
+		case errors.Is(err, tx.ErrTxCommit):
 			return nil, ErrFailedToCommitProposalTransaction
 		}
 		return nil, err

@@ -17,10 +17,10 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/scan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/systemdetail"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
+	"github.com/theopenlane/core/v2/internal/ent/tx"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
 	"github.com/theopenlane/core/v2/internal/integrations/providerkit"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
-	"github.com/theopenlane/core/v2/internal/workflows"
 	"github.com/theopenlane/core/v2/pkg/domainscan"
 	"github.com/theopenlane/core/v2/pkg/urlx"
 	"github.com/theopenlane/utils/jsonx"
@@ -370,7 +370,7 @@ func applyBrandingToTrustCenter(ctx context.Context, client *generated.Client, b
 		return false, nil
 	}
 
-	return workflows.WithTx(ctx, client, nil, func(ctx context.Context, tx *generated.Tx) (bool, error) {
+	return tx.WithTx(ctx, client, func(ctx context.Context, tx *generated.Tx) (bool, error) {
 		tc, err := tx.TrustCenter.Query().First(ctx)
 		if generated.IsNotFound(err) {
 			return false, nil
