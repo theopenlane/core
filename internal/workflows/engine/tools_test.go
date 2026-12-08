@@ -812,7 +812,7 @@ func (suite *WorkflowEngineTestSuite) orgSubscriptionMocks() {
 
 	}).Return(nil)
 
-	suite.stripeMockBackend.On("CallRaw", mock.Anything, mock.Anything, mock.Anything, mock.AnythingOfType("*stripe.Params"), mock.AnythingOfType("*stripe.v1SearchPage[*github.com/stripe/stripe-go/v86.Customer]")).Run(func(args mock.Arguments) {
+	suite.stripeMockBackend.On("CallRaw", mock.Anything, mock.Anything, mock.Anything, mock.AnythingOfType("*stripe.Params"), mock.AnythingOfType("*stripe.v1SearchPage[*github.com/stripe/stripe-go/v87.Customer]")).Run(func(args mock.Arguments) {
 		out := args.Get(4)
 
 		payload := map[string]any{
