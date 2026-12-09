@@ -40,7 +40,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sts v1.54.0
 	github.com/brianvoe/gofakeit/v7 v7.18.11
 	github.com/cenkalti/backoff/v7 v7.0.3
-	github.com/cloudflare/cloudflare-go/v7 v7.15.0
+	github.com/cloudflare/cloudflare-go/v7 v7.16.0
 	github.com/coder/websocket v1.8.15
 	github.com/didasy/tldr v0.7.0
 	github.com/elimity-com/scim v0.0.0-20261113092633-5fffe914c211
