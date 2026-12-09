@@ -89,7 +89,7 @@ func TestCheckOAuthAccess(t *testing.T) {
 	suite.enableModules(withMCP.ID, withMCP.OrganizationID, []models.OrgModule{models.CatalogBaseModule, models.CatalogMCPAddon})
 
 	withoutMCP := suite.userBuilder(context.Background())
-	suite.enableModules(withoutMCP.ID, withoutMCP.OrganizationID, []models.OrgModule{models.CatalogBaseModule, models.CatalogComplianceModule})
+	suite.enableModules(withoutMCP.ID, withoutMCP.OrganizationID, []models.OrgModule{models.CatalogBaseModule, models.CatalogEntityManagementModule})
 
 	h := &handlers.Handler{DBClient: suite.db, OAuthServerConfig: testOAuthServerConfig}
 	ctx := ent.NewContext(context.Background(), suite.db)
@@ -337,9 +337,9 @@ func TestOAuthAppRemovedFromConfig(t *testing.T) {
 	removed := &handlers.Handler{
 		DBClient:    suite.db,
 		OAuthTokens: issuer,
-		OAuthServerConfig: handlers.OAuthServerConfig{
+		OAuthServerConfig: oauthserver.Config{
 			Enabled: true,
-			Apps:    map[string]handlers.OAuthApp{"api": {Resource: testAPIResource, IntrospectionSecret: "api-introspection-secret"}},
+			Apps:    map[string]oauthserver.App{"api": {Resource: testAPIResource, IntrospectionSecret: "api-introspection-secret"}},
 		},
 	}
 
@@ -374,7 +374,7 @@ func TestCheckOAuthAccessClients(t *testing.T) {
 
 	testCases := []struct {
 		name     string
-		config   handlers.OAuthServerConfig
+		config   oauthserver.Config
 		clientID string
 		resource string
 		expected error
@@ -432,18 +432,18 @@ func TestCheckOAuthAccessClients(t *testing.T) {
 func TestOAuthClientsHandler(t *testing.T) {
 	suite := suite.setupParallelTest(t)
 
-	withCompliance := suite.userBuilder(context.Background())
-	suite.enableModules(withCompliance.ID, withCompliance.OrganizationID, []models.OrgModule{models.CatalogBaseModule, models.CatalogComplianceModule})
+	withPartnerModule := suite.userBuilder(context.Background())
+	suite.enableModules(withPartnerModule.ID, withPartnerModule.OrganizationID, []models.OrgModule{models.CatalogBaseModule, models.CatalogEntityManagementModule})
 
-	withoutCompliance := suite.userBuilder(context.Background())
-	suite.enableModules(withoutCompliance.ID, withoutCompliance.OrganizationID, []models.OrgModule{models.CatalogBaseModule, models.CatalogMCPAddon})
+	withoutPartnerModule := suite.userBuilder(context.Background())
+	suite.enableModules(withoutPartnerModule.ID, withoutPartnerModule.OrganizationID, []models.OrgModule{models.CatalogBaseModule, models.CatalogMCPAddon})
 
 	h := &handlers.Handler{DBClient: suite.db, OAuthServerConfig: testOAuthServerConfig}
 
-	grantCtx := ent.NewContext(withCompliance.UserCtx, suite.db)
+	grantCtx := ent.NewContext(withPartnerModule.UserCtx, suite.db)
 	client := &iamoauth.Client{ID: testPartnerClientID, Name: "Partner"}
 
-	_, err := h.UpsertOAuthGrant(grantCtx, withCompliance.OrganizationID, withCompliance.ID, client, enums.OAuthGrantKindOrganization, enums.OAuthAccessLevelRead, []string{oauthserver.ScopeRead})
+	_, err := h.UpsertOAuthGrant(grantCtx, withPartnerModule.OrganizationID, withPartnerModule.ID, client, enums.OAuthGrantKindOrganization, enums.OAuthAccessLevelRead, []string{oauthserver.ScopeRead})
 	assert.NilError(t, err)
 
 	t.Cleanup(func() {
@@ -459,13 +459,13 @@ func TestOAuthClientsHandler(t *testing.T) {
 	}{
 		{
 			name:      "org with the client module and a grant",
-			userCtx:   withCompliance.UserCtx,
+			userCtx:   withPartnerModule.UserCtx,
 			available: true,
 			connected: true,
 		},
 		{
 			name:    "org without the client module",
-			userCtx: withoutCompliance.UserCtx,
+			userCtx: withoutPartnerModule.UserCtx,
 		},
 	}
 

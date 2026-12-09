@@ -279,7 +279,7 @@
           "description": "SupportAccess contains the configuration for the Openlane support access flow"
         },
         "oauthserver": {
-          "$ref": "#/$defs/handlers.OAuthServerConfig",
+          "$ref": "#/$defs/oauthserver.Config",
           "description": "OAuthServer contains the configuration for the OAuth authorization server third-party apps connect through"
         }
       },
@@ -1200,87 +1200,6 @@
       "type": "object",
       "description": "CloudflareConfig contains configuration for Cloudflare integration."
     },
-    "handlers.OAuthApp": {
-      "properties": {
-        "resource": {
-          "type": "string",
-          "description": "Resource is the exact resource URL of the application, such as the API or MCP server URL"
-        },
-        "modules": {
-          "$ref": "#/$defs/[]models.OrgModule",
-          "description": "Modules are the catalog modules that grant access to the application, any one is enough, and none means every organization"
-        },
-        "introspectionsecret": {
-          "type": "string",
-          "description": "IntrospectionSecret is the bearer secret the application's resource server presents to the introspection endpoint, empty disables introspection for it"
-        },
-        "exchangeto": {
-          "$ref": "#/$defs/[]string",
-          "description": "ExchangeTo are the names of the apps the application's resource server may exchange its tokens for, authenticated by the introspection secret"
-        }
-      },
-      "additionalProperties": false,
-      "type": "object",
-      "description": "OAuthApp is an application served behind a resource URL that tokens may be issued for"
-    },
-    "handlers.OAuthClient": {
-      "properties": {
-        "clientid": {
-          "type": "string",
-          "description": "ClientID is the application's client_id, the URL of its client metadata document"
-        },
-        "displayname": {
-          "type": "string",
-          "description": "DisplayName is the name shown in the console"
-        },
-        "description": {
-          "type": "string",
-          "description": "Description is the summary shown in the console"
-        },
-        "iconurl": {
-          "type": "string",
-          "description": "IconURL is the logo shown in the console"
-        },
-        "apps": {
-          "$ref": "#/$defs/[]string",
-          "description": "Apps are the names of the apps the client may request tokens for"
-        },
-        "modules": {
-          "$ref": "#/$defs/[]models.OrgModule",
-          "description": "Modules are required on top of the app's modules, any one is enough, and none adds no requirement"
-        }
-      },
-      "additionalProperties": false,
-      "type": "object",
-      "description": "OAuthClient is a known application that connects through the OAuth server, listed for the console"
-    },
-    "handlers.OAuthServerConfig": {
-      "properties": {
-        "enabled": {
-          "type": "boolean",
-          "description": "Enabled turns on the OAuth endpoints, and requires the API token keyring under auth.token.apitokens"
-        },
-        "apps": {
-          "$ref": "#/$defs/map[string]handlers.OAuthApp",
-          "description": "Apps are the applications tokens may be issued for, keyed by app name such as api or mcp"
-        },
-        "clients": {
-          "$ref": "#/$defs/map[string]handlers.OAuthClient",
-          "description": "Clients are the known applications that connect through the server, keyed by a short name such as stronta"
-        },
-        "registeredclientsonly": {
-          "type": "boolean",
-          "description": "RegisteredClientsOnly rejects any client_id not listed under clients"
-        },
-        "apiapp": {
-          "type": "string",
-          "description": "APIApp is the name of the app whose tokens the core API accepts, tokens for other apps must be exchanged for one first"
-        }
-      },
-      "additionalProperties": false,
-      "type": "object",
-      "description": "OAuthServerConfig contains configuration for the OAuth authorization server that third-party apps connect through"
-    },
     "handlers.OauthProviderConfig": {
       "properties": {
         "redirecturl": {
@@ -1361,19 +1280,19 @@
       },
       "type": "object"
     },
-    "map[string]handlers.OAuthApp": {
-      "additionalProperties": {
-        "$ref": "#/$defs/handlers.OAuthApp"
-      },
-      "type": "object"
-    },
-    "map[string]handlers.OAuthClient": {
-      "additionalProperties": {
-        "$ref": "#/$defs/handlers.OAuthClient"
-      },
-      "type": "object"
-    },
     "map[string]interface {}": {
+      "type": "object"
+    },
+    "map[string]oauthserver.App": {
+      "additionalProperties": {
+        "$ref": "#/$defs/oauthserver.App"
+      },
+      "type": "object"
+    },
+    "map[string]oauthserver.Client": {
+      "additionalProperties": {
+        "$ref": "#/$defs/oauthserver.Client"
+      },
       "type": "object"
     },
     "map[string]river.QueueConfig": {
@@ -1460,6 +1379,87 @@
       "additionalProperties": false,
       "type": "object",
       "description": "Config defines the config for Mime middleware"
+    },
+    "oauthserver.App": {
+      "properties": {
+        "resource": {
+          "type": "string",
+          "description": "Resource is the exact resource URL of the application, such as the API or MCP server URL"
+        },
+        "modules": {
+          "$ref": "#/$defs/[]models.OrgModule",
+          "description": "Modules are the catalog modules that grant access to the application, any one is enough, and none means every organization"
+        },
+        "introspectionsecret": {
+          "type": "string",
+          "description": "IntrospectionSecret is the bearer secret the application's resource server presents to the introspection endpoint, empty disables introspection for it"
+        },
+        "exchangeto": {
+          "$ref": "#/$defs/[]string",
+          "description": "ExchangeTo are the names of the apps the application's resource server may exchange its tokens for, authenticated by the introspection secret"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "App is an application served behind a resource URL that tokens may be issued for"
+    },
+    "oauthserver.Client": {
+      "properties": {
+        "clientid": {
+          "type": "string",
+          "description": "ClientID is the application's client_id, the URL of its client metadata document"
+        },
+        "displayname": {
+          "type": "string",
+          "description": "DisplayName is the name shown in the console"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description is the summary shown in the console"
+        },
+        "iconurl": {
+          "type": "string",
+          "description": "IconURL is the logo shown in the console"
+        },
+        "apps": {
+          "$ref": "#/$defs/[]string",
+          "description": "Apps are the names of the apps the client may request tokens for"
+        },
+        "modules": {
+          "$ref": "#/$defs/[]models.OrgModule",
+          "description": "Modules are required on top of the app's modules, any one is enough, and none adds no requirement"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "Client is a known application that connects through the OAuth server, listed for the console"
+    },
+    "oauthserver.Config": {
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enabled turns on the OAuth endpoints, and requires the API token keyring under auth.token.apitokens"
+        },
+        "apps": {
+          "$ref": "#/$defs/map[string]oauthserver.App",
+          "description": "Apps are the applications tokens may be issued for, keyed by app name such as api or mcp"
+        },
+        "clients": {
+          "$ref": "#/$defs/map[string]oauthserver.Client",
+          "description": "Clients are the known applications that connect through the server, keyed by a short name such as stronta"
+        },
+        "registeredclientsonly": {
+          "type": "boolean",
+          "description": "RegisteredClientsOnly rejects any client_id not listed under clients"
+        },
+        "apiapp": {
+          "type": "string",
+          "description": "APIApp is the name of the app whose tokens the core API accepts, tokens for other apps must be exchanged for one first"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "Config contains configuration for the OAuth authorization server that third-party apps connect through"
     },
     "objectstore.Config": {
       "properties": {

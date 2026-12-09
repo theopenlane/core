@@ -450,7 +450,10 @@ data:
           {{- $mapValue := (.Values.openlane.coreConfiguration.auth.token.apitokens.keys | default (dict)) }}
           {{- if gt (len $mapValue) 0 }}
           keys:
-          {{- toYaml $mapValue | nindent 12 }}
+          {{- range $mapKey, $mapEntry := $mapValue }}
+            {{ $mapKey }}:
+            {{- toYaml (omit $mapEntry "secret") | nindent 14 }}
+          {{- end }}
           {{- end }}
           {{- if .Values.openlane.coreConfiguration.auth.token.apitokens.secretsize }}
           secretsize: {{ .Values.openlane.coreConfiguration.auth.token.apitokens.secretsize }}
@@ -595,7 +598,10 @@ data:
         {{- $mapValue := (.Values.openlane.coreConfiguration.auth.oauthserver.apps | default (dict)) }}
         {{- if gt (len $mapValue) 0 }}
         apps:
-        {{- toYaml $mapValue | nindent 10 }}
+        {{- range $mapKey, $mapEntry := $mapValue }}
+          {{ $mapKey }}:
+          {{- toYaml (omit $mapEntry "introspectionsecret") | nindent 12 }}
+        {{- end }}
         {{- end }}
         {{- $mapValue := (.Values.openlane.coreConfiguration.auth.oauthserver.clients | default (dict)) }}
         {{- if gt (len $mapValue) 0 }}

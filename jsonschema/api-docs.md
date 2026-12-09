@@ -736,7 +736,7 @@ Auth settings including oauth2 providers and token configuration
 |[**supportedproviders**](#defsstring)|`string[]`|||
 |[**providers**](#defshandlersoauthproviderconfig)|`object`|OauthProviderConfig represents the configuration for OAuth providers such as Github and Google<br/>||
 |[**supportaccess**](#defshandlerssupportaccessconfig)|`object`|SupportAccessConfig contains configuration for the Openlane support access flow. The support<br/>||
-|[**oauthserver**](#defshandlersoauthserverconfig)|`object`|OAuthServerConfig contains configuration for the OAuth authorization server that third-party apps connect through<br/>||
+|[**oauthserver**](#defsoauthserverconfig)|`object`|Config contains configuration for the OAuth authorization server that third-party apps connect through<br/>||
 
 **Additional Properties:** not allowed   
 **Example**
@@ -1035,10 +1035,10 @@ identity provider configuration, since both authentications must occur together
 
 **Additional Properties:** not allowed   
    
-<a name="defshandlersoauthserverconfig"></a>
-### $defs/handlers\.OAuthServerConfig: object
+<a name="defsoauthserverconfig"></a>
+### $defs/oauthserver\.Config: object
 
-OAuthServerConfig contains configuration for the OAuth authorization server that third-party apps connect through
+Config contains configuration for the OAuth authorization server that third-party apps connect through
 
 
 **Properties**
@@ -1046,8 +1046,8 @@ OAuthServerConfig contains configuration for the OAuth authorization server that
 |Name|Type|Description|Required|
 |----|----|-----------|--------|
 |**enabled**|`boolean`|Enabled turns on the OAuth endpoints, and requires the API token keyring under auth.token.apitokens<br/>||
-|[**apps**](#defsmapstringhandlersoauthapp)|`object`|||
-|[**clients**](#defsmapstringhandlersoauthclient)|`object`|||
+|[**apps**](#defsmapstringoauthserverapp)|`object`|||
+|[**clients**](#defsmapstringoauthserverclient)|`object`|||
 |**registeredclientsonly**|`boolean`|RegisteredClientsOnly rejects any client_id not listed under clients<br/>||
 |**apiapp**|`string`|APIApp is the name of the app whose tokens the core API accepts, tokens for other apps must be exchanged for one first<br/>||
 
@@ -1062,20 +1062,20 @@ OAuthServerConfig contains configuration for the OAuth authorization server that
 ```
 
    
-<a name="defsmapstringhandlersoauthapp"></a>
-#### $defs/map\[string\]handlers\.OAuthApp: object
+<a name="defsmapstringoauthserverapp"></a>
+#### $defs/map\[string\]oauthserver\.App: object
 
 **Additional Properties**
 
 |Name|Type|Description|Required|
 |----|----|-----------|--------|
-|[**Additional Properties**](#defshandlersoauthapp)|`object`|OAuthApp is an application served behind a resource URL that tokens may be issued for<br/>||
+|[**Additional Properties**](#defsoauthserverapp)|`object`|App is an application served behind a resource URL that tokens may be issued for<br/>||
 
    
-<a name="defshandlersoauthapp"></a>
-##### $defs/handlers\.OAuthApp: object
+<a name="defsoauthserverapp"></a>
+##### $defs/oauthserver\.App: object
 
-OAuthApp is an application served behind a resource URL that tokens may be issued for
+App is an application served behind a resource URL that tokens may be issued for
 
 
 **Properties**
@@ -1103,20 +1103,20 @@ OAuthApp is an application served behind a resource URL that tokens may be issue
 
 **Item Type:** `string`   
    
-<a name="defsmapstringhandlersoauthclient"></a>
-#### $defs/map\[string\]handlers\.OAuthClient: object
+<a name="defsmapstringoauthserverclient"></a>
+#### $defs/map\[string\]oauthserver\.Client: object
 
 **Additional Properties**
 
 |Name|Type|Description|Required|
 |----|----|-----------|--------|
-|[**Additional Properties**](#defshandlersoauthclient)|`object`|OAuthClient is a known application that connects through the OAuth server, listed for the console<br/>||
+|[**Additional Properties**](#defsoauthserverclient)|`object`|Client is a known application that connects through the OAuth server, listed for the console<br/>||
 
    
-<a name="defshandlersoauthclient"></a>
-##### $defs/handlers\.OAuthClient: object
+<a name="defsoauthserverclient"></a>
+##### $defs/oauthserver\.Client: object
 
-OAuthClient is a known application that connects through the OAuth server, listed for the console
+Client is a known application that connects through the OAuth server, listed for the console
 
 
 **Properties**

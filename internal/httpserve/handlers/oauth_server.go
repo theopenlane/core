@@ -362,18 +362,18 @@ func (h *Handler) checkOAuthInstallAccess(ctx context.Context, caller *auth.Call
 }
 
 // checkOAuthClient checks the client may request tokens for the resource, an unregistered client passes unless registeredclientsonly is set
-func (h *Handler) checkOAuthClient(clientID, resource string) (OAuthClient, error) {
-	client, ok := h.OAuthServerConfig.clientFor(clientID)
+func (h *Handler) checkOAuthClient(clientID, resource string) (oauthserver.Client, error) {
+	client, ok := h.OAuthServerConfig.ClientFor(clientID)
 	if !ok {
 		if h.OAuthServerConfig.RegisteredClientsOnly {
-			return OAuthClient{}, ErrOAuthClientNotRegistered
+			return oauthserver.Client{}, ErrOAuthClientNotRegistered
 		}
 
-		return OAuthClient{}, nil
+		return oauthserver.Client{}, nil
 	}
 
-	if !h.OAuthServerConfig.appsInclude(client.Apps, resource) {
-		return OAuthClient{}, ErrOAuthClientNotAllowed
+	if !h.OAuthServerConfig.AppsInclude(client.Apps, resource) {
+		return oauthserver.Client{}, ErrOAuthClientNotAllowed
 	}
 
 	return client, nil
@@ -382,7 +382,7 @@ func (h *Handler) checkOAuthClient(clientID, resource string) (OAuthClient, erro
 // checkOAuthAccess checks the client may use the application behind the resource and the organization has the modules both require
 // an unknown resource fails closed even with modules disabled, so removing an app or changing its URL cuts off its grants
 func (h *Handler) checkOAuthAccess(ctx context.Context, orgID, clientID, resource string) error {
-	app, ok := h.OAuthServerConfig.appForResource(resource)
+	app, ok := h.OAuthServerConfig.AppForResource(resource)
 	if !ok {
 		return ErrOAuthUnknownResource
 	}
@@ -812,7 +812,7 @@ type OAuthExchangeResponse struct {
 func (h *Handler) exchangeOAuthSubjectToken(ctx context.Context, authorization string, form url.Values) (*OAuthExchangeResponse, *iamoauth.OAuthError) {
 	const invalidSubject = "subject_token is invalid, expired, or revoked"
 
-	app, ok := h.OAuthServerConfig.appForAuthorization(authorization)
+	app, ok := h.OAuthServerConfig.AppForAuthorization(authorization)
 	if !ok {
 		return nil, errOAuthResourceServerRequired
 	}
@@ -830,7 +830,7 @@ func (h *Handler) exchangeOAuthSubjectToken(ctx context.Context, authorization s
 		resource = h.OAuthServerConfig.APIResource()
 	}
 
-	if !h.OAuthServerConfig.appsInclude(app.ExchangeTo, resource) {
+	if !h.OAuthServerConfig.AppsInclude(app.ExchangeTo, resource) {
 		return nil, iamoauth.NewError(iamoauth.ErrCodeInvalidTarget, iamoauth.ErrInvalidTarget.Error())
 	}
 
@@ -882,7 +882,7 @@ func (h *Handler) checkOAuthExchange(ctx context.Context, orgID string, subject 
 		return err
 	}
 
-	target, ok := h.OAuthServerConfig.appForResource(resource)
+	target, ok := h.OAuthServerConfig.AppForResource(resource)
 	if !ok {
 		return ErrOAuthUnknownResource
 	}
@@ -903,7 +903,7 @@ func (h *Handler) OAuthIntrospectHandler(ctx echo.Context) error {
 	reqCtx := ctx.Request().Context()
 	inactive := OAuthIntrospection{}
 
-	app, ok := h.OAuthServerConfig.appForAuthorization(ctx.Request().Header.Get(echo.HeaderAuthorization))
+	app, ok := h.OAuthServerConfig.AppForAuthorization(ctx.Request().Header.Get(echo.HeaderAuthorization))
 	if !ok {
 		return oauthJSONError(ctx, errOAuthResourceServerRequired)
 	}
@@ -1000,7 +1000,7 @@ func (h *Handler) OAuthClientsHandler(ctx echo.Context) error {
 }
 
 // oauthClientAvailable reports whether the organization may connect the client to any of its apps
-func (h *Handler) oauthClientAvailable(ctx context.Context, orgID string, client OAuthClient) (bool, error) {
+func (h *Handler) oauthClientAvailable(ctx context.Context, orgID string, client oauthserver.Client) (bool, error) {
 	for _, name := range client.Apps {
 		err := h.checkOAuthAccess(ctx, orgID, client.ClientID, h.OAuthServerConfig.Apps[name].Resource)
 		if err == nil {

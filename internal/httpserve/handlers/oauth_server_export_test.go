@@ -14,19 +14,9 @@ func (h *Handler) UpsertOAuthGrant(ctx context.Context, orgID, userID string, cl
 	return h.upsertOAuthGrant(ctx, orgID, userID, client, &oauthInstall{kind: kind, access: access, scopes: scopes})
 }
 
-// AppForResource exposes appForResource to the handlers_test package
-func (c OAuthServerConfig) AppForResource(resource string) (OAuthApp, bool) {
-	return c.appForResource(resource)
-}
-
 // CheckOAuthAccess exposes checkOAuthAccess to the handlers_test package
 func (h *Handler) CheckOAuthAccess(ctx context.Context, orgID, clientID, resource string) error {
 	return h.checkOAuthAccess(ctx, orgID, clientID, resource)
-}
-
-// AppForIntrospectionSecret exposes appForIntrospectionSecret to the handlers_test package
-func (c OAuthServerConfig) AppForIntrospectionSecret(secret string) (OAuthApp, bool) {
-	return c.appForIntrospectionSecret(secret)
 }
 
 // IssueOAuthTokens mints an access and refresh token pair under grant for resource, as a code exchange would
