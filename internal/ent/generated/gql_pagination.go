@@ -15087,12 +15087,26 @@ func (_m *GroupQuery) Paginate(
 		}
 	}
 	_m = pager.applyOrder(_m)
-	if limit != 0 {
-		_m.Limit(limit)
-	}
-	nodes, err := _m.All(ctx)
-	if err != nil {
-		return nil, err
+	var nodes []*Group
+	if limit == 0 {
+		if nodes, err = _m.All(ctx); err != nil {
+			return nil, err
+		}
+	} else {
+		window, offset := limit, 0
+		for len(nodes) < limit {
+			fetchCtx, rawCount := contextx.WithRawCount(ctx)
+			batch, err := _m.clonePage().Limit(window).Offset(offset).All(fetchCtx)
+			if err != nil {
+				return nil, err
+			}
+			nodes = append(nodes, batch...)
+			if rawCount.Value(len(batch)) < window {
+				break
+			}
+			offset += window
+			window *= 2
+		}
 	}
 	conn.build(nodes, pager, after, first, before, last)
 	return conn, nil
@@ -26377,12 +26391,26 @@ func (_m *ProgramQuery) Paginate(
 		}
 	}
 	_m = pager.applyOrder(_m)
-	if limit != 0 {
-		_m.Limit(limit)
-	}
-	nodes, err := _m.All(ctx)
-	if err != nil {
-		return nil, err
+	var nodes []*Program
+	if limit == 0 {
+		if nodes, err = _m.All(ctx); err != nil {
+			return nil, err
+		}
+	} else {
+		window, offset := limit, 0
+		for len(nodes) < limit {
+			fetchCtx, rawCount := contextx.WithRawCount(ctx)
+			batch, err := _m.clonePage().Limit(window).Offset(offset).All(fetchCtx)
+			if err != nil {
+				return nil, err
+			}
+			nodes = append(nodes, batch...)
+			if rawCount.Value(len(batch)) < window {
+				break
+			}
+			offset += window
+			window *= 2
+		}
 	}
 	conn.build(nodes, pager, after, first, before, last)
 	return conn, nil
@@ -27738,12 +27766,26 @@ func (_m *ReportQuery) Paginate(
 		}
 	}
 	_m = pager.applyOrder(_m)
-	if limit != 0 {
-		_m.Limit(limit)
-	}
-	nodes, err := _m.All(ctx)
-	if err != nil {
-		return nil, err
+	var nodes []*Report
+	if limit == 0 {
+		if nodes, err = _m.All(ctx); err != nil {
+			return nil, err
+		}
+	} else {
+		window, offset := limit, 0
+		for len(nodes) < limit {
+			fetchCtx, rawCount := contextx.WithRawCount(ctx)
+			batch, err := _m.clonePage().Limit(window).Offset(offset).All(fetchCtx)
+			if err != nil {
+				return nil, err
+			}
+			nodes = append(nodes, batch...)
+			if rawCount.Value(len(batch)) < window {
+				break
+			}
+			offset += window
+			window *= 2
+		}
 	}
 	conn.build(nodes, pager, after, first, before, last)
 	return conn, nil
