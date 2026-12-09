@@ -62,6 +62,11 @@ func DenyIfOAuthAppMissingReadScope() privacy.QueryRule {
 			return privacy.Skip
 		}
 
+		// users have no scope, the user interceptor limits reads to the caller and their org's members
+		if query.Type() == generated.TypeUser {
+			return privacy.Skip
+		}
+
 		return checkOAuthAppScope(ctx, g, scopedRelation(objectType, fgax.CanView, nil))
 	})
 }
