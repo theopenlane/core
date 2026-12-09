@@ -783,9 +783,9 @@ type OAuthIntrospection struct {
 
 const (
 	// GrantTypeTokenExchange is the RFC 8693 grant a resource server uses to swap a user's token for one bound to another app
-	GrantTypeTokenExchange = "urn:ietf:params:oauth:grant-type:token-exchange"
+	GrantTypeTokenExchange = "urn:ietf:params:oauth:grant-type:token-exchange" //nolint:gosec
 	// TokenTypeAccessToken is the RFC 8693 type of an OAuth access token
-	TokenTypeAccessToken = "urn:ietf:params:oauth:token-type:access_token"
+	TokenTypeAccessToken = "urn:ietf:params:oauth:token-type:access_token" //nolint:gosec
 	// ParamSubjectToken is the token being exchanged
 	ParamSubjectToken = "subject_token"
 	// ParamSubjectTokenType is the RFC 8693 type of the token being exchanged
