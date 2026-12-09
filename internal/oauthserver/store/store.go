@@ -21,6 +21,11 @@ var (
 	ErrTokenExpired = errors.New("oauth token expired")
 )
 
+// Rejected reports whether a Load or Redeem error means the token itself is unusable, rather than the lookup failing
+func Rejected(err error) bool {
+	return errors.Is(err, iamoauth.ErrTokenInvalid) || errors.Is(err, ErrTokenConsumed) || errors.Is(err, ErrTokenExpired) || errors.Is(err, ErrGrantRevoked)
+}
+
 // Load returns the row for a presented token of the given kind, verified against the stored hash
 func Load(ctx context.Context, query *ent.OauthTokenQuery, issuer *iamoauth.TokenIssuer, raw string, kind iamoauth.TokenKind) (*ent.OauthToken, error) {
 	presented, id, err := issuer.Lookup(raw)

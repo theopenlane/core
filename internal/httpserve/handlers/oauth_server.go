@@ -155,7 +155,7 @@ func (h *Handler) OAuthAuthorizationRequestHandler(ctx echo.Context) error {
 	// checked again at consent, this lets the console say the app isn't on the plan before the user approves
 	if caller, ok := auth.CallerFromContext(reqCtx); ok && caller.OrganizationID != "" {
 		if err := h.checkOAuthAccess(reqCtx, caller.OrganizationID, req.ClientID, req.Resource); err != nil {
-			return h.Forbidden(ctx, err)
+			return h.oauthAccessError(ctx, err)
 		}
 	}
 
@@ -285,7 +285,7 @@ func (h *Handler) OAuthConsentHandler(ctx echo.Context) error {
 	}
 
 	if err := h.checkOAuthAccess(reqCtx, orgID, req.ClientID, req.Resource); err != nil {
-		return h.Forbidden(ctx, err)
+		return h.oauthAccessError(ctx, err)
 	}
 
 	client, err := h.OAuthClients.Resolve(reqCtx, req.ClientID)
@@ -407,6 +407,15 @@ func (h *Handler) checkOAuthAccess(ctx context.Context, orgID, clientID, resourc
 func oauthAccessDenied(err error) bool {
 	return errors.Is(err, ErrOAuthAppNotEnabled) || errors.Is(err, ErrOAuthUnknownResource) ||
 		errors.Is(err, ErrOAuthClientNotRegistered) || errors.Is(err, ErrOAuthClientNotAllowed)
+}
+
+// oauthAccessError answers a failed access check with 403 when access is denied, and 500 when the check itself failed
+func (h *Handler) oauthAccessError(ctx echo.Context, err error) error {
+	if oauthAccessDenied(err) {
+		return h.Forbidden(ctx, err)
+	}
+
+	return h.InternalServerError(ctx, err)
 }
 
 // checkOAuthModules checks the organization has any one of the modules, none means no requirement
@@ -595,6 +604,10 @@ func (h *Handler) exchangeAuthorizationCode(ctx context.Context, form url.Values
 		return nil, iamoauth.NewError(iamoauth.ErrCodeInvalidGrant, "code_verifier does not match code_challenge")
 	}
 
+	if oerr := h.checkRedeemedOAuthAccess(ctx, code); oerr != nil {
+		return nil, oerr
+	}
+
 	if consumed, err := store.Consume(ctx, h.DBClient, code.ID); err != nil || !consumed {
 		return nil, rejectOAuthGrant(ctx, form, "code consumed concurrently", invalidCode)
 	}
@@ -608,6 +621,11 @@ func (h *Handler) exchangeRefreshToken(ctx context.Context, form url.Values) (*i
 
 	rt, oerr := h.redeemOAuthToken(ctx, form, form.Get(iamoauth.ParamRefreshToken), iamoauth.KindRefresh, invalidRefresh)
 	if oerr != nil {
+		return nil, oerr
+	}
+
+	// checked before consuming, so an outage during the check leaves the refresh token usable instead of tripping replay revocation
+	if oerr := h.checkRedeemedOAuthAccess(ctx, rt); oerr != nil {
 		return nil, oerr
 	}
 
@@ -649,20 +667,25 @@ func rejectOAuthGrant(ctx context.Context, form url.Values, reason, description 
 	return iamoauth.NewError(iamoauth.ErrCodeInvalidGrant, description)
 }
 
+// checkRedeemedOAuthAccess checks the grant behind a code or refresh token still has access to its app
+// checked on refresh too, so an organization that drops the module loses access once its access token expires
+func (h *Handler) checkRedeemedOAuthAccess(ctx context.Context, redeemed *ent.OauthToken) *iamoauth.OAuthError {
+	if err := h.checkOAuthAccess(ctx, redeemed.Edges.OauthGrant.OwnerID, redeemed.ClientID, redeemed.Resource); err != nil {
+		if oauthAccessDenied(err) {
+			return iamoauth.NewError(iamoauth.ErrCodeInvalidGrant, err.Error())
+		}
+
+		return iamoauth.NewError(iamoauth.ErrCodeServerError, "unable to issue tokens")
+	}
+
+	return nil
+}
+
 // issueOAuthTokens mints an access and refresh token pair under the grant of a redeemed token
 // scopes come from the grant, so a narrower re-consent takes effect on refresh
 func (h *Handler) issueOAuthTokens(ctx context.Context, redeemed *ent.OauthToken) (*iamoauth.TokenResponse, *iamoauth.OAuthError) {
 	serverErr := iamoauth.NewError(iamoauth.ErrCodeServerError, "unable to issue tokens")
 	grant := redeemed.Edges.OauthGrant
-
-	// checked on refresh too, so an organization that drops the module loses access once its access token expires
-	if err := h.checkOAuthAccess(ctx, grant.OwnerID, redeemed.ClientID, redeemed.Resource); err != nil {
-		if oauthAccessDenied(err) {
-			return nil, iamoauth.NewError(iamoauth.ErrCodeInvalidGrant, err.Error())
-		}
-
-		return nil, serverErr
-	}
 
 	access, accessCreate, err := h.newOAuthToken(iamoauth.KindAccess)
 	if err != nil {
@@ -769,6 +792,9 @@ const (
 	ParamSubjectTokenType = "subject_token_type"
 )
 
+// errOAuthIntrospectFailed is returned when introspection can't decide, so the resource server treats it as an outage, not an inactive token
+var errOAuthIntrospectFailed = iamoauth.NewError(iamoauth.ErrCodeServerError, "unable to introspect token")
+
 // errOAuthResourceServerRequired is returned when a resource server endpoint is called without an app's introspection secret
 var errOAuthResourceServerRequired = iamoauth.NewError(iamoauth.ErrCodeInvalidClient, "a resource server introspection secret is required")
 
@@ -809,6 +835,12 @@ func (h *Handler) exchangeOAuthSubjectToken(ctx context.Context, authorization s
 	}
 
 	subject, err := store.Redeem(auth.WithInternalReadCrossOrgContext(ctx), h.DBClient, h.OAuthTokens, form.Get(ParamSubjectToken), iamoauth.KindAccess)
+	if err != nil && !store.Rejected(err) {
+		logx.FromContext(ctx).Error().Err(err).Msg("oauth token exchange: unable to load subject token")
+
+		return nil, iamoauth.NewError(iamoauth.ErrCodeServerError, "unable to exchange token")
+	}
+
 	if err != nil || subject.Resource != app.Resource {
 		return nil, rejectOAuthGrant(ctx, form, "subject token is not an active token for the calling app", invalidSubject)
 	}
@@ -887,6 +919,13 @@ func (h *Handler) OAuthIntrospectHandler(ctx echo.Context) error {
 	}
 
 	token, err := store.Redeem(auth.WithInternalReadCrossOrgContext(reqCtx), h.DBClient, h.OAuthTokens, raw, iamoauth.KindAccess)
+	if err != nil && !store.Rejected(err) {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("oauth introspect: unable to load token")
+
+		// an outage is not an inactive token, reporting it as one would send clients through re-auth
+		return oauthJSONError(ctx, errOAuthIntrospectFailed)
+	}
+
 	if err != nil || token.Resource != app.Resource {
 		return ctx.JSON(http.StatusOK, inactive)
 	}
@@ -894,7 +933,11 @@ func (h *Handler) OAuthIntrospectHandler(ctx echo.Context) error {
 	grant := token.Edges.OauthGrant
 
 	if err := h.checkOAuthAccess(reqCtx, grant.OwnerID, token.ClientID, token.Resource); err != nil {
-		return ctx.JSON(http.StatusOK, inactive)
+		if oauthAccessDenied(err) {
+			return ctx.JSON(http.StatusOK, inactive)
+		}
+
+		return oauthJSONError(ctx, errOAuthIntrospectFailed)
 	}
 
 	return ctx.JSON(http.StatusOK, OAuthIntrospection{

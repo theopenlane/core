@@ -726,6 +726,7 @@ func WithOAuthServer() ServerOption {
 		}
 
 		resources := make(map[string]string, len(cfg.Apps))
+		secrets := make(map[string]string, len(cfg.Apps))
 
 		for name, app := range cfg.Apps {
 			if app.Resource == "" {
@@ -739,6 +740,15 @@ func WithOAuthServer() ServerOption {
 
 			resources[app.Resource] = name
 
+			// a secret identifies the calling resource server, so two apps sharing one would make the match arbitrary
+			if app.IntrospectionSecret != "" {
+				if other, dup := secrets[app.IntrospectionSecret]; dup {
+					log.Panic().Str("app", name).Str("other_app", other).Msg("auth.oauthserver.apps entries need unique introspection secrets")
+				}
+
+				secrets[app.IntrospectionSecret] = name
+			}
+
 			if len(app.ExchangeTo) > 0 && app.IntrospectionSecret == "" {
 				log.Panic().Str("app", name).Msg("auth.oauthserver.apps entries with exchangeto need an introspectionsecret to authenticate the exchange")
 			}
@@ -750,8 +760,9 @@ func WithOAuthServer() ServerOption {
 			}
 		}
 
-		if _, ok := cfg.Apps[cfg.APIApp]; !ok {
-			log.Warn().Str("apiapp", cfg.APIApp).Msg("auth.oauthserver.apiapp is not under auth.oauthserver.apps, the API will reject every OAuth access token")
+		// with apps configured, a missing api app means every token is rejected by the API, which is a config mistake
+		if _, ok := cfg.Apps[cfg.APIApp]; !ok && len(cfg.Apps) > 0 {
+			log.Panic().Str("apiapp", cfg.APIApp).Msg("auth.oauthserver.apiapp must name an app under auth.oauthserver.apps")
 		}
 
 		clientIDs := make(map[string]string, len(cfg.Clients))
