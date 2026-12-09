@@ -1,4 +1,4 @@
-package workflows
+package engine
 
 import (
 	"context"
@@ -40,7 +40,7 @@ func (e *TxError) Is(target error) bool {
 
 // WithTx runs fn inside a transaction and ensures rollback on error
 // fn receives a context carrying the transaction so mutation events are emitted after commit
-func WithTx[T any](ctx context.Context, client *generated.Client, scope *observability.Scope, fn func(ctx context.Context, tx *generated.Tx) (T, error)) (T, error) {
+func withTx[T any](ctx context.Context, client *generated.Client, scope *observability.Scope, fn func(ctx context.Context, tx *generated.Tx) (T, error)) (T, error) {
 	var zero T
 
 	if existingTx := generated.TxFromContext(ctx); existingTx != nil {

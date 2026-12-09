@@ -9,12 +9,11 @@ import (
 	"entgo.io/ent"
 	"github.com/samber/lo"
 
-	"github.com/stripe/stripe-go/v86"
+	"github.com/stripe/stripe-go/v87"
 	"github.com/theopenlane/iam/auth"
 
 	"github.com/theopenlane/logx"
 
-	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgsubscription"
 	"github.com/theopenlane/core/v2/internal/ent/generated/privacy"
@@ -33,7 +32,7 @@ type paymentRequiredMutation interface {
 // added to stripe already
 func RequirePaymentMethod() privacy.MutationRuleFunc {
 	return privacy.MutationRuleFunc(func(ctx context.Context, m ent.Mutation) error {
-		client := generated.FromContext(ctx)
+		client := utils.EntClientFromContext(ctx)
 
 		caller, ok := auth.CallerFromContext(ctx)
 		if !ok {

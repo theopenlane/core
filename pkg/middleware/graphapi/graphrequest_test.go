@@ -1,11 +1,32 @@
 package graphapi
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
+	echo "github.com/theopenlane/echox"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 )
+
+func TestIsGraphQLRequest(t *testing.T) {
+	tests := []struct {
+		path string
+		want bool
+	}{
+		{path: queryEndpoint, want: true},
+		{path: historyQueryEndpoint, want: true},
+		{path: "/v1/organizations", want: false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.path, func(t *testing.T) {
+			c := echo.New().NewContext(httptest.NewRequest(http.MethodPost, tt.path, nil), httptest.NewRecorder())
+			assert.Check(t, is.Equal(IsGraphQLRequest(c), tt.want))
+		})
+	}
+}
 
 func TestDetectGraphQLOperationType(t *testing.T) {
 	tests := []struct {
@@ -41,7 +62,7 @@ func TestDetectGraphQLOperationType(t *testing.T) {
 		{
 			name:     "subscription uppercase",
 			query:    "SUBSCRIPTION MessageAdded { messageAdded { id content } }",
-			expected: true,
+			expected: false,
 		},
 		{
 			name:     "query operation",
@@ -56,7 +77,7 @@ func TestDetectGraphQLOperationType(t *testing.T) {
 		{
 			name:     "query uppercase",
 			query:    "QUERY GetUser { user(id: \"123\") { name email } }",
-			expected: true,
+			expected: false,
 		},
 		{
 			name:     "anonymous query",
@@ -81,13 +102,13 @@ func TestDetectGraphQLOperationType(t *testing.T) {
 		{
 			name:     "invalid operation type",
 			query:    "invalid { user { id } }",
-			expected: true,
+			expected: false,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := detectGraphQLOperationType(tt.query)
+			result := detectGraphQLOperationType(tt.query, "")
 			assert.Check(t, is.Equal(tt.expected, result))
 		})
 	}
