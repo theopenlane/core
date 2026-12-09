@@ -48,6 +48,11 @@ func checkOAuthAccessToken(ctx context.Context, conf *Options, token string) (*a
 		return nil, none, err
 	}
 
+	// a token for another app, such as MCP, is exchanged for an API token by that app's server rather than used here
+	if t.Resource != conf.oauthResource {
+		return nil, none, rout.ErrInvalidCredentials
+	}
+
 	grant := t.Edges.OauthGrant
 
 	marker := oauthserver.CallerGrant{
@@ -107,8 +112,9 @@ func checkOAuthAccessToken(ctx context.Context, conf *Options, token string) (*a
 		return nil, none, rout.ErrInvalidCredentials
 	}
 
-	// usage tracking must not block the request
-	if err := conf.DBClient.OauthGrant.UpdateOneID(grant.ID).SetLastUsedAt(time.Now()).Exec(auth.WithInternalOperationContext(ctx)); err != nil {
+	// usage tracking must not block the request, it runs as the new caller so the org interceptor scopes it to the grant's org
+	updateCtx := auth.WithInternalOperationContext(auth.WithCaller(ctx, caller))
+	if err := conf.DBClient.OauthGrant.UpdateOneID(grant.ID).SetLastUsedAt(time.Now()).Exec(updateCtx); err != nil {
 		logx.FromContext(ctx).Warn().Err(err).Str("grant_id", grant.ID).Msg("unable to update oauth grant last used time")
 	}
 

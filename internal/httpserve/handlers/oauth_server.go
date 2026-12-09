@@ -3,8 +3,10 @@ package handlers
 import (
 	"context"
 	"errors"
+	"maps"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -14,8 +16,10 @@ import (
 	"github.com/theopenlane/iam/fgax"
 	iamoauth "github.com/theopenlane/iam/oauthserver"
 	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/rout"
 
 	"github.com/theopenlane/core/common/enums"
+	coremodels "github.com/theopenlane/core/common/models"
 	models "github.com/theopenlane/core/common/openapi"
 	fgamodel "github.com/theopenlane/core/v2/fga/model"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
@@ -23,6 +27,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/privacy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/oauthserver"
 	"github.com/theopenlane/core/v2/internal/oauthserver/store"
 )
@@ -92,8 +97,16 @@ func (h *Handler) OAuthAuthorizeHandler(ctx echo.Context) error {
 		return oauthAuthorizeError(ctx, iamoauth.ErrCodeInvalidScope, err.Error())
 	}
 
-	resource, err := iamoauth.ResolveResource(h.OAuthServerConfig.AllowedResources, q[iamoauth.ParamResource])
+	resource, err := iamoauth.ResolveResource(h.OAuthServerConfig.AllowedResources(), q[iamoauth.ParamResource])
 	if err != nil {
+		return oauthAuthorizeError(ctx, iamoauth.ErrCodeInvalidTarget, err.Error())
+	}
+
+	if _, err := h.checkOAuthClient(client.ID, resource); err != nil {
+		if errors.Is(err, ErrOAuthClientNotRegistered) {
+			return oauthAuthorizeError(ctx, iamoauth.ErrCodeInvalidClient, err.Error())
+		}
+
 		return oauthAuthorizeError(ctx, iamoauth.ErrCodeInvalidTarget, err.Error())
 	}
 
@@ -137,6 +150,13 @@ func (h *Handler) OAuthAuthorizationRequestHandler(ctx echo.Context) error {
 	req, err := h.pendingOAuthRequest(reqCtx, in.RequestID)
 	if err != nil {
 		return h.NotFound(ctx, err)
+	}
+
+	// checked again at consent, this lets the console say the app isn't on the plan before the user approves
+	if caller, ok := auth.CallerFromContext(reqCtx); ok && caller.OrganizationID != "" {
+		if err := h.checkOAuthAccess(reqCtx, caller.OrganizationID, req.ClientID, req.Resource); err != nil {
+			return h.Forbidden(ctx, err)
+		}
 	}
 
 	client, err := h.OAuthClients.Resolve(reqCtx, req.ClientID)
@@ -264,6 +284,10 @@ func (h *Handler) OAuthConsentHandler(ctx echo.Context) error {
 		return h.Forbidden(ctx, err)
 	}
 
+	if err := h.checkOAuthAccess(reqCtx, orgID, req.ClientID, req.Resource); err != nil {
+		return h.Forbidden(ctx, err)
+	}
+
 	client, err := h.OAuthClients.Resolve(reqCtx, req.ClientID)
 	if err != nil {
 		return h.BadRequest(ctx, err)
@@ -332,6 +356,74 @@ func (h *Handler) checkOAuthInstallAccess(ctx context.Context, caller *auth.Call
 	// applications are credentials like API tokens and personal access tokens, which require a payment method
 	if err := rule.RequirePaymentMethod()(ctx, nil); err != nil && !errors.Is(err, privacy.Skip) {
 		return err
+	}
+
+	return nil
+}
+
+// checkOAuthClient checks the client may request tokens for the resource, an unregistered client passes unless registeredclientsonly is set
+func (h *Handler) checkOAuthClient(clientID, resource string) (OAuthClient, error) {
+	client, ok := h.OAuthServerConfig.clientFor(clientID)
+	if !ok {
+		if h.OAuthServerConfig.RegisteredClientsOnly {
+			return OAuthClient{}, ErrOAuthClientNotRegistered
+		}
+
+		return OAuthClient{}, nil
+	}
+
+	if !h.OAuthServerConfig.appsInclude(client.Apps, resource) {
+		return OAuthClient{}, ErrOAuthClientNotAllowed
+	}
+
+	return client, nil
+}
+
+// checkOAuthAccess checks the client may use the application behind the resource and the organization has the modules both require
+// an unknown resource fails closed even with modules disabled, so removing an app or changing its URL cuts off its grants
+func (h *Handler) checkOAuthAccess(ctx context.Context, orgID, clientID, resource string) error {
+	app, ok := h.OAuthServerConfig.appForResource(resource)
+	if !ok {
+		return ErrOAuthUnknownResource
+	}
+
+	client, err := h.checkOAuthClient(clientID, resource)
+	if err != nil {
+		return err
+	}
+
+	if !utils.ModulesEnabled(h.DBClient) {
+		return nil
+	}
+
+	if err := checkOAuthModules(ctx, orgID, app.Modules); err != nil {
+		return err
+	}
+
+	return checkOAuthModules(ctx, orgID, client.Modules)
+}
+
+// oauthAccessDenied reports whether an access check failed on config or plan rather than an internal error
+func oauthAccessDenied(err error) bool {
+	return errors.Is(err, ErrOAuthAppNotEnabled) || errors.Is(err, ErrOAuthUnknownResource) ||
+		errors.Is(err, ErrOAuthClientNotRegistered) || errors.Is(err, ErrOAuthClientNotAllowed)
+}
+
+// checkOAuthModules checks the organization has any one of the modules, none means no requirement
+func checkOAuthModules(ctx context.Context, orgID string, modules []coremodels.OrgModule) error {
+	if len(modules) == 0 {
+		return nil
+	}
+
+	allowed, _, err := rule.HasAnyFeatureForOrganization(ctx, orgID, modules...)
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Str("organization_id", orgID).Msg("oauth: unable to check organization features")
+
+		return ErrProcessingRequest
+	}
+
+	if !allowed {
+		return ErrOAuthAppNotEnabled
 	}
 
 	return nil
@@ -458,6 +550,16 @@ func (h *Handler) OAuthTokenHandler(ctx echo.Context) error {
 
 	internalCtx := auth.WithInternalOperationContext(ctx.Request().Context())
 
+	// a resource server swapping a user's token for one bound to another app, answered with the RFC 8693 response shape
+	if form.Get(iamoauth.ParamGrantType) == GrantTypeTokenExchange {
+		exchanged, oerr := h.exchangeOAuthSubjectToken(internalCtx, ctx.Request().Header.Get(echo.HeaderAuthorization), form)
+		if oerr != nil {
+			return oauthJSONError(ctx, oerr)
+		}
+
+		return ctx.JSON(http.StatusOK, exchanged)
+	}
+
 	var resp *iamoauth.TokenResponse
 
 	switch form.Get(iamoauth.ParamGrantType) {
@@ -553,6 +655,15 @@ func (h *Handler) issueOAuthTokens(ctx context.Context, redeemed *ent.OauthToken
 	serverErr := iamoauth.NewError(iamoauth.ErrCodeServerError, "unable to issue tokens")
 	grant := redeemed.Edges.OauthGrant
 
+	// checked on refresh too, so an organization that drops the module loses access once its access token expires
+	if err := h.checkOAuthAccess(ctx, grant.OwnerID, redeemed.ClientID, redeemed.Resource); err != nil {
+		if oauthAccessDenied(err) {
+			return nil, iamoauth.NewError(iamoauth.ErrCodeInvalidGrant, err.Error())
+		}
+
+		return nil, serverErr
+	}
+
 	access, accessCreate, err := h.newOAuthToken(iamoauth.KindAccess)
 	if err != nil {
 		return nil, serverErr
@@ -632,6 +743,233 @@ func (h *Handler) OAuthRevokeHandler(ctx echo.Context) error {
 	}
 
 	return ctx.String(http.StatusOK, "")
+}
+
+// OAuthIntrospectPath is the RFC 7662 token introspection endpoint
+const OAuthIntrospectPath = "/oauth2/introspect"
+
+// OAuthIntrospection is an RFC 7662 introspection response, an inactive token carries only active false
+type OAuthIntrospection struct {
+	Active    bool   `json:"active"`
+	Scope     string `json:"scope,omitempty"`
+	ClientID  string `json:"client_id,omitempty"`
+	TokenType string `json:"token_type,omitempty"`
+	Exp       int64  `json:"exp,omitempty"`
+	Aud       string `json:"aud,omitempty"`
+}
+
+const (
+	// GrantTypeTokenExchange is the RFC 8693 grant a resource server uses to swap a user's token for one bound to another app
+	GrantTypeTokenExchange = "urn:ietf:params:oauth:grant-type:token-exchange"
+	// TokenTypeAccessToken is the RFC 8693 type of an OAuth access token
+	TokenTypeAccessToken = "urn:ietf:params:oauth:token-type:access_token"
+	// ParamSubjectToken is the token being exchanged
+	ParamSubjectToken = "subject_token"
+	// ParamSubjectTokenType is the RFC 8693 type of the token being exchanged
+	ParamSubjectTokenType = "subject_token_type"
+)
+
+// errOAuthResourceServerRequired is returned when a resource server endpoint is called without an app's introspection secret
+var errOAuthResourceServerRequired = iamoauth.NewError(iamoauth.ErrCodeInvalidClient, "a resource server introspection secret is required")
+
+// OAuthExchangeResponse is an RFC 8693 token exchange response
+type OAuthExchangeResponse struct {
+	AccessToken     string `json:"access_token"`
+	IssuedTokenType string `json:"issued_token_type"`
+	TokenType       string `json:"token_type"`
+	ExpiresIn       int64  `json:"expires_in"`
+	Scope           string `json:"scope,omitempty"`
+}
+
+// exchangeOAuthSubjectToken swaps an access token for one app into an access token for another app under the same grant
+// only the subject app's resource server may exchange, the new token never outlives the subject, and it has no refresh token
+func (h *Handler) exchangeOAuthSubjectToken(ctx context.Context, authorization string, form url.Values) (*OAuthExchangeResponse, *iamoauth.OAuthError) {
+	const invalidSubject = "subject_token is invalid, expired, or revoked"
+
+	app, ok := h.OAuthServerConfig.appForAuthorization(authorization)
+	if !ok {
+		return nil, errOAuthResourceServerRequired
+	}
+
+	if err := iamoauth.SingleValued(form, ParamSubjectToken, ParamSubjectTokenType); err != nil {
+		return nil, iamoauth.NewError(iamoauth.ErrCodeInvalidRequest, err.Error())
+	}
+
+	if form.Get(ParamSubjectTokenType) != TokenTypeAccessToken {
+		return nil, iamoauth.NewError(iamoauth.ErrCodeInvalidRequest, "subject_token_type must be "+TokenTypeAccessToken)
+	}
+
+	resource := form.Get(iamoauth.ParamResource)
+	if resource == "" {
+		resource = h.OAuthServerConfig.APIResource()
+	}
+
+	if !h.OAuthServerConfig.appsInclude(app.ExchangeTo, resource) {
+		return nil, iamoauth.NewError(iamoauth.ErrCodeInvalidTarget, iamoauth.ErrInvalidTarget.Error())
+	}
+
+	subject, err := store.Redeem(auth.WithInternalReadCrossOrgContext(ctx), h.DBClient, h.OAuthTokens, form.Get(ParamSubjectToken), iamoauth.KindAccess)
+	if err != nil || subject.Resource != app.Resource {
+		return nil, rejectOAuthGrant(ctx, form, "subject token is not an active token for the calling app", invalidSubject)
+	}
+
+	grant := subject.Edges.OauthGrant
+
+	if err := h.checkOAuthExchange(ctx, grant.OwnerID, subject, resource); err != nil {
+		if oauthAccessDenied(err) {
+			return nil, iamoauth.NewError(iamoauth.ErrCodeInvalidGrant, err.Error())
+		}
+
+		return nil, iamoauth.NewError(iamoauth.ErrCodeServerError, "unable to exchange token")
+	}
+
+	access, create, err := h.newOAuthToken(iamoauth.KindAccess)
+	if err != nil {
+		return nil, iamoauth.NewError(iamoauth.ErrCodeServerError, "unable to exchange token")
+	}
+
+	if err := create.SetClientID(subject.ClientID).SetResource(resource).SetScopes(grant.Scopes).SetUserID(subject.UserID).SetOauthGrantID(grant.ID).SetExpiresAt(subject.ExpiresAt).Exec(ctx); err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("oauth token exchange: unable to store token")
+
+		return nil, iamoauth.NewError(iamoauth.ErrCodeServerError, "unable to exchange token")
+	}
+
+	return &OAuthExchangeResponse{
+		AccessToken:     access,
+		IssuedTokenType: TokenTypeAccessToken,
+		TokenType:       iamoauth.TokenTypeBearer,
+		ExpiresIn:       int64(time.Until(subject.ExpiresAt).Seconds()),
+		Scope:           iamoauth.FormatScope(grant.Scopes),
+	}, nil
+}
+
+// checkOAuthExchange checks the subject token's grant still has access to its own app and the organization has the target app's modules
+// the client isn't checked against the target app, since the resource server asked for it, not the client
+func (h *Handler) checkOAuthExchange(ctx context.Context, orgID string, subject *ent.OauthToken, resource string) error {
+	if err := h.checkOAuthAccess(ctx, orgID, subject.ClientID, subject.Resource); err != nil {
+		return err
+	}
+
+	target, ok := h.OAuthServerConfig.appForResource(resource)
+	if !ok {
+		return ErrOAuthUnknownResource
+	}
+
+	if !utils.ModulesEnabled(h.DBClient) {
+		return nil
+	}
+
+	return checkOAuthModules(ctx, orgID, target.Modules)
+}
+
+// OAuthIntrospectHandler is the RFC 7662 introspection endpoint for resource servers such as the MCP server
+// the resource server authenticates with its app's introspection secret and only sees its own app's tokens as active
+// a token is inactive when the organization no longer has the module its app requires
+func (h *Handler) OAuthIntrospectHandler(ctx echo.Context) error {
+	iamoauth.NoStore(ctx.Response().Header())
+
+	reqCtx := ctx.Request().Context()
+	inactive := OAuthIntrospection{}
+
+	app, ok := h.OAuthServerConfig.appForAuthorization(ctx.Request().Header.Get(echo.HeaderAuthorization))
+	if !ok {
+		return oauthJSONError(ctx, errOAuthResourceServerRequired)
+	}
+
+	form, oerr := iamoauth.ParseForm(ctx.Request())
+	if oerr != nil {
+		return oauthJSONError(ctx, oerr)
+	}
+
+	raw := form.Get(iamoauth.ParamToken)
+	if iamoauth.KindOf(raw) != iamoauth.KindAccess {
+		return ctx.JSON(http.StatusOK, inactive)
+	}
+
+	token, err := store.Redeem(auth.WithInternalReadCrossOrgContext(reqCtx), h.DBClient, h.OAuthTokens, raw, iamoauth.KindAccess)
+	if err != nil || token.Resource != app.Resource {
+		return ctx.JSON(http.StatusOK, inactive)
+	}
+
+	grant := token.Edges.OauthGrant
+
+	if err := h.checkOAuthAccess(reqCtx, grant.OwnerID, token.ClientID, token.Resource); err != nil {
+		return ctx.JSON(http.StatusOK, inactive)
+	}
+
+	return ctx.JSON(http.StatusOK, OAuthIntrospection{
+		Active:    true,
+		Scope:     iamoauth.FormatScope(grant.Scopes),
+		ClientID:  token.ClientID,
+		TokenType: iamoauth.TokenTypeBearer,
+		Exp:       token.ExpiresAt.Unix(),
+		Aud:       token.Resource,
+	})
+}
+
+// OAuthClientsHandler lists the registered OAuth applications with whether the caller's organization can connect and has connected each
+func (h *Handler) OAuthClientsHandler(ctx echo.Context) error {
+	reqCtx := ctx.Request().Context()
+
+	caller, ok := auth.CallerFromContext(reqCtx)
+	if !ok {
+		return h.Unauthorized(ctx, auth.ErrNoAuthUser)
+	}
+
+	if caller.OrganizationID == "" {
+		return h.BadRequest(ctx, ErrOAuthNoOrganization)
+	}
+
+	clientIDs := make([]string, 0, len(h.OAuthServerConfig.Clients))
+	for _, client := range h.OAuthServerConfig.Clients {
+		clientIDs = append(clientIDs, client.ClientID)
+	}
+
+	connected, err := h.DBClient.OauthGrant.Query().Where(oauthgrant.IsActive(true), oauthgrant.ClientIDIn(clientIDs...)).Select(oauthgrant.FieldClientID).Strings(reqCtx)
+	if err != nil {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("oauth clients: unable to load grants")
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	out := models.OAuthClientsReply{Reply: rout.Reply{Success: true}, Clients: []models.OAuthRegisteredClient{}}
+
+	for _, name := range slices.Sorted(maps.Keys(h.OAuthServerConfig.Clients)) {
+		client := h.OAuthServerConfig.Clients[name]
+
+		available, err := h.oauthClientAvailable(reqCtx, caller.OrganizationID, client)
+		if err != nil {
+			return h.InternalServerError(ctx, err)
+		}
+
+		out.Clients = append(out.Clients, models.OAuthRegisteredClient{
+			Name:        name,
+			ClientID:    client.ClientID,
+			DisplayName: client.DisplayName,
+			Description: client.Description,
+			IconURL:     client.IconURL,
+			Available:   available,
+			Connected:   slices.Contains(connected, client.ClientID),
+		})
+	}
+
+	return h.Success(ctx, out)
+}
+
+// oauthClientAvailable reports whether the organization may connect the client to any of its apps
+func (h *Handler) oauthClientAvailable(ctx context.Context, orgID string, client OAuthClient) (bool, error) {
+	for _, name := range client.Apps {
+		err := h.checkOAuthAccess(ctx, orgID, client.ClientID, h.OAuthServerConfig.Apps[name].Resource)
+		if err == nil {
+			return true, nil
+		}
+
+		if !oauthAccessDenied(err) {
+			return false, err
+		}
+	}
+
+	return false, nil
 }
 
 // pendingOAuthRequest loads an unconsumed, unexpired authorization request

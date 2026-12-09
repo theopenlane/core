@@ -230,7 +230,7 @@ func getAuthOptions(s *ServerOptions) []authmw.Option {
 		authmw.WithSupportIdentity(s.Config.Handler.SupportAccessConfig.SubjectID, s.Config.Handler.SupportAccessConfig.DisplayName, s.Config.Handler.SupportAccessConfig.Email),
 	}
 
-	opts = append(opts, authmw.WithOAuthTokenIssuer(s.Config.Handler.OAuthTokens))
+	opts = append(opts, authmw.WithOAuthTokenIssuer(s.Config.Handler.OAuthTokens, s.Config.Handler.OAuthServerConfig.APIResource()))
 
 	if s.Config.Handler.RedisClient != nil {
 		opts = append(opts, authmw.WithRedisClient(s.Config.Handler.RedisClient))
@@ -721,8 +721,61 @@ func WithOAuthServer() ServerOption {
 			return
 		}
 
-		if len(cfg.AllowedResources) == 0 {
-			log.Panic().Msg("auth.oauthserver.allowedresources must list the resource URLs tokens may be issued for")
+		if len(cfg.Apps) == 0 {
+			log.Warn().Msg("auth.oauthserver.apps is empty, every authorization request will fail with invalid_target until an app is configured")
+		}
+
+		resources := make(map[string]string, len(cfg.Apps))
+
+		for name, app := range cfg.Apps {
+			if app.Resource == "" {
+				log.Panic().Str("app", name).Msg("auth.oauthserver.apps entries need a resource URL")
+			}
+
+			// a resource maps to exactly one app, so its modules and introspection secret are never ambiguous
+			if other, dup := resources[app.Resource]; dup {
+				log.Panic().Str("app", name).Str("other_app", other).Str("resource", app.Resource).Msg("auth.oauthserver.apps entries need unique resource URLs")
+			}
+
+			resources[app.Resource] = name
+
+			if len(app.ExchangeTo) > 0 && app.IntrospectionSecret == "" {
+				log.Panic().Str("app", name).Msg("auth.oauthserver.apps entries with exchangeto need an introspectionsecret to authenticate the exchange")
+			}
+
+			for _, target := range app.ExchangeTo {
+				if _, ok := cfg.Apps[target]; !ok {
+					log.Panic().Str("app", name).Str("target", target).Msg("auth.oauthserver.apps exchangeto can only name apps under auth.oauthserver.apps")
+				}
+			}
+		}
+
+		if _, ok := cfg.Apps[cfg.APIApp]; !ok {
+			log.Warn().Str("apiapp", cfg.APIApp).Msg("auth.oauthserver.apiapp is not under auth.oauthserver.apps, the API will reject every OAuth access token")
+		}
+
+		clientIDs := make(map[string]string, len(cfg.Clients))
+
+		for name, client := range cfg.Clients {
+			if client.ClientID == "" {
+				log.Panic().Str("client", name).Msg("auth.oauthserver.clients entries need a clientid")
+			}
+
+			if other, dup := clientIDs[client.ClientID]; dup {
+				log.Panic().Str("client", name).Str("other_client", other).Str("client_id", client.ClientID).Msg("auth.oauthserver.clients entries need unique clientids")
+			}
+
+			clientIDs[client.ClientID] = name
+
+			if len(client.Apps) == 0 {
+				log.Panic().Str("client", name).Msg("auth.oauthserver.clients entries need at least one app")
+			}
+
+			for _, app := range client.Apps {
+				if _, ok := cfg.Apps[app]; !ok {
+					log.Panic().Str("client", name).Str("app", app).Msg("auth.oauthserver.clients entries can only name apps under auth.oauthserver.apps")
+				}
+			}
 		}
 
 		issuer, err := iamoauth.NewTokenIssuer(s.Config.Handler.TokenManager)

@@ -106,6 +106,24 @@ var DefaultSandboxCatalog = models.Catalog{
 			MarketingDescription: "Expand your secure storage capacity for compliance evidence. Keep your documentation organized and accessible.",
 			ProductID:            "prod_SzqDCzuPVc6Lrn",
 		},
+		string(models.CatalogMCPAddon): models.Feature{
+			Audience: "beta",
+			Billing: models.Billing{Prices: []models.ItemPrice{models.ItemPrice{
+				Interval:   "month",
+				LookupKey:  "price_mcp_monthly",
+				Nickname:   "price_mcp_monthly",
+				UnitAmount: int64(0),
+			}, models.ItemPrice{
+				Interval:   "year",
+				LookupKey:  "price_mcp_annually",
+				Nickname:   "price_mcp_annually",
+				UnitAmount: int64(0),
+			}}},
+			Description:          "MCP Server",
+			DisplayName:          "MCP Server",
+			LookupKey:            "mcp_addon",
+			MarketingDescription: "Connect AI assistants to Openlane through the MCP server with OAuth access",
+		},
 		string(models.CatalogPolicyManagementAddon): models.Feature{
 			Audience: "beta",
 			Billing: models.Billing{Prices: []models.ItemPrice{models.ItemPrice{

@@ -592,10 +592,21 @@ data:
         {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.auth.oauthserver.enabled) }}
         enabled: {{ .Values.openlane.coreConfiguration.auth.oauthserver.enabled }}
         {{- end }}
-        {{- $sliceValue := (.Values.openlane.coreConfiguration.auth.oauthserver.allowedresources | default (list)) }}
-        {{- if gt (len $sliceValue) 0 }}
-        allowedresources:
-        {{- toYaml $sliceValue | nindent 10 }}
+        {{- $mapValue := (.Values.openlane.coreConfiguration.auth.oauthserver.apps | default (dict)) }}
+        {{- if gt (len $mapValue) 0 }}
+        apps:
+        {{- toYaml $mapValue | nindent 10 }}
+        {{- end }}
+        {{- $mapValue := (.Values.openlane.coreConfiguration.auth.oauthserver.clients | default (dict)) }}
+        {{- if gt (len $mapValue) 0 }}
+        clients:
+        {{- toYaml $mapValue | nindent 10 }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.auth.oauthserver.registeredclientsonly) }}
+        registeredclientsonly: {{ .Values.openlane.coreConfiguration.auth.oauthserver.registeredclientsonly }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.auth.oauthserver.apiapp }}
+        apiapp: {{ .Values.openlane.coreConfiguration.auth.oauthserver.apiapp | quote }}
         {{- end }}
       {{- end }}
     {{- end }}

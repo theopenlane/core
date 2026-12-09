@@ -151,6 +151,72 @@ func TestHasAllFeatures(t *testing.T) {
 	}
 }
 
+func TestHasAnyFeatureForOrganization(t *testing.T) {
+	ctx := context.Background()
+	cache := permissioncache.NewCache(testutils.NewRedisClient(), permissioncache.WithCacheTTL(time.Minute))
+	ctx = permissioncache.WithCache(ctx, cache)
+
+	orgWithMCP := ulids.New().String()
+	assert.NilError(t, cache.SetFeatures(ctx, orgWithMCP, []models.OrgModule{models.CatalogBaseModule, models.CatalogMCPAddon}))
+
+	orgWithoutMCP := ulids.New().String()
+	assert.NilError(t, cache.SetFeatures(ctx, orgWithoutMCP, []models.OrgModule{models.CatalogBaseModule, models.CatalogComplianceModule}))
+
+	callerCtx := auth.WithCaller(ctx, &auth.Caller{OrganizationID: orgWithoutMCP})
+
+	tests := []struct {
+		name     string
+		ctx      context.Context
+		orgID    string
+		modules  []models.OrgModule
+		expected bool
+	}{
+		{
+			name:     "org has the module, no caller",
+			ctx:      ctx,
+			orgID:    orgWithMCP,
+			modules:  []models.OrgModule{models.CatalogMCPAddon},
+			expected: true,
+		},
+		{
+			name:     "org has one of the modules",
+			ctx:      ctx,
+			orgID:    orgWithMCP,
+			modules:  []models.OrgModule{models.CatalogWorkflowAddon, models.CatalogMCPAddon},
+			expected: true,
+		},
+		{
+			name:     "org missing the module",
+			ctx:      ctx,
+			orgID:    orgWithoutMCP,
+			modules:  []models.OrgModule{models.CatalogMCPAddon},
+			expected: false,
+		},
+		{
+			name:     "checks the given org, not the caller's",
+			ctx:      callerCtx,
+			orgID:    orgWithMCP,
+			modules:  []models.OrgModule{models.CatalogMCPAddon},
+			expected: true,
+		},
+		{
+			name:     "caller's org is ignored when it lacks the module",
+			ctx:      auth.WithCaller(ctx, &auth.Caller{OrganizationID: orgWithMCP}),
+			orgID:    orgWithoutMCP,
+			modules:  []models.OrgModule{models.CatalogMCPAddon},
+			expected: false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ok, _, err := rule.HasAnyFeatureForOrganization(tc.ctx, tc.orgID, tc.modules...)
+			assert.NilError(t, err)
+			assert.Check(t, is.Equal(tc.expected, ok))
+		})
+	}
+}
+
 func TestDenyIfMissingAllModulesBase(t *testing.T) {
 	tests := []struct {
 		title            string

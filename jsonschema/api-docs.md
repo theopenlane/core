@@ -79,7 +79,10 @@ Config contains the configuration for the core server
             "webauthn": {}
         },
         "supportaccess": {},
-        "oauthserver": {}
+        "oauthserver": {
+            "apps": {},
+            "clients": {}
+        }
     },
     "authz": {
         "credentials": {},
@@ -755,7 +758,10 @@ Auth settings including oauth2 providers and token configuration
         "webauthn": {}
     },
     "supportaccess": {},
-    "oauthserver": {}
+    "oauthserver": {
+        "apps": {},
+        "clients": {}
+    }
 }
 ```
 
@@ -1040,12 +1046,101 @@ OAuthServerConfig contains configuration for the OAuth authorization server that
 |Name|Type|Description|Required|
 |----|----|-----------|--------|
 |**enabled**|`boolean`|Enabled turns on the OAuth endpoints, and requires the API token keyring under auth.token.apitokens<br/>||
-|[**allowedresources**](#defsstring)|`string[]`|||
+|[**apps**](#defsmapstringhandlersoauthapp)|`object`|||
+|[**clients**](#defsmapstringhandlersoauthclient)|`object`|||
+|**registeredclientsonly**|`boolean`|RegisteredClientsOnly rejects any client_id not listed under clients<br/>||
+|**apiapp**|`string`|APIApp is the name of the app whose tokens the core API accepts, tokens for other apps must be exchanged for one first<br/>||
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "apps": {},
+    "clients": {}
+}
+```
+
+   
+<a name="defsmapstringhandlersoauthapp"></a>
+#### $defs/map\[string\]handlers\.OAuthApp: object
+
+**Additional Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|[**Additional Properties**](#defshandlersoauthapp)|`object`|OAuthApp is an application served behind a resource URL that tokens may be issued for<br/>||
+
+   
+<a name="defshandlersoauthapp"></a>
+##### $defs/handlers\.OAuthApp: object
+
+OAuthApp is an application served behind a resource URL that tokens may be issued for
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**resource**|`string`|Resource is the exact resource URL of the application, such as the API or MCP server URL<br/>||
+|[**modules**](#defsmodelsorgmodule)|`string[]`|||
+|**introspectionsecret**|`string`|IntrospectionSecret is the bearer secret the application's resource server presents to the introspection endpoint, empty disables introspection for it<br/>||
+|[**exchangeto**](#defsstring)|`string[]`|||
+
+**Additional Properties:** not allowed   
+   
+<a name="defsmodelsorgmodule"></a>
+###### $defs/\[\]models\.OrgModule: array
+
+**Items**
+
+**Item Type:** `string`   
+   
+<a name="defsstring"></a>
+###### $defs/\[\]string: array
+
+**Items**
+
+**Item Type:** `string`   
+   
+<a name="defsmapstringhandlersoauthclient"></a>
+#### $defs/map\[string\]handlers\.OAuthClient: object
+
+**Additional Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|[**Additional Properties**](#defshandlersoauthclient)|`object`|OAuthClient is a known application that connects through the OAuth server, listed for the console<br/>||
+
+   
+<a name="defshandlersoauthclient"></a>
+##### $defs/handlers\.OAuthClient: object
+
+OAuthClient is a known application that connects through the OAuth server, listed for the console
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**clientid**|`string`|ClientID is the application's client_id, the URL of its client metadata document<br/>||
+|**displayname**|`string`|DisplayName is the name shown in the console<br/>||
+|**description**|`string`|Description is the summary shown in the console<br/>||
+|**iconurl**|`string`|IconURL is the logo shown in the console<br/>||
+|[**apps**](#defsstring)|`string[]`|||
+|[**modules**](#defsmodelsorgmodule)|`string[]`|||
 
 **Additional Properties:** not allowed   
    
 <a name="defsstring"></a>
-#### $defs/\[\]string: array
+###### $defs/\[\]string: array
+
+**Items**
+
+**Item Type:** `string`   
+   
+<a name="defsmodelsorgmodule"></a>
+###### $defs/\[\]models\.OrgModule: array
 
 **Items**
 

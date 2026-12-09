@@ -2,7 +2,10 @@ package handlers
 
 import (
 	"context"
+	"crypto/subtle"
 	"reflect"
+	"slices"
+	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/go-webauthn/webauthn/webauthn"
@@ -15,6 +18,7 @@ import (
 	"github.com/theopenlane/iam/sessions"
 	"github.com/theopenlane/iam/tokens"
 
+	"github.com/theopenlane/core/common/models"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/catalog"
@@ -101,8 +105,118 @@ type Handler struct {
 type OAuthServerConfig struct {
 	// Enabled turns on the OAuth endpoints, and requires the API token keyring under auth.token.apitokens
 	Enabled bool `json:"enabled" koanf:"enabled" default:"false"`
-	// AllowedResources are the exact resource URLs tokens may be issued for, such as the API and MCP server URLs
-	AllowedResources []string `json:"allowedresources" koanf:"allowedresources"`
+	// Apps are the applications tokens may be issued for, keyed by app name such as api or mcp
+	Apps map[string]OAuthApp `json:"apps" koanf:"apps"`
+	// Clients are the known applications that connect through the server, keyed by a short name such as stronta
+	Clients map[string]OAuthClient `json:"clients" koanf:"clients"`
+	// RegisteredClientsOnly rejects any client_id not listed under clients
+	RegisteredClientsOnly bool `json:"registeredclientsonly" koanf:"registeredclientsonly" default:"false"`
+	// APIApp is the name of the app whose tokens the core API accepts, tokens for other apps must be exchanged for one first
+	APIApp string `json:"apiapp" koanf:"apiapp" default:"api"`
+}
+
+// OAuthClient is a known application that connects through the OAuth server, listed for the console
+type OAuthClient struct {
+	// ClientID is the application's client_id, the URL of its client metadata document
+	ClientID string `json:"clientid" koanf:"clientid"`
+	// DisplayName is the name shown in the console
+	DisplayName string `json:"displayname" koanf:"displayname"`
+	// Description is the summary shown in the console
+	Description string `json:"description" koanf:"description"`
+	// IconURL is the logo shown in the console
+	IconURL string `json:"iconurl" koanf:"iconurl"`
+	// Apps are the names of the apps the client may request tokens for
+	Apps []string `json:"apps" koanf:"apps"`
+	// Modules are required on top of the app's modules, any one is enough, and none adds no requirement
+	Modules []models.OrgModule `json:"modules" koanf:"modules"`
+}
+
+// clientFor returns the registered client with the client_id
+func (c OAuthServerConfig) clientFor(clientID string) (OAuthClient, bool) {
+	for _, client := range c.Clients {
+		if client.ClientID == clientID {
+			return client, true
+		}
+	}
+
+	return OAuthClient{}, false
+}
+
+// APIResource returns the resource URL of the API app, empty when it isn't configured
+func (c OAuthServerConfig) APIResource() string {
+	return c.Apps[c.APIApp].Resource
+}
+
+// appsInclude reports whether any of the named apps is served behind the resource
+func (c OAuthServerConfig) appsInclude(names []string, resource string) bool {
+	for _, name := range names {
+		if app, ok := c.Apps[name]; ok && app.Resource == resource {
+			return true
+		}
+	}
+
+	return false
+}
+
+// OAuthApp is an application served behind a resource URL that tokens may be issued for
+type OAuthApp struct {
+	// Resource is the exact resource URL of the application, such as the API or MCP server URL
+	Resource string `json:"resource" koanf:"resource"`
+	// Modules are the catalog modules that grant access to the application, any one is enough, and none means every organization
+	Modules []models.OrgModule `json:"modules" koanf:"modules"`
+	// IntrospectionSecret is the bearer secret the application's resource server presents to the introspection endpoint, empty disables introspection for it
+	IntrospectionSecret string `json:"introspectionsecret" koanf:"introspectionsecret" sensitive:"true"`
+	// ExchangeTo are the names of the apps the application's resource server may exchange its tokens for, authenticated by the introspection secret
+	ExchangeTo []string `json:"exchangeto" koanf:"exchangeto"`
+}
+
+// appForAuthorization returns the application whose introspection secret is presented as a bearer token in the Authorization header
+func (c OAuthServerConfig) appForAuthorization(header string) (OAuthApp, bool) {
+	secret, ok := strings.CutPrefix(header, "Bearer ")
+	if !ok {
+		return OAuthApp{}, false
+	}
+
+	return c.appForIntrospectionSecret(secret)
+}
+
+// appForIntrospectionSecret returns the application whose introspection secret matches, comparing every secret in constant time
+func (c OAuthServerConfig) appForIntrospectionSecret(secret string) (OAuthApp, bool) {
+	var (
+		match OAuthApp
+		found bool
+	)
+
+	for _, app := range c.Apps {
+		if app.IntrospectionSecret != "" && subtle.ConstantTimeCompare([]byte(secret), []byte(app.IntrospectionSecret)) == 1 {
+			match, found = app, true
+		}
+	}
+
+	return match, found
+}
+
+// AllowedResources returns the resource URLs of every app, sorted
+func (c OAuthServerConfig) AllowedResources() []string {
+	resources := make([]string, 0, len(c.Apps))
+	for _, app := range c.Apps {
+		resources = append(resources, app.Resource)
+	}
+
+	slices.Sort(resources)
+
+	return resources
+}
+
+// appForResource returns the application served behind a resource URL
+func (c OAuthServerConfig) appForResource(resource string) (OAuthApp, bool) {
+	for _, app := range c.Apps {
+		if app.Resource == resource {
+			return app, true
+		}
+	}
+
+	return OAuthApp{}, false
 }
 
 // SupportAccessConfig contains configuration for the Openlane support access flow. The support
