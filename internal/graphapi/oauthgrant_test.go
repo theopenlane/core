@@ -12,6 +12,7 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
@@ -252,6 +253,38 @@ func TestOauthGrantObjectScopedDeniesUnscopedReads(t *testing.T) {
 
 	_, err = suite.Client.API.GetIntegrationByID(ctx, integration.ID)
 	assert.ErrorContains(t, err, th.MissingScopeErrorMsg)
+}
+
+func TestOauthGrantObjectScopedReadsUsers(t *testing.T) {
+	scopes := []string{"org_membership:read"}
+
+	grant := (&th.OauthGrantBuilder{Client: suite.Client, Scopes: scopes}).MustNew(th.SharedTestUser1.UserCtx, t)
+
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.OauthGrantDeleteOne]{Client: suite.Client.DB.OauthGrant, ID: grant.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+	})
+
+	ctx := oauthserver.WithCallerGrant(th.SharedTestUser1.UserCtx, oauthserver.CallerGrant{
+		ID:     grant.ID,
+		Kind:   enums.OAuthGrantKindUser,
+		Access: enums.OAuthAccessLevelRead,
+		Scopes: scopes,
+	})
+
+	self, err := suite.Client.DB.User.Query().Where(user.ID(th.SharedTestUser1.ID)).Only(ctx)
+	assert.NilError(t, err)
+	assert.Check(t, is.Equal(self.ID, th.SharedTestUser1.ID))
+
+	members, err := suite.Client.API.GetOrgMembersByOrgID(ctx, &testclient.OrgMembershipWhereInput{OrganizationID: &th.SharedTestUser1.OrganizationID})
+	assert.NilError(t, err)
+	assert.Check(t, len(members.OrgMemberships.Edges) > 0)
+
+	for _, edge := range members.OrgMemberships.Edges {
+		assert.Check(t, is.Equal(edge.Node.User.ID, edge.Node.UserID))
+	}
+
+	_, err = suite.Client.DB.User.Query().Where(user.ID(th.SharedTestUser2.ID)).Only(ctx)
+	assert.Check(t, generated.IsNotFound(err))
 }
 
 func TestOauthGrantWriteAppCannotDeleteIntegration(t *testing.T) {
