@@ -111,8 +111,8 @@ type RiskHistory struct {
 	Impact enums.RiskImpact `json:"impact,omitempty"`
 	// likelihood of the risk occurring; unlikely, likely, highly likely
 	Likelihood enums.RiskLikelihood `json:"likelihood,omitempty"`
-	// score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
-	Score int `json:"score,omitempty"`
+	// score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
+	Score float64 `json:"score,omitempty"`
 	// mitigation for the risk
 	Mitigation string `json:"mitigation,omitempty"`
 	// structured details of the mitigation in JSON format
@@ -141,8 +141,12 @@ type RiskHistory struct {
 	DueDate *models.DateTime `json:"due_date,omitempty"`
 	// the time when the next review is due for the risk
 	NextReviewDueAt *models.DateTime `json:"next_review_due_at,omitempty"`
-	// score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
-	ResidualScore int `json:"residual_score,omitempty"`
+	// score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
+	ResidualScore *float64 `json:"residual_score,omitempty"`
+	// impact of the risk after mitigation
+	ResidualImpact *enums.RiskImpact `json:"residual_impact,omitempty"`
+	// likelihood of the risk occurring after mitigation
+	ResidualLikelihood *enums.RiskLikelihood `json:"residual_likelihood,omitempty"`
 	// the decision made for the risk - accept, transfer, avoid, mitigate, or none
 	RiskDecision enums.RiskDecision `json:"risk_decision,omitempty"`
 	selectValues sql.SelectValues
@@ -162,8 +166,8 @@ func (*RiskHistory) scanValues(columns []string) ([]any, error) {
 		case riskhistory.FieldWorkflowEligibleMarker, riskhistory.FieldReviewRequired:
 			values[i] = new(sql.NullBool)
 		case riskhistory.FieldScore, riskhistory.FieldResidualScore:
-			values[i] = new(sql.NullInt64)
-		case riskhistory.FieldID, riskhistory.FieldRef, riskhistory.FieldCreatedBy, riskhistory.FieldUpdatedBy, riskhistory.FieldUpdatedByImpersonator, riskhistory.FieldDeletedBy, riskhistory.FieldDisplayID, riskhistory.FieldSourceDefinitionID, riskhistory.FieldSourceDefinitionVersion, riskhistory.FieldSourceInstanceID, riskhistory.FieldManagedBy, riskhistory.FieldIntegrationRunID, riskhistory.FieldSourceKey, riskhistory.FieldExternalID, riskhistory.FieldOwnerID, riskhistory.FieldStakeholderName, riskhistory.FieldStakeholderUserID, riskhistory.FieldStakeholderGroupID, riskhistory.FieldStakeholderIdentityHolderID, riskhistory.FieldDelegateName, riskhistory.FieldDelegateUserID, riskhistory.FieldDelegateGroupID, riskhistory.FieldDelegateIdentityHolderID, riskhistory.FieldRiskKindName, riskhistory.FieldRiskKindID, riskhistory.FieldRiskCategoryName, riskhistory.FieldRiskCategoryID, riskhistory.FieldEnvironmentName, riskhistory.FieldEnvironmentID, riskhistory.FieldScopeName, riskhistory.FieldScopeID, riskhistory.FieldIntegrationID, riskhistory.FieldExternalUUID, riskhistory.FieldName, riskhistory.FieldStatus, riskhistory.FieldImpact, riskhistory.FieldLikelihood, riskhistory.FieldMitigation, riskhistory.FieldDetails, riskhistory.FieldBusinessCosts, riskhistory.FieldStakeholderID, riskhistory.FieldDelegateID, riskhistory.FieldReviewFrequency, riskhistory.FieldRiskDecision:
+			values[i] = new(sql.NullFloat64)
+		case riskhistory.FieldID, riskhistory.FieldRef, riskhistory.FieldCreatedBy, riskhistory.FieldUpdatedBy, riskhistory.FieldUpdatedByImpersonator, riskhistory.FieldDeletedBy, riskhistory.FieldDisplayID, riskhistory.FieldSourceDefinitionID, riskhistory.FieldSourceDefinitionVersion, riskhistory.FieldSourceInstanceID, riskhistory.FieldManagedBy, riskhistory.FieldIntegrationRunID, riskhistory.FieldSourceKey, riskhistory.FieldExternalID, riskhistory.FieldOwnerID, riskhistory.FieldStakeholderName, riskhistory.FieldStakeholderUserID, riskhistory.FieldStakeholderGroupID, riskhistory.FieldStakeholderIdentityHolderID, riskhistory.FieldDelegateName, riskhistory.FieldDelegateUserID, riskhistory.FieldDelegateGroupID, riskhistory.FieldDelegateIdentityHolderID, riskhistory.FieldRiskKindName, riskhistory.FieldRiskKindID, riskhistory.FieldRiskCategoryName, riskhistory.FieldRiskCategoryID, riskhistory.FieldEnvironmentName, riskhistory.FieldEnvironmentID, riskhistory.FieldScopeName, riskhistory.FieldScopeID, riskhistory.FieldIntegrationID, riskhistory.FieldExternalUUID, riskhistory.FieldName, riskhistory.FieldStatus, riskhistory.FieldImpact, riskhistory.FieldLikelihood, riskhistory.FieldMitigation, riskhistory.FieldDetails, riskhistory.FieldBusinessCosts, riskhistory.FieldStakeholderID, riskhistory.FieldDelegateID, riskhistory.FieldReviewFrequency, riskhistory.FieldResidualImpact, riskhistory.FieldResidualLikelihood, riskhistory.FieldRiskDecision:
 			values[i] = new(sql.NullString)
 		case riskhistory.FieldHistoryTime, riskhistory.FieldCreatedAt, riskhistory.FieldUpdatedAt, riskhistory.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -458,10 +462,10 @@ func (_m *RiskHistory) assignValues(columns []string, values []any) error {
 				_m.Likelihood = enums.RiskLikelihood(value.String)
 			}
 		case riskhistory.FieldScore:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
 				return fmt.Errorf("unexpected type %T for field score", values[i])
 			} else if value.Valid {
-				_m.Score = int(value.Int64)
+				_m.Score = value.Float64
 			}
 		case riskhistory.FieldMitigation:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -558,10 +562,25 @@ func (_m *RiskHistory) assignValues(columns []string, values []any) error {
 				*_m.NextReviewDueAt = *value.S.(*models.DateTime)
 			}
 		case riskhistory.FieldResidualScore:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
 				return fmt.Errorf("unexpected type %T for field residual_score", values[i])
 			} else if value.Valid {
-				_m.ResidualScore = int(value.Int64)
+				_m.ResidualScore = new(float64)
+				*_m.ResidualScore = value.Float64
+			}
+		case riskhistory.FieldResidualImpact:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field residual_impact", values[i])
+			} else if value.Valid {
+				_m.ResidualImpact = new(enums.RiskImpact)
+				*_m.ResidualImpact = enums.RiskImpact(value.String)
+			}
+		case riskhistory.FieldResidualLikelihood:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field residual_likelihood", values[i])
+			} else if value.Valid {
+				_m.ResidualLikelihood = new(enums.RiskLikelihood)
+				*_m.ResidualLikelihood = enums.RiskLikelihood(value.String)
 			}
 		case riskhistory.FieldRiskDecision:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -796,8 +815,20 @@ func (_m *RiskHistory) String() string {
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
-	builder.WriteString("residual_score=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ResidualScore))
+	if v := _m.ResidualScore; v != nil {
+		builder.WriteString("residual_score=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.ResidualImpact; v != nil {
+		builder.WriteString("residual_impact=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.ResidualLikelihood; v != nil {
+		builder.WriteString("residual_likelihood=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("risk_decision=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RiskDecision))

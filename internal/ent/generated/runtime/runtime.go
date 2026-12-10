@@ -57,6 +57,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notification"
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationpreference"
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/onboarding"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
@@ -1277,7 +1279,7 @@ func init() {
 	// control.DefaultID holds the default value on creation for the id field.
 	control.DefaultID = controlDescID.Default.(func() string)
 	controlimplementationMixin := schema.ControlImplementation{}.Mixin()
-	controlimplementation.Policy = privacy.NewPolicies(controlimplementationMixin[10], schema.ControlImplementation{})
+	controlimplementation.Policy = privacy.NewPolicies(controlimplementationMixin[11], schema.ControlImplementation{})
 	controlimplementation.Hooks[0] = func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 			if err := controlimplementation.Policy.EvalMutation(ctx, m); err != nil {
@@ -1292,7 +1294,7 @@ func init() {
 	controlimplementationMixinHooks5 := controlimplementationMixin[5].Hooks()
 	controlimplementationMixinHooks8 := controlimplementationMixin[8].Hooks()
 	controlimplementationMixinHooks9 := controlimplementationMixin[9].Hooks()
-	controlimplementationMixinHooks10 := controlimplementationMixin[10].Hooks()
+	controlimplementationMixinHooks11 := controlimplementationMixin[11].Hooks()
 	controlimplementationHooks := schema.ControlImplementation{}.Hooks()
 
 	controlimplementation.Hooks[1] = controlimplementationMixinHooks0[0]
@@ -1313,7 +1315,7 @@ func init() {
 
 	controlimplementation.Hooks[9] = controlimplementationMixinHooks9[2]
 
-	controlimplementation.Hooks[10] = controlimplementationMixinHooks10[0]
+	controlimplementation.Hooks[10] = controlimplementationMixinHooks11[0]
 
 	controlimplementation.Hooks[11] = controlimplementationHooks[0]
 
@@ -1332,8 +1334,8 @@ func init() {
 	_ = controlimplementationMixinFields5
 	controlimplementationMixinFields8 := controlimplementationMixin[8].Fields()
 	_ = controlimplementationMixinFields8
-	controlimplementationMixinFields10 := controlimplementationMixin[10].Fields()
-	_ = controlimplementationMixinFields10
+	controlimplementationMixinFields11 := controlimplementationMixin[11].Fields()
+	_ = controlimplementationMixinFields11
 	controlimplementationFields := schema.ControlImplementation{}.Fields()
 	_ = controlimplementationFields
 	// controlimplementationDescCreatedAt is the schema descriptor for created_at field.
@@ -1355,7 +1357,7 @@ func init() {
 	// controlimplementation.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
 	controlimplementation.OwnerIDValidator = controlimplementationDescOwnerID.Validators[0].(func(string) error)
 	// controlimplementationDescSystemOwned is the schema descriptor for system_owned field.
-	controlimplementationDescSystemOwned := controlimplementationMixinFields10[0].Descriptor()
+	controlimplementationDescSystemOwned := controlimplementationMixinFields11[0].Descriptor()
 	// controlimplementation.DefaultSystemOwned holds the default value on creation for the system_owned field.
 	controlimplementation.DefaultSystemOwned = controlimplementationDescSystemOwned.Default.(bool)
 	// controlimplementationDescID is the schema descriptor for id field.
@@ -2407,6 +2409,7 @@ func init() {
 	entityMixinHooks14 := entityMixin[14].Hooks()
 	entityMixinHooks15 := entityMixin[15].Hooks()
 	entityMixinHooks16 := entityMixin[16].Hooks()
+	entityMixinHooks17 := entityMixin[17].Hooks()
 	entityHooks := schema.Entity{}.Hooks()
 
 	entity.Hooks[1] = entityMixinHooks0[0]
@@ -2439,13 +2442,15 @@ func init() {
 
 	entity.Hooks[15] = entityMixinHooks16[0]
 
-	entity.Hooks[16] = entityHooks[0]
+	entity.Hooks[16] = entityMixinHooks17[0]
 
-	entity.Hooks[17] = entityHooks[1]
+	entity.Hooks[17] = entityHooks[0]
 
-	entity.Hooks[18] = entityHooks[2]
+	entity.Hooks[18] = entityHooks[1]
 
-	entity.Hooks[19] = entityHooks[3]
+	entity.Hooks[19] = entityHooks[2]
+
+	entity.Hooks[20] = entityHooks[3]
 	entityMixinInters3 := entityMixin[3].Interceptors()
 	entityMixinInters8 := entityMixin[8].Interceptors()
 	entityMixinInters9 := entityMixin[9].Interceptors()
@@ -2596,6 +2601,10 @@ func init() {
 			return nil
 		}
 	}()
+	// entityDescVatNumber is the schema descriptor for vat_number field.
+	entityDescVatNumber := entityFields[36].Descriptor()
+	// entity.VatNumberValidator is a validator for the "vat_number" field. It is called by the builders before save.
+	entity.VatNumberValidator = entityDescVatNumber.Validators[0].(func(string) error)
 	// entityDescID is the schema descriptor for id field.
 	entityDescID := entityMixinFields4[0].Descriptor()
 	// entity.DefaultID holds the default value on creation for the id field.
@@ -3259,11 +3268,10 @@ func init() {
 	group.Hooks[11] = groupHooks[3]
 	groupMixinInters3 := groupMixin[3].Interceptors()
 	groupMixinInters8 := groupMixin[8].Interceptors()
-	groupInters := schema.Group{}.Interceptors()
 	group.Interceptors[0] = groupMixinInters3[0]
 	group.Interceptors[1] = groupMixinInters8[0]
 	group.Interceptors[2] = groupMixinInters8[1]
-	group.Interceptors[3] = groupInters[0]
+	group.Interceptors[3] = groupMixinInters8[2]
 	groupMixinFields0 := groupMixin[0].Fields()
 	_ = groupMixinFields0
 	groupMixinFields4 := groupMixin[4].Fields()
@@ -3987,12 +3995,11 @@ func init() {
 	internalpolicyMixinInters3 := internalpolicyMixin[3].Interceptors()
 	internalpolicyMixinInters9 := internalpolicyMixin[9].Interceptors()
 	internalpolicyMixinInters11 := internalpolicyMixin[11].Interceptors()
-	internalpolicyInters := schema.InternalPolicy{}.Interceptors()
 	internalpolicy.Interceptors[0] = internalpolicyMixinInters3[0]
 	internalpolicy.Interceptors[1] = internalpolicyMixinInters9[0]
 	internalpolicy.Interceptors[2] = internalpolicyMixinInters9[1]
-	internalpolicy.Interceptors[3] = internalpolicyMixinInters11[0]
-	internalpolicy.Interceptors[4] = internalpolicyInters[0]
+	internalpolicy.Interceptors[3] = internalpolicyMixinInters9[2]
+	internalpolicy.Interceptors[4] = internalpolicyMixinInters11[0]
 	internalpolicyMixinFields0 := internalpolicyMixin[0].Fields()
 	_ = internalpolicyMixinFields0
 	internalpolicyMixinFields4 := internalpolicyMixin[4].Fields()
@@ -4788,6 +4795,131 @@ func init() {
 	notificationtemplateDescID := notificationtemplateMixinFields4[0].Descriptor()
 	// notificationtemplate.DefaultID holds the default value on creation for the id field.
 	notificationtemplate.DefaultID = notificationtemplateDescID.Default.(func() string)
+	oauthgrantMixin := schema.OauthGrant{}.Mixin()
+	oauthgrant.Policy = privacy.NewPolicies(schema.OauthGrant{})
+	oauthgrant.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := oauthgrant.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	oauthgrantMixinHooks0 := oauthgrantMixin[0].Hooks()
+	oauthgrantMixinHooks1 := oauthgrantMixin[1].Hooks()
+	oauthgrantMixinHooks3 := oauthgrantMixin[3].Hooks()
+	oauthgrantMixinHooks5 := oauthgrantMixin[5].Hooks()
+	oauthgrantMixinHooks7 := oauthgrantMixin[7].Hooks()
+	oauthgrantHooks := schema.OauthGrant{}.Hooks()
+
+	oauthgrant.Hooks[1] = oauthgrantMixinHooks0[0]
+
+	oauthgrant.Hooks[2] = oauthgrantMixinHooks1[0]
+
+	oauthgrant.Hooks[3] = oauthgrantMixinHooks3[0]
+
+	oauthgrant.Hooks[4] = oauthgrantMixinHooks5[0]
+
+	oauthgrant.Hooks[5] = oauthgrantMixinHooks7[0]
+
+	oauthgrant.Hooks[6] = oauthgrantHooks[0]
+
+	oauthgrant.Hooks[7] = oauthgrantHooks[1]
+
+	oauthgrant.Hooks[8] = oauthgrantHooks[2]
+	oauthgrantMixinInters3 := oauthgrantMixin[3].Interceptors()
+	oauthgrantMixinInters7 := oauthgrantMixin[7].Interceptors()
+	oauthgrant.Interceptors[0] = oauthgrantMixinInters3[0]
+	oauthgrant.Interceptors[1] = oauthgrantMixinInters7[0]
+	oauthgrant.Interceptors[2] = oauthgrantMixinInters7[1]
+	oauthgrantMixinFields0 := oauthgrantMixin[0].Fields()
+	_ = oauthgrantMixinFields0
+	oauthgrantMixinFields4 := oauthgrantMixin[4].Fields()
+	_ = oauthgrantMixinFields4
+	oauthgrantMixinFields5 := oauthgrantMixin[5].Fields()
+	_ = oauthgrantMixinFields5
+	oauthgrantMixinFields7 := oauthgrantMixin[7].Fields()
+	_ = oauthgrantMixinFields7
+	oauthgrantFields := schema.OauthGrant{}.Fields()
+	_ = oauthgrantFields
+	// oauthgrantDescCreatedAt is the schema descriptor for created_at field.
+	oauthgrantDescCreatedAt := oauthgrantMixinFields0[0].Descriptor()
+	// oauthgrant.DefaultCreatedAt holds the default value on creation for the created_at field.
+	oauthgrant.DefaultCreatedAt = oauthgrantDescCreatedAt.Default.(func() time.Time)
+	// oauthgrantDescUpdatedAt is the schema descriptor for updated_at field.
+	oauthgrantDescUpdatedAt := oauthgrantMixinFields0[1].Descriptor()
+	// oauthgrant.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	oauthgrant.DefaultUpdatedAt = oauthgrantDescUpdatedAt.Default.(func() time.Time)
+	// oauthgrant.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	oauthgrant.UpdateDefaultUpdatedAt = oauthgrantDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// oauthgrantDescTags is the schema descriptor for tags field.
+	oauthgrantDescTags := oauthgrantMixinFields5[0].Descriptor()
+	// oauthgrant.DefaultTags holds the default value on creation for the tags field.
+	oauthgrant.DefaultTags = oauthgrantDescTags.Default.([]string)
+	// oauthgrantDescOwnerID is the schema descriptor for owner_id field.
+	oauthgrantDescOwnerID := oauthgrantMixinFields7[0].Descriptor()
+	// oauthgrant.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
+	oauthgrant.OwnerIDValidator = oauthgrantDescOwnerID.Validators[0].(func(string) error)
+	// oauthgrantDescClientID is the schema descriptor for client_id field.
+	oauthgrantDescClientID := oauthgrantFields[0].Descriptor()
+	// oauthgrant.ClientIDValidator is a validator for the "client_id" field. It is called by the builders before save.
+	oauthgrant.ClientIDValidator = oauthgrantDescClientID.Validators[0].(func(string) error)
+	// oauthgrantDescClientName is the schema descriptor for client_name field.
+	oauthgrantDescClientName := oauthgrantFields[1].Descriptor()
+	// oauthgrant.ClientNameValidator is a validator for the "client_name" field. It is called by the builders before save.
+	oauthgrant.ClientNameValidator = oauthgrantDescClientName.Validators[0].(func(string) error)
+	// oauthgrantDescIsActive is the schema descriptor for is_active field.
+	oauthgrantDescIsActive := oauthgrantFields[11].Descriptor()
+	// oauthgrant.DefaultIsActive holds the default value on creation for the is_active field.
+	oauthgrant.DefaultIsActive = oauthgrantDescIsActive.Default.(bool)
+	// oauthgrantDescID is the schema descriptor for id field.
+	oauthgrantDescID := oauthgrantMixinFields4[0].Descriptor()
+	// oauthgrant.DefaultID holds the default value on creation for the id field.
+	oauthgrant.DefaultID = oauthgrantDescID.Default.(func() string)
+	oauthtokenMixin := schema.OauthToken{}.Mixin()
+	oauthtoken.Policy = privacy.NewPolicies(schema.OauthToken{})
+	oauthtoken.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := oauthtoken.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	oauthtokenMixinHooks0 := oauthtokenMixin[0].Hooks()
+	oauthtokenMixinHooks1 := oauthtokenMixin[1].Hooks()
+
+	oauthtoken.Hooks[1] = oauthtokenMixinHooks0[0]
+
+	oauthtoken.Hooks[2] = oauthtokenMixinHooks1[0]
+	oauthtokenMixinFields0 := oauthtokenMixin[0].Fields()
+	_ = oauthtokenMixinFields0
+	oauthtokenMixinFields3 := oauthtokenMixin[3].Fields()
+	_ = oauthtokenMixinFields3
+	oauthtokenFields := schema.OauthToken{}.Fields()
+	_ = oauthtokenFields
+	// oauthtokenDescCreatedAt is the schema descriptor for created_at field.
+	oauthtokenDescCreatedAt := oauthtokenMixinFields0[0].Descriptor()
+	// oauthtoken.DefaultCreatedAt holds the default value on creation for the created_at field.
+	oauthtoken.DefaultCreatedAt = oauthtokenDescCreatedAt.Default.(func() time.Time)
+	// oauthtokenDescUpdatedAt is the schema descriptor for updated_at field.
+	oauthtokenDescUpdatedAt := oauthtokenMixinFields0[1].Descriptor()
+	// oauthtoken.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	oauthtoken.DefaultUpdatedAt = oauthtokenDescUpdatedAt.Default.(func() time.Time)
+	// oauthtoken.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	oauthtoken.UpdateDefaultUpdatedAt = oauthtokenDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// oauthtokenDescKeyVersion is the schema descriptor for key_version field.
+	oauthtokenDescKeyVersion := oauthtokenFields[2].Descriptor()
+	// oauthtoken.KeyVersionValidator is a validator for the "key_version" field. It is called by the builders before save.
+	oauthtoken.KeyVersionValidator = oauthtokenDescKeyVersion.Validators[0].(func(string) error)
+	// oauthtokenDescClientID is the schema descriptor for client_id field.
+	oauthtokenDescClientID := oauthtokenFields[5].Descriptor()
+	// oauthtoken.ClientIDValidator is a validator for the "client_id" field. It is called by the builders before save.
+	oauthtoken.ClientIDValidator = oauthtokenDescClientID.Validators[0].(func(string) error)
+	// oauthtokenDescID is the schema descriptor for id field.
+	oauthtokenDescID := oauthtokenMixinFields3[0].Descriptor()
+	// oauthtoken.DefaultID holds the default value on creation for the id field.
+	oauthtoken.DefaultID = oauthtokenDescID.Default.(func() string)
 	onboardingMixin := schema.Onboarding{}.Mixin()
 	onboarding.Policy = privacy.NewPolicies(schema.Onboarding{})
 	onboarding.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -5286,11 +5418,13 @@ func init() {
 
 	organization.Hooks[84] = organizationMixinHooks7[79]
 
-	organization.Hooks[85] = organizationHooks[0]
+	organization.Hooks[85] = organizationMixinHooks7[80]
 
-	organization.Hooks[86] = organizationHooks[1]
+	organization.Hooks[86] = organizationHooks[0]
 
-	organization.Hooks[87] = organizationHooks[2]
+	organization.Hooks[87] = organizationHooks[1]
+
+	organization.Hooks[88] = organizationHooks[2]
 	organizationMixinInters3 := organizationMixin[3].Interceptors()
 	organizationInters := schema.Organization{}.Interceptors()
 	organization.Interceptors[0] = organizationMixinInters3[0]
@@ -5914,12 +6048,11 @@ func init() {
 	procedureMixinInters3 := procedureMixin[3].Interceptors()
 	procedureMixinInters9 := procedureMixin[9].Interceptors()
 	procedureMixinInters10 := procedureMixin[10].Interceptors()
-	procedureInters := schema.Procedure{}.Interceptors()
 	procedure.Interceptors[0] = procedureMixinInters3[0]
 	procedure.Interceptors[1] = procedureMixinInters9[0]
 	procedure.Interceptors[2] = procedureMixinInters9[1]
-	procedure.Interceptors[3] = procedureMixinInters10[0]
-	procedure.Interceptors[4] = procedureInters[0]
+	procedure.Interceptors[3] = procedureMixinInters9[2]
+	procedure.Interceptors[4] = procedureMixinInters10[0]
 	procedureMixinFields0 := procedureMixin[0].Fields()
 	_ = procedureMixinFields0
 	procedureMixinFields4 := procedureMixin[4].Fields()
@@ -6057,11 +6190,10 @@ func init() {
 	program.Hooks[12] = programHooks[1]
 	programMixinInters3 := programMixin[3].Interceptors()
 	programMixinInters8 := programMixin[8].Interceptors()
-	programInters := schema.Program{}.Interceptors()
 	program.Interceptors[0] = programMixinInters3[0]
 	program.Interceptors[1] = programMixinInters8[0]
 	program.Interceptors[2] = programMixinInters8[1]
-	program.Interceptors[3] = programInters[0]
+	program.Interceptors[3] = programMixinInters8[2]
 	programMixinFields0 := programMixin[0].Fields()
 	_ = programMixinFields0
 	programMixinFields4 := programMixin[4].Fields()
@@ -6315,11 +6447,10 @@ func init() {
 	report.Hooks[13] = reportHooks[1]
 	reportMixinInters3 := reportMixin[3].Interceptors()
 	reportMixinInters8 := reportMixin[8].Interceptors()
-	reportInters := schema.Report{}.Interceptors()
 	report.Interceptors[0] = reportMixinInters3[0]
 	report.Interceptors[1] = reportMixinInters8[0]
 	report.Interceptors[2] = reportMixinInters8[1]
-	report.Interceptors[3] = reportInters[0]
+	report.Interceptors[3] = reportMixinInters8[2]
 	reportMixinFields0 := reportMixin[0].Fields()
 	_ = reportMixinFields0
 	reportMixinFields4 := reportMixin[4].Fields()
@@ -6414,7 +6545,7 @@ func init() {
 	// reportmembership.DefaultID holds the default value on creation for the id field.
 	reportmembership.DefaultID = reportmembershipDescID.Default.(func() string)
 	reviewMixin := schema.Review{}.Mixin()
-	review.Policy = privacy.NewPolicies(reviewMixin[10], schema.Review{})
+	review.Policy = privacy.NewPolicies(reviewMixin[11], schema.Review{})
 	review.Hooks[0] = func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 			if err := review.Policy.EvalMutation(ctx, m); err != nil {
@@ -6429,9 +6560,12 @@ func init() {
 	reviewMixinHooks5 := reviewMixin[5].Hooks()
 	reviewMixinHooks8 := reviewMixin[8].Hooks()
 	reviewMixinHooks9 := reviewMixin[9].Hooks()
-	reviewMixinHooks10 := reviewMixin[10].Hooks()
 	reviewMixinHooks11 := reviewMixin[11].Hooks()
 	reviewMixinHooks12 := reviewMixin[12].Hooks()
+	reviewMixinHooks13 := reviewMixin[13].Hooks()
+	reviewMixinHooks14 := reviewMixin[14].Hooks()
+	reviewMixinHooks15 := reviewMixin[15].Hooks()
+	reviewMixinHooks16 := reviewMixin[16].Hooks()
 	reviewHooks := schema.Review{}.Hooks()
 
 	review.Hooks[1] = reviewMixinHooks0[0]
@@ -6450,15 +6584,21 @@ func init() {
 
 	review.Hooks[8] = reviewMixinHooks9[1]
 
-	review.Hooks[9] = reviewMixinHooks10[0]
+	review.Hooks[9] = reviewMixinHooks11[0]
 
-	review.Hooks[10] = reviewMixinHooks11[0]
+	review.Hooks[10] = reviewMixinHooks12[0]
 
-	review.Hooks[11] = reviewMixinHooks12[0]
+	review.Hooks[11] = reviewMixinHooks13[0]
 
-	review.Hooks[12] = reviewHooks[0]
+	review.Hooks[12] = reviewMixinHooks14[0]
 
-	review.Hooks[13] = reviewHooks[1]
+	review.Hooks[13] = reviewMixinHooks15[0]
+
+	review.Hooks[14] = reviewMixinHooks16[0]
+
+	review.Hooks[15] = reviewHooks[0]
+
+	review.Hooks[16] = reviewHooks[1]
 	reviewMixinInters3 := reviewMixin[3].Interceptors()
 	reviewMixinInters8 := reviewMixin[8].Interceptors()
 	reviewMixinInters9 := reviewMixin[9].Interceptors()
@@ -6475,8 +6615,8 @@ func init() {
 	_ = reviewMixinFields5
 	reviewMixinFields8 := reviewMixin[8].Fields()
 	_ = reviewMixinFields8
-	reviewMixinFields10 := reviewMixin[10].Fields()
-	_ = reviewMixinFields10
+	reviewMixinFields11 := reviewMixin[11].Fields()
+	_ = reviewMixinFields11
 	reviewFields := schema.Review{}.Fields()
 	_ = reviewFields
 	// reviewDescCreatedAt is the schema descriptor for created_at field.
@@ -6498,7 +6638,7 @@ func init() {
 	// review.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
 	review.OwnerIDValidator = reviewDescOwnerID.Validators[0].(func(string) error)
 	// reviewDescSystemOwned is the schema descriptor for system_owned field.
-	reviewDescSystemOwned := reviewMixinFields10[0].Descriptor()
+	reviewDescSystemOwned := reviewMixinFields11[0].Descriptor()
 	// review.DefaultSystemOwned holds the default value on creation for the system_owned field.
 	review.DefaultSystemOwned = reviewDescSystemOwned.Default.(bool)
 	// reviewDescTitle is the schema descriptor for title field.

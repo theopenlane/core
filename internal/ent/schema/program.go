@@ -24,7 +24,6 @@ import (
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
-	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
 )
 
@@ -195,7 +194,7 @@ func (p Program) Mixin() []ent.Mixin {
 		additionalMixins: []ent.Mixin{
 			newProvenanceMixin(p),
 			// all programs must be associated to an organization
-			newOrgOwnedMixin(p),
+			newOrgOwnedMixin(p, withFilterQueryResults[generated.Program]()),
 			// add group permissions to the program
 			newGroupPermissionsMixin(),
 			newCustomEnumMixin(p),
@@ -334,13 +333,6 @@ func (Program) Hooks() []ent.Hook {
 	return []ent.Hook{
 		hooks.HookProgramAuthz(),
 		hooks.HookProgramValidation(),
-	}
-}
-
-// Interceptors of the Program
-func (p Program) Interceptors() []ent.Interceptor {
-	return []ent.Interceptor{
-		interceptors.FilterQueryResults[generated.Program](nil),
 	}
 }
 

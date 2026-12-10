@@ -484,6 +484,80 @@
         },
         "type": "object"
       },
+      "CLIAuthorizeRequest": {
+        "description": "CLIAuthorizeRequest registers a pending CLI login that a signed in user approves in the browser",
+        "properties": {
+          "code_challenge": {
+            "description": "The base64url encoded SHA-256 digest of the code verifier",
+            "example": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+            "type": "string"
+          },
+          "code_challenge_method": {
+            "description": "The code challenge method, must be S256",
+            "example": "S256",
+            "type": "string"
+          },
+          "organization_id": {
+            "description": "The organization the CLI session must be issued for",
+            "example": "01J4EXD5MM60CX4YNYN0DEE3Y1",
+            "type": "string"
+          },
+          "redirect_uri": {
+            "description": "The http loopback address the CLI is listening on",
+            "example": "http://127.0.0.1:53124",
+            "type": "string"
+          },
+          "state": {
+            "description": "An opaque value returned to the CLI on the loopback redirect",
+            "example": "Zx3kq0pJ9u1c",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CLIAuthorizeResponse": {
+        "description": "CLIAuthorizeResponse is the response for a registered CLI login",
+        "properties": {
+          "authorize_url": {
+            "description": "The console URL to open in the browser to approve the CLI login",
+            "type": "string"
+          },
+          "error": {
+            "description": "The error message if the request was unsuccessful",
+            "type": "string"
+          },
+          "error_code": {
+            "description": "The error code if the request was unsuccessful",
+            "type": "string"
+          },
+          "request_id": {
+            "description": "The identifier of the pending CLI login",
+            "type": "string"
+          },
+          "success": {
+            "description": "Whether or not the request was successful or not",
+            "type": "boolean"
+          },
+          "unverified": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "CLITokenRequest": {
+        "description": "CLITokenRequest exchanges the single use code from an approved CLI login for a session",
+        "properties": {
+          "code": {
+            "description": "The single use code delivered to the loopback redirect",
+            "type": "string"
+          },
+          "code_verifier": {
+            "description": "The code verifier matching the registered code challenge",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "DeleteIntegrationResponse": {
         "description": "DeleteIntegrationResponse is the response for deleting an integration",
         "properties": {
@@ -639,6 +713,18 @@
         "properties": {
           "jsonconfig": {
             "additionalProperties": {},
+            "type": "object"
+          },
+          "logo": {
+            "description": "AssessmentLogo returns the logo setting configuration for an org",
+            "properties": {
+              "logo_remote_url": {
+                "type": "string"
+              },
+              "logo_url": {
+                "type": "string"
+              }
+            },
             "type": "object"
           },
           "remove_branding": {
@@ -1065,6 +1151,9 @@
             "description": "Whether or not the request was successful or not",
             "type": "boolean"
           },
+          "tfa_required": {
+            "type": "boolean"
+          },
           "token_type": {
             "description": "The type of token being returned",
             "example": "bearer",
@@ -1122,6 +1211,9 @@
           },
           "message": {
             "type": "string"
+          },
+          "needs_sso": {
+            "type": "boolean"
           },
           "redirect_uri": {
             "type": "string"
@@ -2218,6 +2310,9 @@
             "description": "Whether or not the request was successful or not",
             "type": "boolean"
           },
+          "tfa_required": {
+            "type": "boolean"
+          },
           "token_type": {
             "description": "The type of token being returned",
             "example": "bearer",
@@ -2530,6 +2625,9 @@
           "message": {
             "type": "string"
           },
+          "needs_sso": {
+            "type": "boolean"
+          },
           "refresh_token": {
             "description": "The refresh token to be used to refresh the access token after it expires",
             "type": "string"
@@ -2540,6 +2638,9 @@
           },
           "success": {
             "description": "Whether or not the request was successful or not",
+            "type": "boolean"
+          },
+          "tfa_required": {
             "type": "boolean"
           },
           "token_type": {
@@ -4904,6 +5005,220 @@
         "summary": "AccountRolesOrganizationByID",
         "tags": [
           "Account Management"
+        ]
+      }
+    },
+    "/v1/cli/authorize": {
+      "post": {
+        "description": "Register a pending CLI login with a PKCE S256 code challenge and a loopback redirect, and receive the console URL the user opens to approve it",
+        "operationId": "CLIAuthorize",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "CLIAuthorizeRequest": {
+                  "value": {
+                    "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+                    "code_challenge_method": "S256",
+                    "redirect_uri": "http://127.0.0.1:53124",
+                    "state": "Zx3kq0pJ9u1c"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/CLIAuthorizeRequest"
+              }
+            }
+          },
+          "description": "Request body"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "CLIAuthorizeResponse": {
+                    "value": {
+                      "authorize_url": "https://console.theopenlane.io/cli/authorize?request=pZ0mW3o0b8e1rT5yUq2LxA",
+                      "request_id": "pZ0mW3o0b8e1rT5yUq2LxA",
+                      "success": true
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CLIAuthorizeResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "bad request",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "too many requests",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "internal server error",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [],
+        "summary": "CLIAuthorize",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/v1/cli/token": {
+      "post": {
+        "description": "Exchange the single use code from an approved CLI login and the PKCE code verifier for access, refresh and session tokens",
+        "operationId": "CLIToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "CLITokenRequest": {
+                  "value": {
+                    "code": "b0Jr1m2c3d4e5f6g7h8i9j",
+                    "code_verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/CLITokenRequest"
+              }
+            }
+          },
+          "description": "Request body"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "LoginSuccessResponse": {
+                    "value": {
+                      "access_token": "access_token",
+                      "message": "",
+                      "refresh_token": "refresh_token",
+                      "session": "session",
+                      "success": true,
+                      "tfa_enabled": true,
+                      "token_type": "bearer"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "bad request",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "too many requests",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "internal server error",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [],
+        "summary": "CLIToken",
+        "tags": [
+          "Authentication"
         ]
       }
     },
@@ -7439,7 +7754,7 @@
       "name": "Account Registration"
     },
     {
-      "description": "Login",
+      "description": "CLIAuthorize",
       "name": "Authentication"
     },
     {

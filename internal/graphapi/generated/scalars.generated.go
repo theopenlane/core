@@ -156,6 +156,20 @@ func (ec *executionContext) marshalNReference2githubᚗcomᚋtheopenlaneᚋcore�
 	return v
 }
 
+func (ec *executionContext) unmarshalNRiskScoringMatrix2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐRiskScoringMatrix(ctx context.Context, v any) (*models.RiskScoringMatrix, error) {
+	var res = new(models.RiskScoringMatrix)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNRiskScoringMatrix2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐRiskScoringMatrix(ctx context.Context, sel ast.SelectionSet, v *models.RiskScoringMatrix) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "RiskScoringMatrix!")
+		return graphql.Null
+	}
+	return v
+}
+
 func (ec *executionContext) unmarshalNRiskThresholdsConfig2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐRiskThresholdsConfig(ctx context.Context, v any) (models.RiskThresholdsConfig, error) {
 	var res models.RiskThresholdsConfig
 	err := res.UnmarshalGQL(v)

@@ -144,6 +144,24 @@ query GlobalSearch($query: String!) {
         }
       }
     }
+    controlImplementations {
+      totalCount
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+        startCursor
+        endCursor
+      }
+      edges {
+        node {
+          delegateName
+          id
+          internalOwner
+          tags
+          title
+        }
+      }
+    }
     controlObjectives {
       totalCount
       pageInfo {
@@ -212,6 +230,7 @@ query GlobalSearch($query: String!) {
           internalOwner
           name
           tags
+          vatNumber
         }
       }
     }
@@ -492,9 +511,11 @@ query GlobalSearch($query: String!) {
       }
       edges {
         node {
+          delegateName
           externalID
           externalOwnerID
           id
+          internalOwner
           tags
           title
         }

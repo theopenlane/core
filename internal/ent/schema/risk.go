@@ -117,14 +117,14 @@ func (Risk) Fields() []ent.Field {
 				entx.FieldWorkflowEligible(),
 			).
 			Comment("likelihood of the risk occurring; unlikely, likely, highly likely"),
-		field.Int("score").
+		field.Float("score").
 			Optional().
 			Annotations(
 				entgql.OrderField("score"),
 				entx.FieldSearchable(),
 				entx.FieldWorkflowEligible(),
 			).
-			Comment("score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)"),
+			Comment("score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided"),
 		field.Text("mitigation").
 			Optional().
 			Comment("mitigation for the risk"),
@@ -230,13 +230,32 @@ func (Risk) Fields() []ent.Field {
 				entx.FieldWorkflowEligible(),
 			).
 			Comment("the time when the next review is due for the risk"),
-		field.Int("residual_score").
+		field.Float("residual_score").
 			Optional().
+			Nillable().
 			Annotations(
 				entgql.OrderField("residual_score"),
 				entx.FieldWorkflowEligible(),
 			).
-			Comment("score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)"),
+			Comment("score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided"),
+		field.Enum("residual_impact").
+			GoType(enums.RiskImpact("")).
+			Optional().
+			Nillable().
+			Annotations(
+				entgql.OrderField("residual_impact"),
+				entx.FieldWorkflowEligible(),
+			).
+			Comment("impact of the risk after mitigation"),
+		field.Enum("residual_likelihood").
+			GoType(enums.RiskLikelihood("")).
+			Optional().
+			Nillable().
+			Annotations(
+				entgql.OrderField("residual_likelihood"),
+				entx.FieldWorkflowEligible(),
+			).
+			Comment("likelihood of the risk occurring after mitigation"),
 		field.Enum("risk_decision").
 			GoType(enums.RiskDecision("")).
 			Default(enums.RiskDecisionNone.String()).
@@ -439,8 +458,8 @@ func (r Risk) Mixin() []ent.Mixin {
 			// add groups permissions with viewer, editor, and blocked groups
 			newGroupPermissionsMixin(),
 			newResponsibilityMixin(r, withStakeholder(), withDelegate()),
-			newCustomEnumMixin(r),
-			newCustomEnumMixin(r, withEnumFieldName("category")),
+			newCustomEnumMixin(r, withGroupByEnum()),
+			newCustomEnumMixin(r, withEnumFieldName("category"), withGroupByEnum()),
 			newCustomEnumMixin(r, withEnumFieldName("environment"), withGlobalEnum()),
 			newCustomEnumMixin(r, withEnumFieldName("scope"), withGlobalEnum()),
 			WorkflowApprovalMixin{},

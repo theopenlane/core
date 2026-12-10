@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/samber/lo"
+
 	"github.com/theopenlane/core/v2/internal/controls"
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 
@@ -15,13 +17,16 @@ import (
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
+	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/utils/ulids"
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/jobspec"
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customdomain"
+	"github.com/theopenlane/core/v2/internal/ent/generated/mappedcontrol"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	"github.com/theopenlane/core/v2/pkg/urlx"
 )
@@ -606,6 +611,102 @@ func TestMutationUpdateTrustCenter(t *testing.T) {
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
 }
 
+func TestMutationTrustCenter_AdminOnlyDirective(t *testing.T) {
+	t.Parallel()
+
+	freshOrg := th.CreateFreshOrgWithTrustCenter(t)
+
+	ownerCtx := freshOrg.Owner.UserCtx
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(ownerCtx, t)
+	})
+
+	// add existing shared user so we can reuse client
+	(&th.OrgMemberBuilder{
+		Client: suite.Client,
+		UserID: th.SharedTestUser1.ID,
+		Role:   enums.RoleAdmin.String(),
+	}).MustNew(ownerCtx, t)
+
+	t.Run("system admin can update pirsch fields", func(t *testing.T) {
+		input := testclient.UpdateTrustCenterInput{
+			PirschDomainID:           lo.ToPtr(ulids.New().String()),
+			PirschIdentificationCode: lo.ToPtr(ulids.New().String()),
+			PirschAccessLink:         lo.ToPtr("https://pirsch.theopenlane.io/access"),
+		}
+		_, err := suite.Client.API.UpdateTrustCenter(th.SharedSystemAdminUser.UserCtx, freshOrg.TrustCenter.ID, input)
+		assert.NilError(t, err)
+
+		resp, err := suite.Client.API.GetTrustCenterByID(th.SharedSystemAdminUser.UserCtx, freshOrg.TrustCenter.ID)
+		assert.NilError(t, err)
+
+		assert.DeepEqual(t, resp.TrustCenter.PirschDomainID, input.PirschDomainID)
+		assert.DeepEqual(t, resp.TrustCenter.PirschIdentificationCode, input.PirschIdentificationCode)
+		assert.DeepEqual(t, resp.TrustCenter.PirschAccessLink, input.PirschAccessLink)
+	})
+
+	tt := []struct {
+		name  string
+		input testclient.UpdateTrustCenterInput
+	}{
+		{
+			name: "cannot set domain ID",
+			input: testclient.UpdateTrustCenterInput{
+				PirschDomainID: lo.ToPtr(ulids.New().String()),
+			},
+		},
+		{
+			name: "cannot set identification code",
+			input: testclient.UpdateTrustCenterInput{
+				PirschIdentificationCode: lo.ToPtr(ulids.New().String()),
+			},
+		},
+		{
+			name: "cannot set access link",
+			input: testclient.UpdateTrustCenterInput{
+				PirschAccessLink: lo.ToPtr("https://pirsch.theopenlane.io/other-access"),
+			},
+		},
+		{
+			name: "cannot clear domain ID",
+			input: testclient.UpdateTrustCenterInput{
+				ClearPirschDomainID: new(true),
+			},
+		},
+		{
+			name: "cannot clear identification code",
+			input: testclient.UpdateTrustCenterInput{
+				ClearPirschIdentificationCode: new(true),
+			},
+		},
+		{
+			name: "cannot clear access link",
+			input: testclient.UpdateTrustCenterInput{
+				ClearPirschAccessLink: new(true),
+			},
+		},
+		{
+			name: "cannot set all Pirsch fields",
+			input: testclient.UpdateTrustCenterInput{
+				PirschDomainID:           lo.ToPtr(ulids.New().String()),
+				PirschIdentificationCode: lo.ToPtr(ulids.New().String()),
+				PirschAccessLink:         lo.ToPtr("https://pirsch.theopenlane.io/other-access"),
+			},
+		},
+	}
+
+	for _, tc := range tt {
+		t.Run(tc.name, func(t *testing.T) {
+
+			orgAdminCtx := auth.NewTestContextWithOrgID(th.SharedTestUser1.ID, freshOrg.OrganizationID, auth.WithOrganizationRole(auth.AdminRole))
+
+			_, err := suite.Client.API.UpdateTrustCenter(orgAdminCtx, freshOrg.TrustCenter.ID, tc.input)
+			assert.ErrorContains(t, err, "attempted to set read only field")
+		})
+	}
+}
+
 func TestMutationDeleteTrustCenter(t *testing.T) {
 	t.Parallel()
 	tcOrg := th.CreateFreshOrgWithTrustCenter(t)
@@ -922,6 +1023,65 @@ func TestQueryTrustCenterAsAnonymousUser(t *testing.T) {
 		assert.Check(t, is.Len(resp.Controls.Edges, 1))
 		assert.Check(t, resp.Controls.Edges[0].Node.ID == tcControl.ID)
 		assert.Check(t, resp.Controls.Edges[0].Node.RefCode != "")
+	})
+
+	publicSource := (&th.ControlBuilder{Client: suite.Client, AllFields: true}).MustNew(tcOrg.Owner.UserCtx, t)
+	hiddenSource := (&th.ControlBuilder{Client: suite.Client, AllFields: true}).MustNew(tcOrg.Owner.UserCtx, t)
+
+	publicRepresentation := gofakeit.HipsterSentence()
+	_, err = suite.Client.API.UpdateControl(tcOrg.Owner.UserCtx, publicSource.ID, testclient.UpdateControlInput{
+		PublicRepresentation: &publicRepresentation,
+	})
+	assert.NilError(t, err)
+
+	publicResp, err := suite.Client.API.CreateTrustCenterControlFromControl(tcOrg.Owner.UserCtx, publicSource.ID, &enums.TrustCenterControlVisibilityPubliclyVisible)
+	assert.NilError(t, err)
+
+	hiddenResp, err := suite.Client.API.CreateTrustCenterControlFromControl(tcOrg.Owner.UserCtx, hiddenSource.ID, nil)
+	assert.NilError(t, err)
+
+	publicTC := publicResp.CreateTrustCenterControlFromControl.Control
+	hiddenTC := hiddenResp.CreateTrustCenterControlFromControl.Control
+
+	t.Run("trust center control created from control copies public fields", func(t *testing.T) {
+		assert.Check(t, is.Equal(publicTC.RefCode, controls.TrustCenterReferenceFramework+"-"+publicSource.RefCode))
+		assert.Check(t, is.Equal(*publicTC.ReferenceFramework, controls.TrustCenterReferenceFramework))
+		assert.Check(t, is.Equal(*publicTC.Title, publicSource.Title))
+		assert.Check(t, is.Equal(*publicTC.Description, publicRepresentation))
+		assert.Check(t, is.Equal(*publicTC.Category, publicSource.Category))
+		assert.Check(t, is.Equal(*publicTC.Subcategory, publicSource.Subcategory))
+		assert.Check(t, is.Equal(*publicTC.Source, enums.ControlSourceUserDefined))
+		assert.Check(t, *publicTC.IsTrustCenterControl)
+		assert.Check(t, is.Equal(*publicTC.TrustCenterVisibility, enums.TrustCenterControlVisibilityPubliclyVisible))
+
+		assert.Check(t, is.Equal(*hiddenTC.TrustCenterVisibility, enums.TrustCenterControlVisibilityNotVisible))
+	})
+
+	t.Run("trust center control created from control is mapped to the source control", func(t *testing.T) {
+		mapped, err := suite.Client.DB.MappedControl.Query().
+			Where(
+				mappedcontrol.HasFromControlsWith(control.ID(publicSource.ID)),
+				mappedcontrol.HasToControlsWith(control.ID(publicTC.ID)),
+			).
+			Exist(dbCtx)
+		assert.NilError(t, err)
+		assert.Check(t, mapped)
+	})
+
+	t.Run("anonymous user only sees publicly visible trust center controls created from controls", func(t *testing.T) {
+		anonCtx := th.CreateAnonymousTrustCenterContext(trustCenter.ID, tcOrg.OrganizationID)
+
+		resp, err := suite.Client.API.GetTrustCenterControls(anonCtx)
+		assert.NilError(t, err)
+
+		ids := lo.Map(resp.Controls.Edges, func(e *testclient.GetTrustCenterControls_Controls_Edges, _ int) string {
+			return e.Node.ID
+		})
+
+		assert.Check(t, is.Len(ids, 2))
+		assert.Check(t, is.Contains(ids, tcControl.ID))
+		assert.Check(t, is.Contains(ids, publicTC.ID))
+		assert.Check(t, !lo.Contains(ids, hiddenTC.ID))
 	})
 
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)

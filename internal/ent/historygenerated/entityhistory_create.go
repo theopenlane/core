@@ -575,6 +575,34 @@ func (_c *EntityHistoryCreate) SetNillableEntitySourceTypeID(v *string) *EntityH
 	return _c
 }
 
+// SetEntityCategoryName sets the "entity_category_name" field.
+func (_c *EntityHistoryCreate) SetEntityCategoryName(v string) *EntityHistoryCreate {
+	_c.mutation.SetEntityCategoryName(v)
+	return _c
+}
+
+// SetNillableEntityCategoryName sets the "entity_category_name" field if the given value is not nil.
+func (_c *EntityHistoryCreate) SetNillableEntityCategoryName(v *string) *EntityHistoryCreate {
+	if v != nil {
+		_c.SetEntityCategoryName(*v)
+	}
+	return _c
+}
+
+// SetEntityCategoryID sets the "entity_category_id" field.
+func (_c *EntityHistoryCreate) SetEntityCategoryID(v string) *EntityHistoryCreate {
+	_c.mutation.SetEntityCategoryID(v)
+	return _c
+}
+
+// SetNillableEntityCategoryID sets the "entity_category_id" field if the given value is not nil.
+func (_c *EntityHistoryCreate) SetNillableEntityCategoryID(v *string) *EntityHistoryCreate {
+	if v != nil {
+		_c.SetEntityCategoryID(*v)
+	}
+	return _c
+}
+
 // SetEnvironmentName sets the "environment_name" field.
 func (_c *EntityHistoryCreate) SetEnvironmentName(v string) *EntityHistoryCreate {
 	_c.mutation.SetEnvironmentName(v)
@@ -1087,6 +1115,34 @@ func (_c *EntityHistoryCreate) SetNillableObservedAt(v *models.DateTime) *Entity
 	return _c
 }
 
+// SetVatNumber sets the "vat_number" field.
+func (_c *EntityHistoryCreate) SetVatNumber(v string) *EntityHistoryCreate {
+	_c.mutation.SetVatNumber(v)
+	return _c
+}
+
+// SetNillableVatNumber sets the "vat_number" field if the given value is not nil.
+func (_c *EntityHistoryCreate) SetNillableVatNumber(v *string) *EntityHistoryCreate {
+	if v != nil {
+		_c.SetVatNumber(*v)
+	}
+	return _c
+}
+
+// SetAddress sets the "address" field.
+func (_c *EntityHistoryCreate) SetAddress(v models.Address) *EntityHistoryCreate {
+	_c.mutation.SetAddress(v)
+	return _c
+}
+
+// SetNillableAddress sets the "address" field if the given value is not nil.
+func (_c *EntityHistoryCreate) SetNillableAddress(v *models.Address) *EntityHistoryCreate {
+	if v != nil {
+		_c.SetAddress(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *EntityHistoryCreate) SetID(v string) *EntityHistoryCreate {
 	_c.mutation.SetID(v)
@@ -1460,6 +1516,14 @@ func (_c *EntityHistoryCreate) createSpec() (*EntityHistory, *sqlgraph.CreateSpe
 		_spec.SetField(entityhistory.FieldEntitySourceTypeID, field.TypeString, value)
 		_node.EntitySourceTypeID = value
 	}
+	if value, ok := _c.mutation.EntityCategoryName(); ok {
+		_spec.SetField(entityhistory.FieldEntityCategoryName, field.TypeString, value)
+		_node.EntityCategoryName = value
+	}
+	if value, ok := _c.mutation.EntityCategoryID(); ok {
+		_spec.SetField(entityhistory.FieldEntityCategoryID, field.TypeString, value)
+		_node.EntityCategoryID = value
+	}
 	if value, ok := _c.mutation.EnvironmentName(); ok {
 		_spec.SetField(entityhistory.FieldEnvironmentName, field.TypeString, value)
 		_node.EnvironmentName = value
@@ -1619,6 +1683,14 @@ func (_c *EntityHistoryCreate) createSpec() (*EntityHistory, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.ObservedAt(); ok {
 		_spec.SetField(entityhistory.FieldObservedAt, field.TypeTime, value)
 		_node.ObservedAt = &value
+	}
+	if value, ok := _c.mutation.VatNumber(); ok {
+		_spec.SetField(entityhistory.FieldVatNumber, field.TypeString, value)
+		_node.VatNumber = value
+	}
+	if value, ok := _c.mutation.Address(); ok {
+		_spec.SetField(entityhistory.FieldAddress, field.TypeJSON, value)
+		_node.Address = value
 	}
 	return _node, _spec
 }

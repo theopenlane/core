@@ -13,6 +13,7 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
+	"github.com/theopenlane/gqlgen-plugins/groupby"
 	gqlparser "github.com/vektah/gqlparser/v2"
 	"github.com/vektah/gqlparser/v2/ast"
 )
@@ -31,6 +32,10 @@ type ResolverRoot interface {
 	Campaign() CampaignResolver
 	CampaignTarget() CampaignTargetResolver
 	Control() ControlResolver
+	ControlGroupByBucket() ControlGroupByBucketResolver
+	CustomTypeEnumGroupByBucket() CustomTypeEnumGroupByBucketResolver
+	DirectoryAccountGroupByBucket() DirectoryAccountGroupByBucketResolver
+	DirectoryGroupGroupByBucket() DirectoryGroupGroupByBucketResolver
 	Evidence() EvidenceResolver
 	Finding() FindingResolver
 	Group() GroupResolver
@@ -43,12 +48,16 @@ type ResolverRoot interface {
 	Procedure() ProcedureResolver
 	Query() QueryResolver
 	Remediation() RemediationResolver
+	ReviewGroupByBucket() ReviewGroupByBucketResolver
 	Risk() RiskResolver
+	RiskGroupByBucket() RiskGroupByBucketResolver
 	Subcontrol() SubcontrolResolver
+	SubcontrolGroupByBucket() SubcontrolGroupByBucketResolver
 	Subscription() SubscriptionResolver
 	Task() TaskResolver
 	TemplateContextEntry() TemplateContextEntryResolver
 	Vulnerability() VulnerabilityResolver
+	VulnerabilityGroupByBucket() VulnerabilityGroupByBucketResolver
 	WorkflowInstance() WorkflowInstanceResolver
 	WorkflowProposal() WorkflowProposalResolver
 	CreateDiscussionInput() CreateDiscussionInputResolver
@@ -59,6 +68,7 @@ type ResolverRoot interface {
 	CreateOrganizationInput() CreateOrganizationInputResolver
 	CreateTrustCenterFAQInput() CreateTrustCenterFAQInputResolver
 	UpdateActionPlanInput() UpdateActionPlanInputResolver
+	UpdateControlImplementationInput() UpdateControlImplementationInputResolver
 	UpdateControlInput() UpdateControlInputResolver
 	UpdateControlObjectiveInput() UpdateControlObjectiveInputResolver
 	UpdateDiscussionInput() UpdateDiscussionInputResolver
@@ -1150,6 +1160,23 @@ type ComplexityRoot struct {
 		Controls func(childComplexity int) int
 	}
 
+	ControlGroupByBucket struct {
+		Controls func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder) int
+		Count    func(childComplexity int) int
+		Key      func(childComplexity int) int
+	}
+
+	ControlGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	ControlGroupByEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
 	ControlGroupConnection struct {
 		Edges func(childComplexity int) int
 	}
@@ -1160,38 +1187,57 @@ type ComplexityRoot struct {
 	}
 
 	ControlImplementation struct {
-		BlockedGroups           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
-		Controls                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput) int
-		CreatedAt               func(childComplexity int) int
-		CreatedBy               func(childComplexity int) int
-		Details                 func(childComplexity int) int
-		DetailsJSON             func(childComplexity int) int
-		Editors                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
-		ExternalID              func(childComplexity int) int
-		ID                      func(childComplexity int) int
-		ImplementationDate      func(childComplexity int) int
-		IntegrationRunID        func(childComplexity int) int
-		IntegrationRuns         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *generated.IntegrationRunOrder, where *generated.IntegrationRunWhereInput) int
-		InternalNotes           func(childComplexity int) int
-		ManagedBy               func(childComplexity int) int
-		Owner                   func(childComplexity int) int
-		OwnerID                 func(childComplexity int) int
-		SourceDefinitionID      func(childComplexity int) int
-		SourceDefinitionVersion func(childComplexity int) int
-		SourceInstanceID        func(childComplexity int) int
-		SourceKey               func(childComplexity int) int
-		Status                  func(childComplexity int) int
-		Subcontrols             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubcontrolOrder, where *generated.SubcontrolWhereInput) int
-		SystemInternalID        func(childComplexity int) int
-		SystemOwned             func(childComplexity int) int
-		Tags                    func(childComplexity int) int
-		Tasks                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TaskOrder, where *generated.TaskWhereInput) int
-		UpdatedAt               func(childComplexity int) int
-		UpdatedBy               func(childComplexity int) int
-		UpdatedByImpersonator   func(childComplexity int) int
-		VerificationDate        func(childComplexity int) int
-		Verified                func(childComplexity int) int
-		Viewers                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
+		BlockedGroups                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
+		Comments                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NoteOrder, where *generated.NoteWhereInput) int
+		Controls                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput) int
+		CreatedAt                     func(childComplexity int) int
+		CreatedBy                     func(childComplexity int) int
+		DelegateGroup                 func(childComplexity int) int
+		DelegateGroupID               func(childComplexity int) int
+		DelegateIdentityHolder        func(childComplexity int) int
+		DelegateIdentityHolderID      func(childComplexity int) int
+		DelegateName                  func(childComplexity int) int
+		DelegateUser                  func(childComplexity int) int
+		DelegateUserID                func(childComplexity int) int
+		Details                       func(childComplexity int) int
+		DetailsJSON                   func(childComplexity int) int
+		Editors                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
+		Evidence                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EvidenceOrder, where *generated.EvidenceWhereInput) int
+		ExternalID                    func(childComplexity int) int
+		ID                            func(childComplexity int) int
+		ImplementationDate            func(childComplexity int) int
+		IntegrationRunID              func(childComplexity int) int
+		IntegrationRuns               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *generated.IntegrationRunOrder, where *generated.IntegrationRunWhereInput) int
+		InternalNotes                 func(childComplexity int) int
+		InternalOwner                 func(childComplexity int) int
+		InternalOwnerGroup            func(childComplexity int) int
+		InternalOwnerGroupID          func(childComplexity int) int
+		InternalOwnerIdentityHolder   func(childComplexity int) int
+		InternalOwnerIdentityHolderID func(childComplexity int) int
+		InternalOwnerUser             func(childComplexity int) int
+		InternalOwnerUserID           func(childComplexity int) int
+		ManagedBy                     func(childComplexity int) int
+		Owner                         func(childComplexity int) int
+		OwnerID                       func(childComplexity int) int
+		Platforms                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.PlatformOrder, where *generated.PlatformWhereInput) int
+		SourceDefinitionID            func(childComplexity int) int
+		SourceDefinitionVersion       func(childComplexity int) int
+		SourceInstanceID              func(childComplexity int) int
+		SourceKey                     func(childComplexity int) int
+		Status                        func(childComplexity int) int
+		Subcontrols                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubcontrolOrder, where *generated.SubcontrolWhereInput) int
+		SystemDetails                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SystemDetailOrder, where *generated.SystemDetailWhereInput) int
+		SystemInternalID              func(childComplexity int) int
+		SystemOwned                   func(childComplexity int) int
+		Tags                          func(childComplexity int) int
+		Tasks                         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TaskOrder, where *generated.TaskWhereInput) int
+		Title                         func(childComplexity int) int
+		UpdatedAt                     func(childComplexity int) int
+		UpdatedBy                     func(childComplexity int) int
+		UpdatedByImpersonator         func(childComplexity int) int
+		VerificationDate              func(childComplexity int) int
+		Verified                      func(childComplexity int) int
+		Viewers                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 	}
 
 	ControlImplementationBulkCreatePayload struct {
@@ -1506,6 +1552,23 @@ type ComplexityRoot struct {
 		Node   func(childComplexity int) int
 	}
 
+	CustomTypeEnumGroupByBucket struct {
+		Count           func(childComplexity int) int
+		CustomTypeEnums func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CustomTypeEnumOrder) int
+		Key             func(childComplexity int) int
+	}
+
+	CustomTypeEnumGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	CustomTypeEnumGroupByEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
 	CustomTypeEnumUpdatePayload struct {
 		CustomTypeEnum func(childComplexity int) int
 	}
@@ -1646,6 +1709,23 @@ type ComplexityRoot struct {
 		Node   func(childComplexity int) int
 	}
 
+	DirectoryAccountGroupByBucket struct {
+		Count             func(childComplexity int) int
+		DirectoryAccounts func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryAccountOrder) int
+		Key               func(childComplexity int) int
+	}
+
+	DirectoryAccountGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	DirectoryAccountGroupByEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
 	DirectoryAccountUpdatePayload struct {
 		DirectoryAccount func(childComplexity int) int
 	}
@@ -1718,6 +1798,23 @@ type ComplexityRoot struct {
 	}
 
 	DirectoryGroupEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	DirectoryGroupGroupByBucket struct {
+		Count           func(childComplexity int) int
+		DirectoryGroups func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryGroupOrder) int
+		Key             func(childComplexity int) int
+	}
+
+	DirectoryGroupGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	DirectoryGroupGroupByEdge struct {
 		Cursor func(childComplexity int) int
 		Node   func(childComplexity int) int
 	}
@@ -2006,6 +2103,7 @@ type ComplexityRoot struct {
 	}
 
 	Entity struct {
+		Address                               func(childComplexity int) int
 		Adopted                               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EntityOrder, where *generated.EntityWhereInput) int
 		Aliases                               func(childComplexity int) int
 		AnnualSpend                           func(childComplexity int) int
@@ -2033,6 +2131,9 @@ type ComplexityRoot struct {
 		Domains                               func(childComplexity int) int
 		Editors                               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		EmployerIdentityHolders               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.IdentityHolderOrder, where *generated.IdentityHolderWhereInput) int
+		EntityCategory                        func(childComplexity int) int
+		EntityCategoryID                      func(childComplexity int) int
+		EntityCategoryName                    func(childComplexity int) int
 		EntityRelationshipState               func(childComplexity int) int
 		EntityRelationshipStateID             func(childComplexity int) int
 		EntityRelationshipStateName           func(childComplexity int) int
@@ -2125,6 +2226,7 @@ type ComplexityRoot struct {
 		UpdatedAt                             func(childComplexity int) int
 		UpdatedBy                             func(childComplexity int) int
 		UpdatedByImpersonator                 func(childComplexity int) int
+		VatNumber                             func(childComplexity int) int
 		VendorMetadata                        func(childComplexity int) int
 		VendorRiskScores                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VendorRiskScoreOrder, where *generated.VendorRiskScoreWhereInput) int
 		Vulnerabilities                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VulnerabilityOrder, where *generated.VulnerabilityWhereInput) int
@@ -3807,6 +3909,7 @@ type ComplexityRoot struct {
 		CreateTemplate                           func(childComplexity int, input generated.CreateTemplateInput, templateFiles []*graphql.Upload, templateFilesMetadata []*model.FileMetadataInput) int
 		CreateTrustCenter                        func(childComplexity int, input generated.CreateTrustCenterInput) int
 		CreateTrustCenterCompliance              func(childComplexity int, input generated.CreateTrustCenterComplianceInput) int
+		CreateTrustCenterControlFromControl      func(childComplexity int, controlID string, trustCenterVisibility *enums.TrustCenterControlVisibility) int
 		CreateTrustCenterDoc                     func(childComplexity int, input generated.CreateTrustCenterDocInput, trustCenterDocFile graphql.Upload, trustCenterDocFileMetadata *model.FileMetadataInput) int
 		CreateTrustCenterDomain                  func(childComplexity int, input model.CreateTrustCenterDomainInput) int
 		CreateTrustCenterEntity                  func(childComplexity int, input generated.CreateTrustCenterEntityInput, logoFile *graphql.Upload, logoFileMetadata *model.FileMetadataInput) int
@@ -3924,6 +4027,7 @@ type ComplexityRoot struct {
 		DeleteNote                               func(childComplexity int, id string) int
 		DeleteNotificationPreference             func(childComplexity int, id string) int
 		DeleteNotificationTemplate               func(childComplexity int, id string) int
+		DeleteOauthGrant                         func(childComplexity int, id string) int
 		DeleteOrgMembership                      func(childComplexity int, id string) int
 		DeleteOrganization                       func(childComplexity int, id string) int
 		DeleteOrganizationBrandingSetting        func(childComplexity int, id string) int
@@ -4089,6 +4193,7 @@ type ComplexityRoot struct {
 		UpdateControl                            func(childComplexity int, id string, input generated.UpdateControlInput) int
 		UpdateControlComment                     func(childComplexity int, id string, input generated.UpdateNoteInput, noteFiles []*graphql.Upload, noteFilesMetadata []*model.FileMetadataInput) int
 		UpdateControlImplementation              func(childComplexity int, id string, input generated.UpdateControlImplementationInput) int
+		UpdateControlImplementationComment       func(childComplexity int, id string, input generated.UpdateNoteInput, noteFiles []*graphql.Upload, noteFilesMetadata []*model.FileMetadataInput) int
 		UpdateControlObjective                   func(childComplexity int, id string, input generated.UpdateControlObjectiveInput) int
 		UpdateCustomDomain                       func(childComplexity int, id string, input generated.UpdateCustomDomainInput) int
 		UpdateCustomTypeEnum                     func(childComplexity int, id string, input generated.UpdateCustomTypeEnumInput) int
@@ -4122,6 +4227,7 @@ type ComplexityRoot struct {
 		UpdateNotification                       func(childComplexity int, id string, input generated.UpdateNotificationInput) int
 		UpdateNotificationPreference             func(childComplexity int, id string, input generated.UpdateNotificationPreferenceInput) int
 		UpdateNotificationTemplate               func(childComplexity int, id string, input generated.UpdateNotificationTemplateInput) int
+		UpdateOauthGrant                         func(childComplexity int, id string, input generated.UpdateOauthGrantInput) int
 		UpdateOrgMembership                      func(childComplexity int, id string, input generated.UpdateOrgMembershipInput) int
 		UpdateOrganization                       func(childComplexity int, id string, input generated.UpdateOrganizationInput, avatarFile *graphql.Upload, avatarFileMetadata *model.FileMetadataInput) int
 		UpdateOrganizationBrandingSetting        func(childComplexity int, id string, input generated.UpdateOrganizationBrandingSettingInput) int
@@ -4254,6 +4360,7 @@ type ComplexityRoot struct {
 
 	Note struct {
 		Control               func(childComplexity int) int
+		ControlImplementation func(childComplexity int) int
 		CreatedAt             func(childComplexity int) int
 		CreatedBy             func(childComplexity int) int
 		Discussion            func(childComplexity int) int
@@ -4499,6 +4606,53 @@ type ComplexityRoot struct {
 		Notification func(childComplexity int) int
 	}
 
+	OauthGrant struct {
+		AccessLevel           func(childComplexity int) int
+		ClientID              func(childComplexity int) int
+		ClientName            func(childComplexity int) int
+		ClientURI             func(childComplexity int) int
+		CreatedAt             func(childComplexity int) int
+		CreatedBy             func(childComplexity int) int
+		ID                    func(childComplexity int) int
+		InstalledByUserID     func(childComplexity int) int
+		IsActive              func(childComplexity int) int
+		Kind                  func(childComplexity int) int
+		LastUsedAt            func(childComplexity int) int
+		LogoURI               func(childComplexity int) int
+		Owner                 func(childComplexity int) int
+		OwnerID               func(childComplexity int) int
+		RevokedAt             func(childComplexity int) int
+		RevokedBy             func(childComplexity int) int
+		RevokedReason         func(childComplexity int) int
+		SSOAuthorizations     func(childComplexity int) int
+		Scopes                func(childComplexity int) int
+		Tags                  func(childComplexity int) int
+		UpdatedAt             func(childComplexity int) int
+		UpdatedBy             func(childComplexity int) int
+		UpdatedByImpersonator func(childComplexity int) int
+		User                  func(childComplexity int) int
+		UserID                func(childComplexity int) int
+	}
+
+	OauthGrantConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	OauthGrantDeletePayload struct {
+		DeletedID func(childComplexity int) int
+	}
+
+	OauthGrantEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	OauthGrantUpdatePayload struct {
+		OauthGrant func(childComplexity int) int
+	}
+
 	Onboarding struct {
 		CompanyDetails func(childComplexity int) int
 		CompanyName    func(childComplexity int) int
@@ -4523,6 +4677,7 @@ type ComplexityRoot struct {
 		CreatedBy             func(childComplexity int) int
 		Events                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EventOrder, where *generated.EventWhereInput) int
 		ID                    func(childComplexity int) int
+		IsDeleted             func(childComplexity int) int
 		Organization          func(childComplexity int) int
 		OrganizationID        func(childComplexity int) int
 		Role                  func(childComplexity int) int
@@ -4670,6 +4825,7 @@ type ComplexityRoot struct {
 		NarrativeCreators                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		NoteCreators                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		NotificationTemplateCreators       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
+		OauthGrantCreators                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		OrgMembershipCreators              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		OrgSubscriptions                   func(childComplexity int) int
 		Parent                             func(childComplexity int) int
@@ -4954,6 +5110,7 @@ type ComplexityRoot struct {
 		BusinessOwnerUserID            func(childComplexity int) int
 		BusinessPurpose                func(childComplexity int) int
 		ContainsPii                    func(childComplexity int) int
+		ControlImplementations         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlImplementationOrder, where *generated.ControlImplementationWhereInput) int
 		Controls                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput) int
 		CostCenter                     func(childComplexity int) int
 		CreatedAt                      func(childComplexity int) int
@@ -5015,6 +5172,7 @@ type ComplexityRoot struct {
 		PlatformOwnerID                func(childComplexity int) int
 		PurchaseDate                   func(childComplexity int) int
 		Region                         func(childComplexity int) int
+		Reviews                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReviewOrder, where *generated.ReviewWhereInput) int
 		Risks                          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RiskOrder, where *generated.RiskWhereInput) int
 		Scans                          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ScanOrder, where *generated.ScanWhereInput) int
 		Scope                          func(childComplexity int) int
@@ -5389,6 +5547,7 @@ type ComplexityRoot struct {
 		ControlCategoriesByFramework    func(childComplexity int, orderBy []*model.ControlCategoryOrder, where *generated.ControlWhereInput) int
 		ControlDiff                     func(childComplexity int, input model.ControlDiffInput) int
 		ControlImplementation           func(childComplexity int, id string) int
+		ControlImplementationSearch     func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		ControlImplementations          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlImplementationOrder, where *generated.ControlImplementationWhereInput) int
 		ControlObjective                func(childComplexity int, id string) int
 		ControlObjectiveSearch          func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
@@ -5399,18 +5558,22 @@ type ComplexityRoot struct {
 		ControlSubcategories            func(childComplexity int) int
 		ControlSubcategoriesByFramework func(childComplexity int, orderBy []*model.ControlCategoryOrder, where *generated.ControlWhereInput) int
 		Controls                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput) int
+		ControlsGroupBy                 func(childComplexity int, field model.ControlGroupByField, where *generated.ControlWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		ControlsGroupByCategory         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput, category *string) int
 		CustomDomain                    func(childComplexity int, id string) int
 		CustomDomains                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CustomDomainOrder, where *generated.CustomDomainWhereInput) int
 		CustomTypeEnum                  func(childComplexity int, id string) int
 		CustomTypeEnumSearch            func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		CustomTypeEnums                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CustomTypeEnumOrder, where *generated.CustomTypeEnumWhereInput) int
+		CustomTypeEnumsGroupBy          func(childComplexity int, field model.CustomTypeEnumGroupByField, where *generated.CustomTypeEnumWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		DNSVerification                 func(childComplexity int, id string) int
 		DNSVerifications                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DNSVerificationOrder, where *generated.DNSVerificationWhereInput) int
 		DirectoryAccount                func(childComplexity int, id string) int
 		DirectoryAccounts               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryAccountOrder, where *generated.DirectoryAccountWhereInput) int
+		DirectoryAccountsGroupBy        func(childComplexity int, field model.DirectoryAccountGroupByField, where *generated.DirectoryAccountWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		DirectoryGroup                  func(childComplexity int, id string) int
 		DirectoryGroups                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryGroupOrder, where *generated.DirectoryGroupWhereInput) int
+		DirectoryGroupsGroupBy          func(childComplexity int, field model.DirectoryGroupGroupByField, where *generated.DirectoryGroupWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		DirectoryMembership             func(childComplexity int, id string) int
 		DirectoryMemberships            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryMembershipOrder, where *generated.DirectoryMembershipWhereInput) int
 		Discussion                      func(childComplexity int, id string) int
@@ -5480,6 +5643,8 @@ type ComplexityRoot struct {
 		NotificationTemplate            func(childComplexity int, id string) int
 		NotificationTemplateSearch      func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		NotificationTemplates           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NotificationTemplateOrder, where *generated.NotificationTemplateWhereInput) int
+		OauthGrant                      func(childComplexity int, id string) int
+		OauthGrants                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.OauthGrantOrder, where *generated.OauthGrantWhereInput) int
 		OrgMembership                   func(childComplexity int, id string) int
 		OrgMemberships                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.OrgMembershipOrder, where *generated.OrgMembershipWhereInput) int
 		OrgSubscription                 func(childComplexity int, id string) int
@@ -5516,9 +5681,12 @@ type ComplexityRoot struct {
 		Review                          func(childComplexity int, id string) int
 		ReviewSearch                    func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Reviews                         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReviewOrder, where *generated.ReviewWhereInput) int
+		ReviewsGroupBy                  func(childComplexity int, field model.ReviewGroupByField, where *generated.ReviewWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Risk                            func(childComplexity int, id string) int
+		RiskScoringMatrix               func(childComplexity int) int
 		RiskSearch                      func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Risks                           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RiskOrder, where *generated.RiskWhereInput) int
+		RisksGroupBy                    func(childComplexity int, field model.RiskGroupByField, where *generated.RiskWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		SLADefinition                   func(childComplexity int, id string) int
 		SLADefinitions                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SLADefinitionOrder, where *generated.SLADefinitionWhereInput) int
 		Scan                            func(childComplexity int, id string) int
@@ -5535,6 +5703,7 @@ type ComplexityRoot struct {
 		Subcontrol                      func(childComplexity int, id string) int
 		SubcontrolSearch                func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Subcontrols                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubcontrolOrder, where *generated.SubcontrolWhereInput) int
+		SubcontrolsGroupBy              func(childComplexity int, field model.SubcontrolGroupByField, where *generated.SubcontrolWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Subprocessor                    func(childComplexity int, id string) int
 		SubprocessorSearch              func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Subprocessors                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubprocessorOrder, where *generated.SubprocessorWhereInput) int
@@ -5584,6 +5753,7 @@ type ComplexityRoot struct {
 		VendorScoringConfig             func(childComplexity int, id string) int
 		VendorScoringConfigs            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VendorScoringConfigOrder, where *generated.VendorScoringConfigWhereInput) int
 		Vulnerabilities                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VulnerabilityOrder, where *generated.VulnerabilityWhereInput) int
+		VulnerabilitiesGroupBy          func(childComplexity int, field model.VulnerabilityGroupByField, where *generated.VulnerabilityWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Vulnerability                   func(childComplexity int, id string) int
 		VulnerabilitySearch             func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		VulnerabilitySummary            func(childComplexity int, where *generated.VulnerabilityWhereInput) int
@@ -5830,68 +6000,100 @@ type ComplexityRoot struct {
 	}
 
 	Review struct {
-		ActionPlans             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ActionPlanOrder, where *generated.ActionPlanWhereInput) int
-		Approved                func(childComplexity int) int
-		ApprovedAt              func(childComplexity int) int
-		Assets                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssetOrder, where *generated.AssetWhereInput) int
-		BlockedGroups           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
-		Category                func(childComplexity int) int
-		Classification          func(childComplexity int) int
-		Comments                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NoteOrder, where *generated.NoteWhereInput) int
-		Controls                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput) int
-		CreatedAt               func(childComplexity int) int
-		CreatedBy               func(childComplexity int) int
-		Details                 func(childComplexity int) int
-		Editors                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
-		Entities                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EntityOrder, where *generated.EntityWhereInput) int
-		Environment             func(childComplexity int) int
-		EnvironmentID           func(childComplexity int) int
-		EnvironmentName         func(childComplexity int) int
-		ExternalID              func(childComplexity int) int
-		ExternalOwnerID         func(childComplexity int) int
-		ExternalURI             func(childComplexity int) int
-		Files                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.FileOrder, where *generated.FileWhereInput) int
-		Findings                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.FindingOrder, where *generated.FindingWhereInput) int
-		ID                      func(childComplexity int) int
-		IntegrationRunID        func(childComplexity int) int
-		IntegrationRuns         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *generated.IntegrationRunOrder, where *generated.IntegrationRunWhereInput) int
-		Integrations            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.IntegrationOrder, where *generated.IntegrationWhereInput) int
-		InternalNotes           func(childComplexity int) int
-		InternalPolicies        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.InternalPolicyOrder, where *generated.InternalPolicyWhereInput) int
-		ManagedBy               func(childComplexity int) int
-		Metadata                func(childComplexity int) int
-		Owner                   func(childComplexity int) int
-		OwnerID                 func(childComplexity int) int
-		Programs                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ProgramOrder, where *generated.ProgramWhereInput) int
-		RawPayload              func(childComplexity int) int
-		Remediations            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RemediationOrder, where *generated.RemediationWhereInput) int
-		ReportedAt              func(childComplexity int) int
-		Reporter                func(childComplexity int) int
-		ReviewedAt              func(childComplexity int) int
-		Reviewer                func(childComplexity int) int
-		ReviewerID              func(childComplexity int) int
-		Risks                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RiskOrder, where *generated.RiskWhereInput) int
-		Scope                   func(childComplexity int) int
-		ScopeID                 func(childComplexity int) int
-		ScopeName               func(childComplexity int) int
-		Source                  func(childComplexity int) int
-		SourceDefinitionID      func(childComplexity int) int
-		SourceDefinitionVersion func(childComplexity int) int
-		SourceInstanceID        func(childComplexity int) int
-		SourceKey               func(childComplexity int) int
-		State                   func(childComplexity int) int
-		Status                  func(childComplexity int) int
-		Subcontrols             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubcontrolOrder, where *generated.SubcontrolWhereInput) int
-		Summary                 func(childComplexity int) int
-		SystemInternalID        func(childComplexity int) int
-		SystemOwned             func(childComplexity int) int
-		Tags                    func(childComplexity int) int
-		Tasks                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TaskOrder, where *generated.TaskWhereInput) int
-		Title                   func(childComplexity int) int
-		UpdatedAt               func(childComplexity int) int
-		UpdatedBy               func(childComplexity int) int
-		UpdatedByImpersonator   func(childComplexity int) int
-		Vulnerabilities         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VulnerabilityOrder, where *generated.VulnerabilityWhereInput) int
+		ActionPlans                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ActionPlanOrder, where *generated.ActionPlanWhereInput) int
+		Approved                      func(childComplexity int) int
+		ApprovedAt                    func(childComplexity int) int
+		Assets                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssetOrder, where *generated.AssetWhereInput) int
+		BlockedGroups                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
+		Category                      func(childComplexity int) int
+		Classification                func(childComplexity int) int
+		Comments                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NoteOrder, where *generated.NoteWhereInput) int
+		Controls                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput) int
+		CreatedAt                     func(childComplexity int) int
+		CreatedBy                     func(childComplexity int) int
+		DelegateGroup                 func(childComplexity int) int
+		DelegateGroupID               func(childComplexity int) int
+		DelegateIdentityHolder        func(childComplexity int) int
+		DelegateIdentityHolderID      func(childComplexity int) int
+		DelegateName                  func(childComplexity int) int
+		DelegateUser                  func(childComplexity int) int
+		DelegateUserID                func(childComplexity int) int
+		Details                       func(childComplexity int) int
+		Editors                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
+		Entities                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EntityOrder, where *generated.EntityWhereInput) int
+		Environment                   func(childComplexity int) int
+		EnvironmentID                 func(childComplexity int) int
+		EnvironmentName               func(childComplexity int) int
+		ExternalID                    func(childComplexity int) int
+		ExternalOwnerID               func(childComplexity int) int
+		ExternalURI                   func(childComplexity int) int
+		Files                         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.FileOrder, where *generated.FileWhereInput) int
+		Findings                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.FindingOrder, where *generated.FindingWhereInput) int
+		ID                            func(childComplexity int) int
+		IntegrationRunID              func(childComplexity int) int
+		IntegrationRuns               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *generated.IntegrationRunOrder, where *generated.IntegrationRunWhereInput) int
+		Integrations                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.IntegrationOrder, where *generated.IntegrationWhereInput) int
+		InternalNotes                 func(childComplexity int) int
+		InternalOwner                 func(childComplexity int) int
+		InternalOwnerGroup            func(childComplexity int) int
+		InternalOwnerGroupID          func(childComplexity int) int
+		InternalOwnerIdentityHolder   func(childComplexity int) int
+		InternalOwnerIdentityHolderID func(childComplexity int) int
+		InternalOwnerUser             func(childComplexity int) int
+		InternalOwnerUserID           func(childComplexity int) int
+		InternalPolicies              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.InternalPolicyOrder, where *generated.InternalPolicyWhereInput) int
+		ManagedBy                     func(childComplexity int) int
+		Metadata                      func(childComplexity int) int
+		Owner                         func(childComplexity int) int
+		OwnerID                       func(childComplexity int) int
+		Platforms                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.PlatformOrder, where *generated.PlatformWhereInput) int
+		Programs                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ProgramOrder, where *generated.ProgramWhereInput) int
+		RawPayload                    func(childComplexity int) int
+		Remediations                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RemediationOrder, where *generated.RemediationWhereInput) int
+		ReportedAt                    func(childComplexity int) int
+		Reporter                      func(childComplexity int) int
+		ReviewClassification          func(childComplexity int) int
+		ReviewClassificationID        func(childComplexity int) int
+		ReviewClassificationName      func(childComplexity int) int
+		ReviewKind                    func(childComplexity int) int
+		ReviewKindID                  func(childComplexity int) int
+		ReviewKindName                func(childComplexity int) int
+		ReviewState                   func(childComplexity int) int
+		ReviewStateID                 func(childComplexity int) int
+		ReviewStateName               func(childComplexity int) int
+		ReviewedAt                    func(childComplexity int) int
+		ReviewedBy                    func(childComplexity int) int
+		ReviewedByGroup               func(childComplexity int) int
+		ReviewedByGroupID             func(childComplexity int) int
+		ReviewedByIdentityHolder      func(childComplexity int) int
+		ReviewedByIdentityHolderID    func(childComplexity int) int
+		ReviewedByUser                func(childComplexity int) int
+		ReviewedByUserID              func(childComplexity int) int
+		Reviewer                      func(childComplexity int) int
+		ReviewerID                    func(childComplexity int) int
+		Risks                         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RiskOrder, where *generated.RiskWhereInput) int
+		Scope                         func(childComplexity int) int
+		ScopeID                       func(childComplexity int) int
+		ScopeName                     func(childComplexity int) int
+		Source                        func(childComplexity int) int
+		SourceDefinitionID            func(childComplexity int) int
+		SourceDefinitionVersion       func(childComplexity int) int
+		SourceInstanceID              func(childComplexity int) int
+		SourceKey                     func(childComplexity int) int
+		State                         func(childComplexity int) int
+		Status                        func(childComplexity int) int
+		Subcontrols                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubcontrolOrder, where *generated.SubcontrolWhereInput) int
+		Summary                       func(childComplexity int) int
+		SystemDetails                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SystemDetailOrder, where *generated.SystemDetailWhereInput) int
+		SystemInternalID              func(childComplexity int) int
+		SystemOwned                   func(childComplexity int) int
+		Tags                          func(childComplexity int) int
+		Tasks                         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TaskOrder, where *generated.TaskWhereInput) int
+		Title                         func(childComplexity int) int
+		UpdatedAt                     func(childComplexity int) int
+		UpdatedBy                     func(childComplexity int) int
+		UpdatedByImpersonator         func(childComplexity int) int
+		Vulnerabilities               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VulnerabilityOrder, where *generated.VulnerabilityWhereInput) int
 	}
 
 	ReviewBulkCreatePayload struct {
@@ -5926,6 +6128,23 @@ type ComplexityRoot struct {
 	}
 
 	ReviewEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	ReviewGroupByBucket struct {
+		Count   func(childComplexity int) int
+		Key     func(childComplexity int) int
+		Reviews func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReviewOrder) int
+	}
+
+	ReviewGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	ReviewGroupByEdge struct {
 		Cursor func(childComplexity int) int
 		Node   func(childComplexity int) int
 	}
@@ -5991,6 +6210,8 @@ type ComplexityRoot struct {
 		Procedures                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ProcedureOrder, where *generated.ProcedureWhereInput) int
 		Programs                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ProgramOrder, where *generated.ProgramWhereInput) int
 		Remediations                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RemediationOrder, where *generated.RemediationWhereInput) int
+		ResidualImpact              func(childComplexity int) int
+		ResidualLikelihood          func(childComplexity int) int
 		ResidualScore               func(childComplexity int) int
 		ReviewFrequency             func(childComplexity int) int
 		ReviewRequired              func(childComplexity int) int
@@ -6066,6 +6287,23 @@ type ComplexityRoot struct {
 	}
 
 	RiskEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	RiskGroupByBucket struct {
+		Count func(childComplexity int) int
+		Key   func(childComplexity int) int
+		Risks func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RiskOrder) int
+	}
+
+	RiskGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	RiskGroupByEdge struct {
 		Cursor func(childComplexity int) int
 		Node   func(childComplexity int) int
 	}
@@ -6251,49 +6489,50 @@ type ComplexityRoot struct {
 	}
 
 	SearchResults struct {
-		ActionPlans           func(childComplexity int) int
-		AssessmentResponses   func(childComplexity int) int
-		Assessments           func(childComplexity int) int
-		Assets                func(childComplexity int) int
-		CampaignTargets       func(childComplexity int) int
-		Campaigns             func(childComplexity int) int
-		Contacts              func(childComplexity int) int
-		ControlObjectives     func(childComplexity int) int
-		Controls              func(childComplexity int) int
-		CustomTypeEnums       func(childComplexity int) int
-		EmailTemplates        func(childComplexity int) int
-		Entities              func(childComplexity int) int
-		Evidences             func(childComplexity int) int
-		Findings              func(childComplexity int) int
-		Groups                func(childComplexity int) int
-		IdentityHolders       func(childComplexity int) int
-		Integrations          func(childComplexity int) int
-		InternalPolicies      func(childComplexity int) int
-		Invites               func(childComplexity int) int
-		Narratives            func(childComplexity int) int
-		NotificationTemplates func(childComplexity int) int
-		Organizations         func(childComplexity int) int
-		Page                  func(childComplexity int) int
-		Platforms             func(childComplexity int) int
-		Procedures            func(childComplexity int) int
-		Programs              func(childComplexity int) int
-		Remediations          func(childComplexity int) int
-		Reports               func(childComplexity int) int
-		Reviews               func(childComplexity int) int
-		Risks                 func(childComplexity int) int
-		Scans                 func(childComplexity int) int
-		SearchContext         func(childComplexity int) int
-		Standards             func(childComplexity int) int
-		Subcontrols           func(childComplexity int) int
-		Subprocessors         func(childComplexity int) int
-		Subscribers           func(childComplexity int) int
-		SystemDetails         func(childComplexity int) int
-		TagDefinitions        func(childComplexity int) int
-		Tasks                 func(childComplexity int) int
-		Templates             func(childComplexity int) int
-		TotalCount            func(childComplexity int) int
-		TrustCenterEntities   func(childComplexity int) int
-		Vulnerabilities       func(childComplexity int) int
+		ActionPlans            func(childComplexity int) int
+		AssessmentResponses    func(childComplexity int) int
+		Assessments            func(childComplexity int) int
+		Assets                 func(childComplexity int) int
+		CampaignTargets        func(childComplexity int) int
+		Campaigns              func(childComplexity int) int
+		Contacts               func(childComplexity int) int
+		ControlImplementations func(childComplexity int) int
+		ControlObjectives      func(childComplexity int) int
+		Controls               func(childComplexity int) int
+		CustomTypeEnums        func(childComplexity int) int
+		EmailTemplates         func(childComplexity int) int
+		Entities               func(childComplexity int) int
+		Evidences              func(childComplexity int) int
+		Findings               func(childComplexity int) int
+		Groups                 func(childComplexity int) int
+		IdentityHolders        func(childComplexity int) int
+		Integrations           func(childComplexity int) int
+		InternalPolicies       func(childComplexity int) int
+		Invites                func(childComplexity int) int
+		Narratives             func(childComplexity int) int
+		NotificationTemplates  func(childComplexity int) int
+		Organizations          func(childComplexity int) int
+		Page                   func(childComplexity int) int
+		Platforms              func(childComplexity int) int
+		Procedures             func(childComplexity int) int
+		Programs               func(childComplexity int) int
+		Remediations           func(childComplexity int) int
+		Reports                func(childComplexity int) int
+		Reviews                func(childComplexity int) int
+		Risks                  func(childComplexity int) int
+		Scans                  func(childComplexity int) int
+		SearchContext          func(childComplexity int) int
+		Standards              func(childComplexity int) int
+		Subcontrols            func(childComplexity int) int
+		Subprocessors          func(childComplexity int) int
+		Subscribers            func(childComplexity int) int
+		SystemDetails          func(childComplexity int) int
+		TagDefinitions         func(childComplexity int) int
+		Tasks                  func(childComplexity int) int
+		Templates              func(childComplexity int) int
+		TotalCount             func(childComplexity int) int
+		TrustCenterEntities    func(childComplexity int) int
+		Vulnerabilities        func(childComplexity int) int
 	}
 
 	SearchSnippet struct {
@@ -6567,6 +6806,23 @@ type ComplexityRoot struct {
 		Node   func(childComplexity int) int
 	}
 
+	SubcontrolGroupByBucket struct {
+		Count       func(childComplexity int) int
+		Key         func(childComplexity int) int
+		Subcontrols func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubcontrolOrder) int
+	}
+
+	SubcontrolGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	SubcontrolGroupByEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
 	SubcontrolUpdatePayload struct {
 		Subcontrol func(childComplexity int) int
 	}
@@ -6698,6 +6954,7 @@ type ComplexityRoot struct {
 	SystemDetail struct {
 		Assets                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssetOrder, where *generated.AssetWhereInput) int
 		AuthorizationBoundary   func(childComplexity int) int
+		ControlImplementations  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlImplementationOrder, where *generated.ControlImplementationWhereInput) int
 		CreatedAt               func(childComplexity int) int
 		CreatedBy               func(childComplexity int) int
 		Description             func(childComplexity int) int
@@ -6714,6 +6971,7 @@ type ComplexityRoot struct {
 		OwnerID                 func(childComplexity int) int
 		Platforms               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.PlatformOrder, where *generated.PlatformWhereInput) int
 		Programs                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ProgramOrder, where *generated.ProgramWhereInput) int
+		Reviews                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReviewOrder, where *generated.ReviewWhereInput) int
 		RevisionHistory         func(childComplexity int) int
 		SensitivityLevel        func(childComplexity int) int
 		SourceDefinitionID      func(childComplexity int) int
@@ -8040,6 +8298,23 @@ type ComplexityRoot struct {
 	}
 
 	VulnerabilityEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	VulnerabilityGroupByBucket struct {
+		Count           func(childComplexity int) int
+		Key             func(childComplexity int) int
+		Vulnerabilities func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VulnerabilityOrder) int
+	}
+
+	VulnerabilityGroupByConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	VulnerabilityGroupByEdge struct {
 		Cursor func(childComplexity int) int
 		Node   func(childComplexity int) int
 	}
@@ -13673,6 +13948,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.ControlGroup.Controls(childComplexity), true
 
+	case "ControlGroupByBucket.controls":
+		if e.ComplexityRoot.ControlGroupByBucket.Controls == nil {
+			break
+		}
+
+		args, err := ec.field_ControlGroupByBucket_controls_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.ControlGroupByBucket.Controls(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.ControlOrder)), true
+	case "ControlGroupByBucket.count":
+		if e.ComplexityRoot.ControlGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlGroupByBucket.Count(childComplexity), true
+	case "ControlGroupByBucket.key":
+		if e.ComplexityRoot.ControlGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlGroupByBucket.Key(childComplexity), true
+
+	case "ControlGroupByConnection.edges":
+		if e.ComplexityRoot.ControlGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlGroupByConnection.Edges(childComplexity), true
+	case "ControlGroupByConnection.pageInfo":
+		if e.ComplexityRoot.ControlGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlGroupByConnection.PageInfo(childComplexity), true
+	case "ControlGroupByConnection.totalCount":
+		if e.ComplexityRoot.ControlGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlGroupByConnection.TotalCount(childComplexity), true
+
+	case "ControlGroupByEdge.cursor":
+		if e.ComplexityRoot.ControlGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlGroupByEdge.Cursor(childComplexity), true
+	case "ControlGroupByEdge.node":
+		if e.ComplexityRoot.ControlGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlGroupByEdge.Node(childComplexity), true
+
 	case "ControlGroupConnection.edges":
 		if e.ComplexityRoot.ControlGroupConnection.Edges == nil {
 			break
@@ -13704,6 +14035,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementation.BlockedGroups(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.GroupOrder), args["where"].(*generated.GroupWhereInput)), true
+	case "ControlImplementation.comments":
+		if e.ComplexityRoot.ControlImplementation.Comments == nil {
+			break
+		}
+
+		args, err := ec.field_ControlImplementation_comments_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.ControlImplementation.Comments(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.NoteOrder), args["where"].(*generated.NoteWhereInput)), true
 	case "ControlImplementation.controls":
 		if e.ComplexityRoot.ControlImplementation.Controls == nil {
 			break
@@ -13727,6 +14069,48 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementation.CreatedBy(childComplexity), true
+	case "ControlImplementation.delegateGroup":
+		if e.ComplexityRoot.ControlImplementation.DelegateGroup == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.DelegateGroup(childComplexity), true
+	case "ControlImplementation.delegateGroupID":
+		if e.ComplexityRoot.ControlImplementation.DelegateGroupID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.DelegateGroupID(childComplexity), true
+	case "ControlImplementation.delegateIdentityHolder":
+		if e.ComplexityRoot.ControlImplementation.DelegateIdentityHolder == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.DelegateIdentityHolder(childComplexity), true
+	case "ControlImplementation.delegateIdentityHolderID":
+		if e.ComplexityRoot.ControlImplementation.DelegateIdentityHolderID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.DelegateIdentityHolderID(childComplexity), true
+	case "ControlImplementation.delegateName":
+		if e.ComplexityRoot.ControlImplementation.DelegateName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.DelegateName(childComplexity), true
+	case "ControlImplementation.delegateUser":
+		if e.ComplexityRoot.ControlImplementation.DelegateUser == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.DelegateUser(childComplexity), true
+	case "ControlImplementation.delegateUserID":
+		if e.ComplexityRoot.ControlImplementation.DelegateUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.DelegateUserID(childComplexity), true
 	case "ControlImplementation.details":
 		if e.ComplexityRoot.ControlImplementation.Details == nil {
 			break
@@ -13750,6 +14134,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementation.Editors(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.GroupOrder), args["where"].(*generated.GroupWhereInput)), true
+	case "ControlImplementation.evidence":
+		if e.ComplexityRoot.ControlImplementation.Evidence == nil {
+			break
+		}
+
+		args, err := ec.field_ControlImplementation_evidence_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.ControlImplementation.Evidence(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.EvidenceOrder), args["where"].(*generated.EvidenceWhereInput)), true
 	case "ControlImplementation.externalID":
 		if e.ComplexityRoot.ControlImplementation.ExternalID == nil {
 			break
@@ -13791,6 +14186,48 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementation.InternalNotes(childComplexity), true
+	case "ControlImplementation.internalOwner":
+		if e.ComplexityRoot.ControlImplementation.InternalOwner == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.InternalOwner(childComplexity), true
+	case "ControlImplementation.internalOwnerGroup":
+		if e.ComplexityRoot.ControlImplementation.InternalOwnerGroup == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.InternalOwnerGroup(childComplexity), true
+	case "ControlImplementation.internalOwnerGroupID":
+		if e.ComplexityRoot.ControlImplementation.InternalOwnerGroupID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.InternalOwnerGroupID(childComplexity), true
+	case "ControlImplementation.internalOwnerIdentityHolder":
+		if e.ComplexityRoot.ControlImplementation.InternalOwnerIdentityHolder == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.InternalOwnerIdentityHolder(childComplexity), true
+	case "ControlImplementation.internalOwnerIdentityHolderID":
+		if e.ComplexityRoot.ControlImplementation.InternalOwnerIdentityHolderID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.InternalOwnerIdentityHolderID(childComplexity), true
+	case "ControlImplementation.internalOwnerUser":
+		if e.ComplexityRoot.ControlImplementation.InternalOwnerUser == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.InternalOwnerUser(childComplexity), true
+	case "ControlImplementation.internalOwnerUserID":
+		if e.ComplexityRoot.ControlImplementation.InternalOwnerUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.InternalOwnerUserID(childComplexity), true
 	case "ControlImplementation.managedBy":
 		if e.ComplexityRoot.ControlImplementation.ManagedBy == nil {
 			break
@@ -13809,6 +14246,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementation.OwnerID(childComplexity), true
+	case "ControlImplementation.platforms":
+		if e.ComplexityRoot.ControlImplementation.Platforms == nil {
+			break
+		}
+
+		args, err := ec.field_ControlImplementation_platforms_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.ControlImplementation.Platforms(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.PlatformOrder), args["where"].(*generated.PlatformWhereInput)), true
 	case "ControlImplementation.sourceDefinitionID":
 		if e.ComplexityRoot.ControlImplementation.SourceDefinitionID == nil {
 			break
@@ -13850,6 +14298,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementation.Subcontrols(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.SubcontrolOrder), args["where"].(*generated.SubcontrolWhereInput)), true
+	case "ControlImplementation.systemDetails":
+		if e.ComplexityRoot.ControlImplementation.SystemDetails == nil {
+			break
+		}
+
+		args, err := ec.field_ControlImplementation_systemDetails_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.ControlImplementation.SystemDetails(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.SystemDetailOrder), args["where"].(*generated.SystemDetailWhereInput)), true
 	case "ControlImplementation.systemInternalID":
 		if e.ComplexityRoot.ControlImplementation.SystemInternalID == nil {
 			break
@@ -13879,6 +14338,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementation.Tasks(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.TaskOrder), args["where"].(*generated.TaskWhereInput)), true
+	case "ControlImplementation.title":
+		if e.ComplexityRoot.ControlImplementation.Title == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.Title(childComplexity), true
 	case "ControlImplementation.updatedAt":
 		if e.ComplexityRoot.ControlImplementation.UpdatedAt == nil {
 			break
@@ -15233,6 +15698,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.CustomTypeEnumEdge.Node(childComplexity), true
 
+	case "CustomTypeEnumGroupByBucket.count":
+		if e.ComplexityRoot.CustomTypeEnumGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByBucket.Count(childComplexity), true
+	case "CustomTypeEnumGroupByBucket.customTypeEnums":
+		if e.ComplexityRoot.CustomTypeEnumGroupByBucket.CustomTypeEnums == nil {
+			break
+		}
+
+		args, err := ec.field_CustomTypeEnumGroupByBucket_customTypeEnums_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByBucket.CustomTypeEnums(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.CustomTypeEnumOrder)), true
+	case "CustomTypeEnumGroupByBucket.key":
+		if e.ComplexityRoot.CustomTypeEnumGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByBucket.Key(childComplexity), true
+
+	case "CustomTypeEnumGroupByConnection.edges":
+		if e.ComplexityRoot.CustomTypeEnumGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByConnection.Edges(childComplexity), true
+	case "CustomTypeEnumGroupByConnection.pageInfo":
+		if e.ComplexityRoot.CustomTypeEnumGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByConnection.PageInfo(childComplexity), true
+	case "CustomTypeEnumGroupByConnection.totalCount":
+		if e.ComplexityRoot.CustomTypeEnumGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByConnection.TotalCount(childComplexity), true
+
+	case "CustomTypeEnumGroupByEdge.cursor":
+		if e.ComplexityRoot.CustomTypeEnumGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByEdge.Cursor(childComplexity), true
+	case "CustomTypeEnumGroupByEdge.node":
+		if e.ComplexityRoot.CustomTypeEnumGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CustomTypeEnumGroupByEdge.Node(childComplexity), true
+
 	case "CustomTypeEnumUpdatePayload.customTypeEnum":
 		if e.ComplexityRoot.CustomTypeEnumUpdatePayload.CustomTypeEnum == nil {
 			break
@@ -15865,6 +16386,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.DirectoryAccountEdge.Node(childComplexity), true
 
+	case "DirectoryAccountGroupByBucket.count":
+		if e.ComplexityRoot.DirectoryAccountGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByBucket.Count(childComplexity), true
+	case "DirectoryAccountGroupByBucket.directoryAccounts":
+		if e.ComplexityRoot.DirectoryAccountGroupByBucket.DirectoryAccounts == nil {
+			break
+		}
+
+		args, err := ec.field_DirectoryAccountGroupByBucket_directoryAccounts_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByBucket.DirectoryAccounts(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.DirectoryAccountOrder)), true
+	case "DirectoryAccountGroupByBucket.key":
+		if e.ComplexityRoot.DirectoryAccountGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByBucket.Key(childComplexity), true
+
+	case "DirectoryAccountGroupByConnection.edges":
+		if e.ComplexityRoot.DirectoryAccountGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByConnection.Edges(childComplexity), true
+	case "DirectoryAccountGroupByConnection.pageInfo":
+		if e.ComplexityRoot.DirectoryAccountGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByConnection.PageInfo(childComplexity), true
+	case "DirectoryAccountGroupByConnection.totalCount":
+		if e.ComplexityRoot.DirectoryAccountGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByConnection.TotalCount(childComplexity), true
+
+	case "DirectoryAccountGroupByEdge.cursor":
+		if e.ComplexityRoot.DirectoryAccountGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByEdge.Cursor(childComplexity), true
+	case "DirectoryAccountGroupByEdge.node":
+		if e.ComplexityRoot.DirectoryAccountGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryAccountGroupByEdge.Node(childComplexity), true
+
 	case "DirectoryAccountUpdatePayload.directoryAccount":
 		if e.ComplexityRoot.DirectoryAccountUpdatePayload.DirectoryAccount == nil {
 			break
@@ -16221,6 +16798,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.DirectoryGroupEdge.Node(childComplexity), true
+
+	case "DirectoryGroupGroupByBucket.count":
+		if e.ComplexityRoot.DirectoryGroupGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByBucket.Count(childComplexity), true
+	case "DirectoryGroupGroupByBucket.directoryGroups":
+		if e.ComplexityRoot.DirectoryGroupGroupByBucket.DirectoryGroups == nil {
+			break
+		}
+
+		args, err := ec.field_DirectoryGroupGroupByBucket_directoryGroups_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByBucket.DirectoryGroups(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.DirectoryGroupOrder)), true
+	case "DirectoryGroupGroupByBucket.key":
+		if e.ComplexityRoot.DirectoryGroupGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByBucket.Key(childComplexity), true
+
+	case "DirectoryGroupGroupByConnection.edges":
+		if e.ComplexityRoot.DirectoryGroupGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByConnection.Edges(childComplexity), true
+	case "DirectoryGroupGroupByConnection.pageInfo":
+		if e.ComplexityRoot.DirectoryGroupGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByConnection.PageInfo(childComplexity), true
+	case "DirectoryGroupGroupByConnection.totalCount":
+		if e.ComplexityRoot.DirectoryGroupGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByConnection.TotalCount(childComplexity), true
+
+	case "DirectoryGroupGroupByEdge.cursor":
+		if e.ComplexityRoot.DirectoryGroupGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByEdge.Cursor(childComplexity), true
+	case "DirectoryGroupGroupByEdge.node":
+		if e.ComplexityRoot.DirectoryGroupGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DirectoryGroupGroupByEdge.Node(childComplexity), true
 
 	case "DirectoryGroupUpdatePayload.directoryGroup":
 		if e.ComplexityRoot.DirectoryGroupUpdatePayload.DirectoryGroup == nil {
@@ -17390,6 +18023,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.EmailTemplateUpdatePayload.EmailTemplate(childComplexity), true
 
+	case "Entity.address":
+		if e.ComplexityRoot.Entity.Address == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Entity.Address(childComplexity), true
 	case "Entity.adopted":
 		if e.ComplexityRoot.Entity.Adopted == nil {
 			break
@@ -17607,6 +18246,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Entity.EmployerIdentityHolders(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.IdentityHolderOrder), args["where"].(*generated.IdentityHolderWhereInput)), true
+	case "Entity.entityCategory":
+		if e.ComplexityRoot.Entity.EntityCategory == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Entity.EntityCategory(childComplexity), true
+	case "Entity.entityCategoryID":
+		if e.ComplexityRoot.Entity.EntityCategoryID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Entity.EntityCategoryID(childComplexity), true
+	case "Entity.entityCategoryName":
+		if e.ComplexityRoot.Entity.EntityCategoryName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Entity.EntityCategoryName(childComplexity), true
 	case "Entity.entityRelationshipState":
 		if e.ComplexityRoot.Entity.EntityRelationshipState == nil {
 			break
@@ -18244,6 +18901,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Entity.UpdatedByImpersonator(childComplexity), true
+	case "Entity.vatNumber":
+		if e.ComplexityRoot.Entity.VatNumber == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Entity.VatNumber(childComplexity), true
 	case "Entity.vendorMetadata":
 		if e.ComplexityRoot.Entity.VendorMetadata == nil {
 			break
@@ -27867,6 +28530,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.CreateTrustCenterCompliance(childComplexity, args["input"].(generated.CreateTrustCenterComplianceInput)), true
+	case "Mutation.createTrustCenterControlFromControl":
+		if e.ComplexityRoot.Mutation.CreateTrustCenterControlFromControl == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createTrustCenterControlFromControl_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CreateTrustCenterControlFromControl(childComplexity, args["controlID"].(string), args["trustCenterVisibility"].(*enums.TrustCenterControlVisibility)), true
 	case "Mutation.createTrustCenterDoc":
 		if e.ComplexityRoot.Mutation.CreateTrustCenterDoc == nil {
 			break
@@ -29154,6 +29828,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.DeleteNotificationTemplate(childComplexity, args["id"].(string)), true
+	case "Mutation.deleteOauthGrant":
+		if e.ComplexityRoot.Mutation.DeleteOauthGrant == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteOauthGrant_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteOauthGrant(childComplexity, args["id"].(string)), true
 	case "Mutation.deleteOrgMembership":
 		if e.ComplexityRoot.Mutation.DeleteOrgMembership == nil {
 			break
@@ -30964,6 +31649,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.UpdateControlImplementation(childComplexity, args["id"].(string), args["input"].(generated.UpdateControlImplementationInput)), true
+	case "Mutation.updateControlImplementationComment":
+		if e.ComplexityRoot.Mutation.UpdateControlImplementationComment == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateControlImplementationComment_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateControlImplementationComment(childComplexity, args["id"].(string), args["input"].(generated.UpdateNoteInput), args["noteFiles"].([]*graphql.Upload), args["noteFilesMetadata"].([]*model.FileMetadataInput)), true
 	case "Mutation.updateControlObjective":
 		if e.ComplexityRoot.Mutation.UpdateControlObjective == nil {
 			break
@@ -31327,6 +32023,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.UpdateNotificationTemplate(childComplexity, args["id"].(string), args["input"].(generated.UpdateNotificationTemplateInput)), true
+	case "Mutation.updateOauthGrant":
+		if e.ComplexityRoot.Mutation.UpdateOauthGrant == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateOauthGrant_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateOauthGrant(childComplexity, args["id"].(string), args["input"].(generated.UpdateOauthGrantInput)), true
 	case "Mutation.updateOrgMembership":
 		if e.ComplexityRoot.Mutation.UpdateOrgMembership == nil {
 			break
@@ -32259,6 +32966,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Note.Control(childComplexity), true
+	case "Note.controlImplementation":
+		if e.ComplexityRoot.Note.ControlImplementation == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Note.ControlImplementation(childComplexity), true
 	case "Note.createdAt":
 		if e.ComplexityRoot.Note.CreatedAt == nil {
 			break
@@ -33291,6 +34004,203 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.NotificationUpdatePayload.Notification(childComplexity), true
 
+	case "OauthGrant.accessLevel":
+		if e.ComplexityRoot.OauthGrant.AccessLevel == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.AccessLevel(childComplexity), true
+	case "OauthGrant.clientID":
+		if e.ComplexityRoot.OauthGrant.ClientID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.ClientID(childComplexity), true
+	case "OauthGrant.clientName":
+		if e.ComplexityRoot.OauthGrant.ClientName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.ClientName(childComplexity), true
+	case "OauthGrant.clientURI":
+		if e.ComplexityRoot.OauthGrant.ClientURI == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.ClientURI(childComplexity), true
+	case "OauthGrant.createdAt":
+		if e.ComplexityRoot.OauthGrant.CreatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.CreatedAt(childComplexity), true
+	case "OauthGrant.createdBy":
+		if e.ComplexityRoot.OauthGrant.CreatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.CreatedBy(childComplexity), true
+	case "OauthGrant.id":
+		if e.ComplexityRoot.OauthGrant.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.ID(childComplexity), true
+	case "OauthGrant.installedByUserID":
+		if e.ComplexityRoot.OauthGrant.InstalledByUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.InstalledByUserID(childComplexity), true
+	case "OauthGrant.isActive":
+		if e.ComplexityRoot.OauthGrant.IsActive == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.IsActive(childComplexity), true
+	case "OauthGrant.kind":
+		if e.ComplexityRoot.OauthGrant.Kind == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.Kind(childComplexity), true
+	case "OauthGrant.lastUsedAt":
+		if e.ComplexityRoot.OauthGrant.LastUsedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.LastUsedAt(childComplexity), true
+	case "OauthGrant.logoURI":
+		if e.ComplexityRoot.OauthGrant.LogoURI == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.LogoURI(childComplexity), true
+	case "OauthGrant.owner":
+		if e.ComplexityRoot.OauthGrant.Owner == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.Owner(childComplexity), true
+	case "OauthGrant.ownerID":
+		if e.ComplexityRoot.OauthGrant.OwnerID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.OwnerID(childComplexity), true
+	case "OauthGrant.revokedAt":
+		if e.ComplexityRoot.OauthGrant.RevokedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.RevokedAt(childComplexity), true
+	case "OauthGrant.revokedBy":
+		if e.ComplexityRoot.OauthGrant.RevokedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.RevokedBy(childComplexity), true
+	case "OauthGrant.revokedReason":
+		if e.ComplexityRoot.OauthGrant.RevokedReason == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.RevokedReason(childComplexity), true
+	case "OauthGrant.ssoAuthorizations":
+		if e.ComplexityRoot.OauthGrant.SSOAuthorizations == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.SSOAuthorizations(childComplexity), true
+	case "OauthGrant.scopes":
+		if e.ComplexityRoot.OauthGrant.Scopes == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.Scopes(childComplexity), true
+	case "OauthGrant.tags":
+		if e.ComplexityRoot.OauthGrant.Tags == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.Tags(childComplexity), true
+	case "OauthGrant.updatedAt":
+		if e.ComplexityRoot.OauthGrant.UpdatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.UpdatedAt(childComplexity), true
+	case "OauthGrant.updatedBy":
+		if e.ComplexityRoot.OauthGrant.UpdatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.UpdatedBy(childComplexity), true
+	case "OauthGrant.updatedByImpersonator":
+		if e.ComplexityRoot.OauthGrant.UpdatedByImpersonator == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.UpdatedByImpersonator(childComplexity), true
+	case "OauthGrant.user":
+		if e.ComplexityRoot.OauthGrant.User == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.User(childComplexity), true
+	case "OauthGrant.userID":
+		if e.ComplexityRoot.OauthGrant.UserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrant.UserID(childComplexity), true
+
+	case "OauthGrantConnection.edges":
+		if e.ComplexityRoot.OauthGrantConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrantConnection.Edges(childComplexity), true
+	case "OauthGrantConnection.pageInfo":
+		if e.ComplexityRoot.OauthGrantConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrantConnection.PageInfo(childComplexity), true
+	case "OauthGrantConnection.totalCount":
+		if e.ComplexityRoot.OauthGrantConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrantConnection.TotalCount(childComplexity), true
+
+	case "OauthGrantDeletePayload.deletedID":
+		if e.ComplexityRoot.OauthGrantDeletePayload.DeletedID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrantDeletePayload.DeletedID(childComplexity), true
+
+	case "OauthGrantEdge.cursor":
+		if e.ComplexityRoot.OauthGrantEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrantEdge.Cursor(childComplexity), true
+	case "OauthGrantEdge.node":
+		if e.ComplexityRoot.OauthGrantEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrantEdge.Node(childComplexity), true
+
+	case "OauthGrantUpdatePayload.oauthGrant":
+		if e.ComplexityRoot.OauthGrantUpdatePayload.OauthGrant == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OauthGrantUpdatePayload.OauthGrant(childComplexity), true
+
 	case "Onboarding.companyDetails":
 		if e.ComplexityRoot.Onboarding.CompanyDetails == nil {
 			break
@@ -33400,6 +34310,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.OrgMembership.ID(childComplexity), true
+	case "OrgMembership.isDeleted":
+		if e.ComplexityRoot.OrgMembership.IsDeleted == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrgMembership.IsDeleted(childComplexity), true
 	case "OrgMembership.organization":
 		if e.ComplexityRoot.OrgMembership.Organization == nil {
 			break
@@ -34313,6 +35229,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Organization.NotificationTemplateCreators(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.GroupOrder), args["where"].(*generated.GroupWhereInput)), true
+	case "Organization.oauthGrantCreators":
+		if e.ComplexityRoot.Organization.OauthGrantCreators == nil {
+			break
+		}
+
+		args, err := ec.field_Organization_oauthGrantCreators_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Organization.OauthGrantCreators(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.GroupOrder), args["where"].(*generated.GroupWhereInput)), true
 	case "Organization.orgMembershipCreators":
 		if e.ComplexityRoot.Organization.OrgMembershipCreators == nil {
 			break
@@ -35735,6 +36662,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Platform.ContainsPii(childComplexity), true
+	case "Platform.controlImplementations":
+		if e.ComplexityRoot.Platform.ControlImplementations == nil {
+			break
+		}
+
+		args, err := ec.field_Platform_controlImplementations_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Platform.ControlImplementations(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.ControlImplementationOrder), args["where"].(*generated.ControlImplementationWhereInput)), true
 	case "Platform.controls":
 		if e.ComplexityRoot.Platform.Controls == nil {
 			break
@@ -36176,6 +37114,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Platform.Region(childComplexity), true
+	case "Platform.reviews":
+		if e.ComplexityRoot.Platform.Reviews == nil {
+			break
+		}
+
+		args, err := ec.field_Platform_reviews_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Platform.Reviews(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.ReviewOrder), args["where"].(*generated.ReviewWhereInput)), true
 	case "Platform.risks":
 		if e.ComplexityRoot.Platform.Risks == nil {
 			break
@@ -38249,6 +39198,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.ControlImplementation(childComplexity, args["id"].(string)), true
+	case "Query.controlImplementationSearch":
+		if e.ComplexityRoot.Query.ControlImplementationSearch == nil {
+			break
+		}
+
+		args, err := ec.field_Query_controlImplementationSearch_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.ControlImplementationSearch(childComplexity, args["query"].(string), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.controlImplementations":
 		if e.ComplexityRoot.Query.ControlImplementations == nil {
 			break
@@ -38354,6 +39314,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Controls(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.ControlOrder), args["where"].(*generated.ControlWhereInput)), true
+	case "Query.controlsGroupBy":
+		if e.ComplexityRoot.Query.ControlsGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_controlsGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.ControlsGroupBy(childComplexity, args["field"].(model.ControlGroupByField), args["where"].(*generated.ControlWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.controlsGroupByCategory":
 		if e.ComplexityRoot.Query.ControlsGroupByCategory == nil {
 			break
@@ -38420,6 +39391,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.CustomTypeEnums(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.CustomTypeEnumOrder), args["where"].(*generated.CustomTypeEnumWhereInput)), true
+	case "Query.customTypeEnumsGroupBy":
+		if e.ComplexityRoot.Query.CustomTypeEnumsGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_customTypeEnumsGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.CustomTypeEnumsGroupBy(childComplexity, args["field"].(model.CustomTypeEnumGroupByField), args["where"].(*generated.CustomTypeEnumWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.dnsVerification":
 		if e.ComplexityRoot.Query.DNSVerification == nil {
 			break
@@ -38464,6 +39446,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.DirectoryAccounts(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.DirectoryAccountOrder), args["where"].(*generated.DirectoryAccountWhereInput)), true
+	case "Query.directoryAccountsGroupBy":
+		if e.ComplexityRoot.Query.DirectoryAccountsGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_directoryAccountsGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.DirectoryAccountsGroupBy(childComplexity, args["field"].(model.DirectoryAccountGroupByField), args["where"].(*generated.DirectoryAccountWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.directoryGroup":
 		if e.ComplexityRoot.Query.DirectoryGroup == nil {
 			break
@@ -38486,6 +39479,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.DirectoryGroups(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.DirectoryGroupOrder), args["where"].(*generated.DirectoryGroupWhereInput)), true
+	case "Query.directoryGroupsGroupBy":
+		if e.ComplexityRoot.Query.DirectoryGroupsGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_directoryGroupsGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.DirectoryGroupsGroupBy(childComplexity, args["field"].(model.DirectoryGroupGroupByField), args["where"].(*generated.DirectoryGroupWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.directoryMembership":
 		if e.ComplexityRoot.Query.DirectoryMembership == nil {
 			break
@@ -39241,6 +40245,28 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.NotificationTemplates(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.NotificationTemplateOrder), args["where"].(*generated.NotificationTemplateWhereInput)), true
+	case "Query.oauthGrant":
+		if e.ComplexityRoot.Query.OauthGrant == nil {
+			break
+		}
+
+		args, err := ec.field_Query_oauthGrant_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.OauthGrant(childComplexity, args["id"].(string)), true
+	case "Query.oauthGrants":
+		if e.ComplexityRoot.Query.OauthGrants == nil {
+			break
+		}
+
+		args, err := ec.field_Query_oauthGrants_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.OauthGrants(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.OauthGrantOrder), args["where"].(*generated.OauthGrantWhereInput)), true
 	case "Query.orgMembership":
 		if e.ComplexityRoot.Query.OrgMembership == nil {
 			break
@@ -39637,6 +40663,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Reviews(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.ReviewOrder), args["where"].(*generated.ReviewWhereInput)), true
+	case "Query.reviewsGroupBy":
+		if e.ComplexityRoot.Query.ReviewsGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_reviewsGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.ReviewsGroupBy(childComplexity, args["field"].(model.ReviewGroupByField), args["where"].(*generated.ReviewWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.risk":
 		if e.ComplexityRoot.Query.Risk == nil {
 			break
@@ -39648,6 +40685,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Risk(childComplexity, args["id"].(string)), true
+	case "Query.riskScoringMatrix":
+		if e.ComplexityRoot.Query.RiskScoringMatrix == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.RiskScoringMatrix(childComplexity), true
 	case "Query.riskSearch":
 		if e.ComplexityRoot.Query.RiskSearch == nil {
 			break
@@ -39670,6 +40713,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Risks(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.RiskOrder), args["where"].(*generated.RiskWhereInput)), true
+	case "Query.risksGroupBy":
+		if e.ComplexityRoot.Query.RisksGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_risksGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.RisksGroupBy(childComplexity, args["field"].(model.RiskGroupByField), args["where"].(*generated.RiskWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.slaDefinition":
 		if e.ComplexityRoot.Query.SLADefinition == nil {
 			break
@@ -39841,6 +40895,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Subcontrols(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.SubcontrolOrder), args["where"].(*generated.SubcontrolWhereInput)), true
+	case "Query.subcontrolsGroupBy":
+		if e.ComplexityRoot.Query.SubcontrolsGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_subcontrolsGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.SubcontrolsGroupBy(childComplexity, args["field"].(model.SubcontrolGroupByField), args["where"].(*generated.SubcontrolWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.subprocessor":
 		if e.ComplexityRoot.Query.Subprocessor == nil {
 			break
@@ -40375,6 +41440,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Vulnerabilities(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.VulnerabilityOrder), args["where"].(*generated.VulnerabilityWhereInput)), true
+	case "Query.vulnerabilitiesGroupBy":
+		if e.ComplexityRoot.Query.VulnerabilitiesGroupBy == nil {
+			break
+		}
+
+		args, err := ec.field_Query_vulnerabilitiesGroupBy_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.VulnerabilitiesGroupBy(childComplexity, args["field"].(model.VulnerabilityGroupByField), args["where"].(*generated.VulnerabilityWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.vulnerability":
 		if e.ComplexityRoot.Query.Vulnerability == nil {
 			break
@@ -41703,6 +42779,48 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Review.CreatedBy(childComplexity), true
+	case "Review.delegateGroup":
+		if e.ComplexityRoot.Review.DelegateGroup == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.DelegateGroup(childComplexity), true
+	case "Review.delegateGroupID":
+		if e.ComplexityRoot.Review.DelegateGroupID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.DelegateGroupID(childComplexity), true
+	case "Review.delegateIdentityHolder":
+		if e.ComplexityRoot.Review.DelegateIdentityHolder == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.DelegateIdentityHolder(childComplexity), true
+	case "Review.delegateIdentityHolderID":
+		if e.ComplexityRoot.Review.DelegateIdentityHolderID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.DelegateIdentityHolderID(childComplexity), true
+	case "Review.delegateName":
+		if e.ComplexityRoot.Review.DelegateName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.DelegateName(childComplexity), true
+	case "Review.delegateUser":
+		if e.ComplexityRoot.Review.DelegateUser == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.DelegateUser(childComplexity), true
+	case "Review.delegateUserID":
+		if e.ComplexityRoot.Review.DelegateUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.DelegateUserID(childComplexity), true
 	case "Review.details":
 		if e.ComplexityRoot.Review.Details == nil {
 			break
@@ -41829,6 +42947,48 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Review.InternalNotes(childComplexity), true
+	case "Review.internalOwner":
+		if e.ComplexityRoot.Review.InternalOwner == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.InternalOwner(childComplexity), true
+	case "Review.internalOwnerGroup":
+		if e.ComplexityRoot.Review.InternalOwnerGroup == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.InternalOwnerGroup(childComplexity), true
+	case "Review.internalOwnerGroupID":
+		if e.ComplexityRoot.Review.InternalOwnerGroupID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.InternalOwnerGroupID(childComplexity), true
+	case "Review.internalOwnerIdentityHolder":
+		if e.ComplexityRoot.Review.InternalOwnerIdentityHolder == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.InternalOwnerIdentityHolder(childComplexity), true
+	case "Review.internalOwnerIdentityHolderID":
+		if e.ComplexityRoot.Review.InternalOwnerIdentityHolderID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.InternalOwnerIdentityHolderID(childComplexity), true
+	case "Review.internalOwnerUser":
+		if e.ComplexityRoot.Review.InternalOwnerUser == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.InternalOwnerUser(childComplexity), true
+	case "Review.internalOwnerUserID":
+		if e.ComplexityRoot.Review.InternalOwnerUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.InternalOwnerUserID(childComplexity), true
 	case "Review.internalPolicies":
 		if e.ComplexityRoot.Review.InternalPolicies == nil {
 			break
@@ -41864,6 +43024,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Review.OwnerID(childComplexity), true
+	case "Review.platforms":
+		if e.ComplexityRoot.Review.Platforms == nil {
+			break
+		}
+
+		args, err := ec.field_Review_platforms_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Review.Platforms(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.PlatformOrder), args["where"].(*generated.PlatformWhereInput)), true
 	case "Review.programs":
 		if e.ComplexityRoot.Review.Programs == nil {
 			break
@@ -41904,12 +43075,108 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Review.Reporter(childComplexity), true
+	case "Review.reviewClassification":
+		if e.ComplexityRoot.Review.ReviewClassification == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewClassification(childComplexity), true
+	case "Review.reviewClassificationID":
+		if e.ComplexityRoot.Review.ReviewClassificationID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewClassificationID(childComplexity), true
+	case "Review.reviewClassificationName":
+		if e.ComplexityRoot.Review.ReviewClassificationName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewClassificationName(childComplexity), true
+	case "Review.reviewKind":
+		if e.ComplexityRoot.Review.ReviewKind == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewKind(childComplexity), true
+	case "Review.reviewKindID":
+		if e.ComplexityRoot.Review.ReviewKindID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewKindID(childComplexity), true
+	case "Review.reviewKindName":
+		if e.ComplexityRoot.Review.ReviewKindName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewKindName(childComplexity), true
+	case "Review.reviewState":
+		if e.ComplexityRoot.Review.ReviewState == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewState(childComplexity), true
+	case "Review.reviewStateID":
+		if e.ComplexityRoot.Review.ReviewStateID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewStateID(childComplexity), true
+	case "Review.reviewStateName":
+		if e.ComplexityRoot.Review.ReviewStateName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewStateName(childComplexity), true
 	case "Review.reviewedAt":
 		if e.ComplexityRoot.Review.ReviewedAt == nil {
 			break
 		}
 
 		return e.ComplexityRoot.Review.ReviewedAt(childComplexity), true
+	case "Review.reviewedBy":
+		if e.ComplexityRoot.Review.ReviewedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewedBy(childComplexity), true
+	case "Review.reviewedByGroup":
+		if e.ComplexityRoot.Review.ReviewedByGroup == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewedByGroup(childComplexity), true
+	case "Review.reviewedByGroupID":
+		if e.ComplexityRoot.Review.ReviewedByGroupID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewedByGroupID(childComplexity), true
+	case "Review.reviewedByIdentityHolder":
+		if e.ComplexityRoot.Review.ReviewedByIdentityHolder == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewedByIdentityHolder(childComplexity), true
+	case "Review.reviewedByIdentityHolderID":
+		if e.ComplexityRoot.Review.ReviewedByIdentityHolderID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewedByIdentityHolderID(childComplexity), true
+	case "Review.reviewedByUser":
+		if e.ComplexityRoot.Review.ReviewedByUser == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewedByUser(childComplexity), true
+	case "Review.reviewedByUserID":
+		if e.ComplexityRoot.Review.ReviewedByUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Review.ReviewedByUserID(childComplexity), true
 	case "Review.reviewer":
 		if e.ComplexityRoot.Review.Reviewer == nil {
 			break
@@ -42010,6 +43277,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Review.Summary(childComplexity), true
+	case "Review.systemDetails":
+		if e.ComplexityRoot.Review.SystemDetails == nil {
+			break
+		}
+
+		args, err := ec.field_Review_systemDetails_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Review.SystemDetails(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.SystemDetailOrder), args["where"].(*generated.SystemDetailWhereInput)), true
 	case "Review.systemInternalID":
 		if e.ComplexityRoot.Review.SystemInternalID == nil {
 			break
@@ -42171,6 +43449,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ReviewEdge.Node(childComplexity), true
+
+	case "ReviewGroupByBucket.count":
+		if e.ComplexityRoot.ReviewGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewGroupByBucket.Count(childComplexity), true
+	case "ReviewGroupByBucket.key":
+		if e.ComplexityRoot.ReviewGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewGroupByBucket.Key(childComplexity), true
+	case "ReviewGroupByBucket.reviews":
+		if e.ComplexityRoot.ReviewGroupByBucket.Reviews == nil {
+			break
+		}
+
+		args, err := ec.field_ReviewGroupByBucket_reviews_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.ReviewGroupByBucket.Reviews(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.ReviewOrder)), true
+
+	case "ReviewGroupByConnection.edges":
+		if e.ComplexityRoot.ReviewGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewGroupByConnection.Edges(childComplexity), true
+	case "ReviewGroupByConnection.pageInfo":
+		if e.ComplexityRoot.ReviewGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewGroupByConnection.PageInfo(childComplexity), true
+	case "ReviewGroupByConnection.totalCount":
+		if e.ComplexityRoot.ReviewGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewGroupByConnection.TotalCount(childComplexity), true
+
+	case "ReviewGroupByEdge.cursor":
+		if e.ComplexityRoot.ReviewGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewGroupByEdge.Cursor(childComplexity), true
+	case "ReviewGroupByEdge.node":
+		if e.ComplexityRoot.ReviewGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ReviewGroupByEdge.Node(childComplexity), true
 
 	case "ReviewUpdatePayload.review":
 		if e.ComplexityRoot.ReviewUpdatePayload.Review == nil {
@@ -42595,6 +43929,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Risk.Remediations(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.RemediationOrder), args["where"].(*generated.RemediationWhereInput)), true
+	case "Risk.residualImpact":
+		if e.ComplexityRoot.Risk.ResidualImpact == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Risk.ResidualImpact(childComplexity), true
+	case "Risk.residualLikelihood":
+		if e.ComplexityRoot.Risk.ResidualLikelihood == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Risk.ResidualLikelihood(childComplexity), true
 	case "Risk.residualScore":
 		if e.ComplexityRoot.Risk.ResidualScore == nil {
 			break
@@ -42978,6 +44324,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.RiskEdge.Node(childComplexity), true
+
+	case "RiskGroupByBucket.count":
+		if e.ComplexityRoot.RiskGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskGroupByBucket.Count(childComplexity), true
+	case "RiskGroupByBucket.key":
+		if e.ComplexityRoot.RiskGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskGroupByBucket.Key(childComplexity), true
+	case "RiskGroupByBucket.risks":
+		if e.ComplexityRoot.RiskGroupByBucket.Risks == nil {
+			break
+		}
+
+		args, err := ec.field_RiskGroupByBucket_risks_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.RiskGroupByBucket.Risks(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.RiskOrder)), true
+
+	case "RiskGroupByConnection.edges":
+		if e.ComplexityRoot.RiskGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskGroupByConnection.Edges(childComplexity), true
+	case "RiskGroupByConnection.pageInfo":
+		if e.ComplexityRoot.RiskGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskGroupByConnection.PageInfo(childComplexity), true
+	case "RiskGroupByConnection.totalCount":
+		if e.ComplexityRoot.RiskGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskGroupByConnection.TotalCount(childComplexity), true
+
+	case "RiskGroupByEdge.cursor":
+		if e.ComplexityRoot.RiskGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskGroupByEdge.Cursor(childComplexity), true
+	case "RiskGroupByEdge.node":
+		if e.ComplexityRoot.RiskGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RiskGroupByEdge.Node(childComplexity), true
 
 	case "RiskUpdatePayload.risk":
 		if e.ComplexityRoot.RiskUpdatePayload.Risk == nil {
@@ -43846,6 +45248,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SearchResults.Contacts(childComplexity), true
+	case "SearchResults.controlImplementations":
+		if e.ComplexityRoot.SearchResults.ControlImplementations == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SearchResults.ControlImplementations(childComplexity), true
 	case "SearchResults.controlObjectives":
 		if e.ComplexityRoot.SearchResults.ControlObjectives == nil {
 			break
@@ -45387,6 +46795,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.SubcontrolEdge.Node(childComplexity), true
 
+	case "SubcontrolGroupByBucket.count":
+		if e.ComplexityRoot.SubcontrolGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByBucket.Count(childComplexity), true
+	case "SubcontrolGroupByBucket.key":
+		if e.ComplexityRoot.SubcontrolGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByBucket.Key(childComplexity), true
+	case "SubcontrolGroupByBucket.subcontrols":
+		if e.ComplexityRoot.SubcontrolGroupByBucket.Subcontrols == nil {
+			break
+		}
+
+		args, err := ec.field_SubcontrolGroupByBucket_subcontrols_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByBucket.Subcontrols(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.SubcontrolOrder)), true
+
+	case "SubcontrolGroupByConnection.edges":
+		if e.ComplexityRoot.SubcontrolGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByConnection.Edges(childComplexity), true
+	case "SubcontrolGroupByConnection.pageInfo":
+		if e.ComplexityRoot.SubcontrolGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByConnection.PageInfo(childComplexity), true
+	case "SubcontrolGroupByConnection.totalCount":
+		if e.ComplexityRoot.SubcontrolGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByConnection.TotalCount(childComplexity), true
+
+	case "SubcontrolGroupByEdge.cursor":
+		if e.ComplexityRoot.SubcontrolGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByEdge.Cursor(childComplexity), true
+	case "SubcontrolGroupByEdge.node":
+		if e.ComplexityRoot.SubcontrolGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SubcontrolGroupByEdge.Node(childComplexity), true
+
 	case "SubcontrolUpdatePayload.subcontrol":
 		if e.ComplexityRoot.SubcontrolUpdatePayload.Subcontrol == nil {
 			break
@@ -45869,6 +47333,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SystemDetail.AuthorizationBoundary(childComplexity), true
+	case "SystemDetail.controlImplementations":
+		if e.ComplexityRoot.SystemDetail.ControlImplementations == nil {
+			break
+		}
+
+		args, err := ec.field_SystemDetail_controlImplementations_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.SystemDetail.ControlImplementations(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.ControlImplementationOrder), args["where"].(*generated.ControlImplementationWhereInput)), true
 	case "SystemDetail.createdAt":
 		if e.ComplexityRoot.SystemDetail.CreatedAt == nil {
 			break
@@ -45985,6 +47460,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SystemDetail.Programs(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.ProgramOrder), args["where"].(*generated.ProgramWhereInput)), true
+	case "SystemDetail.reviews":
+		if e.ComplexityRoot.SystemDetail.Reviews == nil {
+			break
+		}
+
+		args, err := ec.field_SystemDetail_reviews_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.SystemDetail.Reviews(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.ReviewOrder), args["where"].(*generated.ReviewWhereInput)), true
 	case "SystemDetail.revisionHistory":
 		if e.ComplexityRoot.SystemDetail.RevisionHistory == nil {
 			break
@@ -51817,6 +53303,62 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.VulnerabilityEdge.Node(childComplexity), true
 
+	case "VulnerabilityGroupByBucket.count":
+		if e.ComplexityRoot.VulnerabilityGroupByBucket.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByBucket.Count(childComplexity), true
+	case "VulnerabilityGroupByBucket.key":
+		if e.ComplexityRoot.VulnerabilityGroupByBucket.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByBucket.Key(childComplexity), true
+	case "VulnerabilityGroupByBucket.vulnerabilities":
+		if e.ComplexityRoot.VulnerabilityGroupByBucket.Vulnerabilities == nil {
+			break
+		}
+
+		args, err := ec.field_VulnerabilityGroupByBucket_vulnerabilities_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByBucket.Vulnerabilities(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.VulnerabilityOrder)), true
+
+	case "VulnerabilityGroupByConnection.edges":
+		if e.ComplexityRoot.VulnerabilityGroupByConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByConnection.Edges(childComplexity), true
+	case "VulnerabilityGroupByConnection.pageInfo":
+		if e.ComplexityRoot.VulnerabilityGroupByConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByConnection.PageInfo(childComplexity), true
+	case "VulnerabilityGroupByConnection.totalCount":
+		if e.ComplexityRoot.VulnerabilityGroupByConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByConnection.TotalCount(childComplexity), true
+
+	case "VulnerabilityGroupByEdge.cursor":
+		if e.ComplexityRoot.VulnerabilityGroupByEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByEdge.Cursor(childComplexity), true
+	case "VulnerabilityGroupByEdge.node":
+		if e.ComplexityRoot.VulnerabilityGroupByEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityGroupByEdge.Node(childComplexity), true
+
 	case "VulnerabilityResolvePayload.review":
 		if e.ComplexityRoot.VulnerabilityResolvePayload.Review == nil {
 			break
@@ -53909,6 +55451,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("CreateNotificationInput", ec.unmarshalInputCreateNotificationInput),
 			graphql.NewInputUnmarshaler("CreateNotificationPreferenceInput", ec.unmarshalInputCreateNotificationPreferenceInput),
 			graphql.NewInputUnmarshaler("CreateNotificationTemplateInput", ec.unmarshalInputCreateNotificationTemplateInput),
+			graphql.NewInputUnmarshaler("CreateOauthGrantInput", ec.unmarshalInputCreateOauthGrantInput),
 			graphql.NewInputUnmarshaler("CreateOnboardingInput", ec.unmarshalInputCreateOnboardingInput),
 			graphql.NewInputUnmarshaler("CreateOrgMembershipInput", ec.unmarshalInputCreateOrgMembershipInput),
 			graphql.NewInputUnmarshaler("CreateOrganizationBrandingSettingInput", ec.unmarshalInputCreateOrganizationBrandingSettingInput),
@@ -53991,6 +55534,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("FindingControlWhereInput", ec.unmarshalInputFindingControlWhereInput),
 			graphql.NewInputUnmarshaler("FindingOrder", ec.unmarshalInputFindingOrder),
 			graphql.NewInputUnmarshaler("FindingWhereInput", ec.unmarshalInputFindingWhereInput),
+			graphql.NewInputUnmarshaler("GroupByOrder", ec.unmarshalInputGroupByOrder),
 			graphql.NewInputUnmarshaler("GroupMembersInput", ec.unmarshalInputGroupMembersInput),
 			graphql.NewInputUnmarshaler("GroupMembershipOrder", ec.unmarshalInputGroupMembershipOrder),
 			graphql.NewInputUnmarshaler("GroupMembershipWhereInput", ec.unmarshalInputGroupMembershipWhereInput),
@@ -54033,6 +55577,8 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("NotificationPreferenceWhereInput", ec.unmarshalInputNotificationPreferenceWhereInput),
 			graphql.NewInputUnmarshaler("NotificationTemplateOrder", ec.unmarshalInputNotificationTemplateOrder),
 			graphql.NewInputUnmarshaler("NotificationTemplateWhereInput", ec.unmarshalInputNotificationTemplateWhereInput),
+			graphql.NewInputUnmarshaler("OauthGrantOrder", ec.unmarshalInputOauthGrantOrder),
+			graphql.NewInputUnmarshaler("OauthGrantWhereInput", ec.unmarshalInputOauthGrantWhereInput),
 			graphql.NewInputUnmarshaler("OnboardingWhereInput", ec.unmarshalInputOnboardingWhereInput),
 			graphql.NewInputUnmarshaler("OrgMembersInput", ec.unmarshalInputOrgMembersInput),
 			graphql.NewInputUnmarshaler("OrgMembershipOrder", ec.unmarshalInputOrgMembershipOrder),
@@ -54159,6 +55705,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("UpdateNotificationInput", ec.unmarshalInputUpdateNotificationInput),
 			graphql.NewInputUnmarshaler("UpdateNotificationPreferenceInput", ec.unmarshalInputUpdateNotificationPreferenceInput),
 			graphql.NewInputUnmarshaler("UpdateNotificationTemplateInput", ec.unmarshalInputUpdateNotificationTemplateInput),
+			graphql.NewInputUnmarshaler("UpdateOauthGrantInput", ec.unmarshalInputUpdateOauthGrantInput),
 			graphql.NewInputUnmarshaler("UpdateOrgMembershipInput", ec.unmarshalInputUpdateOrgMembershipInput),
 			graphql.NewInputUnmarshaler("UpdateOrganizationBrandingSettingInput", ec.unmarshalInputUpdateOrganizationBrandingSettingInput),
 			graphql.NewInputUnmarshaler("UpdateOrganizationInput", ec.unmarshalInputUpdateOrganizationInput),
@@ -54491,6 +56038,10 @@ scalar VendorScoringQuestionsConfig
 RiskThresholdsConfig holds org-custom threshold overrides for vendor risk levels
 """
 scalar RiskThresholdsConfig
+"""
+RiskScoringMatrix holds the impact and likelihood weights and score bands used to calculate risk scores
+"""
+scalar RiskScoringMatrix
 """
 The ` + "`" + `IntegrationHealth` + "`" + ` scalar type records the runtime health state of an installed integration, including the unhealthy reason, per-operation failure reasons, and the last successful health check time
 """
@@ -56629,6 +58180,19 @@ extend type Mutation{
       """
       input: Upload!
   ): ControlBulkCreatePayload!
+  """
+  Create a trust center control from the public representation of an existing control and map the two together
+  """
+  createTrustCenterControlFromControl(
+      """
+      id of the control to create the trust center control from
+      """
+      controlID: ID!
+      """
+      visibility of the trust center control, defaults to NOT_VISIBLE
+      """
+      trustCenterVisibility: ControlTrustCenterControlVisibility
+  ): ControlCreatePayload!
 }
 
 """
@@ -56735,11 +58299,11 @@ extend type Query {
     """
     All existing categories or domains used in the organization @deprecated
     """
-    controlCategories: [String!]
+    controlCategories: [String!] @deprecated(reason: "use controlsGroupBy and subcontrolsGroupBy with field: CATEGORY")
     """
     All existing subcategories or domains used in the organization @deprecated
     """
-    controlSubcategories: [String!]
+    controlSubcategories: [String!] @deprecated(reason: "use controlsGroupBy and subcontrolsGroupBy with field: SUBCATEGORY")
     """
     Existing categories or domains for controls used in the organization
     """
@@ -56753,7 +58317,7 @@ extend type Query {
         Filtering options for APITokens returned from the connection.
         """
         where: ControlWhereInput
-    ): [ControlCategoryEdge!]
+    ): [ControlCategoryEdge!] @deprecated(reason: "use controlsGroupBy with field: CATEGORY")
     """
     Existing subcategories or subdomains for controls used in the organization
     """
@@ -56766,7 +58330,7 @@ extend type Query {
         Filtering options for APITokens returned from the connection.
         """
         where: ControlWhereInput
-    ): [ControlCategoryEdge!]
+    ): [ControlCategoryEdge!] @deprecated(reason: "use controlsGroupBy with field: SUBCATEGORY")
 
     """
     Get controls grouped by category
@@ -56805,7 +58369,7 @@ extend type Query {
     Filter by category, used for paginated requests to pull more data per category
     """
     category: String
-  ): ControlGroupConnection!
+  ): ControlGroupConnection! @deprecated(reason: "use controlsGroupBy with field: CATEGORY")
 }
 
 type ControlCategory {
@@ -68809,6 +70373,38 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
   """
   ownerID: ID
   """
+  the internal owner for the control implementation when no user, group, or identity holder is linked
+  """
+  internalOwner: String
+  """
+  the internal owner user id for the control implementation
+  """
+  internalOwnerUserID: ID
+  """
+  the internal owner group id for the control implementation
+  """
+  internalOwnerGroupID: ID
+  """
+  the internal owner identity holder id for the control implementation
+  """
+  internalOwnerIdentityHolderID: ID
+  """
+  the delegate for the control implementation when no user, group, or identity holder is linked
+  """
+  delegateName: String
+  """
+  the delegate user id for the control implementation
+  """
+  delegateUserID: ID
+  """
+  the delegate group id for the control implementation
+  """
+  delegateGroupID: ID
+  """
+  the delegate identity holder id for the control implementation
+  """
+  delegateIdentityHolderID: ID
+  """
   indicates if the record is owned by the the openlane system and not by an organization
   """
   systemOwned: Boolean
@@ -68820,6 +70416,10 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @hidden(if: true)
+  """
+  the title of the implementation
+  """
+  title: String
   """
   status of the %s, e.g. draft, published, archived, etc.
   """
@@ -68969,6 +70569,12 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     """
     where: GroupWhereInput
   ): GroupConnection!
+  internalOwnerUser: User
+  internalOwnerGroup: Group
+  internalOwnerIdentityHolder: IdentityHolder
+  delegateUser: User
+  delegateGroup: Group
+  delegateIdentityHolder: IdentityHolder
   controls(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -69062,6 +70668,130 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     """
     where: TaskWhereInput
   ): TaskConnection!
+  evidence(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Evidences returned from the connection.
+    """
+    orderBy: [EvidenceOrder!]
+
+    """
+    Filtering options for Evidences returned from the connection.
+    """
+    where: EvidenceWhereInput
+  ): EvidenceConnection!
+  platforms(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Platforms returned from the connection.
+    """
+    orderBy: [PlatformOrder!]
+
+    """
+    Filtering options for Platforms returned from the connection.
+    """
+    where: PlatformWhereInput
+  ): PlatformConnection!
+  systemDetails(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for SystemDetails returned from the connection.
+    """
+    orderBy: [SystemDetailOrder!]
+
+    """
+    Filtering options for SystemDetails returned from the connection.
+    """
+    where: SystemDetailWhereInput
+  ): SystemDetailConnection!
+  comments(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Notes returned from the connection.
+    """
+    orderBy: [NoteOrder!]
+
+    """
+    Filtering options for Notes returned from the connection.
+    """
+    where: NoteWhereInput
+  ): NoteConnection!
 }
 """
 A connection to a list of items.
@@ -69124,6 +70854,9 @@ enum ControlImplementationOrderField {
   created_at
   updated_at
   external_id
+  internal_owner
+  delegate_name
+  title
   STATUS
   implementation_date
   verified
@@ -69321,6 +71054,118 @@ input ControlImplementationWhereInput {
   ownerIDEqualFold: ID
   ownerIDContainsFold: ID
   """
+  internal_owner field predicates
+  """
+  internalOwner: String
+  internalOwnerNEQ: String
+  internalOwnerIn: [String!]
+  internalOwnerNotIn: [String!]
+  internalOwnerContains: String
+  internalOwnerHasPrefix: String
+  internalOwnerHasSuffix: String
+  internalOwnerIsNil: Boolean
+  internalOwnerNotNil: Boolean
+  internalOwnerEqualFold: String
+  internalOwnerContainsFold: String
+  """
+  internal_owner_user_id field predicates
+  """
+  internalOwnerUserID: ID
+  internalOwnerUserIDNEQ: ID
+  internalOwnerUserIDIn: [ID!]
+  internalOwnerUserIDNotIn: [ID!]
+  internalOwnerUserIDContains: ID
+  internalOwnerUserIDHasPrefix: ID
+  internalOwnerUserIDHasSuffix: ID
+  internalOwnerUserIDIsNil: Boolean
+  internalOwnerUserIDNotNil: Boolean
+  internalOwnerUserIDEqualFold: ID
+  internalOwnerUserIDContainsFold: ID
+  """
+  internal_owner_group_id field predicates
+  """
+  internalOwnerGroupID: ID
+  internalOwnerGroupIDNEQ: ID
+  internalOwnerGroupIDIn: [ID!]
+  internalOwnerGroupIDNotIn: [ID!]
+  internalOwnerGroupIDContains: ID
+  internalOwnerGroupIDHasPrefix: ID
+  internalOwnerGroupIDHasSuffix: ID
+  internalOwnerGroupIDIsNil: Boolean
+  internalOwnerGroupIDNotNil: Boolean
+  internalOwnerGroupIDEqualFold: ID
+  internalOwnerGroupIDContainsFold: ID
+  """
+  internal_owner_identity_holder_id field predicates
+  """
+  internalOwnerIdentityHolderID: ID
+  internalOwnerIdentityHolderIDNEQ: ID
+  internalOwnerIdentityHolderIDIn: [ID!]
+  internalOwnerIdentityHolderIDNotIn: [ID!]
+  internalOwnerIdentityHolderIDContains: ID
+  internalOwnerIdentityHolderIDHasPrefix: ID
+  internalOwnerIdentityHolderIDHasSuffix: ID
+  internalOwnerIdentityHolderIDIsNil: Boolean
+  internalOwnerIdentityHolderIDNotNil: Boolean
+  internalOwnerIdentityHolderIDEqualFold: ID
+  internalOwnerIdentityHolderIDContainsFold: ID
+  """
+  delegate_name field predicates
+  """
+  delegateName: String
+  delegateNameNEQ: String
+  delegateNameIn: [String!]
+  delegateNameNotIn: [String!]
+  delegateNameContains: String
+  delegateNameHasPrefix: String
+  delegateNameHasSuffix: String
+  delegateNameIsNil: Boolean
+  delegateNameNotNil: Boolean
+  delegateNameEqualFold: String
+  delegateNameContainsFold: String
+  """
+  delegate_user_id field predicates
+  """
+  delegateUserID: ID
+  delegateUserIDNEQ: ID
+  delegateUserIDIn: [ID!]
+  delegateUserIDNotIn: [ID!]
+  delegateUserIDContains: ID
+  delegateUserIDHasPrefix: ID
+  delegateUserIDHasSuffix: ID
+  delegateUserIDIsNil: Boolean
+  delegateUserIDNotNil: Boolean
+  delegateUserIDEqualFold: ID
+  delegateUserIDContainsFold: ID
+  """
+  delegate_group_id field predicates
+  """
+  delegateGroupID: ID
+  delegateGroupIDNEQ: ID
+  delegateGroupIDIn: [ID!]
+  delegateGroupIDNotIn: [ID!]
+  delegateGroupIDContains: ID
+  delegateGroupIDHasPrefix: ID
+  delegateGroupIDHasSuffix: ID
+  delegateGroupIDIsNil: Boolean
+  delegateGroupIDNotNil: Boolean
+  delegateGroupIDEqualFold: ID
+  delegateGroupIDContainsFold: ID
+  """
+  delegate_identity_holder_id field predicates
+  """
+  delegateIdentityHolderID: ID
+  delegateIdentityHolderIDNEQ: ID
+  delegateIdentityHolderIDIn: [ID!]
+  delegateIdentityHolderIDNotIn: [ID!]
+  delegateIdentityHolderIDContains: ID
+  delegateIdentityHolderIDHasPrefix: ID
+  delegateIdentityHolderIDHasSuffix: ID
+  delegateIdentityHolderIDIsNil: Boolean
+  delegateIdentityHolderIDNotNil: Boolean
+  delegateIdentityHolderIDEqualFold: ID
+  delegateIdentityHolderIDContainsFold: ID
+  """
   system_owned field predicates
   """
   systemOwned: Boolean
@@ -69355,6 +71200,20 @@ input ControlImplementationWhereInput {
   systemInternalIDNotNil: Boolean
   systemInternalIDEqualFold: String
   systemInternalIDContainsFold: String
+  """
+  title field predicates
+  """
+  title: String
+  titleNEQ: String
+  titleIn: [String!]
+  titleNotIn: [String!]
+  titleContains: String
+  titleHasPrefix: String
+  titleHasSuffix: String
+  titleIsNil: Boolean
+  titleNotNil: Boolean
+  titleEqualFold: String
+  titleContainsFold: String
   """
   status field predicates
   """
@@ -69431,6 +71290,36 @@ input ControlImplementationWhereInput {
   hasViewers: Boolean
   hasViewersWith: [GroupWhereInput!]
   """
+  internal_owner_user edge predicates
+  """
+  hasInternalOwnerUser: Boolean
+  hasInternalOwnerUserWith: [UserWhereInput!]
+  """
+  internal_owner_group edge predicates
+  """
+  hasInternalOwnerGroup: Boolean
+  hasInternalOwnerGroupWith: [GroupWhereInput!]
+  """
+  internal_owner_identity_holder edge predicates
+  """
+  hasInternalOwnerIdentityHolder: Boolean
+  hasInternalOwnerIdentityHolderWith: [IdentityHolderWhereInput!]
+  """
+  delegate_user edge predicates
+  """
+  hasDelegateUser: Boolean
+  hasDelegateUserWith: [UserWhereInput!]
+  """
+  delegate_group edge predicates
+  """
+  hasDelegateGroup: Boolean
+  hasDelegateGroupWith: [GroupWhereInput!]
+  """
+  delegate_identity_holder edge predicates
+  """
+  hasDelegateIdentityHolder: Boolean
+  hasDelegateIdentityHolderWith: [IdentityHolderWhereInput!]
+  """
   controls edge predicates
   """
   hasControls: Boolean
@@ -69445,6 +71334,26 @@ input ControlImplementationWhereInput {
   """
   hasTasks: Boolean
   hasTasksWith: [TaskWhereInput!]
+  """
+  evidence edge predicates
+  """
+  hasEvidence: Boolean
+  hasEvidenceWith: [EvidenceWhereInput!]
+  """
+  platforms edge predicates
+  """
+  hasPlatforms: Boolean
+  hasPlatformsWith: [PlatformWhereInput!]
+  """
+  system_details edge predicates
+  """
+  hasSystemDetails: Boolean
+  hasSystemDetailsWith: [SystemDetailWhereInput!]
+  """
+  comments edge predicates
+  """
+  hasComments: Boolean
+  hasCommentsWith: [NoteWhereInput!]
   """
   Filter for tagsHas to contain a specific value
   """
@@ -72122,6 +74031,14 @@ input CreateControlImplementationInput {
   """
   externalID: String
   """
+  the internal owner for the control implementation when no user, group, or identity holder is linked
+  """
+  internalOwner: String
+  """
+  the delegate for the control implementation when no user, group, or identity holder is linked
+  """
+  delegateName: String
+  """
   internal notes about the object creation, this field is only available to system admins
   """
   internalNotes: String @readOnly
@@ -72129,6 +74046,10 @@ input CreateControlImplementationInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
+  """
+  the title of the implementation
+  """
+  title: String
   """
   status of the %s, e.g. draft, published, archived, etc.
   """
@@ -72158,9 +74079,19 @@ input CreateControlImplementationInput {
   blockedGroupIDs: [ID!]
   editorIDs: [ID!]
   viewerIDs: [ID!]
+  internalOwnerUserID: ID
+  internalOwnerGroupID: ID
+  internalOwnerIdentityHolderID: ID
+  delegateUserID: ID
+  delegateGroupID: ID
+  delegateIdentityHolderID: ID
   controlIDs: [ID!]
   subcontrolIDs: [ID!]
   taskIDs: [ID!]
+  evidenceIDs: [ID!]
+  platformIDs: [ID!]
+  systemDetailIDs: [ID!]
+  commentIDs: [ID!]
 }
 """
 CreateControlInput is used for create Control object.
@@ -73029,6 +74960,10 @@ input CreateEntityInput {
   """
   entitySourceTypeName: String
   """
+  the category of the entity
+  """
+  entityCategoryName: String
+  """
   the environment of the entity
   """
   environmentName: String
@@ -73168,6 +75103,14 @@ input CreateEntityInput {
   time when this entity was last observed by the source integration
   """
   observedAt: DateTime
+  """
+  VAT registration number for the entity
+  """
+  vatNumber: String
+  """
+  address of the entity
+  """
+  address: Address
   integrationRunIDs: [ID!]
   ownerID: ID
   blockedGroupIDs: [ID!]
@@ -73181,6 +75124,7 @@ input CreateEntityInput {
   entityRelationshipStateID: ID
   entitySecurityQuestionnaireStatusID: ID
   entitySourceTypeID: ID
+  entityCategoryID: ID
   environmentID: ID
   scopeID: ID
   contactIDs: [ID!]
@@ -74404,6 +76348,7 @@ input CreateNoteInput {
   reviewID: ID
   vulnerabilityID: ID
   findingID: ID
+  controlImplementationID: ID
   evidenceID: ID
   trustCenterID: ID
   discussionID: ID
@@ -74635,6 +76580,25 @@ input CreateNotificationTemplateInput {
   notificationIDs: [ID!]
 }
 """
+CreateOauthGrantInput is used for create OauthGrant object.
+Input was generated by ent.
+"""
+input CreateOauthGrantInput {
+  """
+  tags associated with the object
+  """
+  tags: [String!]
+  """
+  whether the grant is active, set to false to revoke the application's access
+  """
+  isActive: Boolean
+  """
+  the reason the grant was revoked
+  """
+  revokedReason: String
+  ownerID: ID
+}
+"""
 CreateOnboardingInput is used for create Onboarding object.
 Input was generated by ent.
 """
@@ -74797,6 +76761,7 @@ input CreateOrganizationInput {
   narrativeCreatorIDs: [ID!]
   noteCreatorIDs: [ID!]
   notificationTemplateCreatorIDs: [ID!]
+  oauthGrantCreatorIDs: [ID!]
   orgMembershipCreatorIDs: [ID!]
   platformCreatorIDs: [ID!]
   procedureCreatorIDs: [ID!]
@@ -75168,6 +77133,8 @@ input CreatePlatformInput {
   trustBoundaryDiagramIDs: [ID!]
   riskIDs: [ID!]
   controlIDs: [ID!]
+  controlImplementationIDs: [ID!]
+  reviewIDs: [ID!]
   assessmentIDs: [ID!]
   scanIDs: [ID!]
   taskIDs: [ID!]
@@ -75623,6 +77590,18 @@ input CreateReviewInput {
   """
   externalID: String
   """
+  the internal owner for the review when no user, group, or identity holder is linked
+  """
+  internalOwner: String
+  """
+  who reviewed the review when no user, group, or identity holder is linked
+  """
+  reviewedBy: String
+  """
+  the delegate for the review when no user, group, or identity holder is linked
+  """
+  delegateName: String
+  """
   internal notes about the object creation, this field is only available to system admins
   """
   internalNotes: String @readOnly
@@ -75630,6 +77609,18 @@ input CreateReviewInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
+  """
+  the kind of the review
+  """
+  reviewKindName: String
+  """
+  the classification of the review
+  """
+  reviewClassificationName: String
+  """
+  the state of the review
+  """
+  reviewStateName: String
   """
   the environment of the review
   """
@@ -75710,6 +77701,18 @@ input CreateReviewInput {
   ownerID: ID
   blockedGroupIDs: [ID!]
   editorIDs: [ID!]
+  internalOwnerUserID: ID
+  internalOwnerGroupID: ID
+  internalOwnerIdentityHolderID: ID
+  reviewedByUserID: ID
+  reviewedByGroupID: ID
+  reviewedByIdentityHolderID: ID
+  delegateUserID: ID
+  delegateGroupID: ID
+  delegateIdentityHolderID: ID
+  reviewKindID: ID
+  reviewClassificationID: ID
+  reviewStateID: ID
   environmentID: ID
   scopeID: ID
   integrationIDs: [ID!]
@@ -75727,6 +77730,8 @@ input CreateReviewInput {
   reviewerID: ID
   commentIDs: [ID!]
   fileIDs: [ID!]
+  platformIDs: [ID!]
+  systemDetailIDs: [ID!]
   internalPolicyIDs: [ID!]
 }
 """
@@ -75799,9 +77804,9 @@ input CreateRiskInput {
   """
   likelihood: RiskRiskLikelihood
   """
-  score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
   """
-  score: Int
+  score: Float
   """
   mitigation for the risk
   """
@@ -75848,9 +77853,17 @@ input CreateRiskInput {
   """
   nextReviewDueAt: DateTime
   """
-  score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
   """
-  residualScore: Int
+  residualScore: Float
+  """
+  impact of the risk after mitigation
+  """
+  residualImpact: RiskRiskImpact
+  """
+  likelihood of the risk occurring after mitigation
+  """
+  residualLikelihood: RiskRiskLikelihood
   """
   the decision made for the risk - accept, transfer, avoid, mitigate, or none
   """
@@ -76413,6 +78426,8 @@ input CreateSystemDetailInput {
   platformIDs: [ID!]
   entityIDs: [ID!]
   assetIDs: [ID!]
+  controlImplementationIDs: [ID!]
+  reviewIDs: [ID!]
 }
 """
 CreateTFASettingInput is used for create TFASetting object.
@@ -76746,15 +78761,15 @@ input CreateTrustCenterInput {
   """
   Pirsch domain ID
   """
-  pirschDomainID: String
+  pirschDomainID: String @readOnly
   """
   Pirsch ID code
   """
-  pirschIdentificationCode: String
+  pirschIdentificationCode: String @readOnly
   """
   Pirsch access link
   """
-  pirschAccessLink: String
+  pirschAccessLink: String @readOnly
   """
   preview status of the trust center
   """
@@ -83181,6 +85196,14 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
   """
   entitySourceTypeID: ID
   """
+  the category of the entity
+  """
+  entityCategoryName: String
+  """
+  the category of the entity
+  """
+  entityCategoryID: ID
+  """
   the environment of the entity
   """
   environmentName: String
@@ -83340,6 +85363,14 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
   time when this entity was last observed by the source integration
   """
   observedAt: DateTime
+  """
+  VAT registration number for the entity
+  """
+  vatNumber: String
+  """
+  address of the entity
+  """
+  address: Address
   integrationRuns(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -83478,6 +85509,7 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
   entityRelationshipState: CustomTypeEnum
   entitySecurityQuestionnaireStatus: CustomTypeEnum
   entitySourceType: CustomTypeEnum
+  entityCategory: CustomTypeEnum
   environment: CustomTypeEnum
   scope: CustomTypeEnum
   contacts(
@@ -84394,6 +86426,7 @@ enum EntityOrderField {
   next_review_at
   contract_renewal_at
   observed_at
+  vat_number
 }
 type EntityType implements Node @modules(names: ["any_module"]) {
   id: ID!
@@ -85145,6 +87178,34 @@ input EntityWhereInput {
   entitySourceTypeIDEqualFold: ID
   entitySourceTypeIDContainsFold: ID
   """
+  entity_category_name field predicates
+  """
+  entityCategoryName: String
+  entityCategoryNameNEQ: String
+  entityCategoryNameIn: [String!]
+  entityCategoryNameNotIn: [String!]
+  entityCategoryNameContains: String
+  entityCategoryNameHasPrefix: String
+  entityCategoryNameHasSuffix: String
+  entityCategoryNameIsNil: Boolean
+  entityCategoryNameNotNil: Boolean
+  entityCategoryNameEqualFold: String
+  entityCategoryNameContainsFold: String
+  """
+  entity_category_id field predicates
+  """
+  entityCategoryID: ID
+  entityCategoryIDNEQ: ID
+  entityCategoryIDIn: [ID!]
+  entityCategoryIDNotIn: [ID!]
+  entityCategoryIDContains: ID
+  entityCategoryIDHasPrefix: ID
+  entityCategoryIDHasSuffix: ID
+  entityCategoryIDIsNil: Boolean
+  entityCategoryIDNotNil: Boolean
+  entityCategoryIDEqualFold: ID
+  entityCategoryIDContainsFold: ID
+  """
   environment_name field predicates
   """
   environmentName: String
@@ -85530,6 +87591,20 @@ input EntityWhereInput {
   observedAtIsNil: Boolean
   observedAtNotNil: Boolean
   """
+  vat_number field predicates
+  """
+  vatNumber: String
+  vatNumberNEQ: String
+  vatNumberIn: [String!]
+  vatNumberNotIn: [String!]
+  vatNumberContains: String
+  vatNumberHasPrefix: String
+  vatNumberHasSuffix: String
+  vatNumberIsNil: Boolean
+  vatNumberNotNil: Boolean
+  vatNumberEqualFold: String
+  vatNumberContainsFold: String
+  """
   integration_runs edge predicates
   """
   hasIntegrationRuns: Boolean
@@ -85604,6 +87679,11 @@ input EntityWhereInput {
   """
   hasEntitySourceType: Boolean
   hasEntitySourceTypeWith: [CustomTypeEnumWhereInput!]
+  """
+  entity_category edge predicates
+  """
+  hasEntityCategory: Boolean
+  hasEntityCategoryWith: [CustomTypeEnumWhereInput!]
   """
   environment edge predicates
   """
@@ -101791,6 +103871,7 @@ type Note implements Node @modules(names: ["any_module"]) {
   review: Review
   vulnerability: Vulnerability
   finding: Finding
+  controlImplementation: ControlImplementation
   evidence: Evidence
   trustCenter: TrustCenter
   discussion: Discussion
@@ -102152,6 +104233,11 @@ input NoteWhereInput {
   """
   hasFinding: Boolean
   hasFindingWith: [FindingWhereInput!]
+  """
+  control_implementation edge predicates
+  """
+  hasControlImplementation: Boolean
+  hasControlImplementationWith: [ControlImplementationWhereInput!]
   """
   evidence edge predicates
   """
@@ -103379,6 +105465,416 @@ input NotificationTemplateWhereInput {
   """
   hasEmailTemplate: Boolean
   hasEmailTemplateWith: [EmailTemplateWhereInput!]
+}
+type OauthGrant implements Node @modules(names: ["any_module"]) {
+  id: ID!
+  createdAt: Time
+  updatedAt: Time
+  createdBy: String
+  updatedBy: String
+  """
+  the real user acting through an impersonation session when the record was last mutated, if any
+  """
+  updatedByImpersonator: String
+  """
+  tags associated with the object
+  """
+  tags: [String!]
+  """
+  the organization id that owns the object
+  """
+  ownerID: ID
+  """
+  the OAuth client_id of the installed application, the URL of its client metadata document
+  """
+  clientID: String!
+  """
+  the application's display name from its client metadata document
+  """
+  clientName: String!
+  """
+  the application's home page
+  """
+  clientURI: String
+  """
+  the application's logo
+  """
+  logoURI: String
+  """
+  USER for a personal connection that acts as the user, ORGANIZATION for an install that acts as the organization
+  """
+  kind: OauthGrantOAuthGrantKind!
+  """
+  for USER grants, the user the application acts as
+  """
+  userID: ID
+  """
+  for USER grants, READ or WRITE, the application never exceeds the user's own permissions
+  """
+  accessLevel: OauthGrantOAuthAccessLevel
+  """
+  the scopes granted, object:action scopes for ORGANIZATION grants and personal scopes for USER grants
+  """
+  scopes: [String!]
+  """
+  for USER grants, SSO authorization timestamps by organization id
+  """
+  ssoAuthorizations: SSOAuthorizationMap
+  """
+  the user who approved the application
+  """
+  installedByUserID: String!
+  """
+  when an access token under this grant was last used
+  """
+  lastUsedAt: Time
+  """
+  whether the grant is active, set to false to revoke the application's access
+  """
+  isActive: Boolean!
+  """
+  the reason the grant was revoked
+  """
+  revokedReason: String
+  """
+  the user who revoked the grant
+  """
+  revokedBy: String
+  """
+  when the grant was revoked
+  """
+  revokedAt: Time
+  owner: Organization
+  """
+  for USER grants, the user the application acts as
+  """
+  user: User
+}
+"""
+A connection to a list of items.
+"""
+type OauthGrantConnection {
+  """
+  A list of edges.
+  """
+  edges: [OauthGrantEdge]
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  Identifies the total count of items in the connection.
+  """
+  totalCount: Int!
+}
+"""
+An edge in a connection.
+"""
+type OauthGrantEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: OauthGrant
+  """
+  A cursor for use in pagination.
+  """
+  cursor: Cursor!
+}
+"""
+OauthGrantOAuthAccessLevel is enum for the field access_level
+"""
+enum OauthGrantOAuthAccessLevel @goModel(model: "github.com/theopenlane/core/common/enums.OAuthAccessLevel") {
+  READ
+  WRITE
+}
+"""
+OauthGrantOAuthGrantKind is enum for the field kind
+"""
+enum OauthGrantOAuthGrantKind @goModel(model: "github.com/theopenlane/core/common/enums.OAuthGrantKind") {
+  USER
+  ORGANIZATION
+}
+"""
+Ordering options for OauthGrant connections
+"""
+input OauthGrantOrder {
+  """
+  The ordering direction.
+  """
+  direction: OrderDirection! = ASC
+  """
+  The field by which to order OauthGrants.
+  """
+  field: OauthGrantOrderField!
+}
+"""
+Properties by which OauthGrant connections can be ordered.
+"""
+enum OauthGrantOrderField {
+  created_at
+  updated_at
+  client_name
+  last_used_at
+  is_active
+}
+"""
+OauthGrantWhereInput is used for filtering OauthGrant objects.
+Input was generated by ent.
+"""
+input OauthGrantWhereInput {
+  not: OauthGrantWhereInput
+  and: [OauthGrantWhereInput!]
+  or: [OauthGrantWhereInput!]
+  """
+  id field predicates
+  """
+  id: ID
+  idNEQ: ID
+  idIn: [ID!]
+  idNotIn: [ID!]
+  idEqualFold: ID
+  idContainsFold: ID
+  """
+  created_at field predicates
+  """
+  createdAt: Time
+  createdAtGT: Time
+  createdAtGTE: Time
+  createdAtLT: Time
+  createdAtLTE: Time
+  createdAtIsNil: Boolean
+  createdAtNotNil: Boolean
+  """
+  updated_at field predicates
+  """
+  updatedAt: Time
+  updatedAtGT: Time
+  updatedAtGTE: Time
+  updatedAtLT: Time
+  updatedAtLTE: Time
+  updatedAtIsNil: Boolean
+  updatedAtNotNil: Boolean
+  """
+  created_by field predicates
+  """
+  createdBy: String
+  createdByNEQ: String
+  createdByIn: [String!]
+  createdByNotIn: [String!]
+  createdByContains: String
+  createdByHasPrefix: String
+  createdByHasSuffix: String
+  createdByIsNil: Boolean
+  createdByNotNil: Boolean
+  createdByEqualFold: String
+  createdByContainsFold: String
+  """
+  updated_by field predicates
+  """
+  updatedBy: String
+  updatedByNEQ: String
+  updatedByIn: [String!]
+  updatedByNotIn: [String!]
+  updatedByContains: String
+  updatedByHasPrefix: String
+  updatedByHasSuffix: String
+  updatedByIsNil: Boolean
+  updatedByNotNil: Boolean
+  updatedByEqualFold: String
+  updatedByContainsFold: String
+  """
+  updated_by_impersonator field predicates
+  """
+  updatedByImpersonator: String
+  updatedByImpersonatorNEQ: String
+  updatedByImpersonatorIn: [String!]
+  updatedByImpersonatorNotIn: [String!]
+  updatedByImpersonatorContains: String
+  updatedByImpersonatorHasPrefix: String
+  updatedByImpersonatorHasSuffix: String
+  updatedByImpersonatorIsNil: Boolean
+  updatedByImpersonatorNotNil: Boolean
+  updatedByImpersonatorEqualFold: String
+  updatedByImpersonatorContainsFold: String
+  """
+  owner_id field predicates
+  """
+  ownerID: ID
+  ownerIDNEQ: ID
+  ownerIDIn: [ID!]
+  ownerIDNotIn: [ID!]
+  ownerIDContains: ID
+  ownerIDHasPrefix: ID
+  ownerIDHasSuffix: ID
+  ownerIDIsNil: Boolean
+  ownerIDNotNil: Boolean
+  ownerIDEqualFold: ID
+  ownerIDContainsFold: ID
+  """
+  client_id field predicates
+  """
+  clientID: String
+  clientIDNEQ: String
+  clientIDIn: [String!]
+  clientIDNotIn: [String!]
+  clientIDContains: String
+  clientIDHasPrefix: String
+  clientIDHasSuffix: String
+  clientIDEqualFold: String
+  clientIDContainsFold: String
+  """
+  client_name field predicates
+  """
+  clientName: String
+  clientNameNEQ: String
+  clientNameIn: [String!]
+  clientNameNotIn: [String!]
+  clientNameContains: String
+  clientNameHasPrefix: String
+  clientNameHasSuffix: String
+  clientNameEqualFold: String
+  clientNameContainsFold: String
+  """
+  client_uri field predicates
+  """
+  clientURI: String
+  clientURINEQ: String
+  clientURIIn: [String!]
+  clientURINotIn: [String!]
+  clientURIContains: String
+  clientURIHasPrefix: String
+  clientURIHasSuffix: String
+  clientURIIsNil: Boolean
+  clientURINotNil: Boolean
+  clientURIEqualFold: String
+  clientURIContainsFold: String
+  """
+  logo_uri field predicates
+  """
+  logoURI: String
+  logoURINEQ: String
+  logoURIIn: [String!]
+  logoURINotIn: [String!]
+  logoURIContains: String
+  logoURIHasPrefix: String
+  logoURIHasSuffix: String
+  logoURIIsNil: Boolean
+  logoURINotNil: Boolean
+  logoURIEqualFold: String
+  logoURIContainsFold: String
+  """
+  kind field predicates
+  """
+  kind: OauthGrantOAuthGrantKind
+  kindNEQ: OauthGrantOAuthGrantKind
+  kindIn: [OauthGrantOAuthGrantKind!]
+  kindNotIn: [OauthGrantOAuthGrantKind!]
+  """
+  user_id field predicates
+  """
+  userID: ID
+  userIDNEQ: ID
+  userIDIn: [ID!]
+  userIDNotIn: [ID!]
+  userIDContains: ID
+  userIDHasPrefix: ID
+  userIDHasSuffix: ID
+  userIDIsNil: Boolean
+  userIDNotNil: Boolean
+  userIDEqualFold: ID
+  userIDContainsFold: ID
+  """
+  access_level field predicates
+  """
+  accessLevel: OauthGrantOAuthAccessLevel
+  accessLevelNEQ: OauthGrantOAuthAccessLevel
+  accessLevelIn: [OauthGrantOAuthAccessLevel!]
+  accessLevelNotIn: [OauthGrantOAuthAccessLevel!]
+  accessLevelIsNil: Boolean
+  accessLevelNotNil: Boolean
+  """
+  installed_by_user_id field predicates
+  """
+  installedByUserID: String
+  installedByUserIDNEQ: String
+  installedByUserIDIn: [String!]
+  installedByUserIDNotIn: [String!]
+  installedByUserIDContains: String
+  installedByUserIDHasPrefix: String
+  installedByUserIDHasSuffix: String
+  installedByUserIDEqualFold: String
+  installedByUserIDContainsFold: String
+  """
+  last_used_at field predicates
+  """
+  lastUsedAt: Time
+  lastUsedAtGT: Time
+  lastUsedAtGTE: Time
+  lastUsedAtLT: Time
+  lastUsedAtLTE: Time
+  lastUsedAtIsNil: Boolean
+  lastUsedAtNotNil: Boolean
+  """
+  is_active field predicates
+  """
+  isActive: Boolean
+  isActiveNEQ: Boolean
+  """
+  revoked_reason field predicates
+  """
+  revokedReason: String
+  revokedReasonNEQ: String
+  revokedReasonIn: [String!]
+  revokedReasonNotIn: [String!]
+  revokedReasonContains: String
+  revokedReasonHasPrefix: String
+  revokedReasonHasSuffix: String
+  revokedReasonIsNil: Boolean
+  revokedReasonNotNil: Boolean
+  revokedReasonEqualFold: String
+  revokedReasonContainsFold: String
+  """
+  revoked_by field predicates
+  """
+  revokedBy: String
+  revokedByNEQ: String
+  revokedByIn: [String!]
+  revokedByNotIn: [String!]
+  revokedByContains: String
+  revokedByHasPrefix: String
+  revokedByHasSuffix: String
+  revokedByIsNil: Boolean
+  revokedByNotNil: Boolean
+  revokedByEqualFold: String
+  revokedByContainsFold: String
+  """
+  revoked_at field predicates
+  """
+  revokedAt: Time
+  revokedAtGT: Time
+  revokedAtGTE: Time
+  revokedAtLT: Time
+  revokedAtLTE: Time
+  revokedAtIsNil: Boolean
+  revokedAtNotNil: Boolean
+  """
+  owner edge predicates
+  """
+  hasOwner: Boolean
+  hasOwnerWith: [OrganizationWhereInput!]
+  """
+  user edge predicates
+  """
+  hasUser: Boolean
+  hasUserWith: [UserWhereInput!]
+  """
+  Filter for tagsHas to contain a specific value
+  """
+  tagsHas: String
+  """
+  Filter for scopesHas to contain a specific value
+  """
+  scopesHas: String
 }
 type Onboarding implements Node {
   id: ID!
@@ -105297,6 +107793,37 @@ type Organization implements Node {
     where: GroupWhereInput
   ): GroupConnection!
   notificationTemplateCreators(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Groups returned from the connection.
+    """
+    orderBy: [GroupOrder!]
+
+    """
+    Filtering options for Groups returned from the connection.
+    """
+    where: GroupWhereInput
+  ): GroupConnection!
+  oauthGrantCreators(
     """
     Returns the elements in the list that come after the specified cursor.
     """
@@ -108152,6 +110679,11 @@ input OrganizationWhereInput {
   hasNotificationTemplateCreators: Boolean
   hasNotificationTemplateCreatorsWith: [GroupWhereInput!]
   """
+  oauth_grant_creators edge predicates
+  """
+  hasOauthGrantCreators: Boolean
+  hasOauthGrantCreatorsWith: [GroupWhereInput!]
+  """
   org_membership_creators edge predicates
   """
   hasOrgMembershipCreators: Boolean
@@ -109482,6 +112014,68 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     """
     where: ControlWhereInput
   ): ControlConnection!
+  controlImplementations(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for ControlImplementations returned from the connection.
+    """
+    orderBy: [ControlImplementationOrder!]
+
+    """
+    Filtering options for ControlImplementations returned from the connection.
+    """
+    where: ControlImplementationWhereInput
+  ): ControlImplementationConnection!
+  reviews(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Reviews returned from the connection.
+    """
+    orderBy: [ReviewOrder!]
+
+    """
+    Filtering options for Reviews returned from the connection.
+    """
+    where: ReviewWhereInput
+  ): ReviewConnection!
   assessments(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -111074,6 +113668,16 @@ input PlatformWhereInput {
   """
   hasControls: Boolean
   hasControlsWith: [ControlWhereInput!]
+  """
+  control_implementations edge predicates
+  """
+  hasControlImplementations: Boolean
+  hasControlImplementationsWith: [ControlImplementationWhereInput!]
+  """
+  reviews edge predicates
+  """
+  hasReviews: Boolean
+  hasReviewsWith: [ReviewWhereInput!]
   """
   assessments edge predicates
   """
@@ -115522,6 +118126,37 @@ type Query {
     """
     where: NotificationTemplateWhereInput
   ): NotificationTemplateConnection!
+  oauthGrants(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for OauthGrants returned from the connection.
+    """
+    orderBy: [OauthGrantOrder!]
+
+    """
+    Filtering options for OauthGrants returned from the connection.
+    """
+    where: OauthGrantWhereInput
+  ): OauthGrantConnection!
   orgMemberships(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -119243,6 +121878,54 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   """
   ownerID: ID
   """
+  the internal owner for the review when no user, group, or identity holder is linked
+  """
+  internalOwner: String
+  """
+  the internal owner user id for the review
+  """
+  internalOwnerUserID: ID
+  """
+  the internal owner group id for the review
+  """
+  internalOwnerGroupID: ID
+  """
+  the internal owner identity holder id for the review
+  """
+  internalOwnerIdentityHolderID: ID
+  """
+  who reviewed the review when no user, group, or identity holder is linked
+  """
+  reviewedBy: String
+  """
+  the user id that reviewed the review
+  """
+  reviewedByUserID: ID
+  """
+  the group id that reviewed the review
+  """
+  reviewedByGroupID: ID
+  """
+  the identity holder id that reviewed the review
+  """
+  reviewedByIdentityHolderID: ID
+  """
+  the delegate for the review when no user, group, or identity holder is linked
+  """
+  delegateName: String
+  """
+  the delegate user id for the review
+  """
+  delegateUserID: ID
+  """
+  the delegate group id for the review
+  """
+  delegateGroupID: ID
+  """
+  the delegate identity holder id for the review
+  """
+  delegateIdentityHolderID: ID
+  """
   indicates if the record is owned by the the openlane system and not by an organization
   """
   systemOwned: Boolean
@@ -119254,6 +121937,30 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @hidden(if: true)
+  """
+  the kind of the review
+  """
+  reviewKindName: String
+  """
+  the kind of the review
+  """
+  reviewKindID: ID
+  """
+  the classification of the review
+  """
+  reviewClassificationName: String
+  """
+  the classification of the review
+  """
+  reviewClassificationID: ID
+  """
+  the state of the review
+  """
+  reviewStateName: String
+  """
+  the state of the review
+  """
+  reviewStateID: ID
   """
   the environment of the review
   """
@@ -119281,7 +121988,7 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   """
   state of the review
   """
-  state: String
+  state: String @deprecated(reason: "use review_state_name instead")
   """
   status of the review
   """
@@ -119289,11 +121996,11 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   """
   category for the review record
   """
-  category: String
+  category: String @deprecated(reason: "use review_kind_name instead")
   """
   classification or sensitivity of the review record
   """
-  classification: String
+  classification: String @deprecated(reason: "use review_classification_name instead")
   """
   summary text for the review
   """
@@ -119305,7 +122012,7 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   """
   person or system that created the review
   """
-  reporter: String
+  reporter: String @deprecated(reason: "use created_by or responsibility fields instead")
   """
   true when the review has been approved
   """
@@ -119325,7 +122032,7 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   """
   identifier for the user primarily responsible for the review
   """
-  reviewerID: ID
+  reviewerID: ID @deprecated(reason: "use reviewed_by_user_id instead")
   """
   system that produced the review record
   """
@@ -119436,6 +122143,18 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     """
     where: GroupWhereInput
   ): GroupConnection!
+  internalOwnerUser: User
+  internalOwnerGroup: Group
+  internalOwnerIdentityHolder: IdentityHolder
+  reviewedByUser: User
+  reviewedByGroup: Group
+  reviewedByIdentityHolder: IdentityHolder
+  delegateUser: User
+  delegateGroup: Group
+  delegateIdentityHolder: IdentityHolder
+  reviewKind: CustomTypeEnum
+  reviewClassification: CustomTypeEnum
+  reviewState: CustomTypeEnum
   environment: CustomTypeEnum
   scope: CustomTypeEnum
   integrations(
@@ -119813,7 +122532,7 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   """
   primary reviewer responsible for the record
   """
-  reviewer: User
+  reviewer: User @deprecated(reason: "use reviewed_by_user instead")
   comments(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -119876,6 +122595,68 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     """
     where: FileWhereInput
   ): FileConnection!
+  platforms(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Platforms returned from the connection.
+    """
+    orderBy: [PlatformOrder!]
+
+    """
+    Filtering options for Platforms returned from the connection.
+    """
+    where: PlatformWhereInput
+  ): PlatformConnection!
+  systemDetails(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for SystemDetails returned from the connection.
+    """
+    orderBy: [SystemDetailOrder!]
+
+    """
+    Filtering options for SystemDetails returned from the connection.
+    """
+    where: SystemDetailWhereInput
+  ): SystemDetailConnection!
   internalPolicies(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -119958,6 +122739,8 @@ enum ReviewOrderField {
   created_at
   updated_at
   external_id
+  internal_owner
+  delegate_name
   external_owner_id
   title
   state
@@ -120164,6 +122947,174 @@ input ReviewWhereInput {
   ownerIDEqualFold: ID
   ownerIDContainsFold: ID
   """
+  internal_owner field predicates
+  """
+  internalOwner: String
+  internalOwnerNEQ: String
+  internalOwnerIn: [String!]
+  internalOwnerNotIn: [String!]
+  internalOwnerContains: String
+  internalOwnerHasPrefix: String
+  internalOwnerHasSuffix: String
+  internalOwnerIsNil: Boolean
+  internalOwnerNotNil: Boolean
+  internalOwnerEqualFold: String
+  internalOwnerContainsFold: String
+  """
+  internal_owner_user_id field predicates
+  """
+  internalOwnerUserID: ID
+  internalOwnerUserIDNEQ: ID
+  internalOwnerUserIDIn: [ID!]
+  internalOwnerUserIDNotIn: [ID!]
+  internalOwnerUserIDContains: ID
+  internalOwnerUserIDHasPrefix: ID
+  internalOwnerUserIDHasSuffix: ID
+  internalOwnerUserIDIsNil: Boolean
+  internalOwnerUserIDNotNil: Boolean
+  internalOwnerUserIDEqualFold: ID
+  internalOwnerUserIDContainsFold: ID
+  """
+  internal_owner_group_id field predicates
+  """
+  internalOwnerGroupID: ID
+  internalOwnerGroupIDNEQ: ID
+  internalOwnerGroupIDIn: [ID!]
+  internalOwnerGroupIDNotIn: [ID!]
+  internalOwnerGroupIDContains: ID
+  internalOwnerGroupIDHasPrefix: ID
+  internalOwnerGroupIDHasSuffix: ID
+  internalOwnerGroupIDIsNil: Boolean
+  internalOwnerGroupIDNotNil: Boolean
+  internalOwnerGroupIDEqualFold: ID
+  internalOwnerGroupIDContainsFold: ID
+  """
+  internal_owner_identity_holder_id field predicates
+  """
+  internalOwnerIdentityHolderID: ID
+  internalOwnerIdentityHolderIDNEQ: ID
+  internalOwnerIdentityHolderIDIn: [ID!]
+  internalOwnerIdentityHolderIDNotIn: [ID!]
+  internalOwnerIdentityHolderIDContains: ID
+  internalOwnerIdentityHolderIDHasPrefix: ID
+  internalOwnerIdentityHolderIDHasSuffix: ID
+  internalOwnerIdentityHolderIDIsNil: Boolean
+  internalOwnerIdentityHolderIDNotNil: Boolean
+  internalOwnerIdentityHolderIDEqualFold: ID
+  internalOwnerIdentityHolderIDContainsFold: ID
+  """
+  reviewed_by field predicates
+  """
+  reviewedBy: String
+  reviewedByNEQ: String
+  reviewedByIn: [String!]
+  reviewedByNotIn: [String!]
+  reviewedByContains: String
+  reviewedByHasPrefix: String
+  reviewedByHasSuffix: String
+  reviewedByIsNil: Boolean
+  reviewedByNotNil: Boolean
+  reviewedByEqualFold: String
+  reviewedByContainsFold: String
+  """
+  reviewed_by_user_id field predicates
+  """
+  reviewedByUserID: ID
+  reviewedByUserIDNEQ: ID
+  reviewedByUserIDIn: [ID!]
+  reviewedByUserIDNotIn: [ID!]
+  reviewedByUserIDContains: ID
+  reviewedByUserIDHasPrefix: ID
+  reviewedByUserIDHasSuffix: ID
+  reviewedByUserIDIsNil: Boolean
+  reviewedByUserIDNotNil: Boolean
+  reviewedByUserIDEqualFold: ID
+  reviewedByUserIDContainsFold: ID
+  """
+  reviewed_by_group_id field predicates
+  """
+  reviewedByGroupID: ID
+  reviewedByGroupIDNEQ: ID
+  reviewedByGroupIDIn: [ID!]
+  reviewedByGroupIDNotIn: [ID!]
+  reviewedByGroupIDContains: ID
+  reviewedByGroupIDHasPrefix: ID
+  reviewedByGroupIDHasSuffix: ID
+  reviewedByGroupIDIsNil: Boolean
+  reviewedByGroupIDNotNil: Boolean
+  reviewedByGroupIDEqualFold: ID
+  reviewedByGroupIDContainsFold: ID
+  """
+  reviewed_by_identity_holder_id field predicates
+  """
+  reviewedByIdentityHolderID: ID
+  reviewedByIdentityHolderIDNEQ: ID
+  reviewedByIdentityHolderIDIn: [ID!]
+  reviewedByIdentityHolderIDNotIn: [ID!]
+  reviewedByIdentityHolderIDContains: ID
+  reviewedByIdentityHolderIDHasPrefix: ID
+  reviewedByIdentityHolderIDHasSuffix: ID
+  reviewedByIdentityHolderIDIsNil: Boolean
+  reviewedByIdentityHolderIDNotNil: Boolean
+  reviewedByIdentityHolderIDEqualFold: ID
+  reviewedByIdentityHolderIDContainsFold: ID
+  """
+  delegate_name field predicates
+  """
+  delegateName: String
+  delegateNameNEQ: String
+  delegateNameIn: [String!]
+  delegateNameNotIn: [String!]
+  delegateNameContains: String
+  delegateNameHasPrefix: String
+  delegateNameHasSuffix: String
+  delegateNameIsNil: Boolean
+  delegateNameNotNil: Boolean
+  delegateNameEqualFold: String
+  delegateNameContainsFold: String
+  """
+  delegate_user_id field predicates
+  """
+  delegateUserID: ID
+  delegateUserIDNEQ: ID
+  delegateUserIDIn: [ID!]
+  delegateUserIDNotIn: [ID!]
+  delegateUserIDContains: ID
+  delegateUserIDHasPrefix: ID
+  delegateUserIDHasSuffix: ID
+  delegateUserIDIsNil: Boolean
+  delegateUserIDNotNil: Boolean
+  delegateUserIDEqualFold: ID
+  delegateUserIDContainsFold: ID
+  """
+  delegate_group_id field predicates
+  """
+  delegateGroupID: ID
+  delegateGroupIDNEQ: ID
+  delegateGroupIDIn: [ID!]
+  delegateGroupIDNotIn: [ID!]
+  delegateGroupIDContains: ID
+  delegateGroupIDHasPrefix: ID
+  delegateGroupIDHasSuffix: ID
+  delegateGroupIDIsNil: Boolean
+  delegateGroupIDNotNil: Boolean
+  delegateGroupIDEqualFold: ID
+  delegateGroupIDContainsFold: ID
+  """
+  delegate_identity_holder_id field predicates
+  """
+  delegateIdentityHolderID: ID
+  delegateIdentityHolderIDNEQ: ID
+  delegateIdentityHolderIDIn: [ID!]
+  delegateIdentityHolderIDNotIn: [ID!]
+  delegateIdentityHolderIDContains: ID
+  delegateIdentityHolderIDHasPrefix: ID
+  delegateIdentityHolderIDHasSuffix: ID
+  delegateIdentityHolderIDIsNil: Boolean
+  delegateIdentityHolderIDNotNil: Boolean
+  delegateIdentityHolderIDEqualFold: ID
+  delegateIdentityHolderIDContainsFold: ID
+  """
   system_owned field predicates
   """
   systemOwned: Boolean
@@ -120198,6 +123149,90 @@ input ReviewWhereInput {
   systemInternalIDNotNil: Boolean
   systemInternalIDEqualFold: String
   systemInternalIDContainsFold: String
+  """
+  review_kind_name field predicates
+  """
+  reviewKindName: String
+  reviewKindNameNEQ: String
+  reviewKindNameIn: [String!]
+  reviewKindNameNotIn: [String!]
+  reviewKindNameContains: String
+  reviewKindNameHasPrefix: String
+  reviewKindNameHasSuffix: String
+  reviewKindNameIsNil: Boolean
+  reviewKindNameNotNil: Boolean
+  reviewKindNameEqualFold: String
+  reviewKindNameContainsFold: String
+  """
+  review_kind_id field predicates
+  """
+  reviewKindID: ID
+  reviewKindIDNEQ: ID
+  reviewKindIDIn: [ID!]
+  reviewKindIDNotIn: [ID!]
+  reviewKindIDContains: ID
+  reviewKindIDHasPrefix: ID
+  reviewKindIDHasSuffix: ID
+  reviewKindIDIsNil: Boolean
+  reviewKindIDNotNil: Boolean
+  reviewKindIDEqualFold: ID
+  reviewKindIDContainsFold: ID
+  """
+  review_classification_name field predicates
+  """
+  reviewClassificationName: String
+  reviewClassificationNameNEQ: String
+  reviewClassificationNameIn: [String!]
+  reviewClassificationNameNotIn: [String!]
+  reviewClassificationNameContains: String
+  reviewClassificationNameHasPrefix: String
+  reviewClassificationNameHasSuffix: String
+  reviewClassificationNameIsNil: Boolean
+  reviewClassificationNameNotNil: Boolean
+  reviewClassificationNameEqualFold: String
+  reviewClassificationNameContainsFold: String
+  """
+  review_classification_id field predicates
+  """
+  reviewClassificationID: ID
+  reviewClassificationIDNEQ: ID
+  reviewClassificationIDIn: [ID!]
+  reviewClassificationIDNotIn: [ID!]
+  reviewClassificationIDContains: ID
+  reviewClassificationIDHasPrefix: ID
+  reviewClassificationIDHasSuffix: ID
+  reviewClassificationIDIsNil: Boolean
+  reviewClassificationIDNotNil: Boolean
+  reviewClassificationIDEqualFold: ID
+  reviewClassificationIDContainsFold: ID
+  """
+  review_state_name field predicates
+  """
+  reviewStateName: String
+  reviewStateNameNEQ: String
+  reviewStateNameIn: [String!]
+  reviewStateNameNotIn: [String!]
+  reviewStateNameContains: String
+  reviewStateNameHasPrefix: String
+  reviewStateNameHasSuffix: String
+  reviewStateNameIsNil: Boolean
+  reviewStateNameNotNil: Boolean
+  reviewStateNameEqualFold: String
+  reviewStateNameContainsFold: String
+  """
+  review_state_id field predicates
+  """
+  reviewStateID: ID
+  reviewStateIDNEQ: ID
+  reviewStateIDIn: [ID!]
+  reviewStateIDNotIn: [ID!]
+  reviewStateIDContains: ID
+  reviewStateIDHasPrefix: ID
+  reviewStateIDHasSuffix: ID
+  reviewStateIDIsNil: Boolean
+  reviewStateIDNotNil: Boolean
+  reviewStateIDEqualFold: ID
+  reviewStateIDContainsFold: ID
   """
   environment_name field predicates
   """
@@ -120473,6 +123508,66 @@ input ReviewWhereInput {
   hasEditors: Boolean
   hasEditorsWith: [GroupWhereInput!]
   """
+  internal_owner_user edge predicates
+  """
+  hasInternalOwnerUser: Boolean
+  hasInternalOwnerUserWith: [UserWhereInput!]
+  """
+  internal_owner_group edge predicates
+  """
+  hasInternalOwnerGroup: Boolean
+  hasInternalOwnerGroupWith: [GroupWhereInput!]
+  """
+  internal_owner_identity_holder edge predicates
+  """
+  hasInternalOwnerIdentityHolder: Boolean
+  hasInternalOwnerIdentityHolderWith: [IdentityHolderWhereInput!]
+  """
+  reviewed_by_user edge predicates
+  """
+  hasReviewedByUser: Boolean
+  hasReviewedByUserWith: [UserWhereInput!]
+  """
+  reviewed_by_group edge predicates
+  """
+  hasReviewedByGroup: Boolean
+  hasReviewedByGroupWith: [GroupWhereInput!]
+  """
+  reviewed_by_identity_holder edge predicates
+  """
+  hasReviewedByIdentityHolder: Boolean
+  hasReviewedByIdentityHolderWith: [IdentityHolderWhereInput!]
+  """
+  delegate_user edge predicates
+  """
+  hasDelegateUser: Boolean
+  hasDelegateUserWith: [UserWhereInput!]
+  """
+  delegate_group edge predicates
+  """
+  hasDelegateGroup: Boolean
+  hasDelegateGroupWith: [GroupWhereInput!]
+  """
+  delegate_identity_holder edge predicates
+  """
+  hasDelegateIdentityHolder: Boolean
+  hasDelegateIdentityHolderWith: [IdentityHolderWhereInput!]
+  """
+  review_kind edge predicates
+  """
+  hasReviewKind: Boolean
+  hasReviewKindWith: [CustomTypeEnumWhereInput!]
+  """
+  review_classification edge predicates
+  """
+  hasReviewClassification: Boolean
+  hasReviewClassificationWith: [CustomTypeEnumWhereInput!]
+  """
+  review_state edge predicates
+  """
+  hasReviewState: Boolean
+  hasReviewStateWith: [CustomTypeEnumWhereInput!]
+  """
   environment edge predicates
   """
   hasEnvironment: Boolean
@@ -120557,6 +123652,16 @@ input ReviewWhereInput {
   """
   hasFiles: Boolean
   hasFilesWith: [FileWhereInput!]
+  """
+  platforms edge predicates
+  """
+  hasPlatforms: Boolean
+  hasPlatformsWith: [PlatformWhereInput!]
+  """
+  system_details edge predicates
+  """
+  hasSystemDetails: Boolean
+  hasSystemDetailsWith: [SystemDetailWhereInput!]
   """
   internal_policies edge predicates
   """
@@ -120714,9 +123819,9 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
   """
   likelihood: RiskRiskLikelihood
   """
-  score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
   """
-  score: Int
+  score: Float
   """
   mitigation for the risk
   """
@@ -120771,9 +123876,17 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
   """
   nextReviewDueAt: DateTime
   """
-  score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
   """
-  residualScore: Int
+  residualScore: Float
+  """
+  impact of the risk after mitigation
+  """
+  residualImpact: RiskRiskImpact
+  """
+  likelihood of the risk occurring after mitigation
+  """
+  residualLikelihood: RiskRiskLikelihood
   """
   the decision made for the risk - accept, transfer, avoid, mitigate, or none
   """
@@ -121589,6 +124702,8 @@ enum RiskOrderField {
   due_date
   next_review_due_at
   residual_score
+  residual_impact
+  residual_likelihood
   risk_decision
 }
 """
@@ -121614,9 +124729,11 @@ enum RiskRiskImpact @goModel(model: "github.com/theopenlane/core/common/enums.Ri
 RiskRiskLikelihood is enum for the field likelihood
 """
 enum RiskRiskLikelihood @goModel(model: "github.com/theopenlane/core/common/enums.RiskLikelihood") {
+  RARE
   UNLIKELY
   LIKELY
   HIGHLY_LIKELY
+  ALMOST_CERTAIN
 }
 """
 RiskRiskStatus is enum for the field status
@@ -122146,12 +125263,14 @@ input RiskWhereInput {
   """
   score field predicates
   """
-  score: Int
-  scoreNEQ: Int
-  scoreGT: Int
-  scoreGTE: Int
-  scoreLT: Int
-  scoreLTE: Int
+  score: Float
+  scoreNEQ: Float
+  scoreIn: [Float!]
+  scoreNotIn: [Float!]
+  scoreGT: Float
+  scoreGTE: Float
+  scoreLT: Float
+  scoreLTE: Float
   scoreIsNil: Boolean
   scoreNotNil: Boolean
   """
@@ -122283,14 +125402,34 @@ input RiskWhereInput {
   """
   residual_score field predicates
   """
-  residualScore: Int
-  residualScoreNEQ: Int
-  residualScoreGT: Int
-  residualScoreGTE: Int
-  residualScoreLT: Int
-  residualScoreLTE: Int
+  residualScore: Float
+  residualScoreNEQ: Float
+  residualScoreIn: [Float!]
+  residualScoreNotIn: [Float!]
+  residualScoreGT: Float
+  residualScoreGTE: Float
+  residualScoreLT: Float
+  residualScoreLTE: Float
   residualScoreIsNil: Boolean
   residualScoreNotNil: Boolean
+  """
+  residual_impact field predicates
+  """
+  residualImpact: RiskRiskImpact
+  residualImpactNEQ: RiskRiskImpact
+  residualImpactIn: [RiskRiskImpact!]
+  residualImpactNotIn: [RiskRiskImpact!]
+  residualImpactIsNil: Boolean
+  residualImpactNotNil: Boolean
+  """
+  residual_likelihood field predicates
+  """
+  residualLikelihood: RiskRiskLikelihood
+  residualLikelihoodNEQ: RiskRiskLikelihood
+  residualLikelihoodIn: [RiskRiskLikelihood!]
+  residualLikelihoodNotIn: [RiskRiskLikelihood!]
+  residualLikelihoodIsNil: Boolean
+  residualLikelihoodNotNil: Boolean
   """
   risk_decision field predicates
   """
@@ -128051,6 +131190,68 @@ type SystemDetail implements Node @modules(names: ["compliance_module","registry
     """
     where: AssetWhereInput
   ): AssetConnection!
+  controlImplementations(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for ControlImplementations returned from the connection.
+    """
+    orderBy: [ControlImplementationOrder!]
+
+    """
+    Filtering options for ControlImplementations returned from the connection.
+    """
+    where: ControlImplementationWhereInput
+  ): ControlImplementationConnection!
+  reviews(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Reviews returned from the connection.
+    """
+    orderBy: [ReviewOrder!]
+
+    """
+    Filtering options for Reviews returned from the connection.
+    """
+    where: ReviewWhereInput
+  ): ReviewConnection!
 }
 """
 A connection to a list of items.
@@ -128419,6 +131620,16 @@ input SystemDetailWhereInput {
   """
   hasAssets: Boolean
   hasAssetsWith: [AssetWhereInput!]
+  """
+  control_implementations edge predicates
+  """
+  hasControlImplementations: Boolean
+  hasControlImplementationsWith: [ControlImplementationWhereInput!]
+  """
+  reviews edge predicates
+  """
+  hasReviews: Boolean
+  hasReviewsWith: [ReviewWhereInput!]
   """
   Filter for tagsHas to contain a specific value
   """
@@ -131257,15 +134468,15 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) {
   """
   Pirsch domain ID
   """
-  pirschDomainID: String
+  pirschDomainID: String @hidden(if: false)
   """
   Pirsch ID code
   """
-  pirschIdentificationCode: String
+  pirschIdentificationCode: String @hidden(if: false)
   """
   Pirsch access link
   """
-  pirschAccessLink: String
+  pirschAccessLink: String @hidden(if: false)
   """
   preview status of the trust center
   """
@@ -135561,7 +138772,7 @@ input UpdateActionPlanInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the kind of the action_plan
   """
@@ -135714,7 +138925,7 @@ input UpdateAssessmentInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   internal marker field for workflow eligibility, not exposed in API
   """
@@ -135856,7 +139067,7 @@ input UpdateAssetInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the type of the asset, e.g. technology, domain, device, etc
   """
@@ -136415,6 +139626,16 @@ input UpdateControlImplementationInput {
   externalID: String
   clearExternalID: Boolean
   """
+  the internal owner for the control implementation when no user, group, or identity holder is linked
+  """
+  internalOwner: String
+  clearInternalOwner: Boolean
+  """
+  the delegate for the control implementation when no user, group, or identity holder is linked
+  """
+  delegateName: String
+  clearDelegateName: Boolean
+  """
   internal notes about the object creation, this field is only available to system admins
   """
   internalNotes: String @readOnly
@@ -136423,7 +139644,12 @@ input UpdateControlImplementationInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
+  """
+  the title of the implementation
+  """
+  title: String
+  clearTitle: Boolean
   """
   status of the %s, e.g. draft, published, archived, etc.
   """
@@ -136467,6 +139693,18 @@ input UpdateControlImplementationInput {
   addViewerIDs: [ID!]
   removeViewerIDs: [ID!]
   clearViewers: Boolean
+  internalOwnerUserID: ID
+  clearInternalOwnerUser: Boolean
+  internalOwnerGroupID: ID
+  clearInternalOwnerGroup: Boolean
+  internalOwnerIdentityHolderID: ID
+  clearInternalOwnerIdentityHolder: Boolean
+  delegateUserID: ID
+  clearDelegateUser: Boolean
+  delegateGroupID: ID
+  clearDelegateGroup: Boolean
+  delegateIdentityHolderID: ID
+  clearDelegateIdentityHolder: Boolean
   addControlIDs: [ID!]
   removeControlIDs: [ID!]
   clearControls: Boolean
@@ -136476,6 +139714,18 @@ input UpdateControlImplementationInput {
   addTaskIDs: [ID!]
   removeTaskIDs: [ID!]
   clearTasks: Boolean
+  addEvidenceIDs: [ID!]
+  removeEvidenceIDs: [ID!]
+  clearEvidence: Boolean
+  addPlatformIDs: [ID!]
+  removePlatformIDs: [ID!]
+  clearPlatforms: Boolean
+  addSystemDetailIDs: [ID!]
+  removeSystemDetailIDs: [ID!]
+  clearSystemDetails: Boolean
+  addCommentIDs: [ID!]
+  removeCommentIDs: [ID!]
+  clearComments: Boolean
 }
 """
 UpdateControlInput is used for update Control object.
@@ -136574,7 +139824,7 @@ input UpdateControlInput {
   category id of the control
   """
   categoryID: String @externalReadOnly(source: FRAMEWORK)
-  clearCategoryID: Boolean
+  clearCategoryID: Boolean @externalReadOnly(source: FRAMEWORK)
   """
   subcategory of the control
   """
@@ -136643,7 +139893,7 @@ input UpdateControlInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the kind of the control
   """
@@ -136806,7 +140056,7 @@ input UpdateControlObjectiveInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the name of the control objective
   """
@@ -136907,7 +140157,7 @@ input UpdateCustomDomainInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the ID of the trust center the domain belongs to, if applicable
   """
@@ -136937,7 +140187,7 @@ input UpdateCustomTypeEnumInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   The description of the custom type
   """
@@ -137446,7 +140696,7 @@ input UpdateEmailTemplateInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   stable identifier for the template
   """
@@ -137592,7 +140842,7 @@ input UpdateEntityInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   whether this system-owned row is published for organizations to adopt
   """
@@ -137618,6 +140868,11 @@ input UpdateEntityInput {
   """
   entitySourceTypeName: String
   clearEntitySourceTypeName: Boolean
+  """
+  the category of the entity
+  """
+  entityCategoryName: String
+  clearEntityCategoryName: Boolean
   """
   the environment of the entity
   """
@@ -137798,6 +141053,16 @@ input UpdateEntityInput {
   """
   observedAt: DateTime
   clearObservedAt: Boolean
+  """
+  VAT registration number for the entity
+  """
+  vatNumber: String
+  clearVatNumber: Boolean
+  """
+  address of the entity
+  """
+  address: Address
+  clearAddress: Boolean
   addIntegrationRunIDs: [ID!]
   removeIntegrationRunIDs: [ID!]
   clearIntegrationRuns: Boolean
@@ -137825,6 +141090,8 @@ input UpdateEntityInput {
   clearEntitySecurityQuestionnaireStatus: Boolean
   entitySourceTypeID: ID
   clearEntitySourceType: Boolean
+  entityCategoryID: ID
+  clearEntityCategory: Boolean
   environmentID: ID
   clearEnvironment: Boolean
   scopeID: ID
@@ -137932,7 +141199,7 @@ input UpdateEntityTypeInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the name of the entity
   """
@@ -138176,7 +141443,7 @@ input UpdateFileInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the environment of the file
   """
@@ -138407,7 +141674,7 @@ input UpdateFindingInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the environment of the finding
   """
@@ -138978,7 +142245,7 @@ input UpdateHushInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the logical name of the corresponding hush secret or it's general grouping
   """
@@ -139249,7 +142516,7 @@ input UpdateInternalPolicyInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the name of the policy
   """
@@ -139519,7 +142786,7 @@ input UpdateMappedControlInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the type of mapping between the two controls, e.g. subset, intersect, equal, superset
   """
@@ -139588,7 +142855,7 @@ input UpdateNarrativeInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the name of the narrative
   """
@@ -139675,6 +142942,8 @@ input UpdateNoteInput {
   clearVulnerability: Boolean
   findingID: ID
   clearFinding: Boolean
+  controlImplementationID: ID
+  clearControlImplementation: Boolean
   evidenceID: ID
   clearEvidence: Boolean
   trustCenterID: ID
@@ -139827,7 +143096,7 @@ input UpdateNotificationTemplateInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   stable identifier for the template
   """
@@ -139926,6 +143195,29 @@ input UpdateNotificationTemplateInput {
   addNotificationIDs: [ID!]
   removeNotificationIDs: [ID!]
   clearNotifications: Boolean
+}
+"""
+UpdateOauthGrantInput is used for update OauthGrant object.
+Input was generated by ent.
+"""
+input UpdateOauthGrantInput {
+  """
+  tags associated with the object
+  """
+  tags: [String!]
+  appendTags: [String!]
+  clearTags: Boolean
+  """
+  whether the grant is active, set to false to revoke the application's access
+  """
+  isActive: Boolean
+  """
+  the reason the grant was revoked
+  """
+  revokedReason: String
+  clearRevokedReason: Boolean
+  ownerID: ID
+  clearOwner: Boolean
 }
 """
 UpdateOrgMembershipInput is used for update OrgMembership object.
@@ -140137,6 +143429,9 @@ input UpdateOrganizationInput {
   addNotificationTemplateCreatorIDs: [ID!]
   removeNotificationTemplateCreatorIDs: [ID!]
   clearNotificationTemplateCreators: Boolean
+  addOauthGrantCreatorIDs: [ID!]
+  removeOauthGrantCreatorIDs: [ID!]
+  clearOauthGrantCreators: Boolean
   addOrgMembershipCreatorIDs: [ID!]
   removeOrgMembershipCreatorIDs: [ID!]
   clearOrgMembershipCreators: Boolean
@@ -140733,6 +144028,12 @@ input UpdatePlatformInput {
   addControlIDs: [ID!]
   removeControlIDs: [ID!]
   clearControls: Boolean
+  addControlImplementationIDs: [ID!]
+  removeControlImplementationIDs: [ID!]
+  clearControlImplementations: Boolean
+  addReviewIDs: [ID!]
+  removeReviewIDs: [ID!]
+  clearReviews: Boolean
   addAssessmentIDs: [ID!]
   removeAssessmentIDs: [ID!]
   clearAssessments: Boolean
@@ -140902,7 +144203,7 @@ input UpdateProcedureInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the kind of the procedure
   """
@@ -141180,7 +144481,7 @@ input UpdateRemediationInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the environment of the remediation
   """
@@ -141425,6 +144726,21 @@ input UpdateReviewInput {
   externalID: String
   clearExternalID: Boolean
   """
+  the internal owner for the review when no user, group, or identity holder is linked
+  """
+  internalOwner: String
+  clearInternalOwner: Boolean
+  """
+  who reviewed the review when no user, group, or identity holder is linked
+  """
+  reviewedBy: String
+  clearReviewedBy: Boolean
+  """
+  the delegate for the review when no user, group, or identity holder is linked
+  """
+  delegateName: String
+  clearDelegateName: Boolean
+  """
   internal notes about the object creation, this field is only available to system admins
   """
   internalNotes: String @readOnly
@@ -141433,7 +144749,22 @@ input UpdateReviewInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
+  """
+  the kind of the review
+  """
+  reviewKindName: String
+  clearReviewKindName: Boolean
+  """
+  the classification of the review
+  """
+  reviewClassificationName: String
+  clearReviewClassificationName: Boolean
+  """
+  the state of the review
+  """
+  reviewStateName: String
+  clearReviewStateName: Boolean
   """
   the environment of the review
   """
@@ -141537,6 +144868,30 @@ input UpdateReviewInput {
   addEditorIDs: [ID!]
   removeEditorIDs: [ID!]
   clearEditors: Boolean
+  internalOwnerUserID: ID
+  clearInternalOwnerUser: Boolean
+  internalOwnerGroupID: ID
+  clearInternalOwnerGroup: Boolean
+  internalOwnerIdentityHolderID: ID
+  clearInternalOwnerIdentityHolder: Boolean
+  reviewedByUserID: ID
+  clearReviewedByUser: Boolean
+  reviewedByGroupID: ID
+  clearReviewedByGroup: Boolean
+  reviewedByIdentityHolderID: ID
+  clearReviewedByIdentityHolder: Boolean
+  delegateUserID: ID
+  clearDelegateUser: Boolean
+  delegateGroupID: ID
+  clearDelegateGroup: Boolean
+  delegateIdentityHolderID: ID
+  clearDelegateIdentityHolder: Boolean
+  reviewKindID: ID
+  clearReviewKind: Boolean
+  reviewClassificationID: ID
+  clearReviewClassification: Boolean
+  reviewStateID: ID
+  clearReviewState: Boolean
   environmentID: ID
   clearEnvironment: Boolean
   scopeID: ID
@@ -141585,6 +144940,12 @@ input UpdateReviewInput {
   addFileIDs: [ID!]
   removeFileIDs: [ID!]
   clearFiles: Boolean
+  addPlatformIDs: [ID!]
+  removePlatformIDs: [ID!]
+  clearPlatforms: Boolean
+  addSystemDetailIDs: [ID!]
+  removeSystemDetailIDs: [ID!]
+  clearSystemDetails: Boolean
   addInternalPolicyIDs: [ID!]
   removeInternalPolicyIDs: [ID!]
   clearInternalPolicies: Boolean
@@ -141675,9 +145036,9 @@ input UpdateRiskInput {
   likelihood: RiskRiskLikelihood
   clearLikelihood: Boolean
   """
-  score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
   """
-  score: Int
+  score: Float
   clearScore: Boolean
   """
   mitigation for the risk
@@ -141740,10 +145101,20 @@ input UpdateRiskInput {
   nextReviewDueAt: DateTime
   clearNextReviewDueAt: Boolean
   """
-  score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
   """
-  residualScore: Int
+  residualScore: Float
   clearResidualScore: Boolean
+  """
+  impact of the risk after mitigation
+  """
+  residualImpact: RiskRiskImpact
+  clearResidualImpact: Boolean
+  """
+  likelihood of the risk occurring after mitigation
+  """
+  residualLikelihood: RiskRiskLikelihood
+  clearResidualLikelihood: Boolean
   """
   the decision made for the risk - accept, transfer, avoid, mitigate, or none
   """
@@ -141892,7 +145263,7 @@ input UpdateScanInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   who reviewed the scan when no user, group, or identity holder is linked
   """
@@ -142072,7 +145443,7 @@ input UpdateStandardInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the long name of the standard body
   """
@@ -142252,7 +145623,7 @@ input UpdateSubcontrolInput {
   category id of the control
   """
   categoryID: String @externalReadOnly(source: FRAMEWORK)
-  clearCategoryID: Boolean
+  clearCategoryID: Boolean @externalReadOnly(source: FRAMEWORK)
   """
   subcategory of the control
   """
@@ -142321,7 +145692,7 @@ input UpdateSubcontrolInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the kind of the subcontrol
   """
@@ -142436,7 +145807,7 @@ input UpdateSubprocessorInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   name of the standard body
   """
@@ -142568,6 +145939,12 @@ input UpdateSystemDetailInput {
   addAssetIDs: [ID!]
   removeAssetIDs: [ID!]
   clearAssets: Boolean
+  addControlImplementationIDs: [ID!]
+  removeControlImplementationIDs: [ID!]
+  clearControlImplementations: Boolean
+  addReviewIDs: [ID!]
+  removeReviewIDs: [ID!]
+  clearReviews: Boolean
 }
 """
 UpdateTFASettingInput is used for update TFASetting object.
@@ -142603,7 +145980,7 @@ input UpdateTagDefinitionInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   common aliases or misspellings for the tag definition
   """
@@ -142826,7 +146203,7 @@ input UpdateTemplateInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the environment of the template
   """
@@ -143025,18 +146402,18 @@ input UpdateTrustCenterInput {
   """
   Pirsch domain ID
   """
-  pirschDomainID: String
-  clearPirschDomainID: Boolean
+  pirschDomainID: String @readOnly
+  clearPirschDomainID: Boolean @readOnly
   """
   Pirsch ID code
   """
-  pirschIdentificationCode: String
-  clearPirschIdentificationCode: Boolean
+  pirschIdentificationCode: String @readOnly
+  clearPirschIdentificationCode: Boolean @readOnly
   """
   Pirsch access link
   """
-  pirschAccessLink: String
-  clearPirschAccessLink: Boolean
+  pirschAccessLink: String @readOnly
+  clearPirschAccessLink: Boolean @readOnly
   """
   preview status of the trust center
   """
@@ -143718,7 +147095,7 @@ input UpdateVulnerabilityInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the environment of the vulnerability
   """
@@ -144047,7 +147424,7 @@ input UpdateWorkflowDefinitionInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   Name of the workflow definition
   """
@@ -153640,6 +157017,726 @@ type GroupBulkUpdatePayload {
     error: String
 }
 `, BuiltIn: false},
+	{Name: "../schema/groupby.graphql", Input: `directive @goEnum(value: String) on ENUM_VALUE
+"""
+GroupByOrderField is the field group by buckets are ordered by
+"""
+enum GroupByOrderField @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.OrderField") {
+    COUNT @goEnum(value: "github.com/theopenlane/gqlgen-plugins/groupby.OrderFieldCount")
+    KEY @goEnum(value: "github.com/theopenlane/gqlgen-plugins/groupby.OrderFieldKey")
+}
+"""
+GroupByOrder is the ordering of group by buckets
+"""
+input GroupByOrder @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Order") {
+    """
+    The ordering direction
+    """
+    direction: OrderDirection! = DESC
+    """
+    The field by which to order the groups
+    """
+    field: GroupByOrderField! = COUNT
+}
+"""
+ControlGroupByField are the Control fields that can be grouped on
+"""
+enum ControlGroupByField {
+    CATEGORY
+    SUBCATEGORY
+}
+"""
+ControlGroupByBucket is a group of controls sharing the same value for the grouped field
+"""
+type ControlGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of controls in the group
+    """
+    count: Int!
+    """
+    The controls in the group
+    """
+    controls(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [ControlOrder!]): ControlConnection! @goField(forceResolver: true)
+}
+"""
+ControlGroupByEdge is a Control group by bucket with its pagination cursor
+"""
+type ControlGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: ControlGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+ControlGroupByConnection is a paginated list of Control group by buckets
+"""
+type ControlGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [ControlGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+"""
+CustomTypeEnumGroupByField are the CustomTypeEnum fields that can be grouped on
+"""
+enum CustomTypeEnumGroupByField {
+    OBJECT_TYPE
+}
+"""
+CustomTypeEnumGroupByBucket is a group of customTypeEnums sharing the same value for the grouped field
+"""
+type CustomTypeEnumGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of customTypeEnums in the group
+    """
+    count: Int!
+    """
+    The customTypeEnums in the group
+    """
+    customTypeEnums(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [CustomTypeEnumOrder!]): CustomTypeEnumConnection! @goField(forceResolver: true)
+}
+"""
+CustomTypeEnumGroupByEdge is a CustomTypeEnum group by bucket with its pagination cursor
+"""
+type CustomTypeEnumGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: CustomTypeEnumGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+CustomTypeEnumGroupByConnection is a paginated list of CustomTypeEnum group by buckets
+"""
+type CustomTypeEnumGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [CustomTypeEnumGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+"""
+DirectoryAccountGroupByField are the DirectoryAccount fields that can be grouped on
+"""
+enum DirectoryAccountGroupByField {
+    DIRECTORY_NAME
+}
+"""
+DirectoryAccountGroupByBucket is a group of directoryAccounts sharing the same value for the grouped field
+"""
+type DirectoryAccountGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of directoryAccounts in the group
+    """
+    count: Int!
+    """
+    The directoryAccounts in the group
+    """
+    directoryAccounts(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [DirectoryAccountOrder!]): DirectoryAccountConnection! @goField(forceResolver: true)
+}
+"""
+DirectoryAccountGroupByEdge is a DirectoryAccount group by bucket with its pagination cursor
+"""
+type DirectoryAccountGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: DirectoryAccountGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+DirectoryAccountGroupByConnection is a paginated list of DirectoryAccount group by buckets
+"""
+type DirectoryAccountGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [DirectoryAccountGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+"""
+DirectoryGroupGroupByField are the DirectoryGroup fields that can be grouped on
+"""
+enum DirectoryGroupGroupByField {
+    DIRECTORY_NAME
+}
+"""
+DirectoryGroupGroupByBucket is a group of directoryGroups sharing the same value for the grouped field
+"""
+type DirectoryGroupGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of directoryGroups in the group
+    """
+    count: Int!
+    """
+    The directoryGroups in the group
+    """
+    directoryGroups(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [DirectoryGroupOrder!]): DirectoryGroupConnection! @goField(forceResolver: true)
+}
+"""
+DirectoryGroupGroupByEdge is a DirectoryGroup group by bucket with its pagination cursor
+"""
+type DirectoryGroupGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: DirectoryGroupGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+DirectoryGroupGroupByConnection is a paginated list of DirectoryGroup group by buckets
+"""
+type DirectoryGroupGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [DirectoryGroupGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+"""
+ReviewGroupByField are the Review fields that can be grouped on
+"""
+enum ReviewGroupByField {
+    REVIEW_KIND_NAME
+    REVIEW_CLASSIFICATION_NAME
+}
+"""
+ReviewGroupByBucket is a group of reviews sharing the same value for the grouped field
+"""
+type ReviewGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of reviews in the group
+    """
+    count: Int!
+    """
+    The reviews in the group
+    """
+    reviews(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [ReviewOrder!]): ReviewConnection! @goField(forceResolver: true)
+}
+"""
+ReviewGroupByEdge is a Review group by bucket with its pagination cursor
+"""
+type ReviewGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: ReviewGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+ReviewGroupByConnection is a paginated list of Review group by buckets
+"""
+type ReviewGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [ReviewGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+"""
+RiskGroupByField are the Risk fields that can be grouped on
+"""
+enum RiskGroupByField {
+    RISK_KIND_NAME
+    RISK_CATEGORY_NAME
+}
+"""
+RiskGroupByBucket is a group of risks sharing the same value for the grouped field
+"""
+type RiskGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of risks in the group
+    """
+    count: Int!
+    """
+    The risks in the group
+    """
+    risks(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [RiskOrder!]): RiskConnection! @goField(forceResolver: true)
+}
+"""
+RiskGroupByEdge is a Risk group by bucket with its pagination cursor
+"""
+type RiskGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: RiskGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+RiskGroupByConnection is a paginated list of Risk group by buckets
+"""
+type RiskGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [RiskGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+"""
+SubcontrolGroupByField are the Subcontrol fields that can be grouped on
+"""
+enum SubcontrolGroupByField {
+    CATEGORY
+    SUBCATEGORY
+}
+"""
+SubcontrolGroupByBucket is a group of subcontrols sharing the same value for the grouped field
+"""
+type SubcontrolGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of subcontrols in the group
+    """
+    count: Int!
+    """
+    The subcontrols in the group
+    """
+    subcontrols(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [SubcontrolOrder!]): SubcontrolConnection! @goField(forceResolver: true)
+}
+"""
+SubcontrolGroupByEdge is a Subcontrol group by bucket with its pagination cursor
+"""
+type SubcontrolGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: SubcontrolGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+SubcontrolGroupByConnection is a paginated list of Subcontrol group by buckets
+"""
+type SubcontrolGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [SubcontrolGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+"""
+VulnerabilityGroupByField are the Vulnerability fields that can be grouped on
+"""
+enum VulnerabilityGroupByField {
+    VULNERABILITY_STATUS_NAME
+    EXTERNAL_OWNER_ID
+    CVE_ID
+    SOURCE
+    SEVERITY
+}
+"""
+VulnerabilityGroupByBucket is a group of vulnerabilities sharing the same value for the grouped field
+"""
+type VulnerabilityGroupByBucket @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Bucket") {
+    """
+    The grouped value, null when the rows have no value
+    """
+    key: String
+    """
+    The number of vulnerabilities in the group
+    """
+    count: Int!
+    """
+    The vulnerabilities in the group
+    """
+    vulnerabilities(after: Cursor, first: Int, before: Cursor, last: Int, orderBy: [VulnerabilityOrder!]): VulnerabilityConnection! @goField(forceResolver: true)
+}
+"""
+VulnerabilityGroupByEdge is a Vulnerability group by bucket with its pagination cursor
+"""
+type VulnerabilityGroupByEdge @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Edge") {
+    """
+    The bucket at the end of the edge
+    """
+    node: VulnerabilityGroupByBucket!
+    """
+    A cursor for use in pagination
+    """
+    cursor: Cursor!
+}
+"""
+VulnerabilityGroupByConnection is a paginated list of Vulnerability group by buckets
+"""
+type VulnerabilityGroupByConnection @goModel(model: "github.com/theopenlane/gqlgen-plugins/groupby.Connection") {
+    """
+    A list of edges
+    """
+    edges: [VulnerabilityGroupByEdge!]!
+    """
+    Information to aid in pagination
+    """
+    pageInfo: PageInfo!
+    """
+    Identifies the total count of groups in the connection
+    """
+    totalCount: Int!
+}
+extend type Query {
+    """
+    controlsGroupBy groups controls by a field and returns each group with its count and rows
+    """
+    controlsGroupBy(
+        """
+        The field to group by
+        """
+        field: ControlGroupByField!
+        """
+        Filtering options for controls included in the groups
+        """
+        where: ControlWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): ControlGroupByConnection!
+    """
+    customTypeEnumsGroupBy groups customTypeEnums by a field and returns each group with its count and rows
+    """
+    customTypeEnumsGroupBy(
+        """
+        The field to group by
+        """
+        field: CustomTypeEnumGroupByField!
+        """
+        Filtering options for customTypeEnums included in the groups
+        """
+        where: CustomTypeEnumWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): CustomTypeEnumGroupByConnection!
+    """
+    directoryAccountsGroupBy groups directoryAccounts by a field and returns each group with its count and rows
+    """
+    directoryAccountsGroupBy(
+        """
+        The field to group by
+        """
+        field: DirectoryAccountGroupByField!
+        """
+        Filtering options for directoryAccounts included in the groups
+        """
+        where: DirectoryAccountWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): DirectoryAccountGroupByConnection!
+    """
+    directoryGroupsGroupBy groups directoryGroups by a field and returns each group with its count and rows
+    """
+    directoryGroupsGroupBy(
+        """
+        The field to group by
+        """
+        field: DirectoryGroupGroupByField!
+        """
+        Filtering options for directoryGroups included in the groups
+        """
+        where: DirectoryGroupWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): DirectoryGroupGroupByConnection!
+    """
+    reviewsGroupBy groups reviews by a field and returns each group with its count and rows
+    """
+    reviewsGroupBy(
+        """
+        The field to group by
+        """
+        field: ReviewGroupByField!
+        """
+        Filtering options for reviews included in the groups
+        """
+        where: ReviewWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): ReviewGroupByConnection!
+    """
+    risksGroupBy groups risks by a field and returns each group with its count and rows
+    """
+    risksGroupBy(
+        """
+        The field to group by
+        """
+        field: RiskGroupByField!
+        """
+        Filtering options for risks included in the groups
+        """
+        where: RiskWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): RiskGroupByConnection!
+    """
+    subcontrolsGroupBy groups subcontrols by a field and returns each group with its count and rows
+    """
+    subcontrolsGroupBy(
+        """
+        The field to group by
+        """
+        field: SubcontrolGroupByField!
+        """
+        Filtering options for subcontrols included in the groups
+        """
+        where: SubcontrolWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): SubcontrolGroupByConnection!
+    """
+    vulnerabilitiesGroupBy groups vulnerabilities by a field and returns each group with its count and rows
+    """
+    vulnerabilitiesGroupBy(
+        """
+        The field to group by
+        """
+        field: VulnerabilityGroupByField!
+        """
+        Filtering options for vulnerabilities included in the groups
+        """
+        where: VulnerabilityWhereInput
+        """
+        Ordering options for the groups, defaults to count descending
+        """
+        orderBy: GroupByOrder
+        """
+        Returns the groups that come after the specified cursor
+        """
+        after: Cursor
+        """
+        Returns the first _n_ groups
+        """
+        first: Int
+        """
+        Returns the groups that come before the specified cursor
+        """
+        before: Cursor
+        """
+        Returns the last _n_ groups
+        """
+        last: Int
+    ): VulnerabilityGroupByConnection!
+}
+`, BuiltIn: false},
 	{Name: "../schema/groupextended.graphql", Input: `extend input CreateGroupInput {
   createGroupSettings: CreateGroupSettingInput
 }
@@ -155504,6 +159601,11 @@ extend input UpdateFindingInput {
     deleteComment: ID
 }
 
+extend input UpdateControlImplementationInput {
+    addComment: CreateNoteInput
+    deleteComment: ID
+}
+
 extend input CreateTrustCenterFAQInput {
     createNote: CreateNoteInput
 }
@@ -155741,6 +159843,24 @@ extend type Mutation{
         noteFiles: [Upload!]
         noteFilesMetadata: [FileMetadataInput!]
     ): FindingUpdatePayload!
+    """
+    Update an existing control implementation comment
+    """
+    updateControlImplementationComment(
+        """
+        ID of the comment
+        """
+        id: ID!
+        """
+        New values for the comment
+        """
+        input: UpdateNoteInput!
+        """
+        Files to attach to the comment
+        """
+        noteFiles: [Upload!]
+        noteFilesMetadata: [FileMetadataInput!]
+    ): ControlImplementationUpdatePayload!
     """
     Delete an existing note
     """
@@ -156174,6 +160294,63 @@ type NotificationTemplateBulkDeletePayload {
     Error message when the bulk delete did not apply to every requested ID
     """
     error: String
+}
+`, BuiltIn: false},
+	{Name: "../schema/oauthgrant.graphql", Input: `extend type Query {
+    """
+    Look up oauthGrant by ID
+    """
+     oauthGrant(
+        """
+        ID of the oauthGrant
+        """
+        id: ID!
+    ):  OauthGrant!
+}
+
+extend type Mutation{
+    """
+    Update an existing oauthGrant
+    """
+    updateOauthGrant(
+        """
+        ID of the oauthGrant
+        """
+        id: ID!
+        """
+        New values for the oauthGrant
+        """
+        input: UpdateOauthGrantInput!
+    ): OauthGrantUpdatePayload!
+    """
+    Delete an existing oauthGrant
+    """
+    deleteOauthGrant(
+        """
+        ID of the oauthGrant
+        """
+        id: ID!
+    ): OauthGrantDeletePayload!
+}
+
+"""
+Return response for updateOauthGrant mutation
+"""
+type OauthGrantUpdatePayload {
+    """
+    Updated oauthGrant
+    """
+    oauthGrant: OauthGrant!
+}
+
+"""
+Return response for deleteOauthGrant mutation
+"""
+type OauthGrantDeletePayload {
+    """
+    Deleted oauthGrant ID
+    """
+    deletedID: ID!
 }
 `, BuiltIn: false},
 	{Name: "../schema/onboarding.graphql", Input: `extend type Mutation{
@@ -156799,6 +160976,11 @@ type OrgMembershipBulkUpdatePayload {
 `, BuiltIn: false},
 	{Name: "../schema/orgmembershipextended.graphql", Input: `extend type OrgMembership {
     additionalRoles: [String!]
+    isDeleted: Boolean
+}
+
+extend input OrgMembershipWhereInput {
+    includeDeleted: Boolean
 }`, BuiltIn: false},
 	{Name: "../schema/orgsubscription.graphql", Input: `extend type Query {
     """
@@ -158438,6 +162620,13 @@ type RiskBulkDeletePayload {
     """
     error: String
 }`, BuiltIn: false},
+	{Name: "../schema/riskextended.graphql", Input: `extend type Query {
+    """
+    Impact and likelihood weights and score bands used to calculate risk scores
+    """
+    riskScoringMatrix: RiskScoringMatrix!
+}
+`, BuiltIn: false},
 	{Name: "../schema/scan.graphql", Input: `extend type Query {
     """
     Look up scan by ID
@@ -158825,6 +163014,31 @@ type ScanBulkDeletePayload {
         """
         last: Int
     ): ControlConnection
+    """
+    Search across ControlImplementation objects
+    """
+    controlImplementationSearch(
+        """
+        Query string to search across objects
+        """
+        query: String!
+        """
+        Returns the elements in the list that come after the specified cursor.
+        """
+        after: Cursor
+        """
+        Returns the first _n_ elements from the list.
+        """
+        first: Int
+        """
+        Returns the elements in the list that come before the specified cursor.
+        """
+        before: Cursor
+        """
+        Returns the last _n_ elements from the list.
+        """
+        last: Int
+    ): ControlImplementationConnection
     """
     Search across ControlObjective objects
     """
@@ -159643,6 +163857,7 @@ type SearchResults{
   campaignTargets: CampaignTargetConnection
   contacts: ContactConnection
   controls: ControlConnection
+  controlImplementations: ControlImplementationConnection
   controlObjectives: ControlObjectiveConnection
   customTypeEnums: CustomTypeEnumConnection
   emailTemplates: EmailTemplateConnection
@@ -163734,7 +167949,7 @@ extend type Query {
     Filtering options for vulnerabilities included in the summary.
     """
     where: VulnerabilityWhereInput
-  ): VulnerabilitySummary!
+  ): VulnerabilitySummary! @deprecated(reason: "use vulnerabilitiesGroupBy with field: SEVERITY, SOURCE, or VULNERABILITY_STATUS_NAME")
 }
 `, BuiltIn: false},
 	{Name: "../schema/webauthn.graphql", Input: `extend type Mutation{
@@ -166570,6 +170785,40 @@ func (ec *executionContext) childFields_ControlGroup(ctx context.Context, field 
 	return nil, fmt.Errorf("no field named %q was found under type ControlGroup", field.Name)
 }
 
+func (ec *executionContext) childFields_ControlGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_ControlGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_ControlGroupByBucket_count(ctx, field)
+	case "controls":
+		return ec.fieldContext_ControlGroupByBucket_controls(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ControlGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_ControlGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_ControlGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_ControlGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_ControlGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ControlGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_ControlGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_ControlGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_ControlGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ControlGroupByEdge", field.Name)
+}
+
 func (ec *executionContext) childFields_ControlGroupConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "edges":
@@ -166620,12 +170869,30 @@ func (ec *executionContext) childFields_ControlImplementation(ctx context.Contex
 		return ec.fieldContext_ControlImplementation_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_ControlImplementation_ownerID(ctx, field)
+	case "internalOwner":
+		return ec.fieldContext_ControlImplementation_internalOwner(ctx, field)
+	case "internalOwnerUserID":
+		return ec.fieldContext_ControlImplementation_internalOwnerUserID(ctx, field)
+	case "internalOwnerGroupID":
+		return ec.fieldContext_ControlImplementation_internalOwnerGroupID(ctx, field)
+	case "internalOwnerIdentityHolderID":
+		return ec.fieldContext_ControlImplementation_internalOwnerIdentityHolderID(ctx, field)
+	case "delegateName":
+		return ec.fieldContext_ControlImplementation_delegateName(ctx, field)
+	case "delegateUserID":
+		return ec.fieldContext_ControlImplementation_delegateUserID(ctx, field)
+	case "delegateGroupID":
+		return ec.fieldContext_ControlImplementation_delegateGroupID(ctx, field)
+	case "delegateIdentityHolderID":
+		return ec.fieldContext_ControlImplementation_delegateIdentityHolderID(ctx, field)
 	case "systemOwned":
 		return ec.fieldContext_ControlImplementation_systemOwned(ctx, field)
 	case "internalNotes":
 		return ec.fieldContext_ControlImplementation_internalNotes(ctx, field)
 	case "systemInternalID":
 		return ec.fieldContext_ControlImplementation_systemInternalID(ctx, field)
+	case "title":
+		return ec.fieldContext_ControlImplementation_title(ctx, field)
 	case "status":
 		return ec.fieldContext_ControlImplementation_status(ctx, field)
 	case "implementationDate":
@@ -166648,12 +170915,32 @@ func (ec *executionContext) childFields_ControlImplementation(ctx context.Contex
 		return ec.fieldContext_ControlImplementation_editors(ctx, field)
 	case "viewers":
 		return ec.fieldContext_ControlImplementation_viewers(ctx, field)
+	case "internalOwnerUser":
+		return ec.fieldContext_ControlImplementation_internalOwnerUser(ctx, field)
+	case "internalOwnerGroup":
+		return ec.fieldContext_ControlImplementation_internalOwnerGroup(ctx, field)
+	case "internalOwnerIdentityHolder":
+		return ec.fieldContext_ControlImplementation_internalOwnerIdentityHolder(ctx, field)
+	case "delegateUser":
+		return ec.fieldContext_ControlImplementation_delegateUser(ctx, field)
+	case "delegateGroup":
+		return ec.fieldContext_ControlImplementation_delegateGroup(ctx, field)
+	case "delegateIdentityHolder":
+		return ec.fieldContext_ControlImplementation_delegateIdentityHolder(ctx, field)
 	case "controls":
 		return ec.fieldContext_ControlImplementation_controls(ctx, field)
 	case "subcontrols":
 		return ec.fieldContext_ControlImplementation_subcontrols(ctx, field)
 	case "tasks":
 		return ec.fieldContext_ControlImplementation_tasks(ctx, field)
+	case "evidence":
+		return ec.fieldContext_ControlImplementation_evidence(ctx, field)
+	case "platforms":
+		return ec.fieldContext_ControlImplementation_platforms(ctx, field)
+	case "systemDetails":
+		return ec.fieldContext_ControlImplementation_systemDetails(ctx, field)
+	case "comments":
+		return ec.fieldContext_ControlImplementation_comments(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type ControlImplementation", field.Name)
 }
@@ -167282,6 +171569,40 @@ func (ec *executionContext) childFields_CustomTypeEnumEdge(ctx context.Context, 
 	return nil, fmt.Errorf("no field named %q was found under type CustomTypeEnumEdge", field.Name)
 }
 
+func (ec *executionContext) childFields_CustomTypeEnumGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_CustomTypeEnumGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_CustomTypeEnumGroupByBucket_count(ctx, field)
+	case "customTypeEnums":
+		return ec.fieldContext_CustomTypeEnumGroupByBucket_customTypeEnums(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type CustomTypeEnumGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_CustomTypeEnumGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_CustomTypeEnumGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_CustomTypeEnumGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_CustomTypeEnumGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type CustomTypeEnumGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_CustomTypeEnumGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_CustomTypeEnumGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_CustomTypeEnumGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type CustomTypeEnumGroupByEdge", field.Name)
+}
+
 func (ec *executionContext) childFields_CustomTypeEnumUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "customTypeEnum":
@@ -167562,6 +171883,40 @@ func (ec *executionContext) childFields_DirectoryAccountEdge(ctx context.Context
 	return nil, fmt.Errorf("no field named %q was found under type DirectoryAccountEdge", field.Name)
 }
 
+func (ec *executionContext) childFields_DirectoryAccountGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_DirectoryAccountGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_DirectoryAccountGroupByBucket_count(ctx, field)
+	case "directoryAccounts":
+		return ec.fieldContext_DirectoryAccountGroupByBucket_directoryAccounts(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DirectoryAccountGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_DirectoryAccountGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_DirectoryAccountGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_DirectoryAccountGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_DirectoryAccountGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DirectoryAccountGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_DirectoryAccountGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_DirectoryAccountGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_DirectoryAccountGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DirectoryAccountGroupByEdge", field.Name)
+}
+
 func (ec *executionContext) childFields_DirectoryAccountUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "directoryAccount":
@@ -167712,6 +172067,40 @@ func (ec *executionContext) childFields_DirectoryGroupEdge(ctx context.Context, 
 		return ec.fieldContext_DirectoryGroupEdge_cursor(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type DirectoryGroupEdge", field.Name)
+}
+
+func (ec *executionContext) childFields_DirectoryGroupGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_DirectoryGroupGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_DirectoryGroupGroupByBucket_count(ctx, field)
+	case "directoryGroups":
+		return ec.fieldContext_DirectoryGroupGroupByBucket_directoryGroups(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DirectoryGroupGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_DirectoryGroupGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_DirectoryGroupGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_DirectoryGroupGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_DirectoryGroupGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DirectoryGroupGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_DirectoryGroupGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_DirectoryGroupGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_DirectoryGroupGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DirectoryGroupGroupByEdge", field.Name)
 }
 
 func (ec *executionContext) childFields_DirectoryGroupUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -168356,6 +172745,10 @@ func (ec *executionContext) childFields_Entity(ctx context.Context, field graphq
 		return ec.fieldContext_Entity_entitySourceTypeName(ctx, field)
 	case "entitySourceTypeID":
 		return ec.fieldContext_Entity_entitySourceTypeID(ctx, field)
+	case "entityCategoryName":
+		return ec.fieldContext_Entity_entityCategoryName(ctx, field)
+	case "entityCategoryID":
+		return ec.fieldContext_Entity_entityCategoryID(ctx, field)
 	case "environmentName":
 		return ec.fieldContext_Entity_environmentName(ctx, field)
 	case "environmentID":
@@ -168436,6 +172829,10 @@ func (ec *executionContext) childFields_Entity(ctx context.Context, field graphq
 		return ec.fieldContext_Entity_logoFileID(ctx, field)
 	case "observedAt":
 		return ec.fieldContext_Entity_observedAt(ctx, field)
+	case "vatNumber":
+		return ec.fieldContext_Entity_vatNumber(ctx, field)
+	case "address":
+		return ec.fieldContext_Entity_address(ctx, field)
 	case "integrationRuns":
 		return ec.fieldContext_Entity_integrationRuns(ctx, field)
 	case "owner":
@@ -168466,6 +172863,8 @@ func (ec *executionContext) childFields_Entity(ctx context.Context, field graphq
 		return ec.fieldContext_Entity_entitySecurityQuestionnaireStatus(ctx, field)
 	case "entitySourceType":
 		return ec.fieldContext_Entity_entitySourceType(ctx, field)
+	case "entityCategory":
+		return ec.fieldContext_Entity_entityCategory(ctx, field)
 	case "environment":
 		return ec.fieldContext_Entity_environment(ctx, field)
 	case "scope":
@@ -171646,6 +176045,8 @@ func (ec *executionContext) childFields_Note(ctx context.Context, field graphql.
 		return ec.fieldContext_Note_vulnerability(ctx, field)
 	case "finding":
 		return ec.fieldContext_Note_finding(ctx, field)
+	case "controlImplementation":
+		return ec.fieldContext_Note_controlImplementation(ctx, field)
 	case "evidence":
 		return ec.fieldContext_Note_evidence(ctx, field)
 	case "trustCenter":
@@ -172084,6 +176485,100 @@ func (ec *executionContext) childFields_NotificationUpdatePayload(ctx context.Co
 	return nil, fmt.Errorf("no field named %q was found under type NotificationUpdatePayload", field.Name)
 }
 
+func (ec *executionContext) childFields_OauthGrant(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_OauthGrant_id(ctx, field)
+	case "createdAt":
+		return ec.fieldContext_OauthGrant_createdAt(ctx, field)
+	case "updatedAt":
+		return ec.fieldContext_OauthGrant_updatedAt(ctx, field)
+	case "createdBy":
+		return ec.fieldContext_OauthGrant_createdBy(ctx, field)
+	case "updatedBy":
+		return ec.fieldContext_OauthGrant_updatedBy(ctx, field)
+	case "updatedByImpersonator":
+		return ec.fieldContext_OauthGrant_updatedByImpersonator(ctx, field)
+	case "tags":
+		return ec.fieldContext_OauthGrant_tags(ctx, field)
+	case "ownerID":
+		return ec.fieldContext_OauthGrant_ownerID(ctx, field)
+	case "clientID":
+		return ec.fieldContext_OauthGrant_clientID(ctx, field)
+	case "clientName":
+		return ec.fieldContext_OauthGrant_clientName(ctx, field)
+	case "clientURI":
+		return ec.fieldContext_OauthGrant_clientURI(ctx, field)
+	case "logoURI":
+		return ec.fieldContext_OauthGrant_logoURI(ctx, field)
+	case "kind":
+		return ec.fieldContext_OauthGrant_kind(ctx, field)
+	case "userID":
+		return ec.fieldContext_OauthGrant_userID(ctx, field)
+	case "accessLevel":
+		return ec.fieldContext_OauthGrant_accessLevel(ctx, field)
+	case "scopes":
+		return ec.fieldContext_OauthGrant_scopes(ctx, field)
+	case "ssoAuthorizations":
+		return ec.fieldContext_OauthGrant_ssoAuthorizations(ctx, field)
+	case "installedByUserID":
+		return ec.fieldContext_OauthGrant_installedByUserID(ctx, field)
+	case "lastUsedAt":
+		return ec.fieldContext_OauthGrant_lastUsedAt(ctx, field)
+	case "isActive":
+		return ec.fieldContext_OauthGrant_isActive(ctx, field)
+	case "revokedReason":
+		return ec.fieldContext_OauthGrant_revokedReason(ctx, field)
+	case "revokedBy":
+		return ec.fieldContext_OauthGrant_revokedBy(ctx, field)
+	case "revokedAt":
+		return ec.fieldContext_OauthGrant_revokedAt(ctx, field)
+	case "owner":
+		return ec.fieldContext_OauthGrant_owner(ctx, field)
+	case "user":
+		return ec.fieldContext_OauthGrant_user(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type OauthGrant", field.Name)
+}
+
+func (ec *executionContext) childFields_OauthGrantConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_OauthGrantConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_OauthGrantConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_OauthGrantConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type OauthGrantConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_OauthGrantDeletePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "deletedID":
+		return ec.fieldContext_OauthGrantDeletePayload_deletedID(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type OauthGrantDeletePayload", field.Name)
+}
+
+func (ec *executionContext) childFields_OauthGrantEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_OauthGrantEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_OauthGrantEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type OauthGrantEdge", field.Name)
+}
+
+func (ec *executionContext) childFields_OauthGrantUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "oauthGrant":
+		return ec.fieldContext_OauthGrantUpdatePayload_oauthGrant(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type OauthGrantUpdatePayload", field.Name)
+}
+
 func (ec *executionContext) childFields_Onboarding(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "id":
@@ -172164,6 +176659,8 @@ func (ec *executionContext) childFields_OrgMembership(ctx context.Context, field
 		return ec.fieldContext_OrgMembership_events(ctx, field)
 	case "additionalRoles":
 		return ec.fieldContext_OrgMembership_additionalRoles(ctx, field)
+	case "isDeleted":
+		return ec.fieldContext_OrgMembership_isDeleted(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type OrgMembership", field.Name)
 }
@@ -172418,6 +176915,8 @@ func (ec *executionContext) childFields_Organization(ctx context.Context, field 
 		return ec.fieldContext_Organization_noteCreators(ctx, field)
 	case "notificationTemplateCreators":
 		return ec.fieldContext_Organization_notificationTemplateCreators(ctx, field)
+	case "oauthGrantCreators":
+		return ec.fieldContext_Organization_oauthGrantCreators(ctx, field)
 	case "orgMembershipCreators":
 		return ec.fieldContext_Organization_orgMembershipCreators(ctx, field)
 	case "platformCreators":
@@ -173146,6 +177645,10 @@ func (ec *executionContext) childFields_Platform(ctx context.Context, field grap
 		return ec.fieldContext_Platform_risks(ctx, field)
 	case "controls":
 		return ec.fieldContext_Platform_controls(ctx, field)
+	case "controlImplementations":
+		return ec.fieldContext_Platform_controlImplementations(ctx, field)
+	case "reviews":
+		return ec.fieldContext_Platform_reviews(ctx, field)
 	case "assessments":
 		return ec.fieldContext_Platform_assessments(ctx, field)
 	case "scans":
@@ -174240,12 +178743,48 @@ func (ec *executionContext) childFields_Review(ctx context.Context, field graphq
 		return ec.fieldContext_Review_externalID(ctx, field)
 	case "ownerID":
 		return ec.fieldContext_Review_ownerID(ctx, field)
+	case "internalOwner":
+		return ec.fieldContext_Review_internalOwner(ctx, field)
+	case "internalOwnerUserID":
+		return ec.fieldContext_Review_internalOwnerUserID(ctx, field)
+	case "internalOwnerGroupID":
+		return ec.fieldContext_Review_internalOwnerGroupID(ctx, field)
+	case "internalOwnerIdentityHolderID":
+		return ec.fieldContext_Review_internalOwnerIdentityHolderID(ctx, field)
+	case "reviewedBy":
+		return ec.fieldContext_Review_reviewedBy(ctx, field)
+	case "reviewedByUserID":
+		return ec.fieldContext_Review_reviewedByUserID(ctx, field)
+	case "reviewedByGroupID":
+		return ec.fieldContext_Review_reviewedByGroupID(ctx, field)
+	case "reviewedByIdentityHolderID":
+		return ec.fieldContext_Review_reviewedByIdentityHolderID(ctx, field)
+	case "delegateName":
+		return ec.fieldContext_Review_delegateName(ctx, field)
+	case "delegateUserID":
+		return ec.fieldContext_Review_delegateUserID(ctx, field)
+	case "delegateGroupID":
+		return ec.fieldContext_Review_delegateGroupID(ctx, field)
+	case "delegateIdentityHolderID":
+		return ec.fieldContext_Review_delegateIdentityHolderID(ctx, field)
 	case "systemOwned":
 		return ec.fieldContext_Review_systemOwned(ctx, field)
 	case "internalNotes":
 		return ec.fieldContext_Review_internalNotes(ctx, field)
 	case "systemInternalID":
 		return ec.fieldContext_Review_systemInternalID(ctx, field)
+	case "reviewKindName":
+		return ec.fieldContext_Review_reviewKindName(ctx, field)
+	case "reviewKindID":
+		return ec.fieldContext_Review_reviewKindID(ctx, field)
+	case "reviewClassificationName":
+		return ec.fieldContext_Review_reviewClassificationName(ctx, field)
+	case "reviewClassificationID":
+		return ec.fieldContext_Review_reviewClassificationID(ctx, field)
+	case "reviewStateName":
+		return ec.fieldContext_Review_reviewStateName(ctx, field)
+	case "reviewStateID":
+		return ec.fieldContext_Review_reviewStateID(ctx, field)
 	case "environmentName":
 		return ec.fieldContext_Review_environmentName(ctx, field)
 	case "environmentID":
@@ -174298,6 +178837,30 @@ func (ec *executionContext) childFields_Review(ctx context.Context, field graphq
 		return ec.fieldContext_Review_blockedGroups(ctx, field)
 	case "editors":
 		return ec.fieldContext_Review_editors(ctx, field)
+	case "internalOwnerUser":
+		return ec.fieldContext_Review_internalOwnerUser(ctx, field)
+	case "internalOwnerGroup":
+		return ec.fieldContext_Review_internalOwnerGroup(ctx, field)
+	case "internalOwnerIdentityHolder":
+		return ec.fieldContext_Review_internalOwnerIdentityHolder(ctx, field)
+	case "reviewedByUser":
+		return ec.fieldContext_Review_reviewedByUser(ctx, field)
+	case "reviewedByGroup":
+		return ec.fieldContext_Review_reviewedByGroup(ctx, field)
+	case "reviewedByIdentityHolder":
+		return ec.fieldContext_Review_reviewedByIdentityHolder(ctx, field)
+	case "delegateUser":
+		return ec.fieldContext_Review_delegateUser(ctx, field)
+	case "delegateGroup":
+		return ec.fieldContext_Review_delegateGroup(ctx, field)
+	case "delegateIdentityHolder":
+		return ec.fieldContext_Review_delegateIdentityHolder(ctx, field)
+	case "reviewKind":
+		return ec.fieldContext_Review_reviewKind(ctx, field)
+	case "reviewClassification":
+		return ec.fieldContext_Review_reviewClassification(ctx, field)
+	case "reviewState":
+		return ec.fieldContext_Review_reviewState(ctx, field)
 	case "environment":
 		return ec.fieldContext_Review_environment(ctx, field)
 	case "scope":
@@ -174332,6 +178895,10 @@ func (ec *executionContext) childFields_Review(ctx context.Context, field graphq
 		return ec.fieldContext_Review_comments(ctx, field)
 	case "files":
 		return ec.fieldContext_Review_files(ctx, field)
+	case "platforms":
+		return ec.fieldContext_Review_platforms(ctx, field)
+	case "systemDetails":
+		return ec.fieldContext_Review_systemDetails(ctx, field)
 	case "internalPolicies":
 		return ec.fieldContext_Review_internalPolicies(ctx, field)
 	}
@@ -174408,6 +178975,40 @@ func (ec *executionContext) childFields_ReviewEdge(ctx context.Context, field gr
 		return ec.fieldContext_ReviewEdge_cursor(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type ReviewEdge", field.Name)
+}
+
+func (ec *executionContext) childFields_ReviewGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_ReviewGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_ReviewGroupByBucket_count(ctx, field)
+	case "reviews":
+		return ec.fieldContext_ReviewGroupByBucket_reviews(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReviewGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_ReviewGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_ReviewGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_ReviewGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_ReviewGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReviewGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_ReviewGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_ReviewGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_ReviewGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ReviewGroupByEdge", field.Name)
 }
 
 func (ec *executionContext) childFields_ReviewUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -174532,6 +179133,10 @@ func (ec *executionContext) childFields_Risk(ctx context.Context, field graphql.
 		return ec.fieldContext_Risk_nextReviewDueAt(ctx, field)
 	case "residualScore":
 		return ec.fieldContext_Risk_residualScore(ctx, field)
+	case "residualImpact":
+		return ec.fieldContext_Risk_residualImpact(ctx, field)
+	case "residualLikelihood":
+		return ec.fieldContext_Risk_residualLikelihood(ctx, field)
 	case "riskDecision":
 		return ec.fieldContext_Risk_riskDecision(ctx, field)
 	case "integrationRuns":
@@ -174688,6 +179293,40 @@ func (ec *executionContext) childFields_RiskEdge(ctx context.Context, field grap
 		return ec.fieldContext_RiskEdge_cursor(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type RiskEdge", field.Name)
+}
+
+func (ec *executionContext) childFields_RiskGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_RiskGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_RiskGroupByBucket_count(ctx, field)
+	case "risks":
+		return ec.fieldContext_RiskGroupByBucket_risks(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RiskGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_RiskGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_RiskGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_RiskGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_RiskGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RiskGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_RiskGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_RiskGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_RiskGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RiskGroupByEdge", field.Name)
 }
 
 func (ec *executionContext) childFields_RiskUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -175072,6 +179711,8 @@ func (ec *executionContext) childFields_SearchResults(ctx context.Context, field
 		return ec.fieldContext_SearchResults_contacts(ctx, field)
 	case "controls":
 		return ec.fieldContext_SearchResults_controls(ctx, field)
+	case "controlImplementations":
+		return ec.fieldContext_SearchResults_controlImplementations(ctx, field)
 	case "controlObjectives":
 		return ec.fieldContext_SearchResults_controlObjectives(ctx, field)
 	case "customTypeEnums":
@@ -175676,6 +180317,40 @@ func (ec *executionContext) childFields_SubcontrolEdge(ctx context.Context, fiel
 	return nil, fmt.Errorf("no field named %q was found under type SubcontrolEdge", field.Name)
 }
 
+func (ec *executionContext) childFields_SubcontrolGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_SubcontrolGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_SubcontrolGroupByBucket_count(ctx, field)
+	case "subcontrols":
+		return ec.fieldContext_SubcontrolGroupByBucket_subcontrols(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SubcontrolGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_SubcontrolGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_SubcontrolGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_SubcontrolGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_SubcontrolGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SubcontrolGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_SubcontrolGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_SubcontrolGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_SubcontrolGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SubcontrolGroupByEdge", field.Name)
+}
+
 func (ec *executionContext) childFields_SubcontrolUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "subcontrol":
@@ -175986,6 +180661,10 @@ func (ec *executionContext) childFields_SystemDetail(ctx context.Context, field 
 		return ec.fieldContext_SystemDetail_entities(ctx, field)
 	case "assets":
 		return ec.fieldContext_SystemDetail_assets(ctx, field)
+	case "controlImplementations":
+		return ec.fieldContext_SystemDetail_controlImplementations(ctx, field)
+	case "reviews":
+		return ec.fieldContext_SystemDetail_reviews(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type SystemDetail", field.Name)
 }
@@ -178596,6 +183275,40 @@ func (ec *executionContext) childFields_VulnerabilityEdge(ctx context.Context, f
 		return ec.fieldContext_VulnerabilityEdge_cursor(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type VulnerabilityEdge", field.Name)
+}
+
+func (ec *executionContext) childFields_VulnerabilityGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_VulnerabilityGroupByBucket_key(ctx, field)
+	case "count":
+		return ec.fieldContext_VulnerabilityGroupByBucket_count(ctx, field)
+	case "vulnerabilities":
+		return ec.fieldContext_VulnerabilityGroupByBucket_vulnerabilities(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type VulnerabilityGroupByBucket", field.Name)
+}
+
+func (ec *executionContext) childFields_VulnerabilityGroupByConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_VulnerabilityGroupByConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_VulnerabilityGroupByConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_VulnerabilityGroupByConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type VulnerabilityGroupByConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_VulnerabilityGroupByEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_VulnerabilityGroupByEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_VulnerabilityGroupByEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type VulnerabilityGroupByEdge", field.Name)
 }
 
 func (ec *executionContext) childFields_VulnerabilityResolvePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {

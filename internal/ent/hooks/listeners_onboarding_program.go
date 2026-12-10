@@ -16,9 +16,9 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/onboarding"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
+	"github.com/theopenlane/core/v2/internal/ent/tx"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/objectstore"
 	intruntime "github.com/theopenlane/core/v2/internal/integrations/runtime"
-	"github.com/theopenlane/core/v2/internal/workflows"
 	"github.com/theopenlane/core/v2/pkg/gala"
 	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/jsonx"
@@ -69,7 +69,7 @@ func handleOnboardingProgram(inv entityops.Invocation, _ entityops.MutationPaylo
 		return nil
 	}
 
-	_, err = workflows.WithTx(inv.Context, inv.Client, nil, func(ctx context.Context, tx *generated.Tx) (struct{}, error) {
+	_, err = tx.WithTx(inv.Context, inv.Client, func(ctx context.Context, tx *generated.Tx) (struct{}, error) {
 		return struct{}{}, createProgram(ctx, tx.Client(), record.OrganizationID, record.Compliance)
 	})
 

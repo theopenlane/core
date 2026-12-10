@@ -610,13 +610,13 @@ func (_c *RiskHistoryCreate) SetNillableLikelihood(v *enums.RiskLikelihood) *Ris
 }
 
 // SetScore sets the "score" field.
-func (_c *RiskHistoryCreate) SetScore(v int) *RiskHistoryCreate {
+func (_c *RiskHistoryCreate) SetScore(v float64) *RiskHistoryCreate {
 	_c.mutation.SetScore(v)
 	return _c
 }
 
 // SetNillableScore sets the "score" field if the given value is not nil.
-func (_c *RiskHistoryCreate) SetNillableScore(v *int) *RiskHistoryCreate {
+func (_c *RiskHistoryCreate) SetNillableScore(v *float64) *RiskHistoryCreate {
 	if v != nil {
 		_c.SetScore(*v)
 	}
@@ -796,15 +796,43 @@ func (_c *RiskHistoryCreate) SetNillableNextReviewDueAt(v *models.DateTime) *Ris
 }
 
 // SetResidualScore sets the "residual_score" field.
-func (_c *RiskHistoryCreate) SetResidualScore(v int) *RiskHistoryCreate {
+func (_c *RiskHistoryCreate) SetResidualScore(v float64) *RiskHistoryCreate {
 	_c.mutation.SetResidualScore(v)
 	return _c
 }
 
 // SetNillableResidualScore sets the "residual_score" field if the given value is not nil.
-func (_c *RiskHistoryCreate) SetNillableResidualScore(v *int) *RiskHistoryCreate {
+func (_c *RiskHistoryCreate) SetNillableResidualScore(v *float64) *RiskHistoryCreate {
 	if v != nil {
 		_c.SetResidualScore(*v)
+	}
+	return _c
+}
+
+// SetResidualImpact sets the "residual_impact" field.
+func (_c *RiskHistoryCreate) SetResidualImpact(v enums.RiskImpact) *RiskHistoryCreate {
+	_c.mutation.SetResidualImpact(v)
+	return _c
+}
+
+// SetNillableResidualImpact sets the "residual_impact" field if the given value is not nil.
+func (_c *RiskHistoryCreate) SetNillableResidualImpact(v *enums.RiskImpact) *RiskHistoryCreate {
+	if v != nil {
+		_c.SetResidualImpact(*v)
+	}
+	return _c
+}
+
+// SetResidualLikelihood sets the "residual_likelihood" field.
+func (_c *RiskHistoryCreate) SetResidualLikelihood(v enums.RiskLikelihood) *RiskHistoryCreate {
+	_c.mutation.SetResidualLikelihood(v)
+	return _c
+}
+
+// SetNillableResidualLikelihood sets the "residual_likelihood" field if the given value is not nil.
+func (_c *RiskHistoryCreate) SetNillableResidualLikelihood(v *enums.RiskLikelihood) *RiskHistoryCreate {
+	if v != nil {
+		_c.SetResidualLikelihood(*v)
 	}
 	return _c
 }
@@ -966,6 +994,16 @@ func (_c *RiskHistoryCreate) check() error {
 	if v, ok := _c.mutation.ReviewFrequency(); ok {
 		if err := riskhistory.ReviewFrequencyValidator(v); err != nil {
 			return &ValidationError{Name: "review_frequency", err: fmt.Errorf(`historygenerated: validator failed for field "RiskHistory.review_frequency": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.ResidualImpact(); ok {
+		if err := riskhistory.ResidualImpactValidator(v); err != nil {
+			return &ValidationError{Name: "residual_impact", err: fmt.Errorf(`historygenerated: validator failed for field "RiskHistory.residual_impact": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.ResidualLikelihood(); ok {
+		if err := riskhistory.ResidualLikelihoodValidator(v); err != nil {
+			return &ValidationError{Name: "residual_likelihood", err: fmt.Errorf(`historygenerated: validator failed for field "RiskHistory.residual_likelihood": %w`, err)}
 		}
 	}
 	if v, ok := _c.mutation.RiskDecision(); ok {
@@ -1185,7 +1223,7 @@ func (_c *RiskHistoryCreate) createSpec() (*RiskHistory, *sqlgraph.CreateSpec) {
 		_node.Likelihood = value
 	}
 	if value, ok := _c.mutation.Score(); ok {
-		_spec.SetField(riskhistory.FieldScore, field.TypeInt, value)
+		_spec.SetField(riskhistory.FieldScore, field.TypeFloat64, value)
 		_node.Score = value
 	}
 	if value, ok := _c.mutation.Mitigation(); ok {
@@ -1245,8 +1283,16 @@ func (_c *RiskHistoryCreate) createSpec() (*RiskHistory, *sqlgraph.CreateSpec) {
 		_node.NextReviewDueAt = &value
 	}
 	if value, ok := _c.mutation.ResidualScore(); ok {
-		_spec.SetField(riskhistory.FieldResidualScore, field.TypeInt, value)
-		_node.ResidualScore = value
+		_spec.SetField(riskhistory.FieldResidualScore, field.TypeFloat64, value)
+		_node.ResidualScore = &value
+	}
+	if value, ok := _c.mutation.ResidualImpact(); ok {
+		_spec.SetField(riskhistory.FieldResidualImpact, field.TypeEnum, value)
+		_node.ResidualImpact = &value
+	}
+	if value, ok := _c.mutation.ResidualLikelihood(); ok {
+		_spec.SetField(riskhistory.FieldResidualLikelihood, field.TypeEnum, value)
+		_node.ResidualLikelihood = &value
 	}
 	if value, ok := _c.mutation.RiskDecision(); ok {
 		_spec.SetField(riskhistory.FieldRiskDecision, field.TypeEnum, value)

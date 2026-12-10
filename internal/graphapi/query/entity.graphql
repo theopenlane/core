@@ -182,6 +182,7 @@ query GetEntities ($where: EntityWhereInput) {
 }
 query GetEntityByID ($entityId: ID!) {
 	entity(id: $entityId) {
+		address
 		aliases
 		annualSpend
 		approvedForUse
@@ -197,6 +198,8 @@ query GetEntityByID ($entityId: ID!) {
 		description
 		displayName
 		domains
+		entityCategoryID
+		entityCategoryName
 		entityRelationshipStateID
 		entityRelationshipStateName
 		entitySecurityQuestionnaireStatusID
@@ -258,6 +261,7 @@ query GetEntityByID ($entityId: ID!) {
 		updatedAt
 		updatedBy
 		updatedByImpersonator
+		vatNumber
 		vendorMetadata
 		logoFile {
 			id

@@ -9695,6 +9695,38 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
   """
   ownerID: ID
   """
+  the internal owner for the control implementation when no user, group, or identity holder is linked
+  """
+  internalOwner: String
+  """
+  the internal owner user id for the control implementation
+  """
+  internalOwnerUserID: ID
+  """
+  the internal owner group id for the control implementation
+  """
+  internalOwnerGroupID: ID
+  """
+  the internal owner identity holder id for the control implementation
+  """
+  internalOwnerIdentityHolderID: ID
+  """
+  the delegate for the control implementation when no user, group, or identity holder is linked
+  """
+  delegateName: String
+  """
+  the delegate user id for the control implementation
+  """
+  delegateUserID: ID
+  """
+  the delegate group id for the control implementation
+  """
+  delegateGroupID: ID
+  """
+  the delegate identity holder id for the control implementation
+  """
+  delegateIdentityHolderID: ID
+  """
   indicates if the record is owned by the the openlane system and not by an organization
   """
   systemOwned: Boolean
@@ -9706,6 +9738,10 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @hidden(if: true)
+  """
+  the title of the implementation
+  """
+  title: String
   """
   status of the %s, e.g. draft, published, archived, etc.
   """
@@ -9855,6 +9891,12 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     """
     where: GroupWhereInput
   ): GroupConnection!
+  internalOwnerUser: User
+  internalOwnerGroup: Group
+  internalOwnerIdentityHolder: IdentityHolder
+  delegateUser: User
+  delegateGroup: Group
+  delegateIdentityHolder: IdentityHolder
   controls(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -9948,6 +9990,130 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     """
     where: TaskWhereInput
   ): TaskConnection!
+  evidence(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Evidences returned from the connection.
+    """
+    orderBy: [EvidenceOrder!]
+
+    """
+    Filtering options for Evidences returned from the connection.
+    """
+    where: EvidenceWhereInput
+  ): EvidenceConnection!
+  platforms(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Platforms returned from the connection.
+    """
+    orderBy: [PlatformOrder!]
+
+    """
+    Filtering options for Platforms returned from the connection.
+    """
+    where: PlatformWhereInput
+  ): PlatformConnection!
+  systemDetails(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for SystemDetails returned from the connection.
+    """
+    orderBy: [SystemDetailOrder!]
+
+    """
+    Filtering options for SystemDetails returned from the connection.
+    """
+    where: SystemDetailWhereInput
+  ): SystemDetailConnection!
+  comments(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Notes returned from the connection.
+    """
+    orderBy: [NoteOrder!]
+
+    """
+    Filtering options for Notes returned from the connection.
+    """
+    where: NoteWhereInput
+  ): NoteConnection!
 }
 """
 A connection to a list of items.
@@ -10010,6 +10176,9 @@ enum ControlImplementationOrderField {
   created_at
   updated_at
   external_id
+  internal_owner
+  delegate_name
+  title
   STATUS
   implementation_date
   verified
@@ -10207,6 +10376,118 @@ input ControlImplementationWhereInput {
   ownerIDEqualFold: ID
   ownerIDContainsFold: ID
   """
+  internal_owner field predicates
+  """
+  internalOwner: String
+  internalOwnerNEQ: String
+  internalOwnerIn: [String!]
+  internalOwnerNotIn: [String!]
+  internalOwnerContains: String
+  internalOwnerHasPrefix: String
+  internalOwnerHasSuffix: String
+  internalOwnerIsNil: Boolean
+  internalOwnerNotNil: Boolean
+  internalOwnerEqualFold: String
+  internalOwnerContainsFold: String
+  """
+  internal_owner_user_id field predicates
+  """
+  internalOwnerUserID: ID
+  internalOwnerUserIDNEQ: ID
+  internalOwnerUserIDIn: [ID!]
+  internalOwnerUserIDNotIn: [ID!]
+  internalOwnerUserIDContains: ID
+  internalOwnerUserIDHasPrefix: ID
+  internalOwnerUserIDHasSuffix: ID
+  internalOwnerUserIDIsNil: Boolean
+  internalOwnerUserIDNotNil: Boolean
+  internalOwnerUserIDEqualFold: ID
+  internalOwnerUserIDContainsFold: ID
+  """
+  internal_owner_group_id field predicates
+  """
+  internalOwnerGroupID: ID
+  internalOwnerGroupIDNEQ: ID
+  internalOwnerGroupIDIn: [ID!]
+  internalOwnerGroupIDNotIn: [ID!]
+  internalOwnerGroupIDContains: ID
+  internalOwnerGroupIDHasPrefix: ID
+  internalOwnerGroupIDHasSuffix: ID
+  internalOwnerGroupIDIsNil: Boolean
+  internalOwnerGroupIDNotNil: Boolean
+  internalOwnerGroupIDEqualFold: ID
+  internalOwnerGroupIDContainsFold: ID
+  """
+  internal_owner_identity_holder_id field predicates
+  """
+  internalOwnerIdentityHolderID: ID
+  internalOwnerIdentityHolderIDNEQ: ID
+  internalOwnerIdentityHolderIDIn: [ID!]
+  internalOwnerIdentityHolderIDNotIn: [ID!]
+  internalOwnerIdentityHolderIDContains: ID
+  internalOwnerIdentityHolderIDHasPrefix: ID
+  internalOwnerIdentityHolderIDHasSuffix: ID
+  internalOwnerIdentityHolderIDIsNil: Boolean
+  internalOwnerIdentityHolderIDNotNil: Boolean
+  internalOwnerIdentityHolderIDEqualFold: ID
+  internalOwnerIdentityHolderIDContainsFold: ID
+  """
+  delegate_name field predicates
+  """
+  delegateName: String
+  delegateNameNEQ: String
+  delegateNameIn: [String!]
+  delegateNameNotIn: [String!]
+  delegateNameContains: String
+  delegateNameHasPrefix: String
+  delegateNameHasSuffix: String
+  delegateNameIsNil: Boolean
+  delegateNameNotNil: Boolean
+  delegateNameEqualFold: String
+  delegateNameContainsFold: String
+  """
+  delegate_user_id field predicates
+  """
+  delegateUserID: ID
+  delegateUserIDNEQ: ID
+  delegateUserIDIn: [ID!]
+  delegateUserIDNotIn: [ID!]
+  delegateUserIDContains: ID
+  delegateUserIDHasPrefix: ID
+  delegateUserIDHasSuffix: ID
+  delegateUserIDIsNil: Boolean
+  delegateUserIDNotNil: Boolean
+  delegateUserIDEqualFold: ID
+  delegateUserIDContainsFold: ID
+  """
+  delegate_group_id field predicates
+  """
+  delegateGroupID: ID
+  delegateGroupIDNEQ: ID
+  delegateGroupIDIn: [ID!]
+  delegateGroupIDNotIn: [ID!]
+  delegateGroupIDContains: ID
+  delegateGroupIDHasPrefix: ID
+  delegateGroupIDHasSuffix: ID
+  delegateGroupIDIsNil: Boolean
+  delegateGroupIDNotNil: Boolean
+  delegateGroupIDEqualFold: ID
+  delegateGroupIDContainsFold: ID
+  """
+  delegate_identity_holder_id field predicates
+  """
+  delegateIdentityHolderID: ID
+  delegateIdentityHolderIDNEQ: ID
+  delegateIdentityHolderIDIn: [ID!]
+  delegateIdentityHolderIDNotIn: [ID!]
+  delegateIdentityHolderIDContains: ID
+  delegateIdentityHolderIDHasPrefix: ID
+  delegateIdentityHolderIDHasSuffix: ID
+  delegateIdentityHolderIDIsNil: Boolean
+  delegateIdentityHolderIDNotNil: Boolean
+  delegateIdentityHolderIDEqualFold: ID
+  delegateIdentityHolderIDContainsFold: ID
+  """
   system_owned field predicates
   """
   systemOwned: Boolean
@@ -10241,6 +10522,20 @@ input ControlImplementationWhereInput {
   systemInternalIDNotNil: Boolean
   systemInternalIDEqualFold: String
   systemInternalIDContainsFold: String
+  """
+  title field predicates
+  """
+  title: String
+  titleNEQ: String
+  titleIn: [String!]
+  titleNotIn: [String!]
+  titleContains: String
+  titleHasPrefix: String
+  titleHasSuffix: String
+  titleIsNil: Boolean
+  titleNotNil: Boolean
+  titleEqualFold: String
+  titleContainsFold: String
   """
   status field predicates
   """
@@ -10317,6 +10612,36 @@ input ControlImplementationWhereInput {
   hasViewers: Boolean
   hasViewersWith: [GroupWhereInput!]
   """
+  internal_owner_user edge predicates
+  """
+  hasInternalOwnerUser: Boolean
+  hasInternalOwnerUserWith: [UserWhereInput!]
+  """
+  internal_owner_group edge predicates
+  """
+  hasInternalOwnerGroup: Boolean
+  hasInternalOwnerGroupWith: [GroupWhereInput!]
+  """
+  internal_owner_identity_holder edge predicates
+  """
+  hasInternalOwnerIdentityHolder: Boolean
+  hasInternalOwnerIdentityHolderWith: [IdentityHolderWhereInput!]
+  """
+  delegate_user edge predicates
+  """
+  hasDelegateUser: Boolean
+  hasDelegateUserWith: [UserWhereInput!]
+  """
+  delegate_group edge predicates
+  """
+  hasDelegateGroup: Boolean
+  hasDelegateGroupWith: [GroupWhereInput!]
+  """
+  delegate_identity_holder edge predicates
+  """
+  hasDelegateIdentityHolder: Boolean
+  hasDelegateIdentityHolderWith: [IdentityHolderWhereInput!]
+  """
   controls edge predicates
   """
   hasControls: Boolean
@@ -10331,6 +10656,26 @@ input ControlImplementationWhereInput {
   """
   hasTasks: Boolean
   hasTasksWith: [TaskWhereInput!]
+  """
+  evidence edge predicates
+  """
+  hasEvidence: Boolean
+  hasEvidenceWith: [EvidenceWhereInput!]
+  """
+  platforms edge predicates
+  """
+  hasPlatforms: Boolean
+  hasPlatformsWith: [PlatformWhereInput!]
+  """
+  system_details edge predicates
+  """
+  hasSystemDetails: Boolean
+  hasSystemDetailsWith: [SystemDetailWhereInput!]
+  """
+  comments edge predicates
+  """
+  hasComments: Boolean
+  hasCommentsWith: [NoteWhereInput!]
   """
   Filter for tagsHas to contain a specific value
   """
@@ -13008,6 +13353,14 @@ input CreateControlImplementationInput {
   """
   externalID: String
   """
+  the internal owner for the control implementation when no user, group, or identity holder is linked
+  """
+  internalOwner: String
+  """
+  the delegate for the control implementation when no user, group, or identity holder is linked
+  """
+  delegateName: String
+  """
   internal notes about the object creation, this field is only available to system admins
   """
   internalNotes: String @readOnly
@@ -13015,6 +13368,10 @@ input CreateControlImplementationInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
+  """
+  the title of the implementation
+  """
+  title: String
   """
   status of the %s, e.g. draft, published, archived, etc.
   """
@@ -13044,9 +13401,19 @@ input CreateControlImplementationInput {
   blockedGroupIDs: [ID!]
   editorIDs: [ID!]
   viewerIDs: [ID!]
+  internalOwnerUserID: ID
+  internalOwnerGroupID: ID
+  internalOwnerIdentityHolderID: ID
+  delegateUserID: ID
+  delegateGroupID: ID
+  delegateIdentityHolderID: ID
   controlIDs: [ID!]
   subcontrolIDs: [ID!]
   taskIDs: [ID!]
+  evidenceIDs: [ID!]
+  platformIDs: [ID!]
+  systemDetailIDs: [ID!]
+  commentIDs: [ID!]
 }
 """
 CreateControlInput is used for create Control object.
@@ -13915,6 +14282,10 @@ input CreateEntityInput {
   """
   entitySourceTypeName: String
   """
+  the category of the entity
+  """
+  entityCategoryName: String
+  """
   the environment of the entity
   """
   environmentName: String
@@ -14054,6 +14425,14 @@ input CreateEntityInput {
   time when this entity was last observed by the source integration
   """
   observedAt: DateTime
+  """
+  VAT registration number for the entity
+  """
+  vatNumber: String
+  """
+  address of the entity
+  """
+  address: Address
   integrationRunIDs: [ID!]
   ownerID: ID
   blockedGroupIDs: [ID!]
@@ -14067,6 +14446,7 @@ input CreateEntityInput {
   entityRelationshipStateID: ID
   entitySecurityQuestionnaireStatusID: ID
   entitySourceTypeID: ID
+  entityCategoryID: ID
   environmentID: ID
   scopeID: ID
   contactIDs: [ID!]
@@ -15290,6 +15670,7 @@ input CreateNoteInput {
   reviewID: ID
   vulnerabilityID: ID
   findingID: ID
+  controlImplementationID: ID
   evidenceID: ID
   trustCenterID: ID
   discussionID: ID
@@ -15521,6 +15902,25 @@ input CreateNotificationTemplateInput {
   notificationIDs: [ID!]
 }
 """
+CreateOauthGrantInput is used for create OauthGrant object.
+Input was generated by ent.
+"""
+input CreateOauthGrantInput {
+  """
+  tags associated with the object
+  """
+  tags: [String!]
+  """
+  whether the grant is active, set to false to revoke the application's access
+  """
+  isActive: Boolean
+  """
+  the reason the grant was revoked
+  """
+  revokedReason: String
+  ownerID: ID
+}
+"""
 CreateOnboardingInput is used for create Onboarding object.
 Input was generated by ent.
 """
@@ -15683,6 +16083,7 @@ input CreateOrganizationInput {
   narrativeCreatorIDs: [ID!]
   noteCreatorIDs: [ID!]
   notificationTemplateCreatorIDs: [ID!]
+  oauthGrantCreatorIDs: [ID!]
   orgMembershipCreatorIDs: [ID!]
   platformCreatorIDs: [ID!]
   procedureCreatorIDs: [ID!]
@@ -16054,6 +16455,8 @@ input CreatePlatformInput {
   trustBoundaryDiagramIDs: [ID!]
   riskIDs: [ID!]
   controlIDs: [ID!]
+  controlImplementationIDs: [ID!]
+  reviewIDs: [ID!]
   assessmentIDs: [ID!]
   scanIDs: [ID!]
   taskIDs: [ID!]
@@ -16509,6 +16912,18 @@ input CreateReviewInput {
   """
   externalID: String
   """
+  the internal owner for the review when no user, group, or identity holder is linked
+  """
+  internalOwner: String
+  """
+  who reviewed the review when no user, group, or identity holder is linked
+  """
+  reviewedBy: String
+  """
+  the delegate for the review when no user, group, or identity holder is linked
+  """
+  delegateName: String
+  """
   internal notes about the object creation, this field is only available to system admins
   """
   internalNotes: String @readOnly
@@ -16516,6 +16931,18 @@ input CreateReviewInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
+  """
+  the kind of the review
+  """
+  reviewKindName: String
+  """
+  the classification of the review
+  """
+  reviewClassificationName: String
+  """
+  the state of the review
+  """
+  reviewStateName: String
   """
   the environment of the review
   """
@@ -16596,6 +17023,18 @@ input CreateReviewInput {
   ownerID: ID
   blockedGroupIDs: [ID!]
   editorIDs: [ID!]
+  internalOwnerUserID: ID
+  internalOwnerGroupID: ID
+  internalOwnerIdentityHolderID: ID
+  reviewedByUserID: ID
+  reviewedByGroupID: ID
+  reviewedByIdentityHolderID: ID
+  delegateUserID: ID
+  delegateGroupID: ID
+  delegateIdentityHolderID: ID
+  reviewKindID: ID
+  reviewClassificationID: ID
+  reviewStateID: ID
   environmentID: ID
   scopeID: ID
   integrationIDs: [ID!]
@@ -16613,6 +17052,8 @@ input CreateReviewInput {
   reviewerID: ID
   commentIDs: [ID!]
   fileIDs: [ID!]
+  platformIDs: [ID!]
+  systemDetailIDs: [ID!]
   internalPolicyIDs: [ID!]
 }
 """
@@ -16685,9 +17126,9 @@ input CreateRiskInput {
   """
   likelihood: RiskRiskLikelihood
   """
-  score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
   """
-  score: Int
+  score: Float
   """
   mitigation for the risk
   """
@@ -16734,9 +17175,17 @@ input CreateRiskInput {
   """
   nextReviewDueAt: DateTime
   """
-  score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
   """
-  residualScore: Int
+  residualScore: Float
+  """
+  impact of the risk after mitigation
+  """
+  residualImpact: RiskRiskImpact
+  """
+  likelihood of the risk occurring after mitigation
+  """
+  residualLikelihood: RiskRiskLikelihood
   """
   the decision made for the risk - accept, transfer, avoid, mitigate, or none
   """
@@ -17299,6 +17748,8 @@ input CreateSystemDetailInput {
   platformIDs: [ID!]
   entityIDs: [ID!]
   assetIDs: [ID!]
+  controlImplementationIDs: [ID!]
+  reviewIDs: [ID!]
 }
 """
 CreateTFASettingInput is used for create TFASetting object.
@@ -17632,15 +18083,15 @@ input CreateTrustCenterInput {
   """
   Pirsch domain ID
   """
-  pirschDomainID: String
+  pirschDomainID: String @readOnly
   """
   Pirsch ID code
   """
-  pirschIdentificationCode: String
+  pirschIdentificationCode: String @readOnly
   """
   Pirsch access link
   """
-  pirschAccessLink: String
+  pirschAccessLink: String @readOnly
   """
   preview status of the trust center
   """
@@ -24067,6 +24518,14 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
   """
   entitySourceTypeID: ID
   """
+  the category of the entity
+  """
+  entityCategoryName: String
+  """
+  the category of the entity
+  """
+  entityCategoryID: ID
+  """
   the environment of the entity
   """
   environmentName: String
@@ -24226,6 +24685,14 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
   time when this entity was last observed by the source integration
   """
   observedAt: DateTime
+  """
+  VAT registration number for the entity
+  """
+  vatNumber: String
+  """
+  address of the entity
+  """
+  address: Address
   integrationRuns(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -24364,6 +24831,7 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
   entityRelationshipState: CustomTypeEnum
   entitySecurityQuestionnaireStatus: CustomTypeEnum
   entitySourceType: CustomTypeEnum
+  entityCategory: CustomTypeEnum
   environment: CustomTypeEnum
   scope: CustomTypeEnum
   contacts(
@@ -25280,6 +25748,7 @@ enum EntityOrderField {
   next_review_at
   contract_renewal_at
   observed_at
+  vat_number
 }
 type EntityType implements Node @modules(names: ["any_module"]) {
   id: ID!
@@ -26031,6 +26500,34 @@ input EntityWhereInput {
   entitySourceTypeIDEqualFold: ID
   entitySourceTypeIDContainsFold: ID
   """
+  entity_category_name field predicates
+  """
+  entityCategoryName: String
+  entityCategoryNameNEQ: String
+  entityCategoryNameIn: [String!]
+  entityCategoryNameNotIn: [String!]
+  entityCategoryNameContains: String
+  entityCategoryNameHasPrefix: String
+  entityCategoryNameHasSuffix: String
+  entityCategoryNameIsNil: Boolean
+  entityCategoryNameNotNil: Boolean
+  entityCategoryNameEqualFold: String
+  entityCategoryNameContainsFold: String
+  """
+  entity_category_id field predicates
+  """
+  entityCategoryID: ID
+  entityCategoryIDNEQ: ID
+  entityCategoryIDIn: [ID!]
+  entityCategoryIDNotIn: [ID!]
+  entityCategoryIDContains: ID
+  entityCategoryIDHasPrefix: ID
+  entityCategoryIDHasSuffix: ID
+  entityCategoryIDIsNil: Boolean
+  entityCategoryIDNotNil: Boolean
+  entityCategoryIDEqualFold: ID
+  entityCategoryIDContainsFold: ID
+  """
   environment_name field predicates
   """
   environmentName: String
@@ -26416,6 +26913,20 @@ input EntityWhereInput {
   observedAtIsNil: Boolean
   observedAtNotNil: Boolean
   """
+  vat_number field predicates
+  """
+  vatNumber: String
+  vatNumberNEQ: String
+  vatNumberIn: [String!]
+  vatNumberNotIn: [String!]
+  vatNumberContains: String
+  vatNumberHasPrefix: String
+  vatNumberHasSuffix: String
+  vatNumberIsNil: Boolean
+  vatNumberNotNil: Boolean
+  vatNumberEqualFold: String
+  vatNumberContainsFold: String
+  """
   integration_runs edge predicates
   """
   hasIntegrationRuns: Boolean
@@ -26490,6 +27001,11 @@ input EntityWhereInput {
   """
   hasEntitySourceType: Boolean
   hasEntitySourceTypeWith: [CustomTypeEnumWhereInput!]
+  """
+  entity_category edge predicates
+  """
+  hasEntityCategory: Boolean
+  hasEntityCategoryWith: [CustomTypeEnumWhereInput!]
   """
   environment edge predicates
   """
@@ -42677,6 +43193,7 @@ type Note implements Node @modules(names: ["any_module"]) {
   review: Review
   vulnerability: Vulnerability
   finding: Finding
+  controlImplementation: ControlImplementation
   evidence: Evidence
   trustCenter: TrustCenter
   discussion: Discussion
@@ -43038,6 +43555,11 @@ input NoteWhereInput {
   """
   hasFinding: Boolean
   hasFindingWith: [FindingWhereInput!]
+  """
+  control_implementation edge predicates
+  """
+  hasControlImplementation: Boolean
+  hasControlImplementationWith: [ControlImplementationWhereInput!]
   """
   evidence edge predicates
   """
@@ -44265,6 +44787,416 @@ input NotificationTemplateWhereInput {
   """
   hasEmailTemplate: Boolean
   hasEmailTemplateWith: [EmailTemplateWhereInput!]
+}
+type OauthGrant implements Node @modules(names: ["any_module"]) {
+  id: ID!
+  createdAt: Time
+  updatedAt: Time
+  createdBy: String
+  updatedBy: String
+  """
+  the real user acting through an impersonation session when the record was last mutated, if any
+  """
+  updatedByImpersonator: String
+  """
+  tags associated with the object
+  """
+  tags: [String!]
+  """
+  the organization id that owns the object
+  """
+  ownerID: ID
+  """
+  the OAuth client_id of the installed application, the URL of its client metadata document
+  """
+  clientID: String!
+  """
+  the application's display name from its client metadata document
+  """
+  clientName: String!
+  """
+  the application's home page
+  """
+  clientURI: String
+  """
+  the application's logo
+  """
+  logoURI: String
+  """
+  USER for a personal connection that acts as the user, ORGANIZATION for an install that acts as the organization
+  """
+  kind: OauthGrantOAuthGrantKind!
+  """
+  for USER grants, the user the application acts as
+  """
+  userID: ID
+  """
+  for USER grants, READ or WRITE, the application never exceeds the user's own permissions
+  """
+  accessLevel: OauthGrantOAuthAccessLevel
+  """
+  the scopes granted, object:action scopes for ORGANIZATION grants and personal scopes for USER grants
+  """
+  scopes: [String!]
+  """
+  for USER grants, SSO authorization timestamps by organization id
+  """
+  ssoAuthorizations: SSOAuthorizationMap
+  """
+  the user who approved the application
+  """
+  installedByUserID: String!
+  """
+  when an access token under this grant was last used
+  """
+  lastUsedAt: Time
+  """
+  whether the grant is active, set to false to revoke the application's access
+  """
+  isActive: Boolean!
+  """
+  the reason the grant was revoked
+  """
+  revokedReason: String
+  """
+  the user who revoked the grant
+  """
+  revokedBy: String
+  """
+  when the grant was revoked
+  """
+  revokedAt: Time
+  owner: Organization
+  """
+  for USER grants, the user the application acts as
+  """
+  user: User
+}
+"""
+A connection to a list of items.
+"""
+type OauthGrantConnection {
+  """
+  A list of edges.
+  """
+  edges: [OauthGrantEdge]
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  Identifies the total count of items in the connection.
+  """
+  totalCount: Int!
+}
+"""
+An edge in a connection.
+"""
+type OauthGrantEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: OauthGrant
+  """
+  A cursor for use in pagination.
+  """
+  cursor: Cursor!
+}
+"""
+OauthGrantOAuthAccessLevel is enum for the field access_level
+"""
+enum OauthGrantOAuthAccessLevel @goModel(model: "github.com/theopenlane/core/common/enums.OAuthAccessLevel") {
+  READ
+  WRITE
+}
+"""
+OauthGrantOAuthGrantKind is enum for the field kind
+"""
+enum OauthGrantOAuthGrantKind @goModel(model: "github.com/theopenlane/core/common/enums.OAuthGrantKind") {
+  USER
+  ORGANIZATION
+}
+"""
+Ordering options for OauthGrant connections
+"""
+input OauthGrantOrder {
+  """
+  The ordering direction.
+  """
+  direction: OrderDirection! = ASC
+  """
+  The field by which to order OauthGrants.
+  """
+  field: OauthGrantOrderField!
+}
+"""
+Properties by which OauthGrant connections can be ordered.
+"""
+enum OauthGrantOrderField {
+  created_at
+  updated_at
+  client_name
+  last_used_at
+  is_active
+}
+"""
+OauthGrantWhereInput is used for filtering OauthGrant objects.
+Input was generated by ent.
+"""
+input OauthGrantWhereInput {
+  not: OauthGrantWhereInput
+  and: [OauthGrantWhereInput!]
+  or: [OauthGrantWhereInput!]
+  """
+  id field predicates
+  """
+  id: ID
+  idNEQ: ID
+  idIn: [ID!]
+  idNotIn: [ID!]
+  idEqualFold: ID
+  idContainsFold: ID
+  """
+  created_at field predicates
+  """
+  createdAt: Time
+  createdAtGT: Time
+  createdAtGTE: Time
+  createdAtLT: Time
+  createdAtLTE: Time
+  createdAtIsNil: Boolean
+  createdAtNotNil: Boolean
+  """
+  updated_at field predicates
+  """
+  updatedAt: Time
+  updatedAtGT: Time
+  updatedAtGTE: Time
+  updatedAtLT: Time
+  updatedAtLTE: Time
+  updatedAtIsNil: Boolean
+  updatedAtNotNil: Boolean
+  """
+  created_by field predicates
+  """
+  createdBy: String
+  createdByNEQ: String
+  createdByIn: [String!]
+  createdByNotIn: [String!]
+  createdByContains: String
+  createdByHasPrefix: String
+  createdByHasSuffix: String
+  createdByIsNil: Boolean
+  createdByNotNil: Boolean
+  createdByEqualFold: String
+  createdByContainsFold: String
+  """
+  updated_by field predicates
+  """
+  updatedBy: String
+  updatedByNEQ: String
+  updatedByIn: [String!]
+  updatedByNotIn: [String!]
+  updatedByContains: String
+  updatedByHasPrefix: String
+  updatedByHasSuffix: String
+  updatedByIsNil: Boolean
+  updatedByNotNil: Boolean
+  updatedByEqualFold: String
+  updatedByContainsFold: String
+  """
+  updated_by_impersonator field predicates
+  """
+  updatedByImpersonator: String
+  updatedByImpersonatorNEQ: String
+  updatedByImpersonatorIn: [String!]
+  updatedByImpersonatorNotIn: [String!]
+  updatedByImpersonatorContains: String
+  updatedByImpersonatorHasPrefix: String
+  updatedByImpersonatorHasSuffix: String
+  updatedByImpersonatorIsNil: Boolean
+  updatedByImpersonatorNotNil: Boolean
+  updatedByImpersonatorEqualFold: String
+  updatedByImpersonatorContainsFold: String
+  """
+  owner_id field predicates
+  """
+  ownerID: ID
+  ownerIDNEQ: ID
+  ownerIDIn: [ID!]
+  ownerIDNotIn: [ID!]
+  ownerIDContains: ID
+  ownerIDHasPrefix: ID
+  ownerIDHasSuffix: ID
+  ownerIDIsNil: Boolean
+  ownerIDNotNil: Boolean
+  ownerIDEqualFold: ID
+  ownerIDContainsFold: ID
+  """
+  client_id field predicates
+  """
+  clientID: String
+  clientIDNEQ: String
+  clientIDIn: [String!]
+  clientIDNotIn: [String!]
+  clientIDContains: String
+  clientIDHasPrefix: String
+  clientIDHasSuffix: String
+  clientIDEqualFold: String
+  clientIDContainsFold: String
+  """
+  client_name field predicates
+  """
+  clientName: String
+  clientNameNEQ: String
+  clientNameIn: [String!]
+  clientNameNotIn: [String!]
+  clientNameContains: String
+  clientNameHasPrefix: String
+  clientNameHasSuffix: String
+  clientNameEqualFold: String
+  clientNameContainsFold: String
+  """
+  client_uri field predicates
+  """
+  clientURI: String
+  clientURINEQ: String
+  clientURIIn: [String!]
+  clientURINotIn: [String!]
+  clientURIContains: String
+  clientURIHasPrefix: String
+  clientURIHasSuffix: String
+  clientURIIsNil: Boolean
+  clientURINotNil: Boolean
+  clientURIEqualFold: String
+  clientURIContainsFold: String
+  """
+  logo_uri field predicates
+  """
+  logoURI: String
+  logoURINEQ: String
+  logoURIIn: [String!]
+  logoURINotIn: [String!]
+  logoURIContains: String
+  logoURIHasPrefix: String
+  logoURIHasSuffix: String
+  logoURIIsNil: Boolean
+  logoURINotNil: Boolean
+  logoURIEqualFold: String
+  logoURIContainsFold: String
+  """
+  kind field predicates
+  """
+  kind: OauthGrantOAuthGrantKind
+  kindNEQ: OauthGrantOAuthGrantKind
+  kindIn: [OauthGrantOAuthGrantKind!]
+  kindNotIn: [OauthGrantOAuthGrantKind!]
+  """
+  user_id field predicates
+  """
+  userID: ID
+  userIDNEQ: ID
+  userIDIn: [ID!]
+  userIDNotIn: [ID!]
+  userIDContains: ID
+  userIDHasPrefix: ID
+  userIDHasSuffix: ID
+  userIDIsNil: Boolean
+  userIDNotNil: Boolean
+  userIDEqualFold: ID
+  userIDContainsFold: ID
+  """
+  access_level field predicates
+  """
+  accessLevel: OauthGrantOAuthAccessLevel
+  accessLevelNEQ: OauthGrantOAuthAccessLevel
+  accessLevelIn: [OauthGrantOAuthAccessLevel!]
+  accessLevelNotIn: [OauthGrantOAuthAccessLevel!]
+  accessLevelIsNil: Boolean
+  accessLevelNotNil: Boolean
+  """
+  installed_by_user_id field predicates
+  """
+  installedByUserID: String
+  installedByUserIDNEQ: String
+  installedByUserIDIn: [String!]
+  installedByUserIDNotIn: [String!]
+  installedByUserIDContains: String
+  installedByUserIDHasPrefix: String
+  installedByUserIDHasSuffix: String
+  installedByUserIDEqualFold: String
+  installedByUserIDContainsFold: String
+  """
+  last_used_at field predicates
+  """
+  lastUsedAt: Time
+  lastUsedAtGT: Time
+  lastUsedAtGTE: Time
+  lastUsedAtLT: Time
+  lastUsedAtLTE: Time
+  lastUsedAtIsNil: Boolean
+  lastUsedAtNotNil: Boolean
+  """
+  is_active field predicates
+  """
+  isActive: Boolean
+  isActiveNEQ: Boolean
+  """
+  revoked_reason field predicates
+  """
+  revokedReason: String
+  revokedReasonNEQ: String
+  revokedReasonIn: [String!]
+  revokedReasonNotIn: [String!]
+  revokedReasonContains: String
+  revokedReasonHasPrefix: String
+  revokedReasonHasSuffix: String
+  revokedReasonIsNil: Boolean
+  revokedReasonNotNil: Boolean
+  revokedReasonEqualFold: String
+  revokedReasonContainsFold: String
+  """
+  revoked_by field predicates
+  """
+  revokedBy: String
+  revokedByNEQ: String
+  revokedByIn: [String!]
+  revokedByNotIn: [String!]
+  revokedByContains: String
+  revokedByHasPrefix: String
+  revokedByHasSuffix: String
+  revokedByIsNil: Boolean
+  revokedByNotNil: Boolean
+  revokedByEqualFold: String
+  revokedByContainsFold: String
+  """
+  revoked_at field predicates
+  """
+  revokedAt: Time
+  revokedAtGT: Time
+  revokedAtGTE: Time
+  revokedAtLT: Time
+  revokedAtLTE: Time
+  revokedAtIsNil: Boolean
+  revokedAtNotNil: Boolean
+  """
+  owner edge predicates
+  """
+  hasOwner: Boolean
+  hasOwnerWith: [OrganizationWhereInput!]
+  """
+  user edge predicates
+  """
+  hasUser: Boolean
+  hasUserWith: [UserWhereInput!]
+  """
+  Filter for tagsHas to contain a specific value
+  """
+  tagsHas: String
+  """
+  Filter for scopesHas to contain a specific value
+  """
+  scopesHas: String
 }
 type Onboarding implements Node {
   id: ID!
@@ -46183,6 +47115,37 @@ type Organization implements Node {
     where: GroupWhereInput
   ): GroupConnection!
   notificationTemplateCreators(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Groups returned from the connection.
+    """
+    orderBy: [GroupOrder!]
+
+    """
+    Filtering options for Groups returned from the connection.
+    """
+    where: GroupWhereInput
+  ): GroupConnection!
+  oauthGrantCreators(
     """
     Returns the elements in the list that come after the specified cursor.
     """
@@ -49038,6 +50001,11 @@ input OrganizationWhereInput {
   hasNotificationTemplateCreators: Boolean
   hasNotificationTemplateCreatorsWith: [GroupWhereInput!]
   """
+  oauth_grant_creators edge predicates
+  """
+  hasOauthGrantCreators: Boolean
+  hasOauthGrantCreatorsWith: [GroupWhereInput!]
+  """
   org_membership_creators edge predicates
   """
   hasOrgMembershipCreators: Boolean
@@ -50368,6 +51336,68 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     """
     where: ControlWhereInput
   ): ControlConnection!
+  controlImplementations(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for ControlImplementations returned from the connection.
+    """
+    orderBy: [ControlImplementationOrder!]
+
+    """
+    Filtering options for ControlImplementations returned from the connection.
+    """
+    where: ControlImplementationWhereInput
+  ): ControlImplementationConnection!
+  reviews(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Reviews returned from the connection.
+    """
+    orderBy: [ReviewOrder!]
+
+    """
+    Filtering options for Reviews returned from the connection.
+    """
+    where: ReviewWhereInput
+  ): ReviewConnection!
   assessments(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -51960,6 +52990,16 @@ input PlatformWhereInput {
   """
   hasControls: Boolean
   hasControlsWith: [ControlWhereInput!]
+  """
+  control_implementations edge predicates
+  """
+  hasControlImplementations: Boolean
+  hasControlImplementationsWith: [ControlImplementationWhereInput!]
+  """
+  reviews edge predicates
+  """
+  hasReviews: Boolean
+  hasReviewsWith: [ReviewWhereInput!]
   """
   assessments edge predicates
   """
@@ -56408,6 +57448,37 @@ type Query {
     """
     where: NotificationTemplateWhereInput
   ): NotificationTemplateConnection!
+  oauthGrants(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for OauthGrants returned from the connection.
+    """
+    orderBy: [OauthGrantOrder!]
+
+    """
+    Filtering options for OauthGrants returned from the connection.
+    """
+    where: OauthGrantWhereInput
+  ): OauthGrantConnection!
   orgMemberships(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -60129,6 +61200,54 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   """
   ownerID: ID
   """
+  the internal owner for the review when no user, group, or identity holder is linked
+  """
+  internalOwner: String
+  """
+  the internal owner user id for the review
+  """
+  internalOwnerUserID: ID
+  """
+  the internal owner group id for the review
+  """
+  internalOwnerGroupID: ID
+  """
+  the internal owner identity holder id for the review
+  """
+  internalOwnerIdentityHolderID: ID
+  """
+  who reviewed the review when no user, group, or identity holder is linked
+  """
+  reviewedBy: String
+  """
+  the user id that reviewed the review
+  """
+  reviewedByUserID: ID
+  """
+  the group id that reviewed the review
+  """
+  reviewedByGroupID: ID
+  """
+  the identity holder id that reviewed the review
+  """
+  reviewedByIdentityHolderID: ID
+  """
+  the delegate for the review when no user, group, or identity holder is linked
+  """
+  delegateName: String
+  """
+  the delegate user id for the review
+  """
+  delegateUserID: ID
+  """
+  the delegate group id for the review
+  """
+  delegateGroupID: ID
+  """
+  the delegate identity holder id for the review
+  """
+  delegateIdentityHolderID: ID
+  """
   indicates if the record is owned by the the openlane system and not by an organization
   """
   systemOwned: Boolean
@@ -60140,6 +61259,30 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @hidden(if: true)
+  """
+  the kind of the review
+  """
+  reviewKindName: String
+  """
+  the kind of the review
+  """
+  reviewKindID: ID
+  """
+  the classification of the review
+  """
+  reviewClassificationName: String
+  """
+  the classification of the review
+  """
+  reviewClassificationID: ID
+  """
+  the state of the review
+  """
+  reviewStateName: String
+  """
+  the state of the review
+  """
+  reviewStateID: ID
   """
   the environment of the review
   """
@@ -60167,7 +61310,7 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   """
   state of the review
   """
-  state: String
+  state: String @deprecated(reason: "use review_state_name instead")
   """
   status of the review
   """
@@ -60175,11 +61318,11 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   """
   category for the review record
   """
-  category: String
+  category: String @deprecated(reason: "use review_kind_name instead")
   """
   classification or sensitivity of the review record
   """
-  classification: String
+  classification: String @deprecated(reason: "use review_classification_name instead")
   """
   summary text for the review
   """
@@ -60191,7 +61334,7 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   """
   person or system that created the review
   """
-  reporter: String
+  reporter: String @deprecated(reason: "use created_by or responsibility fields instead")
   """
   true when the review has been approved
   """
@@ -60211,7 +61354,7 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   """
   identifier for the user primarily responsible for the review
   """
-  reviewerID: ID
+  reviewerID: ID @deprecated(reason: "use reviewed_by_user_id instead")
   """
   system that produced the review record
   """
@@ -60322,6 +61465,18 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     """
     where: GroupWhereInput
   ): GroupConnection!
+  internalOwnerUser: User
+  internalOwnerGroup: Group
+  internalOwnerIdentityHolder: IdentityHolder
+  reviewedByUser: User
+  reviewedByGroup: Group
+  reviewedByIdentityHolder: IdentityHolder
+  delegateUser: User
+  delegateGroup: Group
+  delegateIdentityHolder: IdentityHolder
+  reviewKind: CustomTypeEnum
+  reviewClassification: CustomTypeEnum
+  reviewState: CustomTypeEnum
   environment: CustomTypeEnum
   scope: CustomTypeEnum
   integrations(
@@ -60699,7 +61854,7 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   """
   primary reviewer responsible for the record
   """
-  reviewer: User
+  reviewer: User @deprecated(reason: "use reviewed_by_user instead")
   comments(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -60762,6 +61917,68 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     """
     where: FileWhereInput
   ): FileConnection!
+  platforms(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Platforms returned from the connection.
+    """
+    orderBy: [PlatformOrder!]
+
+    """
+    Filtering options for Platforms returned from the connection.
+    """
+    where: PlatformWhereInput
+  ): PlatformConnection!
+  systemDetails(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for SystemDetails returned from the connection.
+    """
+    orderBy: [SystemDetailOrder!]
+
+    """
+    Filtering options for SystemDetails returned from the connection.
+    """
+    where: SystemDetailWhereInput
+  ): SystemDetailConnection!
   internalPolicies(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -60844,6 +62061,8 @@ enum ReviewOrderField {
   created_at
   updated_at
   external_id
+  internal_owner
+  delegate_name
   external_owner_id
   title
   state
@@ -61050,6 +62269,174 @@ input ReviewWhereInput {
   ownerIDEqualFold: ID
   ownerIDContainsFold: ID
   """
+  internal_owner field predicates
+  """
+  internalOwner: String
+  internalOwnerNEQ: String
+  internalOwnerIn: [String!]
+  internalOwnerNotIn: [String!]
+  internalOwnerContains: String
+  internalOwnerHasPrefix: String
+  internalOwnerHasSuffix: String
+  internalOwnerIsNil: Boolean
+  internalOwnerNotNil: Boolean
+  internalOwnerEqualFold: String
+  internalOwnerContainsFold: String
+  """
+  internal_owner_user_id field predicates
+  """
+  internalOwnerUserID: ID
+  internalOwnerUserIDNEQ: ID
+  internalOwnerUserIDIn: [ID!]
+  internalOwnerUserIDNotIn: [ID!]
+  internalOwnerUserIDContains: ID
+  internalOwnerUserIDHasPrefix: ID
+  internalOwnerUserIDHasSuffix: ID
+  internalOwnerUserIDIsNil: Boolean
+  internalOwnerUserIDNotNil: Boolean
+  internalOwnerUserIDEqualFold: ID
+  internalOwnerUserIDContainsFold: ID
+  """
+  internal_owner_group_id field predicates
+  """
+  internalOwnerGroupID: ID
+  internalOwnerGroupIDNEQ: ID
+  internalOwnerGroupIDIn: [ID!]
+  internalOwnerGroupIDNotIn: [ID!]
+  internalOwnerGroupIDContains: ID
+  internalOwnerGroupIDHasPrefix: ID
+  internalOwnerGroupIDHasSuffix: ID
+  internalOwnerGroupIDIsNil: Boolean
+  internalOwnerGroupIDNotNil: Boolean
+  internalOwnerGroupIDEqualFold: ID
+  internalOwnerGroupIDContainsFold: ID
+  """
+  internal_owner_identity_holder_id field predicates
+  """
+  internalOwnerIdentityHolderID: ID
+  internalOwnerIdentityHolderIDNEQ: ID
+  internalOwnerIdentityHolderIDIn: [ID!]
+  internalOwnerIdentityHolderIDNotIn: [ID!]
+  internalOwnerIdentityHolderIDContains: ID
+  internalOwnerIdentityHolderIDHasPrefix: ID
+  internalOwnerIdentityHolderIDHasSuffix: ID
+  internalOwnerIdentityHolderIDIsNil: Boolean
+  internalOwnerIdentityHolderIDNotNil: Boolean
+  internalOwnerIdentityHolderIDEqualFold: ID
+  internalOwnerIdentityHolderIDContainsFold: ID
+  """
+  reviewed_by field predicates
+  """
+  reviewedBy: String
+  reviewedByNEQ: String
+  reviewedByIn: [String!]
+  reviewedByNotIn: [String!]
+  reviewedByContains: String
+  reviewedByHasPrefix: String
+  reviewedByHasSuffix: String
+  reviewedByIsNil: Boolean
+  reviewedByNotNil: Boolean
+  reviewedByEqualFold: String
+  reviewedByContainsFold: String
+  """
+  reviewed_by_user_id field predicates
+  """
+  reviewedByUserID: ID
+  reviewedByUserIDNEQ: ID
+  reviewedByUserIDIn: [ID!]
+  reviewedByUserIDNotIn: [ID!]
+  reviewedByUserIDContains: ID
+  reviewedByUserIDHasPrefix: ID
+  reviewedByUserIDHasSuffix: ID
+  reviewedByUserIDIsNil: Boolean
+  reviewedByUserIDNotNil: Boolean
+  reviewedByUserIDEqualFold: ID
+  reviewedByUserIDContainsFold: ID
+  """
+  reviewed_by_group_id field predicates
+  """
+  reviewedByGroupID: ID
+  reviewedByGroupIDNEQ: ID
+  reviewedByGroupIDIn: [ID!]
+  reviewedByGroupIDNotIn: [ID!]
+  reviewedByGroupIDContains: ID
+  reviewedByGroupIDHasPrefix: ID
+  reviewedByGroupIDHasSuffix: ID
+  reviewedByGroupIDIsNil: Boolean
+  reviewedByGroupIDNotNil: Boolean
+  reviewedByGroupIDEqualFold: ID
+  reviewedByGroupIDContainsFold: ID
+  """
+  reviewed_by_identity_holder_id field predicates
+  """
+  reviewedByIdentityHolderID: ID
+  reviewedByIdentityHolderIDNEQ: ID
+  reviewedByIdentityHolderIDIn: [ID!]
+  reviewedByIdentityHolderIDNotIn: [ID!]
+  reviewedByIdentityHolderIDContains: ID
+  reviewedByIdentityHolderIDHasPrefix: ID
+  reviewedByIdentityHolderIDHasSuffix: ID
+  reviewedByIdentityHolderIDIsNil: Boolean
+  reviewedByIdentityHolderIDNotNil: Boolean
+  reviewedByIdentityHolderIDEqualFold: ID
+  reviewedByIdentityHolderIDContainsFold: ID
+  """
+  delegate_name field predicates
+  """
+  delegateName: String
+  delegateNameNEQ: String
+  delegateNameIn: [String!]
+  delegateNameNotIn: [String!]
+  delegateNameContains: String
+  delegateNameHasPrefix: String
+  delegateNameHasSuffix: String
+  delegateNameIsNil: Boolean
+  delegateNameNotNil: Boolean
+  delegateNameEqualFold: String
+  delegateNameContainsFold: String
+  """
+  delegate_user_id field predicates
+  """
+  delegateUserID: ID
+  delegateUserIDNEQ: ID
+  delegateUserIDIn: [ID!]
+  delegateUserIDNotIn: [ID!]
+  delegateUserIDContains: ID
+  delegateUserIDHasPrefix: ID
+  delegateUserIDHasSuffix: ID
+  delegateUserIDIsNil: Boolean
+  delegateUserIDNotNil: Boolean
+  delegateUserIDEqualFold: ID
+  delegateUserIDContainsFold: ID
+  """
+  delegate_group_id field predicates
+  """
+  delegateGroupID: ID
+  delegateGroupIDNEQ: ID
+  delegateGroupIDIn: [ID!]
+  delegateGroupIDNotIn: [ID!]
+  delegateGroupIDContains: ID
+  delegateGroupIDHasPrefix: ID
+  delegateGroupIDHasSuffix: ID
+  delegateGroupIDIsNil: Boolean
+  delegateGroupIDNotNil: Boolean
+  delegateGroupIDEqualFold: ID
+  delegateGroupIDContainsFold: ID
+  """
+  delegate_identity_holder_id field predicates
+  """
+  delegateIdentityHolderID: ID
+  delegateIdentityHolderIDNEQ: ID
+  delegateIdentityHolderIDIn: [ID!]
+  delegateIdentityHolderIDNotIn: [ID!]
+  delegateIdentityHolderIDContains: ID
+  delegateIdentityHolderIDHasPrefix: ID
+  delegateIdentityHolderIDHasSuffix: ID
+  delegateIdentityHolderIDIsNil: Boolean
+  delegateIdentityHolderIDNotNil: Boolean
+  delegateIdentityHolderIDEqualFold: ID
+  delegateIdentityHolderIDContainsFold: ID
+  """
   system_owned field predicates
   """
   systemOwned: Boolean
@@ -61084,6 +62471,90 @@ input ReviewWhereInput {
   systemInternalIDNotNil: Boolean
   systemInternalIDEqualFold: String
   systemInternalIDContainsFold: String
+  """
+  review_kind_name field predicates
+  """
+  reviewKindName: String
+  reviewKindNameNEQ: String
+  reviewKindNameIn: [String!]
+  reviewKindNameNotIn: [String!]
+  reviewKindNameContains: String
+  reviewKindNameHasPrefix: String
+  reviewKindNameHasSuffix: String
+  reviewKindNameIsNil: Boolean
+  reviewKindNameNotNil: Boolean
+  reviewKindNameEqualFold: String
+  reviewKindNameContainsFold: String
+  """
+  review_kind_id field predicates
+  """
+  reviewKindID: ID
+  reviewKindIDNEQ: ID
+  reviewKindIDIn: [ID!]
+  reviewKindIDNotIn: [ID!]
+  reviewKindIDContains: ID
+  reviewKindIDHasPrefix: ID
+  reviewKindIDHasSuffix: ID
+  reviewKindIDIsNil: Boolean
+  reviewKindIDNotNil: Boolean
+  reviewKindIDEqualFold: ID
+  reviewKindIDContainsFold: ID
+  """
+  review_classification_name field predicates
+  """
+  reviewClassificationName: String
+  reviewClassificationNameNEQ: String
+  reviewClassificationNameIn: [String!]
+  reviewClassificationNameNotIn: [String!]
+  reviewClassificationNameContains: String
+  reviewClassificationNameHasPrefix: String
+  reviewClassificationNameHasSuffix: String
+  reviewClassificationNameIsNil: Boolean
+  reviewClassificationNameNotNil: Boolean
+  reviewClassificationNameEqualFold: String
+  reviewClassificationNameContainsFold: String
+  """
+  review_classification_id field predicates
+  """
+  reviewClassificationID: ID
+  reviewClassificationIDNEQ: ID
+  reviewClassificationIDIn: [ID!]
+  reviewClassificationIDNotIn: [ID!]
+  reviewClassificationIDContains: ID
+  reviewClassificationIDHasPrefix: ID
+  reviewClassificationIDHasSuffix: ID
+  reviewClassificationIDIsNil: Boolean
+  reviewClassificationIDNotNil: Boolean
+  reviewClassificationIDEqualFold: ID
+  reviewClassificationIDContainsFold: ID
+  """
+  review_state_name field predicates
+  """
+  reviewStateName: String
+  reviewStateNameNEQ: String
+  reviewStateNameIn: [String!]
+  reviewStateNameNotIn: [String!]
+  reviewStateNameContains: String
+  reviewStateNameHasPrefix: String
+  reviewStateNameHasSuffix: String
+  reviewStateNameIsNil: Boolean
+  reviewStateNameNotNil: Boolean
+  reviewStateNameEqualFold: String
+  reviewStateNameContainsFold: String
+  """
+  review_state_id field predicates
+  """
+  reviewStateID: ID
+  reviewStateIDNEQ: ID
+  reviewStateIDIn: [ID!]
+  reviewStateIDNotIn: [ID!]
+  reviewStateIDContains: ID
+  reviewStateIDHasPrefix: ID
+  reviewStateIDHasSuffix: ID
+  reviewStateIDIsNil: Boolean
+  reviewStateIDNotNil: Boolean
+  reviewStateIDEqualFold: ID
+  reviewStateIDContainsFold: ID
   """
   environment_name field predicates
   """
@@ -61359,6 +62830,66 @@ input ReviewWhereInput {
   hasEditors: Boolean
   hasEditorsWith: [GroupWhereInput!]
   """
+  internal_owner_user edge predicates
+  """
+  hasInternalOwnerUser: Boolean
+  hasInternalOwnerUserWith: [UserWhereInput!]
+  """
+  internal_owner_group edge predicates
+  """
+  hasInternalOwnerGroup: Boolean
+  hasInternalOwnerGroupWith: [GroupWhereInput!]
+  """
+  internal_owner_identity_holder edge predicates
+  """
+  hasInternalOwnerIdentityHolder: Boolean
+  hasInternalOwnerIdentityHolderWith: [IdentityHolderWhereInput!]
+  """
+  reviewed_by_user edge predicates
+  """
+  hasReviewedByUser: Boolean
+  hasReviewedByUserWith: [UserWhereInput!]
+  """
+  reviewed_by_group edge predicates
+  """
+  hasReviewedByGroup: Boolean
+  hasReviewedByGroupWith: [GroupWhereInput!]
+  """
+  reviewed_by_identity_holder edge predicates
+  """
+  hasReviewedByIdentityHolder: Boolean
+  hasReviewedByIdentityHolderWith: [IdentityHolderWhereInput!]
+  """
+  delegate_user edge predicates
+  """
+  hasDelegateUser: Boolean
+  hasDelegateUserWith: [UserWhereInput!]
+  """
+  delegate_group edge predicates
+  """
+  hasDelegateGroup: Boolean
+  hasDelegateGroupWith: [GroupWhereInput!]
+  """
+  delegate_identity_holder edge predicates
+  """
+  hasDelegateIdentityHolder: Boolean
+  hasDelegateIdentityHolderWith: [IdentityHolderWhereInput!]
+  """
+  review_kind edge predicates
+  """
+  hasReviewKind: Boolean
+  hasReviewKindWith: [CustomTypeEnumWhereInput!]
+  """
+  review_classification edge predicates
+  """
+  hasReviewClassification: Boolean
+  hasReviewClassificationWith: [CustomTypeEnumWhereInput!]
+  """
+  review_state edge predicates
+  """
+  hasReviewState: Boolean
+  hasReviewStateWith: [CustomTypeEnumWhereInput!]
+  """
   environment edge predicates
   """
   hasEnvironment: Boolean
@@ -61443,6 +62974,16 @@ input ReviewWhereInput {
   """
   hasFiles: Boolean
   hasFilesWith: [FileWhereInput!]
+  """
+  platforms edge predicates
+  """
+  hasPlatforms: Boolean
+  hasPlatformsWith: [PlatformWhereInput!]
+  """
+  system_details edge predicates
+  """
+  hasSystemDetails: Boolean
+  hasSystemDetailsWith: [SystemDetailWhereInput!]
   """
   internal_policies edge predicates
   """
@@ -61600,9 +63141,9 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
   """
   likelihood: RiskRiskLikelihood
   """
-  score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
   """
-  score: Int
+  score: Float
   """
   mitigation for the risk
   """
@@ -61657,9 +63198,17 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
   """
   nextReviewDueAt: DateTime
   """
-  score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
   """
-  residualScore: Int
+  residualScore: Float
+  """
+  impact of the risk after mitigation
+  """
+  residualImpact: RiskRiskImpact
+  """
+  likelihood of the risk occurring after mitigation
+  """
+  residualLikelihood: RiskRiskLikelihood
   """
   the decision made for the risk - accept, transfer, avoid, mitigate, or none
   """
@@ -62475,6 +64024,8 @@ enum RiskOrderField {
   due_date
   next_review_due_at
   residual_score
+  residual_impact
+  residual_likelihood
   risk_decision
 }
 """
@@ -62500,9 +64051,11 @@ enum RiskRiskImpact @goModel(model: "github.com/theopenlane/core/common/enums.Ri
 RiskRiskLikelihood is enum for the field likelihood
 """
 enum RiskRiskLikelihood @goModel(model: "github.com/theopenlane/core/common/enums.RiskLikelihood") {
+  RARE
   UNLIKELY
   LIKELY
   HIGHLY_LIKELY
+  ALMOST_CERTAIN
 }
 """
 RiskRiskStatus is enum for the field status
@@ -63032,12 +64585,14 @@ input RiskWhereInput {
   """
   score field predicates
   """
-  score: Int
-  scoreNEQ: Int
-  scoreGT: Int
-  scoreGTE: Int
-  scoreLT: Int
-  scoreLTE: Int
+  score: Float
+  scoreNEQ: Float
+  scoreIn: [Float!]
+  scoreNotIn: [Float!]
+  scoreGT: Float
+  scoreGTE: Float
+  scoreLT: Float
+  scoreLTE: Float
   scoreIsNil: Boolean
   scoreNotNil: Boolean
   """
@@ -63169,14 +64724,34 @@ input RiskWhereInput {
   """
   residual_score field predicates
   """
-  residualScore: Int
-  residualScoreNEQ: Int
-  residualScoreGT: Int
-  residualScoreGTE: Int
-  residualScoreLT: Int
-  residualScoreLTE: Int
+  residualScore: Float
+  residualScoreNEQ: Float
+  residualScoreIn: [Float!]
+  residualScoreNotIn: [Float!]
+  residualScoreGT: Float
+  residualScoreGTE: Float
+  residualScoreLT: Float
+  residualScoreLTE: Float
   residualScoreIsNil: Boolean
   residualScoreNotNil: Boolean
+  """
+  residual_impact field predicates
+  """
+  residualImpact: RiskRiskImpact
+  residualImpactNEQ: RiskRiskImpact
+  residualImpactIn: [RiskRiskImpact!]
+  residualImpactNotIn: [RiskRiskImpact!]
+  residualImpactIsNil: Boolean
+  residualImpactNotNil: Boolean
+  """
+  residual_likelihood field predicates
+  """
+  residualLikelihood: RiskRiskLikelihood
+  residualLikelihoodNEQ: RiskRiskLikelihood
+  residualLikelihoodIn: [RiskRiskLikelihood!]
+  residualLikelihoodNotIn: [RiskRiskLikelihood!]
+  residualLikelihoodIsNil: Boolean
+  residualLikelihoodNotNil: Boolean
   """
   risk_decision field predicates
   """
@@ -68937,6 +70512,68 @@ type SystemDetail implements Node @modules(names: ["compliance_module","registry
     """
     where: AssetWhereInput
   ): AssetConnection!
+  controlImplementations(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for ControlImplementations returned from the connection.
+    """
+    orderBy: [ControlImplementationOrder!]
+
+    """
+    Filtering options for ControlImplementations returned from the connection.
+    """
+    where: ControlImplementationWhereInput
+  ): ControlImplementationConnection!
+  reviews(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Reviews returned from the connection.
+    """
+    orderBy: [ReviewOrder!]
+
+    """
+    Filtering options for Reviews returned from the connection.
+    """
+    where: ReviewWhereInput
+  ): ReviewConnection!
 }
 """
 A connection to a list of items.
@@ -69305,6 +70942,16 @@ input SystemDetailWhereInput {
   """
   hasAssets: Boolean
   hasAssetsWith: [AssetWhereInput!]
+  """
+  control_implementations edge predicates
+  """
+  hasControlImplementations: Boolean
+  hasControlImplementationsWith: [ControlImplementationWhereInput!]
+  """
+  reviews edge predicates
+  """
+  hasReviews: Boolean
+  hasReviewsWith: [ReviewWhereInput!]
   """
   Filter for tagsHas to contain a specific value
   """
@@ -72143,15 +73790,15 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) {
   """
   Pirsch domain ID
   """
-  pirschDomainID: String
+  pirschDomainID: String @hidden(if: false)
   """
   Pirsch ID code
   """
-  pirschIdentificationCode: String
+  pirschIdentificationCode: String @hidden(if: false)
   """
   Pirsch access link
   """
-  pirschAccessLink: String
+  pirschAccessLink: String @hidden(if: false)
   """
   preview status of the trust center
   """
@@ -76447,7 +78094,7 @@ input UpdateActionPlanInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the kind of the action_plan
   """
@@ -76600,7 +78247,7 @@ input UpdateAssessmentInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   internal marker field for workflow eligibility, not exposed in API
   """
@@ -76742,7 +78389,7 @@ input UpdateAssetInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the type of the asset, e.g. technology, domain, device, etc
   """
@@ -77301,6 +78948,16 @@ input UpdateControlImplementationInput {
   externalID: String
   clearExternalID: Boolean
   """
+  the internal owner for the control implementation when no user, group, or identity holder is linked
+  """
+  internalOwner: String
+  clearInternalOwner: Boolean
+  """
+  the delegate for the control implementation when no user, group, or identity holder is linked
+  """
+  delegateName: String
+  clearDelegateName: Boolean
+  """
   internal notes about the object creation, this field is only available to system admins
   """
   internalNotes: String @readOnly
@@ -77309,7 +78966,12 @@ input UpdateControlImplementationInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
+  """
+  the title of the implementation
+  """
+  title: String
+  clearTitle: Boolean
   """
   status of the %s, e.g. draft, published, archived, etc.
   """
@@ -77353,6 +79015,18 @@ input UpdateControlImplementationInput {
   addViewerIDs: [ID!]
   removeViewerIDs: [ID!]
   clearViewers: Boolean
+  internalOwnerUserID: ID
+  clearInternalOwnerUser: Boolean
+  internalOwnerGroupID: ID
+  clearInternalOwnerGroup: Boolean
+  internalOwnerIdentityHolderID: ID
+  clearInternalOwnerIdentityHolder: Boolean
+  delegateUserID: ID
+  clearDelegateUser: Boolean
+  delegateGroupID: ID
+  clearDelegateGroup: Boolean
+  delegateIdentityHolderID: ID
+  clearDelegateIdentityHolder: Boolean
   addControlIDs: [ID!]
   removeControlIDs: [ID!]
   clearControls: Boolean
@@ -77362,6 +79036,18 @@ input UpdateControlImplementationInput {
   addTaskIDs: [ID!]
   removeTaskIDs: [ID!]
   clearTasks: Boolean
+  addEvidenceIDs: [ID!]
+  removeEvidenceIDs: [ID!]
+  clearEvidence: Boolean
+  addPlatformIDs: [ID!]
+  removePlatformIDs: [ID!]
+  clearPlatforms: Boolean
+  addSystemDetailIDs: [ID!]
+  removeSystemDetailIDs: [ID!]
+  clearSystemDetails: Boolean
+  addCommentIDs: [ID!]
+  removeCommentIDs: [ID!]
+  clearComments: Boolean
 }
 """
 UpdateControlInput is used for update Control object.
@@ -77460,7 +79146,7 @@ input UpdateControlInput {
   category id of the control
   """
   categoryID: String @externalReadOnly(source: FRAMEWORK)
-  clearCategoryID: Boolean
+  clearCategoryID: Boolean @externalReadOnly(source: FRAMEWORK)
   """
   subcategory of the control
   """
@@ -77529,7 +79215,7 @@ input UpdateControlInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the kind of the control
   """
@@ -77692,7 +79378,7 @@ input UpdateControlObjectiveInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the name of the control objective
   """
@@ -77793,7 +79479,7 @@ input UpdateCustomDomainInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the ID of the trust center the domain belongs to, if applicable
   """
@@ -77823,7 +79509,7 @@ input UpdateCustomTypeEnumInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   The description of the custom type
   """
@@ -78332,7 +80018,7 @@ input UpdateEmailTemplateInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   stable identifier for the template
   """
@@ -78478,7 +80164,7 @@ input UpdateEntityInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   whether this system-owned row is published for organizations to adopt
   """
@@ -78504,6 +80190,11 @@ input UpdateEntityInput {
   """
   entitySourceTypeName: String
   clearEntitySourceTypeName: Boolean
+  """
+  the category of the entity
+  """
+  entityCategoryName: String
+  clearEntityCategoryName: Boolean
   """
   the environment of the entity
   """
@@ -78684,6 +80375,16 @@ input UpdateEntityInput {
   """
   observedAt: DateTime
   clearObservedAt: Boolean
+  """
+  VAT registration number for the entity
+  """
+  vatNumber: String
+  clearVatNumber: Boolean
+  """
+  address of the entity
+  """
+  address: Address
+  clearAddress: Boolean
   addIntegrationRunIDs: [ID!]
   removeIntegrationRunIDs: [ID!]
   clearIntegrationRuns: Boolean
@@ -78711,6 +80412,8 @@ input UpdateEntityInput {
   clearEntitySecurityQuestionnaireStatus: Boolean
   entitySourceTypeID: ID
   clearEntitySourceType: Boolean
+  entityCategoryID: ID
+  clearEntityCategory: Boolean
   environmentID: ID
   clearEnvironment: Boolean
   scopeID: ID
@@ -78818,7 +80521,7 @@ input UpdateEntityTypeInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the name of the entity
   """
@@ -79062,7 +80765,7 @@ input UpdateFileInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the environment of the file
   """
@@ -79293,7 +80996,7 @@ input UpdateFindingInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the environment of the finding
   """
@@ -79864,7 +81567,7 @@ input UpdateHushInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the logical name of the corresponding hush secret or it's general grouping
   """
@@ -80135,7 +81838,7 @@ input UpdateInternalPolicyInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the name of the policy
   """
@@ -80405,7 +82108,7 @@ input UpdateMappedControlInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the type of mapping between the two controls, e.g. subset, intersect, equal, superset
   """
@@ -80474,7 +82177,7 @@ input UpdateNarrativeInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the name of the narrative
   """
@@ -80561,6 +82264,8 @@ input UpdateNoteInput {
   clearVulnerability: Boolean
   findingID: ID
   clearFinding: Boolean
+  controlImplementationID: ID
+  clearControlImplementation: Boolean
   evidenceID: ID
   clearEvidence: Boolean
   trustCenterID: ID
@@ -80713,7 +82418,7 @@ input UpdateNotificationTemplateInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   stable identifier for the template
   """
@@ -80812,6 +82517,29 @@ input UpdateNotificationTemplateInput {
   addNotificationIDs: [ID!]
   removeNotificationIDs: [ID!]
   clearNotifications: Boolean
+}
+"""
+UpdateOauthGrantInput is used for update OauthGrant object.
+Input was generated by ent.
+"""
+input UpdateOauthGrantInput {
+  """
+  tags associated with the object
+  """
+  tags: [String!]
+  appendTags: [String!]
+  clearTags: Boolean
+  """
+  whether the grant is active, set to false to revoke the application's access
+  """
+  isActive: Boolean
+  """
+  the reason the grant was revoked
+  """
+  revokedReason: String
+  clearRevokedReason: Boolean
+  ownerID: ID
+  clearOwner: Boolean
 }
 """
 UpdateOrgMembershipInput is used for update OrgMembership object.
@@ -81023,6 +82751,9 @@ input UpdateOrganizationInput {
   addNotificationTemplateCreatorIDs: [ID!]
   removeNotificationTemplateCreatorIDs: [ID!]
   clearNotificationTemplateCreators: Boolean
+  addOauthGrantCreatorIDs: [ID!]
+  removeOauthGrantCreatorIDs: [ID!]
+  clearOauthGrantCreators: Boolean
   addOrgMembershipCreatorIDs: [ID!]
   removeOrgMembershipCreatorIDs: [ID!]
   clearOrgMembershipCreators: Boolean
@@ -81619,6 +83350,12 @@ input UpdatePlatformInput {
   addControlIDs: [ID!]
   removeControlIDs: [ID!]
   clearControls: Boolean
+  addControlImplementationIDs: [ID!]
+  removeControlImplementationIDs: [ID!]
+  clearControlImplementations: Boolean
+  addReviewIDs: [ID!]
+  removeReviewIDs: [ID!]
+  clearReviews: Boolean
   addAssessmentIDs: [ID!]
   removeAssessmentIDs: [ID!]
   clearAssessments: Boolean
@@ -81788,7 +83525,7 @@ input UpdateProcedureInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the kind of the procedure
   """
@@ -82066,7 +83803,7 @@ input UpdateRemediationInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the environment of the remediation
   """
@@ -82311,6 +84048,21 @@ input UpdateReviewInput {
   externalID: String
   clearExternalID: Boolean
   """
+  the internal owner for the review when no user, group, or identity holder is linked
+  """
+  internalOwner: String
+  clearInternalOwner: Boolean
+  """
+  who reviewed the review when no user, group, or identity holder is linked
+  """
+  reviewedBy: String
+  clearReviewedBy: Boolean
+  """
+  the delegate for the review when no user, group, or identity holder is linked
+  """
+  delegateName: String
+  clearDelegateName: Boolean
+  """
   internal notes about the object creation, this field is only available to system admins
   """
   internalNotes: String @readOnly
@@ -82319,7 +84071,22 @@ input UpdateReviewInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
+  """
+  the kind of the review
+  """
+  reviewKindName: String
+  clearReviewKindName: Boolean
+  """
+  the classification of the review
+  """
+  reviewClassificationName: String
+  clearReviewClassificationName: Boolean
+  """
+  the state of the review
+  """
+  reviewStateName: String
+  clearReviewStateName: Boolean
   """
   the environment of the review
   """
@@ -82423,6 +84190,30 @@ input UpdateReviewInput {
   addEditorIDs: [ID!]
   removeEditorIDs: [ID!]
   clearEditors: Boolean
+  internalOwnerUserID: ID
+  clearInternalOwnerUser: Boolean
+  internalOwnerGroupID: ID
+  clearInternalOwnerGroup: Boolean
+  internalOwnerIdentityHolderID: ID
+  clearInternalOwnerIdentityHolder: Boolean
+  reviewedByUserID: ID
+  clearReviewedByUser: Boolean
+  reviewedByGroupID: ID
+  clearReviewedByGroup: Boolean
+  reviewedByIdentityHolderID: ID
+  clearReviewedByIdentityHolder: Boolean
+  delegateUserID: ID
+  clearDelegateUser: Boolean
+  delegateGroupID: ID
+  clearDelegateGroup: Boolean
+  delegateIdentityHolderID: ID
+  clearDelegateIdentityHolder: Boolean
+  reviewKindID: ID
+  clearReviewKind: Boolean
+  reviewClassificationID: ID
+  clearReviewClassification: Boolean
+  reviewStateID: ID
+  clearReviewState: Boolean
   environmentID: ID
   clearEnvironment: Boolean
   scopeID: ID
@@ -82471,6 +84262,12 @@ input UpdateReviewInput {
   addFileIDs: [ID!]
   removeFileIDs: [ID!]
   clearFiles: Boolean
+  addPlatformIDs: [ID!]
+  removePlatformIDs: [ID!]
+  clearPlatforms: Boolean
+  addSystemDetailIDs: [ID!]
+  removeSystemDetailIDs: [ID!]
+  clearSystemDetails: Boolean
   addInternalPolicyIDs: [ID!]
   removeInternalPolicyIDs: [ID!]
   clearInternalPolicies: Boolean
@@ -82561,9 +84358,9 @@ input UpdateRiskInput {
   likelihood: RiskRiskLikelihood
   clearLikelihood: Boolean
   """
-  score of the risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the risk, impact weight times likelihood weight (0.5-20), set from impact and likelihood when both are provided
   """
-  score: Int
+  score: Float
   clearScore: Boolean
   """
   mitigation for the risk
@@ -82626,10 +84423,20 @@ input UpdateRiskInput {
   nextReviewDueAt: DateTime
   clearNextReviewDueAt: Boolean
   """
-  score of the residual risk based on impact and likelihood (1-4 unlikely, 5-9 likely, 10-16 highly likely, 17-20 critical)
+  score of the residual risk after mitigation, impact weight times likelihood weight (0.5-20), set from residual_impact and residual_likelihood when both are provided
   """
-  residualScore: Int
+  residualScore: Float
   clearResidualScore: Boolean
+  """
+  impact of the risk after mitigation
+  """
+  residualImpact: RiskRiskImpact
+  clearResidualImpact: Boolean
+  """
+  likelihood of the risk occurring after mitigation
+  """
+  residualLikelihood: RiskRiskLikelihood
+  clearResidualLikelihood: Boolean
   """
   the decision made for the risk - accept, transfer, avoid, mitigate, or none
   """
@@ -82778,7 +84585,7 @@ input UpdateScanInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   who reviewed the scan when no user, group, or identity holder is linked
   """
@@ -82958,7 +84765,7 @@ input UpdateStandardInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the long name of the standard body
   """
@@ -83138,7 +84945,7 @@ input UpdateSubcontrolInput {
   category id of the control
   """
   categoryID: String @externalReadOnly(source: FRAMEWORK)
-  clearCategoryID: Boolean
+  clearCategoryID: Boolean @externalReadOnly(source: FRAMEWORK)
   """
   subcategory of the control
   """
@@ -83207,7 +85014,7 @@ input UpdateSubcontrolInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the kind of the subcontrol
   """
@@ -83322,7 +85129,7 @@ input UpdateSubprocessorInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   name of the standard body
   """
@@ -83454,6 +85261,12 @@ input UpdateSystemDetailInput {
   addAssetIDs: [ID!]
   removeAssetIDs: [ID!]
   clearAssets: Boolean
+  addControlImplementationIDs: [ID!]
+  removeControlImplementationIDs: [ID!]
+  clearControlImplementations: Boolean
+  addReviewIDs: [ID!]
+  removeReviewIDs: [ID!]
+  clearReviews: Boolean
 }
 """
 UpdateTFASettingInput is used for update TFASetting object.
@@ -83489,7 +85302,7 @@ input UpdateTagDefinitionInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   common aliases or misspellings for the tag definition
   """
@@ -83712,7 +85525,7 @@ input UpdateTemplateInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the environment of the template
   """
@@ -83911,18 +85724,18 @@ input UpdateTrustCenterInput {
   """
   Pirsch domain ID
   """
-  pirschDomainID: String
-  clearPirschDomainID: Boolean
+  pirschDomainID: String @readOnly
+  clearPirschDomainID: Boolean @readOnly
   """
   Pirsch ID code
   """
-  pirschIdentificationCode: String
-  clearPirschIdentificationCode: Boolean
+  pirschIdentificationCode: String @readOnly
+  clearPirschIdentificationCode: Boolean @readOnly
   """
   Pirsch access link
   """
-  pirschAccessLink: String
-  clearPirschAccessLink: Boolean
+  pirschAccessLink: String @readOnly
+  clearPirschAccessLink: Boolean @readOnly
   """
   preview status of the trust center
   """
@@ -84604,7 +86417,7 @@ input UpdateVulnerabilityInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   the environment of the vulnerability
   """
@@ -84933,7 +86746,7 @@ input UpdateWorkflowDefinitionInput {
   an internal identifier for the mapping, this field is only available to system admins
   """
   systemInternalID: String @readOnly
-  clearSystemInternalID: Boolean
+  clearSystemInternalID: Boolean @readOnly
   """
   Name of the workflow definition
   """

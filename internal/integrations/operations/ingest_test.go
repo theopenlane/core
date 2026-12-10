@@ -424,13 +424,19 @@ var testInstallationMetadata = openapi.IntegrationInstallationMetadata{Display: 
 func applySingleEnvelopes(t *testing.T, ic IngestContext, operationName, schema string, envelopes ...types.MappingEnvelope) int {
 	t.Helper()
 
+	return applySingleEnvelopesWithOptions(t, ic, operationName, schema, IngestOptions{}, envelopes...)
+}
+
+func applySingleEnvelopesWithOptions(t *testing.T, ic IngestContext, operationName, schema string, options IngestOptions, envelopes ...types.MappingEnvelope) int {
+	t.Helper()
+
 	contracts := []types.IngestContract{{Schema: schema}}
 	handled := 0
 
 	for _, envelope := range envelopes {
 		payloadSets := []types.IngestPayloadSet{{Schema: schema, Envelopes: []types.MappingEnvelope{envelope}}}
 
-		_, err := applyPayloadSets(context.Background(), ic, ingestBatch{OperationName: operationName, Contracts: contracts, PayloadSets: payloadSets}, func(context.Context, mappedIngestRecord) (ingestOutcome, error) {
+		_, err := applyPayloadSets(context.Background(), ic, ingestBatch{OperationName: operationName, Contracts: contracts, PayloadSets: payloadSets, Options: options}, func(context.Context, mappedIngestRecord) (ingestOutcome, error) {
 			handled++
 			return ingestOutcome{}, nil
 		})
@@ -856,6 +862,64 @@ func TestProcessPayloadSets_NestedFilterDoesNotLeakAcrossOperations(t *testing.T
 	)
 
 	assert.Equal(t, handled, 2)
+}
+
+func TestProcessPayloadSets_FilterOperationOverridesIngestingOperation(t *testing.T) {
+	t.Parallel()
+
+	def := types.Definition{
+		ID:     "test-def",
+		Active: true,
+		Operations: []types.OperationRegistration{
+			{
+				Name: "asset-sync",
+				Handle: func(context.Context, types.OperationRequest) (json.RawMessage, error) {
+					return nil, nil
+				},
+			},
+		},
+		Mappings: []types.MappingRegistration{
+			{
+				Schema:  entityops.SchemaAsset.Name,
+				Variant: "",
+				Spec:    types.MappingOverride{MapExpr: `payload`},
+			},
+		},
+	}
+
+	reg := registry.New()
+	assert.NilError(t, reg.Register(def))
+
+	ic := IngestContext{
+		Registry: reg,
+		Integration: &ent.Integration{
+			DefinitionID:         "test-def",
+			InstallationMetadata: testInstallationMetadata,
+			OperationConfig: openapi.IntegrationOperationConfig{
+				Operations: map[string]json.RawMessage{"asset-sync": json.RawMessage(`{"filterExpr":"!(resource in [\"org/skip\"])"}`)},
+			},
+		},
+	}
+
+	testCases := []struct {
+		name            string
+		filterOperation string
+		expected        int
+	}{
+		{name: "webhook ingest applies the owning operation filter", filterOperation: "asset-sync", expected: 1},
+		{name: "webhook ingest without a filter operation keeps every record", filterOperation: "", expected: 2},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			handled := applySingleEnvelopesWithOptions(t, ic, "app-webhook", entityops.SchemaAsset.Name, IngestOptions{FilterOperation: tc.filterOperation},
+				types.MappingEnvelope{Resource: "org/skip", Payload: json.RawMessage(`{"name":"skip"}`)},
+				types.MappingEnvelope{Resource: "org/keep", Payload: json.RawMessage(`{"name":"keep"}`)},
+			)
+
+			assert.Check(t, handled == tc.expected)
+		})
+	}
 }
 
 func TestStampProvenanceOverridesMappedValues(t *testing.T) {
