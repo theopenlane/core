@@ -235,7 +235,6 @@ func (r Review) Edges() []ent.Edge {
 			t:          Note.Type,
 			comment:    "discussion threads captured during the review",
 			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(Note{}.Name()),
 				entx.CSVRef().FromColumn("Comment").CreateChild("text"),
 			},
 		}),

@@ -121,7 +121,6 @@ func (m ControlMixin) Edges() []ent.Edge {
 			t:          Note.Type,
 			comment:    "conversations related to the control",
 			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(Note{}.Name()),
 				entx.FieldWorkflowEligible(),
 				entx.CSVRef().FromColumn("Comment").CreateChild("text"),
 			},

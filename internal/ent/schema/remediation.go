@@ -235,9 +235,6 @@ func (r Remediation) Edges() []ent.Edge {
 			name:       "comments",
 			t:          Note.Type,
 			comment:    "discussion threads related to the remediation effort",
-			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(Note{}.Name()),
-			},
 		}),
 		edgeToWithPagination(&edgeDefinition{
 			fromSchema: r,
