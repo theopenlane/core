@@ -22,8 +22,8 @@ type RuntimeServices interface {
 	Gala() *gala.Gala
 	// Definitions returns the registered definitions
 	Definitions() DefinitionLookup
-	// OperationTopics returns the topics operations are handled on
-	OperationTopics() []gala.TopicName
+	// OperationTopics returns the topics the operations ingesting the schema are handled on
+	OperationTopics(schema string) []gala.TopicName
 	// ExecuteRuntimeOperation runs one system-initiated operation inline with no installation or run tracking
 	ExecuteRuntimeOperation(ctx context.Context, definitionID, operationName string, config json.RawMessage) (json.RawMessage, error)
 	// Dispatch enqueues one integration operation through the runtime-managed dispatcher

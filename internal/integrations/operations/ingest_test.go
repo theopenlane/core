@@ -119,7 +119,7 @@ func TestContractIncludesSchema(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			got := contractIncludesSchema(contracts, tc.schema)
+			got := ContractIncludesSchema(contracts, tc.schema)
 			assert.Equal(t, got, tc.want)
 		})
 	}
@@ -128,7 +128,7 @@ func TestContractIncludesSchema(t *testing.T) {
 func TestContractIncludesSchema_EmptyContracts(t *testing.T) {
 	t.Parallel()
 
-	assert.Equal(t, contractIncludesSchema(nil, "asset"), false)
+	assert.Equal(t, ContractIncludesSchema(nil, "asset"), false)
 }
 
 func TestResolveInstallationFilterExpr(t *testing.T) {

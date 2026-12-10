@@ -108,8 +108,10 @@ func (r *Runtime) Definitions() types.DefinitionLookup {
 }
 
 // OperationTopics implements types.RuntimeServices
-func (r *Runtime) OperationTopics() []gala.TopicName {
-	topics := lo.Map(r.Registry().Listeners(), func(operation types.OperationRegistration, _ int) gala.TopicName { return operation.Topic })
+func (r *Runtime) OperationTopics(schema string) []gala.TopicName {
+	topics := lo.FilterMap(r.Registry().Listeners(), func(operation types.OperationRegistration, _ int) (gala.TopicName, bool) {
+		return operation.Topic, operations.ContractIncludesSchema(operation.Ingest, schema)
+	})
 
 	return append(topics, operations.ReconcileTopic.Name)
 }

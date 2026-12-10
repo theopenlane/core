@@ -523,6 +523,11 @@ func (g *Gala) dispatchEnvelope(ctx context.Context, envelope Envelope, lastAtte
 		}
 	}
 
+	// River retries or discards a job whose context ended, whatever its listeners returned
+	if ctxErr := ctx.Err(); ctxErr != nil && g.dispatchMode != DispatchModeInMemory {
+		dispatchErr = errors.Join(ctxErr, dispatchErr)
+	}
+
 	if dispatchErr == nil {
 		logx.FromContext(restoredContext).Info().Str("event_id", string(envelope.ID)).Str("topic", string(envelope.Topic)).Str("operation", operation).Int("listener_count", len(listeners)).Msg("gala event processed")
 	}
@@ -562,11 +567,14 @@ func (g *Gala) dispatchEnvelope(ctx context.Context, envelope Envelope, lastAtte
 	return append(next, announced...), dispatchErr
 }
 
-// outcomeEnvelope is the envelope announcing the outcome, none when nothing listens for the topic's outcomes
+// outcomeEnvelope is the envelope announcing the outcome, none when no listener for the topic's outcomes accepts it
 func (g *Gala) outcomeEnvelope(ctx context.Context, envelope Envelope, outcome Outcome) ([]Envelope, error) {
 	topic := OutcomeOf(envelope.Topic).Name
 
-	if len(g.registry.registeredListeners(topic)) == 0 {
+	accepted := lo.ContainsBy(g.registry.registeredListeners(topic), func(listener registeredListener) bool {
+		return listener.gate == nil || listener.gate(ctx, outcome)
+	})
+	if !accepted {
 		return nil, nil
 	}
 

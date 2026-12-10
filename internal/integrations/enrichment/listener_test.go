@@ -42,11 +42,11 @@ func testListener(enricher Enricher[*testRow, string]) *listener[*testRow, strin
 	return &listener[*testRow, string]{opts: testOptions().withDefaults(), enricher: enricher}
 }
 
-// testIngestOutput encodes an ingest result that ingested the schemas
+// testIngestOutput encodes an ingest result that persisted a record of the schemas
 func testIngestOutput(t *testing.T, schemas ...string) json.RawMessage {
 	t.Helper()
 
-	raw, err := jsonx.ToRawMessage(operations.IngestResult{Attempted: 1, Schemas: schemas})
+	raw, err := jsonx.ToRawMessage(operations.IngestResult{Attempted: 1, Persisted: 1, Schemas: schemas})
 	assert.NilError(t, err)
 
 	return raw
@@ -144,13 +144,13 @@ func TestRequestForIngestedSchema(t *testing.T) {
 	assert.Check(t, is.DeepEqual(Request{IntegrationID: "int-1", OwnerID: "org-1"}, request))
 }
 
-func TestRequestForWhenNothingPersisted(t *testing.T) {
-	output, err := jsonx.ToRawMessage(operations.IngestResult{Schemas: []string{"Test"}})
+func TestRequestForSkipsWhenNothingPersisted(t *testing.T) {
+	output, err := jsonx.ToRawMessage(operations.IngestResult{Attempted: 1, Schemas: []string{"Test"}})
 	assert.NilError(t, err)
 
 	_, ok := testListener(testListenerEnricher()).requestFor(testOutcome(t, "int-1", output))
 
-	assert.Check(t, ok)
+	assert.Check(t, !ok)
 }
 
 func TestHandleRequestEnriches(t *testing.T) {
@@ -173,13 +173,13 @@ func TestHandleRequestReturnsRunError(t *testing.T) {
 // testServices is the runtime services a listener registers against, listing the operation topics
 type testServices struct {
 	types.RuntimeServices
-	// topics are the topics operations are handled on
-	topics []gala.TopicName
+	// topics are the topics the operations ingesting each schema are handled on
+	topics map[string][]gala.TopicName
 }
 
-// OperationTopics returns the listed topics
-func (s testServices) OperationTopics() []gala.TopicName {
-	return s.topics
+// OperationTopics returns the topics listed for the schema
+func (s testServices) OperationTopics(schema string) []gala.TopicName {
+	return s.topics[schema]
 }
 
 // testOperation is the payload of the operation event the registered listener test emits
@@ -209,7 +209,7 @@ func TestRegisteredListenerEnrichesAfterAnOperationIngestsItsSchema(t *testing.T
 
 	registration := Listener(testOptions(), func(types.RuntimeServices) Enricher[*testRow, string] { return enricher })
 
-	_, err = registration.Register(g, testServices{topics: []gala.TopicName{operation.Name}})
+	_, err = registration.Register(g, testServices{topics: map[string][]gala.TopicName{testOptions().Schema: {operation.Name}}})
 	assert.NilError(t, err)
 
 	ctx := gala.WithOperationContext(context.Background(), testOutcome(t, "int-1", nil).OperationContext)

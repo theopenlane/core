@@ -1,6 +1,7 @@
 package enrichment
 
 import (
+	"context"
 	"slices"
 
 	"github.com/riverqueue/river/rivertype"
@@ -56,15 +57,21 @@ func (l *listener[Row, Record]) requestTopic() gala.Topic[Request] {
 	}))
 }
 
-// register builds the enricher, subscribes it to the outcomes of every operation topic and handles its own requests
+// register builds the enricher, subscribes it to the outcomes that call for a run on the topics of the operations
+// ingesting its schema, and handles its own requests
 func (l *listener[Row, Record]) register(g *gala.Gala, services types.RuntimeServices) ([]gala.ListenerID, error) {
 	l.enricher = l.build(services)
 	l.gala = g
 
-	definitions := lo.Map(services.OperationTopics(), func(topic gala.TopicName, _ int) gala.Registration {
+	definitions := lo.Map(services.OperationTopics(l.opts.Schema), func(topic gala.TopicName, _ int) gala.Registration {
 		return gala.Definition[gala.Outcome]{
-			Topic:  gala.OutcomeOf(topic),
-			Name:   l.opts.Name,
+			Topic: gala.OutcomeOf(topic),
+			Name:  l.opts.Name,
+			Gate: func(_ context.Context, outcome gala.Outcome) bool {
+				_, ok := l.requestFor(outcome)
+
+				return ok
+			},
 			Handle: l.handleOutcome,
 		}
 	})
@@ -79,14 +86,14 @@ func (l *listener[Row, Record]) register(g *gala.Gala, services types.RuntimeSer
 }
 
 // requestFor is the enrichment request an outcome calls for, none unless a completed operation of an installation
-// ingested the enricher's schema
+// ingested the enricher's schema and persisted records
 func (l *listener[Row, Record]) requestFor(outcome gala.Outcome) (Request, bool) {
 	if outcome.State != rivertype.JobStateCompleted || jsonx.IsEmptyRawMessage(outcome.Output) {
 		return Request{}, false
 	}
 
 	ingested, err := jsonx.Decode[operations.IngestResult](outcome.Output)
-	if err != nil || !slices.Contains(ingested.Schemas, l.opts.Schema) {
+	if err != nil || !slices.Contains(ingested.Schemas, l.opts.Schema) || ingested.Persisted == 0 {
 		return Request{}, false
 	}
 

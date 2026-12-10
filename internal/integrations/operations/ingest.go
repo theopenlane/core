@@ -381,7 +381,7 @@ func (run *payloadRun) applySet(ctx context.Context, payloadSet types.IngestPayl
 
 // resolveSetSchema checks the payload set's schema is declared by the operation and ingest-capable
 func (run *payloadRun) resolveSetSchema(ctx context.Context, name string) (*entityops.Schema, error) {
-	if !contractIncludesSchema(run.batch.Contracts, name) {
+	if !ContractIncludesSchema(run.batch.Contracts, name) {
 		return nil, ErrIngestSchemaNotDeclared
 	}
 
@@ -948,8 +948,8 @@ func findMapping(mappings []types.MappingRegistration, schema string, variant st
 	return mapping.Spec, true
 }
 
-// contractIncludesSchema reports whether the contracts include the given schema
-func contractIncludesSchema(contracts []types.IngestContract, schema string) bool {
+// ContractIncludesSchema reports whether the contracts include the given schema
+func ContractIncludesSchema(contracts []types.IngestContract, schema string) bool {
 	return lo.ContainsBy(contracts, func(contract types.IngestContract) bool {
 		return contract.Schema == schema
 	})

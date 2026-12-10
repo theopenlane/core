@@ -3,7 +3,6 @@ package gala
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"slices"
 	"strings"
 	"time"
@@ -261,11 +260,6 @@ func (w *riverDispatchWorker) Work(ctx context.Context, job *river.Job[EnvelopeA
 	runtime := w.galaProvider()
 	ended, dispatchErr := runtime.dispatchEnvelope(ctx, envelope, job.Attempt >= job.MaxAttempts)
 
-	// report an ended job context so River retries the job
-	if ctxErr := ctx.Err(); ctxErr != nil {
-		return errors.Join(ctxErr, dispatchErr)
-	}
-
 	switch {
 	case dispatchErr != nil && len(ended) > 0:
 		// a job that ended in failure stays queued until the events it ends with are stored
@@ -292,8 +286,15 @@ func (w *riverDispatchWorker) Work(ctx context.Context, job *river.Job[EnvelopeA
 // endedRetryDelay is how long a failed job waits before retrying to store the events it ends with
 const endedRetryDelay = 30 * time.Second
 
-// storeEnded stores the events a job ends with in one transaction, completing the job in it when one is given
+// endedStoreTimeout bounds storing the events a job ends with, which can run after the job's own context ended
+const endedStoreTimeout = 10 * time.Second
+
+// storeEnded stores the events a job ends with in one transaction, completing the job in it when one is given;
+// it does not stop with the job's context, so a job that timed out still stores them
 func (g *Gala) storeEnded(ctx context.Context, job *river.Job[EnvelopeArgs], ended []Envelope) error {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), endedStoreTimeout)
+	defer cancel()
+
 	tx, err := g.jobClient.GetPool().Begin(ctx)
 	if err != nil {
 		return err

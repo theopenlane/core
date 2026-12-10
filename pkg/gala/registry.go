@@ -1,6 +1,7 @@
 package gala
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"sort"
@@ -67,6 +68,8 @@ type registeredListener struct {
 	priority int
 	// output reports whether the listener's result is the event's output
 	output bool
+	// gate wraps the definition's Gate for non-generic payloads, nil when it has none
+	gate func(context.Context, any) bool
 	// handle wraps the definition's handler for non-generic payloads
 	handle func(HandlerContext, any, string) (json.RawMessage, error)
 }
@@ -150,6 +153,7 @@ func attachListener[T any](g *Gala, definition Definition[T]) (ListenerID, error
 		ops:            normalizeOperations(definition.Operations),
 		priority:       definition.Priority,
 		output:         output,
+		gate:           wrapDefinitionGate(definition),
 		handle:         wrapDefinitionHandle(g, definition),
 	}
 
@@ -162,6 +166,19 @@ func attachListener[T any](g *Gala, definition Definition[T]) (ListenerID, error
 	})
 
 	return listenerID, nil
+}
+
+// wrapDefinitionGate narrows the payload type (any -> T) into the definition's Gate, nil when it has none
+func wrapDefinitionGate[T any](definition Definition[T]) func(context.Context, any) bool {
+	if definition.Gate == nil {
+		return nil
+	}
+
+	return func(ctx context.Context, payload any) bool {
+		typedPayload, ok := payload.(T)
+
+		return ok && definition.Gate(ctx, typedPayload)
+	}
 }
 
 // wrapDefinitionHandle builds the non-generic dispatch wrapper for one definition

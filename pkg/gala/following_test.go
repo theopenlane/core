@@ -466,3 +466,138 @@ func TestFollowingEventInheritsContextUnlessItCapturedItsOwn(t *testing.T) {
 		t.Fatalf("overriding event lost the context of the event before it: %+v", overridden.Previous)
 	}
 }
+
+// TestOutcomeIsEmittedOnlyWhenAListenerAcceptsIt verifies an outcome every listener's Gate turns down is never
+// emitted, and one any listener accepts is
+func TestOutcomeIsEmittedOnlyWhenAListenerAcceptsIt(t *testing.T) {
+	cases := []struct {
+		name  string
+		gates []func(context.Context, Outcome) bool
+		want  int
+	}{
+		{
+			name:  "the only listener turns it down",
+			gates: []func(context.Context, Outcome) bool{func(context.Context, Outcome) bool { return false }},
+			want:  0,
+		},
+		{
+			name: "one of two listeners accepts it",
+			gates: []func(context.Context, Outcome) bool{
+				func(context.Context, Outcome) bool { return false },
+				func(_ context.Context, outcome Outcome) bool { return outcome.State == rivertype.JobStateCompleted },
+			},
+			want: 1,
+		},
+		{
+			name: "a listener without a gate accepts every outcome",
+			gates: []func(context.Context, Outcome) bool{
+				func(context.Context, Outcome) bool { return false },
+				nil,
+			},
+			want: 1,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			runtime := newTestGala(t, nil)
+
+			topic := NamespacedTopic[runtimeTestPayload](Mutation, "GalaOutcomeGated")
+
+			if _, err := Register(runtime, Definition[runtimeTestPayload]{
+				Topic:  topic,
+				Handle: func(HandlerContext, runtimeTestPayload) error { return nil },
+			}); err != nil {
+				t.Fatalf("failed to register listener: %v", err)
+			}
+
+			for _, gate := range tc.gates {
+				if _, err := Register(runtime, Definition[Outcome]{
+					Topic:  OutcomeOf(topic.Name),
+					Gate:   gate,
+					Handle: func(HandlerContext, Outcome) error { return nil },
+				}); err != nil {
+					t.Fatalf("failed to register outcome listener: %v", err)
+				}
+			}
+
+			envelope, err := runtime.buildEnvelope(context.Background(), topic.Name, runtimeTestPayload{}, Headers{})
+			if err != nil {
+				t.Fatalf("failed to build envelope: %v", err)
+			}
+
+			ended, err := runtime.dispatchEnvelope(context.Background(), envelope, true)
+			if err != nil {
+				t.Fatalf("dispatch failed: %v", err)
+			}
+
+			if len(ended) != tc.want {
+				t.Fatalf("event ended with %d envelopes to emit, want %d", len(ended), tc.want)
+			}
+		})
+	}
+}
+
+// TestOutcomeOfAJobWhoseContextEnded verifies a job whose context ended announces a discarded outcome on its last
+// attempt, though its listeners returned nil, and announces nothing while River still retries it
+func TestOutcomeOfAJobWhoseContextEnded(t *testing.T) {
+	cases := []struct {
+		name        string
+		lastAttempt bool
+		want        int
+	}{
+		{name: "last attempt", lastAttempt: true, want: 1},
+		{name: "retried attempt", lastAttempt: false, want: 0},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			runtime := newTestGala(t, nil)
+
+			topic := NamespacedTopic[runtimeTestPayload](Mutation, "GalaOutcomeContextEnded")
+
+			if _, err := Register(runtime,
+				Definition[runtimeTestPayload]{
+					Topic:  topic,
+					Handle: func(HandlerContext, runtimeTestPayload) error { return nil },
+				},
+				Definition[Outcome]{
+					Topic:  OutcomeOf(topic.Name),
+					Handle: func(HandlerContext, Outcome) error { return nil },
+				},
+			); err != nil {
+				t.Fatalf("failed to register listeners: %v", err)
+			}
+
+			envelope, err := runtime.buildEnvelope(context.Background(), topic.Name, runtimeTestPayload{}, Headers{})
+			if err != nil {
+				t.Fatalf("failed to build envelope: %v", err)
+			}
+
+			ctx, cancel := context.WithCancel(context.Background())
+			cancel()
+
+			ended, err := runtime.dispatchEnvelope(ctx, envelope, tc.lastAttempt)
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("dispatch error = %v, want the context cancellation", err)
+			}
+
+			if len(ended) != tc.want {
+				t.Fatalf("event ended with %d envelopes to emit, want %d", len(ended), tc.want)
+			}
+
+			if tc.want == 0 {
+				return
+			}
+
+			var outcome Outcome
+			if err := json.Unmarshal(ended[0].Payload, &outcome); err != nil {
+				t.Fatalf("failed to decode outcome: %v", err)
+			}
+
+			if outcome.State != rivertype.JobStateDiscarded || outcome.Error == "" {
+				t.Fatalf("unexpected outcome: %+v", outcome)
+			}
+		})
+	}
+}
