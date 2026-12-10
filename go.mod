@@ -135,7 +135,7 @@ require (
 	github.com/yuin/goldmark/v2 v2.1.16
 	github.com/zitadel/oidc/v3 v3.53.2
 	github.com/zitadel/zitadel-go/v3 v3.30.1
-	goauthentik.io/api/v3 v3.2026080.7
+	goauthentik.io/api/v3 v3.2026110.0
 	gocloud.dev v0.49.0
 	golang.org/x/crypto v0.59.0
 	golang.org/x/mod v0.43.0
