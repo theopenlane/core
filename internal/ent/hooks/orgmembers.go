@@ -305,8 +305,8 @@ func updateIdentityHolder(ctx context.Context, client *generated.Client, userID,
 		Select(user.FieldEmail).
 		Only(ctx)
 	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Str("org_membership_id", userID).
-			Msg("could not find user from org membership")
+		logx.FromContext(ctx).Error().Err(err).Str("user_id", userID).
+			Msg("could not find user to update identity holder record")
 		return err
 	}
 
