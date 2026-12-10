@@ -17,6 +17,32 @@ import (
 )
 
 var (
+	// ErrOAuthRequestNotFound is returned when an OAuth authorization request is unknown, used, or expired
+	ErrOAuthRequestNotFound = errors.New("authorization request not found or expired")
+	// ErrOAuthUserRequired is returned when an OAuth application is approved by anything but a console session
+	ErrOAuthUserRequired = errors.New("an interactive user session is required to approve applications")
+	// ErrOAuthNoPermission is returned when the user may not install the application in the organization
+	ErrOAuthNoPermission = errors.New("you don't have permission to install applications for this organization")
+	// ErrOAuthNoOrganization is returned when an OAuth application is approved without an organization in the session
+	ErrOAuthNoOrganization = errors.New("select an organization before approving an application")
+	// ErrOAuthImpersonation is returned when an OAuth application is approved while impersonating a user
+	ErrOAuthImpersonation = errors.New("applications can't be approved while impersonating a user")
+	// ErrOAuthKindMismatch is returned when the user picks a different install kind than the application requested
+	ErrOAuthKindMismatch = errors.New("the application requested a different kind of install")
+	// ErrOAuthInvalidKind is returned when the consent kind is not USER or ORGANIZATION
+	ErrOAuthInvalidKind = errors.New("kind must be USER or ORGANIZATION")
+	// ErrOAuthInvalidAccess is returned when the consent access level is not READ or WRITE
+	ErrOAuthInvalidAccess = errors.New("accessLevel must be READ or WRITE")
+	// ErrOAuthBadRedirect is returned when an application's redirect URI is not safe to send the browser to
+	ErrOAuthBadRedirect = errors.New("the application's redirect URI is not allowed")
+	// ErrOAuthAppNotEnabled is returned when the organization doesn't have the module the application requires
+	ErrOAuthAppNotEnabled = errors.New("your organization's plan doesn't include this application")
+	// ErrOAuthUnknownResource is returned when a token's resource is no longer a configured application
+	ErrOAuthUnknownResource = errors.New("the application this access was granted for is no longer available, reconnect it")
+	// ErrOAuthClientNotRegistered is returned when only registered clients are allowed and the client_id isn't one
+	ErrOAuthClientNotRegistered = errors.New("this application is not registered with Openlane")
+	// ErrOAuthClientNotAllowed is returned when a registered client requests a resource it isn't registered for
+	ErrOAuthClientNotAllowed = errors.New("this application isn't allowed to access the requested resource")
 	// ErrIntegrationsNotEnabled is returned when the integrations runtime is not configured on this server
 	ErrIntegrationsNotEnabled = errors.New("integrations are not enabled")
 	// ErrCredentialRequiresAuthFlow is returned when credentials are posted for a connection that is configured through its auth flow
@@ -238,6 +264,14 @@ var (
 	ErrRecipientRequired = errors.New("recipient email is required")
 	// ErrDispatcherNotFound is returned when no dispatcher matches the requested name
 	ErrDispatcherNotFound = errors.New("no dispatcher found matching the requested name")
+	// ErrCLIAuthorizationNotFound is returned when a CLI login request is unknown, expired, or already decided
+	ErrCLIAuthorizationNotFound = errors.New("cli login request is unknown, expired, or already decided")
+	// ErrCLIAuthorizationOrganizationMismatch is returned when a CLI login is approved from a session in a different organization than the one the CLI requested
+	ErrCLIAuthorizationOrganizationMismatch = errors.New("cli login was requested for a different organization, switch to that organization and start the login again")
+	// ErrCLIAuthorizationCodeInvalid is returned when a CLI login code is unknown, expired, or already used
+	ErrCLIAuthorizationCodeInvalid = errors.New("cli login code is unknown, expired, or already used")
+	// ErrCLICodeVerifierMismatch is returned when the code verifier does not match the challenge the CLI login was registered with
+	ErrCLICodeVerifierMismatch = errors.New("code verifier does not match the registered code challenge")
 )
 
 var (

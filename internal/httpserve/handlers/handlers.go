@@ -9,6 +9,7 @@ import (
 	"github.com/redis/go-redis/v9"
 	echo "github.com/theopenlane/echox"
 	"github.com/theopenlane/iam/auth"
+	iamoauth "github.com/theopenlane/iam/oauthserver"
 	"github.com/theopenlane/iam/totp"
 
 	"github.com/theopenlane/iam/sessions"
@@ -18,6 +19,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/catalog"
 	integrationsruntime "github.com/theopenlane/core/v2/internal/integrations/runtime"
+	"github.com/theopenlane/core/v2/internal/oauthserver"
 	"github.com/theopenlane/core/v2/internal/objects"
 	"github.com/theopenlane/core/v2/internal/workflows/engine"
 	"github.com/theopenlane/core/v2/pkg/entitlements"
@@ -88,6 +90,12 @@ type Handler struct {
 	SupportAccessConfig SupportAccessConfig
 	// ForwarderSecret is the shared secret the file worker presents on share link callbacks; empty disables those endpoints
 	ForwarderSecret string
+	// OAuthServerConfig contains the configuration for the OAuth authorization server
+	OAuthServerConfig oauthserver.Config
+	// OAuthTokens issues and verifies OAuth tokens, set only when the OAuth authorization server is enabled
+	OAuthTokens *iamoauth.TokenIssuer
+	// OAuthClients resolves OAuth client metadata documents, set only when the OAuth authorization server is enabled
+	OAuthClients *iamoauth.ClientResolver
 }
 
 // SupportAccessConfig contains configuration for the Openlane support access flow. The support

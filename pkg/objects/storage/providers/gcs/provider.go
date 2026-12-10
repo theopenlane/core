@@ -130,9 +130,18 @@ func (p *Provider) Upload(ctx context.Context, reader io.Reader, opts *storagety
 	}, nil
 }
 
-// Open implements storage.Opener by streaming the object body
+// Open implements storage.Opener by streaming the object body, reporting a missing object as storage.ErrObjectNotFound
 func (p *Provider) Open(ctx context.Context, file *storagetypes.File) (io.ReadCloser, error) {
-	return p.client.Bucket(p.options.BucketFor(file.StoredBucket())).Object(file.Key).NewReader(ctx)
+	body, err := p.client.Bucket(p.options.BucketFor(file.StoredBucket())).Object(file.Key).NewReader(ctx)
+	if err != nil {
+		if errors.Is(err, gstorage.ErrObjectNotExist) {
+			return nil, fmt.Errorf("%w: %w", storage.ErrObjectNotFound, err)
+		}
+
+		return nil, err
+	}
+
+	return body, nil
 }
 
 // Download implements storagetypes.Provider

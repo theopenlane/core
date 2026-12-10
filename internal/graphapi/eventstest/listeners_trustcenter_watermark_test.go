@@ -16,6 +16,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterwatermarkconfig"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/graphapi"
+	"github.com/theopenlane/core/v2/pkg/pdftext"
 )
 
 // watermarkJobCount counts enqueued watermark jobs for one document so assertions stay
@@ -88,8 +89,25 @@ func TestTrustCenterWatermarkListeners(t *testing.T) {
 
 	t.Run("update changing original file enqueues", func(t *testing.T) {
 		replacement := (&th.FileBuilder{
+			Client:      suite.Client,
+			Name:        "watermark-listener-replacement.pdf",
+			ContentType: pdftext.ContentType,
+		}).MustNew(tcOrg.Owner.UserCtx, t)
+
+		err := suite.Client.DB.TrustCenterDoc.UpdateOneID(doc.ID).
+			SetOriginalFileID(replacement.ID).
+			Exec(dbCtx)
+		assert.NilError(t, err)
+
+		waitForGala(t, setup.Runtime)
+
+		assert.Check(t, is.Equal(2, watermarkJobCount(ctx, t, doc.ID)))
+	})
+
+	t.Run("update changing original file to a non-pdf does not enqueue", func(t *testing.T) {
+		replacement := (&th.FileBuilder{
 			Client: suite.Client,
-			Name:   "watermark-listener-replacement.pdf",
+			Name:   "watermark-listener-replacement.csv",
 		}).MustNew(tcOrg.Owner.UserCtx, t)
 
 		err := suite.Client.DB.TrustCenterDoc.UpdateOneID(doc.ID).

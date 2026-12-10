@@ -28,6 +28,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/entconfig"
 	"github.com/theopenlane/core/v2/internal/httpserve/handlers"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/catalog"
+	"github.com/theopenlane/core/v2/internal/oauthserver"
 	"github.com/theopenlane/core/v2/internal/workflows"
 	"github.com/theopenlane/core/v2/pkg/entitlements"
 	"github.com/theopenlane/core/v2/pkg/middleware/cachecontrol"
@@ -186,6 +187,8 @@ type Auth struct {
 	Providers handlers.OauthProviderConfig `json:"providers" koanf:"providers"`
 	// SupportAccess contains the configuration for the Openlane support access flow
 	SupportAccess handlers.SupportAccessConfig `json:"supportaccess" koanf:"supportaccess"`
+	// OAuthServer contains the configuration for the OAuth authorization server third-party apps connect through
+	OAuthServer oauthserver.Config `json:"oauthserver" koanf:"oauthserver"`
 }
 
 // TLS settings for the server for secure connections

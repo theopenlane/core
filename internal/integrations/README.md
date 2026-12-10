@@ -132,6 +132,29 @@ All entrypoints - manual API calls, the reconcile scheduler, the workflow engine
 - Webhooks either dispatch operations or emit ingest directly; delivery IDs provide idempotency when available
 - Push-style integrations use the same flow but skip per-integration secret credentials and recurring polling (this is basically only SCIM but a good example of the built in flexibility to accommodate the wide variety of capabilities under the same roof)
 
+## Reacting to How an Operation Ended
+
+Every queued operation and every reconcile cycle ends with an outcome: the event that ended, the state its job ended in (completed, cancelled or discarded), the operation's response, the failure text, and the operation context it ran with. For an ingest operation the response is the ingest result, which lists the schemas the operation ingests alongside its counts. There are two ways to act on it, both provided by `pkg/gala`.
+
+**The dispatcher decides what comes next.** Build the next event and attach it before dispatching. It is emitted when the operation ends, and its handler finds the outcome on `gala.OperationContext.Previous`.
+
+```go
+next, err := myTopic.Envelope(myPayload, gala.Headers{
+    After: []rivertype.JobState{rivertype.JobStateCompleted, rivertype.JobStateCancelled, rivertype.JobStateDiscarded},
+})
+
+ctx = gala.WithFollowing(ctx, next)
+_, err = runtime.Dispatch(ctx, types.DispatchRequest{...})
+```
+
+- `After` lists the end states the event waits on; leave it empty to run only after a completed operation
+- Several events can be attached; they run one after another, each seeing the outcome of the one before it
+- The event runs with the operation's context (caller, operation context) by default. To run it as someone else or with a different operation context, capture that context on it with `Gala.CaptureContext(ctx, next)`; only the values present on that context are replaced. The operation's own context is still readable on `Previous.OperationContext`
+
+**A listener that the dispatcher knows nothing about.** Register a listener on `gala.OutcomeOf(topic)` and it receives the outcome of every event on that topic. `RuntimeServices.OperationTopics()` lists the topics operations run on, including the reconcile topic. Gala only emits outcomes for topics that have such a listener, so there is nothing to switch on in the operation. `internal/integrations/enrichment` is built this way: its listener watches for any operation that ingested the enricher's schema and requests an enrichment run for that installation.
+
+An outcome listener should stay cheap and see every outcome. When the work it triggers can be collapsed, emit that work as its own event on a topic with `gala.WithUniqueKey`, the way enrichment does: one run covers all of an installation's rows, so a request for an installation that already has one waiting or running is skipped.
+
 ## Ingest Handoff
 
 Provider operations and webhook handlers usually stop at provider-shaped payloads. We split it this way so provider code only worries about collecting data from the external API, and doesn't need to know anything about our internal models or persistence. The shared ingest path takes over from there:

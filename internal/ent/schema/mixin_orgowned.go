@@ -53,6 +53,10 @@ func newOrgOwnedMixin(schema any, opts ...objectOwnedOption) ObjectOwnedMixin {
 
 	o.InterceptorFuncs = append(o.InterceptorFuncs, anonTrustCenterInterceptorFunc)
 
+	if o.filterInterceptorFunc != nil {
+		o.InterceptorFuncs = append(o.InterceptorFuncs, o.filterInterceptorFunc)
+	}
+
 	return o
 }
 

@@ -80,6 +80,7 @@ type ObjectOwnedMixin struct {
 	// SkipParentContextTuple skips the parent context tuple creation for schemas that have owner_id but permissions
 	// are not based on the parent organization, and instead based on other parents
 	SkipParentContextTuple bool
+	filterInterceptorFunc  InterceptorFunc
 }
 
 type HookFunc func(o ObjectOwnedMixin) ent.Hook
@@ -111,10 +112,7 @@ func newObjectOwnedMixin[V any](schema any, opts ...objectOwnedOption) ObjectOwn
 		log.Fatal().Msg("ObjectOwnedMixin: AllowEmptyForSystemAdmin cannot be set to true if withOrganizationOwner is false")
 	}
 
-	o.InterceptorFuncs = append(o.InterceptorFuncs, anonTrustCenterInterceptorFunc)
-
-	// setup the correct interceptor
-	getObjectInterceptor[V](&o)
+	o.InterceptorFuncs = append(o.InterceptorFuncs, anonTrustCenterInterceptorFunc, getObjectInterceptor[V])
 
 	return o
 }
@@ -235,6 +233,13 @@ func withOrganizationOwnerServiceOnly() objectOwnedOption {
 		// that skips creating user parent tuples (since users are not allowed as parent types)
 		o.HookFuncs = []HookFunc{serviceOnlyTupleUpdateFunc, orgHookCreateServiceOnlyFunc}
 		o.InterceptorFuncs = append(o.InterceptorFuncs, defaultOrgInterceptorFunc)
+	}
+}
+
+// withFilterQueryResults enables the FilterQueryResults interceptor
+func withFilterQueryResults[V any]() objectOwnedOption {
+	return func(o *ObjectOwnedMixin) {
+		o.filterInterceptorFunc = getObjectInterceptor[V]
 	}
 }
 
@@ -380,10 +385,10 @@ func (o ObjectOwnedMixin) Annotations() []schema.Annotation {
 
 	annotations := []schema.Annotation{entx.OrgOwnedSchema{}}
 
-	// org-owned schemas (newOrgOwnedMixin) never add FilterQueryResults for list queries,
-	// and object-owned schemas with withSkipFilterInterceptor explicitly bypass FGA on list queries
+	// org-owned schemas (newOrgOwnedMixin) without FilterQueryResults never filter list queries via FGA,
+	// and schemas with withSkipFilterInterceptor explicitly bypass FGA on list queries
 	// — neither needs the 10x pagination overfetch multiplier
-	isOrgOwnedMixin := !o.IncludeOrganizationOwner
+	isOrgOwnedMixin := !o.IncludeOrganizationOwner && o.filterInterceptorFunc == nil
 	hasSkipInterceptor := o.SkipListFilterInterceptor != interceptors.SkipNone
 	if isOrgOwnedMixin || hasSkipInterceptor {
 		annotations = append(annotations, SkipFGAOverfetch{Enabled: true})
@@ -515,17 +520,13 @@ func skipInterceptorForSystemAdmins(ctx context.Context) bool {
 	return auth.IsSystemAdminFromContext(ctx)
 }
 
-// getObjectInterceptor adds the interceptor for the object owned mixin
+// getObjectInterceptor returns the interceptor for the object owned mixin
 // based on the settings configured in the mixin
-func getObjectInterceptor[V any](o *ObjectOwnedMixin) {
+func getObjectInterceptor[V any](o ObjectOwnedMixin) ent.Interceptor {
 	// if the list objects filter is chosen, we will use the filter list objects interceptor
 	// this is not recommend for large datasets as the query can be slow and expensive
 	if o.UseListObjectsFilter {
-		o.InterceptorFuncs = append(o.InterceptorFuncs, func(_ ObjectOwnedMixin) ent.Interceptor {
-			return interceptors.FilterListQuery()
-		})
-
-		return
+		return interceptors.FilterListQuery()
 	}
 
 	// otherwise we will use the filter query results interceptor
@@ -549,9 +550,5 @@ func getObjectInterceptor[V any](o *ObjectOwnedMixin) {
 		}
 	}
 
-	forceFilterFn := o.ForceFilterFn
-
-	o.InterceptorFuncs = append(o.InterceptorFuncs, func(_ ObjectOwnedMixin) ent.Interceptor {
-		return interceptors.FilterQueryResults[V](forceFilterFn, customSkipperFunc)
-	})
+	return interceptors.FilterQueryResults[V](o.ForceFilterFn, customSkipperFunc)
 }

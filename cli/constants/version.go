@@ -1,10 +1,15 @@
 package constants
 
 import (
+	"fmt"
+	"runtime"
 	"runtime/debug"
 	"strings"
 	"text/template"
 )
+
+// userAgentProduct is the product name the CLI identifies itself with on API requests
+const userAgentProduct = "openlane-cli"
 
 var (
 	// CLIVersion is the version of the application. Note that this is
@@ -33,6 +38,11 @@ Commit Date: {{.Time}}
 OS/Arch: {{.OS}}/{{.Arch}}
 Dirty: {{.Modified}}`
 )
+
+// UserAgent is the User-Agent header value the CLI sends on API requests
+func UserAgent() string {
+	return fmt.Sprintf("%s/%s (%s) %s (%s)", userAgentProduct, CLIVersion, runtime.GOOS, runtime.GOARCH, runtime.Version())
+}
 
 func init() {
 	bi, ok := debug.ReadBuildInfo()

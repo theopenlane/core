@@ -2,6 +2,7 @@ package runtime
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -86,13 +87,8 @@ func (r *Runtime) registerListeners() error {
 			Topic:  gala.Topic[operations.Envelope]{Name: operation.Topic, Kind: gala.IntegrationRun.Kind()},
 			Name:   operation.Name,
 			Cancel: operationCancel(operation.Policy),
-			OnExhausted: func(ctx context.Context, envelope operations.Envelope, err error) {
-				if r.exhaustedHook != nil {
-					r.exhaustedHook(ctx, envelope, err)
-				}
-			},
-			Handle: func(ctx gala.HandlerContext, envelope operations.Envelope) error {
-				return r.HandleOperation(ctx.Context, envelope, operation.Policy)
+			HandleOutput: func(ctx gala.HandlerContext, envelope operations.Envelope) (json.RawMessage, error) {
+				return r.HandleOperation(ctx.Context, envelope)
 			},
 		}); err != nil {
 			return err
