@@ -87,7 +87,7 @@ func unescaped(value string) string {
 	return value
 }
 
-// offsetValue returns the escaped value, moved by offset days when there is one, leaving the placeholder
+// offsetValue returns value moved by offset days when there is one, leaving the placeholder
 // unchanged when value is not a date or the offset does not parse
 func offsetValue(placeholder, value, offset string) string {
 	if offset == "" {
