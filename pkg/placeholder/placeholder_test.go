@@ -34,6 +34,52 @@ func TestVariablesFill(t *testing.T) {
 	}
 }
 
+func TestVariablesFillText(t *testing.T) {
+	variables := Variables{"approver": "&lt;approver, e.g., IT Manager&gt;", "NAME": `Acme "Quoted" & Co`}
+
+	testCases := []struct {
+		name     string
+		doc      string
+		expected string
+	}{
+		{name: "value is not escaped", doc: "Owned by {{NAME}}.", expected: `Owned by Acme "Quoted" & Co.`},
+		{name: "entities are kept", doc: "Sent to the {{approver}}.", expected: "Sent to the &lt;approver, e.g., IT Manager&gt;."},
+		{name: "unset variable is untouched", doc: "{{company_name}} policy", expected: "{{company_name}} policy"},
+		{name: "unset variable keeps its default", doc: "every {{frequency|year}}", expected: "every year"},
+		{name: "conditional tags are untouched", doc: "{{#if uses_vpn}}\n{{/if}}", expected: "{{#if uses_vpn}}\n{{/if}}"},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.expected, variables.FillText(tc.doc))
+		})
+	}
+}
+
+func TestConditionsRender(t *testing.T) {
+	conditions := Conditions{"uses_vpn": true, "uses_masking": false}
+
+	testCases := []struct {
+		name     string
+		doc      string
+		expected string
+	}{
+		{name: "on block keeps its body", doc: "* first\n{{#if uses_vpn}}\n* use a VPN\n{{/if}}\n* last", expected: "* first\n* use a VPN\n* last"},
+		{name: "off block is removed", doc: "* first\n{{#if uses_masking}}\n* mask data\n{{/if}}\n* last", expected: "* first\n* last"},
+		{name: "unset block keeps its body", doc: "{{#if other}}\n* kept\n{{/if}}\n", expected: "* kept\n"},
+		{name: "block at end of document", doc: "a\n{{#if uses_masking}}\nb\n{{/if}}", expected: "a\n"},
+		{name: "crlf line endings", doc: "a\r\n{{#if uses_masking}}\r\nb\r\n{{/if}}\r\nc", expected: "a\r\nc"},
+		{name: "several blocks", doc: "{{#if uses_vpn}}\na\n{{/if}}\n{{#if uses_masking}}\nb\n{{/if}}\nc", expected: "a\nc"},
+		{name: "inline tags are untouched", doc: "x {{#if uses_masking}}y{{/if}}\nz", expected: "x {{#if uses_masking}}y{{/if}}\nz"},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.expected, conditions.Render(tc.doc))
+		})
+	}
+}
+
 func TestVariablesWith(t *testing.T) {
 	base := Variables{"ORG_NAME": "Acme", "ORG_DOMAIN": "acme.test"}
 

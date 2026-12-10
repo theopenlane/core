@@ -122,3 +122,74 @@ func TestParseFrontmatter(t *testing.T) {
 		})
 	}
 }
+
+func TestFrontmatterFill(t *testing.T) {
+	input := `---
+title: Access Control Policy
+variables:
+  - key: exception_approver
+    question: "Who approves exceptions to this policy?"
+    hint: "approver of exceptions, e.g., {{company_name}} IT Manager"
+    type: text
+    default: "IT Manager"
+  - key: access_removal_hours
+    question: "Within how many hours is access removed?"
+    type: select
+    options:
+      - "24"
+      - "48"
+    default: 24
+  - key: uses_vpn
+    question: "Do you require a VPN?"
+    type: boolean
+    default: true
+  - key: uses_masking
+    question: "Do you mask data?"
+    type: boolean
+    default: no
+  - key: admin_network
+    question: "Must admins use a dedicated network?"
+    type: boolean
+---
+Ask the {{exception_approver}}. Remove access within {{access_removal_hours}} hours.
+{{#if uses_vpn}}
+* use a VPN
+{{/if}}
+{{#if uses_masking}}
+* mask data
+{{/if}}
+{{#if admin_network}}
+* dedicated network
+{{/if}}
+{{#if undeclared}}
+* kept
+{{/if}}
+{{unknown}} stays`
+
+	fm, body, err := storage.ParseFrontmatter([]byte(input))
+	assert.NilError(t, err)
+
+	expectedVariables := []storage.TemplateVariable{
+		{Key: "exception_approver", Question: "Who approves exceptions to this policy?", Hint: "approver of exceptions, e.g., {{company_name}} IT Manager", Type: "text", Default: "IT Manager"},
+		{Key: "access_removal_hours", Question: "Within how many hours is access removed?", Type: "select", Options: []string{"24", "48"}, Default: "24"},
+		{Key: "uses_vpn", Question: "Do you require a VPN?", Type: "boolean", Default: "true"},
+		{Key: "uses_masking", Question: "Do you mask data?", Type: "boolean", Default: "no"},
+		{Key: "admin_network", Question: "Must admins use a dedicated network?", Type: "boolean"},
+	}
+
+	assert.Check(t, is.Equal("Access Control Policy", fm.Title))
+	assert.Check(t, is.DeepEqual(expectedVariables, fm.Variables))
+
+	expected := `Ask the &lt;approver of exceptions, e.g., {{company_name}} IT Manager&gt;. Remove access within 24 hours.
+* use a VPN
+* kept
+{{unknown}} stays`
+
+	assert.Check(t, is.Equal(expected, fm.Fill(string(body))))
+}
+
+func TestFrontmatterFillNil(t *testing.T) {
+	var fm *storage.Frontmatter
+
+	assert.Check(t, is.Equal("{{key}}", fm.Fill("{{key}}")))
+}

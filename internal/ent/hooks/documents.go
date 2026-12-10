@@ -223,7 +223,7 @@ func importFileToSchema[T importSchemaMutation](ctx context.Context, m T, update
 		orgName = org.Name
 	}
 
-	details = updatePlaceholderText(details, orgName)
+	details = updatePlaceholderText(parsedContent.Frontmatter.Fill(details), orgName)
 
 	m.SetDetails(p.Sanitize(details))
 
