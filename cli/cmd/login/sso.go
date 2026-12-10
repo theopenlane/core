@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"net"
 	"net/http"
-	"net/url"
 	"time"
 
 	"github.com/pkg/browser"
@@ -15,12 +14,22 @@ import (
 	"golang.org/x/oauth2"
 
 	"github.com/theopenlane/iam/auth"
-	"github.com/theopenlane/iam/sessions"
 
 	corecmd "github.com/theopenlane/core/cli/cmd"
 	models "github.com/theopenlane/core/common/openapi"
-	sso "github.com/theopenlane/core/v2/pkg/ssoutils"
 	openlane "github.com/theopenlane/go-client"
+)
+
+const (
+	authorizePath = "/v1/cli/authorize"
+	tokenPath     = "/v1/cli/token"
+	codeParam     = "code"
+	stateParam    = "state"
+	errorParam    = "error"
+	// stateEntropyBytes is the entropy of the state value echoed back on the loopback redirect
+	stateEntropyBytes = 32
+	// readHeaderTimeout bounds how long the loopback listener waits for request headers
+	readHeaderTimeout = 5 * time.Second
 )
 
 // ssoConfig configures the local SSO login server
@@ -82,8 +91,15 @@ func fetchSSOStatus(ctx context.Context, client *openlane.Client, email string) 
 	return out, nil
 }
 
-// ssoAuth handles SSO login by opening the browser and capturing the callback
-func ssoAuth(ctx context.Context, client *openlane.Client, orgID string, opts ...SSOOption) (*oauth2.Token, error) {
+// loopbackResult is what the browser delivers to the local listener once the user has decided
+type loopbackResult struct {
+	code string
+	err  error
+}
+
+// SSOAuth handles browser login: it registers a PKCE protected login request for the organization, opens the console
+// for the user to sign in and approve it, receives the single use code on the loopback listener and exchanges it for tokens
+func SSOAuth(ctx context.Context, client *openlane.Client, orgID string, opts ...SSOOption) (*oauth2.Token, error) {
 	cfg := newSSOConfig(opts...)
 
 	l, err := net.Listen("tcp", cfg.listenAddr)
@@ -91,77 +107,121 @@ func ssoAuth(ctx context.Context, client *openlane.Client, orgID string, opts ..
 		return nil, err
 	}
 
-	srv := &http.Server{}
-	tokenCh := make(chan *oauth2.Token, 1)
+	verifier := oauth2.GenerateVerifier()
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		var access, refresh, sessionID string
-		for _, c := range r.Cookies() {
-			switch c.Name {
-			case auth.AccessTokenCookie:
-				access = c.Value
-			case auth.RefreshTokenCookie:
-				refresh = c.Value
-			case sessions.DevCookieName, sessions.DefaultCookieName:
-				sessionID = c.Value
-			}
-		}
-
-		fmt.Fprint(w, "Authentication Successful! You may close this window.")
-
-		tokenCh <- &oauth2.Token{AccessToken: access, RefreshToken: refresh, TokenType: "bearer"}
-
-		if sessionID != "" {
-			_ = corecmd.StoreSession(sessionID)
-		}
-
-		go srv.Shutdown(ctx)
-	})
-
-	srv.Handler = mux
-
-	go func() {
-		if err := srv.Serve(l); err != nil && err != http.ErrServerClosed {
-			fmt.Printf("sso callback server error: %v\n", err)
-		}
-	}()
-
-	go func() {
-		<-ctx.Done()
-		if err := srv.Shutdown(context.Background()); err != nil && err != http.ErrServerClosed {
-			fmt.Printf("sso callback server shutdown error: %v\n", err)
-		}
-	}()
-
-	cbURL := fmt.Sprintf("http://%s", l.Addr().String())
-
-	u := *client.Config().BaseURL
-
-	loginPath := sso.SSOLogin(nil, orgID)
-
-	loginURL, err := url.Parse(loginPath)
+	state, err := auth.GenerateOAuthState(stateEntropyBytes)
 	if err != nil {
 		return nil, err
 	}
 
-	u.Path = loginURL.Path
+	resultCh := make(chan loopbackResult, 1)
 
-	q := loginURL.Query()
-	q.Set("return", cbURL)
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		query := r.URL.Query()
 
-	u.RawQuery = q.Encode()
+		var result loopbackResult
 
-	if err := browser.OpenURL(u.String()); err != nil {
-		fmt.Printf("open the following URL to authenticate:\n%s\n", u.String())
+		switch {
+		case !query.Has(codeParam) && !query.Has(errorParam):
+			http.NotFound(w, r)
+
+			return
+		case query.Get(stateParam) != state:
+			result.err = ErrStateMismatch
+		case query.Get(errorParam) == models.CLIAuthorizeDenied:
+			result.err = ErrAuthorizationDenied
+		case query.Has(errorParam):
+			result.err = fmt.Errorf("%w: %s", ErrAuthorizationFailed, query.Get(errorParam))
+		default:
+			result.code = query.Get(codeParam)
+		}
+
+		message := "Authentication Successful! You may close this window."
+		if result.err != nil {
+			message = "Authentication was not completed. You may close this window and return to the terminal."
+		}
+
+		fmt.Fprint(w, message)
+
+		select {
+		case resultCh <- result:
+		default:
+		}
+	})
+
+	srv := &http.Server{Handler: mux, ReadHeaderTimeout: readHeaderTimeout}
+	defer func() {
+		if err := srv.Shutdown(context.WithoutCancel(ctx)); err != nil {
+			fmt.Printf("login callback server shutdown error: %v\n", err)
+		}
+	}()
+
+	go func() {
+		if err := srv.Serve(l); err != nil && err != http.ErrServerClosed {
+			fmt.Printf("login callback server error: %v\n", err)
+		}
+	}()
+
+	var registered models.CLIAuthorizeResponse
+
+	resp, err := client.HTTPSlingRequester().ReceiveWithContext(ctx, &registered,
+		httpsling.Post(authorizePath),
+		httpsling.Body(models.CLIAuthorizeRequest{
+			CodeChallenge:       oauth2.S256ChallengeFromVerifier(verifier),
+			CodeChallengeMethod: models.CodeChallengeMethodS256,
+			RedirectURI:         fmt.Sprintf("http://%s", l.Addr().String()),
+			State:               state,
+			OrganizationID:      orgID,
+		}),
+	)
+	if err != nil {
+		return nil, err
 	}
 
+	resp.Body.Close()
+
+	if !httpsling.IsSuccess(resp) {
+		return nil, fmt.Errorf("%w: %s", ErrAuthorizationFailed, registered.Error)
+	}
+
+	if err := browser.OpenURL(registered.AuthorizeURL); err != nil {
+		fmt.Printf("open the following URL to authenticate:\n%s\n", registered.AuthorizeURL)
+	}
+
+	var result loopbackResult
+
 	select {
-	case tok := <-tokenCh:
-		return tok, nil
+	case result = <-resultCh:
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	case <-time.After(cfg.timeout):
-		return nil, fmt.Errorf("timeout waiting for SSO authentication")
+		return nil, ErrAuthorizationTimeout
 	}
+
+	if result.err != nil {
+		return nil, result.err
+	}
+
+	var out models.LoginResponse
+
+	resp, err = client.HTTPSlingRequester().ReceiveWithContext(ctx, &out,
+		httpsling.Post(tokenPath),
+		httpsling.Body(models.CLITokenRequest{Code: result.code, CodeVerifier: verifier}),
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	resp.Body.Close()
+
+	if !httpsling.IsSuccess(resp) {
+		return nil, fmt.Errorf("%w: %s", ErrAuthorizationFailed, out.Error)
+	}
+
+	if err := corecmd.StoreSession(out.Session); err != nil {
+		return nil, err
+	}
+
+	return &oauth2.Token{AccessToken: out.AccessToken, RefreshToken: out.RefreshToken, TokenType: out.TokenType}, nil
 }

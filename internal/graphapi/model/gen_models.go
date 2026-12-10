@@ -410,6 +410,8 @@ type CloneControlInput struct {
 	OwnerID *string `json:"ownerID,omitempty"`
 	// optional program ID to associate to the controls
 	ProgramID *string `json:"programID,omitempty"`
+	// optionally choose to import existing template mappings for the cloned controls
+	ImportTemplateMappings *bool `json:"importTemplateMappings,omitempty"`
 }
 
 // CloneControlUploadInput is used to clone controls and their subcontrols
@@ -2343,6 +2345,18 @@ type NotificationUpdatePayload struct {
 	Notification *generated.Notification `json:"notification"`
 }
 
+// Return response for deleteOauthGrant mutation
+type OauthGrantDeletePayload struct {
+	// Deleted oauthGrant ID
+	DeletedID string `json:"deletedID"`
+}
+
+// Return response for updateOauthGrant mutation
+type OauthGrantUpdatePayload struct {
+	// Updated oauthGrant
+	OauthGrant *generated.OauthGrant `json:"oauthGrant"`
+}
+
 // Return response for createOnboarding mutation
 type OnboardingCreatePayload struct {
 	// Created onboarding
@@ -4215,6 +4229,62 @@ func (e ControlCategoryOrderField) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+// ControlGroupByField are the Control fields that can be grouped on
+type ControlGroupByField string
+
+const (
+	ControlGroupByFieldCategory    ControlGroupByField = "CATEGORY"
+	ControlGroupByFieldSubcategory ControlGroupByField = "SUBCATEGORY"
+)
+
+var AllControlGroupByField = []ControlGroupByField{
+	ControlGroupByFieldCategory,
+	ControlGroupByFieldSubcategory,
+}
+
+func (e ControlGroupByField) IsValid() bool {
+	switch e {
+	case ControlGroupByFieldCategory, ControlGroupByFieldSubcategory:
+		return true
+	}
+	return false
+}
+
+func (e ControlGroupByField) String() string {
+	return string(e)
+}
+
+func (e *ControlGroupByField) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ControlGroupByField(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ControlGroupByField", str)
+	}
+	return nil
+}
+
+func (e ControlGroupByField) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *ControlGroupByField) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e ControlGroupByField) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
 // Properties by which ControlReport connections can be ordered.
 type ControlReportOrderField string
 
@@ -4282,6 +4352,168 @@ func (e ControlReportOrderField) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+// CustomTypeEnumGroupByField are the CustomTypeEnum fields that can be grouped on
+type CustomTypeEnumGroupByField string
+
+const (
+	CustomTypeEnumGroupByFieldObjectType CustomTypeEnumGroupByField = "OBJECT_TYPE"
+)
+
+var AllCustomTypeEnumGroupByField = []CustomTypeEnumGroupByField{
+	CustomTypeEnumGroupByFieldObjectType,
+}
+
+func (e CustomTypeEnumGroupByField) IsValid() bool {
+	switch e {
+	case CustomTypeEnumGroupByFieldObjectType:
+		return true
+	}
+	return false
+}
+
+func (e CustomTypeEnumGroupByField) String() string {
+	return string(e)
+}
+
+func (e *CustomTypeEnumGroupByField) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = CustomTypeEnumGroupByField(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid CustomTypeEnumGroupByField", str)
+	}
+	return nil
+}
+
+func (e CustomTypeEnumGroupByField) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *CustomTypeEnumGroupByField) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e CustomTypeEnumGroupByField) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// DirectoryAccountGroupByField are the DirectoryAccount fields that can be grouped on
+type DirectoryAccountGroupByField string
+
+const (
+	DirectoryAccountGroupByFieldDirectoryName DirectoryAccountGroupByField = "DIRECTORY_NAME"
+)
+
+var AllDirectoryAccountGroupByField = []DirectoryAccountGroupByField{
+	DirectoryAccountGroupByFieldDirectoryName,
+}
+
+func (e DirectoryAccountGroupByField) IsValid() bool {
+	switch e {
+	case DirectoryAccountGroupByFieldDirectoryName:
+		return true
+	}
+	return false
+}
+
+func (e DirectoryAccountGroupByField) String() string {
+	return string(e)
+}
+
+func (e *DirectoryAccountGroupByField) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = DirectoryAccountGroupByField(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid DirectoryAccountGroupByField", str)
+	}
+	return nil
+}
+
+func (e DirectoryAccountGroupByField) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *DirectoryAccountGroupByField) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e DirectoryAccountGroupByField) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// DirectoryGroupGroupByField are the DirectoryGroup fields that can be grouped on
+type DirectoryGroupGroupByField string
+
+const (
+	DirectoryGroupGroupByFieldDirectoryName DirectoryGroupGroupByField = "DIRECTORY_NAME"
+)
+
+var AllDirectoryGroupGroupByField = []DirectoryGroupGroupByField{
+	DirectoryGroupGroupByFieldDirectoryName,
+}
+
+func (e DirectoryGroupGroupByField) IsValid() bool {
+	switch e {
+	case DirectoryGroupGroupByFieldDirectoryName:
+		return true
+	}
+	return false
+}
+
+func (e DirectoryGroupGroupByField) String() string {
+	return string(e)
+}
+
+func (e *DirectoryGroupGroupByField) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = DirectoryGroupGroupByField(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid DirectoryGroupGroupByField", str)
+	}
+	return nil
+}
+
+func (e DirectoryGroupGroupByField) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *DirectoryGroupGroupByField) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e DirectoryGroupGroupByField) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
 // Properties by which GroupPermission connections can be ordered.
 type GroupPermissionOrderField string
 
@@ -4335,6 +4567,236 @@ func (e *GroupPermissionOrderField) UnmarshalJSON(b []byte) error {
 }
 
 func (e GroupPermissionOrderField) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// ReviewGroupByField are the Review fields that can be grouped on
+type ReviewGroupByField string
+
+const (
+	ReviewGroupByFieldReviewKindName           ReviewGroupByField = "REVIEW_KIND_NAME"
+	ReviewGroupByFieldReviewClassificationName ReviewGroupByField = "REVIEW_CLASSIFICATION_NAME"
+)
+
+var AllReviewGroupByField = []ReviewGroupByField{
+	ReviewGroupByFieldReviewKindName,
+	ReviewGroupByFieldReviewClassificationName,
+}
+
+func (e ReviewGroupByField) IsValid() bool {
+	switch e {
+	case ReviewGroupByFieldReviewKindName, ReviewGroupByFieldReviewClassificationName:
+		return true
+	}
+	return false
+}
+
+func (e ReviewGroupByField) String() string {
+	return string(e)
+}
+
+func (e *ReviewGroupByField) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ReviewGroupByField(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ReviewGroupByField", str)
+	}
+	return nil
+}
+
+func (e ReviewGroupByField) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *ReviewGroupByField) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e ReviewGroupByField) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// RiskGroupByField are the Risk fields that can be grouped on
+type RiskGroupByField string
+
+const (
+	RiskGroupByFieldRiskKindName     RiskGroupByField = "RISK_KIND_NAME"
+	RiskGroupByFieldRiskCategoryName RiskGroupByField = "RISK_CATEGORY_NAME"
+)
+
+var AllRiskGroupByField = []RiskGroupByField{
+	RiskGroupByFieldRiskKindName,
+	RiskGroupByFieldRiskCategoryName,
+}
+
+func (e RiskGroupByField) IsValid() bool {
+	switch e {
+	case RiskGroupByFieldRiskKindName, RiskGroupByFieldRiskCategoryName:
+		return true
+	}
+	return false
+}
+
+func (e RiskGroupByField) String() string {
+	return string(e)
+}
+
+func (e *RiskGroupByField) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = RiskGroupByField(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid RiskGroupByField", str)
+	}
+	return nil
+}
+
+func (e RiskGroupByField) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *RiskGroupByField) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e RiskGroupByField) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// SubcontrolGroupByField are the Subcontrol fields that can be grouped on
+type SubcontrolGroupByField string
+
+const (
+	SubcontrolGroupByFieldCategory    SubcontrolGroupByField = "CATEGORY"
+	SubcontrolGroupByFieldSubcategory SubcontrolGroupByField = "SUBCATEGORY"
+)
+
+var AllSubcontrolGroupByField = []SubcontrolGroupByField{
+	SubcontrolGroupByFieldCategory,
+	SubcontrolGroupByFieldSubcategory,
+}
+
+func (e SubcontrolGroupByField) IsValid() bool {
+	switch e {
+	case SubcontrolGroupByFieldCategory, SubcontrolGroupByFieldSubcategory:
+		return true
+	}
+	return false
+}
+
+func (e SubcontrolGroupByField) String() string {
+	return string(e)
+}
+
+func (e *SubcontrolGroupByField) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = SubcontrolGroupByField(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid SubcontrolGroupByField", str)
+	}
+	return nil
+}
+
+func (e SubcontrolGroupByField) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *SubcontrolGroupByField) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e SubcontrolGroupByField) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// VulnerabilityGroupByField are the Vulnerability fields that can be grouped on
+type VulnerabilityGroupByField string
+
+const (
+	VulnerabilityGroupByFieldVulnerabilityStatusName VulnerabilityGroupByField = "VULNERABILITY_STATUS_NAME"
+	VulnerabilityGroupByFieldExternalOwnerID         VulnerabilityGroupByField = "EXTERNAL_OWNER_ID"
+	VulnerabilityGroupByFieldCveID                   VulnerabilityGroupByField = "CVE_ID"
+	VulnerabilityGroupByFieldSource                  VulnerabilityGroupByField = "SOURCE"
+	VulnerabilityGroupByFieldSeverity                VulnerabilityGroupByField = "SEVERITY"
+)
+
+var AllVulnerabilityGroupByField = []VulnerabilityGroupByField{
+	VulnerabilityGroupByFieldVulnerabilityStatusName,
+	VulnerabilityGroupByFieldExternalOwnerID,
+	VulnerabilityGroupByFieldCveID,
+	VulnerabilityGroupByFieldSource,
+	VulnerabilityGroupByFieldSeverity,
+}
+
+func (e VulnerabilityGroupByField) IsValid() bool {
+	switch e {
+	case VulnerabilityGroupByFieldVulnerabilityStatusName, VulnerabilityGroupByFieldExternalOwnerID, VulnerabilityGroupByFieldCveID, VulnerabilityGroupByFieldSource, VulnerabilityGroupByFieldSeverity:
+		return true
+	}
+	return false
+}
+
+func (e VulnerabilityGroupByField) String() string {
+	return string(e)
+}
+
+func (e *VulnerabilityGroupByField) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = VulnerabilityGroupByField(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid VulnerabilityGroupByField", str)
+	}
+	return nil
+}
+
+func (e VulnerabilityGroupByField) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *VulnerabilityGroupByField) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e VulnerabilityGroupByField) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

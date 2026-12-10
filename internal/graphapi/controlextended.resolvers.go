@@ -12,6 +12,7 @@ import (
 
 	"entgo.io/contrib/entgql"
 	"github.com/99designs/gqlgen/graphql"
+	"github.com/samber/lo"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/controls"
@@ -71,11 +72,22 @@ func (r *mutationResolver) CreateControlsByClone(ctx context.Context, input *mod
 		return nil, rout.NewMissingRequiredFieldError("owner_id")
 	}
 
+	cloner := r.controlCloner()
+	importMappings := lo.FromPtr(input.ImportTemplateMappings)
+
+	if importMappings && r.integrationsRuntime == nil {
+		return nil, common.ErrInternalServerError
+	}
+
+	if importMappings {
+		cloner.EmitTemplateMappings = r.emitTemplateMappingsJob
+	}
+
 	filters := getCloneFilterOptions(input)
 
 	// if a standard is provided, clone those controls
 	if controls.FilterByStandard(filters) {
-		res, err := r.controlCloner().FromStandard(ctx, filters, input.ProgramID)
+		res, err := cloner.FromStandard(ctx, filters, input.ProgramID)
 		if err != nil {
 			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "control"})
 		}
@@ -101,7 +113,7 @@ func (r *mutationResolver) CreateControlsByClone(ctx context.Context, input *mod
 		return nil, parseRequestError(ctx, generated.ErrPermissionDenied, common.Action{Action: common.ActionCreate, Object: "control"})
 	}
 
-	createdControls, err := r.controlCloner().Controls(ctx, existingControls, input.ProgramID)
+	createdControls, err := cloner.Controls(ctx, existingControls, input.ProgramID)
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "control"})
 	}

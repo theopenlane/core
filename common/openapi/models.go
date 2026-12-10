@@ -1,12 +1,14 @@
 package openapi
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"mime/multipart"
 	"net/mail"
 	"net/textproto"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -19,6 +21,7 @@ import (
 	"github.com/theopenlane/core/common/storagetypes"
 
 	fgamodel "github.com/theopenlane/core/v2/fga/model"
+	"github.com/theopenlane/core/v2/pkg/urlx"
 
 	"github.com/theopenlane/utils/passwd"
 )
@@ -2197,7 +2200,7 @@ type SSOTokenAuthorizeRequest struct {
 	// TokenID is the token_id value
 	TokenID string `json:"token_id" query:"token_id" description:"token id to authorize" example:"01JJFVMGENQS9ZG3GVA50QVX5E"`
 	// TokenType is the token_type value
-	TokenType string `json:"token_type" query:"token_type" description:"token type: api or personal" example:"api"`
+	TokenType string `json:"token_type" query:"token_type" description:"token type: api, personal, or oauth" example:"api"`
 }
 
 // Validate ensures required fields are set on the SSOTokenAuthorizeRequest
@@ -3159,4 +3162,301 @@ type AcmeSolverRequest struct {
 // ExampleAcmeSolverRequest is an example ACME solver request for OpenAPI documentation
 var ExampleAcmeSolverRequest = AcmeSolverRequest{
 	Path: "01J4HMNDSZCCQBTY93BF9CBF5D",
+}
+
+// =========
+// CLI LOGIN
+// =========
+
+const (
+	// CodeChallengeMethodS256 is the only PKCE code challenge method accepted for CLI login
+	CodeChallengeMethodS256 = "S256"
+	// CLIAuthorizeDenied is the error value sent to the loopback redirect when the user denies the request
+	CLIAuthorizeDenied = "access_denied"
+	// s256ChallengeLength is the length of an unpadded base64url encoded SHA-256 digest
+	s256ChallengeLength = 43
+	// loopbackScheme is the only scheme accepted for a CLI loopback redirect
+	loopbackScheme = "http"
+)
+
+// loopbackHosts are the only hosts accepted for a CLI loopback redirect, on any port
+var loopbackHosts = []string{"127.0.0.1", "localhost"}
+
+// IsLoopbackRedirectURI reports whether the URI is a plain http URL on the loopback interface
+func IsLoopbackRedirectURI(redirectURI string) bool {
+	parsed, err := urlx.ParseAbsolute(redirectURI)
+	if err != nil {
+		return false
+	}
+
+	return parsed.Scheme == loopbackScheme && parsed.User == nil && slices.Contains(loopbackHosts, parsed.Hostname())
+}
+
+// CLIAuthorizeRequest registers a pending CLI login that a signed in user approves in the browser
+type CLIAuthorizeRequest struct {
+	// CodeChallenge is the PKCE challenge derived from the verifier the CLI keeps
+	CodeChallenge string `json:"code_challenge" description:"The base64url encoded SHA-256 digest of the code verifier" example:"E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"`
+	// CodeChallengeMethod is the PKCE challenge method, only S256 is accepted
+	CodeChallengeMethod string `json:"code_challenge_method" description:"The code challenge method, must be S256" example:"S256"`
+	// RedirectURI is the loopback address the CLI listens on for the result
+	RedirectURI string `json:"redirect_uri" description:"The http loopback address the CLI is listening on" example:"http://127.0.0.1:53124"`
+	// State is the opaque value echoed back on the loopback redirect
+	State string `json:"state" description:"An opaque value returned to the CLI on the loopback redirect" example:"Zx3kq0pJ9u1c"`
+	// OrganizationID is the organization the CLI session must be issued for, when set only a user signed in to that organization can approve
+	OrganizationID string `json:"organization_id,omitempty" description:"The organization the CLI session must be issued for" example:"01J4EXD5MM60CX4YNYN0DEE3Y1"`
+}
+
+// Validate ensures the required fields are set on the CLIAuthorizeRequest and that only an S256 challenge and a loopback redirect are accepted
+func (r *CLIAuthorizeRequest) Validate() error {
+	r.CodeChallenge = strings.TrimSpace(r.CodeChallenge)
+	r.CodeChallengeMethod = strings.TrimSpace(r.CodeChallengeMethod)
+	r.RedirectURI = strings.TrimSpace(r.RedirectURI)
+	r.State = strings.TrimSpace(r.State)
+	r.OrganizationID = strings.TrimSpace(r.OrganizationID)
+
+	switch {
+	case r.CodeChallenge == "":
+		return rout.NewMissingRequiredFieldError("code_challenge")
+	case r.CodeChallengeMethod == "":
+		return rout.NewMissingRequiredFieldError("code_challenge_method")
+	case r.RedirectURI == "":
+		return rout.NewMissingRequiredFieldError("redirect_uri")
+	case r.State == "":
+		return rout.NewMissingRequiredFieldError("state")
+	case r.CodeChallengeMethod != CodeChallengeMethodS256:
+		return rout.InvalidField("code_challenge_method")
+	case len(r.CodeChallenge) != s256ChallengeLength:
+		return rout.InvalidField("code_challenge")
+	case !IsLoopbackRedirectURI(r.RedirectURI):
+		return rout.InvalidField("redirect_uri")
+	}
+
+	if _, err := base64.RawURLEncoding.DecodeString(r.CodeChallenge); err != nil {
+		return rout.InvalidField("code_challenge")
+	}
+
+	return nil
+}
+
+// ExampleSet returns the curated named examples published for CLIAuthorizeRequest in the OpenAPI spec
+func (CLIAuthorizeRequest) ExampleSet() map[string]any {
+	return map[string]any{
+		"CLIAuthorizeRequest": CLIAuthorizeRequest{
+			CodeChallenge:       "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+			CodeChallengeMethod: CodeChallengeMethodS256,
+			RedirectURI:         "http://127.0.0.1:53124",
+			State:               "Zx3kq0pJ9u1c",
+		},
+	}
+}
+
+// CLIAuthorizeResponse is the response for a registered CLI login
+type CLIAuthorizeResponse struct {
+	// Reply is the reply value
+	rout.Reply
+	// RequestID identifies the pending CLI login
+	RequestID string `json:"request_id" description:"The identifier of the pending CLI login"`
+	// AuthorizeURL is the console page the user opens to approve the CLI login
+	AuthorizeURL string `json:"authorize_url" description:"The console URL to open in the browser to approve the CLI login"`
+}
+
+// ExampleSet returns the curated named examples published for CLIAuthorizeResponse in the OpenAPI spec
+func (CLIAuthorizeResponse) ExampleSet() map[string]any {
+	return map[string]any{
+		"CLIAuthorizeResponse": CLIAuthorizeResponse{
+			Reply:        rout.Reply{Success: true},
+			RequestID:    "pZ0mW3o0b8e1rT5yUq2LxA",
+			AuthorizeURL: "https://console.theopenlane.io/cli/authorize?request=pZ0mW3o0b8e1rT5yUq2LxA",
+		},
+	}
+}
+
+// CLIAuthorizeDecisionRequest approves or denies a pending CLI login
+type CLIAuthorizeDecisionRequest struct {
+	// RequestID identifies the pending CLI login
+	RequestID string `json:"request_id" description:"The identifier of the pending CLI login"`
+	// Approved is true when the user approves the CLI login, otherwise the request is denied
+	Approved bool `json:"approved" description:"Whether the user approved the CLI login"`
+}
+
+// Validate ensures the required fields are set on the CLIAuthorizeDecisionRequest
+func (r *CLIAuthorizeDecisionRequest) Validate() error {
+	r.RequestID = strings.TrimSpace(r.RequestID)
+
+	if r.RequestID == "" {
+		return rout.NewMissingRequiredFieldError("request_id")
+	}
+
+	return nil
+}
+
+// CLIAuthorizeDecisionResponse is the response for a decided CLI login
+type CLIAuthorizeDecisionResponse struct {
+	// Reply is the reply value
+	rout.Reply
+	// RedirectURI is the loopback address to send the browser to, carrying the code or the error
+	RedirectURI string `json:"redirect_uri"`
+}
+
+// CLITokenRequest exchanges the single use code from an approved CLI login for a session
+type CLITokenRequest struct {
+	// Code is the single use code delivered to the loopback redirect
+	Code string `json:"code" description:"The single use code delivered to the loopback redirect"`
+	// CodeVerifier is the PKCE verifier matching the challenge the CLI login was registered with
+	CodeVerifier string `json:"code_verifier" description:"The code verifier matching the registered code challenge"`
+}
+
+// Validate ensures the required fields are set on the CLITokenRequest
+func (r *CLITokenRequest) Validate() error {
+	r.Code = strings.TrimSpace(r.Code)
+	r.CodeVerifier = strings.TrimSpace(r.CodeVerifier)
+
+	switch {
+	case r.Code == "":
+		return rout.NewMissingRequiredFieldError("code")
+	case r.CodeVerifier == "":
+		return rout.NewMissingRequiredFieldError("code_verifier")
+	}
+
+	return nil
+}
+
+// ExampleSet returns the curated named examples published for CLITokenRequest in the OpenAPI spec
+func (CLITokenRequest) ExampleSet() map[string]any {
+	return map[string]any{
+		"CLITokenRequest": CLITokenRequest{
+			Code:         "b0Jr1m2c3d4e5f6g7h8i9j",
+			CodeVerifier: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+		},
+	}
+}
+
+// =========
+// OAuth Authorization Server
+// =========
+
+// OAuthAuthorizationRequestRequest loads a pending OAuth authorization request for the consent screen
+type OAuthAuthorizationRequestRequest struct {
+	// RequestID is the pending authorization request from the authorize redirect
+	RequestID string `param:"requestID" description:"The pending authorization request ID" example:"tolq_01J4HMNDSZCCQBTY93BF9CBF5D.c2VjcmV0"`
+}
+
+// Validate ensures the required fields are set on the OAuthAuthorizationRequestRequest
+func (r *OAuthAuthorizationRequestRequest) Validate() error {
+	if r.RequestID == "" {
+		return rout.NewMissingRequiredFieldError("requestID")
+	}
+
+	return nil
+}
+
+// ExampleSet returns the curated named examples published for OAuthAuthorizationRequestRequest in the OpenAPI spec
+func (OAuthAuthorizationRequestRequest) ExampleSet() map[string]any {
+	return map[string]any{"OAuthAuthorizationRequestRequest": ExampleOAuthAuthorizationRequestRequest}
+}
+
+// ExampleOAuthAuthorizationRequestRequest is an example authorization request lookup for OpenAPI documentation
+var ExampleOAuthAuthorizationRequestRequest = OAuthAuthorizationRequestRequest{
+	RequestID: "tolq_01J4HMNDSZCCQBTY93BF9CBF5D.c2VjcmV0",
+}
+
+// OAuthAuthorizationRequestReply is a pending OAuth authorization request shown on the consent screen
+type OAuthAuthorizationRequestReply struct {
+	// Reply is the reply value
+	rout.Reply
+	// RequestID is the pending authorization request
+	RequestID string `json:"requestID"`
+	// ClientID is the application's client_id
+	ClientID string `json:"clientID"`
+	// ClientName is the application's display name
+	ClientName string `json:"clientName"`
+	// ClientURI is the application's home page
+	ClientURI string `json:"clientURI,omitempty"`
+	// LogoURI is the application's logo
+	LogoURI string `json:"logoURI,omitempty"`
+	// Scopes are the scopes the application requested
+	Scopes []string `json:"scopes"`
+	// Resource is the resource the tokens will be issued for
+	Resource string `json:"resource,omitempty"`
+	// ExpiresAt is when the request expires
+	ExpiresAt time.Time `json:"expiresAt"`
+	// Kind is USER or ORGANIZATION when the requested scopes decide it, empty when the user may choose
+	Kind enums.OAuthGrantKind `json:"kind,omitempty"`
+	// MaxAccessLevel is the highest access level a personal connection may be granted
+	MaxAccessLevel enums.OAuthAccessLevel `json:"maxAccessLevel,omitempty"`
+	// DefaultScopes are pre-selected on the consent screen for a personal connection
+	DefaultScopes []string `json:"defaultScopes,omitempty"`
+}
+
+// ExampleResponse returns an example OAuthAuthorizationRequestReply for OpenAPI documentation
+func (r *OAuthAuthorizationRequestReply) ExampleResponse() any {
+	return ExampleOAuthAuthorizationRequestReply
+}
+
+// ExampleOAuthAuthorizationRequestReply is an example pending authorization request for OpenAPI documentation
+var ExampleOAuthAuthorizationRequestReply = OAuthAuthorizationRequestReply{
+	Reply:          rout.Reply{Success: true},
+	RequestID:      "tolq_01J4HMNDSZCCQBTY93BF9CBF5D.c2VjcmV0",
+	ClientID:       "https://app.example.com/oauth/client.json",
+	ClientName:     "Example App",
+	Scopes:         []string{"openlane:user", "control:read"},
+	Resource:       "https://mcp.theopenlane.io/mcp",
+	Kind:           enums.OAuthGrantKindUser,
+	MaxAccessLevel: enums.OAuthAccessLevelRead,
+	DefaultScopes:  []string{"control:read"},
+}
+
+// OAuthConsentRequest is the console's answer to the consent screen, installing into the session's organization
+type OAuthConsentRequest struct {
+	// RequestID is the pending authorization request
+	RequestID string `json:"requestID" description:"The pending authorization request ID" example:"tolq_01J4HMNDSZCCQBTY93BF9CBF5D.c2VjcmV0"`
+	// Approve is whether the user approved the application
+	Approve bool `json:"approve" description:"Whether the user approved the application" example:"true"`
+	// Kind is USER to connect for yourself or ORGANIZATION to install for the organization
+	Kind enums.OAuthGrantKind `json:"kind" description:"USER or ORGANIZATION, must match the kind the application requested" example:"USER"`
+	// AccessLevel is a shorthand for USER installs that send no scopes
+	AccessLevel enums.OAuthAccessLevel `json:"accessLevel,omitempty" description:"READ or WRITE, for USER installs that send no scopes" example:"READ"`
+	// Scopes are what the user granted, which may be less than the application requested
+	Scopes []string `json:"scopes,omitempty" description:"The scopes the user granted" example:"control:read"`
+}
+
+// Validate ensures the required fields are set on the OAuthConsentRequest
+func (r *OAuthConsentRequest) Validate() error {
+	if r.RequestID == "" {
+		return rout.NewMissingRequiredFieldError("requestID")
+	}
+
+	return nil
+}
+
+// ExampleSet returns the curated named examples published for OAuthConsentRequest in the OpenAPI spec
+func (OAuthConsentRequest) ExampleSet() map[string]any {
+	return map[string]any{"OAuthConsentRequest": ExampleOAuthConsentRequest}
+}
+
+// ExampleOAuthConsentRequest is an example consent decision for OpenAPI documentation
+var ExampleOAuthConsentRequest = OAuthConsentRequest{
+	RequestID: "tolq_01J4HMNDSZCCQBTY93BF9CBF5D.c2VjcmV0",
+	Approve:   true,
+	Kind:      enums.OAuthGrantKindUser,
+	Scopes:    []string{"openlane:user", "control:read"},
+}
+
+// OAuthConsentReply tells the console where to send the browser after the consent decision
+type OAuthConsentReply struct {
+	// Reply is the reply value
+	rout.Reply
+	// RedirectURL is the client redirect carrying the code or error
+	RedirectURL string `json:"redirectURL"`
+}
+
+// ExampleResponse returns an example OAuthConsentReply for OpenAPI documentation
+func (r *OAuthConsentReply) ExampleResponse() any {
+	return ExampleOAuthConsentReply
+}
+
+// ExampleOAuthConsentReply is an example consent response for OpenAPI documentation
+var ExampleOAuthConsentReply = OAuthConsentReply{
+	Reply:       rout.Reply{Success: true},
+	RedirectURL: "https://client.example/callback?code=tolc_01J4HMNDSZCCQBTY93BF9CBF5D.c2VjcmV0&iss=https%3A%2F%2Fapi.theopenlane.io&state=xyz",
 }

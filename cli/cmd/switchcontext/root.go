@@ -10,6 +10,7 @@ import (
 	"golang.org/x/oauth2"
 
 	"github.com/theopenlane/core/cli/cmd"
+	"github.com/theopenlane/core/cli/cmd/login"
 	models "github.com/theopenlane/core/common/openapi"
 )
 
@@ -52,18 +53,32 @@ func switchOrg(ctx context.Context) error {
 	resp, err := client.Switch(ctx, input)
 	cobra.CheckErr(err)
 
+	tokens := &oauth2.Token{
+		AccessToken:  resp.AccessToken,
+		RefreshToken: resp.RefreshToken,
+	}
+
+	switch {
+	case resp.NeedsSSO:
+		tokens, err = login.SSOAuth(ctx, client, input.TargetOrganizationID)
+		if err != nil {
+			return err
+		}
+	case tokens.AccessToken == "":
+		return ErrNoSessionIssued
+	}
+
 	fmt.Printf("Successfully switched to organization: %s!\n", input.TargetOrganizationID)
 
 	// store auth tokens
-	if err := cmd.StoreToken(&oauth2.Token{
-		AccessToken:  resp.AccessToken,
-		RefreshToken: resp.RefreshToken,
-	}); err != nil {
+	if err := cmd.StoreToken(tokens); err != nil {
 		return err
 	}
 
-	// store session cookies
-	cmd.StoreSessionCookies(client)
+	// SSOAuth stores the session returned in the token response itself
+	if !resp.NeedsSSO {
+		cmd.StoreSessionCookies(client)
+	}
 
 	fmt.Println("auth tokens successfully stored in keychain")
 

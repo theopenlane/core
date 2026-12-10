@@ -10,6 +10,7 @@ import (
 	"github.com/gqlgo/gqlgenc/clientv2"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
+	"github.com/theopenlane/gqlgen-plugins/groupby"
 )
 
 type TestGraphClient interface {
@@ -124,6 +125,7 @@ type TestGraphClient interface {
 	CreateTrustCenterControlFromControl(ctx context.Context, controlID string, trustCenterVisibility *enums.TrustCenterControlVisibility, interceptors ...clientv2.RequestInterceptor) (*CreateTrustCenterControlFromControl, error)
 	GetControlCategories(ctx context.Context, interceptors ...clientv2.RequestInterceptor) (*GetControlCategories, error)
 	GetControlCategoriesWithFramework(ctx context.Context, where *ControlWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetControlCategoriesWithFramework, error)
+	GetControlsGroupBy(ctx context.Context, field ControlGroupByField, first *int64, last *int64, after *string, before *string, where *ControlWhereInput, orderBy *groupby.Order, rowsFirst *int64, rowsAfter *string, rowsOrderBy []*ControlOrder, interceptors ...clientv2.RequestInterceptor) (*GetControlsGroupBy, error)
 	GetControlsGroupByCategory(ctx context.Context, first *int64, last *int64, after *string, before *string, where *ControlWhereInput, orderBy []*ControlOrder, category *string, interceptors ...clientv2.RequestInterceptor) (*GetControlsGroupByCategory, error)
 	GetControlSubcategories(ctx context.Context, interceptors ...clientv2.RequestInterceptor) (*GetControlSubcategories, error)
 	GetControlSubcategoriesWithFramework(ctx context.Context, where *ControlWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetControlSubcategoriesWithFramework, error)
@@ -393,6 +395,11 @@ type TestGraphClient interface {
 	UpdateBulkCSVNotificationTemplate(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*UpdateBulkCSVNotificationTemplate, error)
 	UpdateBulkNotificationTemplate(ctx context.Context, ids []string, input UpdateNotificationTemplateInput, interceptors ...clientv2.RequestInterceptor) (*UpdateBulkNotificationTemplate, error)
 	UpdateNotificationTemplate(ctx context.Context, updateNotificationTemplateID string, input UpdateNotificationTemplateInput, interceptors ...clientv2.RequestInterceptor) (*UpdateNotificationTemplate, error)
+	DeleteOauthGrant(ctx context.Context, deleteOauthGrantID string, interceptors ...clientv2.RequestInterceptor) (*DeleteOauthGrant, error)
+	GetAllOauthGrants(ctx context.Context, first *int64, last *int64, after *string, before *string, orderBy []*OauthGrantOrder, interceptors ...clientv2.RequestInterceptor) (*GetAllOauthGrants, error)
+	GetOauthGrantByID(ctx context.Context, oauthGrantID string, interceptors ...clientv2.RequestInterceptor) (*GetOauthGrantByID, error)
+	GetOauthGrants(ctx context.Context, first *int64, last *int64, after *string, before *string, orderBy []*OauthGrantOrder, where *OauthGrantWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetOauthGrants, error)
+	UpdateOauthGrant(ctx context.Context, updateOauthGrantID string, input UpdateOauthGrantInput, interceptors ...clientv2.RequestInterceptor) (*UpdateOauthGrant, error)
 	CreateOnboarding(ctx context.Context, input CreateOnboardingInput, interceptors ...clientv2.RequestInterceptor) (*CreateOnboarding, error)
 	CreateOrganization(ctx context.Context, input CreateOrganizationInput, avatarFile *graphql.Upload, avatarFileMetadata *FileMetadataInput, interceptors ...clientv2.RequestInterceptor) (*CreateOrganization, error)
 	CreateOrganizationWithMembers(ctx context.Context, organizationInput CreateOrganizationInput, members []*OrgMembersInput, interceptors ...clientv2.RequestInterceptor) (*CreateOrganizationWithMembers, error)
@@ -743,6 +750,7 @@ type TestGraphClient interface {
 	UpdateBulkVulnerability(ctx context.Context, ids []string, input UpdateVulnerabilityInput, interceptors ...clientv2.RequestInterceptor) (*UpdateBulkVulnerability, error)
 	UpdateVulnerability(ctx context.Context, updateVulnerabilityID string, input UpdateVulnerabilityInput, interceptors ...clientv2.RequestInterceptor) (*UpdateVulnerability, error)
 	UpdateVulnerabilityComment(ctx context.Context, updateVulnerabilityCommentID string, input UpdateNoteInput, noteFiles []*graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*UpdateVulnerabilityComment, error)
+	GetVulnerabilitiesGroupBy(ctx context.Context, field VulnerabilityGroupByField, first *int64, last *int64, after *string, before *string, where *VulnerabilityWhereInput, orderBy *groupby.Order, rowsFirst *int64, rowsAfter *string, rowsOrderBy []*VulnerabilityOrder, interceptors ...clientv2.RequestInterceptor) (*GetVulnerabilitiesGroupBy, error)
 	DeleteWebauthn(ctx context.Context, deleteWebauthnID string, interceptors ...clientv2.RequestInterceptor) (*DeleteWebauthn, error)
 	GetAllWebauthns(ctx context.Context, interceptors ...clientv2.RequestInterceptor) (*GetAllWebauthns, error)
 	ApproveWorkflowAssignment(ctx context.Context, id string, interceptors ...clientv2.RequestInterceptor) (*ApproveWorkflowAssignment, error)
@@ -27126,6 +27134,220 @@ func (t *GetControlCategoriesWithFramework_ControlCategoriesByFramework) GetNode
 		t = &GetControlCategoriesWithFramework_ControlCategoriesByFramework{}
 	}
 	return &t.Node
+}
+
+type GetControlsGroupBy_ControlsGroupBy_PageInfo struct {
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy_PageInfo) GetEndCursor() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_PageInfo{}
+	}
+	return t.EndCursor
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_PageInfo) GetHasNextPage() bool {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_PageInfo{}
+	}
+	return t.HasNextPage
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_PageInfo) GetHasPreviousPage() bool {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_PageInfo{}
+	}
+	return t.HasPreviousPage
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_PageInfo) GetStartCursor() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_PageInfo{}
+	}
+	return t.StartCursor
+}
+
+type GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo struct {
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo) GetEndCursor() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo{}
+	}
+	return t.EndCursor
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo) GetHasNextPage() bool {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo{}
+	}
+	return t.HasNextPage
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo) GetHasPreviousPage() bool {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo{}
+	}
+	return t.HasPreviousPage
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo) GetStartCursor() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo{}
+	}
+	return t.StartCursor
+}
+
+type GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node struct {
+	Category           *string `json:"category,omitempty" graphql:"category"`
+	ID                 string  `json:"id" graphql:"id"`
+	OwnerID            *string `json:"ownerID,omitempty" graphql:"ownerID"`
+	RefCode            string  `json:"refCode" graphql:"refCode"`
+	ReferenceFramework *string `json:"referenceFramework,omitempty" graphql:"referenceFramework"`
+	Subcategory        *string `json:"subcategory,omitempty" graphql:"subcategory"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetCategory() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
+	}
+	return t.Category
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetID() string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
+	}
+	return t.ID
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetOwnerID() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
+	}
+	return t.OwnerID
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetRefCode() string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
+	}
+	return t.RefCode
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetReferenceFramework() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
+	}
+	return t.ReferenceFramework
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node) GetSubcategory() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node{}
+	}
+	return t.Subcategory
+}
+
+type GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges struct {
+	Node *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node `json:"node,omitempty" graphql:"node"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges) GetNode() *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges_Node {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges{}
+	}
+	return t.Node
+}
+
+type GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls struct {
+	Edges      []*GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges `json:"edges,omitempty" graphql:"edges"`
+	PageInfo   GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                                                           `json:"totalCount" graphql:"totalCount"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls) GetEdges() []*GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_Edges {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls{}
+	}
+	return t.Edges
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls) GetPageInfo() *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls_PageInfo {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls{}
+	}
+	return &t.PageInfo
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls) GetTotalCount() int64 {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls{}
+	}
+	return t.TotalCount
+}
+
+type GetControlsGroupBy_ControlsGroupBy_Edges_Node struct {
+	Controls GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls `json:"controls" graphql:"controls"`
+	Count    int64                                                  `json:"count" graphql:"count"`
+	Key      *string                                                `json:"key,omitempty" graphql:"key"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node) GetControls() *GetControlsGroupBy_ControlsGroupBy_Edges_Node_Controls {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node{}
+	}
+	return &t.Controls
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node) GetCount() int64 {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node{}
+	}
+	return t.Count
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges_Node) GetKey() *string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges_Node{}
+	}
+	return t.Key
+}
+
+type GetControlsGroupBy_ControlsGroupBy_Edges struct {
+	Cursor string                                        `json:"cursor" graphql:"cursor"`
+	Node   GetControlsGroupBy_ControlsGroupBy_Edges_Node `json:"node" graphql:"node"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges) GetCursor() string {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges{}
+	}
+	return t.Cursor
+}
+func (t *GetControlsGroupBy_ControlsGroupBy_Edges) GetNode() *GetControlsGroupBy_ControlsGroupBy_Edges_Node {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy_Edges{}
+	}
+	return &t.Node
+}
+
+type GetControlsGroupBy_ControlsGroupBy struct {
+	Edges      []*GetControlsGroupBy_ControlsGroupBy_Edges `json:"edges" graphql:"edges"`
+	PageInfo   GetControlsGroupBy_ControlsGroupBy_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                                       `json:"totalCount" graphql:"totalCount"`
+}
+
+func (t *GetControlsGroupBy_ControlsGroupBy) GetEdges() []*GetControlsGroupBy_ControlsGroupBy_Edges {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy{}
+	}
+	return t.Edges
+}
+func (t *GetControlsGroupBy_ControlsGroupBy) GetPageInfo() *GetControlsGroupBy_ControlsGroupBy_PageInfo {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy{}
+	}
+	return &t.PageInfo
+}
+func (t *GetControlsGroupBy_ControlsGroupBy) GetTotalCount() int64 {
+	if t == nil {
+		t = &GetControlsGroupBy_ControlsGroupBy{}
+	}
+	return t.TotalCount
 }
 
 type GetControlsGroupByCategory_ControlsGroupByCategory_Edges_Node_Controls_Edges_Node struct {
@@ -85403,6 +85625,824 @@ func (t *UpdateNotificationTemplate_UpdateNotificationTemplate) GetNotificationT
 		t = &UpdateNotificationTemplate_UpdateNotificationTemplate{}
 	}
 	return &t.NotificationTemplate
+}
+
+type DeleteOauthGrant_DeleteOauthGrant struct {
+	DeletedID string `json:"deletedID" graphql:"deletedID"`
+}
+
+func (t *DeleteOauthGrant_DeleteOauthGrant) GetDeletedID() string {
+	if t == nil {
+		t = &DeleteOauthGrant_DeleteOauthGrant{}
+	}
+	return t.DeletedID
+}
+
+type GetAllOauthGrants_OauthGrants_PageInfo struct {
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
+}
+
+func (t *GetAllOauthGrants_OauthGrants_PageInfo) GetEndCursor() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.EndCursor
+}
+func (t *GetAllOauthGrants_OauthGrants_PageInfo) GetHasNextPage() bool {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.HasNextPage
+}
+func (t *GetAllOauthGrants_OauthGrants_PageInfo) GetHasPreviousPage() bool {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.HasPreviousPage
+}
+func (t *GetAllOauthGrants_OauthGrants_PageInfo) GetStartCursor() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.StartCursor
+}
+
+type GetAllOauthGrants_OauthGrants_Edges_Node struct {
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	SsoAuthorizations     *string                 `json:"ssoAuthorizations,omitempty" graphql:"ssoAuthorizations"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
+}
+
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetAccessLevel() *enums.OAuthAccessLevel {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.AccessLevel
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetClientID() string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ClientID
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetClientName() string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ClientName
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetClientURI() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ClientURI
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.CreatedAt
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetCreatedBy() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.CreatedBy
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetID() string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ID
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetInstalledByUserID() string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.InstalledByUserID
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetIsActive() bool {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.IsActive
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetKind() *enums.OAuthGrantKind {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return &t.Kind
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetLastUsedAt() *time.Time {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.LastUsedAt
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetLogoURI() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.LogoURI
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetOwnerID() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.OwnerID
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetRevokedAt() *time.Time {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.RevokedAt
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetRevokedBy() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.RevokedBy
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetRevokedReason() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.RevokedReason
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetScopes() []string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.Scopes
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetSsoAuthorizations() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.SsoAuthorizations
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetTags() []string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.Tags
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UpdatedAt
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetUpdatedBy() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UpdatedBy
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UpdatedByImpersonator
+}
+func (t *GetAllOauthGrants_OauthGrants_Edges_Node) GetUserID() *string {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UserID
+}
+
+type GetAllOauthGrants_OauthGrants_Edges struct {
+	Node *GetAllOauthGrants_OauthGrants_Edges_Node `json:"node,omitempty" graphql:"node"`
+}
+
+func (t *GetAllOauthGrants_OauthGrants_Edges) GetNode() *GetAllOauthGrants_OauthGrants_Edges_Node {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants_Edges{}
+	}
+	return t.Node
+}
+
+type GetAllOauthGrants_OauthGrants struct {
+	Edges      []*GetAllOauthGrants_OauthGrants_Edges `json:"edges,omitempty" graphql:"edges"`
+	PageInfo   GetAllOauthGrants_OauthGrants_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                                  `json:"totalCount" graphql:"totalCount"`
+}
+
+func (t *GetAllOauthGrants_OauthGrants) GetEdges() []*GetAllOauthGrants_OauthGrants_Edges {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants{}
+	}
+	return t.Edges
+}
+func (t *GetAllOauthGrants_OauthGrants) GetPageInfo() *GetAllOauthGrants_OauthGrants_PageInfo {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants{}
+	}
+	return &t.PageInfo
+}
+func (t *GetAllOauthGrants_OauthGrants) GetTotalCount() int64 {
+	if t == nil {
+		t = &GetAllOauthGrants_OauthGrants{}
+	}
+	return t.TotalCount
+}
+
+type GetOauthGrantByID_OauthGrant struct {
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	SsoAuthorizations     *string                 `json:"ssoAuthorizations,omitempty" graphql:"ssoAuthorizations"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
+}
+
+func (t *GetOauthGrantByID_OauthGrant) GetAccessLevel() *enums.OAuthAccessLevel {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.AccessLevel
+}
+func (t *GetOauthGrantByID_OauthGrant) GetClientID() string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.ClientID
+}
+func (t *GetOauthGrantByID_OauthGrant) GetClientName() string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.ClientName
+}
+func (t *GetOauthGrantByID_OauthGrant) GetClientURI() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.ClientURI
+}
+func (t *GetOauthGrantByID_OauthGrant) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.CreatedAt
+}
+func (t *GetOauthGrantByID_OauthGrant) GetCreatedBy() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.CreatedBy
+}
+func (t *GetOauthGrantByID_OauthGrant) GetID() string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.ID
+}
+func (t *GetOauthGrantByID_OauthGrant) GetInstalledByUserID() string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.InstalledByUserID
+}
+func (t *GetOauthGrantByID_OauthGrant) GetIsActive() bool {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.IsActive
+}
+func (t *GetOauthGrantByID_OauthGrant) GetKind() *enums.OAuthGrantKind {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return &t.Kind
+}
+func (t *GetOauthGrantByID_OauthGrant) GetLastUsedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.LastUsedAt
+}
+func (t *GetOauthGrantByID_OauthGrant) GetLogoURI() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.LogoURI
+}
+func (t *GetOauthGrantByID_OauthGrant) GetOwnerID() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.OwnerID
+}
+func (t *GetOauthGrantByID_OauthGrant) GetRevokedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.RevokedAt
+}
+func (t *GetOauthGrantByID_OauthGrant) GetRevokedBy() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.RevokedBy
+}
+func (t *GetOauthGrantByID_OauthGrant) GetRevokedReason() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.RevokedReason
+}
+func (t *GetOauthGrantByID_OauthGrant) GetScopes() []string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.Scopes
+}
+func (t *GetOauthGrantByID_OauthGrant) GetSsoAuthorizations() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.SsoAuthorizations
+}
+func (t *GetOauthGrantByID_OauthGrant) GetTags() []string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.Tags
+}
+func (t *GetOauthGrantByID_OauthGrant) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.UpdatedAt
+}
+func (t *GetOauthGrantByID_OauthGrant) GetUpdatedBy() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.UpdatedBy
+}
+func (t *GetOauthGrantByID_OauthGrant) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.UpdatedByImpersonator
+}
+func (t *GetOauthGrantByID_OauthGrant) GetUserID() *string {
+	if t == nil {
+		t = &GetOauthGrantByID_OauthGrant{}
+	}
+	return t.UserID
+}
+
+type GetOauthGrants_OauthGrants_PageInfo struct {
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
+}
+
+func (t *GetOauthGrants_OauthGrants_PageInfo) GetEndCursor() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.EndCursor
+}
+func (t *GetOauthGrants_OauthGrants_PageInfo) GetHasNextPage() bool {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.HasNextPage
+}
+func (t *GetOauthGrants_OauthGrants_PageInfo) GetHasPreviousPage() bool {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.HasPreviousPage
+}
+func (t *GetOauthGrants_OauthGrants_PageInfo) GetStartCursor() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_PageInfo{}
+	}
+	return t.StartCursor
+}
+
+type GetOauthGrants_OauthGrants_Edges_Node struct {
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	SsoAuthorizations     *string                 `json:"ssoAuthorizations,omitempty" graphql:"ssoAuthorizations"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
+}
+
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetAccessLevel() *enums.OAuthAccessLevel {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.AccessLevel
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetClientID() string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ClientID
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetClientName() string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ClientName
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetClientURI() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ClientURI
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.CreatedAt
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetCreatedBy() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.CreatedBy
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetID() string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.ID
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetInstalledByUserID() string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.InstalledByUserID
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetIsActive() bool {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.IsActive
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetKind() *enums.OAuthGrantKind {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return &t.Kind
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetLastUsedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.LastUsedAt
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetLogoURI() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.LogoURI
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetOwnerID() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.OwnerID
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetRevokedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.RevokedAt
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetRevokedBy() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.RevokedBy
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetRevokedReason() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.RevokedReason
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetScopes() []string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.Scopes
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetSsoAuthorizations() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.SsoAuthorizations
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetTags() []string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.Tags
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UpdatedAt
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetUpdatedBy() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UpdatedBy
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UpdatedByImpersonator
+}
+func (t *GetOauthGrants_OauthGrants_Edges_Node) GetUserID() *string {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges_Node{}
+	}
+	return t.UserID
+}
+
+type GetOauthGrants_OauthGrants_Edges struct {
+	Node *GetOauthGrants_OauthGrants_Edges_Node `json:"node,omitempty" graphql:"node"`
+}
+
+func (t *GetOauthGrants_OauthGrants_Edges) GetNode() *GetOauthGrants_OauthGrants_Edges_Node {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants_Edges{}
+	}
+	return t.Node
+}
+
+type GetOauthGrants_OauthGrants struct {
+	Edges      []*GetOauthGrants_OauthGrants_Edges `json:"edges,omitempty" graphql:"edges"`
+	PageInfo   GetOauthGrants_OauthGrants_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                               `json:"totalCount" graphql:"totalCount"`
+}
+
+func (t *GetOauthGrants_OauthGrants) GetEdges() []*GetOauthGrants_OauthGrants_Edges {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants{}
+	}
+	return t.Edges
+}
+func (t *GetOauthGrants_OauthGrants) GetPageInfo() *GetOauthGrants_OauthGrants_PageInfo {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants{}
+	}
+	return &t.PageInfo
+}
+func (t *GetOauthGrants_OauthGrants) GetTotalCount() int64 {
+	if t == nil {
+		t = &GetOauthGrants_OauthGrants{}
+	}
+	return t.TotalCount
+}
+
+type UpdateOauthGrant_UpdateOauthGrant_OauthGrant struct {
+	AccessLevel           *enums.OAuthAccessLevel `json:"accessLevel,omitempty" graphql:"accessLevel"`
+	ClientID              string                  `json:"clientID" graphql:"clientID"`
+	ClientName            string                  `json:"clientName" graphql:"clientName"`
+	ClientURI             *string                 `json:"clientURI,omitempty" graphql:"clientURI"`
+	CreatedAt             *time.Time              `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                 `json:"createdBy,omitempty" graphql:"createdBy"`
+	ID                    string                  `json:"id" graphql:"id"`
+	InstalledByUserID     string                  `json:"installedByUserID" graphql:"installedByUserID"`
+	IsActive              bool                    `json:"isActive" graphql:"isActive"`
+	Kind                  enums.OAuthGrantKind    `json:"kind" graphql:"kind"`
+	LastUsedAt            *time.Time              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
+	LogoURI               *string                 `json:"logoURI,omitempty" graphql:"logoURI"`
+	OwnerID               *string                 `json:"ownerID,omitempty" graphql:"ownerID"`
+	RevokedAt             *time.Time              `json:"revokedAt,omitempty" graphql:"revokedAt"`
+	RevokedBy             *string                 `json:"revokedBy,omitempty" graphql:"revokedBy"`
+	RevokedReason         *string                 `json:"revokedReason,omitempty" graphql:"revokedReason"`
+	Scopes                []string                `json:"scopes,omitempty" graphql:"scopes"`
+	SsoAuthorizations     *string                 `json:"ssoAuthorizations,omitempty" graphql:"ssoAuthorizations"`
+	Tags                  []string                `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time              `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	UserID                *string                 `json:"userID,omitempty" graphql:"userID"`
+}
+
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetAccessLevel() *enums.OAuthAccessLevel {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.AccessLevel
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetClientID() string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.ClientID
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetClientName() string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.ClientName
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetClientURI() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.ClientURI
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.CreatedAt
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetCreatedBy() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.CreatedBy
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetID() string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.ID
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetInstalledByUserID() string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.InstalledByUserID
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetIsActive() bool {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.IsActive
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetKind() *enums.OAuthGrantKind {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return &t.Kind
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetLastUsedAt() *time.Time {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.LastUsedAt
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetLogoURI() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.LogoURI
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetOwnerID() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.OwnerID
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetRevokedAt() *time.Time {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.RevokedAt
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetRevokedBy() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.RevokedBy
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetRevokedReason() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.RevokedReason
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetScopes() []string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.Scopes
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetSsoAuthorizations() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.SsoAuthorizations
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetTags() []string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.Tags
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.UpdatedAt
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetUpdatedBy() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.UpdatedBy
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.UpdatedByImpersonator
+}
+func (t *UpdateOauthGrant_UpdateOauthGrant_OauthGrant) GetUserID() *string {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant_OauthGrant{}
+	}
+	return t.UserID
+}
+
+type UpdateOauthGrant_UpdateOauthGrant struct {
+	OauthGrant UpdateOauthGrant_UpdateOauthGrant_OauthGrant `json:"oauthGrant" graphql:"oauthGrant"`
+}
+
+func (t *UpdateOauthGrant_UpdateOauthGrant) GetOauthGrant() *UpdateOauthGrant_UpdateOauthGrant_OauthGrant {
+	if t == nil {
+		t = &UpdateOauthGrant_UpdateOauthGrant{}
+	}
+	return &t.OauthGrant
 }
 
 type CreateOnboarding_CreateOnboarding_Onboarding struct {
@@ -166448,6 +167488,724 @@ func (t *UpdateVulnerabilityComment_UpdateVulnerabilityComment) GetVulnerability
 	return &t.Vulnerability
 }
 
+type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo struct {
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
+}
+
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo) GetEndCursor() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo{}
+	}
+	return t.EndCursor
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo) GetHasNextPage() bool {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo{}
+	}
+	return t.HasNextPage
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo) GetHasPreviousPage() bool {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo{}
+	}
+	return t.HasPreviousPage
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo) GetStartCursor() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo{}
+	}
+	return t.StartCursor
+}
+
+type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_PageInfo struct {
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
+}
+
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_PageInfo) GetEndCursor() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_PageInfo{}
+	}
+	return t.EndCursor
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_PageInfo) GetHasNextPage() bool {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_PageInfo{}
+	}
+	return t.HasNextPage
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_PageInfo) GetHasPreviousPage() bool {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_PageInfo{}
+	}
+	return t.HasPreviousPage
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_PageInfo) GetStartCursor() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_PageInfo{}
+	}
+	return t.StartCursor
+}
+
+type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node struct {
+	AssignedTo                    *string              `json:"assignedTo,omitempty" graphql:"assignedTo"`
+	AssignedToGroupID             *string              `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
+	AssignedToIdentityHolderID    *string              `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
+	AssignedToUserID              *string              `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
+	AutoDismissedAt               *models.DateTime     `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
+	Blocking                      *bool                `json:"blocking,omitempty" graphql:"blocking"`
+	Category                      *string              `json:"category,omitempty" graphql:"category"`
+	CreatedAt                     *time.Time           `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy                     *string              `json:"createdBy,omitempty" graphql:"createdBy"`
+	CveID                         *string              `json:"cveID,omitempty" graphql:"cveID"`
+	CweIds                        []string             `json:"cweIds,omitempty" graphql:"cweIds"`
+	DependencyScope               *string              `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
+	Description                   *string              `json:"description,omitempty" graphql:"description"`
+	DiscoveredAt                  *models.DateTime     `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
+	DismissedAt                   *models.DateTime     `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
+	DismissedComment              *string              `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
+	DismissedReason               *string              `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
+	DisplayID                     string               `json:"displayID" graphql:"displayID"`
+	DisplayName                   *string              `json:"displayName,omitempty" graphql:"displayName"`
+	EnvironmentID                 *string              `json:"environmentID,omitempty" graphql:"environmentID"`
+	EnvironmentName               *string              `json:"environmentName,omitempty" graphql:"environmentName"`
+	Exploitability                *float64             `json:"exploitability,omitempty" graphql:"exploitability"`
+	ExternalID                    string               `json:"externalID" graphql:"externalID"`
+	ExternalOwnerID               *string              `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
+	ExternalURI                   *string              `json:"externalURI,omitempty" graphql:"externalURI"`
+	FirstPatchedVersion           *string              `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
+	FixAvailable                  *bool                `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
+	FixedAt                       *models.DateTime     `json:"fixedAt,omitempty" graphql:"fixedAt"`
+	ID                            string               `json:"id" graphql:"id"`
+	Impact                        *float64             `json:"impact,omitempty" graphql:"impact"`
+	Impacts                       []string             `json:"impacts,omitempty" graphql:"impacts"`
+	IntegrationRunID              *string              `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
+	InternalNotes                 *string              `json:"internalNotes,omitempty" graphql:"internalNotes"`
+	InternalOwner                 *string              `json:"internalOwner,omitempty" graphql:"internalOwner"`
+	InternalOwnerGroupID          *string              `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
+	InternalOwnerIdentityHolderID *string              `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
+	InternalOwnerUserID           *string              `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
+	ManagedBy                     *string              `json:"managedBy,omitempty" graphql:"managedBy"`
+	ManifestPath                  *string              `json:"manifestPath,omitempty" graphql:"manifestPath"`
+	Metadata                      map[string]any       `json:"metadata,omitempty" graphql:"metadata"`
+	Open                          *bool                `json:"open,omitempty" graphql:"open"`
+	OwnerID                       *string              `json:"ownerID,omitempty" graphql:"ownerID"`
+	PackageEcosystem              *string              `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
+	PackageName                   *string              `json:"packageName,omitempty" graphql:"packageName"`
+	Priority                      *string              `json:"priority,omitempty" graphql:"priority"`
+	Production                    *bool                `json:"production,omitempty" graphql:"production"`
+	Public                        *bool                `json:"public,omitempty" graphql:"public"`
+	PublishedAt                   *models.DateTime     `json:"publishedAt,omitempty" graphql:"publishedAt"`
+	RawPayload                    map[string]any       `json:"rawPayload,omitempty" graphql:"rawPayload"`
+	References                    []string             `json:"references,omitempty" graphql:"references"`
+	RemediationSLA                *int64               `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
+	ReviewedBy                    *string              `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
+	ReviewedByGroupID             *string              `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
+	ReviewedByIdentityHolderID    *string              `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
+	ReviewedByUserID              *string              `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
+	ScopeID                       *string              `json:"scopeID,omitempty" graphql:"scopeID"`
+	ScopeName                     *string              `json:"scopeName,omitempty" graphql:"scopeName"`
+	Score                         *float64             `json:"score,omitempty" graphql:"score"`
+	SecurityLevel                 *enums.SecurityLevel `json:"securityLevel,omitempty" graphql:"securityLevel"`
+	Severity                      *string              `json:"severity,omitempty" graphql:"severity"`
+	Source                        *string              `json:"source,omitempty" graphql:"source"`
+	SourceDefinitionID            *string              `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
+	SourceDefinitionVersion       *string              `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
+	SourceInstanceID              *string              `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
+	SourceUpdatedAt               *models.DateTime     `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
+	Summary                       *string              `json:"summary,omitempty" graphql:"summary"`
+	SystemInternalID              *string              `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
+	SystemOwned                   *bool                `json:"systemOwned,omitempty" graphql:"systemOwned"`
+	Tags                          []string             `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt                     *time.Time           `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy                     *string              `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator         *string              `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	Validated                     *bool                `json:"validated,omitempty" graphql:"validated"`
+	Vector                        *string              `json:"vector,omitempty" graphql:"vector"`
+	VulnerabilityStatusID         *string              `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
+	VulnerabilityStatusName       *string              `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
+	VulnerableVersionRange        *string              `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
+	WorkflowEligibleMarker        *bool                `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
+}
+
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetAssignedTo() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.AssignedTo
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetAssignedToGroupID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.AssignedToGroupID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetAssignedToIdentityHolderID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.AssignedToIdentityHolderID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetAssignedToUserID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.AssignedToUserID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetAutoDismissedAt() *models.DateTime {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.AutoDismissedAt
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetBlocking() *bool {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Blocking
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetCategory() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Category
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.CreatedAt
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetCreatedBy() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.CreatedBy
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetCveID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.CveID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetCweIds() []string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.CweIds
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetDependencyScope() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.DependencyScope
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetDescription() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Description
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetDiscoveredAt() *models.DateTime {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.DiscoveredAt
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetDismissedAt() *models.DateTime {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.DismissedAt
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetDismissedComment() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.DismissedComment
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetDismissedReason() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.DismissedReason
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetDisplayID() string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.DisplayID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetDisplayName() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.DisplayName
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetEnvironmentID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.EnvironmentID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetEnvironmentName() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.EnvironmentName
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetExploitability() *float64 {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Exploitability
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetExternalID() string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.ExternalID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetExternalOwnerID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.ExternalOwnerID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetExternalURI() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.ExternalURI
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetFirstPatchedVersion() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.FirstPatchedVersion
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetFixAvailable() *bool {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.FixAvailable
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetFixedAt() *models.DateTime {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.FixedAt
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetID() string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.ID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetImpact() *float64 {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Impact
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetImpacts() []string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Impacts
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetIntegrationRunID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.IntegrationRunID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetInternalNotes() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.InternalNotes
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetInternalOwner() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.InternalOwner
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetInternalOwnerGroupID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.InternalOwnerGroupID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetInternalOwnerIdentityHolderID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.InternalOwnerIdentityHolderID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetInternalOwnerUserID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.InternalOwnerUserID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetManagedBy() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.ManagedBy
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetManifestPath() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.ManifestPath
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetMetadata() map[string]any {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Metadata
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetOpen() *bool {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Open
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetOwnerID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.OwnerID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetPackageEcosystem() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.PackageEcosystem
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetPackageName() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.PackageName
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetPriority() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Priority
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetProduction() *bool {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Production
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetPublic() *bool {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Public
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetPublishedAt() *models.DateTime {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.PublishedAt
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetRawPayload() map[string]any {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.RawPayload
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetReferences() []string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.References
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetRemediationSLA() *int64 {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.RemediationSLA
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetReviewedBy() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.ReviewedBy
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetReviewedByGroupID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.ReviewedByGroupID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetReviewedByIdentityHolderID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.ReviewedByIdentityHolderID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetReviewedByUserID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.ReviewedByUserID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetScopeID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.ScopeID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetScopeName() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.ScopeName
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetScore() *float64 {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Score
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetSecurityLevel() *enums.SecurityLevel {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.SecurityLevel
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetSeverity() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Severity
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetSource() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Source
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetSourceDefinitionID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.SourceDefinitionID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetSourceDefinitionVersion() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.SourceDefinitionVersion
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetSourceInstanceID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.SourceInstanceID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetSourceUpdatedAt() *models.DateTime {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.SourceUpdatedAt
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetSummary() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Summary
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetSystemInternalID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.SystemInternalID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetSystemOwned() *bool {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.SystemOwned
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetTags() []string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Tags
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.UpdatedAt
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetUpdatedBy() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.UpdatedBy
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.UpdatedByImpersonator
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetValidated() *bool {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Validated
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetVector() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.Vector
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetVulnerabilityStatusID() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.VulnerabilityStatusID
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetVulnerabilityStatusName() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.VulnerabilityStatusName
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetVulnerableVersionRange() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.VulnerableVersionRange
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node) GetWorkflowEligibleMarker() *bool {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node{}
+	}
+	return t.WorkflowEligibleMarker
+}
+
+type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges struct {
+	Node *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node `json:"node,omitempty" graphql:"node"`
+}
+
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges) GetNode() *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges_Node {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges{}
+	}
+	return t.Node
+}
+
+type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities struct {
+	Edges      []*GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges `json:"edges,omitempty" graphql:"edges"`
+	PageInfo   GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                                                                                `json:"totalCount" graphql:"totalCount"`
+}
+
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities) GetEdges() []*GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_Edges {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities{}
+	}
+	return t.Edges
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities) GetPageInfo() *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities_PageInfo {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities{}
+	}
+	return &t.PageInfo
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities) GetTotalCount() int64 {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities{}
+	}
+	return t.TotalCount
+}
+
+type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node struct {
+	Count           int64                                                                       `json:"count" graphql:"count"`
+	Key             *string                                                                     `json:"key,omitempty" graphql:"key"`
+	Vulnerabilities GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities `json:"vulnerabilities" graphql:"vulnerabilities"`
+}
+
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node) GetCount() int64 {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node{}
+	}
+	return t.Count
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node) GetKey() *string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node{}
+	}
+	return t.Key
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node) GetVulnerabilities() *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node_Vulnerabilities {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node{}
+	}
+	return &t.Vulnerabilities
+}
+
+type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges struct {
+	Cursor string                                                      `json:"cursor" graphql:"cursor"`
+	Node   GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node `json:"node" graphql:"node"`
+}
+
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges) GetCursor() string {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges{}
+	}
+	return t.Cursor
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges) GetNode() *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges_Node {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges{}
+	}
+	return &t.Node
+}
+
+type GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy struct {
+	Edges      []*GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges `json:"edges" graphql:"edges"`
+	PageInfo   GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                                                     `json:"totalCount" graphql:"totalCount"`
+}
+
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy) GetEdges() []*GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_Edges {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy{}
+	}
+	return t.Edges
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy) GetPageInfo() *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy_PageInfo {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy{}
+	}
+	return &t.PageInfo
+}
+func (t *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy) GetTotalCount() int64 {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy{}
+	}
+	return t.TotalCount
+}
+
 type DeleteWebauthn_DeleteWebauthn struct {
 	DeletedID string `json:"deletedID" graphql:"deletedID"`
 }
@@ -180625,6 +182383,17 @@ func (t *GetControlCategoriesWithFramework) GetControlCategoriesByFramework() []
 	return t.ControlCategoriesByFramework
 }
 
+type GetControlsGroupBy struct {
+	ControlsGroupBy GetControlsGroupBy_ControlsGroupBy `json:"controlsGroupBy" graphql:"controlsGroupBy"`
+}
+
+func (t *GetControlsGroupBy) GetControlsGroupBy() *GetControlsGroupBy_ControlsGroupBy {
+	if t == nil {
+		t = &GetControlsGroupBy{}
+	}
+	return &t.ControlsGroupBy
+}
+
 type GetControlsGroupByCategory struct {
 	ControlsGroupByCategory GetControlsGroupByCategory_ControlsGroupByCategory `json:"controlsGroupByCategory" graphql:"controlsGroupByCategory"`
 }
@@ -183582,6 +185351,61 @@ func (t *UpdateNotificationTemplate) GetUpdateNotificationTemplate() *UpdateNoti
 		t = &UpdateNotificationTemplate{}
 	}
 	return &t.UpdateNotificationTemplate
+}
+
+type DeleteOauthGrant struct {
+	DeleteOauthGrant DeleteOauthGrant_DeleteOauthGrant `json:"deleteOauthGrant" graphql:"deleteOauthGrant"`
+}
+
+func (t *DeleteOauthGrant) GetDeleteOauthGrant() *DeleteOauthGrant_DeleteOauthGrant {
+	if t == nil {
+		t = &DeleteOauthGrant{}
+	}
+	return &t.DeleteOauthGrant
+}
+
+type GetAllOauthGrants struct {
+	OauthGrants GetAllOauthGrants_OauthGrants `json:"oauthGrants" graphql:"oauthGrants"`
+}
+
+func (t *GetAllOauthGrants) GetOauthGrants() *GetAllOauthGrants_OauthGrants {
+	if t == nil {
+		t = &GetAllOauthGrants{}
+	}
+	return &t.OauthGrants
+}
+
+type GetOauthGrantByID struct {
+	OauthGrant GetOauthGrantByID_OauthGrant `json:"oauthGrant" graphql:"oauthGrant"`
+}
+
+func (t *GetOauthGrantByID) GetOauthGrant() *GetOauthGrantByID_OauthGrant {
+	if t == nil {
+		t = &GetOauthGrantByID{}
+	}
+	return &t.OauthGrant
+}
+
+type GetOauthGrants struct {
+	OauthGrants GetOauthGrants_OauthGrants `json:"oauthGrants" graphql:"oauthGrants"`
+}
+
+func (t *GetOauthGrants) GetOauthGrants() *GetOauthGrants_OauthGrants {
+	if t == nil {
+		t = &GetOauthGrants{}
+	}
+	return &t.OauthGrants
+}
+
+type UpdateOauthGrant struct {
+	UpdateOauthGrant UpdateOauthGrant_UpdateOauthGrant `json:"updateOauthGrant" graphql:"updateOauthGrant"`
+}
+
+func (t *UpdateOauthGrant) GetUpdateOauthGrant() *UpdateOauthGrant_UpdateOauthGrant {
+	if t == nil {
+		t = &UpdateOauthGrant{}
+	}
+	return &t.UpdateOauthGrant
 }
 
 type CreateOnboarding struct {
@@ -187439,6 +189263,17 @@ func (t *UpdateVulnerabilityComment) GetUpdateVulnerabilityComment() *UpdateVuln
 		t = &UpdateVulnerabilityComment{}
 	}
 	return &t.UpdateVulnerabilityComment
+}
+
+type GetVulnerabilitiesGroupBy struct {
+	VulnerabilitiesGroupBy GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy `json:"vulnerabilitiesGroupBy" graphql:"vulnerabilitiesGroupBy"`
+}
+
+func (t *GetVulnerabilitiesGroupBy) GetVulnerabilitiesGroupBy() *GetVulnerabilitiesGroupBy_VulnerabilitiesGroupBy {
+	if t == nil {
+		t = &GetVulnerabilitiesGroupBy{}
+	}
+	return &t.VulnerabilitiesGroupBy
 }
 
 type DeleteWebauthn struct {
@@ -194536,6 +196371,71 @@ func (c *Client) GetControlCategoriesWithFramework(ctx context.Context, where *C
 
 	var res GetControlCategoriesWithFramework
 	if err := c.Client.Post(ctx, "GetControlCategoriesWithFramework", GetControlCategoriesWithFrameworkDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const GetControlsGroupByDocument = `query GetControlsGroupBy ($field: ControlGroupByField!, $first: Int, $last: Int, $after: Cursor, $before: Cursor, $where: ControlWhereInput, $orderBy: GroupByOrder, $rowsFirst: Int, $rowsAfter: Cursor, $rowsOrderBy: [ControlOrder!]) {
+	controlsGroupBy(field: $field, first: $first, last: $last, after: $after, before: $before, where: $where, orderBy: $orderBy) {
+		totalCount
+		pageInfo {
+			startCursor
+			endCursor
+			hasPreviousPage
+			hasNextPage
+		}
+		edges {
+			cursor
+			node {
+				key
+				count
+				controls(first: $rowsFirst, after: $rowsAfter, orderBy: $rowsOrderBy) {
+					totalCount
+					pageInfo {
+						startCursor
+						endCursor
+						hasPreviousPage
+						hasNextPage
+					}
+					edges {
+						node {
+							id
+							refCode
+							category
+							subcategory
+							referenceFramework
+							ownerID
+						}
+					}
+				}
+			}
+		}
+	}
+}
+`
+
+func (c *Client) GetControlsGroupBy(ctx context.Context, field ControlGroupByField, first *int64, last *int64, after *string, before *string, where *ControlWhereInput, orderBy *groupby.Order, rowsFirst *int64, rowsAfter *string, rowsOrderBy []*ControlOrder, interceptors ...clientv2.RequestInterceptor) (*GetControlsGroupBy, error) {
+	vars := map[string]any{
+		"field":       field,
+		"first":       first,
+		"last":        last,
+		"after":       after,
+		"before":      before,
+		"where":       where,
+		"orderBy":     orderBy,
+		"rowsFirst":   rowsFirst,
+		"rowsAfter":   rowsAfter,
+		"rowsOrderBy": rowsOrderBy,
+	}
+
+	var res GetControlsGroupBy
+	if err := c.Client.Post(ctx, "GetControlsGroupBy", GetControlsGroupByDocument, &res, vars, interceptors...); err != nil {
 		if c.Client.ParseDataWhenErrors {
 			return &res, err
 		}
@@ -209433,6 +211333,248 @@ func (c *Client) UpdateNotificationTemplate(ctx context.Context, updateNotificat
 
 	var res UpdateNotificationTemplate
 	if err := c.Client.Post(ctx, "UpdateNotificationTemplate", UpdateNotificationTemplateDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const DeleteOauthGrantDocument = `mutation DeleteOauthGrant ($deleteOauthGrantId: ID!) {
+	deleteOauthGrant(id: $deleteOauthGrantId) {
+		deletedID
+	}
+}
+`
+
+func (c *Client) DeleteOauthGrant(ctx context.Context, deleteOauthGrantID string, interceptors ...clientv2.RequestInterceptor) (*DeleteOauthGrant, error) {
+	vars := map[string]any{
+		"deleteOauthGrantId": deleteOauthGrantID,
+	}
+
+	var res DeleteOauthGrant
+	if err := c.Client.Post(ctx, "DeleteOauthGrant", DeleteOauthGrantDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const GetAllOauthGrantsDocument = `query GetAllOauthGrants ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $orderBy: [OauthGrantOrder!]) {
+	oauthGrants(first: $first, last: $last, after: $after, before: $before, orderBy: $orderBy) {
+		totalCount
+		pageInfo {
+			startCursor
+			endCursor
+			hasPreviousPage
+			hasNextPage
+		}
+		edges {
+			node {
+				accessLevel
+				clientID
+				clientName
+				clientURI
+				createdAt
+				createdBy
+				id
+				installedByUserID
+				isActive
+				kind
+				lastUsedAt
+				logoURI
+				ownerID
+				revokedAt
+				revokedBy
+				revokedReason
+				scopes
+				ssoAuthorizations
+				tags
+				updatedAt
+				updatedBy
+				updatedByImpersonator
+				userID
+			}
+		}
+	}
+}
+`
+
+func (c *Client) GetAllOauthGrants(ctx context.Context, first *int64, last *int64, after *string, before *string, orderBy []*OauthGrantOrder, interceptors ...clientv2.RequestInterceptor) (*GetAllOauthGrants, error) {
+	vars := map[string]any{
+		"first":   first,
+		"last":    last,
+		"after":   after,
+		"before":  before,
+		"orderBy": orderBy,
+	}
+
+	var res GetAllOauthGrants
+	if err := c.Client.Post(ctx, "GetAllOauthGrants", GetAllOauthGrantsDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const GetOauthGrantByIDDocument = `query GetOauthGrantByID ($oauthGrantId: ID!) {
+	oauthGrant(id: $oauthGrantId) {
+		accessLevel
+		clientID
+		clientName
+		clientURI
+		createdAt
+		createdBy
+		id
+		installedByUserID
+		isActive
+		kind
+		lastUsedAt
+		logoURI
+		ownerID
+		revokedAt
+		revokedBy
+		revokedReason
+		scopes
+		ssoAuthorizations
+		tags
+		updatedAt
+		updatedBy
+		updatedByImpersonator
+		userID
+	}
+}
+`
+
+func (c *Client) GetOauthGrantByID(ctx context.Context, oauthGrantID string, interceptors ...clientv2.RequestInterceptor) (*GetOauthGrantByID, error) {
+	vars := map[string]any{
+		"oauthGrantId": oauthGrantID,
+	}
+
+	var res GetOauthGrantByID
+	if err := c.Client.Post(ctx, "GetOauthGrantByID", GetOauthGrantByIDDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const GetOauthGrantsDocument = `query GetOauthGrants ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $orderBy: [OauthGrantOrder!], $where: OauthGrantWhereInput) {
+	oauthGrants(first: $first, last: $last, after: $after, before: $before, orderBy: $orderBy, where: $where) {
+		totalCount
+		pageInfo {
+			startCursor
+			endCursor
+			hasPreviousPage
+			hasNextPage
+		}
+		edges {
+			node {
+				accessLevel
+				clientID
+				clientName
+				clientURI
+				createdAt
+				createdBy
+				id
+				installedByUserID
+				isActive
+				kind
+				lastUsedAt
+				logoURI
+				ownerID
+				revokedAt
+				revokedBy
+				revokedReason
+				scopes
+				ssoAuthorizations
+				tags
+				updatedAt
+				updatedBy
+				updatedByImpersonator
+				userID
+			}
+		}
+	}
+}
+`
+
+func (c *Client) GetOauthGrants(ctx context.Context, first *int64, last *int64, after *string, before *string, orderBy []*OauthGrantOrder, where *OauthGrantWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetOauthGrants, error) {
+	vars := map[string]any{
+		"first":   first,
+		"last":    last,
+		"after":   after,
+		"before":  before,
+		"orderBy": orderBy,
+		"where":   where,
+	}
+
+	var res GetOauthGrants
+	if err := c.Client.Post(ctx, "GetOauthGrants", GetOauthGrantsDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const UpdateOauthGrantDocument = `mutation UpdateOauthGrant ($updateOauthGrantId: ID!, $input: UpdateOauthGrantInput!) {
+	updateOauthGrant(id: $updateOauthGrantId, input: $input) {
+		oauthGrant {
+			accessLevel
+			clientID
+			clientName
+			clientURI
+			createdAt
+			createdBy
+			id
+			installedByUserID
+			isActive
+			kind
+			lastUsedAt
+			logoURI
+			ownerID
+			revokedAt
+			revokedBy
+			revokedReason
+			scopes
+			ssoAuthorizations
+			tags
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+			userID
+		}
+	}
+}
+`
+
+func (c *Client) UpdateOauthGrant(ctx context.Context, updateOauthGrantID string, input UpdateOauthGrantInput, interceptors ...clientv2.RequestInterceptor) (*UpdateOauthGrant, error) {
+	vars := map[string]any{
+		"updateOauthGrantId": updateOauthGrantID,
+		"input":              input,
+	}
+
+	var res UpdateOauthGrant
+	if err := c.Client.Post(ctx, "UpdateOauthGrant", UpdateOauthGrantDocument, &res, vars, interceptors...); err != nil {
 		if c.Client.ParseDataWhenErrors {
 			return &res, err
 		}
@@ -229675,6 +231817,143 @@ func (c *Client) UpdateVulnerabilityComment(ctx context.Context, updateVulnerabi
 	return &res, nil
 }
 
+const GetVulnerabilitiesGroupByDocument = `query GetVulnerabilitiesGroupBy ($field: VulnerabilityGroupByField!, $first: Int, $last: Int, $after: Cursor, $before: Cursor, $where: VulnerabilityWhereInput, $orderBy: GroupByOrder, $rowsFirst: Int, $rowsAfter: Cursor, $rowsOrderBy: [VulnerabilityOrder!]) {
+	vulnerabilitiesGroupBy(field: $field, first: $first, last: $last, after: $after, before: $before, where: $where, orderBy: $orderBy) {
+		totalCount
+		pageInfo {
+			startCursor
+			endCursor
+			hasPreviousPage
+			hasNextPage
+		}
+		edges {
+			cursor
+			node {
+				key
+				count
+				vulnerabilities(first: $rowsFirst, after: $rowsAfter, orderBy: $rowsOrderBy) {
+					totalCount
+					pageInfo {
+						startCursor
+						endCursor
+						hasPreviousPage
+						hasNextPage
+					}
+					edges {
+						node {
+							assignedTo
+							assignedToGroupID
+							assignedToIdentityHolderID
+							assignedToUserID
+							autoDismissedAt
+							blocking
+							category
+							createdAt
+							createdBy
+							cveID
+							cweIds
+							dependencyScope
+							description
+							discoveredAt
+							dismissedAt
+							dismissedComment
+							dismissedReason
+							displayID
+							displayName
+							environmentID
+							environmentName
+							exploitability
+							externalID
+							externalOwnerID
+							externalURI
+							firstPatchedVersion
+							fixAvailable
+							fixedAt
+							id
+							impact
+							impacts
+							integrationRunID
+							internalNotes
+							internalOwner
+							internalOwnerGroupID
+							internalOwnerIdentityHolderID
+							internalOwnerUserID
+							managedBy
+							manifestPath
+							metadata
+							open
+							ownerID
+							packageEcosystem
+							packageName
+							priority
+							production
+							public
+							publishedAt
+							rawPayload
+							references
+							remediationSLA
+							reviewedBy
+							reviewedByGroupID
+							reviewedByIdentityHolderID
+							reviewedByUserID
+							scopeID
+							scopeName
+							score
+							securityLevel
+							severity
+							source
+							sourceDefinitionID
+							sourceDefinitionVersion
+							sourceInstanceID
+							sourceUpdatedAt
+							summary
+							systemInternalID
+							systemOwned
+							tags
+							updatedAt
+							updatedBy
+							updatedByImpersonator
+							validated
+							vector
+							vulnerabilityStatusID
+							vulnerabilityStatusName
+							vulnerableVersionRange
+							workflowEligibleMarker
+						}
+					}
+				}
+			}
+		}
+	}
+}
+`
+
+func (c *Client) GetVulnerabilitiesGroupBy(ctx context.Context, field VulnerabilityGroupByField, first *int64, last *int64, after *string, before *string, where *VulnerabilityWhereInput, orderBy *groupby.Order, rowsFirst *int64, rowsAfter *string, rowsOrderBy []*VulnerabilityOrder, interceptors ...clientv2.RequestInterceptor) (*GetVulnerabilitiesGroupBy, error) {
+	vars := map[string]any{
+		"field":       field,
+		"first":       first,
+		"last":        last,
+		"after":       after,
+		"before":      before,
+		"where":       where,
+		"orderBy":     orderBy,
+		"rowsFirst":   rowsFirst,
+		"rowsAfter":   rowsAfter,
+		"rowsOrderBy": rowsOrderBy,
+	}
+
+	var res GetVulnerabilitiesGroupBy
+	if err := c.Client.Post(ctx, "GetVulnerabilitiesGroupBy", GetVulnerabilitiesGroupByDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
 const DeleteWebauthnDocument = `mutation DeleteWebauthn ($deleteWebauthnId: ID!) {
 	deleteWebauthn(id: $deleteWebauthnId) {
 		deletedID
@@ -233221,6 +235500,7 @@ var DocumentOperationNames = map[string]string{
 	CreateTrustCenterControlFromControlDocument:         "CreateTrustCenterControlFromControl",
 	GetControlCategoriesDocument:                        "GetControlCategories",
 	GetControlCategoriesWithFrameworkDocument:           "GetControlCategoriesWithFramework",
+	GetControlsGroupByDocument:                          "GetControlsGroupBy",
 	GetControlsGroupByCategoryDocument:                  "GetControlsGroupByCategory",
 	GetControlSubcategoriesDocument:                     "GetControlSubcategories",
 	GetControlSubcategoriesWithFrameworkDocument:        "GetControlSubcategoriesWithFramework",
@@ -233490,6 +235770,11 @@ var DocumentOperationNames = map[string]string{
 	UpdateBulkCSVNotificationTemplateDocument:           "UpdateBulkCSVNotificationTemplate",
 	UpdateBulkNotificationTemplateDocument:              "UpdateBulkNotificationTemplate",
 	UpdateNotificationTemplateDocument:                  "UpdateNotificationTemplate",
+	DeleteOauthGrantDocument:                            "DeleteOauthGrant",
+	GetAllOauthGrantsDocument:                           "GetAllOauthGrants",
+	GetOauthGrantByIDDocument:                           "GetOauthGrantByID",
+	GetOauthGrantsDocument:                              "GetOauthGrants",
+	UpdateOauthGrantDocument:                            "UpdateOauthGrant",
 	CreateOnboardingDocument:                            "CreateOnboarding",
 	CreateOrganizationDocument:                          "CreateOrganization",
 	CreateOrganizationWithMembersDocument:               "CreateOrganizationWithMembers",
@@ -233840,6 +236125,7 @@ var DocumentOperationNames = map[string]string{
 	UpdateBulkVulnerabilityDocument:                     "UpdateBulkVulnerability",
 	UpdateVulnerabilityDocument:                         "UpdateVulnerability",
 	UpdateVulnerabilityCommentDocument:                  "UpdateVulnerabilityComment",
+	GetVulnerabilitiesGroupByDocument:                   "GetVulnerabilitiesGroupBy",
 	DeleteWebauthnDocument:                              "DeleteWebauthn",
 	GetAllWebauthnsDocument:                             "GetAllWebauthns",
 	ApproveWorkflowAssignmentDocument:                   "ApproveWorkflowAssignment",

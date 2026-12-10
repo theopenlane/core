@@ -159,17 +159,9 @@ func CheckSubjectScope(ctx context.Context, objectType string, relation string, 
 		return privacy.Skip
 	}
 
-	ac := fgax.AccessCheck{
-		SubjectID:   caller.SubjectID,
-		SubjectType: auth.GetAuthzSubjectType(ctx),
-		Relation:    scopedRelation,
-		ObjectType:  generated.TypeOrganization,
-		ObjectID:    orgID,
-	}
-
-	hasAccess, err := utils.CheckAccess(ctx, utils.AuthzClientFromContext(ctx), ac)
+	hasAccess, err := checkOrgScope(ctx, caller.SubjectID, auth.GetAuthzSubjectType(ctx), scopedRelation, orgID)
 	if err != nil {
-		logx.FromContext(ctx).Debug().Err(err).Interface("check", ac).Msg("failed scope check, unable to determine access")
+		logx.FromContext(ctx).Debug().Err(err).Str("subject_id", caller.SubjectID).Str("organization_id", orgID).Msg("failed scope check, unable to determine access")
 
 		return privacy.Skip
 	}
@@ -185,6 +177,17 @@ func CheckSubjectScope(ctx context.Context, objectType string, relation string, 
 	}
 
 	return privacy.Skip
+}
+
+// checkOrgScope reports whether the subject holds the scoped relation on the organization
+func checkOrgScope(ctx context.Context, subjectID, subjectType, relation, orgID string) (bool, error) {
+	return utils.CheckAccess(ctx, utils.AuthzClientFromContext(ctx), fgax.AccessCheck{
+		SubjectID:   subjectID,
+		SubjectType: subjectType,
+		Relation:    relation,
+		ObjectType:  generated.TypeOrganization,
+		ObjectID:    orgID,
+	})
 }
 
 // supportUserAccess checks scopes for the support user and allows access based on specific scopes, denying all organization delete
