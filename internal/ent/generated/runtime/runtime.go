@@ -3556,6 +3556,8 @@ func init() {
 	identityholder.Hooks[14] = identityholderHooks[0]
 
 	identityholder.Hooks[15] = identityholderHooks[1]
+
+	identityholder.Hooks[16] = identityholderHooks[2]
 	identityholderMixinInters3 := identityholderMixin[3].Interceptors()
 	identityholderMixinInters8 := identityholderMixin[8].Interceptors()
 	identityholder.Interceptors[0] = identityholderMixinInters3[0]
