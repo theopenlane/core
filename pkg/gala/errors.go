@@ -20,6 +20,8 @@ var (
 	ErrListenerHandlerRequired = errors.New("gala: listener handler is required")
 	// ErrListenerHandlerConflict is returned when a listener sets both Handle and Schedule
 	ErrListenerHandlerConflict = errors.New("gala: listener handle and schedule are mutually exclusive")
+	// ErrListenerOutputConflict is returned when a second output listener is attached to a topic
+	ErrListenerOutputConflict = errors.New("gala: topic already has an output listener")
 	// ErrListenerScheduleStateRequired is returned when a scheduled listener is missing the State extractor
 	ErrListenerScheduleStateRequired = errors.New("gala: listener schedule state extractor is required")
 	// ErrListenerScheduleWrapRequired is returned when a scheduled listener is missing the Wrap builder

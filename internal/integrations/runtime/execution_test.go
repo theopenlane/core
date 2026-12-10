@@ -4,13 +4,16 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
 	"gotest.tools/v3/assert"
+	"gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/iam/auth"
 
+	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/openapi"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/integrations/operations"
@@ -382,10 +385,32 @@ func TestExecuteRuntimeOperationKeepsDispatchCaller(t *testing.T) {
 	}
 }
 
-// errTestHookFailed is the post-execution hook failure the runtime must log and not return
-var errTestHookFailed = errors.New("post execution hook failed")
+func TestExecuteResolvedOperationIngestResponseListsDeclaredSchemas(t *testing.T) {
+	t.Parallel()
 
-// errTestOperationFailed is the operation failure the post-execution hook tests report
+	reg := registry.New()
+	assert.NilError(t, reg.Register(types.Definition{ID: "ingest-def"}))
+
+	oc := types.NewOperationContext("org-1", "ingest-op", types.IntegrationSource{DefinitionID: "ingest-def", Runtime: true})
+	ctx := gala.WithOperationContext(context.Background(), oc)
+
+	response, result, err := NewForTesting(reg).executeResolvedOperation(ctx, nil, types.OperationRegistration{
+		Name:   "ingest-op",
+		Ingest: []types.IngestContract{{Schema: "Asset"}, {Schema: "Vulnerability"}},
+		IngestHandle: func(context.Context, types.OperationRequest) ([]types.IngestPayloadSet, error) {
+			return nil, nil
+		},
+	}, nil, false, operations.IngestOptions{})
+	assert.NilError(t, err)
+	assert.Equal(t, result.Persisted, 0)
+	assert.DeepEqual(t, result.Schemas, []string{"Asset", "Vulnerability"})
+
+	var decoded operations.IngestResult
+	assert.NilError(t, json.Unmarshal(response, &decoded))
+	assert.DeepEqual(t, decoded.Schemas, []string{"Asset", "Vulnerability"})
+}
+
+// errTestOperationFailed is the operation failure the operation handling tests report
 var errTestOperationFailed = errors.New("operation failed")
 
 // errTestNotFound is the missing-integration failure that cancels retries
@@ -398,46 +423,34 @@ func hookTestHandler(response json.RawMessage, err error) types.OperationHandler
 	}
 }
 
-func TestHandleOperationPostExecutionHookOutcome(t *testing.T) {
+func TestHandleOperationReturnsResponseAndFailure(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
 		name         string
 		handle       types.OperationHandler
-		policy       types.ExecutionPolicy
 		wantErr      error
-		wantFinal    bool
 		wantResponse string
 	}{
 		{
-			name:         "success is final and carries the response",
+			name:         "success returns the response",
 			handle:       hookTestHandler(json.RawMessage(`{"ok":true}`), nil),
-			wantFinal:    true,
 			wantResponse: `{"ok":true}`,
 		},
 		{
-			name:    "retryable failure is not final",
+			name:    "failure returns the operation error",
 			handle:  hookTestHandler(nil, errTestOperationFailed),
 			wantErr: errTestOperationFailed,
 		},
 		{
-			name:      "failure of a no-retry operation is final",
-			handle:    hookTestHandler(nil, errTestOperationFailed),
-			policy:    types.ExecutionPolicy{NoRetry: true},
-			wantErr:   errTestOperationFailed,
-			wantFinal: true,
+			name:    "not-found failure is returned as is",
+			handle:  hookTestHandler(nil, errTestNotFound),
+			wantErr: errTestNotFound,
 		},
 		{
-			name:      "not-found failure is final",
-			handle:    hookTestHandler(nil, errTestNotFound),
-			wantErr:   errTestNotFound,
-			wantFinal: true,
-		},
-		{
-			name:      "terminal failure is final",
-			handle:    hookTestHandler(nil, types.Terminal(errTestOperationFailed, "recipient rejected")),
-			wantErr:   errTestOperationFailed,
-			wantFinal: true,
+			name:    "terminal failure keeps its cause",
+			handle:  hookTestHandler(nil, types.Terminal(errTestOperationFailed, "recipient rejected")),
+			wantErr: errTestOperationFailed,
 		},
 	}
 
@@ -453,34 +466,47 @@ func TestHandleOperationPostExecutionHookOutcome(t *testing.T) {
 
 			rt := NewForTesting(reg)
 
-			var outcomes []OperationOutcome
-
-			rt.SetPostExecutionHook(func(_ context.Context, outcome OperationOutcome) error {
-				outcomes = append(outcomes, outcome)
-
-				return errTestHookFailed
-			})
-
 			envelope := operations.Envelope{
 				OperationContext: types.NewOperationContext("org-1", "hook-op", types.IntegrationSource{DefinitionID: "hook-def", Runtime: true}),
 				Config:           json.RawMessage(`{}`),
 			}
 
-			err := rt.HandleOperation(context.Background(), envelope, tc.policy)
+			response, err := rt.HandleOperation(context.Background(), envelope)
 
 			switch tc.wantErr {
 			case nil:
 				assert.NilError(t, err)
 			default:
 				assert.Assert(t, errors.Is(err, tc.wantErr), "got %v", err)
-				assert.Assert(t, !errors.Is(err, errTestHookFailed), "the hook failure must not be returned")
 			}
 
-			assert.Assert(t, len(outcomes) == 1, "expected one hook call, got %d", len(outcomes))
-			assert.Equal(t, outcomes[0].Final, tc.wantFinal)
-			assert.Equal(t, string(outcomes[0].Response), tc.wantResponse)
-			assert.Equal(t, outcomes[0].Envelope.Operation, "hook-op")
-			assert.Assert(t, errors.Is(outcomes[0].Err, tc.wantErr), "outcome error = %v", outcomes[0].Err)
+			assert.Equal(t, string(response), tc.wantResponse)
+		})
+	}
+}
+
+func TestExecutionRunResultContextErrors(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name       string
+		err        error
+		wantStatus enums.IntegrationRunStatus
+		wantError  string
+	}{
+		{name: "canceled", err: fmt.Errorf("aikido: unable to export issues: %w", context.Canceled), wantStatus: enums.IntegrationRunStatusCancelled, wantError: runInterruptedError + ": aikido: unable to export issues: context canceled"},
+		{name: "deadline", err: context.DeadlineExceeded, wantStatus: enums.IntegrationRunStatusFailed, wantError: runTimedOutError + ": context deadline exceeded"},
+		{name: "other", err: errors.New("boom"), wantStatus: enums.IntegrationRunStatusFailed, wantError: "boom"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			result := executionRunResult(true, nil, operations.IngestResult{}, tc.err)
+
+			assert.Check(t, cmp.Equal(tc.wantStatus, result.Status))
+			assert.Check(t, cmp.Equal(tc.wantError, result.Error))
 		})
 	}
 }

@@ -104,6 +104,10 @@ func (r *Runtime) Dispatch(ctx context.Context, req types.DispatchRequest) (type
 	emitCtx, headers := intobvs.EmitContext(ctx, oc)
 	headers.ScheduledAt = req.ScheduledAt
 
+	if caller, ok := gala.OperationContextFromContext(ctx); ok && len(caller.Following) > 0 {
+		emitCtx = gala.WithFollowing(emitCtx, caller.Following...)
+	}
+
 	if req.UniqueKey != "" {
 		headers.UniqueKey = req.UniqueKey
 		headers.UniqueOnce = req.UniqueOnce
