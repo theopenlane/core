@@ -320,7 +320,7 @@ func updateIdentityHolder(ctx context.Context, client *generated.Client, userID,
 
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Str("user_id", userID).
-		    Msg("failed to update is_openlane_user on identity holder")
+			Msg("failed to update is_openlane_user on identity holder")
 		return err
 	}
 
