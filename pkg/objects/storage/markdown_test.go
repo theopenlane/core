@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/theopenlane/core/v2/pkg/objects/storage"
+	"github.com/theopenlane/core/v2/pkg/placeholder"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 )
@@ -127,6 +128,7 @@ func TestFrontmatterFill(t *testing.T) {
 	tests := []struct {
 		name              string
 		input             string
+		known             placeholder.Variables
 		expectedVariables []storage.TemplateVariable
 		expected          string
 	}{
@@ -173,6 +175,7 @@ Ask the {{exception_approver}}. Remove access within {{access_removal_hours}} ho
 * kept
 {{/if}}
 {{unknown}} stays`,
+			known: placeholder.Variables{"company_name": "Acme"},
 			expectedVariables: []storage.TemplateVariable{
 				{Key: "exception_approver", Question: "Who approves exceptions to this policy?", Hint: "approver of exceptions, e.g., {{company_name}} IT Manager", Type: "text", Default: "IT Manager"},
 				{Key: "access_removal_hours", Question: "Within how many hours is access removed?", Type: "select", Options: []string{"24", "48"}, Default: "24"},
@@ -180,7 +183,7 @@ Ask the {{exception_approver}}. Remove access within {{access_removal_hours}} ho
 				{Key: "uses_masking", Question: "Do you mask data?", Type: "boolean", Default: "no"},
 				{Key: "admin_network", Question: "Must admins use a dedicated network?", Type: "boolean"},
 			},
-			expected: `Ask the &lt;approver of exceptions, e.g., {{company_name}} IT Manager&gt;. Remove access within 24 hours.
+			expected: `Ask the &lt;approver of exceptions, e.g., Acme IT Manager&gt;. Remove access within 24 hours.
 * use a VPN
 * kept
 {{unknown}} stays`,
@@ -214,9 +217,64 @@ Owned by {{owner}}, or {{owner|the CISO}}.`,
 			expected: "Owned by {{owner}}, or the CISO.",
 		},
 		{
+			name: "known values win over declared variables",
+			input: `---
+title: Access Control Policy
+variables:
+  - key: company_name
+    question: "What is your company called?"
+    type: text
+    default: "Example Co"
+  - key: monitoring_team
+    question: "Who monitors incidents?"
+    type: text
+    default: "{{company_name}} Support Team"
+---
+{{monitoring_team}} works for {{company_name}}.`,
+			known: placeholder.Variables{"company_name": "Acme"},
+			expectedVariables: []storage.TemplateVariable{
+				{Key: "company_name", Question: "What is your company called?", Type: "text", Default: "Example Co"},
+				{Key: "monitoring_team", Question: "Who monitors incidents?", Type: "text", Default: "{{company_name}} Support Team"},
+			},
+			expected: "Acme Support Team works for Acme.",
+		},
+		{
+			name: "known values toggle conditional blocks",
+			input: `---
+title: Information Security Policy
+variables:
+  - key: uses_vpn
+    question: "Do you require a VPN?"
+    type: boolean
+    default: true
+  - key: uses_masking
+    question: "Do you mask data?"
+    type: boolean
+    default: false
+---
+{{#if uses_vpn}}
+* use a VPN
+{{/if}}
+{{#if uses_masking}}
+* mask data
+{{/if}}`,
+			known: placeholder.Variables{"uses_vpn": "false", "uses_masking": "true"},
+			expectedVariables: []storage.TemplateVariable{
+				{Key: "uses_vpn", Question: "Do you require a VPN?", Type: "boolean", Default: "true"},
+				{Key: "uses_masking", Question: "Do you mask data?", Type: "boolean", Default: "false"},
+			},
+			expected: "* mask data\n",
+		},
+		{
 			name:     "no frontmatter is unchanged",
 			input:    "{{company_name}} reviews access on a {{frequency}} basis.",
 			expected: "{{company_name}} reviews access on a {{frequency}} basis.",
+		},
+		{
+			name:     "no frontmatter fills known values",
+			input:    "{{company_name}} reviews access on a {{frequency}} basis.",
+			known:    placeholder.Variables{"company_name": "Acme"},
+			expected: "Acme reviews access on a {{frequency}} basis.",
 		},
 	}
 
@@ -229,7 +287,7 @@ Owned by {{owner}}, or {{owner|the CISO}}.`,
 				assert.Check(t, is.DeepEqual(tt.expectedVariables, fm.Variables))
 			}
 
-			assert.Check(t, is.Equal(tt.expected, fm.Fill(string(body))))
+			assert.Check(t, is.Equal(tt.expected, fm.Fill(string(body), tt.known)))
 		})
 	}
 }

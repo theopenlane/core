@@ -25,6 +25,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/pkg/objects"
 	"github.com/theopenlane/core/v2/pkg/objects/storage"
+	"github.com/theopenlane/core/v2/pkg/placeholder"
 	"github.com/theopenlane/core/v2/pkg/urlx"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/logx"
@@ -223,7 +224,7 @@ func importFileToSchema[T importSchemaMutation](ctx context.Context, m T, update
 		orgName = org.Name
 	}
 
-	details = updatePlaceholderText(parsedContent.Frontmatter.Fill(details), orgName)
+	details = parsedContent.Frontmatter.Fill(details, placeholder.Variables{companyVariable: orgNameOrDefault(orgName)})
 
 	m.SetDetails(p.Sanitize(details))
 
@@ -438,16 +439,16 @@ func filenameToTitle(filename string) string {
 }
 
 const (
-	companyPlaceholder = "{{company_name}}"
+	companyVariable = "company_name"
 )
 
-// updatePlaceholderText replaces the company placeholder in details with the provided organization name
-func updatePlaceholderText(details string, orgName string) string {
+// orgNameOrDefault returns the organization name used for the company placeholder, or a default when it is empty
+func orgNameOrDefault(orgName string) string {
 	if orgName == "" {
 		log.Warn().Msg("organization name is empty, using default placeholder value")
 
-		orgName = "[Company Name]"
+		return "[Company Name]"
 	}
 
-	return strings.ReplaceAll(details, companyPlaceholder, orgName)
+	return orgName
 }

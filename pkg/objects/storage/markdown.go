@@ -48,11 +48,11 @@ type TemplateVariable struct {
 // variableTypeBoolean is the TemplateVariable type that toggles {{#if key}} blocks
 const variableTypeBoolean = "boolean"
 
-// Fill renders the declared variables in body for an imported document, each {{key}} becomes its <hint> fill-in
-// prompt, or its default when there is no hint, and {{#if key}} blocks follow their boolean default
-func (fm *Frontmatter) Fill(body string) string {
+// Fill renders body for an imported document, each declared {{key}} becomes its <hint> fill-in prompt, or its default
+// when there is no hint, {{#if key}} blocks follow their boolean value, and known values such as the company name win
+func (fm *Frontmatter) Fill(body string, known placeholder.Variables) string {
 	if fm == nil {
-		return body
+		return known.FillText(body)
 	}
 
 	values := placeholder.Variables{}
@@ -60,7 +60,12 @@ func (fm *Frontmatter) Fill(body string) string {
 
 	for _, v := range fm.Variables {
 		if v.Type == variableTypeBoolean {
-			enabled, err := strconv.ParseBool(v.Default)
+			value := v.Default
+			if answer, ok := known[v.Key]; ok {
+				value = answer
+			}
+
+			enabled, err := strconv.ParseBool(value)
 			conditions[v.Key] = err == nil && enabled
 
 			continue
@@ -68,13 +73,13 @@ func (fm *Frontmatter) Fill(body string) string {
 
 		switch {
 		case v.Hint != "":
-			values[v.Key] = "&lt;" + v.Hint + "&gt;"
+			values[v.Key] = "&lt;" + known.FillText(v.Hint) + "&gt;"
 		case v.Default != "":
-			values[v.Key] = v.Default
+			values[v.Key] = known.FillText(v.Default)
 		}
 	}
 
-	return values.FillText(conditions.Render(body))
+	return values.With(known).FillText(conditions.Render(body))
 }
 
 // ParseFrontmatter extracts YAML frontmatter and returns (metadata, content, error)
