@@ -33,11 +33,23 @@ type Cloner struct {
 	RequiredModules []models.OrgModule
 	// SkipProgramAccess skips the caller's edit check on the program, for callers that created the program themselves
 	SkipProgramAccess bool
+	// EmitTemplateMappings schedules mappings for source templates after cloning succeeds.
+	EmitTemplateMappings func(ctx context.Context, controlIDs []string, programID *string) error
 }
 
 // FromStandard clones all controls from a standard into an organization
 // if the controls already exist in the organization, they will not be cloned again
 func (c Cloner) FromStandard(ctx context.Context, filters CloneFilterOptions, programID *string) ([]*generated.Control, error) {
+	sourceControls, err := c.SourceControlsFromStandard(ctx, filters)
+	if err != nil {
+		return nil, err
+	}
+
+	return c.Controls(ctx, sourceControls, programID)
+}
+
+// SourceControlsFromStandard loads the controls and subcontrols from the accessible standard selected by the filters.
+func (c Cloner) SourceControlsFromStandard(ctx context.Context, filters CloneFilterOptions) ([]*generated.Control, error) {
 	// first check if the standard exists
 	std, err := findStandard(ctx, c.DB, filters)
 	if err != nil {
@@ -65,7 +77,7 @@ func (c Cloner) FromStandard(ctx context.Context, filters CloneFilterOptions, pr
 		return nil, err
 	}
 
-	return c.Controls(ctx, sourceControls, programID)
+	return sourceControls, nil
 }
 
 // Controls clones the given controls into the organization in the context
@@ -161,7 +173,20 @@ func (c Cloner) Controls(ctx context.Context, controlsToClone []*generated.Contr
 		return nil, err
 	}
 
-	return query.All(readCtx)
+	clonedControls, err := query.All(readCtx)
+	if err != nil || c.EmitTemplateMappings == nil {
+		return clonedControls, err
+	}
+
+	var templateIDs []string
+
+	for _, source := range controlsToClone {
+		if IsOpenlaneBaseControl(source) {
+			templateIDs = append(templateIDs, source.ID)
+		}
+	}
+
+	return clonedControls, c.EmitTemplateMappings(ctx, templateIDs, programID)
 }
 
 // checkRequiredModules returns a permission error when the organization lacks the cloner's required modules

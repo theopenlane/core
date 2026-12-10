@@ -8,7 +8,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/stripe/stripe-go/v86"
+	"github.com/stripe/stripe-go/v87"
 	"github.com/theopenlane/utils/cli/tables"
 	"github.com/urfave/cli/v3"
 

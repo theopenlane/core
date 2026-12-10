@@ -235,7 +235,6 @@ func (r Review) Edges() []ent.Edge {
 			t:          Note.Type,
 			comment:    "discussion threads captured during the review",
 			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(Note{}.Name()),
 				entx.CSVRef().FromColumn("Comment").CreateChild("text"),
 			},
 		}),
@@ -278,8 +277,8 @@ func (r Review) Mixin() []ent.Mixin {
 			newGroupPermissionsMixin(withSkipViewPermissions(), withGroupPermissionsInterceptor()),
 			newResponsibilityMixin(r, withInternalOwner(), withDelegate(), withReviewedBy()),
 			mixin.NewSystemOwnedMixin(mixin.SkipTupleCreation()),
-			newCustomEnumMixin(r),
-			newCustomEnumMixin(r, withEnumFieldName("classification")),
+			newCustomEnumMixin(r, withGroupByEnum()),
+			newCustomEnumMixin(r, withEnumFieldName("classification"), withGroupByEnum()),
 			newCustomEnumMixin(r, withEnumFieldName("state")),
 			newCustomEnumMixin(r, withEnumFieldName("environment"), withGlobalEnum()),
 			newCustomEnumMixin(r, withEnumFieldName("scope"), withGlobalEnum()),

@@ -188,7 +188,11 @@ func (p PersonalAccessToken) Interceptors() []ent.Interceptor {
 // Policy of the PersonalAccessToken
 func (p PersonalAccessToken) Policy() ent.Policy {
 	return privacy.Policy{
+		Query: privacy.QueryPolicy{
+			rule.DenyIfOAuthAppQuery(),
+		},
 		Mutation: privacy.MutationPolicy{
+			rule.DenyIfOAuthApp(),
 			rule.RequirePaymentMethod(),
 			rule.DenyIfMissingAllModules(),
 			rule.AllowMutationAfterApplyingUserOwnerFilter(),

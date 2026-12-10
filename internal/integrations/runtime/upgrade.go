@@ -15,9 +15,9 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/integration"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationwebhook"
+	"github.com/theopenlane/core/v2/internal/ent/tx"
 	"github.com/theopenlane/core/v2/internal/integrations/operations"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
-	"github.com/theopenlane/core/v2/internal/workflows"
 	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/jsonx"
 	"github.com/theopenlane/utils/mapx"
@@ -131,7 +131,7 @@ func (r *Runtime) upgradeInstallation(ctx context.Context, installation *ent.Int
 		}
 	}
 
-	claimed, err := workflows.WithTx(ctx, r.DB(), nil, func(ctx context.Context, tx *ent.Tx) (bool, error) {
+	claimed, err := tx.WithTx(ctx, r.DB(), func(ctx context.Context, tx *ent.Tx) (bool, error) {
 		return r.persistUpgrade(ctx, tx, req, def, &next, records, credentials, nextState.CredentialRef)
 	})
 	if err != nil {

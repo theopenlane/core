@@ -106,7 +106,6 @@ func (i InternalPolicy) Edges() []ent.Edge {
 			t:          Note.Type,
 			comment:    "conversations related to the policy",
 			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(Note{}.Name()),
 				entx.FieldWorkflowEligible(),
 				entx.CSVRef().FromColumn("Comment").CreateChild("text"),
 			},
@@ -170,7 +169,11 @@ func (i InternalPolicy) Mixin() []ent.Mixin {
 			newProvenanceMixin(i),
 			// all policies must be associated to an organization
 			// unless they are system owned to be used as templates
-			newOrgOwnedMixin(i),
+			newOrgOwnedMixin(
+				i,
+				withFilterQueryResults[generated.InternalPolicy](),
+				withSkipFilterInterceptor(interceptors.SkipAllQuery|interceptors.SkipIDsQuery),
+			),
 			mixin.NewSystemOwnedMixin(mixin.SkipTupleCreation()),
 			// add group edit permissions to the procedure
 			newGroupPermissionsMixin(withSkipViewPermissions(), withGroupPermissionsInterceptor(), withWorkflowGroupEdges()),
@@ -216,15 +219,6 @@ func (InternalPolicy) Hooks() []ent.Hook {
 			hooks.OrgOwnedTuplesHook(),
 			ent.OpCreate,
 		),
-	}
-}
-
-// Interceptors of the InternalPolicy
-func (InternalPolicy) Interceptors() []ent.Interceptor {
-	return []ent.Interceptor{
-		// policies are org owned with blocked groups filtered at the SQL level by GroupPermissionsMixin;
-		// skip the FGA batch check on list/IDs queries since org membership implies view access
-		interceptors.FilterQueryResults[generated.InternalPolicy](nil, interceptors.SkipQueryOps(interceptors.SkipAllQuery|interceptors.SkipIDsQuery)),
 	}
 }
 

@@ -183,10 +183,7 @@ func (t TrustCenterNDARequest) Edges() []ent.Edge {
 		}),
 		edge.To("approved_by_user", User.Type).
 			Field("approved_by_user_id").
-			Unique().
-			Annotations(
-				accessmap.EdgeAuthCheck(User{}.Name()),
-			),
+			Unique(),
 	}
 }
 

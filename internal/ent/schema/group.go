@@ -18,7 +18,6 @@ import (
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
-	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
 	"github.com/theopenlane/entx/accessmap"
@@ -212,7 +211,7 @@ func (g Group) Mixin() []ent.Mixin {
 		prefix: "GRP",
 		additionalMixins: []ent.Mixin{
 			newProvenanceMixin(g, withoutExternalIDIndex()),
-			newOrgOwnedMixin(g),
+			newOrgOwnedMixin(g, withFilterQueryResults[generated.Group]()),
 			// Add the reverse edges for m:m relationships permissions based on the groups
 			newGroupPermissionsEdgesMixin(
 				withEdges(Program{}, Report{}, Risk{}, ControlObjective{}, Narrative{}, ControlImplementation{}, ActionPlan{}, Platform{}, Campaign{}),
@@ -268,13 +267,6 @@ func (g Group) Annotations() []schema.Annotation {
 		entx.IntegrationMappingSchema().
 			StockPersist().
 			LookupAlternative("name"),
-	}
-}
-
-// Interceptors of the Group
-func (g Group) Interceptors() []ent.Interceptor {
-	return []ent.Interceptor{
-		interceptors.FilterQueryResults[generated.Group](nil),
 	}
 }
 

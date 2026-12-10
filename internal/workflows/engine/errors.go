@@ -113,4 +113,6 @@ var (
 	ErrReviewNoTargets = errors.New("review action has no resolved targets")
 	// ErrFailedToLoadWorkflowDefinition is returned when the workflow definition cannot be loaded for an instance
 	ErrFailedToLoadWorkflowDefinition = errors.New("failed to load workflow definition")
+	// ErrNilClient is returned when a workflow helper requires a client
+	ErrNilClient = errors.New("workflow client is required")
 )
