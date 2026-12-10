@@ -146,6 +146,11 @@ func OauthGrantID(v string) predicate.OauthToken {
 	return predicate.OauthToken(sql.FieldEQ(FieldOauthGrantID, v))
 }
 
+// ParentTokenID applies equality check predicate on the "parent_token_id" field. It's identical to ParentTokenIDEQ.
+func ParentTokenID(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEQ(FieldParentTokenID, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.OauthToken {
 	return predicate.OauthToken(sql.FieldEQ(FieldCreatedAt, v))
@@ -1244,6 +1249,81 @@ func OauthGrantIDEqualFold(v string) predicate.OauthToken {
 // OauthGrantIDContainsFold applies the ContainsFold predicate on the "oauth_grant_id" field.
 func OauthGrantIDContainsFold(v string) predicate.OauthToken {
 	return predicate.OauthToken(sql.FieldContainsFold(FieldOauthGrantID, v))
+}
+
+// ParentTokenIDEQ applies the EQ predicate on the "parent_token_id" field.
+func ParentTokenIDEQ(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEQ(FieldParentTokenID, v))
+}
+
+// ParentTokenIDNEQ applies the NEQ predicate on the "parent_token_id" field.
+func ParentTokenIDNEQ(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNEQ(FieldParentTokenID, v))
+}
+
+// ParentTokenIDIn applies the In predicate on the "parent_token_id" field.
+func ParentTokenIDIn(vs ...string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldIn(FieldParentTokenID, vs...))
+}
+
+// ParentTokenIDNotIn applies the NotIn predicate on the "parent_token_id" field.
+func ParentTokenIDNotIn(vs ...string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNotIn(FieldParentTokenID, vs...))
+}
+
+// ParentTokenIDGT applies the GT predicate on the "parent_token_id" field.
+func ParentTokenIDGT(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldGT(FieldParentTokenID, v))
+}
+
+// ParentTokenIDGTE applies the GTE predicate on the "parent_token_id" field.
+func ParentTokenIDGTE(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldGTE(FieldParentTokenID, v))
+}
+
+// ParentTokenIDLT applies the LT predicate on the "parent_token_id" field.
+func ParentTokenIDLT(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldLT(FieldParentTokenID, v))
+}
+
+// ParentTokenIDLTE applies the LTE predicate on the "parent_token_id" field.
+func ParentTokenIDLTE(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldLTE(FieldParentTokenID, v))
+}
+
+// ParentTokenIDContains applies the Contains predicate on the "parent_token_id" field.
+func ParentTokenIDContains(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldContains(FieldParentTokenID, v))
+}
+
+// ParentTokenIDHasPrefix applies the HasPrefix predicate on the "parent_token_id" field.
+func ParentTokenIDHasPrefix(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldHasPrefix(FieldParentTokenID, v))
+}
+
+// ParentTokenIDHasSuffix applies the HasSuffix predicate on the "parent_token_id" field.
+func ParentTokenIDHasSuffix(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldHasSuffix(FieldParentTokenID, v))
+}
+
+// ParentTokenIDIsNil applies the IsNil predicate on the "parent_token_id" field.
+func ParentTokenIDIsNil() predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldIsNull(FieldParentTokenID))
+}
+
+// ParentTokenIDNotNil applies the NotNil predicate on the "parent_token_id" field.
+func ParentTokenIDNotNil() predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNotNull(FieldParentTokenID))
+}
+
+// ParentTokenIDEqualFold applies the EqualFold predicate on the "parent_token_id" field.
+func ParentTokenIDEqualFold(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEqualFold(FieldParentTokenID, v))
+}
+
+// ParentTokenIDContainsFold applies the ContainsFold predicate on the "parent_token_id" field.
+func ParentTokenIDContainsFold(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldContainsFold(FieldParentTokenID, v))
 }
 
 // HasOauthGrant applies the HasEdge predicate on the "oauth_grant" edge.

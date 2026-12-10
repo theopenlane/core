@@ -89,6 +89,17 @@ func Consume(ctx context.Context, client *ent.Client, id string) (bool, error) {
 	return n == 1, err
 }
 
+// RevokeToken consumes an access token and every token exchanged from it
+func RevokeToken(ctx context.Context, client *ent.Client, id string) error {
+	return client.OauthToken.Update().
+		Where(
+			oauthtoken.Or(oauthtoken.ID(id), oauthtoken.ParentTokenID(id)),
+			oauthtoken.ConsumedAtIsNil(),
+		).
+		SetConsumedAt(time.Now()).
+		Exec(ctx)
+}
+
 // RevokeGrantTokens consumes every outstanding code, access token, and refresh token under a grant
 func RevokeGrantTokens(ctx context.Context, client *ent.Client, grantID string) error {
 	return client.OauthToken.Update().

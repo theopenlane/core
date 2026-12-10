@@ -761,7 +761,7 @@ func (h *Handler) OAuthRevokeHandler(ctx echo.Context) error {
 		return ctx.String(http.StatusOK, "")
 	}
 
-	if _, err := store.Consume(auth.WithInternalOperationContext(reqCtx), h.DBClient, token.ID); err != nil {
+	if err := store.RevokeToken(auth.WithInternalOperationContext(reqCtx), h.DBClient, token.ID); err != nil {
 		logx.FromContext(reqCtx).Error().Err(err).Msg("oauth revoke: unable to revoke token")
 	}
 
@@ -860,7 +860,7 @@ func (h *Handler) exchangeOAuthSubjectToken(ctx context.Context, authorization s
 		return nil, iamoauth.NewError(iamoauth.ErrCodeServerError, "unable to exchange token")
 	}
 
-	if err := create.SetClientID(subject.ClientID).SetResource(resource).SetScopes(grant.Scopes).SetUserID(subject.UserID).SetOauthGrantID(grant.ID).SetExpiresAt(subject.ExpiresAt).Exec(ctx); err != nil {
+	if err := create.SetClientID(subject.ClientID).SetResource(resource).SetScopes(grant.Scopes).SetUserID(subject.UserID).SetOauthGrantID(grant.ID).SetParentTokenID(subject.ID).SetExpiresAt(subject.ExpiresAt).Exec(ctx); err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("oauth token exchange: unable to store token")
 
 		return nil, iamoauth.NewError(iamoauth.ErrCodeServerError, "unable to exchange token")

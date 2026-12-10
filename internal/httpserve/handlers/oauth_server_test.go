@@ -28,6 +28,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/httpserve/handlers"
 	"github.com/theopenlane/core/v2/internal/oauthserver"
+	"github.com/theopenlane/core/v2/internal/oauthserver/store"
 	"github.com/theopenlane/core/v2/pkg/middleware/transaction"
 )
 
@@ -617,4 +618,63 @@ func TestOAuthTokenExchange(t *testing.T) {
 			assert.Check(t, is.Equal(tc.expectedError, oerr.Code))
 		})
 	}
+}
+
+func revokeOAuthToken(t *testing.T, h *handlers.Handler, clientID, token string) {
+	t.Helper()
+
+	form := url.Values{iamoauth.ParamToken: {token}, iamoauth.ParamClientID: {clientID}}
+	req := httptest.NewRequest(http.MethodPost, iamoauth.RevokePath, strings.NewReader(form.Encode()))
+	req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationForm)
+
+	rec := httptest.NewRecorder()
+	tx := &transaction.Client{EntDBClient: h.DBClient}
+	assert.NilError(t, tx.Middleware(h.OAuthRevokeHandler)(echo.New().NewContext(req, rec)))
+	assert.Check(t, is.Equal(http.StatusOK, rec.Code))
+}
+
+func TestOAuthRevokeExchangedToken(t *testing.T) {
+	suite := suite.setupParallelTest(t)
+
+	user := suite.userBuilder(context.Background())
+	suite.enableModules(user.ID, user.OrganizationID, []models.OrgModule{models.CatalogBaseModule, models.CatalogMCPAddon})
+
+	issuer := newTestOAuthTokenIssuer(t)
+	h := &handlers.Handler{DBClient: suite.db, OAuthTokens: issuer, OAuthServerConfig: testOAuthServerConfig}
+
+	ctx := ent.NewContext(user.UserCtx, suite.db)
+	client := &iamoauth.Client{ID: "https://" + ulids.New().String() + ".example.com/client.json", Name: "test app"}
+
+	grant, err := h.UpsertOAuthGrant(ctx, user.OrganizationID, user.ID, client, enums.OAuthGrantKindOrganization, enums.OAuthAccessLevelRead, []string{oauthserver.ScopeRead})
+	assert.NilError(t, err)
+
+	t.Cleanup(func() {
+		_, err := suite.db.OauthGrant.Delete().Where(oauthgrant.ClientID(client.ID)).Exec(auth.WithInternalOperationContext(ctx))
+		assert.NilError(t, err)
+	})
+
+	mcpTokens, err := h.IssueOAuthTokens(auth.WithInternalOperationContext(ctx), grant, testMCPResource)
+	assert.NilError(t, err)
+
+	code, body := exchangeOAuthToken(t, h, "Bearer "+testMCPIntrospectionSecret, url.Values{
+		handlers.ParamSubjectToken:     {mcpTokens.AccessToken},
+		handlers.ParamSubjectTokenType: {handlers.TokenTypeAccessToken},
+	})
+	assert.Assert(t, is.Equal(http.StatusOK, code), string(body))
+
+	var exchanged handlers.OAuthExchangeResponse
+	assert.NilError(t, json.Unmarshal(body, &exchanged))
+
+	readCtx := auth.WithInternalReadCrossOrgContext(context.Background())
+
+	_, err = store.Redeem(readCtx, suite.db, issuer, exchanged.AccessToken, iamoauth.KindAccess)
+	assert.NilError(t, err)
+
+	revokeOAuthToken(t, h, client.ID, mcpTokens.AccessToken)
+
+	_, err = store.Redeem(readCtx, suite.db, issuer, mcpTokens.AccessToken, iamoauth.KindAccess)
+	assert.Check(t, is.ErrorIs(err, store.ErrTokenConsumed))
+
+	_, err = store.Redeem(readCtx, suite.db, issuer, exchanged.AccessToken, iamoauth.KindAccess)
+	assert.Check(t, is.ErrorIs(err, store.ErrTokenConsumed))
 }
