@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"gotest.tools/v3/assert"
+	is "gotest.tools/v3/assert/cmp"
 )
 
 func TestVariablesFill(t *testing.T) {
@@ -51,7 +52,7 @@ func TestVariablesFillText(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			assert.Equal(t, tc.expected, variables.FillText(tc.doc))
+			assert.Check(t, is.Equal(tc.expected, variables.FillText(tc.doc)))
 		})
 	}
 }
@@ -70,12 +71,13 @@ func TestConditionsRender(t *testing.T) {
 		{name: "block at end of document", doc: "a\n{{#if uses_masking}}\nb\n{{/if}}", expected: "a\n"},
 		{name: "crlf line endings", doc: "a\r\n{{#if uses_masking}}\r\nb\r\n{{/if}}\r\nc", expected: "a\r\nc"},
 		{name: "several blocks", doc: "{{#if uses_vpn}}\na\n{{/if}}\n{{#if uses_masking}}\nb\n{{/if}}\nc", expected: "a\nc"},
+		{name: "spaces around tags", doc: "a\n  {{#if uses_masking}} \nb\n\t{{/if}}  \nc", expected: "a\nc"},
 		{name: "inline tags are untouched", doc: "x {{#if uses_masking}}y{{/if}}\nz", expected: "x {{#if uses_masking}}y{{/if}}\nz"},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			assert.Equal(t, tc.expected, conditions.Render(tc.doc))
+			assert.Check(t, is.Equal(tc.expected, conditions.Render(tc.doc)))
 		})
 	}
 }

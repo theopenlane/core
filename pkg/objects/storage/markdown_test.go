@@ -124,7 +124,15 @@ func TestParseFrontmatter(t *testing.T) {
 }
 
 func TestFrontmatterFill(t *testing.T) {
-	input := `---
+	tests := []struct {
+		name              string
+		input             string
+		expectedVariables []storage.TemplateVariable
+		expected          string
+	}{
+		{
+			name: "variables and conditional blocks",
+			input: `---
 title: Access Control Policy
 variables:
   - key: exception_approver
@@ -164,32 +172,64 @@ Ask the {{exception_approver}}. Remove access within {{access_removal_hours}} ho
 {{#if undeclared}}
 * kept
 {{/if}}
-{{unknown}} stays`
-
-	fm, body, err := storage.ParseFrontmatter([]byte(input))
-	assert.NilError(t, err)
-
-	expectedVariables := []storage.TemplateVariable{
-		{Key: "exception_approver", Question: "Who approves exceptions to this policy?", Hint: "approver of exceptions, e.g., {{company_name}} IT Manager", Type: "text", Default: "IT Manager"},
-		{Key: "access_removal_hours", Question: "Within how many hours is access removed?", Type: "select", Options: []string{"24", "48"}, Default: "24"},
-		{Key: "uses_vpn", Question: "Do you require a VPN?", Type: "boolean", Default: "true"},
-		{Key: "uses_masking", Question: "Do you mask data?", Type: "boolean", Default: "no"},
-		{Key: "admin_network", Question: "Must admins use a dedicated network?", Type: "boolean"},
-	}
-
-	assert.Check(t, is.Equal("Access Control Policy", fm.Title))
-	assert.Check(t, is.DeepEqual(expectedVariables, fm.Variables))
-
-	expected := `Ask the &lt;approver of exceptions, e.g., {{company_name}} IT Manager&gt;. Remove access within 24 hours.
+{{unknown}} stays`,
+			expectedVariables: []storage.TemplateVariable{
+				{Key: "exception_approver", Question: "Who approves exceptions to this policy?", Hint: "approver of exceptions, e.g., {{company_name}} IT Manager", Type: "text", Default: "IT Manager"},
+				{Key: "access_removal_hours", Question: "Within how many hours is access removed?", Type: "select", Options: []string{"24", "48"}, Default: "24"},
+				{Key: "uses_vpn", Question: "Do you require a VPN?", Type: "boolean", Default: "true"},
+				{Key: "uses_masking", Question: "Do you mask data?", Type: "boolean", Default: "no"},
+				{Key: "admin_network", Question: "Must admins use a dedicated network?", Type: "boolean"},
+			},
+			expected: `Ask the &lt;approver of exceptions, e.g., {{company_name}} IT Manager&gt;. Remove access within 24 hours.
 * use a VPN
 * kept
-{{unknown}} stays`
+{{unknown}} stays`,
+		},
+		{
+			name: "frontmatter without variables is unchanged",
+			input: `---
+title: Access Control Policy
+satisfies:
+  SOC 2:
+    - CC6.1
+tags:
+  - security
+---
+{{company_name}} reviews access on a {{frequency}} basis, escalating to &lt;IR Team&gt;.`,
+			expected: "{{company_name}} reviews access on a {{frequency}} basis, escalating to &lt;IR Team&gt;.",
+		},
+		{
+			name: "variable without hint or default keeps its placeholder",
+			input: `---
+title: Access Control Policy
+variables:
+  - key: owner
+    question: "Who owns this policy?"
+    type: text
+---
+Owned by {{owner}}, or {{owner|the CISO}}.`,
+			expectedVariables: []storage.TemplateVariable{
+				{Key: "owner", Question: "Who owns this policy?", Type: "text"},
+			},
+			expected: "Owned by {{owner}}, or the CISO.",
+		},
+		{
+			name:     "no frontmatter is unchanged",
+			input:    "{{company_name}} reviews access on a {{frequency}} basis.",
+			expected: "{{company_name}} reviews access on a {{frequency}} basis.",
+		},
+	}
 
-	assert.Check(t, is.Equal(expected, fm.Fill(string(body))))
-}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fm, body, err := storage.ParseFrontmatter([]byte(tt.input))
+			assert.NilError(t, err)
 
-func TestFrontmatterFillNil(t *testing.T) {
-	var fm *storage.Frontmatter
+			if fm != nil {
+				assert.Check(t, is.DeepEqual(tt.expectedVariables, fm.Variables))
+			}
 
-	assert.Check(t, is.Equal("{{key}}", fm.Fill("{{key}}")))
+			assert.Check(t, is.Equal(tt.expected, fm.Fill(string(body))))
+		})
+	}
 }

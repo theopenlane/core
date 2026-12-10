@@ -12,8 +12,9 @@ import (
 // carrying a default as {{name|default}}, the default kept with its leading bar
 var variablePattern = regexp.MustCompile(`\{\{([A-Za-z][A-Za-z0-9_.]*)([+-]\d+)?(\|[^{}]*)?\}\}`)
 
-// conditionalPattern matches a {{#if name}} ... {{/if}} block whose tags each sit on their own line, nesting is not supported
-var conditionalPattern = regexp.MustCompile(`(?ms)^\{\{#if ([A-Za-z][A-Za-z0-9_.]*)\}\}\r?\n(.*?)^\{\{/if\}\}(?:\r?\n|\z)`)
+// conditionalPattern matches a {{#if name}} ... {{/if}} block whose tags each sit on their own line, spaces around a
+// tag allowed, nesting is not supported
+var conditionalPattern = regexp.MustCompile(`(?ms)^[ \t]*\{\{#if ([A-Za-z][A-Za-z0-9_.]*)\}\}[ \t]*\r?\n(.*?)^[ \t]*\{\{/if\}\}[ \t]*(?:\r?\n|\z)`)
 
 // Variables are the values that fill {{name}}, {{name+N}} and {{name|default}} placeholders
 type Variables map[string]string

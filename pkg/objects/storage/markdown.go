@@ -66,9 +66,11 @@ func (fm *Frontmatter) Fill(body string) string {
 			continue
 		}
 
-		values[v.Key] = v.Default
-		if v.Hint != "" {
+		switch {
+		case v.Hint != "":
 			values[v.Key] = "&lt;" + v.Hint + "&gt;"
+		case v.Default != "":
+			values[v.Key] = v.Default
 		}
 	}
 
