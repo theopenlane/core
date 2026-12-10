@@ -227,25 +227,16 @@ func (s Platform) Edges() []ent.Edge {
 			fromSchema: s,
 			name:       "architecture_diagrams",
 			t:          File.Type,
-			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(File{}.Name()),
-			},
 		}),
 		edgeToWithPagination(&edgeDefinition{
 			fromSchema: s,
 			name:       "data_flow_diagrams",
 			t:          File.Type,
-			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(File{}.Name()),
-			},
 		}),
 		edgeToWithPagination(&edgeDefinition{
 			fromSchema: s,
 			name:       "trust_boundary_diagrams",
 			t:          File.Type,
-			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(File{}.Name()),
-			},
 		}),
 		defaultEdgeToWithPagination(s, Risk{}),
 		defaultEdgeToWithPagination(s, Control{}),
@@ -276,7 +267,6 @@ func (s Platform) Edges() []ent.Edge {
 			name:       "source_assets",
 			t:          Asset.Type,
 			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(Asset{}.Name()),
 				entx.CSVRef().FromColumn("SourceAssetNames").MatchOn("name"),
 			},
 		}),
@@ -285,7 +275,6 @@ func (s Platform) Edges() []ent.Edge {
 			name:       "source_entities",
 			t:          Entity.Type,
 			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(Entity{}.Name()),
 				entx.CSVRef().FromColumn("SourceEntityNames").MatchOn("name"),
 			},
 		}),
@@ -294,7 +283,6 @@ func (s Platform) Edges() []ent.Edge {
 			name:       "out_of_scope_assets",
 			t:          Asset.Type,
 			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(Asset{}.Name()),
 				entx.CSVRef().FromColumn("OutOfScopeAssetNames").MatchOn("name"),
 			},
 		}),
@@ -303,7 +291,6 @@ func (s Platform) Edges() []ent.Edge {
 			name:       "out_of_scope_vendors",
 			t:          Entity.Type,
 			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(Entity{}.Name()),
 				entx.CSVRef().FromColumn("OutOfScopeVendorNames").MatchOn("name"),
 			},
 		}),

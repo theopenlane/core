@@ -122,24 +122,18 @@ func (t TrustCenter) Mixin() []ent.Mixin {
 func (t TrustCenter) Edges() []ent.Edge {
 	return []ent.Edge{
 		uniqueEdgeTo(&edgeDefinition{
-			fromSchema: t,
-			edgeSchema: CustomDomain{},
-			field:      "custom_domain_id",
-			required:   false,
-			immutable:  false,
-			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(CustomDomain{}.Name()),
-			},
+			fromSchema:    t,
+			edgeSchema:    CustomDomain{},
+			field:         "custom_domain_id",
+			required:      false,
+			immutable:     false,
 			cascadeDelete: "TrustCenterID",
 		}),
 		uniqueEdgeTo(&edgeDefinition{
-			fromSchema: t,
-			t:          CustomDomain.Type,
-			name:       "preview_domain",
-			field:      "preview_domain_id",
-			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(CustomDomain{}.Name()),
-			},
+			fromSchema:    t,
+			t:             CustomDomain.Type,
+			name:          "preview_domain",
+			field:         "preview_domain_id",
 			cascadeDelete: "TrustCenterID",
 		}),
 		uniqueEdgeTo(&edgeDefinition{
@@ -200,13 +194,10 @@ func (t TrustCenter) Edges() []ent.Edge {
 			cascadeDelete: "TrustCenter",
 		}),
 		edgeToWithPagination(&edgeDefinition{
-			fromSchema: t,
-			name:       "posts",
-			t:          Note.Type,
-			comment:    "posts for the trust center feed",
-			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(Note{}.Name()),
-			},
+			fromSchema:    t,
+			name:          "posts",
+			t:             Note.Type,
+			comment:       "posts for the trust center feed",
 			cascadeDelete: "TrustCenter",
 		}),
 		edgeToWithPagination(&edgeDefinition{

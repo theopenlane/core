@@ -363,7 +363,6 @@ func (g GroupPermissionsEdgesMixin) Edges() []ent.Edge {
 					entgql.RelayConnection(),
 					entgql.QueryField(),
 					entgql.MultiOrder(),
-					accessmap.EdgeAuthCheck(sch.Name()),
 				),
 			edge.From(fmt.Sprintf("%s_blocked_groups", sch.Name()), sch.GetType()).
 				Ref("blocked_groups").
@@ -371,7 +370,6 @@ func (g GroupPermissionsEdgesMixin) Edges() []ent.Edge {
 					entgql.RelayConnection(),
 					entgql.QueryField(),
 					entgql.MultiOrder(),
-					accessmap.EdgeAuthCheck(sch.Name()),
 				),
 		}
 
@@ -385,7 +383,6 @@ func (g GroupPermissionsEdgesMixin) Edges() []ent.Edge {
 					entgql.RelayConnection(),
 					entgql.QueryField(),
 					entgql.MultiOrder(),
-					accessmap.EdgeAuthCheck(sch.Name()),
 				)
 
 			edges = append(edges, viewerEdge)

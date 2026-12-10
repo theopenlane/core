@@ -108,7 +108,6 @@ func (p Procedure) Edges() []ent.Edge {
 			t:          Note.Type,
 			comment:    "conversations related to the procedure",
 			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(Note{}.Name()),
 				entx.FieldWorkflowEligible(),
 				entx.CSVRef().FromColumn("Comment").CreateChild("text"),
 			},
