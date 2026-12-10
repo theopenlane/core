@@ -392,15 +392,11 @@ func (h *Handler) checkOAuthAccess(ctx context.Context, orgID, clientID, resourc
 		return err
 	}
 
-	if !utils.ModulesEnabled(h.DBClient) {
-		return nil
-	}
-
-	if err := checkOAuthModules(ctx, orgID, app.Modules); err != nil {
+	if err := h.checkOAuthModules(ctx, orgID, app.Modules); err != nil {
 		return err
 	}
 
-	return checkOAuthModules(ctx, orgID, client.Modules)
+	return h.checkOAuthModules(ctx, orgID, client.Modules)
 }
 
 // oauthAccessDenied reports whether an access check failed on config or plan rather than an internal error
@@ -418,9 +414,9 @@ func (h *Handler) oauthAccessError(ctx echo.Context, err error) error {
 	return h.InternalServerError(ctx, err)
 }
 
-// checkOAuthModules checks the organization has any one of the modules, none means no requirement
-func checkOAuthModules(ctx context.Context, orgID string, modules []coremodels.OrgModule) error {
-	if len(modules) == 0 {
+// checkOAuthModules checks the organization has any one of the modules, none or modules turned off means no requirement
+func (h *Handler) checkOAuthModules(ctx context.Context, orgID string, modules []coremodels.OrgModule) error {
+	if len(modules) == 0 || !utils.ModulesEnabled(h.DBClient) {
 		return nil
 	}
 
@@ -887,11 +883,7 @@ func (h *Handler) checkOAuthExchange(ctx context.Context, orgID string, subject 
 		return ErrOAuthUnknownResource
 	}
 
-	if !utils.ModulesEnabled(h.DBClient) {
-		return nil
-	}
-
-	return checkOAuthModules(ctx, orgID, target.Modules)
+	return h.checkOAuthModules(ctx, orgID, target.Modules)
 }
 
 // OAuthIntrospectHandler is the RFC 7662 introspection endpoint for resource servers such as the MCP server
@@ -975,7 +967,7 @@ func (h *Handler) OAuthClientsHandler(ctx echo.Context) error {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
-	out := models.OAuthClientsReply{Reply: rout.Reply{Success: true}, Clients: []models.OAuthRegisteredClient{}}
+	out := models.OAuthClientsReply{Reply: rout.Reply{Success: true}, Clients: []models.OAuthRegisteredClient{}, Apps: []models.OAuthListedApp{}}
 
 	for _, name := range slices.Sorted(maps.Keys(h.OAuthServerConfig.Clients)) {
 		client := h.OAuthServerConfig.Clients[name]
@@ -996,7 +988,38 @@ func (h *Handler) OAuthClientsHandler(ctx echo.Context) error {
 		})
 	}
 
+	for _, name := range slices.Sorted(maps.Keys(h.OAuthServerConfig.Apps)) {
+		app := h.OAuthServerConfig.Apps[name]
+		if app.DisplayName == "" {
+			continue
+		}
+
+		available, err := h.oauthAppAvailable(reqCtx, caller.OrganizationID, app)
+		if err != nil {
+			return h.InternalServerError(ctx, err)
+		}
+
+		out.Apps = append(out.Apps, models.OAuthListedApp{
+			Name:        name,
+			DisplayName: app.DisplayName,
+			Description: app.Description,
+			IconURL:     app.IconURL,
+			Resource:    app.Resource,
+			Available:   available,
+		})
+	}
+
 	return h.Success(ctx, out)
+}
+
+// oauthAppAvailable reports whether the organization's plan includes the app
+func (h *Handler) oauthAppAvailable(ctx context.Context, orgID string, app oauthserver.App) (bool, error) {
+	err := h.checkOAuthModules(ctx, orgID, app.Modules)
+	if errors.Is(err, ErrOAuthAppNotEnabled) {
+		return false, nil
+	}
+
+	return err == nil, err
 }
 
 // oauthClientAvailable reports whether the organization may connect the client to any of its apps

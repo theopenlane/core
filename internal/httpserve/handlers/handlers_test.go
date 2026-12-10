@@ -20,7 +20,7 @@ const (
 var testOAuthServerConfig = oauthserver.Config{
 	APIApp: "api",
 	Apps: map[string]oauthserver.App{
-		"mcp": {Resource: testMCPResource, Modules: []models.OrgModule{models.CatalogMCPAddon}, IntrospectionSecret: testMCPIntrospectionSecret, ExchangeTo: []string{"api"}},
+		"mcp": {Resource: testMCPResource, Modules: []models.OrgModule{models.CatalogMCPAddon}, IntrospectionSecret: testMCPIntrospectionSecret, ExchangeTo: []string{"api"}, DisplayName: "Openlane MCP"},
 		"api": {Resource: testAPIResource},
 	},
 	Clients: map[string]oauthserver.Client{

@@ -60,6 +60,12 @@ type App struct {
 	IntrospectionSecret string `json:"introspectionsecret" koanf:"introspectionsecret" sensitive:"true"`
 	// ExchangeTo are the names of the apps the application's resource server may exchange its tokens for, authenticated by the introspection secret
 	ExchangeTo []string `json:"exchangeto" koanf:"exchangeto"`
+	// DisplayName is the name shown in the console, empty keeps the app out of the console list
+	DisplayName string `json:"displayname" koanf:"displayname"`
+	// Description is the summary shown in the console
+	Description string `json:"description" koanf:"description"`
+	// IconURL is the logo shown in the console
+	IconURL string `json:"iconurl" koanf:"iconurl"`
 }
 
 // Client is a known application that connects through the OAuth server, listed for the console

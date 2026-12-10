@@ -1086,6 +1086,9 @@ App is an application served behind a resource URL that tokens may be issued for
 |[**modules**](#defsmodelsorgmodule)|`string[]`|||
 |**introspectionsecret**|`string`|IntrospectionSecret is the bearer secret the application's resource server presents to the introspection endpoint, empty disables introspection for it<br/>||
 |[**exchangeto**](#defsstring)|`string[]`|||
+|**displayname**|`string`|DisplayName is the name shown in the console, empty keeps the app out of the console list<br/>||
+|**description**|`string`|Description is the summary shown in the console<br/>||
+|**iconurl**|`string`|IconURL is the logo shown in the console<br/>||
 
 **Additional Properties:** not allowed   
    

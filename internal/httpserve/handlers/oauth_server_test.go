@@ -453,10 +453,11 @@ func TestOAuthClientsHandler(t *testing.T) {
 	})
 
 	testCases := []struct {
-		name      string
-		userCtx   context.Context
-		available bool
-		connected bool
+		name         string
+		userCtx      context.Context
+		available    bool
+		connected    bool
+		mcpAvailable bool
 	}{
 		{
 			name:      "org with the client module and a grant",
@@ -465,8 +466,9 @@ func TestOAuthClientsHandler(t *testing.T) {
 			connected: true,
 		},
 		{
-			name:    "org without the client module",
-			userCtx: withoutPartnerModule.UserCtx,
+			name:         "org without the client module",
+			userCtx:      withoutPartnerModule.UserCtx,
+			mcpAvailable: true,
 		},
 	}
 
@@ -486,6 +488,10 @@ func TestOAuthClientsHandler(t *testing.T) {
 			assert.Check(t, is.Equal(testPartnerClientID, out.Clients[0].ClientID))
 			assert.Check(t, is.Equal(tc.available, out.Clients[0].Available))
 			assert.Check(t, is.Equal(tc.connected, out.Clients[0].Connected))
+			assert.Assert(t, is.Len(out.Apps, 1))
+			assert.Check(t, is.Equal("mcp", out.Apps[0].Name))
+			assert.Check(t, is.Equal(testMCPResource, out.Apps[0].Resource))
+			assert.Check(t, is.Equal(tc.mcpAvailable, out.Apps[0].Available))
 		})
 	}
 }

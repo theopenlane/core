@@ -1397,6 +1397,18 @@
         "exchangeto": {
           "$ref": "#/$defs/[]string",
           "description": "ExchangeTo are the names of the apps the application's resource server may exchange its tokens for, authenticated by the introspection secret"
+        },
+        "displayname": {
+          "type": "string",
+          "description": "DisplayName is the name shown in the console, empty keeps the app out of the console list"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description is the summary shown in the console"
+        },
+        "iconurl": {
+          "type": "string",
+          "description": "IconURL is the logo shown in the console"
         }
       },
       "additionalProperties": false,

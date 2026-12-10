@@ -87,6 +87,8 @@ auth:
         # the MCP server swaps user tokens for API tokens before calling core
         exchangeto:
           - api
+        displayname: Openlane MCP
+        description: Use Openlane from Claude and other MCP clients
       api:
         resource: http://localhost:17608
     # known applications listed in the console, unlisted clients still connect unless registeredclientsonly is true
