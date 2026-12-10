@@ -7,13 +7,18 @@ import (
 	"strings"
 
 	"github.com/oklog/ulid/v2"
+	"github.com/samber/lo"
+	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/ulids"
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/controls"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/schema"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
+	"github.com/theopenlane/core/v2/pkg/gala"
 )
 
 type createProgramRequest interface {
@@ -33,7 +38,48 @@ func hasStandardFilter[T createProgramRequest](value T) bool {
 
 // controlCloner copies controls into the organization on the request context with the resolver's client and worker pool
 func (r *mutationResolver) controlCloner() controls.Cloner {
-	return controls.Cloner{DB: r.db, Pool: r.withPool(), RequiredModules: schema.Control{}.Modules()}
+	return controls.Cloner{
+		DB:              r.db,
+		Pool:            r.withPool(),
+		RequiredModules: schema.Control{}.Modules(),
+	}
+}
+
+func (r *mutationResolver) emitTemplateMappingsJob(ctx context.Context, controlIDs []string, programID *string) error {
+	if len(controlIDs) == 0 {
+		return nil
+	}
+
+	req := hooks.TemplateMappingRequest{
+		ControlIDs: controlIDs,
+		ProgramID:  lo.FromPtr(programID),
+	}
+
+	var value = req.ProgramID
+
+	if value == "" {
+		value = ulids.New().String()
+	}
+
+	tx := generated.TxFromContext(ctx)
+	tx.OnCommit(func(next generated.Committer) generated.Committer {
+		return generated.CommitFunc(func(commitCtx context.Context, tx *generated.Tx) error {
+			if err := next.Commit(commitCtx, tx); err != nil {
+				return err
+			}
+
+			_, err := r.integrationsRuntime.Gala().EmitWithHeaders(ctx, hooks.TemplateMappingTopic.Name, req, gala.Headers{
+				UniqueKey: "template-mapping-" + value,
+			})
+			if err != nil {
+				logx.FromContext(ctx).Error().Err(err).Msg("failed to emit template mappings after commit")
+			}
+
+			return nil
+		})
+	})
+
+	return nil
 }
 
 // getCloneFilterOptions returns the filter options for cloning controls from the input based on the provided fields
