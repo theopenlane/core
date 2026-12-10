@@ -32,6 +32,104 @@ import (
 	"github.com/theopenlane/core/v2/pkg/middleware/transaction"
 )
 
+const (
+	testAPIResource = "https://api.example.com"
+	testMCPResource = "https://mcp.example.com"
+
+	testMCPIntrospectionSecret = "mcp-introspection-secret"
+
+	testPartnerClientID      = "https://partner.example.com/oauth/client.json"
+	testUnregisteredClientID = "https://unregistered.example.com/oauth/client.json"
+)
+
+var testOAuthServerConfig = oauthserver.Config{
+	APIApp: "api",
+	Apps: map[string]oauthserver.App{
+		"mcp": {Resource: testMCPResource, Modules: []models.OrgModule{models.CatalogMCPAddon}, IntrospectionSecret: testMCPIntrospectionSecret, ExchangeTo: []string{"api"}, DisplayName: "Openlane MCP"},
+		"api": {Resource: testAPIResource},
+	},
+	Clients: map[string]oauthserver.Client{
+		"partner": {ClientID: testPartnerClientID, DisplayName: "Partner", Apps: []string{"api"}, Modules: []models.OrgModule{models.CatalogEntityManagementModule}},
+	},
+}
+
+func newTestOAuthTokenIssuer(t *testing.T) *iamoauth.TokenIssuer {
+	t.Helper()
+
+	version, secret, err := tokens.GenerateAPITokenKeyMaterial()
+	assert.NilError(t, err)
+
+	_, key, err := ed25519.GenerateKey(rand.Reader)
+	assert.NilError(t, err)
+
+	tm, err := tokens.NewWithKey(key, tokens.Config{
+		Audience:        "http://localhost:17608",
+		Issuer:          "http://localhost:17608",
+		AccessDuration:  time.Hour,
+		RefreshDuration: 2 * time.Hour,
+		RefreshOverlap:  -15 * time.Minute,
+		APITokens: tokens.APITokenConfig{
+			Enabled: true,
+			Keys:    map[string]tokens.APITokenKeyConfig{version: {Secret: base64.StdEncoding.EncodeToString(secret), Status: "active"}},
+		},
+	})
+	assert.NilError(t, err)
+
+	issuer, err := iamoauth.NewTokenIssuer(tm)
+	assert.NilError(t, err)
+
+	return issuer
+}
+
+func introspectOAuthToken(t *testing.T, h *handlers.Handler, secret, token string) (int, handlers.OAuthIntrospection) {
+	t.Helper()
+
+	form := url.Values{iamoauth.ParamToken: {token}}
+	req := httptest.NewRequest(http.MethodPost, handlers.OAuthIntrospectPath, strings.NewReader(form.Encode()))
+	req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationForm)
+	req.Header.Set(echo.HeaderAuthorization, "Bearer "+secret)
+
+	rec := httptest.NewRecorder()
+	tx := &transaction.Client{EntDBClient: h.DBClient}
+	assert.NilError(t, tx.Middleware(h.OAuthIntrospectHandler)(echo.New().NewContext(req, rec)))
+
+	var out handlers.OAuthIntrospection
+	if rec.Code == http.StatusOK {
+		assert.NilError(t, json.Unmarshal(rec.Body.Bytes(), &out))
+	}
+
+	return rec.Code, out
+}
+
+func exchangeOAuthToken(t *testing.T, h *handlers.Handler, authorization string, form url.Values) (int, []byte) {
+	t.Helper()
+
+	form.Set(iamoauth.ParamGrantType, handlers.GrantTypeTokenExchange)
+
+	req := httptest.NewRequest(http.MethodPost, iamoauth.TokenPath, strings.NewReader(form.Encode()))
+	req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationForm)
+	req.Header.Set(echo.HeaderAuthorization, authorization)
+
+	rec := httptest.NewRecorder()
+	tx := &transaction.Client{EntDBClient: h.DBClient}
+	assert.NilError(t, tx.Middleware(h.OAuthTokenHandler)(echo.New().NewContext(req, rec)))
+
+	return rec.Code, rec.Body.Bytes()
+}
+
+func revokeOAuthToken(t *testing.T, h *handlers.Handler, clientID, token string) {
+	t.Helper()
+
+	form := url.Values{iamoauth.ParamToken: {token}, iamoauth.ParamClientID: {clientID}}
+	req := httptest.NewRequest(http.MethodPost, iamoauth.RevokePath, strings.NewReader(form.Encode()))
+	req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationForm)
+
+	rec := httptest.NewRecorder()
+	tx := &transaction.Client{EntDBClient: h.DBClient}
+	assert.NilError(t, tx.Middleware(h.OAuthRevokeHandler)(echo.New().NewContext(req, rec)))
+	assert.Check(t, is.Equal(http.StatusOK, rec.Code))
+}
+
 func TestUpsertOAuthGrantReconsent(t *testing.T) {
 	suite := suite.setupParallelTest(t)
 
@@ -258,54 +356,6 @@ func TestOAuthIntrospectInactive(t *testing.T) {
 	}
 }
 
-func newTestOAuthTokenIssuer(t *testing.T) *iamoauth.TokenIssuer {
-	t.Helper()
-
-	version, secret, err := tokens.GenerateAPITokenKeyMaterial()
-	assert.NilError(t, err)
-
-	_, key, err := ed25519.GenerateKey(rand.Reader)
-	assert.NilError(t, err)
-
-	tm, err := tokens.NewWithKey(key, tokens.Config{
-		Audience:        "http://localhost:17608",
-		Issuer:          "http://localhost:17608",
-		AccessDuration:  time.Hour,
-		RefreshDuration: 2 * time.Hour,
-		RefreshOverlap:  -15 * time.Minute,
-		APITokens: tokens.APITokenConfig{
-			Enabled: true,
-			Keys:    map[string]tokens.APITokenKeyConfig{version: {Secret: base64.StdEncoding.EncodeToString(secret), Status: "active"}},
-		},
-	})
-	assert.NilError(t, err)
-
-	issuer, err := iamoauth.NewTokenIssuer(tm)
-	assert.NilError(t, err)
-
-	return issuer
-}
-
-func introspectOAuthToken(t *testing.T, h *handlers.Handler, secret, token string) (int, handlers.OAuthIntrospection) {
-	t.Helper()
-
-	form := url.Values{iamoauth.ParamToken: {token}}
-	req := httptest.NewRequest(http.MethodPost, handlers.OAuthIntrospectPath, strings.NewReader(form.Encode()))
-	req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationForm)
-	req.Header.Set(echo.HeaderAuthorization, "Bearer "+secret)
-
-	rec := httptest.NewRecorder()
-	tx := &transaction.Client{EntDBClient: h.DBClient}
-	assert.NilError(t, tx.Middleware(h.OAuthIntrospectHandler)(echo.New().NewContext(req, rec)))
-
-	var out handlers.OAuthIntrospection
-	if rec.Code == http.StatusOK {
-		assert.NilError(t, json.Unmarshal(rec.Body.Bytes(), &out))
-	}
-
-	return rec.Code, out
-}
-
 func TestOAuthAppRemovedFromConfig(t *testing.T) {
 	suite := suite.setupParallelTest(t)
 
@@ -496,22 +546,6 @@ func TestOAuthClientsHandler(t *testing.T) {
 	}
 }
 
-func exchangeOAuthToken(t *testing.T, h *handlers.Handler, authorization string, form url.Values) (int, []byte) {
-	t.Helper()
-
-	form.Set(iamoauth.ParamGrantType, handlers.GrantTypeTokenExchange)
-
-	req := httptest.NewRequest(http.MethodPost, iamoauth.TokenPath, strings.NewReader(form.Encode()))
-	req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationForm)
-	req.Header.Set(echo.HeaderAuthorization, authorization)
-
-	rec := httptest.NewRecorder()
-	tx := &transaction.Client{EntDBClient: h.DBClient}
-	assert.NilError(t, tx.Middleware(h.OAuthTokenHandler)(echo.New().NewContext(req, rec)))
-
-	return rec.Code, rec.Body.Bytes()
-}
-
 func TestOAuthTokenExchange(t *testing.T) {
 	suite := suite.setupParallelTest(t)
 
@@ -624,19 +658,6 @@ func TestOAuthTokenExchange(t *testing.T) {
 			assert.Check(t, is.Equal(tc.expectedError, oerr.Code))
 		})
 	}
-}
-
-func revokeOAuthToken(t *testing.T, h *handlers.Handler, clientID, token string) {
-	t.Helper()
-
-	form := url.Values{iamoauth.ParamToken: {token}, iamoauth.ParamClientID: {clientID}}
-	req := httptest.NewRequest(http.MethodPost, iamoauth.RevokePath, strings.NewReader(form.Encode()))
-	req.Header.Set(echo.HeaderContentType, echo.MIMEApplicationForm)
-
-	rec := httptest.NewRecorder()
-	tx := &transaction.Client{EntDBClient: h.DBClient}
-	assert.NilError(t, tx.Middleware(h.OAuthRevokeHandler)(echo.New().NewContext(req, rec)))
-	assert.Check(t, is.Equal(http.StatusOK, rec.Code))
 }
 
 func TestOAuthRevokeExchangedToken(t *testing.T) {
