@@ -19,6 +19,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/catalog"
 	integrationsruntime "github.com/theopenlane/core/v2/internal/integrations/runtime"
+	"github.com/theopenlane/core/v2/internal/oauthserver"
 	"github.com/theopenlane/core/v2/internal/objects"
 	"github.com/theopenlane/core/v2/internal/workflows/engine"
 	"github.com/theopenlane/core/v2/pkg/entitlements"
@@ -90,19 +91,11 @@ type Handler struct {
 	// ForwarderSecret is the shared secret the file worker presents on share link callbacks; empty disables those endpoints
 	ForwarderSecret string
 	// OAuthServerConfig contains the configuration for the OAuth authorization server
-	OAuthServerConfig OAuthServerConfig
+	OAuthServerConfig oauthserver.Config
 	// OAuthTokens issues and verifies OAuth tokens, set only when the OAuth authorization server is enabled
 	OAuthTokens *iamoauth.TokenIssuer
 	// OAuthClients resolves OAuth client metadata documents, set only when the OAuth authorization server is enabled
 	OAuthClients *iamoauth.ClientResolver
-}
-
-// OAuthServerConfig contains configuration for the OAuth authorization server that third-party apps connect through
-type OAuthServerConfig struct {
-	// Enabled turns on the OAuth endpoints, and requires the API token keyring under auth.token.apitokens
-	Enabled bool `json:"enabled" koanf:"enabled" default:"false"`
-	// AllowedResources are the exact resource URLs tokens may be issued for, such as the API and MCP server URLs
-	AllowedResources []string `json:"allowedresources" koanf:"allowedresources"`
 }
 
 // SupportAccessConfig contains configuration for the Openlane support access flow. The support

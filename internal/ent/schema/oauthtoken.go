@@ -95,6 +95,10 @@ func (OauthToken) Fields() []ent.Field {
 		field.String("oauth_grant_id").
 			Comment("the grant the token was issued under, empty for pending requests").
 			Optional(),
+		field.String("parent_token_id").
+			Comment("the access token this one was exchanged from, so revoking the parent revokes it too").
+			Optional().
+			Immutable(),
 	}
 }
 
@@ -114,6 +118,7 @@ func (OauthToken) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("oauth_grant_id", "kind"),
 		index.Fields("expires_at"),
+		index.Fields("parent_token_id"),
 	}
 }
 

@@ -1,8 +1,11 @@
 auth:
     enabled: true
     oauthserver:
-        allowedresources: []
+        apiapp: api
+        apps: {}
+        clients: {}
         enabled: false
+        registeredclientsonly: false
     providers:
         github:
             clientendpoint: ""

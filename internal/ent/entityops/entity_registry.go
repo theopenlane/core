@@ -9698,6 +9698,7 @@ func init() {
 		{Name: "key_version", Label: "KeyVersion", Type: "string", MatchKey: true},
 		{Name: "kind", Label: "Kind", Type: "oauthserver.TokenKind"},
 		{Name: "oauth_grant_id", Label: "OauthGrantID", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "parent_token_id", Label: "ParentTokenID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "redirect_uri", Label: "RedirectURI", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "resource", Label: "Resource", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "scopes", Label: "Scopes", Type: "[]string", Clearable: true},

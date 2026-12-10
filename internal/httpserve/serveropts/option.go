@@ -230,7 +230,7 @@ func getAuthOptions(s *ServerOptions) []authmw.Option {
 		authmw.WithSupportIdentity(s.Config.Handler.SupportAccessConfig.SubjectID, s.Config.Handler.SupportAccessConfig.DisplayName, s.Config.Handler.SupportAccessConfig.Email),
 	}
 
-	opts = append(opts, authmw.WithOAuthTokenIssuer(s.Config.Handler.OAuthTokens))
+	opts = append(opts, authmw.WithOAuthTokenIssuer(s.Config.Handler.OAuthTokens, s.Config.Handler.OAuthServerConfig.APIResource()))
 
 	if s.Config.Handler.RedisClient != nil {
 		opts = append(opts, authmw.WithRedisClient(s.Config.Handler.RedisClient))
@@ -721,8 +721,12 @@ func WithOAuthServer() ServerOption {
 			return
 		}
 
-		if len(cfg.AllowedResources) == 0 {
-			log.Panic().Msg("auth.oauthserver.allowedresources must list the resource URLs tokens may be issued for")
+		if len(cfg.Apps) == 0 {
+			log.Warn().Msg("auth.oauthserver.apps is empty, every authorization request will fail with invalid_target until an app is configured")
+		}
+
+		if err := cfg.Validate(); err != nil {
+			log.Panic().Err(err).Msg("invalid auth.oauthserver configuration")
 		}
 
 		issuer, err := iamoauth.NewTokenIssuer(s.Config.Handler.TokenManager)

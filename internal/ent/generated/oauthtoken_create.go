@@ -234,6 +234,20 @@ func (_c *OauthTokenCreate) SetNillableOauthGrantID(v *string) *OauthTokenCreate
 	return _c
 }
 
+// SetParentTokenID sets the "parent_token_id" field.
+func (_c *OauthTokenCreate) SetParentTokenID(v string) *OauthTokenCreate {
+	_c.mutation.SetParentTokenID(v)
+	return _c
+}
+
+// SetNillableParentTokenID sets the "parent_token_id" field if the given value is not nil.
+func (_c *OauthTokenCreate) SetNillableParentTokenID(v *string) *OauthTokenCreate {
+	if v != nil {
+		_c.SetParentTokenID(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *OauthTokenCreate) SetID(v string) *OauthTokenCreate {
 	_c.mutation.SetID(v)
@@ -452,6 +466,10 @@ func (_c *OauthTokenCreate) createSpec() (*OauthToken, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.UserID(); ok {
 		_spec.SetField(oauthtoken.FieldUserID, field.TypeString, value)
 		_node.UserID = value
+	}
+	if value, ok := _c.mutation.ParentTokenID(); ok {
+		_spec.SetField(oauthtoken.FieldParentTokenID, field.TypeString, value)
+		_node.ParentTokenID = value
 	}
 	if nodes := _c.mutation.OauthGrantIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

@@ -2268,6 +2268,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			oauthtoken.FieldScopes:                {Type: field.TypeJSON, Column: oauthtoken.FieldScopes},
 			oauthtoken.FieldUserID:                {Type: field.TypeString, Column: oauthtoken.FieldUserID},
 			oauthtoken.FieldOauthGrantID:          {Type: field.TypeString, Column: oauthtoken.FieldOauthGrantID},
+			oauthtoken.FieldParentTokenID:         {Type: field.TypeString, Column: oauthtoken.FieldParentTokenID},
 		},
 	}
 	graph.Nodes[52] = &sqlgraph.Node{
@@ -39390,6 +39391,11 @@ func (f *OauthTokenFilter) WhereUserID(p entql.StringP) {
 // WhereOauthGrantID applies the entql string predicate on the oauth_grant_id field.
 func (f *OauthTokenFilter) WhereOauthGrantID(p entql.StringP) {
 	f.Where(p.Field(oauthtoken.FieldOauthGrantID))
+}
+
+// WhereParentTokenID applies the entql string predicate on the parent_token_id field.
+func (f *OauthTokenFilter) WhereParentTokenID(p entql.StringP) {
+	f.Where(p.Field(oauthtoken.FieldParentTokenID))
 }
 
 // WhereHasOauthGrant applies a predicate to check if query has an edge oauth_grant.

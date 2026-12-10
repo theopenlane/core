@@ -54,6 +54,8 @@ const (
 	FieldUserID = "user_id"
 	// FieldOauthGrantID holds the string denoting the oauth_grant_id field in the database.
 	FieldOauthGrantID = "oauth_grant_id"
+	// FieldParentTokenID holds the string denoting the parent_token_id field in the database.
+	FieldParentTokenID = "parent_token_id"
 	// EdgeOauthGrant holds the string denoting the oauth_grant edge name in mutations.
 	EdgeOauthGrant = "oauth_grant"
 	// Table holds the table name of the oauthtoken in the database.
@@ -88,6 +90,7 @@ var Columns = []string{
 	FieldScopes,
 	FieldUserID,
 	FieldOauthGrantID,
+	FieldParentTokenID,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -225,6 +228,11 @@ func ByUserID(opts ...sql.OrderTermOption) OrderOption {
 // ByOauthGrantID orders the results by the oauth_grant_id field.
 func ByOauthGrantID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOauthGrantID, opts...).ToFunc()
+}
+
+// ByParentTokenID orders the results by the parent_token_id field.
+func ByParentTokenID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldParentTokenID, opts...).ToFunc()
 }
 
 // ByOauthGrantField orders the results by oauth_grant field.

@@ -293,6 +293,9 @@ func (_u *OauthTokenUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.UserIDCleared() {
 		_spec.ClearField(oauthtoken.FieldUserID, field.TypeString)
 	}
+	if _u.mutation.ParentTokenIDCleared() {
+		_spec.ClearField(oauthtoken.FieldParentTokenID, field.TypeString)
+	}
 	if _u.mutation.OauthGrantCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -635,6 +638,9 @@ func (_u *OauthTokenUpdateOne) sqlSave(ctx context.Context) (_node *OauthToken, 
 	}
 	if _u.mutation.UserIDCleared() {
 		_spec.ClearField(oauthtoken.FieldUserID, field.TypeString)
+	}
+	if _u.mutation.ParentTokenIDCleared() {
+		_spec.ClearField(oauthtoken.FieldParentTokenID, field.TypeString)
 	}
 	if _u.mutation.OauthGrantCleared() {
 		edge := &sqlgraph.EdgeSpec{
