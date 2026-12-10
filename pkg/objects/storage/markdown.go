@@ -26,7 +26,7 @@ type Frontmatter struct {
 	// Satisfies lists the standards or requirements that this document satisfies
 	Satisfies map[string][]string `yaml:"satisfies"`
 	// Variables are the template placeholders the document declares, with their defaults
-	Variables []TemplateVariable `yaml:"variables"`
+	Variables []TemplateVariable `yaml:"variables,omitempty"`
 }
 
 // TemplateVariable is a fill-in declared in a template's frontmatter
@@ -34,15 +34,15 @@ type TemplateVariable struct {
 	// Key is the placeholder name used as {{key}} in the body
 	Key string `yaml:"key"`
 	// Question is the prompt shown when asking for a value
-	Question string `yaml:"question"`
+	Question string `yaml:"question,omitempty"`
 	// Hint is the fill-in prompt shown in an imported document, such as "approver of exceptions, e.g., IT Manager"
-	Hint string `yaml:"hint"`
+	Hint string `yaml:"hint,omitempty"`
 	// Type is text, select, or boolean
-	Type string `yaml:"type"`
+	Type string `yaml:"type,omitempty"`
 	// Options are the allowed values for a select
-	Options []string `yaml:"options"`
+	Options []string `yaml:"options,omitempty"`
 	// Default is used when no value is provided, true or false for a boolean
-	Default string `yaml:"default"`
+	Default string `yaml:"default,omitempty"`
 }
 
 // variableTypeBoolean is the TemplateVariable type that toggles {{#if key}} blocks
