@@ -28,7 +28,7 @@ func HookAssignOpenlaneUser() ent.Hook {
 			internalCtx := auth.WithInternalOperationContext(ctx)
 
 			exists, err := m.Client().OrgMembership.Query().Where(
-				orgmembership.HasUserWith(user.Email(email)),
+				orgmembership.HasUserWith(user.EmailEqualFold(email)),
 			).
 				Exist(internalCtx)
 			if err != nil {
