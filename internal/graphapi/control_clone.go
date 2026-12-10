@@ -38,53 +38,21 @@ func hasStandardFilter[T createProgramRequest](value T) bool {
 
 // controlCloner copies controls into the organization on the request context with the resolver's client and worker pool
 func (r *mutationResolver) controlCloner() controls.Cloner {
-	return controls.Cloner{DB: r.db, Pool: r.withPool(), RequiredModules: schema.Control{}.Modules()}
+	return controls.Cloner{
+		DB:              r.db,
+		Pool:            r.withPool(),
+		RequiredModules: schema.Control{}.Modules(),
+	}
 }
 
-// cloneControlsFromStandard loads source controls and clones them with optional template mappings.
-func (r *mutationResolver) cloneControlsFromStandard(ctx context.Context, filters controls.CloneFilterOptions, programID *string, cloneTemplateMappings bool) ([]*generated.Control, error) {
-	controlsToClone, err := r.controlCloner().SourceControlsFromStandard(ctx, filters)
-	if err != nil {
-		return nil, err
-	}
-
-	return r.cloneTemplateControls(ctx, controlsToClone, programID, cloneTemplateMappings)
-}
-
-func (r *mutationResolver) cloneTemplateControls(ctx context.Context, controlsToClone []*generated.Control,
-	programID *string, shouldCloneTemplates bool) ([]*generated.Control, error) {
-
-	if shouldCloneTemplates && r.integrationsRuntime == nil {
-		return nil, common.ErrInternalServerError
-	}
-
-	clonedControls, err := r.controlCloner().Controls(ctx, controlsToClone, programID)
-	if err != nil {
-		return nil, err
-	}
-
-	if !shouldCloneTemplates {
-		return clonedControls, nil
-	}
-
-	ids := make([]string, 0, len(controlsToClone))
-	for _, c := range controlsToClone {
-		if controls.IsOpenlaneBaseControl(c) {
-			ids = append(ids, c.ID)
-		}
-	}
-
-	return clonedControls, r.emitTemplateMappingsJob(ctx, ids, lo.FromPtr(programID))
-}
-
-func (r *mutationResolver) emitTemplateMappingsJob(ctx context.Context, controlIDs []string, programID string) error {
+func (r *mutationResolver) emitTemplateMappingsJob(ctx context.Context, controlIDs []string, programID *string) error {
 	if len(controlIDs) == 0 {
 		return nil
 	}
 
 	req := hooks.TemplateMappingRequest{
 		ControlIDs: controlIDs,
-		ProgramID:  programID,
+		ProgramID:  lo.FromPtr(programID),
 	}
 
 	var value = req.ProgramID

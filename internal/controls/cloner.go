@@ -33,6 +33,8 @@ type Cloner struct {
 	RequiredModules []models.OrgModule
 	// SkipProgramAccess skips the caller's edit check on the program, for callers that created the program themselves
 	SkipProgramAccess bool
+	// EmitTemplateMappings schedules mappings for source templates after cloning succeeds.
+	EmitTemplateMappings func(ctx context.Context, controlIDs []string, programID *string) error
 }
 
 // FromStandard clones all controls from a standard into an organization
@@ -171,7 +173,20 @@ func (c Cloner) Controls(ctx context.Context, controlsToClone []*generated.Contr
 		return nil, err
 	}
 
-	return query.All(readCtx)
+	clonedControls, err := query.All(readCtx)
+	if err != nil || c.EmitTemplateMappings == nil {
+		return clonedControls, err
+	}
+
+	var templateIDs []string
+
+	for _, source := range controlsToClone {
+		if IsOpenlaneBaseControl(source) {
+			templateIDs = append(templateIDs, source.ID)
+		}
+	}
+
+	return clonedControls, c.EmitTemplateMappings(ctx, templateIDs, programID)
 }
 
 // checkRequiredModules returns a permission error when the organization lacks the cloner's required modules
