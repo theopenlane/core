@@ -43,6 +43,20 @@ var evidenceMimeTypes = []string{
 	"video/webm",
 }
 
+// trustCenterDocMimeTypes is a list of mime-types that are accepted for files uploaded as trust center documents
+var trustCenterDocMimeTypes = []string{
+	"image/jpeg", "image/png", "image/webp",
+	pdfMimeType,
+	"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+	"application/vnd.openxmlformats-officedocument.presentationml.presentation",
+	"application/json",
+	"text/csv",
+	"text/markdown",
+	"text/x-markdown",
+	"text/plain",
+}
+
 var validMimeTypes = map[string][]string{
 	"avatarFile":         {"image/jpeg", "image/png", "image/webp"},
 	"logoFile":           {"image/jpeg", "image/png", "image/svg+xml", "image/webp"},
@@ -52,7 +66,7 @@ var validMimeTypes = map[string][]string{
 	"procedureFile":      importSchemaMimeTypes,
 	"internalPolicyFile": append(importSchemaMimeTypes, pdfMimeType),
 	"actionPlanFile":     importSchemaMimeTypes,
-	"trustCenterDocFile": {"image/jpeg", "image/png", "image/webp", pdfMimeType, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"},
+	"trustCenterDocFile": trustCenterDocMimeTypes,
 	"documentDataFile":   {pdfMimeType},
 	"heroImageFile":      {"image/jpeg", "image/png", "image/webp"},
 	"watermarkFile":      {"image/jpeg", "image/png"},
