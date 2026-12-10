@@ -319,8 +319,8 @@ func updateIdentityHolder(ctx context.Context, client *generated.Client, userID,
 		Exec(ctx)
 
 	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Str("org_membership_id", userID).
-			Msg("could not find identity holder from org membership")
+		logx.FromContext(ctx).Error().Err(err).Str("user_id", userID).
+		    Msg("failed to update is_openlane_user on identity holder")
 		return err
 	}
 
