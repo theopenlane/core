@@ -56,6 +56,8 @@ type OauthToken struct {
 	UserID string `json:"user_id,omitempty"`
 	// the grant the token was issued under, empty for pending requests
 	OauthGrantID string `json:"oauth_grant_id,omitempty"`
+	// the access token this one was exchanged from, so revoking the parent revokes it too
+	ParentTokenID string `json:"parent_token_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the OauthTokenQuery when eager-loading is set.
 	Edges        OauthTokenEdges `json:"edges"`
@@ -91,7 +93,7 @@ func (*OauthToken) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case oauthtoken.FieldScopes:
 			values[i] = new([]byte)
-		case oauthtoken.FieldID, oauthtoken.FieldCreatedBy, oauthtoken.FieldUpdatedBy, oauthtoken.FieldUpdatedByImpersonator, oauthtoken.FieldKind, oauthtoken.FieldTokenHash, oauthtoken.FieldKeyVersion, oauthtoken.FieldClientID, oauthtoken.FieldRedirectURI, oauthtoken.FieldCodeChallenge, oauthtoken.FieldState, oauthtoken.FieldResource, oauthtoken.FieldUserID, oauthtoken.FieldOauthGrantID:
+		case oauthtoken.FieldID, oauthtoken.FieldCreatedBy, oauthtoken.FieldUpdatedBy, oauthtoken.FieldUpdatedByImpersonator, oauthtoken.FieldKind, oauthtoken.FieldTokenHash, oauthtoken.FieldKeyVersion, oauthtoken.FieldClientID, oauthtoken.FieldRedirectURI, oauthtoken.FieldCodeChallenge, oauthtoken.FieldState, oauthtoken.FieldResource, oauthtoken.FieldUserID, oauthtoken.FieldOauthGrantID, oauthtoken.FieldParentTokenID:
 			values[i] = new(sql.NullString)
 		case oauthtoken.FieldCreatedAt, oauthtoken.FieldUpdatedAt, oauthtoken.FieldExpiresAt, oauthtoken.FieldConsumedAt:
 			values[i] = new(sql.NullTime)
@@ -228,6 +230,12 @@ func (_m *OauthToken) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.OauthGrantID = value.String
 			}
+		case oauthtoken.FieldParentTokenID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field parent_token_id", values[i])
+			} else if value.Valid {
+				_m.ParentTokenID = value.String
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -325,6 +333,9 @@ func (_m *OauthToken) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("oauth_grant_id=")
 	builder.WriteString(_m.OauthGrantID)
+	builder.WriteString(", ")
+	builder.WriteString("parent_token_id=")
+	builder.WriteString(_m.ParentTokenID)
 	builder.WriteByte(')')
 	return builder.String()
 }

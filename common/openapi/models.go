@@ -3406,6 +3406,79 @@ var ExampleOAuthAuthorizationRequestReply = OAuthAuthorizationRequestReply{
 	DefaultScopes:  []string{"control:read"},
 }
 
+// OAuthRegisteredClient is a known application that can connect to Openlane through OAuth
+type OAuthRegisteredClient struct {
+	// Name is the registry key of the application
+	Name string `json:"name"`
+	// ClientID is the application's client_id
+	ClientID string `json:"clientID"`
+	// DisplayName is the application's display name
+	DisplayName string `json:"displayName"`
+	// Description summarizes what the application does
+	Description string `json:"description,omitempty"`
+	// IconURL is the application's logo
+	IconURL string `json:"iconURL,omitempty"`
+	// Available is whether the organization's plan allows connecting the application
+	Available bool `json:"available"`
+	// Connected is whether the organization has an active grant for the application
+	Connected bool `json:"connected"`
+}
+
+// OAuthListedApp is an Openlane app, such as the MCP server, that users connect their own tools to
+type OAuthListedApp struct {
+	// Name is the config key of the app
+	Name string `json:"name"`
+	// DisplayName is the app's display name
+	DisplayName string `json:"displayName"`
+	// Description summarizes what the app does
+	Description string `json:"description,omitempty"`
+	// IconURL is the app's logo
+	IconURL string `json:"iconURL,omitempty"`
+	// Resource is the app's URL, the one users give their tool to connect
+	Resource string `json:"resource"`
+	// Available is whether the organization's plan includes the app
+	Available bool `json:"available"`
+}
+
+// OAuthClientsReply lists the registered OAuth applications for the caller's organization
+type OAuthClientsReply struct {
+	// Reply is the reply value
+	rout.Reply
+	// Clients are the registered applications, sorted by name
+	Clients []OAuthRegisteredClient `json:"clients"`
+	// Apps are the Openlane apps users can connect tools to, sorted by name
+	Apps []OAuthListedApp `json:"apps"`
+}
+
+// ExampleResponse returns an example OAuthClientsReply for OpenAPI documentation
+func (r *OAuthClientsReply) ExampleResponse() any {
+	return ExampleOAuthClientsReply
+}
+
+// ExampleOAuthClientsReply is an example list of registered OAuth applications for OpenAPI documentation
+var ExampleOAuthClientsReply = OAuthClientsReply{
+	Reply: rout.Reply{Success: true},
+	Clients: []OAuthRegisteredClient{
+		{
+			Name:        "example",
+			ClientID:    "https://app.example.com/oauth/client.json",
+			DisplayName: "Example App",
+			Description: "Sync controls from Example App",
+			Available:   true,
+			Connected:   false,
+		},
+	},
+	Apps: []OAuthListedApp{
+		{
+			Name:        "mcp",
+			DisplayName: "Openlane MCP",
+			Description: "Use Openlane from Claude and other MCP clients",
+			Resource:    "https://mcp.theopenlane.io/mcp",
+			Available:   true,
+		},
+	},
+}
+
 // OAuthConsentRequest is the console's answer to the consent screen, installing into the session's organization
 type OAuthConsentRequest struct {
 	// RequestID is the pending authorization request

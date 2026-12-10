@@ -6289,6 +6289,7 @@ var (
 		{Name: "resource", Type: field.TypeString, Nullable: true},
 		{Name: "scopes", Type: field.TypeJSON, Nullable: true},
 		{Name: "user_id", Type: field.TypeString, Nullable: true},
+		{Name: "parent_token_id", Type: field.TypeString, Nullable: true},
 		{Name: "oauth_grant_id", Type: field.TypeString, Nullable: true},
 	}
 	// OauthTokensTable holds the schema information for the "oauth_tokens" table.
@@ -6299,7 +6300,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "oauth_tokens_oauth_grants_oauth_tokens",
-				Columns:    []*schema.Column{OauthTokensColumns[18]},
+				Columns:    []*schema.Column{OauthTokensColumns[19]},
 				RefColumns: []*schema.Column{OauthGrantsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -6308,12 +6309,17 @@ var (
 			{
 				Name:    "oauthtoken_oauth_grant_id_kind",
 				Unique:  false,
-				Columns: []*schema.Column{OauthTokensColumns[18], OauthTokensColumns[6]},
+				Columns: []*schema.Column{OauthTokensColumns[19], OauthTokensColumns[6]},
 			},
 			{
 				Name:    "oauthtoken_expires_at",
 				Unique:  false,
 				Columns: []*schema.Column{OauthTokensColumns[9]},
+			},
+			{
+				Name:    "oauthtoken_parent_token_id",
+				Unique:  false,
+				Columns: []*schema.Column{OauthTokensColumns[18]},
 			},
 		},
 	}

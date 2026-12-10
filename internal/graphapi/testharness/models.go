@@ -416,8 +416,9 @@ type FileBuilder struct {
 	Client *Client
 
 	// Fields
-	Name    string
-	MD5Hash string
+	Name        string
+	MD5Hash     string
+	ContentType string
 }
 
 type TemplateBuilder struct {
@@ -2334,12 +2335,16 @@ func (fb *FileBuilder) MustNew(ctx context.Context, t *testing.T) *ent.File {
 		fb.Name = gofakeit.Name()
 	}
 
+	if fb.ContentType == "" {
+		fb.ContentType = "application/csv"
+	}
+
 	url := gofakeit.URL()
 
 	mutation := fb.Client.DB.File.Create().
 		SetProvidedFileName(fb.Name).
 		SetProvidedFileExtension("csv").
-		SetDetectedContentType("application/csv").
+		SetDetectedContentType(fb.ContentType).
 		SetURI(url)
 
 	if fb.MD5Hash != "" {

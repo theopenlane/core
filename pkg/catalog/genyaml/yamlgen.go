@@ -9,6 +9,7 @@ import (
 	"go/format"
 	"os"
 	"sort"
+	"strings"
 
 	"github.com/dave/jennifer/jen"
 	yaml "github.com/goccy/go-yaml"
@@ -35,6 +36,26 @@ const (
 	// anyModuleValue is the value the sentinel holds; it is not a catalog entry
 	anyModuleValue = "any_module"
 )
+
+// acronyms are catalog key words emitted fully uppercase in constant names
+var acronyms = map[string]string{
+	"mcp": "MCP",
+}
+
+// constName returns the OrgModule constant name for a catalog key, keeping acronyms uppercase
+func constName(key string) string {
+	words := strings.Split(key, "_")
+
+	for i, w := range words {
+		if a, ok := acronyms[w]; ok {
+			words[i] = a
+		} else {
+			words[i] = strcase.UpperCamelCase(w)
+		}
+	}
+
+	return "Catalog" + strings.Join(words, "")
+}
 
 // genyamlApp creates a CLI application for generating Go source files
 // from a catalog YAML file - the thought process behind this is that
@@ -158,7 +179,7 @@ func featureSetLit(fs models.FeatureSet) *jen.Statement {
 	dict := jen.Dict{}
 
 	for _, k := range keys {
-		name := "Catalog" + strcase.UpperCamelCase(k)
+		name := constName(k)
 		dict[jen.Id("string").Call(jen.Qual(modelsPath, name))] = featureLit(fs[k])
 	}
 
@@ -305,7 +326,7 @@ func writeModuleConstants(path string, c models.Catalog) error {
 	f.Comment("modules and addons available in the catalog")
 	f.Const().DefsFunc(func(g *jen.Group) {
 		for _, k := range modKeys {
-			name := "Catalog" + strcase.UpperCamelCase(k)
+			name := constName(k)
 			g.Id(name).Id("OrgModule").Op("=").Lit(k)
 		}
 	})
@@ -319,7 +340,7 @@ func writeModuleConstants(path string, c models.Catalog) error {
 	f.Comment("AllOrgModules contains every module and addon in the catalog")
 	f.Var().Id("AllOrgModules").Op("=").Index().Id("OrgModule").ValuesFunc(func(g *jen.Group) {
 		for _, k := range modKeys {
-			name := "Catalog" + strcase.UpperCamelCase(k)
+			name := constName(k)
 			g.Id(name)
 		}
 	})
@@ -329,7 +350,7 @@ func writeModuleConstants(path string, c models.Catalog) error {
 	f.Comment("OrgModuleByConstName maps the name of each module constant to the module it holds")
 	f.Var().Id("OrgModuleByConstName").Op("=").Map(jen.String()).Id("OrgModule").Values(jen.DictFunc(func(d jen.Dict) {
 		for _, k := range modKeys {
-			name := "Catalog" + strcase.UpperCamelCase(k)
+			name := constName(k)
 			d[jen.Lit(name)] = jen.Id(name)
 		}
 
@@ -340,7 +361,7 @@ func writeModuleConstants(path string, c models.Catalog) error {
 	f.Comment("TrialModules contains the modules and addons included with a trial")
 	f.Var().Id("TrialModules").Op("=").Index().Id("OrgModule").ValuesFunc(func(g *jen.Group) {
 		for _, k := range trialMods {
-			name := "Catalog" + strcase.UpperCamelCase(k)
+			name := constName(k)
 			g.Id(name)
 		}
 	})

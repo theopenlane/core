@@ -213,6 +213,22 @@ addons:
         price_id: price_1S3qXFJIzM4Pa2ZcUKyDYErM
     audience: private
     product_id: prod_SzqDCzuPVc6Lrn
+  mcp_addon:
+    display_name: MCP Server
+    lookup_key: mcp_addon
+    description: MCP Server
+    marketing_description: Connect AI assistants to Openlane through the MCP server with OAuth access
+    billing:
+      prices:
+      - interval: month
+        unit_amount: 0
+        nickname: price_mcp_monthly
+        lookup_key: price_mcp_monthly
+      - interval: year
+        unit_amount: 0
+        nickname: price_mcp_annually
+        lookup_key: price_mcp_annually
+    audience: beta
   policy_management_addon:
     display_name: Policy and Procedure Management
     lookup_key: policy_management_addon

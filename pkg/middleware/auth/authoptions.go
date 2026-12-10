@@ -65,6 +65,8 @@ type Options struct {
 	supportEmail string
 	// oauthTokens verifies OAuth access tokens, nil when the OAuth authorization server is disabled
 	oauthTokens *iamoauth.TokenIssuer
+	// oauthResource is the resource URL OAuth access tokens must be issued for to be accepted
+	oauthResource string
 }
 
 // Reauthenticator generates new access and refresh pair given a valid refresh token.
@@ -194,10 +196,11 @@ func WithAuthOptions(opts Options) Option {
 	}
 }
 
-// WithOAuthTokenIssuer lets the middleware accept OAuth access tokens verified by issuer
-func WithOAuthTokenIssuer(issuer *iamoauth.TokenIssuer) Option {
+// WithOAuthTokenIssuer lets the middleware accept OAuth access tokens verified by issuer and issued for resource
+func WithOAuthTokenIssuer(issuer *iamoauth.TokenIssuer, resource string) Option {
 	return func(opts *Options) {
 		opts.oauthTokens = issuer
+		opts.oauthResource = resource
 	}
 }
 

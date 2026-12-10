@@ -166098,6 +166098,7 @@ type OauthTokenMutation struct {
 	scopes                  *[]string
 	appendscopes            []string
 	user_id                 *string
+	parent_token_id         *string
 	clearedFields           map[string]struct{}
 	oauth_grant             *string
 	clearedoauth_grant      bool
@@ -167043,6 +167044,55 @@ func (m *OauthTokenMutation) ResetOauthGrantID() {
 	delete(m.clearedFields, oauthtoken.FieldOauthGrantID)
 }
 
+// SetParentTokenID sets the "parent_token_id" field.
+func (m *OauthTokenMutation) SetParentTokenID(s string) {
+	m.parent_token_id = &s
+}
+
+// ParentTokenID returns the value of the "parent_token_id" field in the mutation.
+func (m *OauthTokenMutation) ParentTokenID() (r string, exists bool) {
+	v := m.parent_token_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldParentTokenID returns the old "parent_token_id" field's value of the OauthToken entity.
+// If the OauthToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OauthTokenMutation) OldParentTokenID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldParentTokenID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldParentTokenID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldParentTokenID: %w", err)
+	}
+	return oldValue.ParentTokenID, nil
+}
+
+// ClearParentTokenID clears the value of the "parent_token_id" field.
+func (m *OauthTokenMutation) ClearParentTokenID() {
+	m.parent_token_id = nil
+	m.clearedFields[oauthtoken.FieldParentTokenID] = struct{}{}
+}
+
+// ParentTokenIDCleared returns if the "parent_token_id" field was cleared in this mutation.
+func (m *OauthTokenMutation) ParentTokenIDCleared() bool {
+	_, ok := m.clearedFields[oauthtoken.FieldParentTokenID]
+	return ok
+}
+
+// ResetParentTokenID resets all changes to the "parent_token_id" field.
+func (m *OauthTokenMutation) ResetParentTokenID() {
+	m.parent_token_id = nil
+	delete(m.clearedFields, oauthtoken.FieldParentTokenID)
+}
+
 // ClearOauthGrant clears the "oauth_grant" edge to the OauthGrant entity.
 func (m *OauthTokenMutation) ClearOauthGrant() {
 	m.clearedoauth_grant = true
@@ -167104,7 +167154,7 @@ func (m *OauthTokenMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OauthTokenMutation) Fields() []string {
-	fields := make([]string, 0, 18)
+	fields := make([]string, 0, 19)
 	if m.created_at != nil {
 		fields = append(fields, oauthtoken.FieldCreatedAt)
 	}
@@ -167159,6 +167209,9 @@ func (m *OauthTokenMutation) Fields() []string {
 	if m.oauth_grant != nil {
 		fields = append(fields, oauthtoken.FieldOauthGrantID)
 	}
+	if m.parent_token_id != nil {
+		fields = append(fields, oauthtoken.FieldParentTokenID)
+	}
 	return fields
 }
 
@@ -167203,6 +167256,8 @@ func (m *OauthTokenMutation) Field(name string) (ent.Value, bool) {
 		return m.UserID()
 	case oauthtoken.FieldOauthGrantID:
 		return m.OauthGrantID()
+	case oauthtoken.FieldParentTokenID:
+		return m.ParentTokenID()
 	}
 	return nil, false
 }
@@ -167248,6 +167303,8 @@ func (m *OauthTokenMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldUserID(ctx)
 	case oauthtoken.FieldOauthGrantID:
 		return m.OldOauthGrantID(ctx)
+	case oauthtoken.FieldParentTokenID:
+		return m.OldParentTokenID(ctx)
 	}
 	return nil, fmt.Errorf("unknown OauthToken field %s", name)
 }
@@ -167383,6 +167440,13 @@ func (m *OauthTokenMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetOauthGrantID(v)
 		return nil
+	case oauthtoken.FieldParentTokenID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetParentTokenID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown OauthToken field %s", name)
 }
@@ -167452,6 +167516,9 @@ func (m *OauthTokenMutation) ClearedFields() []string {
 	if m.FieldCleared(oauthtoken.FieldOauthGrantID) {
 		fields = append(fields, oauthtoken.FieldOauthGrantID)
 	}
+	if m.FieldCleared(oauthtoken.FieldParentTokenID) {
+		fields = append(fields, oauthtoken.FieldParentTokenID)
+	}
 	return fields
 }
 
@@ -167504,6 +167571,9 @@ func (m *OauthTokenMutation) ClearField(name string) error {
 		return nil
 	case oauthtoken.FieldOauthGrantID:
 		m.ClearOauthGrantID()
+		return nil
+	case oauthtoken.FieldParentTokenID:
+		m.ClearParentTokenID()
 		return nil
 	}
 	return fmt.Errorf("unknown OauthToken nullable field %s", name)
@@ -167566,6 +167636,9 @@ func (m *OauthTokenMutation) ResetField(name string) error {
 		return nil
 	case oauthtoken.FieldOauthGrantID:
 		m.ResetOauthGrantID()
+		return nil
+	case oauthtoken.FieldParentTokenID:
+		m.ResetParentTokenID()
 		return nil
 	}
 	return fmt.Errorf("unknown OauthToken field %s", name)

@@ -21,6 +21,11 @@ var (
 	ErrTokenExpired = errors.New("oauth token expired")
 )
 
+// Rejected reports whether a Load or Redeem error means the token itself is unusable, rather than the lookup failing
+func Rejected(err error) bool {
+	return errors.Is(err, iamoauth.ErrTokenInvalid) || errors.Is(err, ErrTokenConsumed) || errors.Is(err, ErrTokenExpired) || errors.Is(err, ErrGrantRevoked)
+}
+
 // Load returns the row for a presented token of the given kind, verified against the stored hash
 func Load(ctx context.Context, query *ent.OauthTokenQuery, issuer *iamoauth.TokenIssuer, raw string, kind iamoauth.TokenKind) (*ent.OauthToken, error) {
 	presented, id, err := issuer.Lookup(raw)
@@ -82,6 +87,17 @@ func Consume(ctx context.Context, client *ent.Client, id string) (bool, error) {
 		Save(ctx)
 
 	return n == 1, err
+}
+
+// RevokeToken consumes an access token and every token exchanged from it
+func RevokeToken(ctx context.Context, client *ent.Client, id string) error {
+	return client.OauthToken.Update().
+		Where(
+			oauthtoken.Or(oauthtoken.ID(id), oauthtoken.ParentTokenID(id)),
+			oauthtoken.ConsumedAtIsNil(),
+		).
+		SetConsumedAt(time.Now()).
+		Exec(ctx)
 }
 
 // RevokeGrantTokens consumes every outstanding code, access token, and refresh token under a grant

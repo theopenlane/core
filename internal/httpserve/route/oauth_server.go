@@ -19,8 +19,10 @@ func registerOAuthServerHandlers(router *Router) error {
 		registerOAuthAuthorizeHandler,
 		registerOAuthTokenHandler,
 		registerOAuthRevokeHandler,
+		registerOAuthIntrospectHandler,
 		registerOAuthAuthorizationRequestHandler,
 		registerOAuthConsentHandler,
+		registerOAuthClientsHandler,
 	} {
 		if err := register(router); err != nil {
 			return err
@@ -105,6 +107,24 @@ func registerOAuthRevokeHandler(router *Router) error {
 	return router.AddUnversionedHandlerRoute(config)
 }
 
+// registerOAuthIntrospectHandler registers the RFC 7662 introspection endpoint resource servers use to check access tokens
+func registerOAuthIntrospectHandler(router *Router) error {
+	config := Config{
+		Path:        handlers.OAuthIntrospectPath,
+		Method:      http.MethodPost,
+		Name:        "OAuthIntrospect",
+		Description: "OAuth 2.0 token introspection endpoint (RFC 7662)",
+		Tags:        []string{"oauth2"},
+		OperationID: "OAuthIntrospect",
+		Security:    handlers.PublicSecurity,
+		Middlewares: *unauthenticatedEndpoint,
+		RateLimit:   authFlowRateLimit,
+		Handler:     router.Handler.OAuthIntrospectHandler,
+	}
+
+	return router.AddUnversionedHandlerRoute(config)
+}
+
 // registerOAuthAuthorizationRequestHandler lets the console load a pending request for the consent screen
 func registerOAuthAuthorizationRequestHandler(router *Router) error {
 	config := Config{
@@ -117,6 +137,23 @@ func registerOAuthAuthorizationRequestHandler(router *Router) error {
 		Security:    handlers.AuthenticatedSecurity,
 		Middlewares: *authenticatedEndpoint,
 		Handler:     router.Handler.OAuthAuthorizationRequestHandler,
+	}
+
+	return router.AddV1HandlerRoute(config)
+}
+
+// registerOAuthClientsHandler lists the registered OAuth applications for the console
+func registerOAuthClientsHandler(router *Router) error {
+	config := Config{
+		Path:        "/oauth2/clients",
+		Method:      http.MethodGet,
+		Name:        "OAuthClients",
+		Description: "List the registered OAuth applications and whether the organization can connect and has connected each",
+		Tags:        []string{"oauth2"},
+		OperationID: "OAuthClients",
+		Security:    handlers.AuthenticatedSecurity,
+		Middlewares: *authenticatedEndpoint,
+		Handler:     router.Handler.OAuthClientsHandler,
 	}
 
 	return router.AddV1HandlerRoute(config)
