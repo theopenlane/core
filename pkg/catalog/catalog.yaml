@@ -1,5 +1,5 @@
-version: v0.0.11
-sha: 6811e18cc19816a82f351d90f4bdd1c6dc709fdd45bb49c32b00fdf4ca62e13e
+version: v0.0.13
+sha: d8b65f0f03029e2ac2352f035c78bb8d98b79dd3c584f95cb13d308bb346c4d5
 modules:
   base_module:
     display_name: Base Module
@@ -151,11 +151,14 @@ addons:
         unit_amount: 2500
         nickname: price_assessment_branding_monthly
         lookup_key: price_branding_assessment_monthly
+        price_id: price_1UlHH6Bvxky1R7Svn05y9yCc
       - interval: year
         unit_amount: 27000
         nickname: price_assessment_branding_annually
         lookup_key: price_branding_assessment_yearly
+        price_id: price_1UlHH6Bvxky1R7SvHBD7Y1d2
     audience: public
+    product_id: prod_VmqzyCsSLJEYfT
   branding_trustcenter_addon:
     display_name: Trustcenter Branding
     lookup_key: branding_trustcenter_addon
@@ -221,11 +224,14 @@ addons:
         unit_amount: 0
         nickname: price_mcp_monthly
         lookup_key: price_mcp_monthly
+        price_id: price_1UlHH9Bvxky1R7SvEkWQKGST
       - interval: year
         unit_amount: 0
         nickname: price_mcp_annually
         lookup_key: price_mcp_annually
+        price_id: price_1UlHHABvxky1R7SvPDa2d1Yk
     audience: beta
+    product_id: prod_VmqzWAYlEIpLkT
   policy_management_addon:
     display_name: Policy and Procedure Management
     lookup_key: policy_management_addon

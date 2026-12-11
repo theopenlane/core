@@ -1,5 +1,5 @@
-version: v0.0.18
-sha: 9c67c9d7716b4a449bc73e093f71b932d06bffc6b760a0615607ebd32f284adf
+version: v0.0.20
+sha: a871f86cdb5d77fb2d1d40b7ef150bf0585f7117ff3c1b795b5ede178e16512e
 modules:
   base_module:
     display_name: Base Module
@@ -224,11 +224,14 @@ addons:
         unit_amount: 0
         nickname: price_mcp_monthly
         lookup_key: price_mcp_monthly
+        price_id: price_1UlHFuJIzM4Pa2Zcm4atLdUj
       - interval: year
         unit_amount: 0
         nickname: price_mcp_annually
         lookup_key: price_mcp_annually
+        price_id: price_1UlHFuJIzM4Pa2ZcNU5l18Yw
     audience: beta
+    product_id: prod_VmqxsE17aI5HFT
   policy_management_addon:
     display_name: Policy and Procedure Management
     lookup_key: policy_management_addon
