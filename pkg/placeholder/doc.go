@@ -1,3 +1,3 @@
-// Package placeholder fills {{name}}, {{name|default}} and date offset {{name+N}} variable placeholders in JSON
-// documents, escaping each value so a filled document stays valid JSON
+// Package placeholder fills {{name}}, {{name|default}} and {{name+N}} placeholders, JSON-escaped or as plain text,
+// and renders {{#if name}} ... {{/if}} conditional blocks
 package placeholder
