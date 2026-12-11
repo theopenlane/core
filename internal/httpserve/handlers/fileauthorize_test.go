@@ -29,7 +29,7 @@ import (
 func (suite *HandlerTestSuite) registerFileAuthorizeRoute() {
 	suite.h.ForwarderSecret = shareTestSecret
 
-	suite.e.Add(http.MethodPost, "files/:id/authorize", suite.h.FileAuthorizeHandler, suite.h.RequireSession())
+	suite.e.Add(http.MethodPost, "share/:id/authorize", suite.h.FileAuthorizeHandler, suite.h.RequireSession())
 }
 
 // sessionCookies creates a session for the user and returns the cookies a browser would hold for it
@@ -61,7 +61,7 @@ func (suite *HandlerTestSuite) authorizeFile(fileID, token, secret string, cooki
 	raw, err := json.Marshal(models.FileAuthorizeRequest{Token: token})
 	assert.NilError(suite.T(), err)
 
-	req := httptest.NewRequest(http.MethodPost, "/files/"+fileID+"/authorize", strings.NewReader(string(raw)))
+	req := httptest.NewRequest(http.MethodPost, "/share/"+fileID+"/authorize", strings.NewReader(string(raw)))
 	req.Header.Set(httpsling.HeaderContentType, httpsling.ContentTypeJSONUTF8)
 
 	if secret != "" {

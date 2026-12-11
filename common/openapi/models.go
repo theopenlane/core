@@ -910,7 +910,7 @@ func (r *ShareLinkConsumeResponse) ExampleResponse() any {
 	}
 }
 
-// FileAuthorizeRequest contains the fields of a request to the `/files/:id/authorize` endpoint asking whether the
+// FileAuthorizeRequest contains the fields of a request to the `/share/:id/authorize` endpoint asking whether the
 // session on the request may be served a file
 type FileAuthorizeRequest struct {
 	// ID is the file ID in the path
@@ -933,7 +933,7 @@ var ExampleFileAuthorizeRequest = FileAuthorizeRequest{
 	Token: "token",
 }
 
-// FileAuthorizeResponse holds the fields that are sent on a response to the `/files/:id/authorize` endpoint, naming
+// FileAuthorizeResponse holds the fields that are sent on a response to the `/share/:id/authorize` endpoint, naming
 // the stored object to serve
 type FileAuthorizeResponse struct {
 	// Key is the object key of the file

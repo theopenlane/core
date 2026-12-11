@@ -73,7 +73,7 @@ func registerFileDownloadHandler(router *Router) error {
 // authenticated by the forwarder secret and the session cookie the worker forwards from the browser
 func registerFileAuthorizeHandler(router *Router) error {
 	config := Config{
-		Path:        "/files/:id/authorize",
+		Path:        "/share/:id/authorize",
 		Method:      http.MethodPost,
 		Name:        "FileAuthorize",
 		Description: "Report the stored object to serve for a file URL when the session belongs to the caller it was issued to",
