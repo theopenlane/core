@@ -274,6 +274,17 @@ type ShareLinkCodeEmail struct {
 	ExpiresInMinutes int `json:"expires_in_minutes" jsonschema:"required,description=Minutes until the code expires"`
 }
 
+// ShareLinkEmail is the input for the share link sent to each recipient a share is bound to
+type ShareLinkEmail struct {
+	RecipientInfo
+	// OrgName is the name of the organization sharing the file
+	OrgName string `json:"org_name,omitempty" jsonschema:"description=Organization name"`
+	// ShareName is the display name of the share link, when it has one
+	ShareName string `json:"share_name,omitempty" jsonschema:"description=Share link name"`
+	// URL is the share URL the recipient opens to verify their address and download
+	URL string `json:"url" jsonschema:"required,description=Share URL"`
+}
+
 // TrustCenterNDAApprovalRequestEmail is the input for notifying the organization's designated approver that an NDA request is pending approval
 type TrustCenterNDAApprovalRequestEmail struct {
 	RecipientInfo
@@ -306,6 +317,7 @@ var (
 	OrgDeletionNoticeOp    = types.OperationPayloadOf[OrgDeletionNoticeEmail]()             //nolint:revive
 	TCNDAApprovalRequestOp = types.OperationPayloadOf[TrustCenterNDAApprovalRequestEmail]() //nolint:revive
 	ShareLinkCodeOp        = types.OperationPayloadOf[ShareLinkCodeEmail]()                 //nolint:revive
+	ShareLinkOp            = types.OperationPayloadOf[ShareLinkEmail]()                     //nolint:revive
 )
 
 var _ = RegisterEmailOperation(Operation[VerifyEmailRequest]{
@@ -815,10 +827,10 @@ var _ = RegisterEmailOperation(Operation[ShareLinkCodeEmail]{
 	Op: ShareLinkCodeOp, Theme: baseTheme,
 	Description: "System email delivering the verification code for a share link bound to the recipient's email address",
 	Subject: func(_ RuntimeEmailConfig, req ShareLinkCodeEmail) string {
-		return "Your verification code for a file shared by " + shareLinkSender(req)
+		return "Your verification code for a file shared by " + shareLinkSender(req.OrgName)
 	},
 	Build: func(cfg RuntimeEmailConfig, req ShareLinkCodeEmail) render.ContentBody {
-		sender := shareLinkSender(req)
+		sender := shareLinkSender(req.OrgName)
 
 		return render.ContentBody{
 			Preheader: "Your verification code for a file shared by " + sender,
@@ -826,7 +838,7 @@ var _ = RegisterEmailOperation(Operation[ShareLinkCodeEmail]{
 			Title:     sender + " shared a file with you",
 			Intros: render.IntrosBlock{
 				Paragraphs: []string{
-					"Enter the code below on the share page to verify this email address and download " + shareLinkSubject(req) + ".",
+					"Enter the code below on the share page to verify this email address and download " + shareLinkSubject(req.ShareName) + ".",
 				},
 			},
 			Actions: []render.Action{{
@@ -837,15 +849,41 @@ var _ = RegisterEmailOperation(Operation[ShareLinkCodeEmail]{
 	},
 })
 
-// shareLinkSender names who shared the file in a share link code email
-func shareLinkSender(req ShareLinkCodeEmail) string {
-	return cmp.Or(req.OrgName, "an Openlane organization")
+var _ = RegisterEmailOperation(Operation[ShareLinkEmail]{
+	Op: ShareLinkOp, Theme: baseTheme,
+	Description: "System email delivering a share link to a recipient the share is bound to",
+	Subject: func(_ RuntimeEmailConfig, req ShareLinkEmail) string {
+		return shareLinkSender(req.OrgName) + " shared a file with you"
+	},
+	Build: func(cfg RuntimeEmailConfig, req ShareLinkEmail) render.ContentBody {
+		sender := shareLinkSender(req.OrgName)
+
+		return render.ContentBody{
+			Preheader: sender + " shared a file with you",
+			Header:    defaultHeader(cfg),
+			Title:     sender + " shared a file with you",
+			Intros: render.IntrosBlock{
+				Paragraphs: []string{
+					"Open the share page and enter this email address to receive a verification code and download " + shareLinkSubject(req.ShareName) + ".",
+				},
+			},
+			Actions: []render.Action{{
+				Instructions: "This link is addressed to you. Do not forward it.",
+				Button:       render.Button{Text: "Open Share", Link: req.URL},
+			}},
+		}
+	},
+})
+
+// shareLinkSender names who shared the file in a share link email
+func shareLinkSender(orgName string) string {
+	return cmp.Or(orgName, "an Openlane organization")
 }
 
-// shareLinkSubject names what was shared in a share link code email
-func shareLinkSubject(req ShareLinkCodeEmail) string {
-	if req.ShareName != "" {
-		return strconv.Quote(req.ShareName)
+// shareLinkSubject names what was shared in a share link email
+func shareLinkSubject(shareName string) string {
+	if shareName != "" {
+		return strconv.Quote(shareName)
 	}
 
 	return "the shared file"

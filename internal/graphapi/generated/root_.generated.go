@@ -2562,6 +2562,7 @@ type ComplexityRoot struct {
 		DetectedContentType    func(childComplexity int) int
 		DetectedMimeType       func(childComplexity int) int
 		Document               func(childComplexity int) int
+		DownloadURL            func(childComplexity int) int
 		Entity                 func(childComplexity int) int
 		Environment            func(childComplexity int) int
 		EnvironmentID          func(childComplexity int) int
@@ -20312,6 +20313,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.File.Document(childComplexity), true
+	case "File.downloadURL":
+		if e.ComplexityRoot.File.DownloadURL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.File.DownloadURL(childComplexity), true
 	case "File.entity":
 		if e.ComplexityRoot.File.Entity == nil {
 			break
@@ -156484,6 +156491,10 @@ type FileDeletePayload {
 	{Name: "../schema/fileextended.graphql", Input: `extend type File {
     presignedURL: String
     base64: String
+    """
+    URL the file is served from, usable only within the session of the caller that requested it
+    """
+    downloadURL: String
 }
 
 input FileMetadataInput {
@@ -164041,6 +164052,13 @@ type ShareLinkDeletePayload {
     the share landing URL carrying the share token
     """
     url: String
+}
+
+extend input CreateShareLinkInput {
+    """
+    Whether to email the share URL to the recipients
+    """
+    notifyRecipients: Boolean
 }
 `, BuiltIn: false},
 	{Name: "../schema/sladefinition.graphql", Input: `extend type Query {
@@ -173673,6 +173691,8 @@ func (ec *executionContext) childFields_File(ctx context.Context, field graphql.
 		return ec.fieldContext_File_presignedURL(ctx, field)
 	case "base64":
 		return ec.fieldContext_File_base64(ctx, field)
+	case "downloadURL":
+		return ec.fieldContext_File_downloadURL(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type File", field.Name)
 }

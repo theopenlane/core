@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	echo "github.com/theopenlane/echox"
@@ -63,6 +64,25 @@ func registerFileDownloadHandler(router *Router) error {
 		Security:    handlers.AuthenticatedSecurity,
 		Middlewares: *authenticatedEndpoint,
 		Handler:     router.Handler.FileDownloadHandler,
+	}
+
+	return router.AddV1HandlerRoute(config)
+}
+
+// registerFileAuthorizeHandler registers the endpoint the storage worker calls before serving a file URL; it is
+// authenticated by the forwarder secret and the session cookie the worker forwards from the browser
+func registerFileAuthorizeHandler(router *Router) error {
+	config := Config{
+		Path:        "/share/:id/authorize",
+		Method:      http.MethodPost,
+		Name:        "FileAuthorize",
+		Description: "Report the stored object to serve for a file URL when the session belongs to the caller it was issued to",
+		Tags:        []string{"files"},
+		OperationID: "FileAuthorize",
+		Security:    handlers.PublicSecurity,
+		Middlewares: append(slices.Clone(*unauthenticatedEndpoint), router.Handler.RequireSession()),
+		RateLimit:   publicStaticRateLimit,
+		Handler:     router.Handler.FileAuthorizeHandler,
 	}
 
 	return router.AddV1HandlerRoute(config)

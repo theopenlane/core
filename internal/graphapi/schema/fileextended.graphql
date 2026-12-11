@@ -1,6 +1,10 @@
 extend type File {
     presignedURL: String
     base64: String
+    """
+    URL the file is served from, usable only within the session of the caller that requested it
+    """
+    downloadURL: String
 }
 
 input FileMetadataInput {

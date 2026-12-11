@@ -92,8 +92,8 @@ func AnonScopeFile(trustCenterID string) func(*sql.Selector) {
 	)
 }
 
-// InterceptorPresignedURL is an ent interceptor that sets the presignedURL field on the file query
-// if the field is requested
+// InterceptorPresignedURL is an ent interceptor that sets the presignedURL, base64, and downloadURL fields on the
+// file query when they are requested
 func InterceptorPresignedURL() ent.Interceptor {
 	return ent.InterceptFunc(func(next ent.Querier) ent.Querier {
 		return intercept.FileFunc(func(ctx context.Context, q *generated.FileQuery) (generated.Value, error) {
@@ -112,12 +112,13 @@ func InterceptorPresignedURL() ent.Interceptor {
 				return v, nil
 			}
 
-			// get the fields that were queried and check for the presignedURL/base64 fields
+			// get the fields that were queried and check for the presignedURL/base64/downloadURL fields
 			presignedRequested := !bypassPresign && graphutils.CheckForRequestedField(ctx, "presignedURL")
 			base64Requested := graphutils.CheckForRequestedField(ctx, "base64")
+			downloadRequested := graphutils.CheckForRequestedField(ctx, "downloadURL")
 
-			// if the presignedURL field wasn't queried, return the result as is
-			if !presignedRequested && !base64Requested {
+			// if none of the fields were queried, return the result as is
+			if !presignedRequested && !base64Requested && !downloadRequested {
 				return v, nil
 			}
 
@@ -136,6 +137,12 @@ func InterceptorPresignedURL() ent.Interceptor {
 							logx.FromContext(ctx).Warn().Err(err).Msg("failed to set base64")
 						}
 					}
+
+					if downloadRequested {
+						if err := setDownloadURL(ctx, f, q); err != nil {
+							logx.FromContext(ctx).Warn().Err(err).Msg("failed to set downloadURL")
+						}
+					}
 				}
 
 				return v, nil
@@ -152,6 +159,12 @@ func InterceptorPresignedURL() ent.Interceptor {
 				if base64Requested {
 					if err := setBase64(ctx, f, q); err != nil && !isFileNotFound(err) {
 						logx.FromContext(ctx).Warn().Err(err).Msg("failed to set base64")
+					}
+				}
+
+				if downloadRequested {
+					if err := setDownloadURL(ctx, f, q); err != nil {
+						logx.FromContext(ctx).Warn().Err(err).Msg("failed to set downloadURL")
 					}
 				}
 
@@ -221,6 +234,37 @@ func setPresignedURL(ctx context.Context, file *generated.File, q *generated.Fil
 	}
 
 	file.PresignedURL = url
+
+	return nil
+}
+
+// setDownloadURL sets the storage worker URL for the file, carrying a token that names the file and the caller
+func setDownloadURL(ctx context.Context, file *generated.File, q *generated.FileQuery) error {
+	links := q.ObjectManager.Links()
+
+	// a file with no stored object has nothing to serve
+	if !links.Enabled || file == nil || file.StoragePath == "" {
+		return nil
+	}
+
+	// the URL is only usable by the session of the caller it names, so one is not minted without a subject
+	caller, ok := auth.CallerFromContext(ctx)
+	if !ok || caller.SubjectID == "" {
+		return nil
+	}
+
+	token, err := proxy.NewFileAccessToken(q.TokenManager, proxy.FileAccess{
+		FileID:      file.ID,
+		SubjectID:   caller.SubjectID,
+		ObjectKey:   file.StoragePath,
+		ContentType: file.DetectedContentType,
+		FileName:    file.ProvidedFileName,
+	})
+	if err != nil {
+		return err
+	}
+
+	file.DownloadURL = proxy.ComposeFileURL(links.BaseURL, file.ID, token)
 
 	return nil
 }

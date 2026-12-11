@@ -112,6 +112,8 @@ type File struct {
 	PresignedURL string `json:"presignedURL,omitempty"`
 	// Base64 is the base64 representation of the file when using database storage
 	Base64 string `json:"base64,omitempty"`
+	// DownloadURL is the storage worker URL for the file, usable only by the caller it was issued to
+	DownloadURL string `json:"downloadURL,omitempty"`
 }
 
 // FileEdges holds the relations/edges for other nodes in the graph.

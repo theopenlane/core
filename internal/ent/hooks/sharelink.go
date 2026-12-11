@@ -17,6 +17,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
+	"github.com/theopenlane/core/v2/internal/ent/hooks/contextx"
+	emaildef "github.com/theopenlane/core/v2/internal/integrations/definitions/email"
 	"github.com/theopenlane/core/v2/pkg/objects/storage/proxy"
 )
 
@@ -97,9 +99,36 @@ func HookShareLinkCreate() ent.Hook {
 
 			link.URL = proxy.ComposeShareURL(m.Client().ObjectManager.Links().BaseURL, id, token)
 
+			if contextx.ShareLinkNotifyRequested(ctx) {
+				sendShareLinkEmails(ctx, m.Client(), orgID, link)
+			}
+
 			return link, nil
 		})
 	}, ent.OpCreate)
+}
+
+// sendShareLinkEmails emails the share URL to each recipient the share link is bound to
+func sendShareLinkEmails(ctx context.Context, client *generated.Client, orgID string, link *generated.ShareLink) {
+	if len(link.RecipientEmails) == 0 {
+		return
+	}
+
+	orgName, err := organizationDisplayNameByID(ctx, client, orgID)
+	if err != nil {
+		logx.FromContext(ctx).Warn().Err(err).Msg("error resolving share link organization")
+	}
+
+	for _, recipient := range link.RecipientEmails {
+		if err := sendSystemEmail(ctx, emaildef.ShareLinkOp.Name(), emaildef.ShareLinkEmail{
+			Email:     recipient,
+			OrgName:   orgName,
+			ShareName: link.Name,
+			URL:       link.URL,
+		}); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Str("share_link_id", link.ID).Msg("error sending share link email")
+		}
+	}
 }
 
 // shareLinkOrganization returns the organization the share link is created in, from the owner set by the org-owned

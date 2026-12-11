@@ -57,6 +57,7 @@ import (
 	_ "github.com/theopenlane/core/cli/cmd/risk"
 	_ "github.com/theopenlane/core/cli/cmd/scan"
 	_ "github.com/theopenlane/core/cli/cmd/search"
+	_ "github.com/theopenlane/core/cli/cmd/sharelink"
 	_ "github.com/theopenlane/core/cli/cmd/standard"
 	_ "github.com/theopenlane/core/cli/cmd/subcontrol"
 	_ "github.com/theopenlane/core/cli/cmd/subprocessor"

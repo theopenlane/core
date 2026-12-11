@@ -4,3 +4,10 @@ extend type ShareLink {
     """
     url: String
 }
+
+extend input CreateShareLinkInput {
+    """
+    Whether to email the share URL to the recipients
+    """
+    notifyRecipients: Boolean
+}
