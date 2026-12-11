@@ -21,7 +21,7 @@ type FeatureSet map[string]Feature
 
 // ItemPrice describes a single price option for a module or addon
 type ItemPrice struct {
-	Interval   string            `json:"interval" yaml:"interval" jsonschema:"enum=year,enum=month,description=Billing interval for the price,example=month"`
+	Interval   string            `json:"interval" yaml:"interval" jsonschema:"enum=year,enum=month,enum=quarter,description=Billing interval for the price,example=month"`
 	UnitAmount int64             `json:"unit_amount" yaml:"unit_amount" jsonschema:"description=Amount to be charged per interval,example=1000"`
 	Nickname   string            `json:"nickname,omitempty" yaml:"nickname,omitempty" jsonschema:"description=Optional nickname for the price,example=price_compliance_monthly"`
 	LookupKey  string            `json:"lookup_key,omitempty" yaml:"lookup_key,omitempty" jsonschema:"description=Optional lookup key for referencing the price,example=price_compliance_monthly,pattern=^[a-z0-9_]+$"`
