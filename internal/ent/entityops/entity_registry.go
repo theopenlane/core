@@ -19017,6 +19017,22 @@ func init() {
 			},
 		},
 		{
+			Name:        "remediations",
+			Label:       "Remediations",
+			Target:      SchemaRemediation,
+			TargetType:  "Remediation",
+			CreateField: "remediation_ids",
+			AddField:    "add_remediation_ids",
+			ManyToMany:  true,
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.IntegrationRun.Query().
+					Where(predicate.IntegrationRun(sql.FieldEQ("id", sourceID))).
+					QueryRemediations().
+					Where(predicate.Remediation(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
 			Name:        "risks",
 			Label:       "Risks",
 			Target:      SchemaRisk,
@@ -24626,6 +24642,7 @@ func init() {
 			TargetType:  "IntegrationRun",
 			CreateField: "integration_run_ids",
 			AddField:    "add_integration_run_ids",
+			ManyToMany:  true,
 			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
 				return client.Remediation.Query().
 					Where(predicate.Remediation(sql.FieldEQ("id", sourceID))).
