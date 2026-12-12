@@ -18,7 +18,7 @@ require (
 	github.com/rs/zerolog v1.35.1
 	github.com/spf13/cobra v1.10.2
 	github.com/theopenlane/core/common v1.2.5
-	github.com/theopenlane/core/v2 v2.21.3
+	github.com/theopenlane/core/v2 v2.21.6
 	github.com/theopenlane/go-client v0.17.5
 	github.com/theopenlane/httpsling v0.3.0
 	github.com/theopenlane/iam v0.43.0
@@ -64,7 +64,7 @@ require (
 	github.com/lestrrat-go/blackmagic v1.0.4 // indirect
 	github.com/lestrrat-go/httpcc v1.0.1 // indirect
 	github.com/lestrrat-go/httprc/v3 v3.0.6 // indirect
-	github.com/lestrrat-go/jwx/v4 v4.7.1 // indirect
+	github.com/lestrrat-go/jwx/v4 v4.7.2 // indirect
 	github.com/lestrrat-go/option/v2 v2.0.0 // indirect
 	github.com/lestrrat-go/option/v3 v3.0.0-alpha1 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect
