@@ -10167,6 +10167,8 @@ type CreateShareLinkInput struct {
 	RequireSession *bool    `json:"requireSession,omitempty"`
 	OwnerID        *string  `json:"ownerID,omitempty"`
 	FileIDs        []string `json:"fileIDs"`
+	// Whether to email the share URL to the recipients
+	NotifyRecipients *bool `json:"notifyRecipients,omitempty"`
 }
 
 // CreateStandardInput is used for create Standard object.
@@ -17181,6 +17183,8 @@ type File struct {
 	OriginalTrustCenterDoc []*TrustCenterDoc            `json:"originalTrustCenterDoc,omitempty"`
 	PresignedURL           *string                      `json:"presignedURL,omitempty"`
 	Base64                 *string                      `json:"base64,omitempty"`
+	// URL the file is served from, usable only within the session of the caller that requested it
+	DownloadURL *string `json:"downloadURL,omitempty"`
 }
 
 func (File) IsNode() {}

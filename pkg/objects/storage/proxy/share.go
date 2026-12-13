@@ -23,6 +23,8 @@ const (
 	MaxShareDuration = 30 * 24 * time.Hour
 	// MaxShareFiles is the most files a share link may grant
 	MaxShareFiles = 20
+	// MaxShareRecipients is the most recipient email addresses a share link may be bound to
+	MaxShareRecipients = 5
 	// UnlimitedShareUses is the max uses value that places no cap on downloads through a share link
 	UnlimitedShareUses = 0
 	// sharePathSegment is the path segment under the storage links base URL that serves shares

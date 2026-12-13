@@ -4,6 +4,7 @@ package hooks_test
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"testing"
 	"time"
@@ -225,6 +226,9 @@ func TestHookShareLinkCreateRefusals(t *testing.T) {
 	tooMany := lo.Times(proxy.MaxShareFiles+1, func(int) string {
 		return s.seedShareLinkFile(fx.internalCtx, fx.orgID, storagetypes.R2Provider).ID
 	})
+	tooManyRecipients := lo.Times(proxy.MaxShareRecipients+1, func(i int) string {
+		return fmt.Sprintf("recipient%d@example.com", i)
+	})
 	linksDisabled := s.openClientWithLinks(storage.LinksConfig{})
 
 	testCases := []struct {
@@ -280,6 +284,14 @@ func TestHookShareLinkCreateRefusals(t *testing.T) {
 				return s.client.ShareLink.Create().SetOwnerID(fx.orgID).AddFileIDs(tooMany...)
 			},
 			expectedErr: hooks.ErrShareLinkTooManyFiles.Error(),
+		},
+		{
+			name: "more recipients than the maximum",
+			ctx:  fx.internalCtx,
+			build: func() *generated.ShareLinkCreate {
+				return s.client.ShareLink.Create().SetOwnerID(fx.orgID).AddFileIDs(fx.file.ID).SetRecipientEmails(tooManyRecipients)
+			},
+			expectedErr: hooks.ErrShareLinkTooManyRecipients.Error(),
 		},
 		{
 			name: "empty recipient",

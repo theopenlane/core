@@ -43,6 +43,10 @@ tests:
           can_create_scan: true
           can_create_platform: true
           can_create_identity_holder: true
+          can_manage_share_link: true
+          can_create_share_link: true
+          can_view_share_link: true
+          can_view_share_link_access_event: true
       - user: user:ulid-super-admin
         object: organization:openlane
         assertions:

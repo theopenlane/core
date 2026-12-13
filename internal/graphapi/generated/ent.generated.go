@@ -93631,6 +93631,29 @@ func (ec *executionContext) fieldContext_File_base64(_ context.Context, field gr
 	return graphql.NewScalarFieldContext("File", field, false, false, "String")
 }
 
+func (ec *executionContext) _File_downloadURL(ctx context.Context, field graphql.CollectedField, obj *generated.File) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_File_downloadURL(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DownloadURL, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalOString2string(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_File_downloadURL(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("File", field, false, false, "String")
+}
+
 func (ec *executionContext) _FileConnection_edges(ctx context.Context, field graphql.CollectedField, obj *generated.FileConnection) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -238693,7 +238716,7 @@ func (ec *executionContext) unmarshalInputCreateShareLinkInput(ctx context.Conte
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"name", "expiresAt", "maxUses", "recipientEmails", "landingPage", "requireSession", "ownerID", "fileIDs"}
+	fieldsInOrder := [...]string{"name", "expiresAt", "maxUses", "recipientEmails", "landingPage", "requireSession", "ownerID", "fileIDs", "notifyRecipients"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -238756,6 +238779,13 @@ func (ec *executionContext) unmarshalInputCreateShareLinkInput(ctx context.Conte
 				return it, err
 			}
 			it.FileIDs = data
+		case "notifyRecipients":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("notifyRecipients"))
+			data, err := ec.unmarshalOBoolean2bool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.NotifyRecipients = data
 		}
 	}
 	return it, nil
@@ -443522,6 +443552,11 @@ func (ec *executionContext) _File(ctx context.Context, sel ast.SelectionSet, obj
 			}
 		case "base64":
 			out.Values[i] = ec._File_base64(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "downloadURL":
+			out.Values[i] = ec._File_downloadURL(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}

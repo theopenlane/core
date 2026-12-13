@@ -195,7 +195,7 @@ func (ShareLink) Policy() ent.Policy {
 	return policy.NewPolicy(
 		policy.WithQueryRules(
 			// a share link grants downloads, so only members who can manage share links may read them
-			policy.CheckOrgRelationAccess(rule.CanManageShareLinkRelation),
+			policy.CheckOrgRelationAccess(rule.CanViewShareLinkRelation),
 		),
 		policy.WithMutationRules(
 			policy.CheckOrgRelationAccess(rule.CanManageShareLinkRelation),

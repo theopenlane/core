@@ -266,6 +266,7 @@ type TestGraphClient interface {
 	GetAllFiles(ctx context.Context, interceptors ...clientv2.RequestInterceptor) (*GetAllFiles, error)
 	GetFileByID(ctx context.Context, fileID string, interceptors ...clientv2.RequestInterceptor) (*GetFileByID, error)
 	GetFiles(ctx context.Context, where *FileWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetFiles, error)
+	GetFileDownloadURL(ctx context.Context, fileID string, interceptors ...clientv2.RequestInterceptor) (*GetFileDownloadURL, error)
 	CreateBulkCSVFinding(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*CreateBulkCSVFinding, error)
 	CreateBulkFinding(ctx context.Context, input []*CreateFindingInput, interceptors ...clientv2.RequestInterceptor) (*CreateBulkFinding, error)
 	CreateFinding(ctx context.Context, input CreateFindingInput, interceptors ...clientv2.RequestInterceptor) (*CreateFinding, error)
@@ -55207,6 +55208,24 @@ func (t *GetFiles_Files) GetEdges() []*GetFiles_Files_Edges {
 		t = &GetFiles_Files{}
 	}
 	return t.Edges
+}
+
+type GetFileDownloadURL_File struct {
+	DownloadURL *string `json:"downloadURL,omitempty" graphql:"downloadURL"`
+	ID          string  `json:"id" graphql:"id"`
+}
+
+func (t *GetFileDownloadURL_File) GetDownloadURL() *string {
+	if t == nil {
+		t = &GetFileDownloadURL_File{}
+	}
+	return t.DownloadURL
+}
+func (t *GetFileDownloadURL_File) GetID() string {
+	if t == nil {
+		t = &GetFileDownloadURL_File{}
+	}
+	return t.ID
 }
 
 type CreateBulkCSVFinding_CreateBulkCSVFinding_Findings struct {
@@ -183934,6 +183953,17 @@ func (t *GetFiles) GetFiles() *GetFiles_Files {
 	return &t.Files
 }
 
+type GetFileDownloadURL struct {
+	File GetFileDownloadURL_File `json:"file" graphql:"file"`
+}
+
+func (t *GetFileDownloadURL) GetFile() *GetFileDownloadURL_File {
+	if t == nil {
+		t = &GetFileDownloadURL{}
+	}
+	return &t.File
+}
+
 type CreateBulkCSVFinding struct {
 	CreateBulkCSVFinding CreateBulkCSVFinding_CreateBulkCSVFinding `json:"createBulkCSVFinding" graphql:"createBulkCSVFinding"`
 }
@@ -203815,6 +203845,31 @@ func (c *Client) GetFiles(ctx context.Context, where *FileWhereInput, intercepto
 
 	var res GetFiles
 	if err := c.Client.Post(ctx, "GetFiles", GetFilesDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const GetFileDownloadURLDocument = `query GetFileDownloadURL ($fileId: ID!) {
+	file(id: $fileId) {
+		id
+		downloadURL
+	}
+}
+`
+
+func (c *Client) GetFileDownloadURL(ctx context.Context, fileID string, interceptors ...clientv2.RequestInterceptor) (*GetFileDownloadURL, error) {
+	vars := map[string]any{
+		"fileId": fileID,
+	}
+
+	var res GetFileDownloadURL
+	if err := c.Client.Post(ctx, "GetFileDownloadURL", GetFileDownloadURLDocument, &res, vars, interceptors...); err != nil {
 		if c.Client.ParseDataWhenErrors {
 			return &res, err
 		}
@@ -235641,6 +235696,7 @@ var DocumentOperationNames = map[string]string{
 	GetAllFilesDocument:                                 "GetAllFiles",
 	GetFileByIDDocument:                                 "GetFileByID",
 	GetFilesDocument:                                    "GetFiles",
+	GetFileDownloadURLDocument:                          "GetFileDownloadURL",
 	CreateBulkCSVFindingDocument:                        "CreateBulkCSVFinding",
 	CreateBulkFindingDocument:                           "CreateBulkFinding",
 	CreateFindingDocument:                               "CreateFinding",

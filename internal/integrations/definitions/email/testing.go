@@ -207,6 +207,12 @@ func TestFixture(name, toEmail string, defaultBranding bool) json.RawMessage {
 			Code:             "123456",
 			ExpiresInMinutes: 10, //nolint:mnd
 		},
+		"ShareLinkEmail": ShareLinkEmail{
+			RecipientInfo: r,
+			OrgName:       "Acme Corp",
+			ShareName:     "Audit evidence",
+			URL:           "https://api.example.com/v1/storage/share/01J4HMNDSZCCQBTY93BF9CBF5D?token=token",
+		},
 		"BrandedMessageRequest": BrandedMessageRequest{
 			RecipientInfo:   r,
 			CampaignName:    "Cloudflare Customer Update",

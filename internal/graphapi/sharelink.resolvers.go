@@ -10,6 +10,7 @@ import (
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sharelink"
+	"github.com/theopenlane/core/v2/internal/ent/hooks/contextx"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
 	"github.com/theopenlane/logx"
@@ -24,6 +25,10 @@ func (r *mutationResolver) CreateShareLink(ctx context.Context, input generated.
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to set organization in auth context")
 
 		return nil, rout.NewMissingRequiredFieldError("owner_id")
+	}
+
+	if input.NotifyRecipients {
+		ctx = contextx.WithShareLinkNotify(ctx)
 	}
 
 	res, err := withTransactionalMutation(ctx).ShareLink.Create().SetInput(input).Save(ctx)

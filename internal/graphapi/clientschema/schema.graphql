@@ -19071,6 +19071,10 @@ input CreateShareLinkInput {
 	requireSession: Boolean
 	ownerID: ID
 	fileIDs: [ID!]!
+	"""
+	Whether to email the share URL to the recipients
+	"""
+	notifyRecipients: Boolean
 }
 """
 CreateStandardInput is used for create Standard object.
@@ -32486,6 +32490,10 @@ type File implements Node @modules(names: ["any_module"]) {
 	originalTrustCenterDoc: [TrustCenterDoc!]
 	presignedURL: String
 	base64: String
+	"""
+	URL the file is served from, usable only within the session of the caller that requested it
+	"""
+	downloadURL: String
 }
 """
 A connection to a list of items.
