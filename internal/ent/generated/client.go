@@ -113,6 +113,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersubprocessor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterwatermarkconfig"
+	"github.com/theopenlane/core/v2/internal/ent/generated/usagelimit"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/vendorriskscore"
@@ -337,6 +338,8 @@ type Client struct {
 	TrustCenterSubprocessor *TrustCenterSubprocessorClient
 	// TrustCenterWatermarkConfig is the client for interacting with the TrustCenterWatermarkConfig builders.
 	TrustCenterWatermarkConfig *TrustCenterWatermarkConfigClient
+	// UsageLimit is the client for interacting with the UsageLimit builders.
+	UsageLimit *UsageLimitClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 	// UserSetting is the client for interacting with the UserSetting builders.
@@ -477,6 +480,7 @@ func (c *Client) init() {
 	c.TrustCenterSetting = NewTrustCenterSettingClient(c.config)
 	c.TrustCenterSubprocessor = NewTrustCenterSubprocessorClient(c.config)
 	c.TrustCenterWatermarkConfig = NewTrustCenterWatermarkConfigClient(c.config)
+	c.UsageLimit = NewUsageLimitClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.UserSetting = NewUserSettingClient(c.config)
 	c.VendorRiskScore = NewVendorRiskScoreClient(c.config)
@@ -782,6 +786,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		TrustCenterSetting:          NewTrustCenterSettingClient(cfg),
 		TrustCenterSubprocessor:     NewTrustCenterSubprocessorClient(cfg),
 		TrustCenterWatermarkConfig:  NewTrustCenterWatermarkConfigClient(cfg),
+		UsageLimit:                  NewUsageLimitClient(cfg),
 		User:                        NewUserClient(cfg),
 		UserSetting:                 NewUserSettingClient(cfg),
 		VendorRiskScore:             NewVendorRiskScoreClient(cfg),
@@ -908,6 +913,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		TrustCenterSetting:          NewTrustCenterSettingClient(cfg),
 		TrustCenterSubprocessor:     NewTrustCenterSubprocessorClient(cfg),
 		TrustCenterWatermarkConfig:  NewTrustCenterWatermarkConfigClient(cfg),
+		UsageLimit:                  NewUsageLimitClient(cfg),
 		User:                        NewUserClient(cfg),
 		UserSetting:                 NewUserSettingClient(cfg),
 		VendorRiskScore:             NewVendorRiskScoreClient(cfg),
@@ -971,7 +977,7 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Task, c.Template, c.TrustCenter, c.TrustCenterCompliance, c.TrustCenterDoc,
 		c.TrustCenterEntity, c.TrustCenterFAQ, c.TrustCenterNDARequest,
 		c.TrustCenterSetting, c.TrustCenterSubprocessor, c.TrustCenterWatermarkConfig,
-		c.User, c.UserSetting, c.VendorRiskScore, c.VendorScoringConfig,
+		c.UsageLimit, c.User, c.UserSetting, c.VendorRiskScore, c.VendorScoringConfig,
 		c.Vulnerability, c.Webauthn, c.WorkflowAssignment, c.WorkflowAssignmentTarget,
 		c.WorkflowDefinition, c.WorkflowEvent, c.WorkflowInstance, c.WorkflowObjectRef,
 		c.WorkflowProposal,
@@ -1005,7 +1011,7 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Task, c.Template, c.TrustCenter, c.TrustCenterCompliance, c.TrustCenterDoc,
 		c.TrustCenterEntity, c.TrustCenterFAQ, c.TrustCenterNDARequest,
 		c.TrustCenterSetting, c.TrustCenterSubprocessor, c.TrustCenterWatermarkConfig,
-		c.User, c.UserSetting, c.VendorRiskScore, c.VendorScoringConfig,
+		c.UsageLimit, c.User, c.UserSetting, c.VendorRiskScore, c.VendorScoringConfig,
 		c.Vulnerability, c.Webauthn, c.WorkflowAssignment, c.WorkflowAssignmentTarget,
 		c.WorkflowDefinition, c.WorkflowEvent, c.WorkflowInstance, c.WorkflowObjectRef,
 		c.WorkflowProposal,
@@ -1281,6 +1287,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.TrustCenterSubprocessor.mutate(ctx, m)
 	case *TrustCenterWatermarkConfigMutation:
 		return c.TrustCenterWatermarkConfig.mutate(ctx, m)
+	case *UsageLimitMutation:
+		return c.UsageLimit.mutate(ctx, m)
 	case *UserMutation:
 		return c.User.mutate(ctx, m)
 	case *UserSettingMutation:
@@ -33824,6 +33832,140 @@ func (c *TrustCenterWatermarkConfigClient) mutate(ctx context.Context, m *TrustC
 	}
 }
 
+// UsageLimitClient is a client for the UsageLimit schema.
+type UsageLimitClient struct {
+	config
+}
+
+// NewUsageLimitClient returns a client for the UsageLimit from the given config.
+func NewUsageLimitClient(c config) *UsageLimitClient {
+	return &UsageLimitClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `usagelimit.Hooks(f(g(h())))`.
+func (c *UsageLimitClient) Use(hooks ...Hook) {
+	c.hooks.UsageLimit = append(c.hooks.UsageLimit, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `usagelimit.Intercept(f(g(h())))`.
+func (c *UsageLimitClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UsageLimit = append(c.inters.UsageLimit, interceptors...)
+}
+
+// Create returns a builder for creating a UsageLimit entity.
+func (c *UsageLimitClient) Create() *UsageLimitCreate {
+	mutation := newUsageLimitMutation(c.config, OpCreate)
+	return &UsageLimitCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UsageLimit entities.
+func (c *UsageLimitClient) CreateBulk(builders ...*UsageLimitCreate) *UsageLimitCreateBulk {
+	return &UsageLimitCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UsageLimitClient) MapCreateBulk(slice any, setFunc func(*UsageLimitCreate, int)) *UsageLimitCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UsageLimitCreateBulk{err: fmt.Errorf("calling to UsageLimitClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UsageLimitCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UsageLimitCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UsageLimit.
+func (c *UsageLimitClient) Update() *UsageLimitUpdate {
+	mutation := newUsageLimitMutation(c.config, OpUpdate)
+	return &UsageLimitUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UsageLimitClient) UpdateOne(_m *UsageLimit) *UsageLimitUpdateOne {
+	mutation := newUsageLimitMutation(c.config, OpUpdateOne, withUsageLimit(_m))
+	return &UsageLimitUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UsageLimitClient) UpdateOneID(id string) *UsageLimitUpdateOne {
+	mutation := newUsageLimitMutation(c.config, OpUpdateOne, withUsageLimitID(id))
+	return &UsageLimitUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UsageLimit.
+func (c *UsageLimitClient) Delete() *UsageLimitDelete {
+	mutation := newUsageLimitMutation(c.config, OpDelete)
+	return &UsageLimitDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UsageLimitClient) DeleteOne(_m *UsageLimit) *UsageLimitDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UsageLimitClient) DeleteOneID(id string) *UsageLimitDeleteOne {
+	builder := c.Delete().Where(usagelimit.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UsageLimitDeleteOne{builder}
+}
+
+// Query returns a query builder for UsageLimit.
+func (c *UsageLimitClient) Query() *UsageLimitQuery {
+	return &UsageLimitQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUsageLimit},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UsageLimit entity by its id.
+func (c *UsageLimitClient) Get(ctx context.Context, id string) (*UsageLimit, error) {
+	return c.Query().Where(usagelimit.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UsageLimitClient) GetX(ctx context.Context, id string) *UsageLimit {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *UsageLimitClient) Hooks() []Hook {
+	hooks := c.hooks.UsageLimit
+	return append(hooks[:len(hooks):len(hooks)], usagelimit.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *UsageLimitClient) Interceptors() []Interceptor {
+	return c.inters.UsageLimit
+}
+
+func (c *UsageLimitClient) mutate(ctx context.Context, m *UsageLimitMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UsageLimitCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UsageLimitUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UsageLimitUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UsageLimitDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("generated: unknown UsageLimit mutation op: %q", m.Op())
+	}
+}
+
 // UserClient is a client for the User schema.
 type UserClient struct {
 	config
@@ -37920,8 +38062,8 @@ type (
 		Subprocessor, Subscriber, SystemDetail, TFASetting, TagDefinition, Task,
 		Template, TrustCenter, TrustCenterCompliance, TrustCenterDoc,
 		TrustCenterEntity, TrustCenterFAQ, TrustCenterNDARequest, TrustCenterSetting,
-		TrustCenterSubprocessor, TrustCenterWatermarkConfig, User, UserSetting,
-		VendorRiskScore, VendorScoringConfig, Vulnerability, Webauthn,
+		TrustCenterSubprocessor, TrustCenterWatermarkConfig, UsageLimit, User,
+		UserSetting, VendorRiskScore, VendorScoringConfig, Vulnerability, Webauthn,
 		WorkflowAssignment, WorkflowAssignmentTarget, WorkflowDefinition,
 		WorkflowEvent, WorkflowInstance, WorkflowObjectRef, WorkflowProposal []ent.Hook
 	}
@@ -37944,8 +38086,8 @@ type (
 		Subprocessor, Subscriber, SystemDetail, TFASetting, TagDefinition, Task,
 		Template, TrustCenter, TrustCenterCompliance, TrustCenterDoc,
 		TrustCenterEntity, TrustCenterFAQ, TrustCenterNDARequest, TrustCenterSetting,
-		TrustCenterSubprocessor, TrustCenterWatermarkConfig, User, UserSetting,
-		VendorRiskScore, VendorScoringConfig, Vulnerability, Webauthn,
+		TrustCenterSubprocessor, TrustCenterWatermarkConfig, UsageLimit, User,
+		UserSetting, VendorRiskScore, VendorScoringConfig, Vulnerability, Webauthn,
 		WorkflowAssignment, WorkflowAssignmentTarget, WorkflowDefinition,
 		WorkflowEvent, WorkflowInstance, WorkflowObjectRef,
 		WorkflowProposal []ent.Interceptor

@@ -288,6 +288,9 @@ type TrustCenterSubprocessor func(*sql.Selector)
 // TrustCenterWatermarkConfig is the predicate function for trustcenterwatermarkconfig builders.
 type TrustCenterWatermarkConfig func(*sql.Selector)
 
+// UsageLimit is the predicate function for usagelimit builders.
+type UsageLimit func(*sql.Selector)
+
 // User is the predicate function for user builders.
 type User func(*sql.Selector)
 

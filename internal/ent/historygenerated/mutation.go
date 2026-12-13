@@ -181661,6 +181661,7 @@ type WorkflowAssignmentTargetHistoryMutation struct {
 	target_user_id          *string
 	target_group_id         *string
 	resolver_key            *string
+	target_email            *string
 	clearedFields           map[string]struct{}
 	done                    bool
 	oldValue                func(context.Context) (*WorkflowAssignmentTargetHistory, error)
@@ -182604,6 +182605,55 @@ func (m *WorkflowAssignmentTargetHistoryMutation) ResetResolverKey() {
 	delete(m.clearedFields, workflowassignmenttargethistory.FieldResolverKey)
 }
 
+// SetTargetEmail sets the "target_email" field.
+func (m *WorkflowAssignmentTargetHistoryMutation) SetTargetEmail(s string) {
+	m.target_email = &s
+}
+
+// TargetEmail returns the value of the "target_email" field in the mutation.
+func (m *WorkflowAssignmentTargetHistoryMutation) TargetEmail() (r string, exists bool) {
+	v := m.target_email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTargetEmail returns the old "target_email" field's value of the WorkflowAssignmentTargetHistory entity.
+// If the WorkflowAssignmentTargetHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkflowAssignmentTargetHistoryMutation) OldTargetEmail(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTargetEmail is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTargetEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTargetEmail: %w", err)
+	}
+	return oldValue.TargetEmail, nil
+}
+
+// ClearTargetEmail clears the value of the "target_email" field.
+func (m *WorkflowAssignmentTargetHistoryMutation) ClearTargetEmail() {
+	m.target_email = nil
+	m.clearedFields[workflowassignmenttargethistory.FieldTargetEmail] = struct{}{}
+}
+
+// TargetEmailCleared returns if the "target_email" field was cleared in this mutation.
+func (m *WorkflowAssignmentTargetHistoryMutation) TargetEmailCleared() bool {
+	_, ok := m.clearedFields[workflowassignmenttargethistory.FieldTargetEmail]
+	return ok
+}
+
+// ResetTargetEmail resets all changes to the "target_email" field.
+func (m *WorkflowAssignmentTargetHistoryMutation) ResetTargetEmail() {
+	m.target_email = nil
+	delete(m.clearedFields, workflowassignmenttargethistory.FieldTargetEmail)
+}
+
 // Where appends a list predicates to the WorkflowAssignmentTargetHistoryMutation builder.
 func (m *WorkflowAssignmentTargetHistoryMutation) Where(ps ...predicate.WorkflowAssignmentTargetHistory) {
 	m.predicates = append(m.predicates, ps...)
@@ -182638,7 +182688,7 @@ func (m *WorkflowAssignmentTargetHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *WorkflowAssignmentTargetHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 18)
+	fields := make([]string, 0, 19)
 	if m.history_time != nil {
 		fields = append(fields, workflowassignmenttargethistory.FieldHistoryTime)
 	}
@@ -182693,6 +182743,9 @@ func (m *WorkflowAssignmentTargetHistoryMutation) Fields() []string {
 	if m.resolver_key != nil {
 		fields = append(fields, workflowassignmenttargethistory.FieldResolverKey)
 	}
+	if m.target_email != nil {
+		fields = append(fields, workflowassignmenttargethistory.FieldTargetEmail)
+	}
 	return fields
 }
 
@@ -182737,6 +182790,8 @@ func (m *WorkflowAssignmentTargetHistoryMutation) Field(name string) (ent.Value,
 		return m.TargetGroupID()
 	case workflowassignmenttargethistory.FieldResolverKey:
 		return m.ResolverKey()
+	case workflowassignmenttargethistory.FieldTargetEmail:
+		return m.TargetEmail()
 	}
 	return nil, false
 }
@@ -182782,6 +182837,8 @@ func (m *WorkflowAssignmentTargetHistoryMutation) OldField(ctx context.Context, 
 		return m.OldTargetGroupID(ctx)
 	case workflowassignmenttargethistory.FieldResolverKey:
 		return m.OldResolverKey(ctx)
+	case workflowassignmenttargethistory.FieldTargetEmail:
+		return m.OldTargetEmail(ctx)
 	}
 	return nil, fmt.Errorf("unknown WorkflowAssignmentTargetHistory field %s", name)
 }
@@ -182917,6 +182974,13 @@ func (m *WorkflowAssignmentTargetHistoryMutation) SetField(name string, value en
 		}
 		m.SetResolverKey(v)
 		return nil
+	case workflowassignmenttargethistory.FieldTargetEmail:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTargetEmail(v)
+		return nil
 	}
 	return fmt.Errorf("unknown WorkflowAssignmentTargetHistory field %s", name)
 }
@@ -182986,6 +183050,9 @@ func (m *WorkflowAssignmentTargetHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(workflowassignmenttargethistory.FieldResolverKey) {
 		fields = append(fields, workflowassignmenttargethistory.FieldResolverKey)
 	}
+	if m.FieldCleared(workflowassignmenttargethistory.FieldTargetEmail) {
+		fields = append(fields, workflowassignmenttargethistory.FieldTargetEmail)
+	}
 	return fields
 }
 
@@ -183038,6 +183105,9 @@ func (m *WorkflowAssignmentTargetHistoryMutation) ClearField(name string) error 
 		return nil
 	case workflowassignmenttargethistory.FieldResolverKey:
 		m.ClearResolverKey()
+		return nil
+	case workflowassignmenttargethistory.FieldTargetEmail:
+		m.ClearTargetEmail()
 		return nil
 	}
 	return fmt.Errorf("unknown WorkflowAssignmentTargetHistory nullable field %s", name)
@@ -183100,6 +183170,9 @@ func (m *WorkflowAssignmentTargetHistoryMutation) ResetField(name string) error 
 		return nil
 	case workflowassignmenttargethistory.FieldResolverKey:
 		m.ResetResolverKey()
+		return nil
+	case workflowassignmenttargethistory.FieldTargetEmail:
+		m.ResetTargetEmail()
 		return nil
 	}
 	return fmt.Errorf("unknown WorkflowAssignmentTargetHistory field %s", name)

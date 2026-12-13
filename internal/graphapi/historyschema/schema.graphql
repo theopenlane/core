@@ -23032,6 +23032,8 @@ enum WorkflowAssignmentHistoryWorkflowAssignmentStatus @goModel(model: "github.c
 	APPROVED
 	REJECTED
 	CHANGES_REQUESTED
+	COMPLETED
+	CANCELLED
 }
 """
 WorkflowAssignmentInvalidation captures details when an approval is invalidated.
@@ -23086,6 +23088,10 @@ type WorkflowAssignmentTargetHistory implements Node {
 	Resolver key when target_type is RESOLVER
 	"""
 	resolverKey: String
+	"""
+	Email address of the target, for a person reached by email such as an identity holder
+	"""
+	targetEmail: String
 }
 """
 A connection to a list of items.

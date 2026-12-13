@@ -187489,6 +187489,29 @@ func (ec *executionContext) fieldContext_WorkflowAssignmentTarget_resolverKey(_ 
 	return graphql.NewScalarFieldContext("WorkflowAssignmentTarget", field, false, false, "String")
 }
 
+func (ec *executionContext) _WorkflowAssignmentTarget_targetEmail(ctx context.Context, field graphql.CollectedField, obj *generated.WorkflowAssignmentTarget) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkflowAssignmentTarget_targetEmail(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TargetEmail, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalOString2string(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkflowAssignmentTarget_targetEmail(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkflowAssignmentTarget", field, false, false, "String")
+}
+
 func (ec *executionContext) _WorkflowAssignmentTarget_owner(ctx context.Context, field graphql.CollectedField, obj *generated.WorkflowAssignmentTarget) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -424056,7 +424079,7 @@ func (ec *executionContext) unmarshalInputWorkflowAssignmentTargetWhereInput(ctx
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"not", "and", "or", "id", "idNEQ", "idIn", "idNotIn", "idEqualFold", "idContainsFold", "createdAt", "createdAtGT", "createdAtGTE", "createdAtLT", "createdAtLTE", "createdAtIsNil", "createdAtNotNil", "updatedAt", "updatedAtGT", "updatedAtGTE", "updatedAtLT", "updatedAtLTE", "updatedAtIsNil", "updatedAtNotNil", "createdBy", "createdByNEQ", "createdByIn", "createdByNotIn", "createdByContains", "createdByHasPrefix", "createdByHasSuffix", "createdByIsNil", "createdByNotNil", "createdByEqualFold", "createdByContainsFold", "updatedBy", "updatedByNEQ", "updatedByIn", "updatedByNotIn", "updatedByContains", "updatedByHasPrefix", "updatedByHasSuffix", "updatedByIsNil", "updatedByNotNil", "updatedByEqualFold", "updatedByContainsFold", "updatedByImpersonator", "updatedByImpersonatorNEQ", "updatedByImpersonatorIn", "updatedByImpersonatorNotIn", "updatedByImpersonatorContains", "updatedByImpersonatorHasPrefix", "updatedByImpersonatorHasSuffix", "updatedByImpersonatorIsNil", "updatedByImpersonatorNotNil", "updatedByImpersonatorEqualFold", "updatedByImpersonatorContainsFold", "displayID", "displayIDNEQ", "displayIDIn", "displayIDNotIn", "displayIDContains", "displayIDHasPrefix", "displayIDHasSuffix", "displayIDEqualFold", "displayIDContainsFold", "ownerID", "ownerIDNEQ", "ownerIDIn", "ownerIDNotIn", "ownerIDContains", "ownerIDHasPrefix", "ownerIDHasSuffix", "ownerIDIsNil", "ownerIDNotNil", "ownerIDEqualFold", "ownerIDContainsFold", "workflowAssignmentID", "workflowAssignmentIDNEQ", "workflowAssignmentIDIn", "workflowAssignmentIDNotIn", "workflowAssignmentIDContains", "workflowAssignmentIDHasPrefix", "workflowAssignmentIDHasSuffix", "workflowAssignmentIDEqualFold", "workflowAssignmentIDContainsFold", "targetType", "targetTypeNEQ", "targetTypeIn", "targetTypeNotIn", "targetUserID", "targetUserIDNEQ", "targetUserIDIn", "targetUserIDNotIn", "targetUserIDContains", "targetUserIDHasPrefix", "targetUserIDHasSuffix", "targetUserIDIsNil", "targetUserIDNotNil", "targetUserIDEqualFold", "targetUserIDContainsFold", "targetGroupID", "targetGroupIDNEQ", "targetGroupIDIn", "targetGroupIDNotIn", "targetGroupIDContains", "targetGroupIDHasPrefix", "targetGroupIDHasSuffix", "targetGroupIDIsNil", "targetGroupIDNotNil", "targetGroupIDEqualFold", "targetGroupIDContainsFold", "resolverKey", "resolverKeyNEQ", "resolverKeyIn", "resolverKeyNotIn", "resolverKeyContains", "resolverKeyHasPrefix", "resolverKeyHasSuffix", "resolverKeyIsNil", "resolverKeyNotNil", "resolverKeyEqualFold", "resolverKeyContainsFold", "hasOwner", "hasOwnerWith", "hasWorkflowAssignment", "hasWorkflowAssignmentWith", "hasUser", "hasUserWith", "hasGroup", "hasGroupWith", "tagsHas"}
+	fieldsInOrder := [...]string{"not", "and", "or", "id", "idNEQ", "idIn", "idNotIn", "idEqualFold", "idContainsFold", "createdAt", "createdAtGT", "createdAtGTE", "createdAtLT", "createdAtLTE", "createdAtIsNil", "createdAtNotNil", "updatedAt", "updatedAtGT", "updatedAtGTE", "updatedAtLT", "updatedAtLTE", "updatedAtIsNil", "updatedAtNotNil", "createdBy", "createdByNEQ", "createdByIn", "createdByNotIn", "createdByContains", "createdByHasPrefix", "createdByHasSuffix", "createdByIsNil", "createdByNotNil", "createdByEqualFold", "createdByContainsFold", "updatedBy", "updatedByNEQ", "updatedByIn", "updatedByNotIn", "updatedByContains", "updatedByHasPrefix", "updatedByHasSuffix", "updatedByIsNil", "updatedByNotNil", "updatedByEqualFold", "updatedByContainsFold", "updatedByImpersonator", "updatedByImpersonatorNEQ", "updatedByImpersonatorIn", "updatedByImpersonatorNotIn", "updatedByImpersonatorContains", "updatedByImpersonatorHasPrefix", "updatedByImpersonatorHasSuffix", "updatedByImpersonatorIsNil", "updatedByImpersonatorNotNil", "updatedByImpersonatorEqualFold", "updatedByImpersonatorContainsFold", "displayID", "displayIDNEQ", "displayIDIn", "displayIDNotIn", "displayIDContains", "displayIDHasPrefix", "displayIDHasSuffix", "displayIDEqualFold", "displayIDContainsFold", "ownerID", "ownerIDNEQ", "ownerIDIn", "ownerIDNotIn", "ownerIDContains", "ownerIDHasPrefix", "ownerIDHasSuffix", "ownerIDIsNil", "ownerIDNotNil", "ownerIDEqualFold", "ownerIDContainsFold", "workflowAssignmentID", "workflowAssignmentIDNEQ", "workflowAssignmentIDIn", "workflowAssignmentIDNotIn", "workflowAssignmentIDContains", "workflowAssignmentIDHasPrefix", "workflowAssignmentIDHasSuffix", "workflowAssignmentIDEqualFold", "workflowAssignmentIDContainsFold", "targetType", "targetTypeNEQ", "targetTypeIn", "targetTypeNotIn", "targetUserID", "targetUserIDNEQ", "targetUserIDIn", "targetUserIDNotIn", "targetUserIDContains", "targetUserIDHasPrefix", "targetUserIDHasSuffix", "targetUserIDIsNil", "targetUserIDNotNil", "targetUserIDEqualFold", "targetUserIDContainsFold", "targetGroupID", "targetGroupIDNEQ", "targetGroupIDIn", "targetGroupIDNotIn", "targetGroupIDContains", "targetGroupIDHasPrefix", "targetGroupIDHasSuffix", "targetGroupIDIsNil", "targetGroupIDNotNil", "targetGroupIDEqualFold", "targetGroupIDContainsFold", "resolverKey", "resolverKeyNEQ", "resolverKeyIn", "resolverKeyNotIn", "resolverKeyContains", "resolverKeyHasPrefix", "resolverKeyHasSuffix", "resolverKeyIsNil", "resolverKeyNotNil", "resolverKeyEqualFold", "resolverKeyContainsFold", "targetEmail", "targetEmailNEQ", "targetEmailIn", "targetEmailNotIn", "targetEmailContains", "targetEmailHasPrefix", "targetEmailHasSuffix", "targetEmailIsNil", "targetEmailNotNil", "targetEmailEqualFold", "targetEmailContainsFold", "hasOwner", "hasOwnerWith", "hasWorkflowAssignment", "hasWorkflowAssignmentWith", "hasUser", "hasUserWith", "hasGroup", "hasGroupWith", "tagsHas"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -424917,6 +424940,83 @@ func (ec *executionContext) unmarshalInputWorkflowAssignmentTargetWhereInput(ctx
 				return it, err
 			}
 			it.ResolverKeyContainsFold = data
+		case "targetEmail":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("targetEmail"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TargetEmail = data
+		case "targetEmailNEQ":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("targetEmailNEQ"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TargetEmailNEQ = data
+		case "targetEmailIn":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("targetEmailIn"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TargetEmailIn = data
+		case "targetEmailNotIn":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("targetEmailNotIn"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TargetEmailNotIn = data
+		case "targetEmailContains":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("targetEmailContains"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TargetEmailContains = data
+		case "targetEmailHasPrefix":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("targetEmailHasPrefix"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TargetEmailHasPrefix = data
+		case "targetEmailHasSuffix":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("targetEmailHasSuffix"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TargetEmailHasSuffix = data
+		case "targetEmailIsNil":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("targetEmailIsNil"))
+			data, err := ec.unmarshalOBoolean2bool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TargetEmailIsNil = data
+		case "targetEmailNotNil":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("targetEmailNotNil"))
+			data, err := ec.unmarshalOBoolean2bool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TargetEmailNotNil = data
+		case "targetEmailEqualFold":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("targetEmailEqualFold"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TargetEmailEqualFold = data
+		case "targetEmailContainsFold":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("targetEmailContainsFold"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TargetEmailContainsFold = data
 		case "hasOwner":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("hasOwner"))
 			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
@@ -465778,6 +465878,11 @@ func (ec *executionContext) _WorkflowAssignmentTarget(ctx context.Context, sel a
 			}
 		case "resolverKey":
 			out.Values[i] = ec._WorkflowAssignmentTarget_resolverKey(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "targetEmail":
+			out.Values[i] = ec._WorkflowAssignmentTarget_targetEmail(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}

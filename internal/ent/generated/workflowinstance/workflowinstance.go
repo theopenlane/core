@@ -403,7 +403,7 @@ const DefaultState enums.WorkflowInstanceState = "RUNNING"
 // StateValidator is a validator for the "state" field enum values. It is called by the builders before save.
 func StateValidator(s enums.WorkflowInstanceState) error {
 	switch s.String() {
-	case "RUNNING", "COMPLETED", "FAILED", "PAUSED":
+	case "RUNNING", "COMPLETED", "FAILED", "PAUSED", "CANCELLED", "PENDING_RESPONSE":
 		return nil
 	default:
 		return fmt.Errorf("workflowinstance: invalid enum value for state field: %q", s)

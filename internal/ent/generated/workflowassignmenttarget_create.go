@@ -203,6 +203,20 @@ func (_c *WorkflowAssignmentTargetCreate) SetNillableResolverKey(v *string) *Wor
 	return _c
 }
 
+// SetTargetEmail sets the "target_email" field.
+func (_c *WorkflowAssignmentTargetCreate) SetTargetEmail(v string) *WorkflowAssignmentTargetCreate {
+	_c.mutation.SetTargetEmail(v)
+	return _c
+}
+
+// SetNillableTargetEmail sets the "target_email" field if the given value is not nil.
+func (_c *WorkflowAssignmentTargetCreate) SetNillableTargetEmail(v *string) *WorkflowAssignmentTargetCreate {
+	if v != nil {
+		_c.SetTargetEmail(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *WorkflowAssignmentTargetCreate) SetID(v string) *WorkflowAssignmentTargetCreate {
 	_c.mutation.SetID(v)
@@ -442,6 +456,10 @@ func (_c *WorkflowAssignmentTargetCreate) createSpec() (*WorkflowAssignmentTarge
 	if value, ok := _c.mutation.ResolverKey(); ok {
 		_spec.SetField(workflowassignmenttarget.FieldResolverKey, field.TypeString, value)
 		_node.ResolverKey = value
+	}
+	if value, ok := _c.mutation.TargetEmail(); ok {
+		_spec.SetField(workflowassignmenttarget.FieldTargetEmail, field.TypeString, value)
+		_node.TargetEmail = value
 	}
 	if nodes := _c.mutation.OwnerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

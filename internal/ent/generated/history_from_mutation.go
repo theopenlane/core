@@ -30216,6 +30216,10 @@ func (m *WorkflowAssignmentTargetMutation) CreateHistoryFromCreate(ctx context.C
 		create = create.SetResolverKey(resolverKey)
 	}
 
+	if targetEmail, exists := m.TargetEmail(); exists {
+		create = create.SetTargetEmail(targetEmail)
+	}
+
 	_, err := create.Save(ctx)
 
 	return err
@@ -30340,6 +30344,12 @@ func (m *WorkflowAssignmentTargetMutation) CreateHistoryFromUpdate(ctx context.C
 			create = create.SetResolverKey(workflowassignmenttarget.ResolverKey)
 		}
 
+		if targetEmail, exists := m.TargetEmail(); exists {
+			create = create.SetTargetEmail(targetEmail)
+		} else {
+			create = create.SetTargetEmail(workflowassignmenttarget.TargetEmail)
+		}
+
 		if _, err := create.Save(ctx); err != nil {
 			return err
 		}
@@ -30393,6 +30403,7 @@ func (m *WorkflowAssignmentTargetMutation) CreateHistoryFromDelete(ctx context.C
 			SetTargetUserID(workflowassignmenttarget.TargetUserID).
 			SetTargetGroupID(workflowassignmenttarget.TargetGroupID).
 			SetResolverKey(workflowassignmenttarget.ResolverKey).
+			SetTargetEmail(workflowassignmenttarget.TargetEmail).
 			Save(ctx)
 		if err != nil {
 			return err

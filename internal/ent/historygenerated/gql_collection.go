@@ -16504,6 +16504,11 @@ func (_q *WorkflowAssignmentTargetHistoryQuery) collectField(ctx context.Context
 				selectedFields = append(selectedFields, workflowassignmenttargethistory.FieldResolverKey)
 				fieldSeen[workflowassignmenttargethistory.FieldResolverKey] = struct{}{}
 			}
+		case "targetEmail":
+			if _, ok := fieldSeen[workflowassignmenttargethistory.FieldTargetEmail]; !ok {
+				selectedFields = append(selectedFields, workflowassignmenttargethistory.FieldTargetEmail)
+				fieldSeen[workflowassignmenttargethistory.FieldTargetEmail] = struct{}{}
+			}
 		case "id":
 		case "__typename":
 		default:

@@ -6301,7 +6301,7 @@ var EdgeAccessMap = map[string]map[string]EdgeAccess{"api_token": {"owner": {
 	CheckViewAccess:     false,
 	HasSystemOwnedField: true,
 },
-}, "user": {"personal_access_tokens": {
+}, "usage_limit": {}, "user": {"personal_access_tokens": {
 	ObjectType:          "personal_access_token",
 	SkipEditCheck:       false,
 	CheckViewAccess:     false,

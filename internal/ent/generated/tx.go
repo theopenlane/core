@@ -200,6 +200,8 @@ type Tx struct {
 	TrustCenterSubprocessor *TrustCenterSubprocessorClient
 	// TrustCenterWatermarkConfig is the client for interacting with the TrustCenterWatermarkConfig builders.
 	TrustCenterWatermarkConfig *TrustCenterWatermarkConfigClient
+	// UsageLimit is the client for interacting with the UsageLimit builders.
+	UsageLimit *UsageLimitClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 	// UserSetting is the client for interacting with the UserSetting builders.
@@ -451,6 +453,7 @@ func (tx *Tx) init() {
 	tx.TrustCenterSetting = NewTrustCenterSettingClient(tx.config)
 	tx.TrustCenterSubprocessor = NewTrustCenterSubprocessorClient(tx.config)
 	tx.TrustCenterWatermarkConfig = NewTrustCenterWatermarkConfigClient(tx.config)
+	tx.UsageLimit = NewUsageLimitClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserSetting = NewUserSettingClient(tx.config)
 	tx.VendorRiskScore = NewVendorRiskScoreClient(tx.config)

@@ -57,7 +57,9 @@ type WorkflowAssignmentTargetHistory struct {
 	// Group target when target_type is GROUP
 	TargetGroupID string `json:"target_group_id,omitempty"`
 	// Resolver key when target_type is RESOLVER
-	ResolverKey  string `json:"resolver_key,omitempty"`
+	ResolverKey string `json:"resolver_key,omitempty"`
+	// Email address of the target, for a person reached by email such as an identity holder
+	TargetEmail  string `json:"target_email,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -70,7 +72,7 @@ func (*WorkflowAssignmentTargetHistory) scanValues(columns []string) ([]any, err
 			values[i] = new([]byte)
 		case workflowassignmenttargethistory.FieldOperation:
 			values[i] = new(history.OpType)
-		case workflowassignmenttargethistory.FieldID, workflowassignmenttargethistory.FieldRef, workflowassignmenttargethistory.FieldCreatedBy, workflowassignmenttargethistory.FieldUpdatedBy, workflowassignmenttargethistory.FieldUpdatedByImpersonator, workflowassignmenttargethistory.FieldDeletedBy, workflowassignmenttargethistory.FieldDisplayID, workflowassignmenttargethistory.FieldOwnerID, workflowassignmenttargethistory.FieldWorkflowAssignmentID, workflowassignmenttargethistory.FieldTargetType, workflowassignmenttargethistory.FieldTargetUserID, workflowassignmenttargethistory.FieldTargetGroupID, workflowassignmenttargethistory.FieldResolverKey:
+		case workflowassignmenttargethistory.FieldID, workflowassignmenttargethistory.FieldRef, workflowassignmenttargethistory.FieldCreatedBy, workflowassignmenttargethistory.FieldUpdatedBy, workflowassignmenttargethistory.FieldUpdatedByImpersonator, workflowassignmenttargethistory.FieldDeletedBy, workflowassignmenttargethistory.FieldDisplayID, workflowassignmenttargethistory.FieldOwnerID, workflowassignmenttargethistory.FieldWorkflowAssignmentID, workflowassignmenttargethistory.FieldTargetType, workflowassignmenttargethistory.FieldTargetUserID, workflowassignmenttargethistory.FieldTargetGroupID, workflowassignmenttargethistory.FieldResolverKey, workflowassignmenttargethistory.FieldTargetEmail:
 			values[i] = new(sql.NullString)
 		case workflowassignmenttargethistory.FieldHistoryTime, workflowassignmenttargethistory.FieldCreatedAt, workflowassignmenttargethistory.FieldUpdatedAt, workflowassignmenttargethistory.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -206,6 +208,12 @@ func (_m *WorkflowAssignmentTargetHistory) assignValues(columns []string, values
 			} else if value.Valid {
 				_m.ResolverKey = value.String
 			}
+		case workflowassignmenttargethistory.FieldTargetEmail:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field target_email", values[i])
+			} else if value.Valid {
+				_m.TargetEmail = value.String
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -297,6 +305,9 @@ func (_m *WorkflowAssignmentTargetHistory) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("resolver_key=")
 	builder.WriteString(_m.ResolverKey)
+	builder.WriteString(", ")
+	builder.WriteString("target_email=")
+	builder.WriteString(_m.TargetEmail)
 	builder.WriteByte(')')
 	return builder.String()
 }

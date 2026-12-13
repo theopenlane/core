@@ -177445,6 +177445,7 @@ type GetWorkflowAssignmentTargetByID_WorkflowAssignmentTarget struct {
 	OwnerID               *string                  `json:"ownerID,omitempty" graphql:"ownerID"`
 	ResolverKey           *string                  `json:"resolverKey,omitempty" graphql:"resolverKey"`
 	Tags                  []string                 `json:"tags,omitempty" graphql:"tags"`
+	TargetEmail           *string                  `json:"targetEmail,omitempty" graphql:"targetEmail"`
 	TargetGroupID         *string                  `json:"targetGroupID,omitempty" graphql:"targetGroupID"`
 	TargetType            enums.WorkflowTargetType `json:"targetType" graphql:"targetType"`
 	TargetUserID          *string                  `json:"targetUserID,omitempty" graphql:"targetUserID"`
@@ -177495,6 +177496,12 @@ func (t *GetWorkflowAssignmentTargetByID_WorkflowAssignmentTarget) GetTags() []s
 		t = &GetWorkflowAssignmentTargetByID_WorkflowAssignmentTarget{}
 	}
 	return t.Tags
+}
+func (t *GetWorkflowAssignmentTargetByID_WorkflowAssignmentTarget) GetTargetEmail() *string {
+	if t == nil {
+		t = &GetWorkflowAssignmentTargetByID_WorkflowAssignmentTarget{}
+	}
+	return t.TargetEmail
 }
 func (t *GetWorkflowAssignmentTargetByID_WorkflowAssignmentTarget) GetTargetGroupID() *string {
 	if t == nil {
@@ -234467,6 +234474,7 @@ const GetWorkflowAssignmentTargetByIDDocument = `query GetWorkflowAssignmentTarg
 		ownerID
 		resolverKey
 		tags
+		targetEmail
 		targetGroupID
 		targetType
 		targetUserID

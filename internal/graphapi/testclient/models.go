@@ -50228,7 +50228,9 @@ type WorkflowAssignmentTarget struct {
 	// Group target when target_type is GROUP
 	TargetGroupID *string `json:"targetGroupID,omitempty"`
 	// Resolver key when target_type is RESOLVER
-	ResolverKey *string       `json:"resolverKey,omitempty"`
+	ResolverKey *string `json:"resolverKey,omitempty"`
+	// Email address of the target, for a person reached by email such as an identity holder
+	TargetEmail *string       `json:"targetEmail,omitempty"`
 	Owner       *Organization `json:"owner,omitempty"`
 	// Assignment this target belongs to
 	WorkflowAssignment *WorkflowAssignment `json:"workflowAssignment"`
@@ -50414,6 +50416,18 @@ type WorkflowAssignmentTargetWhereInput struct {
 	ResolverKeyNotNil       *bool    `json:"resolverKeyNotNil,omitempty"`
 	ResolverKeyEqualFold    *string  `json:"resolverKeyEqualFold,omitempty"`
 	ResolverKeyContainsFold *string  `json:"resolverKeyContainsFold,omitempty"`
+	// target_email field predicates
+	TargetEmail             *string  `json:"targetEmail,omitempty"`
+	TargetEmailNeq          *string  `json:"targetEmailNEQ,omitempty"`
+	TargetEmailIn           []string `json:"targetEmailIn,omitempty"`
+	TargetEmailNotIn        []string `json:"targetEmailNotIn,omitempty"`
+	TargetEmailContains     *string  `json:"targetEmailContains,omitempty"`
+	TargetEmailHasPrefix    *string  `json:"targetEmailHasPrefix,omitempty"`
+	TargetEmailHasSuffix    *string  `json:"targetEmailHasSuffix,omitempty"`
+	TargetEmailIsNil        *bool    `json:"targetEmailIsNil,omitempty"`
+	TargetEmailNotNil       *bool    `json:"targetEmailNotNil,omitempty"`
+	TargetEmailEqualFold    *string  `json:"targetEmailEqualFold,omitempty"`
+	TargetEmailContainsFold *string  `json:"targetEmailContainsFold,omitempty"`
 	// owner edge predicates
 	HasOwner     *bool                     `json:"hasOwner,omitempty"`
 	HasOwnerWith []*OrganizationWhereInput `json:"hasOwnerWith,omitempty"`

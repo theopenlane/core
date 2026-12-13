@@ -69117,6 +69117,29 @@ func (ec *executionContext) fieldContext_WorkflowAssignmentTargetHistory_resolve
 	return graphql.NewScalarFieldContext("WorkflowAssignmentTargetHistory", field, false, false, "String")
 }
 
+func (ec *executionContext) _WorkflowAssignmentTargetHistory_targetEmail(ctx context.Context, field graphql.CollectedField, obj *historygenerated.WorkflowAssignmentTargetHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkflowAssignmentTargetHistory_targetEmail(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TargetEmail, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalOString2string(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkflowAssignmentTargetHistory_targetEmail(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkflowAssignmentTargetHistory", field, false, false, "String")
+}
+
 func (ec *executionContext) _WorkflowAssignmentTargetHistoryConnection_edges(ctx context.Context, field graphql.CollectedField, obj *historygenerated.WorkflowAssignmentTargetHistoryConnection) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -137249,6 +137272,11 @@ func (ec *executionContext) _WorkflowAssignmentTargetHistory(ctx context.Context
 			}
 		case "resolverKey":
 			out.Values[i] = ec._WorkflowAssignmentTargetHistory_resolverKey(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "targetEmail":
+			out.Values[i] = ec._WorkflowAssignmentTargetHistory_targetEmail(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}

@@ -103,6 +103,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersubprocessor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterwatermarkconfig"
+	"github.com/theopenlane/core/v2/internal/ent/generated/usagelimit"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/vendorriskscore"
@@ -2712,6 +2713,33 @@ func (f TraverseTrustCenterWatermarkConfig) Traverse(ctx context.Context, q gene
 	return fmt.Errorf("unexpected query type %T. expect *generated.TrustCenterWatermarkConfigQuery", q)
 }
 
+// The UsageLimitFunc type is an adapter to allow the use of ordinary function as a Querier.
+type UsageLimitFunc func(context.Context, *generated.UsageLimitQuery) (generated.Value, error)
+
+// Query calls f(ctx, q).
+func (f UsageLimitFunc) Query(ctx context.Context, q generated.Query) (generated.Value, error) {
+	if q, ok := q.(*generated.UsageLimitQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *generated.UsageLimitQuery", q)
+}
+
+// The TraverseUsageLimit type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseUsageLimit func(context.Context, *generated.UsageLimitQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseUsageLimit) Intercept(next generated.Querier) generated.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseUsageLimit) Traverse(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.UsageLimitQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *generated.UsageLimitQuery", q)
+}
+
 // The UserFunc type is an adapter to allow the use of ordinary function as a Querier.
 type UserFunc func(context.Context, *generated.UserQuery) (generated.Value, error)
 
@@ -3254,6 +3282,8 @@ func NewQuery(q generated.Query) (Query, error) {
 		return &query[*generated.TrustCenterSubprocessorQuery, predicate.TrustCenterSubprocessor, trustcentersubprocessor.OrderOption]{typ: generated.TypeTrustCenterSubprocessor, tq: q}, nil
 	case *generated.TrustCenterWatermarkConfigQuery:
 		return &query[*generated.TrustCenterWatermarkConfigQuery, predicate.TrustCenterWatermarkConfig, trustcenterwatermarkconfig.OrderOption]{typ: generated.TypeTrustCenterWatermarkConfig, tq: q}, nil
+	case *generated.UsageLimitQuery:
+		return &query[*generated.UsageLimitQuery, predicate.UsageLimit, usagelimit.OrderOption]{typ: generated.TypeUsageLimit, tq: q}, nil
 	case *generated.UserQuery:
 		return &query[*generated.UserQuery, predicate.User, user.OrderOption]{typ: generated.TypeUser, tq: q}, nil
 	case *generated.UserSettingQuery:
