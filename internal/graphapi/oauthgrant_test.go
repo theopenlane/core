@@ -128,7 +128,7 @@ func TestMutationUpdateOauthGrant(t *testing.T) {
 }
 
 func TestOauthGrantScopeEnforcement(t *testing.T) {
-	grant := (&th.OauthGrantBuilder{Client: suite.Client, Scopes: []string{"control:write", "group:read", "program:read", "standard:read", "subcontrol:read", "control_implementation:read"}}).MustNew(th.SharedTestUser1.UserCtx, t)
+	grant := (&th.OauthGrantBuilder{Client: suite.Client, Scopes: []string{"control:write", "group:read", "program:read", "standard:read", "subcontrol:read", "control_implementation:read", "internal_policy:read", "file:read"}}).MustNew(th.SharedTestUser1.UserCtx, t)
 
 	t.Cleanup(func() {
 		(&th.Cleanup[*generated.OauthGrantDeleteOne]{Client: suite.Client.DB.OauthGrant, ID: grant.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
@@ -155,6 +155,24 @@ func TestOauthGrantScopeEnforcement(t *testing.T) {
 	assert.ErrorContains(t, err, th.MissingScopeErrorMsg)
 
 	_, err = suite.Client.API.GetAllRisks(ctx, nil, nil, nil, nil, nil)
+	assert.ErrorContains(t, err, th.MissingScopeErrorMsg)
+
+	export, err := suite.Client.API.CreateExport(ctx, testclient.CreateExportInput{
+		ExportType: enums.ExportTypeInternalPolicy,
+		Format:     new(enums.ExportFormatCsv),
+		Fields:     []string{"name"},
+	})
+	assert.NilError(t, err)
+
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.ExportDeleteOne]{Client: suite.Client.DB.Export, ID: export.CreateExport.Export.ID}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
+	})
+
+	got, err := suite.Client.API.GetExportByID(ctx, export.CreateExport.Export.ID)
+	assert.NilError(t, err)
+	assert.Check(t, is.Equal(got.Export.ID, export.CreateExport.Export.ID))
+
+	_, err = suite.Client.API.GetAllUserSettings(ctx)
 	assert.ErrorContains(t, err, th.MissingScopeErrorMsg)
 }
 
