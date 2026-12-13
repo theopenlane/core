@@ -8436,6 +8436,7 @@ type ComplexityRoot struct {
 		OwnerID               func(childComplexity int) int
 		ResolverKey           func(childComplexity int) int
 		Tags                  func(childComplexity int) int
+		TargetEmail           func(childComplexity int) int
 		TargetGroupID         func(childComplexity int) int
 		TargetType            func(childComplexity int) int
 		TargetUserID          func(childComplexity int) int
@@ -53829,6 +53830,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WorkflowAssignmentTarget.Tags(childComplexity), true
+	case "WorkflowAssignmentTarget.targetEmail":
+		if e.ComplexityRoot.WorkflowAssignmentTarget.TargetEmail == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkflowAssignmentTarget.TargetEmail(childComplexity), true
 	case "WorkflowAssignmentTarget.targetGroupID":
 		if e.ComplexityRoot.WorkflowAssignmentTarget.TargetGroupID == nil {
 			break
@@ -152448,6 +152455,10 @@ type WorkflowAssignmentTarget implements Node @modules(names: ["workflow_addon"]
   Resolver key when target_type is RESOLVER
   """
   resolverKey: String
+  """
+  Email address of the target, for a person reached by email such as an identity holder
+  """
+  targetEmail: String
   owner: Organization
   """
   Assignment this target belongs to
@@ -152678,6 +152689,20 @@ input WorkflowAssignmentTargetWhereInput {
   resolverKeyNotNil: Boolean
   resolverKeyEqualFold: String
   resolverKeyContainsFold: String
+  """
+  target_email field predicates
+  """
+  targetEmail: String
+  targetEmailNEQ: String
+  targetEmailIn: [String!]
+  targetEmailNotIn: [String!]
+  targetEmailContains: String
+  targetEmailHasPrefix: String
+  targetEmailHasSuffix: String
+  targetEmailIsNil: Boolean
+  targetEmailNotNil: Boolean
+  targetEmailEqualFold: String
+  targetEmailContainsFold: String
   """
   owner edge predicates
   """
@@ -152980,6 +153005,8 @@ enum WorkflowAssignmentWorkflowAssignmentStatus @goModel(model: "github.com/theo
   APPROVED
   REJECTED
   CHANGES_REQUESTED
+  COMPLETED
+  CANCELLED
 }
 type WorkflowDefinition implements Node @modules(names: ["workflow_addon"]) {
   id: ID!
@@ -153865,6 +153892,8 @@ enum WorkflowEventWorkflowEventType @goModel(model: "github.com/theopenlane/core
   EMIT_FAILED
   EMIT_RECOVERED
   EMIT_FAILED_TERMINAL
+  WORKFLOW_CANCELLED
+  ACTION_PROGRESS
 }
 type WorkflowInstance implements Node @modules(names: ["workflow_addon"]) {
   id: ID!
@@ -154782,6 +154811,8 @@ enum WorkflowInstanceWorkflowInstanceState @goModel(model: "github.com/theopenla
   COMPLETED
   FAILED
   PAUSED
+  CANCELLED
+  PENDING_RESPONSE
 }
 type WorkflowObjectRef implements Node @modules(names: ["workflow_addon"]) {
   id: ID!
@@ -183621,6 +183652,8 @@ func (ec *executionContext) childFields_WorkflowAssignmentTarget(ctx context.Con
 		return ec.fieldContext_WorkflowAssignmentTarget_targetGroupID(ctx, field)
 	case "resolverKey":
 		return ec.fieldContext_WorkflowAssignmentTarget_resolverKey(ctx, field)
+	case "targetEmail":
+		return ec.fieldContext_WorkflowAssignmentTarget_targetEmail(ctx, field)
 	case "owner":
 		return ec.fieldContext_WorkflowAssignmentTarget_owner(ctx, field)
 	case "workflowAssignment":

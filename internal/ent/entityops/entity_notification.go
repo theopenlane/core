@@ -18,6 +18,7 @@ import (
 	generated "github.com/theopenlane/core/v2/internal/ent/generated"
 	group "github.com/theopenlane/core/v2/internal/ent/generated/group"
 	orgmembership "github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
+	user "github.com/theopenlane/core/v2/internal/ent/generated/user"
 	gala "github.com/theopenlane/core/v2/pkg/gala"
 	slateparser "github.com/theopenlane/core/v2/pkg/slateparser"
 	logx "github.com/theopenlane/logx"
@@ -143,18 +144,73 @@ func renderNotificationContent(content NotificationContent, vars map[string]any)
 }
 
 // CreateNotifications creates one notification per recipient from the given input, normalizing
-// the object type; it is the single creation funnel for declarative and bespoke notifications
-func CreateNotifications(ctx context.Context, client *generated.Client, recipients []string, input *generated.CreateNotificationInput) error {
+// the object type; it is the single creation funnel for declarative and bespoke notifications.
+// No recipients creates one organization-scoped notification; an optional fixed id allows one recipient
+func CreateNotifications(ctx context.Context, client *generated.Client, recipients []string, input *generated.CreateNotificationInput, notificationID ...string) error {
 	input.ObjectType = strcase.UpperSnakeCase(input.ObjectType)
 
-	for _, userID := range recipients {
-		if _, err := client.Notification.Create().SetInput(*input).SetUserID(userID).Save(ctx); err != nil {
+	id := lo.FirstOrEmpty(notificationID)
+	if id != "" && len(recipients) > 1 {
+		return fmt.Errorf("%w: %d recipients", ErrNotificationIDMultipleRecipients, len(recipients))
+	}
+
+	// an empty user id means organization-scoped
+	userIDs := recipients
+	if len(userIDs) == 0 {
+		userIDs = []string{""}
+	}
+
+	for _, userID := range userIDs {
+		builder := client.Notification.Create().SetInput(*input)
+
+		if userID != "" {
+			builder.SetUserID(userID)
+		}
+
+		if id != "" {
+			builder.SetID(id)
+		}
+
+		if _, err := builder.Save(ctx); err != nil {
 			logx.FromContext(ctx).Error().Err(err).Str("user_id", userID).Msg("failed to create notification")
 			return err
 		}
 	}
 
 	return nil
+}
+
+// Notify renders the content and creates the notifications, returning the rendered input
+func Notify(ctx context.Context, client *generated.Client, schema *Schema, row json.RawMessage, recipients []string, content NotificationContent, vars map[string]any) (*generated.CreateNotificationInput, error) {
+	title, body, data, err := renderNotificationContent(content, vars)
+	if err != nil {
+		return nil, err
+	}
+
+	if url := ConsoleObjectPath(schema.Name, entityID(row)); url != "" {
+		data["url"] = url
+	}
+
+	topic := content.Topic
+	input := &generated.CreateNotificationInput{
+		NotificationType: content.Type,
+		Title:            title,
+		Body:             body,
+		Data:             data,
+		Channels:         content.Channels,
+		Topic:            &topic,
+		ObjectType:       schema.Name,
+	}
+
+	if ownerID := FieldValue(row, "owner_id"); ownerID != "" {
+		input.OwnerID = &ownerID
+	}
+
+	if err := CreateNotifications(ctx, client, recipients, input); err != nil {
+		return nil, err
+	}
+
+	return input, nil
 }
 
 // notifyHandler compiles a listener's notify spec into the standard mutation handler: load
@@ -178,35 +234,9 @@ func notifyHandler(listener MutationListener) func(Invocation, MutationPayload) 
 			return nil
 		}
 
-		title, body, data, err := renderNotificationContent(spec.Content, notificationVars(inv.Schema, payload, row))
-		if err != nil {
-			return err
-		}
+		_, err = Notify(inv.Context, inv.Client, inv.Schema, row, recipients, spec.Content, notificationVars(inv.Schema, payload, row))
 
-		if url := ConsoleObjectPath(payload.MutationType, payload.EntityID); url != "" {
-			data["url"] = url
-		}
-
-		topic := spec.Content.Topic
-		input := &generated.CreateNotificationInput{
-			NotificationType: spec.Content.Type,
-			Title:            title,
-			Body:             body,
-			Data:             data,
-			Channels:         spec.Content.Channels,
-			Topic:            &topic,
-			ObjectType:       payload.MutationType,
-		}
-
-		if ownerID := FieldValue(row, "owner_id"); ownerID != "" {
-			input.OwnerID = &ownerID
-		}
-
-		if err := CreateNotifications(inv.Context, inv.Client, recipients, input); err != nil {
-			return err
-		}
-
-		return nil
+		return err
 	}
 }
 
@@ -262,6 +292,37 @@ func GroupMemberUserIDs(ctx context.Context, client *generated.Client, groupID s
 		Where(group.IDEQ(groupID)).
 		QueryUsers().
 		IDs(ctx)
+}
+
+// UserGroupIDs returns the ids of the groups the user is a member of
+func UserGroupIDs(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+	return client.Group.Query().
+		Where(group.HasUsersWith(user.IDEQ(userID))).
+		IDs(ctx)
+}
+
+// UserEmails returns the distinct non-empty email addresses of the given users
+func UserEmails(ctx context.Context, client *generated.Client, userIDs []string) ([]string, error) {
+	emails, err := client.User.Query().
+		Where(user.IDIn(userIDs...)).
+		Select(user.FieldEmail).
+		Strings(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return lo.Uniq(lo.Compact(emails)), nil
+}
+
+// OrgUserIDsByRole returns the user ids of org members holding any of the given roles
+func OrgUserIDsByRole(ctx context.Context, client *generated.Client, orgID string, roles ...enums.Role) ([]string, error) {
+	return client.OrgMembership.Query().
+		Where(
+			orgmembership.OrganizationIDEQ(orgID),
+			orgmembership.RoleIn(roles...),
+		).
+		Select(orgmembership.FieldUserID).
+		Strings(ctx)
 }
 
 // mentionRecipients builds the recipients resolver for one mention-annotated schema,

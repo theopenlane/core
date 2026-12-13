@@ -3402,7 +3402,7 @@ var (
 		{Name: "role", Type: field.TypeString, Default: "APPROVER"},
 		{Name: "label", Type: field.TypeString, Nullable: true},
 		{Name: "required", Type: field.TypeBool, Default: true},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "APPROVED", "REJECTED", "CHANGES_REQUESTED"}, Default: "PENDING"},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "APPROVED", "REJECTED", "CHANGES_REQUESTED", "COMPLETED", "CANCELLED"}, Default: "PENDING"},
 		{Name: "metadata", Type: field.TypeJSON, Nullable: true},
 		{Name: "approval_metadata", Type: field.TypeJSON, Nullable: true},
 		{Name: "rejection_metadata", Type: field.TypeJSON, Nullable: true},
@@ -3448,6 +3448,7 @@ var (
 		{Name: "target_user_id", Type: field.TypeString, Nullable: true},
 		{Name: "target_group_id", Type: field.TypeString, Nullable: true},
 		{Name: "resolver_key", Type: field.TypeString, Nullable: true},
+		{Name: "target_email", Type: field.TypeString, Nullable: true},
 	}
 	// WorkflowAssignmentTargetHistoryTable holds the schema information for the "workflow_assignment_target_history" table.
 	WorkflowAssignmentTargetHistoryTable = &schema.Table{

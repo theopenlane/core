@@ -108228,6 +108228,10 @@ type WorkflowAssignmentTarget implements Node @modules(names: ["workflow_addon"]
 	Resolver key when target_type is RESOLVER
 	"""
 	resolverKey: String
+	"""
+	Email address of the target, for a person reached by email such as an identity holder
+	"""
+	targetEmail: String
 	owner: Organization
 	"""
 	Assignment this target belongs to
@@ -108475,6 +108479,20 @@ input WorkflowAssignmentTargetWhereInput {
 	resolverKeyNotNil: Boolean
 	resolverKeyEqualFold: String
 	resolverKeyContainsFold: String
+	"""
+	target_email field predicates
+	"""
+	targetEmail: String
+	targetEmailNEQ: String
+	targetEmailIn: [String!]
+	targetEmailNotIn: [String!]
+	targetEmailContains: String
+	targetEmailHasPrefix: String
+	targetEmailHasSuffix: String
+	targetEmailIsNil: Boolean
+	targetEmailNotNil: Boolean
+	targetEmailEqualFold: String
+	targetEmailContainsFold: String
 	"""
 	owner edge predicates
 	"""
@@ -108777,6 +108795,8 @@ enum WorkflowAssignmentWorkflowAssignmentStatus @goModel(model: "github.com/theo
 	APPROVED
 	REJECTED
 	CHANGES_REQUESTED
+	COMPLETED
+	CANCELLED
 }
 type WorkflowDefinition implements Node @modules(names: ["workflow_addon"]) {
 	id: ID!
@@ -109710,6 +109730,8 @@ enum WorkflowEventWorkflowEventType @goModel(model: "github.com/theopenlane/core
 	EMIT_FAILED
 	EMIT_RECOVERED
 	EMIT_FAILED_TERMINAL
+	WORKFLOW_CANCELLED
+	ACTION_PROGRESS
 }
 """
 WorkflowFieldDiff describes a proposed change for a single field.
@@ -110700,6 +110722,8 @@ enum WorkflowInstanceWorkflowInstanceState @goModel(model: "github.com/theopenla
 	COMPLETED
 	FAILED
 	PAUSED
+	CANCELLED
+	PENDING_RESPONSE
 }
 """
 Workflow metadata including supported object types and their fields

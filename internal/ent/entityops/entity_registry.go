@@ -262,6 +262,8 @@ type Schema struct {
 	MentionSpec *MentionSpec
 	// ApprovalSpec is present only when the schema explicitly declares approval fields
 	ApprovalSpec *ApprovalSpec
+	// targets are the schema's object roles
+	targets []objectTarget
 }
 
 // defaultIngestPersist returns the stock upsert-backed persistence for an ingest schema
@@ -938,6 +940,49 @@ func applyStampedFields(mutation ent.Mutation, payload json.RawMessage, fields .
 		}
 
 		if err := mutation.SetField(field, v); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// fieldWrite sets one payload key through its typed mutation setter; an explicit null calls unset when the field has one
+func fieldWrite[T any](key string, set func(T), unset func()) func(doc map[string]json.RawMessage) error {
+	return func(doc map[string]json.RawMessage) error {
+		raw, ok := doc[key]
+
+		switch {
+		case !ok:
+			return nil
+		case jsonx.IsEmptyRawMessage(raw):
+			if unset != nil {
+				unset()
+			}
+
+			return nil
+		}
+
+		value, err := jsonx.Decode[T](raw)
+		if err != nil {
+			return fmt.Errorf("%s: %w", key, err)
+		}
+
+		set(value)
+
+		return nil
+	}
+}
+
+// writeFields applies each field write to a payload keyed by field name, for schemas with no GraphQL input type
+func writeFields(payload json.RawMessage, writes ...func(doc map[string]json.RawMessage) error) error {
+	doc, err := jsonx.Decode[map[string]json.RawMessage](payload)
+	if err != nil {
+		return err
+	}
+
+	for _, write := range writes {
+		if err := write(doc); err != nil {
 			return err
 		}
 	}
@@ -2528,6 +2573,23 @@ var (
 		},
 		ProjectionType: reflect.TypeFor[AssessmentResponseProjection](),
 		OwnerField:     assessmentresponse.FieldOwnerID,
+		Create: func(ctx context.Context, client *generated.Client, input json.RawMessage) (string, error) {
+			ref := SchemaRef{Schema: "assessment_response", Operation: refOpCreate}
+
+			decoded, err := jsonx.Decode[generated.CreateAssessmentResponseInput](input)
+			if err != nil {
+				return "", logError(ctx, ref, ErrDecodeFailed, err)
+			}
+
+			builder := client.AssessmentResponse.Create().SetInput(decoded)
+
+			entity, err := builder.Save(ctx)
+			if err != nil {
+				return "", logPersistError(ctx, ref, ErrCreateFailed, err)
+			}
+
+			return entity.ID, nil
+		},
 		Query: func(ctx context.Context, client *generated.Client, orgID string) ([]json.RawMessage, error) {
 			ref := SchemaRef{Schema: "assessment_response", Operation: refOpQuery}
 
@@ -2790,6 +2852,23 @@ var (
 		},
 		ProjectionType: reflect.TypeFor[CampaignTargetProjection](),
 		OwnerField:     campaigntarget.FieldOwnerID,
+		Create: func(ctx context.Context, client *generated.Client, input json.RawMessage) (string, error) {
+			ref := SchemaRef{Schema: "campaign_target", Operation: refOpCreate}
+
+			decoded, err := jsonx.Decode[generated.CreateCampaignTargetInput](input)
+			if err != nil {
+				return "", logError(ctx, ref, ErrDecodeFailed, err)
+			}
+
+			builder := client.CampaignTarget.Create().SetInput(decoded)
+
+			entity, err := builder.Save(ctx)
+			if err != nil {
+				return "", logPersistError(ctx, ref, ErrCreateFailed, err)
+			}
+
+			return entity.ID, nil
+		},
 		Update: func(ctx context.Context, client *generated.Client, entityID string, input json.RawMessage) error {
 			ref := SchemaRef{Schema: "campaign_target", Operation: refOpUpdate, EntityID: entityID}
 
@@ -7565,6 +7644,29 @@ var (
 			return data, nil
 		},
 	}
+	SchemaUsageLimit = &Schema{
+		SchemaDescriptor: SchemaDescriptor{
+			Name:   "UsageLimit",
+			Snake:  "usage_limit",
+			Lower:  "usagelimit",
+			Plural: "usage_limits",
+		},
+		Load: func(ctx context.Context, client *generated.Client, entityID string) (json.RawMessage, error) {
+			ref := SchemaRef{Schema: "usage_limit", Operation: refOpLoad, EntityID: entityID}
+
+			entity, err := client.UsageLimit.Get(ctx, entityID)
+			if err != nil {
+				return nil, logError(ctx, ref, ErrLoadFailed, err)
+			}
+
+			data, err := json.Marshal(entity)
+			if err != nil {
+				return nil, logError(ctx, ref, ErrMarshalFailed, err)
+			}
+
+			return data, nil
+		},
+	}
 	SchemaUser = &Schema{
 		SchemaDescriptor: SchemaDescriptor{
 			Name:   "User",
@@ -7894,6 +7996,74 @@ var (
 			Plural: "workflow_assignments",
 		},
 		OwnerField: workflowassignment.FieldOwnerID,
+		Create: func(ctx context.Context, client *generated.Client, input json.RawMessage) (string, error) {
+			ref := SchemaRef{Schema: "workflow_assignment", Operation: refOpCreate}
+
+			builder := client.WorkflowAssignment.Create()
+
+			if err := writeFields(input,
+				fieldWrite("actor_group_id", builder.Mutation().SetActorGroupID, nil),
+				fieldWrite("actor_user_id", builder.Mutation().SetActorUserID, nil),
+				fieldWrite("approval_metadata", builder.Mutation().SetApprovalMetadata, nil),
+				fieldWrite("assignment_key", builder.Mutation().SetAssignmentKey, nil),
+				fieldWrite("decided_at", builder.Mutation().SetDecidedAt, nil),
+				fieldWrite("due_at", builder.Mutation().SetDueAt, nil),
+				fieldWrite("invalidation_metadata", builder.Mutation().SetInvalidationMetadata, nil),
+				fieldWrite("label", builder.Mutation().SetLabel, nil),
+				fieldWrite("metadata", builder.Mutation().SetMetadata, nil),
+				fieldWrite("notes", builder.Mutation().SetNotes, nil),
+				fieldWrite("outcome_metadata", builder.Mutation().SetOutcomeMetadata, nil),
+				fieldWrite("owner_id", builder.Mutation().SetOwnerID, nil),
+				fieldWrite("rejection_metadata", builder.Mutation().SetRejectionMetadata, nil),
+				fieldWrite("required", builder.Mutation().SetRequired, nil),
+				fieldWrite("role", builder.Mutation().SetRole, nil),
+				fieldWrite("status", builder.Mutation().SetStatus, nil),
+				fieldWrite("tags", builder.Mutation().SetTags, nil),
+				fieldWrite("workflow_instance_id", builder.Mutation().SetWorkflowInstanceID, nil),
+			); err != nil {
+				return "", logError(ctx, ref, ErrDecodeFailed, err)
+			}
+
+			entity, err := builder.Save(ctx)
+			if err != nil {
+				return "", logPersistError(ctx, ref, ErrCreateFailed, err)
+			}
+
+			return entity.ID, nil
+		},
+		Update: func(ctx context.Context, client *generated.Client, entityID string, input json.RawMessage) error {
+			ref := SchemaRef{Schema: "workflow_assignment", Operation: refOpUpdate, EntityID: entityID}
+
+			builder := client.WorkflowAssignment.UpdateOneID(entityID)
+
+			if err := writeFields(input,
+				fieldWrite("actor_group_id", builder.Mutation().SetActorGroupID, builder.Mutation().ClearActorGroupID),
+				fieldWrite("actor_user_id", builder.Mutation().SetActorUserID, builder.Mutation().ClearActorUserID),
+				fieldWrite("approval_metadata", builder.Mutation().SetApprovalMetadata, builder.Mutation().ClearApprovalMetadata),
+				fieldWrite("assignment_key", builder.Mutation().SetAssignmentKey, nil),
+				fieldWrite("decided_at", builder.Mutation().SetDecidedAt, builder.Mutation().ClearDecidedAt),
+				fieldWrite("due_at", builder.Mutation().SetDueAt, builder.Mutation().ClearDueAt),
+				fieldWrite("invalidation_metadata", builder.Mutation().SetInvalidationMetadata, builder.Mutation().ClearInvalidationMetadata),
+				fieldWrite("label", builder.Mutation().SetLabel, builder.Mutation().ClearLabel),
+				fieldWrite("metadata", builder.Mutation().SetMetadata, builder.Mutation().ClearMetadata),
+				fieldWrite("notes", builder.Mutation().SetNotes, builder.Mutation().ClearNotes),
+				fieldWrite("outcome_metadata", builder.Mutation().SetOutcomeMetadata, builder.Mutation().ClearOutcomeMetadata),
+				fieldWrite("rejection_metadata", builder.Mutation().SetRejectionMetadata, builder.Mutation().ClearRejectionMetadata),
+				fieldWrite("required", builder.Mutation().SetRequired, nil),
+				fieldWrite("role", builder.Mutation().SetRole, nil),
+				fieldWrite("status", builder.Mutation().SetStatus, nil),
+				fieldWrite("tags", builder.Mutation().SetTags, builder.Mutation().ClearTags),
+				fieldWrite("workflow_instance_id", builder.Mutation().SetWorkflowInstanceID, nil),
+			); err != nil {
+				return logError(ctx, ref, ErrDecodeFailed, err)
+			}
+
+			if err := builder.Exec(ctx); err != nil {
+				return logPersistError(ctx, ref, ErrUpdateFailed, err)
+			}
+
+			return nil
+		},
 		Load: func(ctx context.Context, client *generated.Client, entityID string) (json.RawMessage, error) {
 			ref := SchemaRef{Schema: "workflow_assignment", Operation: refOpLoad, EntityID: entityID}
 
@@ -7918,6 +8088,54 @@ var (
 			Plural: "workflow_assignment_targets",
 		},
 		OwnerField: workflowassignmenttarget.FieldOwnerID,
+		Create: func(ctx context.Context, client *generated.Client, input json.RawMessage) (string, error) {
+			ref := SchemaRef{Schema: "workflow_assignment_target", Operation: refOpCreate}
+
+			builder := client.WorkflowAssignmentTarget.Create()
+
+			if err := writeFields(input,
+				fieldWrite("owner_id", builder.Mutation().SetOwnerID, nil),
+				fieldWrite("resolver_key", builder.Mutation().SetResolverKey, nil),
+				fieldWrite("tags", builder.Mutation().SetTags, nil),
+				fieldWrite("target_email", builder.Mutation().SetTargetEmail, nil),
+				fieldWrite("target_group_id", builder.Mutation().SetTargetGroupID, nil),
+				fieldWrite("target_type", builder.Mutation().SetTargetType, nil),
+				fieldWrite("target_user_id", builder.Mutation().SetTargetUserID, nil),
+				fieldWrite("workflow_assignment_id", builder.Mutation().SetWorkflowAssignmentID, nil),
+			); err != nil {
+				return "", logError(ctx, ref, ErrDecodeFailed, err)
+			}
+
+			entity, err := builder.Save(ctx)
+			if err != nil {
+				return "", logPersistError(ctx, ref, ErrCreateFailed, err)
+			}
+
+			return entity.ID, nil
+		},
+		Update: func(ctx context.Context, client *generated.Client, entityID string, input json.RawMessage) error {
+			ref := SchemaRef{Schema: "workflow_assignment_target", Operation: refOpUpdate, EntityID: entityID}
+
+			builder := client.WorkflowAssignmentTarget.UpdateOneID(entityID)
+
+			if err := writeFields(input,
+				fieldWrite("resolver_key", builder.Mutation().SetResolverKey, builder.Mutation().ClearResolverKey),
+				fieldWrite("tags", builder.Mutation().SetTags, builder.Mutation().ClearTags),
+				fieldWrite("target_email", builder.Mutation().SetTargetEmail, builder.Mutation().ClearTargetEmail),
+				fieldWrite("target_group_id", builder.Mutation().SetTargetGroupID, builder.Mutation().ClearTargetGroupID),
+				fieldWrite("target_type", builder.Mutation().SetTargetType, nil),
+				fieldWrite("target_user_id", builder.Mutation().SetTargetUserID, builder.Mutation().ClearTargetUserID),
+				fieldWrite("workflow_assignment_id", builder.Mutation().SetWorkflowAssignmentID, nil),
+			); err != nil {
+				return logError(ctx, ref, ErrDecodeFailed, err)
+			}
+
+			if err := builder.Exec(ctx); err != nil {
+				return logPersistError(ctx, ref, ErrUpdateFailed, err)
+			}
+
+			return nil
+		},
 		Load: func(ctx context.Context, client *generated.Client, entityID string) (json.RawMessage, error) {
 			ref := SchemaRef{Schema: "workflow_assignment_target", Operation: refOpLoad, EntityID: entityID}
 
@@ -7990,6 +8208,48 @@ var (
 			Plural: "workflow_events",
 		},
 		OwnerField: workflowevent.FieldOwnerID,
+		Create: func(ctx context.Context, client *generated.Client, input json.RawMessage) (string, error) {
+			ref := SchemaRef{Schema: "workflow_event", Operation: refOpCreate}
+
+			builder := client.WorkflowEvent.Create()
+
+			if err := writeFields(input,
+				fieldWrite("event_type", builder.Mutation().SetEventType, nil),
+				fieldWrite("owner_id", builder.Mutation().SetOwnerID, nil),
+				fieldWrite("payload", builder.Mutation().SetPayload, nil),
+				fieldWrite("tags", builder.Mutation().SetTags, nil),
+				fieldWrite("workflow_instance_id", builder.Mutation().SetWorkflowInstanceID, nil),
+			); err != nil {
+				return "", logError(ctx, ref, ErrDecodeFailed, err)
+			}
+
+			entity, err := builder.Save(ctx)
+			if err != nil {
+				return "", logPersistError(ctx, ref, ErrCreateFailed, err)
+			}
+
+			return entity.ID, nil
+		},
+		Update: func(ctx context.Context, client *generated.Client, entityID string, input json.RawMessage) error {
+			ref := SchemaRef{Schema: "workflow_event", Operation: refOpUpdate, EntityID: entityID}
+
+			builder := client.WorkflowEvent.UpdateOneID(entityID)
+
+			if err := writeFields(input,
+				fieldWrite("event_type", builder.Mutation().SetEventType, nil),
+				fieldWrite("payload", builder.Mutation().SetPayload, builder.Mutation().ClearPayload),
+				fieldWrite("tags", builder.Mutation().SetTags, builder.Mutation().ClearTags),
+				fieldWrite("workflow_instance_id", builder.Mutation().SetWorkflowInstanceID, nil),
+			); err != nil {
+				return logError(ctx, ref, ErrDecodeFailed, err)
+			}
+
+			if err := builder.Exec(ctx); err != nil {
+				return logPersistError(ctx, ref, ErrUpdateFailed, err)
+			}
+
+			return nil
+		},
 		Load: func(ctx context.Context, client *generated.Client, entityID string) (json.RawMessage, error) {
 			ref := SchemaRef{Schema: "workflow_event", Operation: refOpLoad, EntityID: entityID}
 
@@ -8016,6 +8276,92 @@ var (
 		ProjectionType:     reflect.TypeFor[WorkflowInstanceProjection](),
 		OwnerField:         workflowinstance.FieldOwnerID,
 		IntegrationFKField: "integration_id",
+		Create: func(ctx context.Context, client *generated.Client, input json.RawMessage) (string, error) {
+			ref := SchemaRef{Schema: "workflow_instance", Operation: refOpCreate}
+
+			builder := client.WorkflowInstance.Create()
+
+			if err := writeFields(input,
+				fieldWrite("action_plan_id", builder.Mutation().SetActionPlanID, nil),
+				fieldWrite("assessment_id", builder.Mutation().SetAssessmentID, nil),
+				fieldWrite("assessment_response_id", builder.Mutation().SetAssessmentResponseID, nil),
+				fieldWrite("campaign_id", builder.Mutation().SetCampaignID, nil),
+				fieldWrite("campaign_target_id", builder.Mutation().SetCampaignTargetID, nil),
+				fieldWrite("context", builder.Mutation().SetContext, nil),
+				fieldWrite("control_id", builder.Mutation().SetControlID, nil),
+				fieldWrite("current_action_index", builder.Mutation().SetCurrentActionIndex, nil),
+				fieldWrite("definition_snapshot", builder.Mutation().SetDefinitionSnapshot, nil),
+				fieldWrite("evidence_id", builder.Mutation().SetEvidenceID, nil),
+				fieldWrite("finding_id", builder.Mutation().SetFindingID, nil),
+				fieldWrite("identity_holder_id", builder.Mutation().SetIdentityHolderID, nil),
+				fieldWrite("integration_id", builder.Mutation().SetIntegrationID, nil),
+				fieldWrite("internal_policy_id", builder.Mutation().SetInternalPolicyID, nil),
+				fieldWrite("last_evaluated_at", builder.Mutation().SetLastEvaluatedAt, nil),
+				fieldWrite("owner_id", builder.Mutation().SetOwnerID, nil),
+				fieldWrite("platform_id", builder.Mutation().SetPlatformID, nil),
+				fieldWrite("procedure_id", builder.Mutation().SetProcedureID, nil),
+				fieldWrite("remediation_id", builder.Mutation().SetRemediationID, nil),
+				fieldWrite("risk_id", builder.Mutation().SetRiskID, nil),
+				fieldWrite("state", builder.Mutation().SetState, nil),
+				fieldWrite("subcontrol_id", builder.Mutation().SetSubcontrolID, nil),
+				fieldWrite("tags", builder.Mutation().SetTags, nil),
+				fieldWrite("task_id", builder.Mutation().SetTaskID, nil),
+				fieldWrite("vulnerability_id", builder.Mutation().SetVulnerabilityID, nil),
+				fieldWrite("workflow_definition_id", builder.Mutation().SetWorkflowDefinitionID, nil),
+				fieldWrite("workflow_proposal_id", builder.Mutation().SetWorkflowProposalID, nil),
+			); err != nil {
+				return "", logError(ctx, ref, ErrDecodeFailed, err)
+			}
+
+			entity, err := builder.Save(ctx)
+			if err != nil {
+				return "", logPersistError(ctx, ref, ErrCreateFailed, err)
+			}
+
+			return entity.ID, nil
+		},
+		Update: func(ctx context.Context, client *generated.Client, entityID string, input json.RawMessage) error {
+			ref := SchemaRef{Schema: "workflow_instance", Operation: refOpUpdate, EntityID: entityID}
+
+			builder := client.WorkflowInstance.UpdateOneID(entityID)
+
+			if err := writeFields(input,
+				fieldWrite("action_plan_id", builder.Mutation().SetActionPlanID, builder.Mutation().ClearActionPlanID),
+				fieldWrite("assessment_id", builder.Mutation().SetAssessmentID, builder.Mutation().ClearAssessmentID),
+				fieldWrite("assessment_response_id", builder.Mutation().SetAssessmentResponseID, builder.Mutation().ClearAssessmentResponseID),
+				fieldWrite("campaign_id", builder.Mutation().SetCampaignID, builder.Mutation().ClearCampaignID),
+				fieldWrite("campaign_target_id", builder.Mutation().SetCampaignTargetID, builder.Mutation().ClearCampaignTargetID),
+				fieldWrite("context", builder.Mutation().SetContext, builder.Mutation().ClearContext),
+				fieldWrite("control_id", builder.Mutation().SetControlID, builder.Mutation().ClearControlID),
+				fieldWrite("current_action_index", builder.Mutation().SetCurrentActionIndex, nil),
+				fieldWrite("definition_snapshot", builder.Mutation().SetDefinitionSnapshot, builder.Mutation().ClearDefinitionSnapshot),
+				fieldWrite("evidence_id", builder.Mutation().SetEvidenceID, builder.Mutation().ClearEvidenceID),
+				fieldWrite("finding_id", builder.Mutation().SetFindingID, builder.Mutation().ClearFindingID),
+				fieldWrite("identity_holder_id", builder.Mutation().SetIdentityHolderID, builder.Mutation().ClearIdentityHolderID),
+				fieldWrite("integration_id", builder.Mutation().SetIntegrationID, builder.Mutation().ClearIntegrationID),
+				fieldWrite("internal_policy_id", builder.Mutation().SetInternalPolicyID, builder.Mutation().ClearInternalPolicyID),
+				fieldWrite("last_evaluated_at", builder.Mutation().SetLastEvaluatedAt, builder.Mutation().ClearLastEvaluatedAt),
+				fieldWrite("platform_id", builder.Mutation().SetPlatformID, builder.Mutation().ClearPlatformID),
+				fieldWrite("procedure_id", builder.Mutation().SetProcedureID, builder.Mutation().ClearProcedureID),
+				fieldWrite("remediation_id", builder.Mutation().SetRemediationID, builder.Mutation().ClearRemediationID),
+				fieldWrite("risk_id", builder.Mutation().SetRiskID, builder.Mutation().ClearRiskID),
+				fieldWrite("state", builder.Mutation().SetState, nil),
+				fieldWrite("subcontrol_id", builder.Mutation().SetSubcontrolID, builder.Mutation().ClearSubcontrolID),
+				fieldWrite("tags", builder.Mutation().SetTags, builder.Mutation().ClearTags),
+				fieldWrite("task_id", builder.Mutation().SetTaskID, builder.Mutation().ClearTaskID),
+				fieldWrite("vulnerability_id", builder.Mutation().SetVulnerabilityID, builder.Mutation().ClearVulnerabilityID),
+				fieldWrite("workflow_definition_id", builder.Mutation().SetWorkflowDefinitionID, nil),
+				fieldWrite("workflow_proposal_id", builder.Mutation().SetWorkflowProposalID, builder.Mutation().ClearWorkflowProposalID),
+			); err != nil {
+				return logError(ctx, ref, ErrDecodeFailed, err)
+			}
+
+			if err := builder.Exec(ctx); err != nil {
+				return logPersistError(ctx, ref, ErrUpdateFailed, err)
+			}
+
+			return nil
+		},
 		Query: func(ctx context.Context, client *generated.Client, orgID string) ([]json.RawMessage, error) {
 			ref := SchemaRef{Schema: "workflow_instance", Operation: refOpQuery}
 
@@ -10843,6 +11189,24 @@ func init() {
 		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 	}
+	SchemaUsageLimit.Fields = []FieldDescriptor{
+		{Name: "active", Label: "Active", Type: "bool"},
+		{Name: "amount_limit", Label: "AmountLimit", Type: "int64"},
+		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
+		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "description", Label: "Description", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "dry_run", Label: "DryRun", Type: "bool"},
+		{Name: "enforcement", Label: "Enforcement", Type: "enums.UsageLimitEnforcement"},
+		{Name: "match", Label: "Match", Type: "[]models.UsageLimitMatch", Clearable: true},
+		{Name: "metric", Label: "Metric", Type: "enums.UsageLimitMetric"},
+		{Name: "subject_id", Label: "SubjectID", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "subject_type", Label: "SubjectType", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "sum_field", Label: "SumField", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "updated_at", Label: "UpdatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
+		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "window_seconds", Label: "WindowSeconds", Type: "int64"},
+	}
 	SchemaUser.Fields = []FieldDescriptor{
 		{Name: "auth_provider", Label: "AuthProvider", Type: "enums.AuthProvider"},
 		{Name: "avatar_local_file_id", Label: "AvatarLocalFileID", Type: "string", MatchKey: true, Clearable: true},
@@ -11075,6 +11439,7 @@ func init() {
 		{Name: "owner_id", Label: "OwnerID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "resolver_key", Label: "ResolverKey", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "tags", Label: "Tags", Type: "[]string", Clearable: true},
+		{Name: "target_email", Label: "TargetEmail", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "target_group_id", Label: "TargetGroupID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "target_type", Label: "TargetType", Type: "enums.WorkflowTargetType"},
 		{Name: "target_user_id", Label: "TargetUserID", Type: "string", MatchKey: true, Clearable: true},
@@ -38362,6 +38727,7 @@ var allSchemas = []*Schema{
 	SchemaTrustCenterSetting,
 	SchemaTrustCenterSubprocessor,
 	SchemaTrustCenterWatermarkConfig,
+	SchemaUsageLimit,
 	SchemaUser,
 	SchemaUserSetting,
 	SchemaVendorRiskScore,

@@ -49,6 +49,8 @@ type MutationListener struct {
 	// Fields optionally gates update operations on at least one of these fields having
 	// changed; create and delete operations pass the gate
 	Fields []string
+	// Edges optionally gates update operations the same way; a listed field or edge change passes
+	Edges []string
 	// Match optionally gates handling on every proposed-value predicate holding
 	Match []FieldMatch
 	// RowMatch optionally gates handling on every predicate holding against the stored row
@@ -101,15 +103,15 @@ func (listener MutationListener) Name() string {
 
 // Attach compiles the listener to its definition and registers it on the runtime
 func (listener MutationListener) Attach(g *gala.Gala) (gala.ListenerID, error) {
-	if err := listener.validate(); err != nil {
+	if err := listener.Validate(); err != nil {
 		return "", err
 	}
 
 	return listener.Definition().Attach(g)
 }
 
-// validate resolves every declared field against the listener's canonical schema at startup.
-func (listener MutationListener) validate() error {
+// Validate resolves every declared field and edge against the listener's schema
+func (listener MutationListener) Validate() error {
 	if listener.Schema == nil {
 		return ErrMutationListenerInvalid
 	}
@@ -131,6 +133,12 @@ func (listener MutationListener) validate() error {
 		}
 	}
 
+	for _, name := range listener.Edges {
+		if _, ok := listener.Schema.EdgeByName(name); !ok {
+			return fmt.Errorf("%w: %s.%s", ErrEdgeNotFound, listener.Schema.Name, name)
+		}
+	}
+
 	for _, match := range append(append([]FieldMatch{}, listener.Match...), listener.RowMatch...) {
 		if _, ok := listener.Schema.FieldByName(match.Field); !ok {
 			return fmt.Errorf("%w: %s.%s", ErrFieldNotFound, listener.Schema.Name, match.Field)
@@ -138,6 +146,28 @@ func (listener MutationListener) validate() error {
 	}
 
 	return nil
+}
+
+// Accepts reports whether the field, edge and match gates admit the payload
+func (listener MutationListener) Accepts(payload MutationPayload) bool {
+	if isUpdateOperationString(payload.Operation) && len(listener.Fields)+len(listener.Edges) > 0 {
+		if !lo.SomeBy(listener.Fields, payload.FieldChanged) && !lo.Some(payload.ChangedEdges, listener.Edges) {
+			return false
+		}
+	}
+
+	for _, match := range listener.Match {
+		value, ok := payload.StringValue(match.Field)
+		if !ok {
+			return false
+		}
+
+		if lo.Contains(match.In, value) == match.Negate {
+			return false
+		}
+	}
+
+	return true
 }
 
 // rowMatches reports whether every row predicate holds against the loaded row, stringifying
@@ -194,28 +224,8 @@ func (listener MutationListener) Definition() gala.Definition[MutationPayload] {
 		Name:       listener.Name(),
 		Operations: operations,
 		Priority:   listener.Priority,
-		// the declarative field and match gates compile to the definition gate: field
-		// gates apply to update operations only, creates and deletes pass, and match
-		// predicates are AND-combined over proposed values
 		Gate: func(_ context.Context, payload MutationPayload) bool {
-			if len(listener.Fields) > 0 && isUpdateOperationString(payload.Operation) {
-				if !lo.SomeBy(listener.Fields, payload.FieldChanged) {
-					return false
-				}
-			}
-
-			for _, match := range listener.Match {
-				value, ok := payload.StringValue(match.Field)
-				if !ok {
-					return false
-				}
-
-				if lo.Contains(match.In, value) == match.Negate {
-					return false
-				}
-			}
-
-			return true
+			return listener.Accepts(payload)
 		},
 		Caller:      listener.Caller,
 		ContextKeys: listener.ContextKeys,

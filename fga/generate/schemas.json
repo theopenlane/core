@@ -524,6 +524,10 @@
     "hasGroupCreator": true
   },
   {
+    "name": "UsageLimit",
+    "excludeFromGeneration": true
+  },
+  {
     "name": "User",
     "excludeFromGeneration": true,
     "canCreateServiceOnly": true,

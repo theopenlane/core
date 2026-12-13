@@ -10104,6 +10104,39 @@ var (
 			},
 		},
 	}
+	// UsageLimitsColumns holds the columns for the "usage_limits" table.
+	UsageLimitsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "subject_type", Type: field.TypeString},
+		{Name: "subject_id", Type: field.TypeString, Nullable: true},
+		{Name: "match", Type: field.TypeJSON, Nullable: true},
+		{Name: "metric", Type: field.TypeEnum, Enums: []string{"COUNT", "SUM"}, Default: "COUNT"},
+		{Name: "sum_field", Type: field.TypeString, Nullable: true},
+		{Name: "window_seconds", Type: field.TypeInt64, Default: 0},
+		{Name: "amount_limit", Type: field.TypeInt64},
+		{Name: "enforcement", Type: field.TypeEnum, Enums: []string{"BLOCK", "WARN"}, Default: "BLOCK"},
+		{Name: "active", Type: field.TypeBool, Default: true},
+		{Name: "dry_run", Type: field.TypeBool, Default: true},
+		{Name: "description", Type: field.TypeString, Nullable: true},
+	}
+	// UsageLimitsTable holds the schema information for the "usage_limits" table.
+	UsageLimitsTable = &schema.Table{
+		Name:       "usage_limits",
+		Columns:    UsageLimitsColumns,
+		PrimaryKey: []*schema.Column{UsageLimitsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "usagelimit_subject_type_subject_id",
+				Unique:  false,
+				Columns: []*schema.Column{UsageLimitsColumns[6], UsageLimitsColumns[7]},
+			},
+		},
+	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString},
@@ -10640,7 +10673,7 @@ var (
 		{Name: "role", Type: field.TypeString, Default: "APPROVER"},
 		{Name: "label", Type: field.TypeString, Nullable: true},
 		{Name: "required", Type: field.TypeBool, Default: true},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "APPROVED", "REJECTED", "CHANGES_REQUESTED"}, Default: "PENDING"},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "APPROVED", "REJECTED", "CHANGES_REQUESTED", "COMPLETED", "CANCELLED"}, Default: "PENDING"},
 		{Name: "metadata", Type: field.TypeJSON, Nullable: true},
 		{Name: "approval_metadata", Type: field.TypeJSON, Nullable: true},
 		{Name: "rejection_metadata", Type: field.TypeJSON, Nullable: true},
@@ -10734,6 +10767,7 @@ var (
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
 		{Name: "target_type", Type: field.TypeEnum, Enums: []string{"USER", "GROUP", "ROLE", "RESOLVER", "CHANNEL"}},
 		{Name: "resolver_key", Type: field.TypeString, Nullable: true},
+		{Name: "target_email", Type: field.TypeString, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "workflow_assignment_workflow_assignment_targets", Type: field.TypeString, Nullable: true},
 		{Name: "workflow_assignment_id", Type: field.TypeString},
@@ -10748,31 +10782,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "workflow_assignment_targets_organizations_workflow_assignment_targets",
-				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[12]},
+				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[13]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "workflow_assignment_targets_workflow_assignments_workflow_assignment_targets",
-				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[13]},
+				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[14]},
 				RefColumns: []*schema.Column{WorkflowAssignmentsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "workflow_assignment_targets_workflow_assignments_workflow_assignment",
-				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[14]},
+				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[15]},
 				RefColumns: []*schema.Column{WorkflowAssignmentsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "workflow_assignment_targets_users_user",
-				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[15]},
+				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[16]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "workflow_assignment_targets_groups_group",
-				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[16]},
+				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[17]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -10781,35 +10815,35 @@ var (
 			{
 				Name:    "workflow_assignment_target_target_user_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[15]},
+				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[16]},
 			},
 			{
 				Name:    "workflow_assignment_target_target_group_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[16]},
+				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[17]},
 			},
 			{
 				Name:    "workflowassignmenttarget_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[8], WorkflowAssignmentTargetsColumns[12]},
+				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[8], WorkflowAssignmentTargetsColumns[13]},
 			},
 			{
 				Name:    "workflow_assignment_target_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[12]},
+				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[13]},
 			},
 			{
 				Name:    "workflowassignmenttarget_workflow_assignment_id",
 				Unique:  false,
-				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[14]},
+				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[15]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at IS NULL",
 				},
 			},
 			{
-				Name:    "workflowassignmenttarget_workflow_assignment_id_target_type_target_user_id_target_group_id_resolver_key",
+				Name:    "workflowassignmenttarget_workflow_assignment_id_target_type_target_user_id_target_group_id_resolver_key_target_email",
 				Unique:  true,
-				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[14], WorkflowAssignmentTargetsColumns[10], WorkflowAssignmentTargetsColumns[15], WorkflowAssignmentTargetsColumns[16], WorkflowAssignmentTargetsColumns[11]},
+				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[15], WorkflowAssignmentTargetsColumns[10], WorkflowAssignmentTargetsColumns[16], WorkflowAssignmentTargetsColumns[17], WorkflowAssignmentTargetsColumns[11], WorkflowAssignmentTargetsColumns[12]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at IS NULL",
 				},
@@ -10888,7 +10922,7 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
-		{Name: "event_type", Type: field.TypeEnum, Enums: []string{"ACTION", "TRIGGER", "DECISION", "WORKFLOW_TRIGGERED", "ACTION_STARTED", "ACTION_COMPLETED", "ACTION_FAILED", "ACTION_SKIPPED", "CONDITION_EVALUATED", "ASSIGNMENT_CREATED", "ASSIGNMENT_COMPLETED", "ASSIGNMENT_INVALIDATED", "INSTANCE_PAUSED", "INSTANCE_RESUMED", "WORKFLOW_COMPLETED", "EMIT_FAILED", "EMIT_RECOVERED", "EMIT_FAILED_TERMINAL"}},
+		{Name: "event_type", Type: field.TypeEnum, Enums: []string{"ACTION", "TRIGGER", "DECISION", "WORKFLOW_TRIGGERED", "ACTION_STARTED", "ACTION_COMPLETED", "ACTION_FAILED", "ACTION_SKIPPED", "CONDITION_EVALUATED", "ASSIGNMENT_CREATED", "ASSIGNMENT_COMPLETED", "ASSIGNMENT_INVALIDATED", "INSTANCE_PAUSED", "INSTANCE_RESUMED", "WORKFLOW_COMPLETED", "EMIT_FAILED", "EMIT_RECOVERED", "EMIT_FAILED_TERMINAL", "WORKFLOW_CANCELLED", "ACTION_PROGRESS"}},
 		{Name: "payload", Type: field.TypeJSON, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "workflow_instance_id", Type: field.TypeString},
@@ -10949,7 +10983,7 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
-		{Name: "state", Type: field.TypeEnum, Enums: []string{"RUNNING", "COMPLETED", "FAILED", "PAUSED"}, Default: "RUNNING"},
+		{Name: "state", Type: field.TypeEnum, Enums: []string{"RUNNING", "COMPLETED", "FAILED", "PAUSED", "CANCELLED", "PENDING_RESPONSE"}, Default: "RUNNING"},
 		{Name: "context", Type: field.TypeJSON, Nullable: true},
 		{Name: "last_evaluated_at", Type: field.TypeTime, Nullable: true},
 		{Name: "definition_snapshot", Type: field.TypeJSON, Nullable: true},
@@ -17754,6 +17788,7 @@ var (
 		TrustCenterSettingsTable,
 		TrustCenterSubprocessorsTable,
 		TrustCenterWatermarkConfigsTable,
+		UsageLimitsTable,
 		UsersTable,
 		UserSettingsTable,
 		VendorRiskScoresTable,

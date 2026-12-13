@@ -50956,6 +50956,16 @@ func (_q *TrustCenterWatermarkConfigQuery) clonePage() *TrustCenterWatermarkConf
 }
 
 // clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
+func (_q *UsageLimitQuery) clonePage() *UsageLimitQuery {
+	if _q == nil {
+		return nil
+	}
+	c := _q.Clone()
+	c.loadTotal = _q.loadTotal
+	return c
+}
+
+// clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
 func (_q *UserQuery) clonePage() *UserQuery {
 	if _q == nil {
 		return nil

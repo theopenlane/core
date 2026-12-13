@@ -166,7 +166,7 @@ const DefaultStatus enums.WorkflowAssignmentStatus = "PENDING"
 // StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
 func StatusValidator(s enums.WorkflowAssignmentStatus) error {
 	switch s.String() {
-	case "PENDING", "APPROVED", "REJECTED", "CHANGES_REQUESTED":
+	case "PENDING", "APPROVED", "REJECTED", "CHANGES_REQUESTED", "COMPLETED", "CANCELLED":
 		return nil
 	default:
 		return fmt.Errorf("workflowassignmenthistory: invalid enum value for status field: %q", s)

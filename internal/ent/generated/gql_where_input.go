@@ -123855,6 +123855,19 @@ type WorkflowAssignmentTargetWhereInput struct {
 	ResolverKeyEqualFold    *string  `json:"resolverKeyEqualFold,omitempty"`
 	ResolverKeyContainsFold *string  `json:"resolverKeyContainsFold,omitempty"`
 
+	// "target_email" field predicates.
+	TargetEmail             *string  `json:"targetEmail,omitempty"`
+	TargetEmailNEQ          *string  `json:"targetEmailNEQ,omitempty"`
+	TargetEmailIn           []string `json:"targetEmailIn,omitempty"`
+	TargetEmailNotIn        []string `json:"targetEmailNotIn,omitempty"`
+	TargetEmailContains     *string  `json:"targetEmailContains,omitempty"`
+	TargetEmailHasPrefix    *string  `json:"targetEmailHasPrefix,omitempty"`
+	TargetEmailHasSuffix    *string  `json:"targetEmailHasSuffix,omitempty"`
+	TargetEmailIsNil        bool     `json:"targetEmailIsNil,omitempty"`
+	TargetEmailNotNil       bool     `json:"targetEmailNotNil,omitempty"`
+	TargetEmailEqualFold    *string  `json:"targetEmailEqualFold,omitempty"`
+	TargetEmailContainsFold *string  `json:"targetEmailContainsFold,omitempty"`
+
 	// "tags" JSON-string-array predicates.
 	TagsHas *string `json:"tagsHas,omitempty"`
 
@@ -124302,6 +124315,39 @@ func (i *WorkflowAssignmentTargetWhereInput) P() (predicate.WorkflowAssignmentTa
 	}
 	if i.ResolverKeyContainsFold != nil {
 		predicates = append(predicates, workflowassignmenttarget.ResolverKeyContainsFold(*i.ResolverKeyContainsFold))
+	}
+	if i.TargetEmail != nil {
+		predicates = append(predicates, workflowassignmenttarget.TargetEmailEQ(*i.TargetEmail))
+	}
+	if i.TargetEmailNEQ != nil {
+		predicates = append(predicates, workflowassignmenttarget.TargetEmailNEQ(*i.TargetEmailNEQ))
+	}
+	if len(i.TargetEmailIn) > 0 {
+		predicates = append(predicates, workflowassignmenttarget.TargetEmailIn(i.TargetEmailIn...))
+	}
+	if len(i.TargetEmailNotIn) > 0 {
+		predicates = append(predicates, workflowassignmenttarget.TargetEmailNotIn(i.TargetEmailNotIn...))
+	}
+	if i.TargetEmailContains != nil {
+		predicates = append(predicates, workflowassignmenttarget.TargetEmailContains(*i.TargetEmailContains))
+	}
+	if i.TargetEmailHasPrefix != nil {
+		predicates = append(predicates, workflowassignmenttarget.TargetEmailHasPrefix(*i.TargetEmailHasPrefix))
+	}
+	if i.TargetEmailHasSuffix != nil {
+		predicates = append(predicates, workflowassignmenttarget.TargetEmailHasSuffix(*i.TargetEmailHasSuffix))
+	}
+	if i.TargetEmailIsNil {
+		predicates = append(predicates, workflowassignmenttarget.TargetEmailIsNil())
+	}
+	if i.TargetEmailNotNil {
+		predicates = append(predicates, workflowassignmenttarget.TargetEmailNotNil())
+	}
+	if i.TargetEmailEqualFold != nil {
+		predicates = append(predicates, workflowassignmenttarget.TargetEmailEqualFold(*i.TargetEmailEqualFold))
+	}
+	if i.TargetEmailContainsFold != nil {
+		predicates = append(predicates, workflowassignmenttarget.TargetEmailContainsFold(*i.TargetEmailContainsFold))
 	}
 
 	if i.TagsHas != nil {
