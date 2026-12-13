@@ -23,9 +23,10 @@ var (
 	}
 
 	ignoreNames = map[string]struct{}{
-		"NewPolicy":   {},
-		"AllowIfSelf": {}, // these are user owned objects, not token permissions
-		"AllowCreate": {}, // this only gives create access, not full crud
+		"NewPolicy":             {},
+		"AllowIfSelf":           {}, // these are user owned objects, not token permissions
+		"AllowCreate":           {}, // this only gives create access, not full crud
+		"WithUnscopedAppAccess": {}, // this only affects personal OAuth connections, not token permissions
 	}
 
 	queryRuleNames = map[string]struct{}{
