@@ -20,7 +20,6 @@ import (
 	models "github.com/theopenlane/core/common/openapi"
 	"github.com/theopenlane/core/common/storagetypes"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
-	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	"github.com/theopenlane/core/v2/pkg/middleware/ratelimit"
 	"github.com/theopenlane/core/v2/pkg/objects/storage/proxy"
 )
@@ -147,32 +146,6 @@ func TestFileAuthorizeHandler(t *testing.T) {
 	})
 }
 
-// getFileDownloadURLQuery reads the download url of a file, which the generated client does not request
-const getFileDownloadURLQuery = `query GetFileByID($fileId: ID!) {
-  file(id: $fileId) { id downloadURL }
-}`
-
-// getFileDownloadURLResponse is the response of getFileDownloadURLQuery
-type getFileDownloadURLResponse struct {
-	File struct {
-		ID          string  `json:"id"`
-		DownloadURL *string `json:"downloadURL"`
-	} `json:"file"`
-}
-
-// fileDownloadURL reads the download url of the file through graphql as the caller of the context
-func (suite *HandlerTestSuite) fileDownloadURL(ctx context.Context, fileID string) string {
-	client, ok := suite.api.TestGraphClient.(*testclient.Client)
-	assert.Assert(suite.T(), ok)
-
-	var out getFileDownloadURLResponse
-
-	err := client.Client.Post(ctx, "GetFileByID", getFileDownloadURLQuery, &out, map[string]any{"fileId": fileID})
-	assert.NilError(suite.T(), err)
-
-	return lo.FromPtr(out.File.DownloadURL)
-}
-
 // grantFileView lets the members of the organization view the file, as an upload does
 func (suite *HandlerTestSuite) grantFileView(ctx context.Context, orgID, fileID string) {
 	tuple := fgax.GetTupleKey(fgax.TupleRequest{
@@ -200,7 +173,10 @@ func TestFileDownloadURLAuthorize(t *testing.T) {
 
 	userCtx := auth.NewTestContextWithOrgID(fx.userID, fx.orgID)
 
-	downloadURL := suite.fileDownloadURL(userCtx, served.ID)
+	resp, err := suite.api.TestGraphClient.GetFileDownloadURL(userCtx, served.ID)
+	assert.NilError(t, err)
+
+	downloadURL := lo.FromPtr(resp.File.DownloadURL)
 	assert.Assert(t, strings.HasPrefix(downloadURL, shareTestBaseURL+"/"), downloadURL)
 
 	// the storage worker takes the file id from the path and the token from the query
@@ -244,6 +220,8 @@ func TestFileDownloadURLAuthorize(t *testing.T) {
 
 		suite.grantFileView(fx.ctx, fx.orgID, unstored.ID)
 
-		assert.Check(t, is.Equal("", suite.fileDownloadURL(userCtx, unstored.ID)))
+		resp, err := suite.api.TestGraphClient.GetFileDownloadURL(userCtx, unstored.ID)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal("", lo.FromPtr(resp.File.DownloadURL)))
 	})
 }

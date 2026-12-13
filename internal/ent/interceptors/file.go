@@ -248,14 +248,14 @@ func setDownloadURL(ctx context.Context, file *generated.File, q *generated.File
 	}
 
 	// the URL is only usable by the session of the caller it names, so one is not minted without a subject
-	caller, ok := auth.CallerFromContext(ctx)
-	if !ok || caller.SubjectID == "" {
+	subjectID, err := auth.GetSubjectIDFromContext(ctx)
+	if err != nil {
 		return nil
 	}
 
 	token, err := proxy.NewFileAccessToken(q.TokenManager, proxy.FileAccess{
 		FileID:      file.ID,
-		SubjectID:   caller.SubjectID,
+		SubjectID:   subjectID,
 		ObjectKey:   file.StoragePath,
 		ContentType: file.DetectedContentType,
 		FileName:    file.ProvidedFileName,
