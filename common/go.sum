@@ -195,6 +195,8 @@ github.com/theopenlane/echox v0.3.0 h1:uwOKEw+r1utGQoOR6dZQqAVuY5j8TcasqnTwO5+rM
 github.com/theopenlane/echox v0.3.0/go.mod h1:yTrXnj7s3VNIg0FCvB7Dut2Elr+LqJKU/nruxx1E1cM=
 github.com/theopenlane/entx v0.38.8 h1:9gomHnUisFABm0TGqzRAKrhB2a/TlQf27414V6ldjuQ=
 github.com/theopenlane/entx v0.38.8/go.mod h1:pUXzvNzZzvrPhmlNZaL+cDTe2QjuXw0L1NjsGizM4Xw=
+github.com/theopenlane/entx v0.39.0 h1:W0jfWVDXIo4ANiDcHGFblp75fw5av30bb/uY3Jquuk4=
+github.com/theopenlane/entx v0.39.0/go.mod h1:pUXzvNzZzvrPhmlNZaL+cDTe2QjuXw0L1NjsGizM4Xw=
 github.com/theopenlane/httpsling v0.3.0 h1:Bad0dGdqCqAB8UVDyVo+YCevzRvGHhmkK22F7T3pXtY=
 github.com/theopenlane/httpsling v0.3.0/go.mod h1:iJc3XRLYTFIpfCnPpLZVMBP0xsWIPAb7ozARtQoclAE=
 github.com/theopenlane/iam v0.43.0 h1:EyjeLa+cFSUOZ4o/eyMlK13iwQ+2qDnqW34kGVvjiO4=

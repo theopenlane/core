@@ -12,7 +12,7 @@ require (
 	github.com/stoewer/go-strcase v1.4.0
 	github.com/theopenlane/core/v2 v2.21.3
 	github.com/theopenlane/echox v0.3.0
-	github.com/theopenlane/entx v0.38.8
+	github.com/theopenlane/entx v0.39.0
 	github.com/theopenlane/utils v0.7.6
 	github.com/zitadel/oidc/v3 v3.53.2
 	golang.org/x/oauth2 v0.38.0

@@ -896,6 +896,8 @@ github.com/theopenlane/eddy v0.1.0 h1:mtsBL9COYCJWMkjxPOb7LefPaysyPVmYb4idy7kL4l
 github.com/theopenlane/eddy v0.1.0/go.mod h1:UvovGX5x0N9RdKk2Kb5CMbGziRUasARDy8xSEAT8aDs=
 github.com/theopenlane/entx v0.38.8 h1:9gomHnUisFABm0TGqzRAKrhB2a/TlQf27414V6ldjuQ=
 github.com/theopenlane/entx v0.38.8/go.mod h1:pUXzvNzZzvrPhmlNZaL+cDTe2QjuXw0L1NjsGizM4Xw=
+github.com/theopenlane/entx v0.39.0 h1:W0jfWVDXIo4ANiDcHGFblp75fw5av30bb/uY3Jquuk4=
+github.com/theopenlane/entx v0.39.0/go.mod h1:pUXzvNzZzvrPhmlNZaL+cDTe2QjuXw0L1NjsGizM4Xw=
 github.com/theopenlane/go-client v0.17.5 h1:wQoNQ6OhLlYWZbaMBZ6YCRnNVMEvEaxZx1L9Uc+Ep04=
 github.com/theopenlane/go-client v0.17.5/go.mod h1:/NUO+9EFhe/1DK71F6XNBUIYfTGkPjtCinyqjnyNRtI=
 github.com/theopenlane/gqlgen-plugins v0.19.4 h1:kQGXyiev7tLTfv6ym2FmwZ/ImWi+XxAssCKXW6ODMys=
