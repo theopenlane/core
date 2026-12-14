@@ -259,7 +259,7 @@ func TestShareLinkURL(t *testing.T) {
 		expected       bool
 	}{
 		{name: "require session defaults to off"},
-		{name: "require session round trips", requireSession: lo.ToPtr(true), expected: true},
+		{name: "require session round trips", requireSession: new(true), expected: true},
 	}
 
 	for _, tc := range testCases {
@@ -342,7 +342,7 @@ func TestMutationCreateShareLink(t *testing.T) {
 			request: testclient.CreateShareLinkInput{
 				FileIDs:         []string{file.ID},
 				RecipientEmails: []string{shareLinkRecipient},
-				MaxUses:         lo.ToPtr(shareLinkUseLimit),
+				MaxUses:         new(shareLinkUseLimit),
 			},
 			ctx:                 th.SharedTestUser1.UserCtx,
 			expectedLandingPage: true,
@@ -350,21 +350,21 @@ func TestMutationCreateShareLink(t *testing.T) {
 		},
 		{
 			name:                "happy path, landing page requested for a single file",
-			request:             testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, LandingPage: lo.ToPtr(true)},
+			request:             testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, LandingPage: new(true)},
 			ctx:                 th.SharedTestUser1.UserCtx,
 			expectedLandingPage: true,
 			expectedMaxUses:     shareLinkDefaultUses,
 		},
 		{
 			name:                "happy path, a use limit opens the landing page",
-			request:             testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, MaxUses: lo.ToPtr(shareLinkUseLimit)},
+			request:             testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, MaxUses: new(shareLinkUseLimit)},
 			ctx:                 th.SharedTestUser1.UserCtx,
 			expectedLandingPage: true,
 			expectedMaxUses:     shareLinkUseLimit,
 		},
 		{
 			name:            "happy path, explicit unlimited uses are served directly",
-			request:         testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, MaxUses: lo.ToPtr(shareLinkDefaultUses)},
+			request:         testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, MaxUses: new(shareLinkDefaultUses)},
 			ctx:             th.SharedTestUser1.UserCtx,
 			expectedMaxUses: shareLinkDefaultUses,
 		},
@@ -396,7 +396,7 @@ func TestMutationCreateShareLink(t *testing.T) {
 		},
 		{
 			name:            "happy path, session required",
-			request:         testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, RequireSession: lo.ToPtr(true)},
+			request:         testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, RequireSession: new(true)},
 			ctx:             th.SharedTestUser1.UserCtx,
 			expectedMaxUses: shareLinkDefaultUses,
 			expectedSession: true,
@@ -415,7 +415,7 @@ func TestMutationCreateShareLink(t *testing.T) {
 		},
 		{
 			name:        "expiry beyond the maximum duration",
-			request:     testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, ExpiresAt: lo.ToPtr(time.Now().Add(shareLinkExpiryTooFar))},
+			request:     testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, ExpiresAt: new(time.Now().Add(shareLinkExpiryTooFar))},
 			ctx:         th.SharedTestUser1.UserCtx,
 			expectedErr: hooks.ErrShareLinkExpiryTooLong.Error(),
 		},
@@ -494,9 +494,9 @@ func TestMutationCreateShareLinkNotifyRecipients(t *testing.T) {
 		notify         *bool
 		expectedEmails int
 	}{
-		{name: "recipients are emailed when asked", recipient: "notified@example.com", notify: lo.ToPtr(true), expectedEmails: 1},
+		{name: "recipients are emailed when asked", recipient: "notified@example.com", notify: new(true), expectedEmails: 1},
 		{name: "recipients are not emailed by default", recipient: "unasked@example.com"},
-		{name: "recipients are not emailed when declined", recipient: "declined@example.com", notify: lo.ToPtr(false)},
+		{name: "recipients are not emailed when declined", recipient: "declined@example.com", notify: new(false)},
 	}
 
 	for _, tc := range testCases {
@@ -526,7 +526,7 @@ func TestMutationCreateShareLinkNotifyRecipients(t *testing.T) {
 }
 
 func TestMutationUpdateShareLink(t *testing.T) {
-	shareLinkID := seedShareLinkWithUses(t, th.SharedTestUser1, lo.ToPtr(shareLinkSingleUse))
+	shareLinkID := seedShareLinkWithUses(t, th.SharedTestUser1, new(shareLinkSingleUse))
 	directLinkID := seedShareLink(t, th.SharedTestUser1)
 	revokedAt := time.Now()
 
@@ -539,7 +539,7 @@ func TestMutationUpdateShareLink(t *testing.T) {
 	}{
 		{
 			name:    "happy path, raise the use limit",
-			request: testclient.UpdateShareLinkInput{MaxUses: lo.ToPtr(shareLinkUseLimit)},
+			request: testclient.UpdateShareLinkInput{MaxUses: new(shareLinkUseLimit)},
 			ctx:     th.SharedTestUser1.UserCtx,
 		},
 		{
@@ -549,14 +549,14 @@ func TestMutationUpdateShareLink(t *testing.T) {
 		},
 		{
 			name:        "a revocation cannot be undone",
-			request:     testclient.UpdateShareLinkInput{ClearRevokedAt: lo.ToPtr(true)},
+			request:     testclient.UpdateShareLinkInput{ClearRevokedAt: new(true)},
 			ctx:         th.SharedTestUser1.UserCtx,
 			expectedErr: hooks.ErrShareLinkRevocationPermanent.Error(),
 		},
 		{
 			name:        "a use limit on a link that serves its file directly",
 			linkID:      directLinkID,
-			request:     testclient.UpdateShareLinkInput{MaxUses: lo.ToPtr(shareLinkUseLimit)},
+			request:     testclient.UpdateShareLinkInput{MaxUses: new(shareLinkUseLimit)},
 			ctx:         th.SharedTestUser1.UserCtx,
 			expectedErr: hooks.ErrShareLinkDirectUseCap.Error(),
 		},

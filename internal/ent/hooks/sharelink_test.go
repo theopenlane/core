@@ -93,7 +93,7 @@ func assertShareTokenVerifies(t *testing.T, link *generated.ShareLink) {
 	assert.Assert(t, ok)
 	assert.Equal(t, link.OwnerID, orgID)
 
-	token := tokens.ShareToken{ShareID: link.ID, OrgID: ulid.MustParse(orgID), SigningInfo: tokens.SigningInfo{ExpiresAt: link.ExpiresAt}}
+	token := tokens.ShareToken{ShareID: link.ID, OrgID: ulid.MustParse(orgID), ExpiresAt: link.ExpiresAt}
 	assert.NilError(t, token.Verify(signature, link.Secret))
 	assert.ErrorIs(t, token.Verify(signature+"x", link.Secret), tokens.ErrTokenInvalid)
 }
