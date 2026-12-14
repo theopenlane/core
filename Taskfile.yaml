@@ -630,7 +630,7 @@ tasks:
     env:
       GOFLAGS: "{{.GO_INLINE_FLAG}}"
     cmds:
-      - go fix ./...
+      - go fix -tags test ./...
 
   go:work:sync:
     silent: true
