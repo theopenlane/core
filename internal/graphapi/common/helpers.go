@@ -1149,7 +1149,7 @@ func CheckAllowedAuthType(ctx context.Context) error {
 	}
 
 	if auth.IsServiceAuthentication(ctx) {
-		return fmt.Errorf("%w: unable to use API token to update user settings", rout.ErrBadRequest)
+		return fmt.Errorf("%w: unable to use org scoped token to update user settings", rout.ErrBadRequest)
 	}
 
 	return nil
