@@ -2,6 +2,7 @@ package gala
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"reflect"
 
@@ -53,6 +54,30 @@ type Topic[T any] struct {
 	UniqueKey func(T) string
 }
 
+// Envelope builds an unsent envelope for the topic, to be emitted after another event with WithFollowing
+func (t Topic[T]) Envelope(payload T, headers Headers) (Envelope, error) {
+	encoded, err := encodeTopicPayload[T](payload)
+	if err != nil {
+		return Envelope{}, err
+	}
+
+	return Envelope{
+		ID:      NewEventID(),
+		Topic:   t.Name,
+		Headers: headers,
+		Payload: encoded,
+	}, nil
+}
+
+// outcomeTopicSuffix names the topic a topic's outcomes are emitted on
+const outcomeTopicSuffix = ".outcome"
+
+// OutcomeOf is the topic the outcomes of events on topic are emitted on; gala emits there only
+// while a listener is registered on it
+func OutcomeOf(topic TopicName) Topic[Outcome] {
+	return Topic[Outcome]{Name: topic + outcomeTopicSuffix}
+}
+
 // Definition defines one listener binding
 type Definition[T any] struct {
 	// Topic is the topic handled by this listener
@@ -79,10 +104,12 @@ type Definition[T any] struct {
 	// OnExhausted runs when the listener's last attempt fails, or a scheduled loop stops on its error-streak budget
 	OnExhausted func(context.Context, T, error)
 	// Schedule makes this listener a self-sustaining adaptive re-emit loop when non-nil;
-	// exactly one of Handle and Schedule.Handle must be set
+	// exactly one of Handle, HandleOutput and Schedule.Handle must be set
 	Schedule *ScheduleSpec[T]
 	// Handle is the callback invoked for this listener
 	Handle Handler[T]
+	// HandleOutput is the callback for a listener whose result is the event's output, one per topic
+	HandleOutput func(HandlerContext, T) (json.RawMessage, error)
 }
 
 // Resolve resolves a listener dependency from the injector, reporting false when the

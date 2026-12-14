@@ -18,6 +18,7 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
@@ -65,6 +66,9 @@ func (IdentityHolder) Fields() []ent.Field {
 			Annotations(
 				entx.FieldSearchable(),
 				entgql.OrderField("email"),
+				entx.FieldCaseInsensitive(),
+				entx.FieldMatchAlternative("email_aliases"),
+				entx.PersonEmail(),
 			).
 			Validate(func(email string) error {
 				_, err := mail.ParseAddress(email)
@@ -89,6 +93,7 @@ func (IdentityHolder) Fields() []ent.Field {
 		field.Strings("email_aliases").
 			Comment("alternate email address for the identity holder in an array").
 			Optional().
+			Annotations(entx.FieldCaseInsensitive()).
 			Validate(func(emails []string) error {
 				for _, e := range emails {
 					_, err := mail.ParseAddress(e)
@@ -119,6 +124,7 @@ func (IdentityHolder) Fields() []ent.Field {
 			Optional().
 			Annotations(
 				entgql.OrderField("is_openlane_user"),
+				entgql.Directives(entgql.Deprecated("is_openlane_user will be automatically set if it matches an existing user in the org")),
 			),
 		field.String("user_id").
 			Comment("the user id associated with the identity holder record").
@@ -291,6 +297,7 @@ func (p IdentityHolder) Edges() []ent.Edge {
 			ref:        "identity_holder_profiles",
 			annotations: []schema.Annotation{
 				accessmap.EdgeViewCheck(User{}.Name()),
+				entx.PeopleEdge(),
 			},
 		}),
 		defaultEdgeFromWithPagination(p, InternalPolicy{}),
@@ -331,6 +338,7 @@ func (IdentityHolder) Annotations() []schema.Annotation {
 // Hooks of the IdentityHolder
 func (IdentityHolder) Hooks() []ent.Hook {
 	return []ent.Hook{
+		hooks.HookAssignOpenlaneUser(),
 		hooks.HookFiles("identityHolderFiles"),
 		hooks.HookIdentityHolderSoftDelete(),
 	}

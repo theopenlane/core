@@ -105,6 +105,10 @@ type EntityHistory struct {
 	EntitySourceTypeName string `json:"entity_source_type_name,omitempty"`
 	// the source_type of the entity
 	EntitySourceTypeID string `json:"entity_source_type_id,omitempty"`
+	// the category of the entity
+	EntityCategoryName string `json:"entity_category_name,omitempty"`
+	// the category of the entity
+	EntityCategoryID string `json:"entity_category_id,omitempty"`
 	// the environment of the entity
 	EnvironmentName string `json:"environment_name,omitempty"`
 	// the environment of the entity
@@ -184,7 +188,11 @@ type EntityHistory struct {
 	// The logo file id for the entity
 	LogoFileID *string `json:"logo_file_id,omitempty"`
 	// time when this entity was last observed by the source integration
-	ObservedAt   *models.DateTime `json:"observed_at,omitempty"`
+	ObservedAt *models.DateTime `json:"observed_at,omitempty"`
+	// VAT registration number for the entity
+	VatNumber string `json:"vat_number,omitempty"`
+	// address of the entity
+	Address      models.Address `json:"address,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -195,7 +203,7 @@ func (*EntityHistory) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case entityhistory.FieldLastReviewedAt, entityhistory.FieldSoc2PeriodEnd, entityhistory.FieldContractStartDate, entityhistory.FieldContractEndDate, entityhistory.FieldNextReviewAt, entityhistory.FieldContractRenewalAt, entityhistory.FieldObservedAt:
 			values[i] = &sql.NullScanner{S: new(models.DateTime)}
-		case entityhistory.FieldTags, entityhistory.FieldRawIngestPayload, entityhistory.FieldDomains, entityhistory.FieldAliases, entityhistory.FieldLinkedAssetIds, entityhistory.FieldProvidedServices, entityhistory.FieldLinks, entityhistory.FieldVendorMetadata:
+		case entityhistory.FieldTags, entityhistory.FieldRawIngestPayload, entityhistory.FieldDomains, entityhistory.FieldAliases, entityhistory.FieldLinkedAssetIds, entityhistory.FieldProvidedServices, entityhistory.FieldLinks, entityhistory.FieldVendorMetadata, entityhistory.FieldAddress:
 			values[i] = new([]byte)
 		case entityhistory.FieldOperation:
 			values[i] = new(history.OpType)
@@ -205,7 +213,7 @@ func (*EntityHistory) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullFloat64)
 		case entityhistory.FieldTerminationNoticeDays, entityhistory.FieldRiskScore, entityhistory.FieldRiskScoreCoverage:
 			values[i] = new(sql.NullInt64)
-		case entityhistory.FieldID, entityhistory.FieldRef, entityhistory.FieldCreatedBy, entityhistory.FieldUpdatedBy, entityhistory.FieldUpdatedByImpersonator, entityhistory.FieldDeletedBy, entityhistory.FieldSourceDefinitionID, entityhistory.FieldSourceDefinitionVersion, entityhistory.FieldSourceInstanceID, entityhistory.FieldManagedBy, entityhistory.FieldIntegrationRunID, entityhistory.FieldSourceKey, entityhistory.FieldExternalID, entityhistory.FieldOwnerID, entityhistory.FieldInternalOwner, entityhistory.FieldInternalOwnerUserID, entityhistory.FieldInternalOwnerGroupID, entityhistory.FieldInternalOwnerIdentityHolderID, entityhistory.FieldReviewedBy, entityhistory.FieldReviewedByUserID, entityhistory.FieldReviewedByGroupID, entityhistory.FieldReviewedByIdentityHolderID, entityhistory.FieldInternalNotes, entityhistory.FieldSystemInternalID, entityhistory.FieldCatalogID, entityhistory.FieldCatalogKey, entityhistory.FieldEntityRelationshipStateName, entityhistory.FieldEntityRelationshipStateID, entityhistory.FieldEntitySecurityQuestionnaireStatusName, entityhistory.FieldEntitySecurityQuestionnaireStatusID, entityhistory.FieldEntitySourceTypeName, entityhistory.FieldEntitySourceTypeID, entityhistory.FieldEnvironmentName, entityhistory.FieldEnvironmentID, entityhistory.FieldScopeName, entityhistory.FieldScopeID, entityhistory.FieldName, entityhistory.FieldDisplayName, entityhistory.FieldDescription, entityhistory.FieldEntityTypeID, entityhistory.FieldStatus, entityhistory.FieldSpendCurrency, entityhistory.FieldBillingModel, entityhistory.FieldRenewalRisk, entityhistory.FieldStatusPageURL, entityhistory.FieldRiskRating, entityhistory.FieldTier, entityhistory.FieldReviewFrequency, entityhistory.FieldLogoRemoteURL, entityhistory.FieldLogoFileID:
+		case entityhistory.FieldID, entityhistory.FieldRef, entityhistory.FieldCreatedBy, entityhistory.FieldUpdatedBy, entityhistory.FieldUpdatedByImpersonator, entityhistory.FieldDeletedBy, entityhistory.FieldSourceDefinitionID, entityhistory.FieldSourceDefinitionVersion, entityhistory.FieldSourceInstanceID, entityhistory.FieldManagedBy, entityhistory.FieldIntegrationRunID, entityhistory.FieldSourceKey, entityhistory.FieldExternalID, entityhistory.FieldOwnerID, entityhistory.FieldInternalOwner, entityhistory.FieldInternalOwnerUserID, entityhistory.FieldInternalOwnerGroupID, entityhistory.FieldInternalOwnerIdentityHolderID, entityhistory.FieldReviewedBy, entityhistory.FieldReviewedByUserID, entityhistory.FieldReviewedByGroupID, entityhistory.FieldReviewedByIdentityHolderID, entityhistory.FieldInternalNotes, entityhistory.FieldSystemInternalID, entityhistory.FieldCatalogID, entityhistory.FieldCatalogKey, entityhistory.FieldEntityRelationshipStateName, entityhistory.FieldEntityRelationshipStateID, entityhistory.FieldEntitySecurityQuestionnaireStatusName, entityhistory.FieldEntitySecurityQuestionnaireStatusID, entityhistory.FieldEntitySourceTypeName, entityhistory.FieldEntitySourceTypeID, entityhistory.FieldEntityCategoryName, entityhistory.FieldEntityCategoryID, entityhistory.FieldEnvironmentName, entityhistory.FieldEnvironmentID, entityhistory.FieldScopeName, entityhistory.FieldScopeID, entityhistory.FieldName, entityhistory.FieldDisplayName, entityhistory.FieldDescription, entityhistory.FieldEntityTypeID, entityhistory.FieldStatus, entityhistory.FieldSpendCurrency, entityhistory.FieldBillingModel, entityhistory.FieldRenewalRisk, entityhistory.FieldStatusPageURL, entityhistory.FieldRiskRating, entityhistory.FieldTier, entityhistory.FieldReviewFrequency, entityhistory.FieldLogoRemoteURL, entityhistory.FieldLogoFileID, entityhistory.FieldVatNumber:
 			values[i] = new(sql.NullString)
 		case entityhistory.FieldHistoryTime, entityhistory.FieldCreatedAt, entityhistory.FieldUpdatedAt, entityhistory.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -484,6 +492,18 @@ func (_m *EntityHistory) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.EntitySourceTypeID = value.String
 			}
+		case entityhistory.FieldEntityCategoryName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field entity_category_name", values[i])
+			} else if value.Valid {
+				_m.EntityCategoryName = value.String
+			}
+		case entityhistory.FieldEntityCategoryID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field entity_category_id", values[i])
+			} else if value.Valid {
+				_m.EntityCategoryID = value.String
+			}
 		case entityhistory.FieldEnvironmentName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field environment_name", values[i])
@@ -744,6 +764,20 @@ func (_m *EntityHistory) assignValues(columns []string, values []any) error {
 				_m.ObservedAt = new(models.DateTime)
 				*_m.ObservedAt = *value.S.(*models.DateTime)
 			}
+		case entityhistory.FieldVatNumber:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field vat_number", values[i])
+			} else if value.Valid {
+				_m.VatNumber = value.String
+			}
+		case entityhistory.FieldAddress:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field address", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Address); err != nil {
+					return fmt.Errorf("unmarshal field address: %w", err)
+				}
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -911,6 +945,12 @@ func (_m *EntityHistory) String() string {
 	builder.WriteString("entity_source_type_id=")
 	builder.WriteString(_m.EntitySourceTypeID)
 	builder.WriteString(", ")
+	builder.WriteString("entity_category_name=")
+	builder.WriteString(_m.EntityCategoryName)
+	builder.WriteString(", ")
+	builder.WriteString("entity_category_id=")
+	builder.WriteString(_m.EntityCategoryID)
+	builder.WriteString(", ")
 	builder.WriteString("environment_name=")
 	builder.WriteString(_m.EnvironmentName)
 	builder.WriteString(", ")
@@ -1046,6 +1086,12 @@ func (_m *EntityHistory) String() string {
 		builder.WriteString("observed_at=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("vat_number=")
+	builder.WriteString(_m.VatNumber)
+	builder.WriteString(", ")
+	builder.WriteString("address=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Address))
 	builder.WriteByte(')')
 	return builder.String()
 }

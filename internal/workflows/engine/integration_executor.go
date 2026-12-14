@@ -5,16 +5,17 @@ import (
 	"encoding/json"
 	"errors"
 
+	"github.com/riverqueue/river/rivertype"
 	"github.com/rs/zerolog"
 	"github.com/theopenlane/utils/contextx"
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
-	"github.com/theopenlane/core/v2/internal/integrations/operations"
 	integrationsruntime "github.com/theopenlane/core/v2/internal/integrations/runtime"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
 	"github.com/theopenlane/core/v2/internal/workflows"
+	"github.com/theopenlane/core/v2/pkg/gala"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/jsonx"
@@ -122,14 +123,6 @@ func (e *WorkflowEngine) SetIntegrationDeps(deps IntegrationDeps) error {
 
 	e.scopeEvaluator = evaluator
 
-	e.integrationRuntime.SetPostExecutionHook(func(ctx context.Context, outcome integrationsruntime.OperationOutcome) error {
-		if types.IntegrationSourceFrom(outcome.Envelope.OperationContext).Workflow != nil {
-			e.emitWorkflowActionCompleted(ctx, outcome.Envelope, outcome.Err)
-		}
-
-		return nil
-	})
-
 	return nil
 }
 
@@ -170,6 +163,21 @@ func (e *WorkflowEngine) QueueIntegrationOperation(ctx context.Context, req Inte
 	runType := req.RunType
 	if runType == "" {
 		runType = enums.IntegrationRunTypeEvent
+	}
+
+	if req.Workflow != nil {
+		completed, err := WorkflowActionCompletedEventTopic.Envelope(WorkflowActionCompletedPayload{
+			InstanceID:  req.Workflow.InstanceID,
+			ActionIndex: req.Workflow.ActionIndex,
+			ActionType:  enums.WorkflowActionTypeIntegration,
+			ObjectID:    req.Workflow.ObjectID,
+			ObjectType:  req.Workflow.ObjectType,
+		}, gala.Headers{After: operationEndStates})
+		if err != nil {
+			return IntegrationQueueResult{}, err
+		}
+
+		allowCtx = gala.WithFollowing(allowCtx, completed)
 	}
 
 	result, err := e.integrationRuntime.Dispatch(allowCtx, types.DispatchRequest{
@@ -268,31 +276,8 @@ func (e *WorkflowEngine) executeIntegrationAction(ctx context.Context, action mo
 	return nil
 }
 
-// emitWorkflowActionCompleted emits a completion event after an integration run finishes
-func (e *WorkflowEngine) emitWorkflowActionCompleted(ctx context.Context, envelope operations.Envelope, execErr error) {
-	meta := types.IntegrationSourceFrom(envelope.OperationContext).Workflow
-	if e.gala == nil || meta == nil {
-		return
-	}
-
-	actionPayload := WorkflowActionCompletedPayload{
-		InstanceID:  meta.InstanceID,
-		ActionIndex: meta.ActionIndex,
-		ActionType:  enums.WorkflowActionTypeIntegration,
-		ObjectID:    meta.ObjectID,
-		ObjectType:  meta.ObjectType,
-		Success:     execErr == nil,
-		Skipped:     false,
-	}
-	if execErr != nil {
-		actionPayload.ErrorMessage = execErr.Error()
-	}
-
-	receipt := workflows.EmitWorkflowEvent(ctx, e.gala, WorkflowActionCompletedEventTopic.Name, actionPayload)
-	if receipt.Err != nil {
-		logx.FromContext(ctx).Warn().Err(receipt.Err).Msg("failed to emit workflow action completed for integration run")
-	}
-}
+// operationEndStates are the states an integration operation's job ends in for good
+var operationEndStates = []rivertype.JobState{rivertype.JobStateCompleted, rivertype.JobStateCancelled, rivertype.JobStateDiscarded}
 
 // preferDefaultMessaging selects an integration installation marked as the default for messaging operations
 func preferDefaultMessaging(inst *ent.Integration) bool {

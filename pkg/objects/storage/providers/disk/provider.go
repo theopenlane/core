@@ -127,6 +127,20 @@ func (p *Provider) Download(_ context.Context, file *storagetypes.File, _ *stora
 	}, nil
 }
 
+// Open implements storage.Opener by opening the file for streaming, reporting a missing file as storage.ErrObjectNotFound
+func (p *Provider) Open(_ context.Context, file *storagetypes.File) (io.ReadCloser, error) {
+	body, err := os.Open(filepath.Join(p.options.BucketFor(file.StoredBucket()), file.Key))
+	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil, fmt.Errorf("%w: %w", storage.ErrObjectNotFound, err)
+		}
+
+		return nil, err
+	}
+
+	return body, nil
+}
+
 // Delete implements storagetypes.Provider
 func (p *Provider) Delete(_ context.Context, file *storagetypes.File, _ *storagetypes.DeleteFileOptions) error {
 	err := os.Remove(filepath.Join(p.options.BucketFor(file.StoredBucket()), file.Key))

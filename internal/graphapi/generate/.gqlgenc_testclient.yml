@@ -103,6 +103,9 @@ models:
   RiskThresholdsConfig:
     model:
       - github.com/theopenlane/core/common/models.RiskThresholdsConfig
+  RiskScoringMatrix:
+    model:
+      - github.com/theopenlane/core/common/models.RiskScoringMatrix
 schema: ["internal/graphapi/clientschema/schema.graphql"]
 query: ["internal/graphapi/query/*.graphql"]
 generate:

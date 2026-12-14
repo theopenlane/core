@@ -11,7 +11,6 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/directoryaccount"
-	"github.com/theopenlane/core/v2/internal/ent/generated/identityholder"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/graphapi"
 )
@@ -171,53 +170,6 @@ func TestIdentityResolution(t *testing.T) {
 		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holderID}).MustDelete(ctx, t)
 	})
 
-	t.Run("cross directory name match different emails", func(t *testing.T) {
-		primaryEmail := "primary-alias@testresolution.io"
-		secondaryEmail := "secondary-alias@testresolution.io"
-
-		da1 := (&th.DirectoryAccountBuilder{
-			Client:         suite.Client,
-			CanonicalEmail: &primaryEmail,
-			GivenName:      new("Alias"),
-			FamilyName:     new("Tester"),
-			DirectoryName:  new("googleworkspace"),
-			PrimarySource:  true,
-			Status:         enums.DirectoryAccountStatusActive,
-			OwnerID:        th.SharedTestUser1.OrganizationID,
-		}).MustNew(ctx, t)
-
-		waitForGala(t, irSetup.Runtime)
-
-		linked1, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da1.ID)
-		assert.NilError(t, err)
-
-		holderID := *linked1.IdentityHolderID
-
-		da2 := (&th.DirectoryAccountBuilder{
-			Client:         suite.Client,
-			CanonicalEmail: &secondaryEmail,
-			GivenName:      new("Alias"),
-			FamilyName:     new("Tester"),
-			DirectoryName:  new("github"),
-			Status:         enums.DirectoryAccountStatusActive,
-			OwnerID:        th.SharedTestUser1.OrganizationID,
-		}).MustNew(ctx, t)
-
-		waitForGala(t, irSetup.Runtime)
-
-		linked2, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da2.ID)
-		assert.NilError(t, err)
-		assert.Assert(t, linked2.IdentityHolderID != nil)
-		assert.Check(t, is.Equal(holderID, *linked2.IdentityHolderID))
-
-		holder, err := suite.Client.DB.IdentityHolder.Get(ctx, holderID)
-		assert.NilError(t, err)
-		assert.Check(t, is.Contains(holder.EmailAliases, secondaryEmail))
-
-		(&th.Cleanup[*generated.DirectoryAccountDeleteOne]{Client: suite.Client.DB.DirectoryAccount, IDs: []string{da1.ID, da2.ID}}).MustDelete(ctx, t)
-		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holderID}).MustDelete(ctx, t)
-	})
-
 	t.Run("primary source enrichment overrides non-primary", func(t *testing.T) {
 		email := "primary-enrichment@testresolution.io"
 
@@ -368,6 +320,7 @@ func TestIdentityResolution(t *testing.T) {
 			FamilyName:     new("Sync"),
 			DirectoryName:  new("github"),
 			Status:         enums.DirectoryAccountStatusActive,
+			EmailAliases:   []string{primaryEmail},
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
 
@@ -427,6 +380,7 @@ func TestIdentityResolution(t *testing.T) {
 			FamilyName:     new("Test"),
 			DirectoryName:  new("github"),
 			Status:         enums.DirectoryAccountStatusActive,
+			EmailAliases:   []string{email1},
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
 
@@ -671,6 +625,7 @@ func TestIdentityResolution(t *testing.T) {
 			FamilyName:     new("Source"),
 			DirectoryName:  new("slack"),
 			Status:         enums.DirectoryAccountStatusActive,
+			EmailAliases:   []string{primaryEmail},
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
 
@@ -687,6 +642,7 @@ func TestIdentityResolution(t *testing.T) {
 			FamilyName:     new("Source"),
 			DirectoryName:  new("github"),
 			Status:         enums.DirectoryAccountStatusActive,
+			EmailAliases:   []string{primaryEmail},
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
 
@@ -718,10 +674,10 @@ func TestIdentityResolution(t *testing.T) {
 		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holderID}).MustDelete(ctx, t)
 	})
 
-	t.Run("ambiguous name match creates new holder", func(t *testing.T) {
-		email1 := "ambig-name-1@testresolution.io"
-		email2 := "ambig-name-2@testresolution.io"
-		email3 := "ambig-name-3@testresolution.io"
+	t.Run("same name different emails creates separate holders", func(t *testing.T) {
+		email1 := "same-name-1@testresolution.io"
+		email2 := "same-name-2@testresolution.io"
+		email3 := "same-name-3@testresolution.io"
 
 		da1 := (&th.DirectoryAccountBuilder{
 			Client:         suite.Client,
@@ -747,7 +703,6 @@ func TestIdentityResolution(t *testing.T) {
 			GivenName:      new("John"),
 			FamilyName:     new("Smith"),
 			DirectoryName:  new("slack"),
-			PrimarySource:  false,
 			Status:         enums.DirectoryAccountStatusActive,
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
@@ -758,25 +713,14 @@ func TestIdentityResolution(t *testing.T) {
 		assert.NilError(t, err)
 
 		holderID2 := *linked2.IdentityHolderID
-		assert.Check(t, is.Equal(holderID1, holderID2))
+		assert.Check(t, holderID2 != holderID1, "same name should not link to an existing holder")
 
-		// manually re-link da2 to a different holder to simulate ambiguity
-		holder2 := (&th.IdentityHolderBuilder{
-			Client: suite.Client,
-			Email:  email2,
-		}).MustNew(ctx, t)
-
-		err = suite.Client.DB.DirectoryAccount.UpdateOneID(da2.ID).SetIdentityHolderID(holder2.ID).Exec(ctx)
-		assert.NilError(t, err)
-
-		// third account with same name — two different holders exist, step 3 refuses to guess
 		da3 := (&th.DirectoryAccountBuilder{
 			Client:         suite.Client,
 			CanonicalEmail: &email3,
 			GivenName:      new("John"),
 			FamilyName:     new("Smith"),
 			DirectoryName:  new("github"),
-			PrimarySource:  false,
 			Status:         enums.DirectoryAccountStatusActive,
 			OwnerID:        th.SharedTestUser1.OrganizationID,
 		}).MustNew(ctx, t)
@@ -787,21 +731,56 @@ func TestIdentityResolution(t *testing.T) {
 		assert.NilError(t, err)
 
 		holderID3 := *linked3.IdentityHolderID
-		assert.Check(t, holderID3 != holderID1, "ambiguous name match should create a new holder")
-		assert.Check(t, holderID3 != holder2.ID, "ambiguous name match should not pick either existing")
+		assert.Check(t, holderID3 != holderID1, "same name should create a new holder")
+		assert.Check(t, holderID3 != holderID2, "same name should not pick either existing holder")
 
 		holder3, err := suite.Client.DB.IdentityHolder.Get(ctx, holderID3)
 		assert.NilError(t, err)
 		assert.Check(t, is.Equal(email3, holder3.Email))
 
 		(&th.Cleanup[*generated.DirectoryAccountDeleteOne]{Client: suite.Client.DB.DirectoryAccount, IDs: []string{da1.ID, da2.ID, da3.ID}}).MustDelete(ctx, t)
+		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, IDs: []string{holderID1, holderID2, holderID3}}).MustDelete(ctx, t)
+	})
 
-		for _, id := range []string{holderID1, holder2.ID, holderID3} {
-			exists, _ := suite.Client.DB.IdentityHolder.Query().Where(identityholder.IDEQ(id)).Exist(ctx)
-			if exists {
-				(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: id}).MustDelete(ctx, t)
-			}
-		}
+	t.Run("no email links by name to existing holder", func(t *testing.T) {
+		email := "name-fallback@testresolution.io"
+
+		da1 := (&th.DirectoryAccountBuilder{
+			Client:         suite.Client,
+			CanonicalEmail: &email,
+			GivenName:      new("Name"),
+			FamilyName:     new("Fallback"),
+			DirectoryName:  new("googleworkspace"),
+			PrimarySource:  true,
+			Status:         enums.DirectoryAccountStatusActive,
+			OwnerID:        th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked1, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da1.ID)
+		assert.NilError(t, err)
+
+		holderID := *linked1.IdentityHolderID
+
+		da2 := (&th.DirectoryAccountBuilder{
+			Client:        suite.Client,
+			GivenName:     new("Name"),
+			FamilyName:    new("Fallback"),
+			DirectoryName: new("github"),
+			Status:        enums.DirectoryAccountStatusActive,
+			OwnerID:       th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked2, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da2.ID)
+		assert.NilError(t, err)
+		assert.Assert(t, linked2.IdentityHolderID != nil)
+		assert.Check(t, is.Equal(holderID, *linked2.IdentityHolderID))
+
+		(&th.Cleanup[*generated.DirectoryAccountDeleteOne]{Client: suite.Client.DB.DirectoryAccount, IDs: []string{da1.ID, da2.ID}}).MustDelete(ctx, t)
+		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holderID}).MustDelete(ctx, t)
 	})
 
 	t.Run("non-primary source unknown status no metadata", func(t *testing.T) {
@@ -833,5 +812,87 @@ func TestIdentityResolution(t *testing.T) {
 
 		(&th.Cleanup[*generated.DirectoryAccountDeleteOne]{Client: suite.Client.DB.DirectoryAccount, ID: da.ID}).MustDelete(ctx, t)
 		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holder.ID}).MustDelete(ctx, t)
+	})
+
+	t.Run("invalid email links by name to existing holder", func(t *testing.T) {
+		email := "invalid-fallback@testresolution.io"
+		invalidEmail := "not-an-email"
+
+		da1 := (&th.DirectoryAccountBuilder{
+			Client:         suite.Client,
+			CanonicalEmail: &email,
+			GivenName:      new("Invalid"),
+			FamilyName:     new("Fallback"),
+			DirectoryName:  new("googleworkspace"),
+			PrimarySource:  true,
+			Status:         enums.DirectoryAccountStatusActive,
+			OwnerID:        th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked1, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da1.ID)
+		assert.NilError(t, err)
+
+		holderID := *linked1.IdentityHolderID
+
+		da2 := (&th.DirectoryAccountBuilder{
+			Client:         suite.Client,
+			CanonicalEmail: &invalidEmail,
+			GivenName:      new("Invalid"),
+			FamilyName:     new("Fallback"),
+			DirectoryName:  new("github"),
+			Status:         enums.DirectoryAccountStatusActive,
+			OwnerID:        th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked2, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da2.ID)
+		assert.NilError(t, err)
+		assert.Assert(t, linked2.IdentityHolderID != nil)
+		assert.Check(t, is.Equal(holderID, *linked2.IdentityHolderID))
+
+		(&th.Cleanup[*generated.DirectoryAccountDeleteOne]{Client: suite.Client.DB.DirectoryAccount, IDs: []string{da1.ID, da2.ID}}).MustDelete(ctx, t)
+		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holderID}).MustDelete(ctx, t)
+	})
+
+	t.Run("display name email links by address to existing holder", func(t *testing.T) {
+		email := "display-name@testresolution.io"
+		displayNameEmail := "Display Name <display-name@testresolution.io>"
+
+		da1 := (&th.DirectoryAccountBuilder{
+			Client:         suite.Client,
+			CanonicalEmail: &email,
+			DirectoryName:  new("googleworkspace"),
+			PrimarySource:  true,
+			Status:         enums.DirectoryAccountStatusActive,
+			OwnerID:        th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked1, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da1.ID)
+		assert.NilError(t, err)
+
+		holderID := *linked1.IdentityHolderID
+
+		da2 := (&th.DirectoryAccountBuilder{
+			Client:         suite.Client,
+			CanonicalEmail: &displayNameEmail,
+			DirectoryName:  new("github"),
+			Status:         enums.DirectoryAccountStatusActive,
+			OwnerID:        th.SharedTestUser1.OrganizationID,
+		}).MustNew(ctx, t)
+
+		waitForGala(t, irSetup.Runtime)
+
+		linked2, err := graphapi.WaitForIdentityHolderLink(ctx, suite.Client.DB, da2.ID)
+		assert.NilError(t, err)
+		assert.Assert(t, linked2.IdentityHolderID != nil)
+		assert.Check(t, is.Equal(holderID, *linked2.IdentityHolderID))
+
+		(&th.Cleanup[*generated.DirectoryAccountDeleteOne]{Client: suite.Client.DB.DirectoryAccount, IDs: []string{da1.ID, da2.ID}}).MustDelete(ctx, t)
+		(&th.Cleanup[*generated.IdentityHolderDeleteOne]{Client: suite.Client.DB.IdentityHolder, ID: holderID}).MustDelete(ctx, t)
 	})
 }

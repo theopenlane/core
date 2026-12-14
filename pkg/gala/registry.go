@@ -1,6 +1,7 @@
 package gala
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"sort"
@@ -65,8 +66,12 @@ type registeredListener struct {
 	ops map[string]struct{}
 	// priority orders listeners sharing a topic, lowest first
 	priority int
-	// handle wraps the definition's Handle for non-generic payloads
-	handle func(HandlerContext, any, string) error
+	// output reports whether the listener's result is the event's output
+	output bool
+	// gate wraps the definition's Gate for non-generic payloads, nil when it has none
+	gate func(context.Context, any) bool
+	// handle wraps the definition's handler for non-generic payloads
+	handle func(HandlerContext, any, string) (json.RawMessage, error)
 }
 
 // newRegistry creates an empty topic/listener registry
@@ -133,6 +138,12 @@ func attachListener[T any](g *Gala, definition Definition[T]) (ListenerID, error
 		return "", ErrListenerTopicNotRegistered
 	}
 
+	output := definition.HandleOutput != nil || definition.Schedule != nil
+
+	if output && lo.ContainsBy(g.registry.listeners[topic], func(l registeredListener) bool { return l.output }) {
+		return "", ErrListenerOutputConflict
+	}
+
 	listenerID := ListenerID(NewEventID())
 
 	listener := registeredListener{
@@ -141,6 +152,8 @@ func attachListener[T any](g *Gala, definition Definition[T]) (ListenerID, error
 		definitionName: name,
 		ops:            normalizeOperations(definition.Operations),
 		priority:       definition.Priority,
+		output:         output,
+		gate:           wrapDefinitionGate(definition),
 		handle:         wrapDefinitionHandle(g, definition),
 	}
 
@@ -155,21 +168,40 @@ func attachListener[T any](g *Gala, definition Definition[T]) (ListenerID, error
 	return listenerID, nil
 }
 
-// wrapDefinitionHandle builds the non-generic dispatch wrapper for one definition
-func wrapDefinitionHandle[T any](g *Gala, definition Definition[T]) func(HandlerContext, any, string) error {
-	handler := definition.Handle
-	if definition.Schedule != nil {
-		handler = scheduleHandler(g, definition)
+// wrapDefinitionGate narrows the payload type (any -> T) into the definition's Gate, nil when it has none
+func wrapDefinitionGate[T any](definition Definition[T]) func(context.Context, any) bool {
+	if definition.Gate == nil {
+		return nil
 	}
 
-	return func(handlerCtx HandlerContext, payload any, _ string) error {
+	return func(ctx context.Context, payload any) bool {
+		typedPayload, ok := payload.(T)
+
+		return ok && definition.Gate(ctx, typedPayload)
+	}
+}
+
+// wrapDefinitionHandle builds the non-generic dispatch wrapper for one definition
+func wrapDefinitionHandle[T any](g *Gala, definition Definition[T]) func(HandlerContext, any, string) (json.RawMessage, error) {
+	handler := definition.HandleOutput
+
+	switch {
+	case definition.Schedule != nil:
+		handler = scheduleHandler(g, definition)
+	case definition.Handle != nil:
+		handler = func(handlerCtx HandlerContext, payload T) (json.RawMessage, error) {
+			return nil, definition.Handle(handlerCtx, payload)
+		}
+	}
+
+	return func(handlerCtx HandlerContext, payload any, _ string) (json.RawMessage, error) {
 		typedPayload, ok := payload.(T)
 		if !ok {
-			return ErrPayloadTypeMismatch
+			return nil, ErrPayloadTypeMismatch
 		}
 
 		if definition.Gate != nil && !definition.Gate(handlerCtx.Context, typedPayload) {
-			return ErrListenerGated
+			return nil, ErrListenerGated
 		}
 
 		caller, _ := auth.CallerFromContext(handlerCtx.Context)
@@ -195,25 +227,25 @@ func wrapDefinitionHandle[T any](g *Gala, definition Definition[T]) func(Handler
 			handlerCtx.Context = key(handlerCtx.Context)
 		}
 
-		err := handler(handlerCtx, typedPayload)
+		output, err := handler(handlerCtx, typedPayload)
 		// scheduled definitions classify errors and exhaustion inside the schedule loop
 		if err == nil || definition.Schedule != nil {
-			return err
+			return output, err
 		}
 
 		if _, snoozed := errors.AsType[*river.JobSnoozeError](err); snoozed {
-			return err
+			return output, err
 		}
 
 		if definition.Cancel != nil && definition.Cancel(handlerCtx.Context, typedPayload, err) {
-			return river.JobCancel(err)
+			return output, river.JobCancel(err)
 		}
 
 		if handlerCtx.lastAttempt && definition.OnExhausted != nil {
 			definition.OnExhausted(handlerCtx.Context, typedPayload, err)
 		}
 
-		return err
+		return output, err
 	}
 }
 
@@ -366,8 +398,12 @@ func validateListenerDefinition[T any](definition Definition[T]) error {
 		return ErrTopicNameRequired
 	}
 
+	handlers := lo.CountBy([]bool{definition.Handle != nil, definition.HandleOutput != nil, definition.Schedule != nil}, func(set bool) bool {
+		return set
+	})
+
 	switch {
-	case definition.Schedule != nil && definition.Handle != nil:
+	case handlers > 1:
 		return ErrListenerHandlerConflict
 	case definition.Schedule != nil && definition.Schedule.Handle == nil:
 		return ErrListenerHandlerRequired
@@ -375,7 +411,7 @@ func validateListenerDefinition[T any](definition Definition[T]) error {
 		return ErrListenerScheduleStateRequired
 	case definition.Schedule != nil && definition.Schedule.Wrap == nil:
 		return ErrListenerScheduleWrapRequired
-	case definition.Schedule == nil && definition.Handle == nil:
+	case handlers == 0:
 		return ErrListenerHandlerRequired
 	}
 

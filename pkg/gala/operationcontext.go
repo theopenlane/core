@@ -23,6 +23,18 @@ type OperationContext struct {
 	EntityType string `json:"entityType,omitempty" jsonschema:"description=Schema type of the target entity"`
 	// Attributes is the source-specific provenance payload, decoded on demand
 	Attributes json.RawMessage `json:"attributes,omitempty" jsonschema:"description=Source-specific provenance payload"`
+	// Following lists the events emitted once this one ends, in order
+	Following []Envelope `json:"following,omitempty" jsonschema:"-"`
+	// Previous is how the event this one follows ended
+	Previous *Outcome `json:"previous,omitempty" jsonschema:"-"`
+}
+
+// WithFollowing sets the events emitted once the next event emitted from ctx ends
+func WithFollowing(ctx context.Context, following ...Envelope) context.Context {
+	oc, _ := OperationContextFromContext(ctx)
+	oc.Following = following
+
+	return WithOperationContext(ctx, oc)
 }
 
 // SetAttributes marshals a source-specific provenance payload onto the context

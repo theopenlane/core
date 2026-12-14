@@ -246,7 +246,6 @@ func (e Evidence) Edges() []ent.Edge {
 			t:          Note.Type,
 			comment:    "conversations related to the evidence",
 			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(Note{}.Name()),
 				entx.CSVRef().FromColumn("Comment").CreateChild("text"),
 			},
 		}),

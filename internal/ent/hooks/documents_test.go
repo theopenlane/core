@@ -11,6 +11,8 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/pkg/objects/storage"
+	"github.com/theopenlane/core/v2/pkg/placeholder"
 )
 
 func TestFilenameToTitle(t *testing.T) {
@@ -58,7 +60,7 @@ func TestFilenameToTitle(t *testing.T) {
 		})
 	}
 }
-func TestUpdatePlaceholderText(t *testing.T) {
+func TestCompanyNamePlaceholder(t *testing.T) {
 	tests := []struct {
 		name     string
 		details  string
@@ -99,7 +101,9 @@ func TestUpdatePlaceholderText(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := updatePlaceholderText(tt.details, tt.orgName)
+			var fm *storage.Frontmatter
+
+			result := fm.Fill(tt.details, placeholder.Variables{companyVariable: orgNameOrDefault(tt.orgName)})
 			assert.Check(t, is.Equal(result, tt.expected))
 		})
 	}

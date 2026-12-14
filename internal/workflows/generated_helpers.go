@@ -3,6 +3,7 @@ package workflows
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
@@ -73,12 +74,31 @@ func ApplyObjectFieldUpdates(ctx context.Context, client *generated.Client, obje
 		return err
 	}
 
-	encoded, err := json.Marshal(updates)
+	if schema.Update == nil {
+		return ErrUnsupportedObjectType
+	}
+
+	fields := make(map[string]any, len(updates))
+
+	for name, value := range updates {
+		field, ok := schema.FieldByName(name)
+		if !ok || !field.WorkflowEligible || (value == nil && !field.Clearable) {
+			return fmt.Errorf("%w: %s.%s", ErrFieldNotWorkflowEligible, schema.Name, name)
+		}
+
+		fields[field.Name] = value
+	}
+
+	if len(fields) == 0 {
+		return nil
+	}
+
+	encoded, err := json.Marshal(fields)
 	if err != nil {
 		return err
 	}
 
-	return schema.ApplyWorkflowFields(ctx, client, objectID, encoded)
+	return schema.Update(ctx, client, objectID, encoded)
 }
 
 // EnrichWorkflowPayload adds schema-designated fields to a workflow webhook payload.

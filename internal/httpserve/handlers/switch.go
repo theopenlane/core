@@ -60,8 +60,10 @@ func (h *Handler) SwitchHandler(ctx echo.Context) error {
 
 		out := &models.SwitchOrganizationResponse{
 			Success:     true,
-			NeedsSSO:    true,
 			RedirectURI: authURL,
+			AuthSecurityRequirements: models.AuthSecurityRequirements{
+				NeedsSSO: true,
+			},
 		}
 
 		return h.Success(ctx, out)

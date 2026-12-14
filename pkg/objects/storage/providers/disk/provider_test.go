@@ -2,6 +2,9 @@ package disk_test
 
 import (
 	"context"
+	"errors"
+	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -182,4 +185,32 @@ func TestDiskProviderExistsMissingFile(t *testing.T) {
 	exists, err := provider.Exists(context.Background(), &storagetypes.File{Key: "missing.txt"})
 	assert.Check(t, err)
 	assert.Check(t, !exists)
+}
+
+func TestDiskProviderOpen(t *testing.T) {
+	provider, err := diskprovider.NewDiskProvider(diskOptions(t.TempDir(), ""))
+	assert.NilError(t, err)
+	t.Cleanup(func() { _ = provider.Close() })
+
+	ctx := context.Background()
+	content := `{"open":true}`
+
+	_, err = provider.Upload(ctx, strings.NewReader(content), &storagetypes.UploadFileOptions{FileName: "docs/open.json", ContentType: "application/json"})
+	assert.NilError(t, err)
+
+	t.Run("streams the file body", func(t *testing.T) {
+		body, err := provider.Open(ctx, &storagetypes.File{Key: "docs/open.json"})
+		assert.NilError(t, err)
+		defer body.Close()
+
+		read, err := io.ReadAll(body)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(content, string(read)))
+	})
+
+	t.Run("missing file reports object not found", func(t *testing.T) {
+		_, err := provider.Open(ctx, &storagetypes.File{Key: "docs/missing.json"})
+		assert.Check(t, errors.Is(err, storage.ErrObjectNotFound), "expected ErrObjectNotFound, got %v", err)
+		assert.Check(t, errors.Is(err, fs.ErrNotExist), "expected fs.ErrNotExist, got %v", err)
+	})
 }

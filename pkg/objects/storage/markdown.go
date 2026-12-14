@@ -1,9 +1,12 @@
 package storage
 
 import (
+	"strconv"
 	"strings"
 
 	"gopkg.in/yaml.v3"
+
+	"github.com/theopenlane/core/v2/pkg/placeholder"
 )
 
 // Frontmatter represents the front matter metadata in a markdown file
@@ -22,6 +25,61 @@ type Frontmatter struct {
 	Revision string `yaml:"revision"`
 	// Satisfies lists the standards or requirements that this document satisfies
 	Satisfies map[string][]string `yaml:"satisfies"`
+	// Variables are the template placeholders the document declares, with their defaults
+	Variables []TemplateVariable `yaml:"variables,omitempty"`
+}
+
+// TemplateVariable is a fill-in declared in a template's frontmatter
+type TemplateVariable struct {
+	// Key is the placeholder name used as {{key}} in the body
+	Key string `yaml:"key"`
+	// Question is the prompt shown when asking for a value
+	Question string `yaml:"question,omitempty"`
+	// Hint is the fill-in prompt shown in an imported document, such as "approver of exceptions, e.g., IT Manager"
+	Hint string `yaml:"hint,omitempty"`
+	// Type is text, select, or boolean
+	Type string `yaml:"type,omitempty"`
+	// Options are the allowed values for a select
+	Options []string `yaml:"options,omitempty"`
+	// Default is used when no value is provided, true or false for a boolean
+	Default string `yaml:"default,omitempty"`
+}
+
+// variableTypeBoolean is the TemplateVariable type that toggles {{#if key}} blocks
+const variableTypeBoolean = "boolean"
+
+// Fill renders body for an imported document, each declared {{key}} becomes its <hint> fill-in prompt, or its default
+// when there is no hint, {{#if key}} blocks follow their boolean value, and known values such as the company name win
+func (fm *Frontmatter) Fill(body string, known placeholder.Variables) string {
+	if fm == nil {
+		return known.FillText(body)
+	}
+
+	values := placeholder.Variables{}
+	conditions := placeholder.Conditions{}
+
+	for _, v := range fm.Variables {
+		if v.Type == variableTypeBoolean {
+			value := v.Default
+			if answer, ok := known[v.Key]; ok {
+				value = answer
+			}
+
+			enabled, err := strconv.ParseBool(value)
+			conditions[v.Key] = err == nil && enabled
+
+			continue
+		}
+
+		switch {
+		case v.Hint != "":
+			values[v.Key] = "&lt;" + known.FillText(v.Hint) + "&gt;"
+		case v.Default != "":
+			values[v.Key] = known.FillText(v.Default)
+		}
+	}
+
+	return values.With(known).FillText(conditions.Render(body))
 }
 
 // ParseFrontmatter extracts YAML frontmatter and returns (metadata, content, error)

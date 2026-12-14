@@ -15,6 +15,8 @@ func TestToRiskLikelihood(t *testing.T) {
 		{"UNLIKELY", RiskLikelihoodLow},
 		{"LIKELY", RiskLikelihoodMid},
 		{"HIGHLY_LIKELY", RiskLikelihoodHigh},
+		{"RARE", RiskLikelihoodVeryLow},
+		{"ALMOST_CERTAIN", RiskLikelihoodVeryHigh},
 		{"unknown", RiskLikelihoodInvalid},
 		{"", RiskLikelihoodInvalid},
 		{"unlikely", RiskLikelihoodLow},

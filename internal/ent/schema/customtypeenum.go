@@ -17,6 +17,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/validator"
 	"github.com/theopenlane/entx"
 	"github.com/theopenlane/entx/history"
+	"github.com/theopenlane/gqlgen-plugins/groupby"
 )
 
 // CustomTypeEnum holds the schema definition for the CustomTypeEnum entity
@@ -53,6 +54,7 @@ func (CustomTypeEnum) Fields() []ent.Field {
 			Annotations(
 				entx.FieldSearchable(),
 				entgql.OrderField("object_type"),
+				groupby.Groupable(),
 			),
 		field.String("field").
 			Comment("the field on the object the type applies to, for example kind or category").

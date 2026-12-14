@@ -42,7 +42,7 @@ func HookTrustCenterWatermarkConfig() ent.Hook {
 
 			// trigger updates of all the TrustCenterDocs that have watermarking enabled
 			docs, err := m.Client().TrustCenterDoc.Query().
-				Where(trustcenterdoc.WatermarkingEnabled(true)).
+				Where(watermarkableTrustCenterDoc()).
 				Where(trustcenterdoc.TrustCenterID(config.TrustCenterID)).All(ctx)
 			if err != nil {
 				return nil, err

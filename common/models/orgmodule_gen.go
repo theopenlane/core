@@ -12,6 +12,7 @@ const (
 	CatalogDomainScanningAddon           OrgModule = "domain_scanning_addon"
 	CatalogEntityManagementModule        OrgModule = "entity_management_module"
 	CatalogExtraEvidenceStorageAddon     OrgModule = "extra_evidence_storage_addon"
+	CatalogMCPAddon                      OrgModule = "mcp_addon"
 	CatalogPolicyManagementAddon         OrgModule = "policy_management_addon"
 	CatalogRegistryModule                OrgModule = "registry_module"
 	CatalogRiskManagementAddon           OrgModule = "risk_management_addon"
@@ -24,7 +25,7 @@ const (
 const CatalogAnyModule OrgModule = "any_module"
 
 // AllOrgModules contains every module and addon in the catalog
-var AllOrgModules = []OrgModule{CatalogAssessmentCustomDomainAddon, CatalogBaseModule, CatalogBrandingAssessmentAddon, CatalogBrandingTrustcenterAddon, CatalogComplianceModule, CatalogDomainScanningAddon, CatalogEntityManagementModule, CatalogExtraEvidenceStorageAddon, CatalogPolicyManagementAddon, CatalogRegistryModule, CatalogRiskManagementAddon, CatalogTrustCenterModule, CatalogVulnerabilityManagementModule, CatalogWorkflowAddon}
+var AllOrgModules = []OrgModule{CatalogAssessmentCustomDomainAddon, CatalogBaseModule, CatalogBrandingAssessmentAddon, CatalogBrandingTrustcenterAddon, CatalogComplianceModule, CatalogDomainScanningAddon, CatalogEntityManagementModule, CatalogExtraEvidenceStorageAddon, CatalogMCPAddon, CatalogPolicyManagementAddon, CatalogRegistryModule, CatalogRiskManagementAddon, CatalogTrustCenterModule, CatalogVulnerabilityManagementModule, CatalogWorkflowAddon}
 
 // OrgModuleByConstName maps the name of each module constant to the module it holds
 var OrgModuleByConstName = map[string]OrgModule{
@@ -37,6 +38,7 @@ var OrgModuleByConstName = map[string]OrgModule{
 	"CatalogDomainScanningAddon":           CatalogDomainScanningAddon,
 	"CatalogEntityManagementModule":        CatalogEntityManagementModule,
 	"CatalogExtraEvidenceStorageAddon":     CatalogExtraEvidenceStorageAddon,
+	"CatalogMCPAddon":                      CatalogMCPAddon,
 	"CatalogPolicyManagementAddon":         CatalogPolicyManagementAddon,
 	"CatalogRegistryModule":                CatalogRegistryModule,
 	"CatalogRiskManagementAddon":           CatalogRiskManagementAddon,

@@ -721,6 +721,46 @@ func (_u *EntityUpdate) ClearEntitySourceTypeID() *EntityUpdate {
 	return _u
 }
 
+// SetEntityCategoryName sets the "entity_category_name" field.
+func (_u *EntityUpdate) SetEntityCategoryName(v string) *EntityUpdate {
+	_u.mutation.SetEntityCategoryName(v)
+	return _u
+}
+
+// SetNillableEntityCategoryName sets the "entity_category_name" field if the given value is not nil.
+func (_u *EntityUpdate) SetNillableEntityCategoryName(v *string) *EntityUpdate {
+	if v != nil {
+		_u.SetEntityCategoryName(*v)
+	}
+	return _u
+}
+
+// ClearEntityCategoryName clears the value of the "entity_category_name" field.
+func (_u *EntityUpdate) ClearEntityCategoryName() *EntityUpdate {
+	_u.mutation.ClearEntityCategoryName()
+	return _u
+}
+
+// SetEntityCategoryID sets the "entity_category_id" field.
+func (_u *EntityUpdate) SetEntityCategoryID(v string) *EntityUpdate {
+	_u.mutation.SetEntityCategoryID(v)
+	return _u
+}
+
+// SetNillableEntityCategoryID sets the "entity_category_id" field if the given value is not nil.
+func (_u *EntityUpdate) SetNillableEntityCategoryID(v *string) *EntityUpdate {
+	if v != nil {
+		_u.SetEntityCategoryID(*v)
+	}
+	return _u
+}
+
+// ClearEntityCategoryID clears the value of the "entity_category_id" field.
+func (_u *EntityUpdate) ClearEntityCategoryID() *EntityUpdate {
+	_u.mutation.ClearEntityCategoryID()
+	return _u
+}
+
 // SetEnvironmentName sets the "environment_name" field.
 func (_u *EntityUpdate) SetEnvironmentName(v string) *EntityUpdate {
 	_u.mutation.SetEnvironmentName(v)
@@ -1531,6 +1571,46 @@ func (_u *EntityUpdate) ClearObservedAt() *EntityUpdate {
 	return _u
 }
 
+// SetVatNumber sets the "vat_number" field.
+func (_u *EntityUpdate) SetVatNumber(v string) *EntityUpdate {
+	_u.mutation.SetVatNumber(v)
+	return _u
+}
+
+// SetNillableVatNumber sets the "vat_number" field if the given value is not nil.
+func (_u *EntityUpdate) SetNillableVatNumber(v *string) *EntityUpdate {
+	if v != nil {
+		_u.SetVatNumber(*v)
+	}
+	return _u
+}
+
+// ClearVatNumber clears the value of the "vat_number" field.
+func (_u *EntityUpdate) ClearVatNumber() *EntityUpdate {
+	_u.mutation.ClearVatNumber()
+	return _u
+}
+
+// SetAddress sets the "address" field.
+func (_u *EntityUpdate) SetAddress(v models.Address) *EntityUpdate {
+	_u.mutation.SetAddress(v)
+	return _u
+}
+
+// SetNillableAddress sets the "address" field if the given value is not nil.
+func (_u *EntityUpdate) SetNillableAddress(v *models.Address) *EntityUpdate {
+	if v != nil {
+		_u.SetAddress(*v)
+	}
+	return _u
+}
+
+// ClearAddress clears the value of the "address" field.
+func (_u *EntityUpdate) ClearAddress() *EntityUpdate {
+	_u.mutation.ClearAddress()
+	return _u
+}
+
 // AddIntegrationRunIDs adds the "integration_runs" edge to the IntegrationRun entity by IDs.
 func (_u *EntityUpdate) AddIntegrationRunIDs(ids ...string) *EntityUpdate {
 	_u.mutation.AddIntegrationRunIDs(ids...)
@@ -1639,6 +1719,11 @@ func (_u *EntityUpdate) SetEntitySecurityQuestionnaireStatus(v *CustomTypeEnum) 
 // SetEntitySourceType sets the "entity_source_type" edge to the CustomTypeEnum entity.
 func (_u *EntityUpdate) SetEntitySourceType(v *CustomTypeEnum) *EntityUpdate {
 	return _u.SetEntitySourceTypeID(v.ID)
+}
+
+// SetEntityCategory sets the "entity_category" edge to the CustomTypeEnum entity.
+func (_u *EntityUpdate) SetEntityCategory(v *CustomTypeEnum) *EntityUpdate {
+	return _u.SetEntityCategoryID(v.ID)
 }
 
 // SetEnvironment sets the "environment" edge to the CustomTypeEnum entity.
@@ -2197,6 +2282,12 @@ func (_u *EntityUpdate) ClearEntitySecurityQuestionnaireStatus() *EntityUpdate {
 // ClearEntitySourceType clears the "entity_source_type" edge to the CustomTypeEnum entity.
 func (_u *EntityUpdate) ClearEntitySourceType() *EntityUpdate {
 	_u.mutation.ClearEntitySourceType()
+	return _u
+}
+
+// ClearEntityCategory clears the "entity_category" edge to the CustomTypeEnum entity.
+func (_u *EntityUpdate) ClearEntityCategory() *EntityUpdate {
+	_u.mutation.ClearEntityCategory()
 	return _u
 }
 
@@ -2859,6 +2950,11 @@ func (_u *EntityUpdate) check() error {
 			return &ValidationError{Name: "logo_remote_url", err: fmt.Errorf(`generated: validator failed for field "Entity.logo_remote_url": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.VatNumber(); ok {
+		if err := entity.VatNumberValidator(v); err != nil {
+			return &ValidationError{Name: "vat_number", err: fmt.Errorf(`generated: validator failed for field "Entity.vat_number": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -3037,6 +3133,12 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.EntitySourceTypeNameCleared() {
 		_spec.ClearField(entity.FieldEntitySourceTypeName, field.TypeString)
+	}
+	if value, ok := _u.mutation.EntityCategoryName(); ok {
+		_spec.SetField(entity.FieldEntityCategoryName, field.TypeString, value)
+	}
+	if _u.mutation.EntityCategoryNameCleared() {
+		_spec.ClearField(entity.FieldEntityCategoryName, field.TypeString)
 	}
 	if value, ok := _u.mutation.EnvironmentName(); ok {
 		_spec.SetField(entity.FieldEnvironmentName, field.TypeString, value)
@@ -3290,6 +3392,18 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.ObservedAtCleared() {
 		_spec.ClearField(entity.FieldObservedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.VatNumber(); ok {
+		_spec.SetField(entity.FieldVatNumber, field.TypeString, value)
+	}
+	if _u.mutation.VatNumberCleared() {
+		_spec.ClearField(entity.FieldVatNumber, field.TypeString)
+	}
+	if value, ok := _u.mutation.Address(); ok {
+		_spec.SetField(entity.FieldAddress, field.TypeJSON, value)
+	}
+	if _u.mutation.AddressCleared() {
+		_spec.ClearField(entity.FieldAddress, field.TypeJSON)
 	}
 	if _u.mutation.IntegrationRunsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -3751,6 +3865,35 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Inverse: false,
 			Table:   entity.EntitySourceTypeTable,
 			Columns: []string{entity.EntitySourceTypeColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(customtypeenum.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EntityCategoryCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entity.EntityCategoryTable,
+			Columns: []string{entity.EntityCategoryColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(customtypeenum.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EntityCategoryIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entity.EntityCategoryTable,
+			Columns: []string{entity.EntityCategoryColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(customtypeenum.FieldID, field.TypeString),
@@ -5731,6 +5874,46 @@ func (_u *EntityUpdateOne) ClearEntitySourceTypeID() *EntityUpdateOne {
 	return _u
 }
 
+// SetEntityCategoryName sets the "entity_category_name" field.
+func (_u *EntityUpdateOne) SetEntityCategoryName(v string) *EntityUpdateOne {
+	_u.mutation.SetEntityCategoryName(v)
+	return _u
+}
+
+// SetNillableEntityCategoryName sets the "entity_category_name" field if the given value is not nil.
+func (_u *EntityUpdateOne) SetNillableEntityCategoryName(v *string) *EntityUpdateOne {
+	if v != nil {
+		_u.SetEntityCategoryName(*v)
+	}
+	return _u
+}
+
+// ClearEntityCategoryName clears the value of the "entity_category_name" field.
+func (_u *EntityUpdateOne) ClearEntityCategoryName() *EntityUpdateOne {
+	_u.mutation.ClearEntityCategoryName()
+	return _u
+}
+
+// SetEntityCategoryID sets the "entity_category_id" field.
+func (_u *EntityUpdateOne) SetEntityCategoryID(v string) *EntityUpdateOne {
+	_u.mutation.SetEntityCategoryID(v)
+	return _u
+}
+
+// SetNillableEntityCategoryID sets the "entity_category_id" field if the given value is not nil.
+func (_u *EntityUpdateOne) SetNillableEntityCategoryID(v *string) *EntityUpdateOne {
+	if v != nil {
+		_u.SetEntityCategoryID(*v)
+	}
+	return _u
+}
+
+// ClearEntityCategoryID clears the value of the "entity_category_id" field.
+func (_u *EntityUpdateOne) ClearEntityCategoryID() *EntityUpdateOne {
+	_u.mutation.ClearEntityCategoryID()
+	return _u
+}
+
 // SetEnvironmentName sets the "environment_name" field.
 func (_u *EntityUpdateOne) SetEnvironmentName(v string) *EntityUpdateOne {
 	_u.mutation.SetEnvironmentName(v)
@@ -6541,6 +6724,46 @@ func (_u *EntityUpdateOne) ClearObservedAt() *EntityUpdateOne {
 	return _u
 }
 
+// SetVatNumber sets the "vat_number" field.
+func (_u *EntityUpdateOne) SetVatNumber(v string) *EntityUpdateOne {
+	_u.mutation.SetVatNumber(v)
+	return _u
+}
+
+// SetNillableVatNumber sets the "vat_number" field if the given value is not nil.
+func (_u *EntityUpdateOne) SetNillableVatNumber(v *string) *EntityUpdateOne {
+	if v != nil {
+		_u.SetVatNumber(*v)
+	}
+	return _u
+}
+
+// ClearVatNumber clears the value of the "vat_number" field.
+func (_u *EntityUpdateOne) ClearVatNumber() *EntityUpdateOne {
+	_u.mutation.ClearVatNumber()
+	return _u
+}
+
+// SetAddress sets the "address" field.
+func (_u *EntityUpdateOne) SetAddress(v models.Address) *EntityUpdateOne {
+	_u.mutation.SetAddress(v)
+	return _u
+}
+
+// SetNillableAddress sets the "address" field if the given value is not nil.
+func (_u *EntityUpdateOne) SetNillableAddress(v *models.Address) *EntityUpdateOne {
+	if v != nil {
+		_u.SetAddress(*v)
+	}
+	return _u
+}
+
+// ClearAddress clears the value of the "address" field.
+func (_u *EntityUpdateOne) ClearAddress() *EntityUpdateOne {
+	_u.mutation.ClearAddress()
+	return _u
+}
+
 // AddIntegrationRunIDs adds the "integration_runs" edge to the IntegrationRun entity by IDs.
 func (_u *EntityUpdateOne) AddIntegrationRunIDs(ids ...string) *EntityUpdateOne {
 	_u.mutation.AddIntegrationRunIDs(ids...)
@@ -6649,6 +6872,11 @@ func (_u *EntityUpdateOne) SetEntitySecurityQuestionnaireStatus(v *CustomTypeEnu
 // SetEntitySourceType sets the "entity_source_type" edge to the CustomTypeEnum entity.
 func (_u *EntityUpdateOne) SetEntitySourceType(v *CustomTypeEnum) *EntityUpdateOne {
 	return _u.SetEntitySourceTypeID(v.ID)
+}
+
+// SetEntityCategory sets the "entity_category" edge to the CustomTypeEnum entity.
+func (_u *EntityUpdateOne) SetEntityCategory(v *CustomTypeEnum) *EntityUpdateOne {
+	return _u.SetEntityCategoryID(v.ID)
 }
 
 // SetEnvironment sets the "environment" edge to the CustomTypeEnum entity.
@@ -7207,6 +7435,12 @@ func (_u *EntityUpdateOne) ClearEntitySecurityQuestionnaireStatus() *EntityUpdat
 // ClearEntitySourceType clears the "entity_source_type" edge to the CustomTypeEnum entity.
 func (_u *EntityUpdateOne) ClearEntitySourceType() *EntityUpdateOne {
 	_u.mutation.ClearEntitySourceType()
+	return _u
+}
+
+// ClearEntityCategory clears the "entity_category" edge to the CustomTypeEnum entity.
+func (_u *EntityUpdateOne) ClearEntityCategory() *EntityUpdateOne {
+	_u.mutation.ClearEntityCategory()
 	return _u
 }
 
@@ -7882,6 +8116,11 @@ func (_u *EntityUpdateOne) check() error {
 			return &ValidationError{Name: "logo_remote_url", err: fmt.Errorf(`generated: validator failed for field "Entity.logo_remote_url": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.VatNumber(); ok {
+		if err := entity.VatNumberValidator(v); err != nil {
+			return &ValidationError{Name: "vat_number", err: fmt.Errorf(`generated: validator failed for field "Entity.vat_number": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -8077,6 +8316,12 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 	}
 	if _u.mutation.EntitySourceTypeNameCleared() {
 		_spec.ClearField(entity.FieldEntitySourceTypeName, field.TypeString)
+	}
+	if value, ok := _u.mutation.EntityCategoryName(); ok {
+		_spec.SetField(entity.FieldEntityCategoryName, field.TypeString, value)
+	}
+	if _u.mutation.EntityCategoryNameCleared() {
+		_spec.ClearField(entity.FieldEntityCategoryName, field.TypeString)
 	}
 	if value, ok := _u.mutation.EnvironmentName(); ok {
 		_spec.SetField(entity.FieldEnvironmentName, field.TypeString, value)
@@ -8330,6 +8575,18 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 	}
 	if _u.mutation.ObservedAtCleared() {
 		_spec.ClearField(entity.FieldObservedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.VatNumber(); ok {
+		_spec.SetField(entity.FieldVatNumber, field.TypeString, value)
+	}
+	if _u.mutation.VatNumberCleared() {
+		_spec.ClearField(entity.FieldVatNumber, field.TypeString)
+	}
+	if value, ok := _u.mutation.Address(); ok {
+		_spec.SetField(entity.FieldAddress, field.TypeJSON, value)
+	}
+	if _u.mutation.AddressCleared() {
+		_spec.ClearField(entity.FieldAddress, field.TypeJSON)
 	}
 	if _u.mutation.IntegrationRunsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -8791,6 +9048,35 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 			Inverse: false,
 			Table:   entity.EntitySourceTypeTable,
 			Columns: []string{entity.EntitySourceTypeColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(customtypeenum.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EntityCategoryCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entity.EntityCategoryTable,
+			Columns: []string{entity.EntityCategoryColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(customtypeenum.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EntityCategoryIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entity.EntityCategoryTable,
+			Columns: []string{entity.EntityCategoryColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(customtypeenum.FieldID, field.TypeString),

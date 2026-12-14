@@ -28,7 +28,7 @@ func TrustCenterWatermarkListeners() []gala.Registration {
 func handleTrustCenterDocWatermarkGala(inv entityops.Invocation, _ entityops.MutationPayload) error {
 	document, err := inv.Client.TrustCenterDoc.Query().
 		Where(trustcenterdoc.ID(inv.EntityID)).
-		Where(trustcenterdoc.WatermarkingEnabled(true)).
+		Where(watermarkableTrustCenterDoc()).
 		Select(trustcenterdoc.FieldID).
 		Only(inv.Context)
 	if err != nil {

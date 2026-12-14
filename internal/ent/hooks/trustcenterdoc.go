@@ -10,9 +10,13 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
+	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterwatermarkconfig"
 	"github.com/theopenlane/core/v2/pkg/objects"
+	"github.com/theopenlane/core/v2/pkg/pdftext"
 	"github.com/theopenlane/logx"
 )
 
@@ -71,6 +75,8 @@ func HookCreateTrustCenterDoc() ent.Hook {
 				}
 			}
 
+			skipWatermark := len(docFiles) > 0 && !supportsWatermark(docFiles[0])
+
 			// if we have no uploaded files
 			if !mutationSetsOriginalFileID && len(docFiles) == 0 {
 				// check if watermarking is enabled because if it is a file must be present
@@ -80,7 +86,7 @@ func HookCreateTrustCenterDoc() ent.Hook {
 
 				// otherwise set the visibility to NOT_VISIBLE
 				m.SetVisibility(enums.TrustCenterDocumentVisibilityNotVisible)
-			} else if !watermarkingEnabledSet || !watermarkingEnabled {
+			} else if !watermarkingEnabledSet || !watermarkingEnabled || skipWatermark {
 				origFileID, origFileIDSet := m.OriginalFileID()
 				if !origFileIDSet {
 					return nil, ErrMissingFileID
@@ -89,7 +95,7 @@ func HookCreateTrustCenterDoc() ent.Hook {
 			}
 
 			// set watermark status to DISABLED when watermarking is not enabled
-			if !watermarkingEnabled {
+			if !watermarkingEnabled || skipWatermark {
 				m.SetWatermarkStatus(enums.WatermarkStatusDisabled)
 			}
 
@@ -173,6 +179,11 @@ func HookUpdateTrustCenterDoc() ent.Hook {
 				m.SetOriginalFileID(docFiles[0].ID)
 			}
 
+			skipWatermark := len(docFiles) > 0 && !supportsWatermark(docFiles[0])
+			if skipWatermark {
+				m.SetWatermarkStatus(enums.WatermarkStatusDisabled)
+			}
+
 			_, mutationSetsOriginalFileID := m.OriginalFileID()
 
 			// Process watermarked file
@@ -254,7 +265,7 @@ func HookUpdateTrustCenterDoc() ent.Hook {
 				}
 			}
 
-			if (mutationSetsOriginalFileID || len(docFiles) > 0) && !trustCenterDoc.WatermarkingEnabled {
+			if (mutationSetsOriginalFileID || len(docFiles) > 0) && (!trustCenterDoc.WatermarkingEnabled || skipWatermark) {
 				// Run as an internal operation to bypass authorization checks
 				// and mark as internal operation to avoid triggering the update hook logic
 				internalCtx := internalTrustCenterDocUpdateContextKey.Set(auth.WithInternalOperationContext(ctx), struct{}{})
@@ -326,6 +337,19 @@ func updateTrustCenterDocVisibility(ctx context.Context, m *generated.TrustCente
 		}
 	}
 	return nil
+}
+
+// supportsWatermark reports whether an uploaded trust center doc file can be watermarked
+func supportsWatermark(f objects.File) bool {
+	return pdftext.IsContentType(f.ContentType)
+}
+
+// watermarkableTrustCenterDoc matches docs with watermarking enabled whose original file can be watermarked
+func watermarkableTrustCenterDoc() predicate.TrustCenterDoc {
+	return trustcenterdoc.And(
+		trustcenterdoc.WatermarkingEnabled(true),
+		trustcenterdoc.HasOriginalFileWith(file.DetectedContentTypeContainsFold(pdftext.ContentType)),
+	)
 }
 
 // checkTrustCenterDocFile checks if a trust center doc file is provided and sets the parent information

@@ -12,11 +12,14 @@ import (
 	"github.com/theopenlane/iam/fgax"
 
 	"github.com/theopenlane/core/common/enums"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
+	"github.com/theopenlane/core/v2/internal/ent/generated/identityholder"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
+	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/hooks/contextx"
 	"github.com/theopenlane/logx"
 )
@@ -81,6 +84,12 @@ func HookOrgMembers() ent.Hook {
 
 			retValue, err := next.Mutate(ctx, m)
 			if err != nil {
+				return nil, err
+			}
+
+			internalCtx := auth.WithInternalOperationContext(ctx)
+
+			if err := updateIdentityHolder(internalCtx, m.Client(), orgMember.UserID, orgMember.OrgID, true); err != nil {
 				return nil, err
 			}
 
@@ -245,9 +254,13 @@ func HookOrgMembersDelete() ent.Hook {
 				return nil, err
 			}
 
-			// check to see if the default org needs to be updated for the user
-			// cleanup runs as an internal operation so rows the deleting caller cannot see are still removed
 			internalCtx := auth.WithInternalOperationContext(ctx)
+
+			if err := updateIdentityHolder(internalCtx, m.Client(), orgMembership.UserID, orgMembership.OrganizationID, false); err != nil {
+				return nil, err
+			}
+
+			// cleanup runs as an internal operation so rows the deleting caller cannot see are still removed
 			if _, err = checkAndUpdateDefaultOrg(internalCtx, orgMembership.UserID, orgMembership.OrganizationID, m.Client()); err != nil {
 				return nil, err
 			}
@@ -282,6 +295,36 @@ func HookOrgMembersDelete() ent.Hook {
 			return retValue, err
 		})
 	}, ent.OpDeleteOne|ent.OpDelete|ent.OpUpdate|ent.OpUpdateOne) // handle soft deletes as well as hard deletes
+}
+
+// updateIdentityHolder checks if the org member being removed also exists on the identity holder.
+// If they do, unset is_openlane_user
+func updateIdentityHolder(ctx context.Context, client *generated.Client, userID, orgID string, expectedOpenlaneUserValue bool) error {
+	orgUser, err := client.User.Query().
+		Where(user.IDEQ(userID)).
+		Select(user.FieldEmail).
+		Only(ctx)
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Str("user_id", userID).
+			Msg("could not find user to update identity holder record")
+		return err
+	}
+
+	err = client.IdentityHolder.Update().
+		Where(
+			identityholder.OwnerID(orgID),
+			identityholder.EmailEqualFold(orgUser.Email),
+		).
+		SetIsOpenlaneUser(expectedOpenlaneUserValue).
+		Exec(ctx)
+
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Str("user_id", userID).
+			Msg("failed to update is_openlane_user on identity holder")
+		return err
+	}
+
+	return nil
 }
 
 // updateOrgMemberDefaultOrgOnCreate updates the user's default org if the user has no default org or

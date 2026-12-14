@@ -3,6 +3,8 @@ package gala
 import (
 	"encoding/json"
 	"time"
+
+	"github.com/riverqueue/river/rivertype"
 )
 
 // Headers defines operational metadata for an envelope
@@ -25,6 +27,24 @@ type Headers struct {
 	UniqueOnce bool `json:"unique_once,omitempty"`
 	// Metadata carries structured operation context as opaque JSON
 	Metadata json.RawMessage `json:"metadata,omitempty"`
+	// After lists the end states of the preceding event this envelope is emitted after; empty means completed
+	After []rivertype.JobState `json:"after,omitempty"`
+}
+
+// Outcome is how the handling of one event ended
+type Outcome struct {
+	// EventID is the event that ended
+	EventID EventID `json:"event_id"`
+	// Topic is the topic the event was handled on
+	Topic TopicName `json:"topic"`
+	// State is the River state the event's job ended in
+	State rivertype.JobState `json:"state"`
+	// Output is the result the topic's output listener returned
+	Output json.RawMessage `json:"output,omitempty"`
+	// Error is the failure text when the event did not complete
+	Error string `json:"error,omitempty"`
+	// OperationContext is the operation context the event was handled with
+	OperationContext OperationContext `json:"operation_context"`
 }
 
 // Envelope is the durable event envelope

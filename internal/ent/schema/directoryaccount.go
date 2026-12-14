@@ -15,6 +15,7 @@ import (
 	"github.com/theopenlane/entx"
 	"github.com/theopenlane/entx/accessmap"
 	"github.com/theopenlane/entx/history"
+	"github.com/theopenlane/gqlgen-plugins/groupby"
 	"github.com/theopenlane/utils/rout"
 
 	"github.com/theopenlane/core/common/enums"
@@ -80,6 +81,7 @@ func (DirectoryAccount) Fields() []ent.Field {
 			Nillable().
 			Annotations(
 				entgql.OrderField("directory_name"),
+				groupby.Groupable(),
 			),
 		field.String("secondary_key").
 			Comment("optional secondary identifier such as Azure immutable ID").

@@ -455,55 +455,5 @@ func computeScore(impact enums.VendorRiskImpact, likelihood enums.VendorRiskLike
 		return 0
 	}
 
-	return impactToFloat(impact) * likelihoodToFloat(likelihood)
-}
-
-func impactToFloat(v enums.VendorRiskImpact) float64 {
-	const (
-		impactVeryLow  = 1.0
-		impactLow      = 2.0
-		impactMedium   = 3.0
-		impactHigh     = 4.0
-		impactCritical = 5.0
-	)
-
-	switch v {
-	case enums.VendorRiskImpactVeryLow:
-		return impactVeryLow
-	case enums.VendorRiskImpactLow:
-		return impactLow
-	case enums.VendorRiskImpactMedium:
-		return impactMedium
-	case enums.VendorRiskImpactHigh:
-		return impactHigh
-	case enums.VendorRiskImpactCritical:
-		return impactCritical
-	default:
-		return 0
-	}
-}
-
-func likelihoodToFloat(v enums.VendorRiskLikelihood) float64 {
-	const (
-		likelihoodVeryLow  = 0.5
-		likelihoodLow      = 1.0
-		likelihoodMedium   = 2.0
-		likelihoodHigh     = 3.0
-		likelihoodVeryHigh = 4.0
-	)
-
-	switch v {
-	case enums.VendorRiskLikelihoodVeryLow:
-		return likelihoodVeryLow
-	case enums.VendorRiskLikelihoodLow:
-		return likelihoodLow
-	case enums.VendorRiskLikelihoodMedium:
-		return likelihoodMedium
-	case enums.VendorRiskLikelihoodHigh:
-		return likelihoodHigh
-	case enums.VendorRiskLikelihoodVeryHigh:
-		return likelihoodVeryHigh
-	default:
-		return 0
-	}
+	return models.VendorRiskScore(impact, likelihood)
 }

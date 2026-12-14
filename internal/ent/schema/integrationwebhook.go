@@ -194,6 +194,7 @@ func (IntegrationWebhook) Modules() []models.OrgModule {
 // Policy of the IntegrationWebhook.
 func (IntegrationWebhook) Policy() ent.Policy {
 	return policy.NewPolicy(
+		policy.WithDenyAppMutations(),
 		policy.WithQueryRules(
 			policy.CheckOrgRelationAccess(rule.CanManageIntegrationsRelation),
 		),

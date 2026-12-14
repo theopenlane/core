@@ -203,6 +203,7 @@ func TestVerifyHandler_AutoJoinMarksPendingInvitesAsAccepted(t *testing.T) {
 	suite.db.OrganizationSetting.UpdateOneID(orgSetting.ID).
 		SetAllowedEmailDomains([]string{allowedDomain}).
 		SetAllowMatchingDomainsAutojoin(true).
+		SetMultifactorAuthEnforced(true).
 		ExecX(ownerCtx)
 
 	userSetting := suite.db.UserSetting.Create().
@@ -256,7 +257,14 @@ func TestVerifyHandler_AutoJoinMarksPendingInvitesAsAccepted(t *testing.T) {
 	res := recorder.Result()
 	defer res.Body.Close()
 
-	assert.Check(t, is.Equal(http.StatusOK, recorder.Code))
+	assert.Assert(t, is.Equal(http.StatusOK, recorder.Code))
+
+	var out models.VerifyResponse
+	assert.NilError(t, json.NewDecoder(res.Body).Decode(&out))
+	assert.Check(t, out.TFASetupRequired)
+	claims := accessTokenClaims(t, out.AccessToken)
+	assert.Check(t, is.Equal(org.ID, claims["org"]))
+	assert.Check(t, is.Equal(true, claims["tfa_enrollment_required"]))
 
 	// the invite should be deleted after acceptance
 	_, err = suite.db.Invite.Query().

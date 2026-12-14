@@ -9,22 +9,32 @@ import (
 )
 
 // getPrePolicies returns the pre-policies which are executed before privacy policy
-func getPrePolicies(skipDenyOrgRule bool, beforeScope privacy.MutationPolicy) privacy.Policy {
+func getPrePolicies(skipDenyOrgRule, unscopedAppAccess bool, beforeScope privacy.MutationPolicy) privacy.Policy {
 	// prePolicy is executed before privacy policy
 	base := privacy.Policy{
 		Query: privacy.QueryPolicy{
 			// allow internal operations and reads (CapInternalOperation or CapInternalRead) to proceed to query tables
 			rule.AllowIfInternalReadRequest(),
-			// allow history requests to proceed to query tables
-			history.AllowIfHistoryRequest(),
 		},
 		Mutation: privacy.MutationPolicy{
 			// deny mutation if missing all modules
 			rule.DenyIfMissingAllModules(),
 			// allow internal operations (system code paths with CapInternalOperation) to proceed to mutate tables
 			rule.AllowIfInternalRequest(),
+			// deny every mutation from an application granted read-only access
+			rule.DenyIfReadOnlyOAuthApp(),
 		},
 	}
+
+	if !unscopedAppAccess {
+		// deny reads of object types a personal connection's scopes don't cover
+		base.Query = append(base.Query, rule.DenyIfOAuthAppMissingReadScope())
+		// deny mutations of object types a personal connection's scopes don't cover
+		base.Mutation = append(base.Mutation, rule.DenyIfOAuthAppMissingMutationScope())
+	}
+
+	// allow history requests to proceed to query tables
+	base.Query = append(base.Query, history.AllowIfHistoryRequest())
 
 	if !skipDenyOrgRule {
 		base.Mutation = append(base.Mutation,
@@ -58,11 +68,12 @@ type Option func(*policies)
 
 // policies aggregate policy options.
 type policies struct {
-	query        privacy.QueryPolicy
-	mutation     privacy.MutationPolicy
-	beforeScope  privacy.MutationPolicy
-	pre, post    privacy.Policy
-	skipDenyRule bool
+	query             privacy.QueryPolicy
+	mutation          privacy.MutationPolicy
+	beforeScope       privacy.MutationPolicy
+	pre, post         privacy.Policy
+	skipDenyRule      bool
+	unscopedAppAccess bool
 }
 
 // WithQueryRules adds query rules to policy.
@@ -134,6 +145,18 @@ func WithPostPolicy(policy privacy.Policy) Option {
 	}
 }
 
+// WithDenyAppMutations marks a schema installed OAuth applications may never modify, such as credentials and settings
+func WithDenyAppMutations() Option {
+	return WithMutationRulesBeforeScope(rule.DenyIfOAuthApp())
+}
+
+// WithUnscopedAppAccess lets personal OAuth connections use a schema with no scope in the FGA model, leaving access to its own policy
+func WithUnscopedAppAccess() Option {
+	return func(policies *policies) {
+		policies.unscopedAppAccess = true
+	}
+}
+
 // WithSkipDenyOrganizationRule will skip the default Deny organization filter, this should only be set on non-org owned schemas or schemas external users do not have access to
 func WithSkipDenyOrganizationRule() Option {
 	return func(policies *policies) {
@@ -151,7 +174,7 @@ func NewPolicy(opts ...Option) ent.Policy {
 		opt(&policies)
 	}
 
-	policies.pre = getPrePolicies(policies.skipDenyRule, policies.beforeScope)
+	policies.pre = getPrePolicies(policies.skipDenyRule, policies.unscopedAppAccess, policies.beforeScope)
 
 	return privacy.Policy{
 		Query:    policies.queryPolicy(),

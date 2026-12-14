@@ -242,13 +242,17 @@ func (p *Provider) Copy(ctx context.Context, file *storagetypes.File, opts *stor
 	return err
 }
 
-// Open implements storage.Opener by streaming the object body
+// Open implements storage.Opener by streaming the object body, reporting a missing object as storage.ErrObjectNotFound
 func (p *Provider) Open(ctx context.Context, file *storagetypes.File) (io.ReadCloser, error) {
 	out, err := p.client.GetObject(ctx, &s3.GetObjectInput{
 		Bucket: aws.String(p.options.BucketFor(file.StoredBucket())),
 		Key:    aws.String(file.Key),
 	})
 	if err != nil {
+		if _, ok := errors.AsType[*types.NoSuchKey](err); ok {
+			return nil, fmt.Errorf("%w: %w", storage.ErrObjectNotFound, err)
+		}
+
 		return nil, err
 	}
 

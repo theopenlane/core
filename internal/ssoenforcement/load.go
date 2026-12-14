@@ -66,3 +66,18 @@ func LoadEnforcement(ctx context.Context, db *ent.Client, orgID, userID, email s
 
 	return in, setting, nil
 }
+
+// MustSSO reports whether the user must be redirected through the organization's SSO login
+// flow, taking owner, per-user, and per-domain exemptions into account
+func MustSSO(ctx context.Context, db *ent.Client, orgID, userID string) (bool, error) {
+	in, _, err := LoadEnforcement(ctx, db, orgID, userID, "")
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return false, nil
+		}
+
+		return false, err
+	}
+
+	return sso.Evaluate(in).MustSSO, nil
+}

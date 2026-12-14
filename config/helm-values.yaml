@@ -302,6 +302,18 @@ coreConfiguration:
       redirecturl: ""  # @schema type:string
       # -- AllowedDomain restricts which email domain may complete the second factor (e.g. theopenlane.io)
       alloweddomain: ""  # @schema type:string
+    # -- OAuthServer contains the configuration for the OAuth authorization server third-party apps connect through
+    oauthserver:
+      # -- Enabled turns on the OAuth endpoints, and requires the API token keyring under auth.token.apitokens
+      enabled: false  # @schema type:boolean; default:false
+      # -- Apps are the applications tokens may be issued for, keyed by app name such as api or mcp
+      apps: {}
+      # -- Clients are the known applications that connect through the server, keyed by a short name such as stronta
+      clients: {}
+      # -- RegisteredClientsOnly rejects any client_id not listed under clients
+      registeredclientsonly: false  # @schema type:boolean; default:false
+      # -- APIApp is the name of the app whose tokens the core API accepts, tokens for other apps must be exchanged for one first
+      apiapp: "api"  # @schema type:string; default:api
   # -- Authz contains the authorization settings for fine grained access control
   authz:
     # -- enables authorization checks with openFGA

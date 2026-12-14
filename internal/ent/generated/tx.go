@@ -112,6 +112,10 @@ type Tx struct {
 	NotificationPreference *NotificationPreferenceClient
 	// NotificationTemplate is the client for interacting with the NotificationTemplate builders.
 	NotificationTemplate *NotificationTemplateClient
+	// OauthGrant is the client for interacting with the OauthGrant builders.
+	OauthGrant *OauthGrantClient
+	// OauthToken is the client for interacting with the OauthToken builders.
+	OauthToken *OauthTokenClient
 	// Onboarding is the client for interacting with the Onboarding builders.
 	Onboarding *OnboardingClient
 	// OrgMembership is the client for interacting with the OrgMembership builders.
@@ -196,6 +200,8 @@ type Tx struct {
 	TrustCenterSubprocessor *TrustCenterSubprocessorClient
 	// TrustCenterWatermarkConfig is the client for interacting with the TrustCenterWatermarkConfig builders.
 	TrustCenterWatermarkConfig *TrustCenterWatermarkConfigClient
+	// UsageLimit is the client for interacting with the UsageLimit builders.
+	UsageLimit *UsageLimitClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 	// UserSetting is the client for interacting with the UserSetting builders.
@@ -403,6 +409,8 @@ func (tx *Tx) init() {
 	tx.Notification = NewNotificationClient(tx.config)
 	tx.NotificationPreference = NewNotificationPreferenceClient(tx.config)
 	tx.NotificationTemplate = NewNotificationTemplateClient(tx.config)
+	tx.OauthGrant = NewOauthGrantClient(tx.config)
+	tx.OauthToken = NewOauthTokenClient(tx.config)
 	tx.Onboarding = NewOnboardingClient(tx.config)
 	tx.OrgMembership = NewOrgMembershipClient(tx.config)
 	tx.OrgModule = NewOrgModuleClient(tx.config)
@@ -445,6 +453,7 @@ func (tx *Tx) init() {
 	tx.TrustCenterSetting = NewTrustCenterSettingClient(tx.config)
 	tx.TrustCenterSubprocessor = NewTrustCenterSubprocessorClient(tx.config)
 	tx.TrustCenterWatermarkConfig = NewTrustCenterWatermarkConfigClient(tx.config)
+	tx.UsageLimit = NewUsageLimitClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserSetting = NewUserSettingClient(tx.config)
 	tx.VendorRiskScore = NewVendorRiskScoreClient(tx.config)

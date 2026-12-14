@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
 )
@@ -162,6 +163,10 @@ func TestDispatchArgsCarryUniqueKey(t *testing.T) {
 // capturingInsertClient records the insert opts passed to River
 type capturingInsertClient struct {
 	opts *river.InsertOpts
+}
+
+func (c *capturingInsertClient) InsertTx(ctx context.Context, _ pgx.Tx, args river.JobArgs, opts *river.InsertOpts) (*rivertype.JobInsertResult, error) {
+	return c.Insert(ctx, args, opts)
 }
 
 func (c *capturingInsertClient) Insert(_ context.Context, _ river.JobArgs, opts *river.InsertOpts) (*rivertype.JobInsertResult, error) {

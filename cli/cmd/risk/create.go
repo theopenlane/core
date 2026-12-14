@@ -75,7 +75,7 @@ func createValidation() (input graphclient.CreateRiskInput, err error) {
 		input.Mitigation = &mitigation
 	}
 
-	score := cmd.Config.Int64("score")
+	score := cmd.Config.Float64("score")
 	if score != 0 {
 		input.Score = &score
 	}

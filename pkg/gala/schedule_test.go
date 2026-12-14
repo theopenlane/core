@@ -219,7 +219,7 @@ func TestScheduleHandlerMarksSuccessorUniqueOnce(t *testing.T) {
 		Topic: topic,
 		Schedule: &ScheduleSpec[runtimeTestPayload]{
 			Schedule: Schedule{MinInterval: time.Millisecond},
-			Handle:   func(context.Context, runtimeTestPayload) (int, error) { return 0, nil },
+			Handle:   func(context.Context, runtimeTestPayload) (int, json.RawMessage, error) { return 0, nil, nil },
 			State:    func(runtimeTestPayload) ScheduleState { return ScheduleState{} },
 			Wrap: func(payload runtimeTestPayload, state ScheduleState) runtimeTestPayload {
 				successorState = state
@@ -234,11 +234,11 @@ func TestScheduleHandlerMarksSuccessorUniqueOnce(t *testing.T) {
 		Context:  context.Background(),
 		Envelope: Envelope{ID: EventID("schedule-incarnation")},
 	}
-	err := handler(handlerCtx, runtimeTestPayload{Message: "loop"})
+	_, err := handler(handlerCtx, runtimeTestPayload{Message: "loop"})
 	if err != nil {
 		t.Fatalf("unexpected schedule error: %v", err)
 	}
-	if err := handler(handlerCtx, runtimeTestPayload{Message: "loop"}); err != nil {
+	if _, err := handler(handlerCtx, runtimeTestPayload{Message: "loop"}); err != nil {
 		t.Fatalf("unexpected schedule retry error: %v", err)
 	}
 
@@ -275,17 +275,17 @@ func TestScheduleHandlerDoesNotEmitSuccessorAfterCancellation(t *testing.T) {
 	definition := Definition[runtimeTestPayload]{
 		Topic: topic,
 		Schedule: &ScheduleSpec[runtimeTestPayload]{
-			Handle: func(context.Context, runtimeTestPayload) (int, error) {
+			Handle: func(context.Context, runtimeTestPayload) (int, json.RawMessage, error) {
 				cancel()
 
-				return 0, nil
+				return 0, nil, nil
 			},
 			State: func(runtimeTestPayload) ScheduleState { return ScheduleState{} },
 			Wrap:  func(payload runtimeTestPayload, _ ScheduleState) runtimeTestPayload { return payload },
 		},
 	}
 
-	err := scheduleHandler(runtime, definition)(HandlerContext{Context: ctx}, runtimeTestPayload{Message: "loop"})
+	_, err := scheduleHandler(runtime, definition)(HandlerContext{Context: ctx}, runtimeTestPayload{Message: "loop"})
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("expected cancelled schedule handler, got %v", err)
 	}
@@ -312,13 +312,13 @@ func TestScheduleHandlerReturnsEmitErrorWhenExecutionAndEmitFail(t *testing.T) {
 		Topic: topic,
 		Schedule: &ScheduleSpec[runtimeTestPayload]{
 			Schedule: Schedule{MinInterval: time.Millisecond},
-			Handle:   func(context.Context, runtimeTestPayload) (int, error) { return 0, execErr },
+			Handle:   func(context.Context, runtimeTestPayload) (int, json.RawMessage, error) { return 0, nil, execErr },
 			State:    func(runtimeTestPayload) ScheduleState { return ScheduleState{} },
 			Wrap:     func(payload runtimeTestPayload, _ ScheduleState) runtimeTestPayload { return payload },
 		},
 	}
 
-	err := scheduleHandler(runtime, definition)(HandlerContext{Context: context.Background()}, runtimeTestPayload{Message: "loop"})
+	_, err := scheduleHandler(runtime, definition)(HandlerContext{Context: context.Background()}, runtimeTestPayload{Message: "loop"})
 	if !errors.Is(err, ErrDispatchFailed) {
 		t.Fatalf("expected emit error for River retry, got %v", err)
 	}
@@ -397,13 +397,13 @@ func TestScheduleHandlerStopsLoopWhenErrorStreakExhausted(t *testing.T) {
 				},
 				Schedule: &ScheduleSpec[runtimeTestPayload]{
 					Schedule: Schedule{MinInterval: time.Millisecond, MaxErrorStreak: 3},
-					Handle:   func(context.Context, runtimeTestPayload) (int, error) { return 0, execErr },
+					Handle:   func(context.Context, runtimeTestPayload) (int, json.RawMessage, error) { return 0, nil, execErr },
 					State:    func(runtimeTestPayload) ScheduleState { return ScheduleState{ErrorStreak: tc.priorStreak} },
 					Wrap:     func(payload runtimeTestPayload, _ ScheduleState) runtimeTestPayload { return payload },
 				},
 			}
 
-			err := scheduleHandler(runtime, definition)(HandlerContext{Context: context.Background()}, runtimeTestPayload{Message: "loop"})
+			_, err := scheduleHandler(runtime, definition)(HandlerContext{Context: context.Background()}, runtimeTestPayload{Message: "loop"})
 
 			// both paths cancel the current job; the difference is whether a successor was scheduled first
 			if _, ok := errors.AsType[*river.JobCancelError](err); !ok {

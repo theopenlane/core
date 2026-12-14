@@ -69,6 +69,7 @@ type EntityQuery struct {
 	withEntityRelationshipState           *CustomTypeEnumQuery
 	withEntitySecurityQuestionnaireStatus *CustomTypeEnumQuery
 	withEntitySourceType                  *CustomTypeEnumQuery
+	withEntityCategory                    *CustomTypeEnumQuery
 	withEnvironment                       *CustomTypeEnumQuery
 	withScope                             *CustomTypeEnumQuery
 	withContacts                          *ContactQuery
@@ -491,6 +492,28 @@ func (_q *EntityQuery) QueryEntitySourceType() *CustomTypeEnumQuery {
 			sqlgraph.From(entity.Table, entity.FieldID, selector),
 			sqlgraph.To(customtypeenum.Table, customtypeenum.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, entity.EntitySourceTypeTable, entity.EntitySourceTypeColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryEntityCategory chains the current query on the "entity_category" edge.
+func (_q *EntityQuery) QueryEntityCategory() *CustomTypeEnumQuery {
+	query := (&CustomTypeEnumClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entity.Table, entity.FieldID, selector),
+			sqlgraph.To(customtypeenum.Table, customtypeenum.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, entity.EntityCategoryTable, entity.EntityCategoryColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -1365,6 +1388,7 @@ func (_q *EntityQuery) Clone() *EntityQuery {
 		withEntityRelationshipState:           _q.withEntityRelationshipState.Clone(),
 		withEntitySecurityQuestionnaireStatus: _q.withEntitySecurityQuestionnaireStatus.Clone(),
 		withEntitySourceType:                  _q.withEntitySourceType.Clone(),
+		withEntityCategory:                    _q.withEntityCategory.Clone(),
 		withEnvironment:                       _q.withEnvironment.Clone(),
 		withScope:                             _q.withScope.Clone(),
 		withContacts:                          _q.withContacts.Clone(),
@@ -1564,6 +1588,17 @@ func (_q *EntityQuery) WithEntitySourceType(opts ...func(*CustomTypeEnumQuery)) 
 		opt(query)
 	}
 	_q.withEntitySourceType = query
+	return _q
+}
+
+// WithEntityCategory tells the query-builder to eager-load the nodes that are connected to
+// the "entity_category" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *EntityQuery) WithEntityCategory(opts ...func(*CustomTypeEnumQuery)) *EntityQuery {
+	query := (&CustomTypeEnumClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withEntityCategory = query
 	return _q
 }
 
@@ -1982,7 +2017,7 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 		nodes       = []*Entity{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [45]bool{
+		loadedTypes = [46]bool{
 			_q.withIntegrationRuns != nil,
 			_q.withOwner != nil,
 			_q.withBlockedGroups != nil,
@@ -1998,6 +2033,7 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 			_q.withEntityRelationshipState != nil,
 			_q.withEntitySecurityQuestionnaireStatus != nil,
 			_q.withEntitySourceType != nil,
+			_q.withEntityCategory != nil,
 			_q.withEnvironment != nil,
 			_q.withScope != nil,
 			_q.withContacts != nil,
@@ -2145,6 +2181,12 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 	if query := _q.withEntitySourceType; query != nil {
 		if err := _q.loadEntitySourceType(ctx, query, nodes, nil,
 			func(n *Entity, e *CustomTypeEnum) { n.Edges.EntitySourceType = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withEntityCategory; query != nil {
+		if err := _q.loadEntityCategory(ctx, query, nodes, nil,
+			func(n *Entity, e *CustomTypeEnum) { n.Edges.EntityCategory = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -3102,6 +3144,35 @@ func (_q *EntityQuery) loadEntitySourceType(ctx context.Context, query *CustomTy
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "entity_source_type_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *EntityQuery) loadEntityCategory(ctx context.Context, query *CustomTypeEnumQuery, nodes []*Entity, init func(*Entity), assign func(*Entity, *CustomTypeEnum)) error {
+	ids := make([]string, 0, len(nodes))
+	nodeids := make(map[string][]*Entity)
+	for i := range nodes {
+		fk := nodes[i].EntityCategoryID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(customtypeenum.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "entity_category_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -4692,6 +4763,9 @@ func (_q *EntityQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withEntitySourceType != nil {
 			_spec.Node.AddColumnOnce(entity.FieldEntitySourceTypeID)
+		}
+		if _q.withEntityCategory != nil {
+			_spec.Node.AddColumnOnce(entity.FieldEntityCategoryID)
 		}
 		if _q.withEnvironment != nil {
 			_spec.Node.AddColumnOnce(entity.FieldEnvironmentID)

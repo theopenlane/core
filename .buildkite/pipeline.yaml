@@ -155,7 +155,7 @@ common:
     propagate-uid-gid: true
   # multi-arch images for lint and tests, task comes from the go.mod tool block
   go-image: &go-image
-    image: "golang:1.27.3-alpine"
+    image: "golang:1.27.4-alpine"
     always-pull: true
     propagate-environment: true
     propagate-uid-gid: true
@@ -244,7 +244,7 @@ steps:
       - common/go.{mod,sum}
       - tools/linters/privacyallow/go.{mod,sum}
     plugins:
-      - docker#v5.14.0:
+      - docker#v5.15.0:
           !!merge <<: *build-image
           command: ["bash", ".buildkite/renovate-go-work-sync.sh"]
           volumes: *go-cache-volumes
@@ -274,7 +274,7 @@ steps:
         if: *if-not-module-tag
         priority: ${OPENLANE_BUILDKITE_PRIORITY_TOP:-4}
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *golangci-lint-image
               command: ["go", "tool", "task", "go:lint:ci"]
               volumes: *go-lint-volumes
@@ -297,7 +297,7 @@ steps:
           - common/enums/**
           - fga/generate/**
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *build-image
               command: ["task", "generate:core:ci"]
               volumes: *go-cache-volumes
@@ -316,7 +316,7 @@ steps:
           - common/models/**
           - internal/onboarding/**
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *build-image
               command: ["task", "generate:other:ci"]
               volumes: *go-cache-volumes
@@ -334,7 +334,7 @@ steps:
           - internal/ent/schema/**
           - internal/ent/mixin/**
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *build-image
               command: ["task", "fga:ci"]
               volumes: *go-cache-volumes
@@ -355,7 +355,7 @@ steps:
           - common/**
           - jsonschema/**
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *build-image
               command: ["task", "config:ci"]
               volumes: *go-cache-volumes
@@ -367,7 +367,7 @@ steps:
         if: *if-can-commit-back
         depends_on: ["generate", "generate_other", "generate_fga", "generate_config"]
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *build-image
               command: ["bash", ".buildkite/commit-generated.sh"]
               mount-buildkite-agent: true
@@ -384,7 +384,7 @@ steps:
           - config/configmap-config-file.yaml
           - config/helm-values.yaml
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *build-image
               command: ["bash", ".buildkite/draft-pr-automation.sh"]
               volumes: *go-cache-volumes
@@ -408,7 +408,7 @@ steps:
           - sparse-checkout#v1.11.0:
               paths:
                 - .buildkite
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *build-image
               command: ["bash", ".buildkite/link-pr-automation.sh"]
               volumes: *go-cache-volumes
@@ -427,7 +427,7 @@ steps:
               paths:
                 - .buildkite
                 - config
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *build-image
               command: ["bash", ".buildkite/helm-automation.sh"]
               volumes: *go-cache-volumes
@@ -442,7 +442,7 @@ steps:
           - sparse-checkout#v1.11.0:
               paths:
                 - .buildkite
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *build-image
               command: ["bash", ".buildkite/post-merge-pr-automation.sh"]
               volumes: *go-cache-volumes
@@ -454,7 +454,7 @@ steps:
         depends_on: "post_merge_automation"
         if: *if-main
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *build-image
               command: ["bash", ".buildkite/cleanup-draft-prs.sh"]
               environment:
@@ -479,7 +479,7 @@ steps:
           exclude: # do not run tests if only cli files changed
             - cli/**
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *go-image
               command: ["go", "tool", "task", "go:testsum:ci:graph"]
               volumes: *go-test-volumes
@@ -511,7 +511,7 @@ steps:
           - internal/graphapi/listener_helpers.go
           - go.{mod,sum}
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *go-image
               command: ["go", "tool", "task", "go:testsum:ci:events"]
               volumes: *go-test-volumes
@@ -532,7 +532,7 @@ steps:
           exclude: # do not run tests if only cli files changed
             - cli/**
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *go-image
               command: ["go", "tool", "task", "go:testsum:ci:handlers"]
               volumes: *go-test-volumes
@@ -553,7 +553,7 @@ steps:
         priority: ${OPENLANE_BUILDKITE_PRIORITY_MEDIUM:-2}
         cancel_on_build_failing: true
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *go-image
               command: ["go", "tool", "task", "go:testsum:ci:no-graph"]
               volumes: *go-test-volumes
@@ -574,7 +574,7 @@ steps:
         priority: ${OPENLANE_BUILDKITE_PRIORITY_MEDIUM:-2}
         cancel_on_build_failing: true
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *golangci-lint-image
               command: ["go", "tool", "task", "go:lint:ci:common", "go:testsum:ci:common"]
               volumes: *go-test-volumes
@@ -673,7 +673,7 @@ steps:
               step: "go_test_events"
               ignore_missing: true
 
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *sonar-scanner
               environment:
                 - "SONAR_TOKEN"
@@ -719,7 +719,7 @@ steps:
               download: "junit-events.xml"
               step: "go_test_events"
               ignore_missing: true
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *sonar-scanner
               environment:
                 - "SONAR_TOKEN"
@@ -745,7 +745,7 @@ steps:
             - cli/**
         agents: *medium-runner
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *build-image
               volumes: *go-lint-volumes
               environment:
@@ -766,7 +766,7 @@ steps:
             - cli/**
             - common/**
         plugins:
-          - docker#v5.14.0: *cli-build
+          - docker#v5.15.0: *cli-build
       - label: ":golang: build release"
         retry: *disk-full-retry
         key: "gobuild-server-release"
@@ -776,7 +776,7 @@ steps:
         artifact_paths: "bin/${APP_NAME}"
         agents: *medium-runner
         plugins:
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *build-image
               volumes: *go-lint-volumes
               environment:
@@ -791,7 +791,7 @@ steps:
         cancel_on_build_failing: true
         artifact_paths: "bin/openlane-cli"
         plugins:
-          - docker#v5.14.0: *cli-build
+          - docker#v5.15.0: *cli-build
   - group: ":graphql: schema lint"
     key: "graphql_lint"
     steps:
@@ -837,7 +837,7 @@ steps:
           - sparse-checkout#v1.11.0:
               paths:
                 - internal/graphapi
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *build-image
               environment:
                 - "APOLLO_KEY"
@@ -944,7 +944,7 @@ steps:
           - sparse-checkout#v1.11.0:
               paths:
                 - internal/graphapi
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *build-image
               environment:
                 - "APOLLO_KEY"
@@ -964,7 +964,7 @@ steps:
           - cluster-secrets#v1.0.0:
               variables:
                 APOLLO_KEY: APOLLO_HISTORY_KEY
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               !!merge <<: *build-image
               environment:
                 - "APOLLO_KEY"
@@ -982,7 +982,7 @@ steps:
     if: *if-release-tag
     agents: *xsmall-runner
     plugins:
-      - docker#v5.14.0:
+      - docker#v5.15.0:
           !!merge <<: *build-image
           command: ["bash", ".buildkite/image-tag-automation.sh"]
           volumes: *go-cache-volumes

@@ -10,6 +10,8 @@ var (
 	ErrInternalServerError = errors.New("internal server error")
 	// ErrInvalidInput is returned when the input is invalid.
 	ErrInvalidInput = errors.New("invalid input")
+	// ErrOAuthGrantRevoked is returned when anything tries to update a revoked grant
+	ErrOAuthGrantRevoked = errors.New("a revoked application can't be changed, approve it again to reconnect")
 	// ErrPersonalOrgsNoChildren is returned when personal org attempts to add a child org
 	ErrPersonalOrgsNoChildren = errors.New("personal organizations are not allowed to have child organizations")
 	// ErrPersonalOrgsNoMembers is returned when personal org attempts to add members
@@ -268,6 +270,8 @@ var (
 	ErrShareLinkExpiryTooLong = errors.New("share link expiry exceeds the maximum duration")
 	// ErrShareLinkTooManyFiles is returned when a share link names more files than a share token can carry
 	ErrShareLinkTooManyFiles = errors.New("share link names too many files")
+	// ErrShareLinkTooManyRecipients is returned when a share link is bound to more recipients than the maximum
+	ErrShareLinkTooManyRecipients = errors.New("share link names too many recipients")
 	// ErrShareLinkRevocationPermanent is returned when an update tries to undo the revocation of a share link
 	ErrShareLinkRevocationPermanent = errors.New("a revoked share link cannot be restored")
 	// ErrShareLinkDirectUseCap is returned when a download cap is set on a share link that serves its file directly

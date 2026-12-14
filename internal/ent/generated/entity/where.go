@@ -247,6 +247,16 @@ func EntitySourceTypeID(v string) predicate.Entity {
 	return predicate.Entity(sql.FieldEQ(FieldEntitySourceTypeID, v))
 }
 
+// EntityCategoryName applies equality check predicate on the "entity_category_name" field. It's identical to EntityCategoryNameEQ.
+func EntityCategoryName(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldEQ(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryID applies equality check predicate on the "entity_category_id" field. It's identical to EntityCategoryIDEQ.
+func EntityCategoryID(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldEQ(FieldEntityCategoryID, v))
+}
+
 // EnvironmentName applies equality check predicate on the "environment_name" field. It's identical to EnvironmentNameEQ.
 func EnvironmentName(v string) predicate.Entity {
 	return predicate.Entity(sql.FieldEQ(FieldEnvironmentName, v))
@@ -400,6 +410,11 @@ func LogoFileID(v string) predicate.Entity {
 // ObservedAt applies equality check predicate on the "observed_at" field. It's identical to ObservedAtEQ.
 func ObservedAt(v models.DateTime) predicate.Entity {
 	return predicate.Entity(sql.FieldEQ(FieldObservedAt, v))
+}
+
+// VatNumber applies equality check predicate on the "vat_number" field. It's identical to VatNumberEQ.
+func VatNumber(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldEQ(FieldVatNumber, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -2912,6 +2927,156 @@ func EntitySourceTypeIDContainsFold(v string) predicate.Entity {
 	return predicate.Entity(sql.FieldContainsFold(FieldEntitySourceTypeID, v))
 }
 
+// EntityCategoryNameEQ applies the EQ predicate on the "entity_category_name" field.
+func EntityCategoryNameEQ(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldEQ(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameNEQ applies the NEQ predicate on the "entity_category_name" field.
+func EntityCategoryNameNEQ(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldNEQ(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameIn applies the In predicate on the "entity_category_name" field.
+func EntityCategoryNameIn(vs ...string) predicate.Entity {
+	return predicate.Entity(sql.FieldIn(FieldEntityCategoryName, vs...))
+}
+
+// EntityCategoryNameNotIn applies the NotIn predicate on the "entity_category_name" field.
+func EntityCategoryNameNotIn(vs ...string) predicate.Entity {
+	return predicate.Entity(sql.FieldNotIn(FieldEntityCategoryName, vs...))
+}
+
+// EntityCategoryNameGT applies the GT predicate on the "entity_category_name" field.
+func EntityCategoryNameGT(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldGT(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameGTE applies the GTE predicate on the "entity_category_name" field.
+func EntityCategoryNameGTE(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldGTE(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameLT applies the LT predicate on the "entity_category_name" field.
+func EntityCategoryNameLT(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldLT(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameLTE applies the LTE predicate on the "entity_category_name" field.
+func EntityCategoryNameLTE(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldLTE(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameContains applies the Contains predicate on the "entity_category_name" field.
+func EntityCategoryNameContains(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldContains(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameHasPrefix applies the HasPrefix predicate on the "entity_category_name" field.
+func EntityCategoryNameHasPrefix(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldHasPrefix(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameHasSuffix applies the HasSuffix predicate on the "entity_category_name" field.
+func EntityCategoryNameHasSuffix(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldHasSuffix(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameIsNil applies the IsNil predicate on the "entity_category_name" field.
+func EntityCategoryNameIsNil() predicate.Entity {
+	return predicate.Entity(sql.FieldIsNull(FieldEntityCategoryName))
+}
+
+// EntityCategoryNameNotNil applies the NotNil predicate on the "entity_category_name" field.
+func EntityCategoryNameNotNil() predicate.Entity {
+	return predicate.Entity(sql.FieldNotNull(FieldEntityCategoryName))
+}
+
+// EntityCategoryNameEqualFold applies the EqualFold predicate on the "entity_category_name" field.
+func EntityCategoryNameEqualFold(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldEqualFold(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryNameContainsFold applies the ContainsFold predicate on the "entity_category_name" field.
+func EntityCategoryNameContainsFold(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldContainsFold(FieldEntityCategoryName, v))
+}
+
+// EntityCategoryIDEQ applies the EQ predicate on the "entity_category_id" field.
+func EntityCategoryIDEQ(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldEQ(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDNEQ applies the NEQ predicate on the "entity_category_id" field.
+func EntityCategoryIDNEQ(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldNEQ(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDIn applies the In predicate on the "entity_category_id" field.
+func EntityCategoryIDIn(vs ...string) predicate.Entity {
+	return predicate.Entity(sql.FieldIn(FieldEntityCategoryID, vs...))
+}
+
+// EntityCategoryIDNotIn applies the NotIn predicate on the "entity_category_id" field.
+func EntityCategoryIDNotIn(vs ...string) predicate.Entity {
+	return predicate.Entity(sql.FieldNotIn(FieldEntityCategoryID, vs...))
+}
+
+// EntityCategoryIDGT applies the GT predicate on the "entity_category_id" field.
+func EntityCategoryIDGT(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldGT(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDGTE applies the GTE predicate on the "entity_category_id" field.
+func EntityCategoryIDGTE(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldGTE(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDLT applies the LT predicate on the "entity_category_id" field.
+func EntityCategoryIDLT(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldLT(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDLTE applies the LTE predicate on the "entity_category_id" field.
+func EntityCategoryIDLTE(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldLTE(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDContains applies the Contains predicate on the "entity_category_id" field.
+func EntityCategoryIDContains(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldContains(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDHasPrefix applies the HasPrefix predicate on the "entity_category_id" field.
+func EntityCategoryIDHasPrefix(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldHasPrefix(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDHasSuffix applies the HasSuffix predicate on the "entity_category_id" field.
+func EntityCategoryIDHasSuffix(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldHasSuffix(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDIsNil applies the IsNil predicate on the "entity_category_id" field.
+func EntityCategoryIDIsNil() predicate.Entity {
+	return predicate.Entity(sql.FieldIsNull(FieldEntityCategoryID))
+}
+
+// EntityCategoryIDNotNil applies the NotNil predicate on the "entity_category_id" field.
+func EntityCategoryIDNotNil() predicate.Entity {
+	return predicate.Entity(sql.FieldNotNull(FieldEntityCategoryID))
+}
+
+// EntityCategoryIDEqualFold applies the EqualFold predicate on the "entity_category_id" field.
+func EntityCategoryIDEqualFold(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldEqualFold(FieldEntityCategoryID, v))
+}
+
+// EntityCategoryIDContainsFold applies the ContainsFold predicate on the "entity_category_id" field.
+func EntityCategoryIDContainsFold(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldContainsFold(FieldEntityCategoryID, v))
+}
+
 // EnvironmentNameEQ applies the EQ predicate on the "environment_name" field.
 func EnvironmentNameEQ(v string) predicate.Entity {
 	return predicate.Entity(sql.FieldEQ(FieldEnvironmentName, v))
@@ -4837,6 +5002,91 @@ func ObservedAtNotNil() predicate.Entity {
 	return predicate.Entity(sql.FieldNotNull(FieldObservedAt))
 }
 
+// VatNumberEQ applies the EQ predicate on the "vat_number" field.
+func VatNumberEQ(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldEQ(FieldVatNumber, v))
+}
+
+// VatNumberNEQ applies the NEQ predicate on the "vat_number" field.
+func VatNumberNEQ(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldNEQ(FieldVatNumber, v))
+}
+
+// VatNumberIn applies the In predicate on the "vat_number" field.
+func VatNumberIn(vs ...string) predicate.Entity {
+	return predicate.Entity(sql.FieldIn(FieldVatNumber, vs...))
+}
+
+// VatNumberNotIn applies the NotIn predicate on the "vat_number" field.
+func VatNumberNotIn(vs ...string) predicate.Entity {
+	return predicate.Entity(sql.FieldNotIn(FieldVatNumber, vs...))
+}
+
+// VatNumberGT applies the GT predicate on the "vat_number" field.
+func VatNumberGT(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldGT(FieldVatNumber, v))
+}
+
+// VatNumberGTE applies the GTE predicate on the "vat_number" field.
+func VatNumberGTE(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldGTE(FieldVatNumber, v))
+}
+
+// VatNumberLT applies the LT predicate on the "vat_number" field.
+func VatNumberLT(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldLT(FieldVatNumber, v))
+}
+
+// VatNumberLTE applies the LTE predicate on the "vat_number" field.
+func VatNumberLTE(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldLTE(FieldVatNumber, v))
+}
+
+// VatNumberContains applies the Contains predicate on the "vat_number" field.
+func VatNumberContains(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldContains(FieldVatNumber, v))
+}
+
+// VatNumberHasPrefix applies the HasPrefix predicate on the "vat_number" field.
+func VatNumberHasPrefix(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldHasPrefix(FieldVatNumber, v))
+}
+
+// VatNumberHasSuffix applies the HasSuffix predicate on the "vat_number" field.
+func VatNumberHasSuffix(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldHasSuffix(FieldVatNumber, v))
+}
+
+// VatNumberIsNil applies the IsNil predicate on the "vat_number" field.
+func VatNumberIsNil() predicate.Entity {
+	return predicate.Entity(sql.FieldIsNull(FieldVatNumber))
+}
+
+// VatNumberNotNil applies the NotNil predicate on the "vat_number" field.
+func VatNumberNotNil() predicate.Entity {
+	return predicate.Entity(sql.FieldNotNull(FieldVatNumber))
+}
+
+// VatNumberEqualFold applies the EqualFold predicate on the "vat_number" field.
+func VatNumberEqualFold(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldEqualFold(FieldVatNumber, v))
+}
+
+// VatNumberContainsFold applies the ContainsFold predicate on the "vat_number" field.
+func VatNumberContainsFold(v string) predicate.Entity {
+	return predicate.Entity(sql.FieldContainsFold(FieldVatNumber, v))
+}
+
+// AddressIsNil applies the IsNil predicate on the "address" field.
+func AddressIsNil() predicate.Entity {
+	return predicate.Entity(sql.FieldIsNull(FieldAddress))
+}
+
+// AddressNotNil applies the NotNil predicate on the "address" field.
+func AddressNotNil() predicate.Entity {
+	return predicate.Entity(sql.FieldNotNull(FieldAddress))
+}
+
 // HasIntegrationRuns applies the HasEdge predicate on the "integration_runs" edge.
 func HasIntegrationRuns() predicate.Entity {
 	return predicate.Entity(func(s *sql.Selector) {
@@ -5174,6 +5424,29 @@ func HasEntitySourceType() predicate.Entity {
 func HasEntitySourceTypeWith(preds ...predicate.CustomTypeEnum) predicate.Entity {
 	return predicate.Entity(func(s *sql.Selector) {
 		step := newEntitySourceTypeStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasEntityCategory applies the HasEdge predicate on the "entity_category" edge.
+func HasEntityCategory() predicate.Entity {
+	return predicate.Entity(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, EntityCategoryTable, EntityCategoryColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEntityCategoryWith applies the HasEdge predicate on the "entity_category" edge with a given conditions (other predicates).
+func HasEntityCategoryWith(preds ...predicate.CustomTypeEnum) predicate.Entity {
+	return predicate.Entity(func(s *sql.Selector) {
+		step := newEntityCategoryStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

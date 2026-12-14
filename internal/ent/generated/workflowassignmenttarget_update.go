@@ -232,6 +232,26 @@ func (_u *WorkflowAssignmentTargetUpdate) ClearResolverKey() *WorkflowAssignment
 	return _u
 }
 
+// SetTargetEmail sets the "target_email" field.
+func (_u *WorkflowAssignmentTargetUpdate) SetTargetEmail(v string) *WorkflowAssignmentTargetUpdate {
+	_u.mutation.SetTargetEmail(v)
+	return _u
+}
+
+// SetNillableTargetEmail sets the "target_email" field if the given value is not nil.
+func (_u *WorkflowAssignmentTargetUpdate) SetNillableTargetEmail(v *string) *WorkflowAssignmentTargetUpdate {
+	if v != nil {
+		_u.SetTargetEmail(*v)
+	}
+	return _u
+}
+
+// ClearTargetEmail clears the value of the "target_email" field.
+func (_u *WorkflowAssignmentTargetUpdate) ClearTargetEmail() *WorkflowAssignmentTargetUpdate {
+	_u.mutation.ClearTargetEmail()
+	return _u
+}
+
 // SetWorkflowAssignment sets the "workflow_assignment" edge to the WorkflowAssignment entity.
 func (_u *WorkflowAssignmentTargetUpdate) SetWorkflowAssignment(v *WorkflowAssignment) *WorkflowAssignmentTargetUpdate {
 	return _u.SetWorkflowAssignmentID(v.ID)
@@ -431,6 +451,12 @@ func (_u *WorkflowAssignmentTargetUpdate) sqlSave(ctx context.Context) (_node in
 	}
 	if _u.mutation.ResolverKeyCleared() {
 		_spec.ClearField(workflowassignmenttarget.FieldResolverKey, field.TypeString)
+	}
+	if value, ok := _u.mutation.TargetEmail(); ok {
+		_spec.SetField(workflowassignmenttarget.FieldTargetEmail, field.TypeString, value)
+	}
+	if _u.mutation.TargetEmailCleared() {
+		_spec.ClearField(workflowassignmenttarget.FieldTargetEmail, field.TypeString)
 	}
 	if _u.mutation.WorkflowAssignmentCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -739,6 +765,26 @@ func (_u *WorkflowAssignmentTargetUpdateOne) ClearResolverKey() *WorkflowAssignm
 	return _u
 }
 
+// SetTargetEmail sets the "target_email" field.
+func (_u *WorkflowAssignmentTargetUpdateOne) SetTargetEmail(v string) *WorkflowAssignmentTargetUpdateOne {
+	_u.mutation.SetTargetEmail(v)
+	return _u
+}
+
+// SetNillableTargetEmail sets the "target_email" field if the given value is not nil.
+func (_u *WorkflowAssignmentTargetUpdateOne) SetNillableTargetEmail(v *string) *WorkflowAssignmentTargetUpdateOne {
+	if v != nil {
+		_u.SetTargetEmail(*v)
+	}
+	return _u
+}
+
+// ClearTargetEmail clears the value of the "target_email" field.
+func (_u *WorkflowAssignmentTargetUpdateOne) ClearTargetEmail() *WorkflowAssignmentTargetUpdateOne {
+	_u.mutation.ClearTargetEmail()
+	return _u
+}
+
 // SetWorkflowAssignment sets the "workflow_assignment" edge to the WorkflowAssignment entity.
 func (_u *WorkflowAssignmentTargetUpdateOne) SetWorkflowAssignment(v *WorkflowAssignment) *WorkflowAssignmentTargetUpdateOne {
 	return _u.SetWorkflowAssignmentID(v.ID)
@@ -968,6 +1014,12 @@ func (_u *WorkflowAssignmentTargetUpdateOne) sqlSave(ctx context.Context) (_node
 	}
 	if _u.mutation.ResolverKeyCleared() {
 		_spec.ClearField(workflowassignmenttarget.FieldResolverKey, field.TypeString)
+	}
+	if value, ok := _u.mutation.TargetEmail(); ok {
+		_spec.SetField(workflowassignmenttarget.FieldTargetEmail, field.TypeString, value)
+	}
+	if _u.mutation.TargetEmailCleared() {
+		_spec.ClearField(workflowassignmenttarget.FieldTargetEmail, field.TypeString)
 	}
 	if _u.mutation.WorkflowAssignmentCleared() {
 		edge := &sqlgraph.EdgeSpec{

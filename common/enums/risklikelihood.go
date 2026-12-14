@@ -5,16 +5,18 @@ import "io"
 type RiskLikelihood string
 
 var (
-	RiskLikelihoodLow     RiskLikelihood = "UNLIKELY"
-	RiskLikelihoodMid     RiskLikelihood = "LIKELY"
-	RiskLikelihoodHigh    RiskLikelihood = "HIGHLY_LIKELY"
-	RiskLikelihoodInvalid RiskLikelihood = "INVALID"
+	RiskLikelihoodVeryLow  RiskLikelihood = "RARE"
+	RiskLikelihoodLow      RiskLikelihood = "UNLIKELY"
+	RiskLikelihoodMid      RiskLikelihood = "LIKELY"
+	RiskLikelihoodHigh     RiskLikelihood = "HIGHLY_LIKELY"
+	RiskLikelihoodVeryHigh RiskLikelihood = "ALMOST_CERTAIN"
+	RiskLikelihoodInvalid  RiskLikelihood = "INVALID"
 )
 
-var riskLikelihoodValues = []RiskLikelihood{RiskLikelihoodLow, RiskLikelihoodMid, RiskLikelihoodHigh}
+var riskLikelihoodValues = []RiskLikelihood{RiskLikelihoodVeryLow, RiskLikelihoodLow, RiskLikelihoodMid, RiskLikelihoodHigh, RiskLikelihoodVeryHigh}
 
 // Values returns a slice of strings that represents all the possible values of the RiskLikelihood enum.
-// Possible default values are "UNLIKELY", "LIKELY", and "HIGHLY_LIKELY"
+// Possible default values are "RARE", "UNLIKELY", "LIKELY", "HIGHLY_LIKELY", and "ALMOST_CERTAIN"
 func (RiskLikelihood) Values() []string { return stringValues(riskLikelihoodValues) }
 
 // String returns the RiskLikelihood as a string

@@ -11,6 +11,7 @@ import (
 
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
 	"github.com/theopenlane/core/v2/internal/integrations/providerkit"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
 	"github.com/theopenlane/core/v2/pkg/gala"
@@ -100,7 +101,13 @@ func deleteSourceRecords(ctx context.Context, db *ent.Client, filter entityops.S
 			return deleted, fmt.Errorf("%w: %s", ErrSourceSchemaNotDeletable, name)
 		}
 
-		ids, err := schema.DeleteBySource(ctx, db, filter, ent.EdgeCleanupFor(schema.Name))
+		deleteBySourceHandleFn := schema.DeleteBySource
+
+		if schema == entityops.SchemaCustomTypeEnum {
+			deleteBySourceHandleFn = deleteCustomEnums
+		}
+
+		ids, err := deleteBySourceHandleFn(ctx, db, filter, ent.EdgeCleanupFor(schema.Name))
 		deleted[name] = len(ids)
 
 		if err != nil {
@@ -109,6 +116,46 @@ func deleteSourceRecords(ctx context.Context, db *ent.Client, filter entityops.S
 	}
 
 	return deleted, nil
+}
+
+func deleteCustomEnums(ctx context.Context, db *ent.Client, filter entityops.SourceFilter, cleanupFn entityops.RowCleanup) ([]string, error) {
+	query := db.CustomTypeEnum.Query().Where(customtypeenum.SourceDefinitionID(filter.DefinitionID))
+
+	if filter.InstanceID != "" {
+		query = query.Where(customtypeenum.SourceInstanceID(filter.InstanceID))
+	}
+
+	if filter.Key != "" {
+		query = query.Where(customtypeenum.SourceKey(filter.Key))
+	}
+
+	if filter.NotUpdatedAfter != nil {
+		query = query.Where(customtypeenum.UpdatedAtLTE(*filter.NotUpdatedAfter))
+	}
+
+	enums, err := query.Select(customtypeenum.FieldID, customtypeenum.FieldName).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	var deletedIDs []string
+	var errs []error
+
+	for _, enum := range enums {
+		if err := db.CustomTypeEnum.DeleteOneID(enum.ID).Exec(ctx); err != nil {
+			errs = append(errs, fmt.Errorf("delete %s (%s): %w", enum.Name, enum.ID, err))
+
+			continue
+		}
+
+		deletedIDs = append(deletedIDs, enum.ID)
+
+		if err := cleanupFn(ctx, enum.ID); err != nil {
+			errs = append(errs, fmt.Errorf("clean up %s (%s): %w", enum.Name, enum.ID, err))
+		}
+	}
+
+	return deletedIDs, errors.Join(errs...)
 }
 
 // sourceDefinitionID returns the definition the delete runs under, from the installation or the runtime operation context

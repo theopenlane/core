@@ -7,15 +7,190 @@ import (
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 
 	"github.com/brianvoe/gofakeit/v7"
+	"github.com/samber/lo"
 	"github.com/theopenlane/utils/rout"
 	"github.com/theopenlane/utils/ulids"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/common/enums"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 )
+
+func TestIdentityHolder_IsOpenlaneUser(t *testing.T) {
+	org := suite.SeedOrgOwner(t)
+
+	client := suite.Client.API
+
+	orgID := org.Owner.OrganizationID
+
+	ctx := org.Owner.UserCtx
+
+	t.Cleanup(func() {
+		_, err := client.DeleteOrganization(ctx, orgID)
+		assert.NilError(t, err)
+	})
+
+	users := []th.TestUserDetails{th.SharedTestUser2, th.SharedViewOnlyUser}
+
+	orgMemberIDs := make([]string, 0, len(users))
+
+	// add 2 users to the new org
+	for _, user := range users {
+		member, err := client.AddUserToOrgWithRole(ctx, testclient.CreateOrgMembershipInput{
+			OrganizationID: orgID,
+			UserID:         user.ID,
+			Role:           &enums.RoleMember,
+		})
+		assert.NilError(t, err)
+		assert.Assert(t, member != nil)
+
+		orgMemberIDs = append(orgMemberIDs, member.CreateOrgMembership.OrgMembership.ID)
+	}
+
+	// create identity holders, make 2 use the emails of the previously added org users and a completely new email
+	// then verify isOpenlaneUser is set correctly
+	idsToCreate := []struct {
+		email          string
+		isOpenlaneUser bool
+	}{
+		{
+			isOpenlaneUser: true,
+			email:          users[0].UserInfo.Email,
+		},
+		{
+			isOpenlaneUser: true,
+			email:          users[1].UserInfo.Email,
+		},
+		{
+			isOpenlaneUser: false,
+			email:          gofakeit.Email(),
+		},
+	}
+
+	for _, val := range idsToCreate {
+		holder, err := client.CreateIdentityHolder(ctx, testclient.CreateIdentityHolderInput{
+			FullName: gofakeit.Name(),
+			Email:    val.email,
+			OwnerID:  &orgID,
+		})
+		assert.NilError(t, err)
+		assert.Assert(t, holder != nil)
+
+		assert.Check(t, is.Equal(val.isOpenlaneUser, *holder.CreateIdentityHolder.IdentityHolder.IsOpenlaneUser))
+	}
+
+	_, err := client.RemoveUserFromOrg(ctx, orgMemberIDs[0])
+	assert.NilError(t, err)
+
+	holders, err := client.GetIdentityHolders(ctx, nil, nil, nil, nil, nil, &testclient.IdentityHolderWhereInput{
+		IsOpenlaneUser: lo.ToPtr(true),
+	})
+	assert.NilError(t, err)
+
+	// we created 2 holders with isOpenlaneUser set to true and removed a member from the org
+	// so we should be left with just 1
+	assert.Check(t, is.Len(holders.IdentityHolders.Edges, 1))
+}
+
+func TestIdentityHolder_AutoSetOpenlaneUserFromOrgMembership(t *testing.T) {
+	org := suite.SeedOrgOwner(t)
+
+	client := suite.Client.API
+
+	orgID := org.Owner.OrganizationID
+
+	ctx := org.Owner.UserCtx
+
+	t.Cleanup(func() {
+		_, err := client.DeleteOrganization(ctx, orgID)
+		assert.NilError(t, err)
+	})
+
+	_, err := client.AddUserToOrgWithRole(ctx, testclient.CreateOrgMembershipInput{
+		OrganizationID: orgID,
+		UserID:         th.SharedTestUser2.ID,
+		Role:           lo.ToPtr(enums.RoleMember),
+	})
+
+	assert.NilError(t, err)
+
+	// create a new identity holder with an email that is not a member of the org yet
+	// then add the org member using SharedTestUser1
+
+	holder, err := client.CreateIdentityHolder(ctx, testclient.CreateIdentityHolderInput{
+		Email:    th.SharedTestUser1.UserInfo.Email,
+		FullName: gofakeit.Name(),
+		OwnerID:  &orgID,
+	})
+	assert.NilError(t, err)
+
+	assert.Check(t, is.Equal(false, *holder.CreateIdentityHolder.IdentityHolder.IsOpenlaneUser))
+
+	// now add the user to the org
+	_, err = client.AddUserToOrgWithRole(ctx, testclient.CreateOrgMembershipInput{
+		OrganizationID: orgID,
+		Role:           lo.ToPtr(enums.RoleMember),
+		UserID:         th.SharedTestUser1.ID,
+	})
+	assert.NilError(t, err)
+
+	// verify the identity holder got toggled
+	newHolder, err := client.GetIdentityHolderByID(ctx, holder.CreateIdentityHolder.IdentityHolder.ID)
+	assert.NilError(t, err)
+
+	assert.Check(t, is.Equal(true, *newHolder.IdentityHolder.IsOpenlaneUser))
+}
+
+func TestIdentityHolder_ScopedToOrg(t *testing.T) {
+	client := suite.Client.API
+
+	org := suite.SeedOrgOwner(t).Owner
+	secondOrg := suite.SeedOrgOwner(t).Owner
+
+	user := (&th.UserBuilder{Client: suite.Client}).MustNew(context.Background(), t)
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(org.UserCtx, t)
+		th.CleanupOrganizationDataWithContext(secondOrg.UserCtx, t)
+	})
+
+	// reuse the same email for both identity holders
+
+	identityHolderFirstOrg, err := client.CreateIdentityHolder(org.UserCtx, testclient.CreateIdentityHolderInput{
+		FullName: gofakeit.Name(),
+		Email:    user.Email,
+		OwnerID:  &org.OrganizationID,
+	})
+	assert.NilError(t, err)
+
+	assert.Equal(t, lo.FromPtr(identityHolderFirstOrg.CreateIdentityHolder.IdentityHolder.IsOpenlaneUser), false)
+
+	identityHolderSecondOrg, err := client.CreateIdentityHolder(secondOrg.UserCtx, testclient.CreateIdentityHolderInput{
+		FullName: gofakeit.Name(),
+		Email:    user.Email,
+		OwnerID:  &secondOrg.OrganizationID,
+	})
+	assert.NilError(t, err)
+	assert.Equal(t, lo.FromPtr(identityHolderSecondOrg.CreateIdentityHolder.IdentityHolder.IsOpenlaneUser), false)
+
+	_, err = client.AddUserToOrgWithRole(org.UserCtx, testclient.CreateOrgMembershipInput{
+		OrganizationID: org.OrganizationID,
+		UserID:         user.ID,
+		Role:           &enums.RoleMember,
+	})
+	assert.NilError(t, err)
+
+	identityHolder, err := client.GetIdentityHolderByID(org.UserCtx, identityHolderFirstOrg.CreateIdentityHolder.IdentityHolder.ID)
+	assert.NilError(t, err)
+	assert.Check(t, is.Equal(lo.FromPtr(identityHolder.IdentityHolder.IsOpenlaneUser), true), "first org holder should be an openlane user")
+
+	identityHolder, err = client.GetIdentityHolderByID(secondOrg.UserCtx, identityHolderSecondOrg.CreateIdentityHolder.IdentityHolder.ID)
+	assert.NilError(t, err)
+	assert.Check(t, is.Equal(lo.FromPtr(identityHolder.IdentityHolder.IsOpenlaneUser), false), "second org holder should not be an openlane user")
+}
 
 func TestQueryIdentityHolder(t *testing.T) {
 	ih := (&th.IdentityHolderBuilder{Client: suite.Client}).MustNew(th.SharedTestUser1.UserCtx, t)

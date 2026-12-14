@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"github.com/jackc/pgx/v5"
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/do/v2"
@@ -47,6 +48,11 @@ type runtimeTestDispatcher struct {
 	calls     int
 	envelopes []Envelope
 	err       error
+}
+
+// InsertTx records the dispatched envelope the same way Insert does
+func (d *runtimeTestDispatcher) InsertTx(ctx context.Context, _ pgx.Tx, args river.JobArgs, opts *river.InsertOpts) (*rivertype.JobInsertResult, error) {
+	return d.Insert(ctx, args, opts)
 }
 
 // Insert records the dispatched envelope and returns a ready holder row
@@ -284,7 +290,7 @@ func TestRuntimeDispatchEnvelopeWithDependencyInjectionAndContextRehydration(t *
 		t.Fatalf("failed to capture context snapshot: %v", err)
 	}
 
-	if err := runtime.dispatchEnvelope(context.Background(), Envelope{
+	if _, err := runtime.dispatchEnvelope(context.Background(), Envelope{
 		ID:              NewEventID(),
 		Topic:           topic.Name,
 		Payload:         encodedPayload,
@@ -364,7 +370,7 @@ func TestRuntimeDispatchEnvelopeWithCallerContext(t *testing.T) {
 		t.Fatalf("failed to capture context snapshot: %v", err)
 	}
 
-	if err := runtime.dispatchEnvelope(context.Background(), Envelope{
+	if _, err := runtime.dispatchEnvelope(context.Background(), Envelope{
 		ID:              NewEventID(),
 		Topic:           topic.Name,
 		Payload:         encodedPayload,
@@ -429,7 +435,7 @@ func TestRuntimeDispatchEnvelopeReturnsDecodeError(t *testing.T) {
 		t.Fatalf("failed to register topic: %v", err)
 	}
 
-	err := runtime.dispatchEnvelope(context.Background(), Envelope{
+	_, err := runtime.dispatchEnvelope(context.Background(), Envelope{
 		ID:      NewEventID(),
 		Topic:   topic.Name,
 		Payload: json.RawMessage("{bad"),
@@ -583,7 +589,7 @@ func TestRuntimeDispatchEnvelopeWrapsListenerErrors(t *testing.T) {
 		t.Fatalf("failed to encode payload: %v", err)
 	}
 
-	err = runtime.dispatchEnvelope(context.Background(), Envelope{
+	_, err = runtime.dispatchEnvelope(context.Background(), Envelope{
 		ID:              NewEventID(),
 		Topic:           topic.Name,
 		Payload:         encodedPayload,
@@ -634,7 +640,7 @@ func TestRuntimeDispatchEnvelopeRecoversPanic(t *testing.T) {
 		t.Fatalf("failed to encode payload: %v", err)
 	}
 
-	err = runtime.dispatchEnvelope(context.Background(), Envelope{
+	_, err = runtime.dispatchEnvelope(context.Background(), Envelope{
 		ID:              NewEventID(),
 		Topic:           topic.Name,
 		Payload:         encodedPayload,
@@ -705,7 +711,7 @@ func TestRuntimeDispatchEnvelopeFiltersListenersByOperation(t *testing.T) {
 		t.Fatalf("failed to encode payload: %v", err)
 	}
 
-	err = runtime.dispatchEnvelope(context.Background(), Envelope{
+	_, err = runtime.dispatchEnvelope(context.Background(), Envelope{
 		ID:              NewEventID(),
 		Topic:           topic.Name,
 		Payload:         encodedPayload,
@@ -978,7 +984,7 @@ func TestOnExhaustedFiresOnLastAttempt(t *testing.T) {
 				t.Fatalf("failed to encode payload: %v", err)
 			}
 
-			dispatchErr := runtime.dispatchEnvelope(context.Background(), Envelope{
+			_, dispatchErr := runtime.dispatchEnvelope(context.Background(), Envelope{
 				ID:              NewEventID(),
 				Topic:           topic.Name,
 				Payload:         encodedPayload,
@@ -1072,7 +1078,7 @@ func TestValidateListenerDefinitionErrors(t *testing.T) {
 		Name:   "test.listener",
 		Handle: func(HandlerContext, runtimeTestPayload) error { return nil },
 		Schedule: &ScheduleSpec[runtimeTestPayload]{
-			Handle: func(context.Context, runtimeTestPayload) (int, error) { return 0, nil },
+			Handle: func(context.Context, runtimeTestPayload) (int, json.RawMessage, error) { return 0, nil, nil },
 		},
 	}); !errors.Is(err, ErrListenerHandlerConflict) {
 		t.Fatalf("expected ErrListenerHandlerConflict, got %v", err)
@@ -1090,7 +1096,7 @@ func TestValidateListenerDefinitionErrors(t *testing.T) {
 		Topic: topic,
 		Name:  "test.listener",
 		Schedule: &ScheduleSpec[runtimeTestPayload]{
-			Handle: func(context.Context, runtimeTestPayload) (int, error) { return 0, nil },
+			Handle: func(context.Context, runtimeTestPayload) (int, json.RawMessage, error) { return 0, nil, nil },
 		},
 	}); !errors.Is(err, ErrListenerScheduleStateRequired) {
 		t.Fatalf("expected ErrListenerScheduleStateRequired for schedule without state extractor, got %v", err)
@@ -1100,7 +1106,7 @@ func TestValidateListenerDefinitionErrors(t *testing.T) {
 		Topic: topic,
 		Name:  "test.listener",
 		Schedule: &ScheduleSpec[runtimeTestPayload]{
-			Handle: func(context.Context, runtimeTestPayload) (int, error) { return 0, nil },
+			Handle: func(context.Context, runtimeTestPayload) (int, json.RawMessage, error) { return 0, nil, nil },
 			State:  func(runtimeTestPayload) ScheduleState { return ScheduleState{} },
 		},
 	}); !errors.Is(err, ErrListenerScheduleWrapRequired) {
@@ -1128,7 +1134,7 @@ func TestAttachListenerSkipsScheduleInMemory(t *testing.T) {
 		Topic: topic,
 		Name:  "runtime.test.inmemory.schedule.listener",
 		Schedule: &ScheduleSpec[runtimeTestPayload]{
-			Handle: func(context.Context, runtimeTestPayload) (int, error) { return 0, nil },
+			Handle: func(context.Context, runtimeTestPayload) (int, json.RawMessage, error) { return 0, nil, nil },
 			State:  func(runtimeTestPayload) ScheduleState { return ScheduleState{} },
 			Wrap:   func(p runtimeTestPayload, _ ScheduleState) runtimeTestPayload { return p },
 		},
@@ -1177,7 +1183,7 @@ func TestDispatchEnvelopeWithoutCallerLeavesCallerNil(t *testing.T) {
 		t.Fatalf("failed to encode payload: %v", err)
 	}
 
-	err = runtime.dispatchEnvelope(context.Background(), Envelope{
+	_, err = runtime.dispatchEnvelope(context.Background(), Envelope{
 		ID:      NewEventID(),
 		Topic:   topic.Name,
 		Payload: encodedPayload,
@@ -1231,7 +1237,7 @@ func TestDispatchEnvelopeCallerHookSuppliesCaller(t *testing.T) {
 		t.Fatalf("failed to encode payload: %v", err)
 	}
 
-	if err := runtime.dispatchEnvelope(context.Background(), Envelope{
+	if _, err := runtime.dispatchEnvelope(context.Background(), Envelope{
 		ID:      NewEventID(),
 		Topic:   topic.Name,
 		Payload: encodedPayload,
@@ -1272,7 +1278,7 @@ func TestDispatchEnvelopeGatedListenerSkipsSilently(t *testing.T) {
 		t.Fatalf("failed to encode payload: %v", err)
 	}
 
-	if err := runtime.dispatchEnvelope(context.Background(), Envelope{
+	if _, err := runtime.dispatchEnvelope(context.Background(), Envelope{
 		ID:              NewEventID(),
 		Topic:           topic.Name,
 		Payload:         encodedPayload,
@@ -1645,7 +1651,7 @@ func TestEmitReturnsTopicNotFoundError(t *testing.T) {
 func TestDispatchEnvelopeReturnsTopicNotFoundError(t *testing.T) {
 	runtime := newTestGala(t, nil)
 
-	err := runtime.dispatchEnvelope(context.Background(), Envelope{
+	_, err := runtime.dispatchEnvelope(context.Background(), Envelope{
 		ID:      NewEventID(),
 		Topic:   TopicName("missing.topic"),
 		Payload: []byte(`{"message":"test"}`),
@@ -1684,7 +1690,7 @@ func TestDispatchEnvelopeSkipsListenersWithMismatchedOperation(t *testing.T) {
 		t.Fatalf("failed to encode payload: %v", err)
 	}
 
-	if err := runtime.dispatchEnvelope(context.Background(), Envelope{
+	if _, err := runtime.dispatchEnvelope(context.Background(), Envelope{
 		ID:      NewEventID(),
 		Topic:   topic.Name,
 		Payload: encodedPayload,

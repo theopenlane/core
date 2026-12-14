@@ -253,7 +253,7 @@ func Name(v string) predicate.Risk {
 }
 
 // Score applies equality check predicate on the "score" field. It's identical to ScoreEQ.
-func Score(v int) predicate.Risk {
+func Score(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldEQ(FieldScore, v))
 }
 
@@ -308,7 +308,7 @@ func NextReviewDueAt(v models.DateTime) predicate.Risk {
 }
 
 // ResidualScore applies equality check predicate on the "residual_score" field. It's identical to ResidualScoreEQ.
-func ResidualScore(v int) predicate.Risk {
+func ResidualScore(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldEQ(FieldResidualScore, v))
 }
 
@@ -3043,42 +3043,42 @@ func LikelihoodNotNil() predicate.Risk {
 }
 
 // ScoreEQ applies the EQ predicate on the "score" field.
-func ScoreEQ(v int) predicate.Risk {
+func ScoreEQ(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldEQ(FieldScore, v))
 }
 
 // ScoreNEQ applies the NEQ predicate on the "score" field.
-func ScoreNEQ(v int) predicate.Risk {
+func ScoreNEQ(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldNEQ(FieldScore, v))
 }
 
 // ScoreIn applies the In predicate on the "score" field.
-func ScoreIn(vs ...int) predicate.Risk {
+func ScoreIn(vs ...float64) predicate.Risk {
 	return predicate.Risk(sql.FieldIn(FieldScore, vs...))
 }
 
 // ScoreNotIn applies the NotIn predicate on the "score" field.
-func ScoreNotIn(vs ...int) predicate.Risk {
+func ScoreNotIn(vs ...float64) predicate.Risk {
 	return predicate.Risk(sql.FieldNotIn(FieldScore, vs...))
 }
 
 // ScoreGT applies the GT predicate on the "score" field.
-func ScoreGT(v int) predicate.Risk {
+func ScoreGT(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldGT(FieldScore, v))
 }
 
 // ScoreGTE applies the GTE predicate on the "score" field.
-func ScoreGTE(v int) predicate.Risk {
+func ScoreGTE(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldGTE(FieldScore, v))
 }
 
 // ScoreLT applies the LT predicate on the "score" field.
-func ScoreLT(v int) predicate.Risk {
+func ScoreLT(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldLT(FieldScore, v))
 }
 
 // ScoreLTE applies the LTE predicate on the "score" field.
-func ScoreLTE(v int) predicate.Risk {
+func ScoreLTE(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldLTE(FieldScore, v))
 }
 
@@ -3758,42 +3758,42 @@ func NextReviewDueAtNotNil() predicate.Risk {
 }
 
 // ResidualScoreEQ applies the EQ predicate on the "residual_score" field.
-func ResidualScoreEQ(v int) predicate.Risk {
+func ResidualScoreEQ(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldEQ(FieldResidualScore, v))
 }
 
 // ResidualScoreNEQ applies the NEQ predicate on the "residual_score" field.
-func ResidualScoreNEQ(v int) predicate.Risk {
+func ResidualScoreNEQ(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldNEQ(FieldResidualScore, v))
 }
 
 // ResidualScoreIn applies the In predicate on the "residual_score" field.
-func ResidualScoreIn(vs ...int) predicate.Risk {
+func ResidualScoreIn(vs ...float64) predicate.Risk {
 	return predicate.Risk(sql.FieldIn(FieldResidualScore, vs...))
 }
 
 // ResidualScoreNotIn applies the NotIn predicate on the "residual_score" field.
-func ResidualScoreNotIn(vs ...int) predicate.Risk {
+func ResidualScoreNotIn(vs ...float64) predicate.Risk {
 	return predicate.Risk(sql.FieldNotIn(FieldResidualScore, vs...))
 }
 
 // ResidualScoreGT applies the GT predicate on the "residual_score" field.
-func ResidualScoreGT(v int) predicate.Risk {
+func ResidualScoreGT(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldGT(FieldResidualScore, v))
 }
 
 // ResidualScoreGTE applies the GTE predicate on the "residual_score" field.
-func ResidualScoreGTE(v int) predicate.Risk {
+func ResidualScoreGTE(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldGTE(FieldResidualScore, v))
 }
 
 // ResidualScoreLT applies the LT predicate on the "residual_score" field.
-func ResidualScoreLT(v int) predicate.Risk {
+func ResidualScoreLT(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldLT(FieldResidualScore, v))
 }
 
 // ResidualScoreLTE applies the LTE predicate on the "residual_score" field.
-func ResidualScoreLTE(v int) predicate.Risk {
+func ResidualScoreLTE(v float64) predicate.Risk {
 	return predicate.Risk(sql.FieldLTE(FieldResidualScore, v))
 }
 
@@ -3805,6 +3805,86 @@ func ResidualScoreIsNil() predicate.Risk {
 // ResidualScoreNotNil applies the NotNil predicate on the "residual_score" field.
 func ResidualScoreNotNil() predicate.Risk {
 	return predicate.Risk(sql.FieldNotNull(FieldResidualScore))
+}
+
+// ResidualImpactEQ applies the EQ predicate on the "residual_impact" field.
+func ResidualImpactEQ(v enums.RiskImpact) predicate.Risk {
+	vc := v
+	return predicate.Risk(sql.FieldEQ(FieldResidualImpact, vc))
+}
+
+// ResidualImpactNEQ applies the NEQ predicate on the "residual_impact" field.
+func ResidualImpactNEQ(v enums.RiskImpact) predicate.Risk {
+	vc := v
+	return predicate.Risk(sql.FieldNEQ(FieldResidualImpact, vc))
+}
+
+// ResidualImpactIn applies the In predicate on the "residual_impact" field.
+func ResidualImpactIn(vs ...enums.RiskImpact) predicate.Risk {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Risk(sql.FieldIn(FieldResidualImpact, v...))
+}
+
+// ResidualImpactNotIn applies the NotIn predicate on the "residual_impact" field.
+func ResidualImpactNotIn(vs ...enums.RiskImpact) predicate.Risk {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Risk(sql.FieldNotIn(FieldResidualImpact, v...))
+}
+
+// ResidualImpactIsNil applies the IsNil predicate on the "residual_impact" field.
+func ResidualImpactIsNil() predicate.Risk {
+	return predicate.Risk(sql.FieldIsNull(FieldResidualImpact))
+}
+
+// ResidualImpactNotNil applies the NotNil predicate on the "residual_impact" field.
+func ResidualImpactNotNil() predicate.Risk {
+	return predicate.Risk(sql.FieldNotNull(FieldResidualImpact))
+}
+
+// ResidualLikelihoodEQ applies the EQ predicate on the "residual_likelihood" field.
+func ResidualLikelihoodEQ(v enums.RiskLikelihood) predicate.Risk {
+	vc := v
+	return predicate.Risk(sql.FieldEQ(FieldResidualLikelihood, vc))
+}
+
+// ResidualLikelihoodNEQ applies the NEQ predicate on the "residual_likelihood" field.
+func ResidualLikelihoodNEQ(v enums.RiskLikelihood) predicate.Risk {
+	vc := v
+	return predicate.Risk(sql.FieldNEQ(FieldResidualLikelihood, vc))
+}
+
+// ResidualLikelihoodIn applies the In predicate on the "residual_likelihood" field.
+func ResidualLikelihoodIn(vs ...enums.RiskLikelihood) predicate.Risk {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Risk(sql.FieldIn(FieldResidualLikelihood, v...))
+}
+
+// ResidualLikelihoodNotIn applies the NotIn predicate on the "residual_likelihood" field.
+func ResidualLikelihoodNotIn(vs ...enums.RiskLikelihood) predicate.Risk {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Risk(sql.FieldNotIn(FieldResidualLikelihood, v...))
+}
+
+// ResidualLikelihoodIsNil applies the IsNil predicate on the "residual_likelihood" field.
+func ResidualLikelihoodIsNil() predicate.Risk {
+	return predicate.Risk(sql.FieldIsNull(FieldResidualLikelihood))
+}
+
+// ResidualLikelihoodNotNil applies the NotNil predicate on the "residual_likelihood" field.
+func ResidualLikelihoodNotNil() predicate.Risk {
+	return predicate.Risk(sql.FieldNotNull(FieldResidualLikelihood))
 }
 
 // RiskDecisionEQ applies the EQ predicate on the "risk_decision" field.

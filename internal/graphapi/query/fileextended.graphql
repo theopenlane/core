@@ -1,0 +1,6 @@
+query GetFileDownloadURL($fileId: ID!) {
+  file(id: $fileId) {
+    id
+    downloadURL
+  }
+}

@@ -325,6 +325,7 @@ func (WorkflowInstance) Annotations() []schema.Annotation {
 		entfga.SelfAccessChecks(),
 		entgql.Skip(entgql.SkipMutationCreateInput, entgql.SkipMutationUpdateInput),
 		entx.FGACrudSkip(entx.SkipAll),
+		entx.DirectWrite(),
 		history.Annotations{
 			Exclude: true,
 		},

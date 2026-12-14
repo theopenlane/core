@@ -450,7 +450,10 @@ data:
           {{- $mapValue := (.Values.openlane.coreConfiguration.auth.token.apitokens.keys | default (dict)) }}
           {{- if gt (len $mapValue) 0 }}
           keys:
-          {{- toYaml $mapValue | nindent 12 }}
+          {{- range $mapKey, $mapEntry := $mapValue }}
+            {{ $mapKey }}:
+            {{- toYaml (omit $mapEntry "secret") | nindent 14 }}
+          {{- end }}
           {{- end }}
           {{- if .Values.openlane.coreConfiguration.auth.token.apitokens.secretsize }}
           secretsize: {{ .Values.openlane.coreConfiguration.auth.token.apitokens.secretsize }}
@@ -585,6 +588,31 @@ data:
         {{- end }}
         {{- if .Values.openlane.coreConfiguration.auth.supportaccess.alloweddomain }}
         alloweddomain: {{ .Values.openlane.coreConfiguration.auth.supportaccess.alloweddomain | quote }}
+        {{- end }}
+      {{- end }}
+      {{- if .Values.openlane.coreConfiguration.auth.oauthserver }}
+      oauthserver:
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.auth.oauthserver.enabled) }}
+        enabled: {{ .Values.openlane.coreConfiguration.auth.oauthserver.enabled }}
+        {{- end }}
+        {{- $mapValue := (.Values.openlane.coreConfiguration.auth.oauthserver.apps | default (dict)) }}
+        {{- if gt (len $mapValue) 0 }}
+        apps:
+        {{- range $mapKey, $mapEntry := $mapValue }}
+          {{ $mapKey }}:
+          {{- toYaml (omit $mapEntry "introspectionsecret") | nindent 12 }}
+        {{- end }}
+        {{- end }}
+        {{- $mapValue := (.Values.openlane.coreConfiguration.auth.oauthserver.clients | default (dict)) }}
+        {{- if gt (len $mapValue) 0 }}
+        clients:
+        {{- toYaml $mapValue | nindent 10 }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.auth.oauthserver.registeredclientsonly) }}
+        registeredclientsonly: {{ .Values.openlane.coreConfiguration.auth.oauthserver.registeredclientsonly }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.auth.oauthserver.apiapp }}
+        apiapp: {{ .Values.openlane.coreConfiguration.auth.oauthserver.apiapp | quote }}
         {{- end }}
       {{- end }}
     {{- end }}

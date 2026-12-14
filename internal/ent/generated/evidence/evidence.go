@@ -166,13 +166,11 @@ const (
 	// ControlObjectivesInverseTable is the table name for the ControlObjective entity.
 	// It exists in this package in order to avoid circular dependency with the "controlobjective" package.
 	ControlObjectivesInverseTable = "control_objectives"
-	// ControlImplementationsTable is the table that holds the control_implementations relation/edge.
-	ControlImplementationsTable = "control_implementations"
+	// ControlImplementationsTable is the table that holds the control_implementations relation/edge. The primary key declared below.
+	ControlImplementationsTable = "evidence_control_implementations"
 	// ControlImplementationsInverseTable is the table name for the ControlImplementation entity.
 	// It exists in this package in order to avoid circular dependency with the "controlimplementation" package.
 	ControlImplementationsInverseTable = "control_implementations"
-	// ControlImplementationsColumn is the table column denoting the control_implementations relation/edge.
-	ControlImplementationsColumn = "evidence_control_implementations"
 	// InternalPoliciesTable is the table that holds the internal_policies relation/edge.
 	InternalPoliciesTable = "internal_policies"
 	// InternalPoliciesInverseTable is the table name for the InternalPolicy entity.
@@ -277,6 +275,9 @@ var (
 	// ControlObjectivesPrimaryKey and ControlObjectivesColumn2 are the table columns denoting the
 	// primary key for the control_objectives relation (M2M).
 	ControlObjectivesPrimaryKey = []string{"evidence_id", "control_objective_id"}
+	// ControlImplementationsPrimaryKey and ControlImplementationsColumn2 are the table columns denoting the
+	// primary key for the control_implementations relation (M2M).
+	ControlImplementationsPrimaryKey = []string{"evidence_id", "control_implementation_id"}
 	// FilesPrimaryKey and FilesColumn2 are the table columns denoting the
 	// primary key for the files relation (M2M).
 	FilesPrimaryKey = []string{"evidence_id", "file_id"}
@@ -805,7 +806,7 @@ func newControlImplementationsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ControlImplementationsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, ControlImplementationsTable, ControlImplementationsColumn),
+		sqlgraph.Edge(sqlgraph.M2M, false, ControlImplementationsTable, ControlImplementationsPrimaryKey...),
 	)
 }
 func newInternalPoliciesStep() *sqlgraph.Step {

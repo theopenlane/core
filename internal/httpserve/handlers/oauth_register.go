@@ -15,10 +15,11 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	models "github.com/theopenlane/core/common/openapi"
+	"github.com/theopenlane/logx"
+
 	"github.com/theopenlane/core/v2/internal/ent/privacy/token"
 	entval "github.com/theopenlane/core/v2/internal/ent/validator"
 	sso "github.com/theopenlane/core/v2/pkg/ssoutils"
-	"github.com/theopenlane/logx"
 )
 
 // OauthRegister returns the TokenResponse for a verified authenticated external oauth user
@@ -54,12 +55,6 @@ func (h *Handler) OauthRegister(ctx echo.Context) error {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
-	// apply the same sso enforcement as the password and passkey logins before anything is minted
-	orgStatus := h.orgEnforcementsForUser(auth.WithInternalReadContext(reqCtx), user.Email)
-	if orgStatus != nil && orgStatus.Enforced {
-		return ctx.Redirect(http.StatusFound, sso.SSOLogin(ctx.Echo(), orgStatus.OrganizationID))
-	}
-
 	// set user to verified
 	if !user.Edges.Setting.EmailConfirmed {
 		if err := h.setEmailConfirmed(ctxWithToken, user); err != nil {
@@ -69,11 +64,32 @@ func (h *Handler) OauthRegister(ctx echo.Context) error {
 		}
 	}
 
+	readCtx := auth.WithInternalReadContext(reqCtx)
+
+	orgID := in.OrgID
+	if orgID == "" {
+		orgID, err = h.getUserDefaultOrgID(readCtx, user.ID)
+		if err != nil {
+			return h.InternalServerError(ctx, ErrProcessingRequest)
+		}
+	}
+
+	orgStatus, err := h.fetchSSOStatus(readCtx, orgID, user.ID)
+	if err != nil {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to resolve sso enforcement for user")
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	if orgStatus.Enforced {
+		return ctx.Redirect(http.StatusFound, sso.SSOLogin(ctx.Echo(), orgID))
+	}
+
 	switch {
 	case user.Edges.Setting.IsTfaEnabled:
-		return h.startTFAAuthentication(ctx, user.ID, "")
-	case orgStatus != nil && orgStatus.OrgTFAEnforced:
-		return h.startTFAEnrollment(ctx, user, "")
+		return h.startTFAAuthentication(ctx, user.ID, in.OrgID)
+	case orgStatus.OrgTFAEnforced:
+		return h.startTFAEnrollment(ctx, user, in.OrgID)
 	}
 
 	// create claims for verified user, with the user as the caller so the org access check runs

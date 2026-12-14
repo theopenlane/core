@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
 )
@@ -18,6 +19,11 @@ type riverTestInsertClient struct {
 	lastOpts *river.InsertOpts
 	result   *rivertype.JobInsertResult
 	err      error
+}
+
+// InsertTx records call metadata the same way Insert does
+func (c *riverTestInsertClient) InsertTx(ctx context.Context, _ pgx.Tx, args river.JobArgs, opts *river.InsertOpts) (*rivertype.JobInsertResult, error) {
+	return c.Insert(ctx, args, opts)
 }
 
 // Insert records call metadata and returns the configured error
@@ -133,7 +139,7 @@ func TestRiverDispatcherReportsDuplicateHolder(t *testing.T) {
 	}}
 	runtime := newDispatchTestGala(client)
 
-	result, err := runtime.insertEnvelope(context.Background(), Envelope{
+	result, err := runtime.insertEnvelope(context.Background(), nil, Envelope{
 		Topic: TopicName("mutation.gala.test.duplicate_holder"),
 		Headers: Headers{
 			Kind:      Mutation.Kind(),

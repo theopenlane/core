@@ -97,21 +97,21 @@ type RiskThreshold struct {
 }
 
 const (
-	defaultRiskVeryLowMaxScore  = 3
-	defaultRiskLowMaxScore      = 5
-	defaultRiskMediumMaxScore   = 11
-	defaultRiskHighMaxScore     = 15
-	defaultRiskCriticalMaxScore = 20
+	DefaultRiskVeryLowMaxScore  = 3
+	DefaultRiskLowMaxScore      = 5
+	DefaultRiskMediumMaxScore   = 11
+	DefaultRiskHighMaxScore     = 15
+	DefaultRiskCriticalMaxScore = 20
 )
 
 // DefaultRiskThresholds defines the system-default risk rating bands
 var DefaultRiskThresholds = []RiskThreshold{
 	{Rating: enums.VendorRiskRatingNone, MaxScore: 0},
-	{Rating: enums.VendorRiskRatingVeryLow, MaxScore: defaultRiskVeryLowMaxScore},
-	{Rating: enums.VendorRiskRatingLow, MaxScore: defaultRiskLowMaxScore},
-	{Rating: enums.VendorRiskRatingMedium, MaxScore: defaultRiskMediumMaxScore},
-	{Rating: enums.VendorRiskRatingHigh, MaxScore: defaultRiskHighMaxScore},
-	{Rating: enums.VendorRiskRatingCritical, MaxScore: defaultRiskCriticalMaxScore},
+	{Rating: enums.VendorRiskRatingVeryLow, MaxScore: DefaultRiskVeryLowMaxScore},
+	{Rating: enums.VendorRiskRatingLow, MaxScore: DefaultRiskLowMaxScore},
+	{Rating: enums.VendorRiskRatingMedium, MaxScore: DefaultRiskMediumMaxScore},
+	{Rating: enums.VendorRiskRatingHigh, MaxScore: DefaultRiskHighMaxScore},
+	{Rating: enums.VendorRiskRatingCritical, MaxScore: DefaultRiskCriticalMaxScore},
 }
 
 // RiskThresholdsConfig is stored as a JSON field on VendorScoringConfig.

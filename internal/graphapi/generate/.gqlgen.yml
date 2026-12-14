@@ -191,6 +191,9 @@ models:
   RiskThresholdsConfig:
     model:
       - github.com/theopenlane/core/common/models.RiskThresholdsConfig
+  RiskScoringMatrix:
+    model:
+      - github.com/theopenlane/core/common/models.RiskScoringMatrix
   TemplateContextEntry:
     model:
       - github.com/theopenlane/core/common/models.TemplateContextEntry

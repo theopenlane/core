@@ -1,6 +1,7 @@
 package handlers_test
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
@@ -32,6 +33,7 @@ import (
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
@@ -346,6 +348,67 @@ func TestSSOInitiateHandler(t *testing.T) {
 	missingRec := httptest.NewRecorder()
 	suite.e.ServeHTTP(missingRec, missingReq)
 	assert.Check(t, is.Equal(http.StatusNotFound, missingRec.Code))
+}
+
+func TestSSOTestHandler(t *testing.T) {
+	suite := suite.setupParallelTest(t)
+	suite.registerTestHandler(http.MethodPost, "v1/sso/test", suite.h.SSOTestHandler)
+
+	owner := suite.userBuilder(t.Context())
+	member := suite.orgMemberBuilder(t, t.Context(), owner, enums.RoleMember)
+	oidc := newMockOIDCServer(t)
+	defer oidc.Close()
+
+	assert.NilError(t, suite.db.OrganizationSetting.Update().
+		Where(organizationsetting.OrganizationID(owner.OrganizationID)).
+		SetOidcDiscoveryEndpoint(oidc.server.URL+"/.well-known/openid-configuration").
+		SetIdentityProviderClientID("client").
+		SetIdentityProviderClientSecret("secret").
+		Exec(owner.UserCtx))
+
+	tt := []struct {
+		name           string
+		ctx            context.Context
+		expectedStatus int
+	}{
+		{
+			name:           "unauthenticated user cannot verify sso connection",
+			ctx:            t.Context(),
+			expectedStatus: http.StatusUnauthorized,
+		},
+		{
+			name:           "unauthorized member cannot verify sso connection",
+			ctx:            member.UserCtx,
+			expectedStatus: http.StatusForbidden,
+		},
+		{
+			name:           "owner can verify sso connection",
+			ctx:            auth.NewTestContextWithOrgID(owner.ID, owner.OrganizationID),
+			expectedStatus: http.StatusOK,
+		},
+	}
+
+	for _, tc := range tt {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodPost, "/v1/sso/test", nil)
+			rec := httptest.NewRecorder()
+			suite.e.ServeHTTP(rec, req.WithContext(tc.ctx))
+			assert.Assert(t, is.Equal(tc.expectedStatus, rec.Code))
+
+			if tc.expectedStatus != http.StatusOK {
+				return
+			}
+
+			var out models.SSOLoginResponse
+			assert.NilError(t, json.NewDecoder(rec.Body).Decode(&out))
+
+			assert.Check(t, out.Success)
+
+			redirect, err := url.Parse(out.RedirectURI)
+			assert.NilError(t, err)
+			assert.Check(t, is.Equal(oidc.server.URL+"/auth", redirect.Scheme+"://"+redirect.Host+redirect.Path))
+		})
+	}
 }
 
 func TestSSOLoginAndCallback(t *testing.T) {

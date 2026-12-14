@@ -191,7 +191,7 @@ func (_u *RiskHistoryUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		_spec.ClearField(riskhistory.FieldLikelihood, field.TypeEnum)
 	}
 	if _u.mutation.ScoreCleared() {
-		_spec.ClearField(riskhistory.FieldScore, field.TypeInt)
+		_spec.ClearField(riskhistory.FieldScore, field.TypeFloat64)
 	}
 	if _u.mutation.MitigationCleared() {
 		_spec.ClearField(riskhistory.FieldMitigation, field.TypeString)
@@ -236,7 +236,13 @@ func (_u *RiskHistoryUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		_spec.ClearField(riskhistory.FieldNextReviewDueAt, field.TypeTime)
 	}
 	if _u.mutation.ResidualScoreCleared() {
-		_spec.ClearField(riskhistory.FieldResidualScore, field.TypeInt)
+		_spec.ClearField(riskhistory.FieldResidualScore, field.TypeFloat64)
+	}
+	if _u.mutation.ResidualImpactCleared() {
+		_spec.ClearField(riskhistory.FieldResidualImpact, field.TypeEnum)
+	}
+	if _u.mutation.ResidualLikelihoodCleared() {
+		_spec.ClearField(riskhistory.FieldResidualLikelihood, field.TypeEnum)
 	}
 	if _u.mutation.RiskDecisionCleared() {
 		_spec.ClearField(riskhistory.FieldRiskDecision, field.TypeEnum)
@@ -453,7 +459,7 @@ func (_u *RiskHistoryUpdateOne) sqlSave(ctx context.Context) (_node *RiskHistory
 		_spec.ClearField(riskhistory.FieldLikelihood, field.TypeEnum)
 	}
 	if _u.mutation.ScoreCleared() {
-		_spec.ClearField(riskhistory.FieldScore, field.TypeInt)
+		_spec.ClearField(riskhistory.FieldScore, field.TypeFloat64)
 	}
 	if _u.mutation.MitigationCleared() {
 		_spec.ClearField(riskhistory.FieldMitigation, field.TypeString)
@@ -498,7 +504,13 @@ func (_u *RiskHistoryUpdateOne) sqlSave(ctx context.Context) (_node *RiskHistory
 		_spec.ClearField(riskhistory.FieldNextReviewDueAt, field.TypeTime)
 	}
 	if _u.mutation.ResidualScoreCleared() {
-		_spec.ClearField(riskhistory.FieldResidualScore, field.TypeInt)
+		_spec.ClearField(riskhistory.FieldResidualScore, field.TypeFloat64)
+	}
+	if _u.mutation.ResidualImpactCleared() {
+		_spec.ClearField(riskhistory.FieldResidualImpact, field.TypeEnum)
+	}
+	if _u.mutation.ResidualLikelihoodCleared() {
+		_spec.ClearField(riskhistory.FieldResidualLikelihood, field.TypeEnum)
 	}
 	if _u.mutation.RiskDecisionCleared() {
 		_spec.ClearField(riskhistory.FieldRiskDecision, field.TypeEnum)

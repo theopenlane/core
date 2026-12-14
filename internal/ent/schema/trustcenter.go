@@ -22,6 +22,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
+	"github.com/theopenlane/core/v2/internal/graphapi/directives"
 )
 
 const (
@@ -73,12 +74,21 @@ func (TrustCenter) Fields() []ent.Field {
 			Optional(),
 		field.String("pirsch_domain_id").
 			Comment("Pirsch domain ID").
+			Annotations(
+				directives.ReadOnlyDirectiveAnnotation,
+			).
 			Optional(),
 		field.String("pirsch_identification_code").
 			Comment("Pirsch ID code").
+			Annotations(
+				directives.ReadOnlyDirectiveAnnotation,
+			).
 			Optional(),
 		field.String("pirsch_access_link").
 			Comment("Pirsch access link").
+			Annotations(
+				directives.ReadOnlyDirectiveAnnotation,
+			).
 			Validate(validator.ValidateURL()).
 			Optional(),
 		field.Enum("preview_status").
@@ -112,24 +122,18 @@ func (t TrustCenter) Mixin() []ent.Mixin {
 func (t TrustCenter) Edges() []ent.Edge {
 	return []ent.Edge{
 		uniqueEdgeTo(&edgeDefinition{
-			fromSchema: t,
-			edgeSchema: CustomDomain{},
-			field:      "custom_domain_id",
-			required:   false,
-			immutable:  false,
-			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(CustomDomain{}.Name()),
-			},
+			fromSchema:    t,
+			edgeSchema:    CustomDomain{},
+			field:         "custom_domain_id",
+			required:      false,
+			immutable:     false,
 			cascadeDelete: "TrustCenterID",
 		}),
 		uniqueEdgeTo(&edgeDefinition{
-			fromSchema: t,
-			t:          CustomDomain.Type,
-			name:       "preview_domain",
-			field:      "preview_domain_id",
-			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(CustomDomain{}.Name()),
-			},
+			fromSchema:    t,
+			t:             CustomDomain.Type,
+			name:          "preview_domain",
+			field:         "preview_domain_id",
 			cascadeDelete: "TrustCenterID",
 		}),
 		uniqueEdgeTo(&edgeDefinition{
@@ -190,13 +194,10 @@ func (t TrustCenter) Edges() []ent.Edge {
 			cascadeDelete: "TrustCenter",
 		}),
 		edgeToWithPagination(&edgeDefinition{
-			fromSchema: t,
-			name:       "posts",
-			t:          Note.Type,
-			comment:    "posts for the trust center feed",
-			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(Note{}.Name()),
-			},
+			fromSchema:    t,
+			name:          "posts",
+			t:             Note.Type,
+			comment:       "posts for the trust center feed",
 			cascadeDelete: "TrustCenter",
 		}),
 		edgeToWithPagination(&edgeDefinition{

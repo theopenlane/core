@@ -9,7 +9,9 @@ import (
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 
 	"github.com/samber/lo"
+	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
+	"github.com/theopenlane/newman"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
@@ -19,6 +21,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/sharelinkaccessevent"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
+	emaildef "github.com/theopenlane/core/v2/internal/integrations/definitions/email"
 	coreutils "github.com/theopenlane/core/v2/internal/testutils"
 	"github.com/theopenlane/core/v2/pkg/objects/storage/proxy"
 )
@@ -200,6 +203,43 @@ func TestQueryShareLink(t *testing.T) {
 		resp, err := suite.Client.API.GetAllShareLinks(th.SharedAdminUser.UserCtx, nil, nil, nil, nil, nil)
 		assert.NilError(t, err)
 		assert.Check(t, resp.ShareLinks.TotalCount > 0)
+	})
+
+	t.Run("Get with an api token holding every scope", func(t *testing.T) {
+		resp, err := suite.Client.APIWithToken.GetShareLinkByID(context.Background(), shareLinkID)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(shareLinkID, resp.ShareLink.ID))
+
+		file := seedStoredFile(t, th.SharedTestUser1, storagetypes.R2Provider)
+
+		tokenCtx := suite.SetupAPITokenContext(th.SharedTestUser1.UserCtx, t, th.SharedTestUser1.OrganizationID)
+
+		caller, ok := auth.CallerFromContext(tokenCtx)
+		assert.Assert(t, ok)
+
+		// sharing a file takes edit access to it, which a token has on the files it uploads
+		tuple := fgax.GetTupleKey(fgax.TupleRequest{
+			SubjectID:   caller.SubjectID,
+			SubjectType: auth.ServiceSubjectType,
+			ObjectID:    file.ID,
+			ObjectType:  "file",
+			Relation:    fgax.EditorRelation,
+		})
+
+		_, err = suite.Client.DB.Authz.WriteTupleKeys(th.SharedTestUser1.UserCtx, []fgax.TupleKey{tuple}, nil)
+		assert.NilError(t, err)
+
+		created, err := suite.Client.API.CreateShareLink(tokenCtx, testclient.CreateShareLinkInput{FileIDs: []string{file.ID}})
+		assert.NilError(t, err)
+
+		tokenLinkID := created.CreateShareLink.ShareLink.ID
+
+		resp, err = suite.Client.API.GetShareLinkByID(tokenCtx, tokenLinkID)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(tokenLinkID, resp.ShareLink.ID))
+		assert.Check(t, is.Equal(int64(0), resp.ShareLink.ShareLinkAccessEvents.TotalCount))
+
+		(&th.Cleanup[*generated.ShareLinkDeleteOne]{Client: suite.Client.DB.ShareLink, ID: tokenLinkID}).MustDelete(th.SharedTestUser1.UserCtx, t)
 	})
 
 	(&th.Cleanup[*generated.ShareLinkDeleteOne]{Client: suite.Client.DB.ShareLink, ID: shareLinkID}).MustDelete(th.SharedTestUser1.UserCtx, t)
@@ -437,6 +477,54 @@ func TestMutationCreateShareLink(t *testing.T) {
 	}
 }
 
+func TestMutationCreateShareLinkNotifyRecipients(t *testing.T) {
+	enableExternalSharing(t, th.SharedTestUser1)
+
+	file := seedStoredFile(t, th.SharedTestUser1, storagetypes.R2Provider)
+
+	client, ok := suite.IntegrationsRT.Registry().RuntimeClient(emaildef.DefinitionID.ID())
+	assert.Assert(t, ok, "email runtime client not found")
+
+	sender := emaildef.MockSenderFromClient(client)
+	assert.Assert(t, sender != nil, "mock sender not found")
+
+	testCases := []struct {
+		name           string
+		recipient      string
+		notify         *bool
+		expectedEmails int
+	}{
+		{name: "recipients are emailed when asked", recipient: "notified@example.com", notify: lo.ToPtr(true), expectedEmails: 1},
+		{name: "recipients are not emailed by default", recipient: "unasked@example.com"},
+		{name: "recipients are not emailed when declined", recipient: "declined@example.com", notify: lo.ToPtr(false)},
+	}
+
+	for _, tc := range testCases {
+		t.Run("Create "+tc.name, func(t *testing.T) {
+			resp, err := suite.Client.API.CreateShareLink(th.SharedTestUser1.UserCtx, testclient.CreateShareLinkInput{
+				FileIDs:          []string{file.ID},
+				RecipientEmails:  []string{tc.recipient},
+				NotifyRecipients: tc.notify,
+			})
+			assert.NilError(t, err)
+
+			link := resp.CreateShareLink.ShareLink
+
+			assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))
+
+			// the sender is shared with every other test, so only the emails to this recipient are counted
+			emails := lo.Filter(sender.Messages(), func(msg *newman.EmailMessage, _ int) bool { return lo.Contains(msg.To, tc.recipient) })
+			assert.Assert(t, is.Len(emails, tc.expectedEmails))
+
+			for _, email := range emails {
+				assert.Check(t, strings.Contains(email.Text+email.HTML, link.ID), "the email carries the share url")
+			}
+
+			(&th.Cleanup[*generated.ShareLinkDeleteOne]{Client: suite.Client.DB.ShareLink, ID: link.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+		})
+	}
+}
+
 func TestMutationUpdateShareLink(t *testing.T) {
 	shareLinkID := seedShareLinkWithUses(t, th.SharedTestUser1, lo.ToPtr(shareLinkSingleUse))
 	directLinkID := seedShareLink(t, th.SharedTestUser1)
@@ -563,6 +651,10 @@ func TestQueryShareLinkAccessEvents(t *testing.T) {
 
 		_, err = suite.Client.API.GetShareLinkByID(th.SharedViewOnlyUser.UserCtx, shareLinkID)
 		assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
+
+		resp, err = suite.Client.APIWithToken.GetShareLinkByID(context.Background(), shareLinkID)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(int64(1), resp.ShareLink.ShareLinkAccessEvents.TotalCount))
 	})
 
 	(&th.Cleanup[*generated.ShareLinkDeleteOne]{Client: suite.Client.DB.ShareLink, ID: shareLinkID}).MustDelete(th.SharedTestUser1.UserCtx, t)

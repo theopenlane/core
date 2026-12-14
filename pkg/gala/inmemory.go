@@ -2,7 +2,9 @@ package gala
 
 import (
 	"context"
+	"errors"
 
+	"github.com/samber/lo"
 	"github.com/theopenlane/logx"
 )
 
@@ -26,12 +28,20 @@ func newInMemoryGala(config Config) (*Gala, error) {
 // dispatchInMemory submits the envelope to the in-memory pool, dispatching inline when no
 // pool is configured
 func (g *Gala) dispatchInMemory(ctx context.Context, envelope Envelope) error {
+	run := func() error {
+		ended, err := g.dispatchEnvelope(ctx, envelope, inMemoryLastAttempt)
+
+		return errors.Join(append([]error{err}, lo.Map(ended, func(next Envelope, _ int) error {
+			return g.dispatchInMemory(ctx, next)
+		})...)...)
+	}
+
 	if g.inMemoryPool == nil {
-		return g.dispatchEnvelope(ctx, envelope, inMemoryLastAttempt)
+		return run()
 	}
 
 	g.inMemoryPool.Submit(func() {
-		if err := g.dispatchEnvelope(ctx, envelope, inMemoryLastAttempt); err != nil {
+		if err := run(); err != nil {
 			logx.FromContext(ctx).Warn().Err(err).Str("event_id", string(envelope.ID)).Str("topic", string(envelope.Topic)).Msg("gala in-memory listener dispatch failed")
 		}
 	})

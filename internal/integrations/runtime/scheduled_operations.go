@@ -2,6 +2,7 @@ package runtime
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 
 	"github.com/theopenlane/core/common/enums"
@@ -13,26 +14,26 @@ import (
 	"github.com/theopenlane/utils/jsonx"
 )
 
-// handleScheduledCycle executes one runtime-bound scheduled operation cycle inline
-func (r *Runtime) handleScheduledCycle(ctx context.Context, envelope operations.ReconcileEnvelope) (int, error) {
+// handleScheduledCycle executes one runtime-bound scheduled operation cycle inline and returns the operation's response
+func (r *Runtime) handleScheduledCycle(ctx context.Context, envelope operations.ReconcileEnvelope) (int, json.RawMessage, error) {
 	src := types.IntegrationSourceFrom(envelope.OperationContext)
 
 	operation, err := r.Registry().Operation(src.DefinitionID, envelope.Operation)
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed retrieving operation from registry")
 
-		return 0, err
+		return 0, nil, err
 	}
 
 	if operation.DisabledFor(nil) {
-		return 0, operations.ErrOperationDisabled
+		return 0, nil, operations.ErrOperationDisabled
 	}
 
 	response, err := r.executeOperationInline(ctx, nil, src.DefinitionID, operation, nil)
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("scheduled operation cycle failed")
 
-		return 0, err
+		return 0, nil, err
 	}
 
 	var processed int
@@ -41,20 +42,20 @@ func (r *Runtime) handleScheduledCycle(ctx context.Context, envelope operations.
 	case operation.IngestHandle != nil || len(operation.Ingest) > 0:
 		var result operations.IngestResult
 		if err := jsonx.UnmarshalIfPresent(response, &result); err != nil {
-			return 0, err
+			return 0, nil, err
 		}
 
 		processed = result.Changed
 	default:
 		var result types.ScheduledCycleResult
 		if err := jsonx.UnmarshalIfPresent(response, &result); err != nil {
-			return 0, err
+			return 0, nil, err
 		}
 
 		processed = result.Processed
 	}
 
-	return processed, nil
+	return processed, response, nil
 }
 
 // SeedScheduledOperations ensures every Scheduled-policy operation has an active polling loop

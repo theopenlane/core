@@ -173,30 +173,44 @@ func AllowIfHasFeature(feature string) privacy.QueryMutationRule {
 
 // HasAnyFeature checks if any of the provided features are enabled for the organization
 func HasAnyFeature(ctx context.Context, feats ...models.OrgModule) (bool, *models.OrgModule, error) {
-	return checkFeatures(ctx, false, feats...)
+	return checkFeatures(ctx, "", false, feats...)
 }
 
 // HasAllFeatures checks if all of the provided features are enabled for the organization
 func HasAllFeatures(ctx context.Context, feats ...models.OrgModule) (bool, *models.OrgModule, error) {
-	return checkFeatures(ctx, true, feats...)
+	return checkFeatures(ctx, "", true, feats...)
+}
+
+// HasAnyFeatureForOrganization checks if any of the provided features are enabled for orgID, for callers with no organization in context
+func HasAnyFeatureForOrganization(ctx context.Context, orgID string, feats ...models.OrgModule) (bool, *models.OrgModule, error) {
+	return checkFeatures(ctx, orgID, false, feats...)
+}
+
+// featuresFor returns the enabled features for orgID, or for the authenticated organization when orgID is empty
+func featuresFor(ctx context.Context, orgID string) ([]string, error) {
+	if orgID == "" {
+		return GetOrgFeatures(ctx)
+	}
+
+	return GetFeaturesForSpecificOrganization(ctx, orgID)
 }
 
 // checkFeatures is a utility function that checks features based on the requireAll flag
 // If requireAll is true, all features must be enabled.
 //
 // If false, at least one must be enabled.
-func checkFeatures(ctx context.Context, requireAll bool, modules ...models.OrgModule) (bool, *models.OrgModule, error) {
-	ok, missing, err := evaluateFeatures(ctx, requireAll, modules...)
+func checkFeatures(ctx context.Context, orgID string, requireAll bool, modules ...models.OrgModule) (bool, *models.OrgModule, error) {
+	ok, missing, err := evaluateFeatures(ctx, orgID, requireAll, modules...)
 	if err != nil || ok || isFreshFeatureRead(ctx) {
 		return ok, missing, err
 	}
 
 	// cached lookups can lag a tuple write, so verify once against openfga before denying
-	return evaluateFeatures(withFreshFeatureRead(ctx), requireAll, modules...)
+	return evaluateFeatures(withFreshFeatureRead(ctx), orgID, requireAll, modules...)
 }
 
-func evaluateFeatures(ctx context.Context, requireAll bool, modules ...models.OrgModule) (bool, *models.OrgModule, error) {
-	enabled, err := GetOrgFeatures(ctx)
+func evaluateFeatures(ctx context.Context, orgID string, requireAll bool, modules ...models.OrgModule) (bool, *models.OrgModule, error) {
+	enabled, err := featuresFor(ctx, orgID)
 	if err != nil {
 		return false, nil, err
 	}

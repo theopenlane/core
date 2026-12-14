@@ -38,6 +38,12 @@ func (h *Handler) SSOTokenAuthorizeHandler(ctx echo.Context) error {
 
 			return h.BadRequest(ctx, err)
 		}
+	case "oauth":
+		if _, err := h.DBClient.OauthGrant.Get(reqCtx, in.TokenID); err != nil {
+			logx.FromContext(reqCtx).Error().Err(err).Msg("unable to find oauth grant for SSO")
+
+			return h.BadRequest(ctx, err)
+		}
 	default:
 		return h.BadRequest(ctx, errInvalidTokenType)
 	}

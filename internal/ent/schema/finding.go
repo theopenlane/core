@@ -356,7 +356,6 @@ func (f Finding) Edges() []ent.Edge {
 			t:          Note.Type,
 			comment:    "discussion threads associated with the finding",
 			annotations: []schema.Annotation{
-				accessmap.EdgeAuthCheck(Note{}.Name()),
 				entx.CSVRef().FromColumn("Comment").CreateChild("text"),
 			},
 		}),

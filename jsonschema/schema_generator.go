@@ -52,6 +52,7 @@ var commentPackages = []string{
 	"./pkg/objects/...",
 	"./pkg/entitlements/...",
 	"./pkg/summarizer/...",
+	"./internal/oauthserver/...",
 }
 
 // sensitiveFields lists configuration paths that are sensitive but reside in external packages
@@ -60,22 +61,6 @@ type SensitiveField struct {
 	Key        string // Environment variable key (e.g., CORE_AUTH_PROVIDERS_GITHUB_CLIENTSECRET)
 	Path       string // Config path (e.g., auth.providers.github.clientSecret)
 	SecretName string // Secret name for external secrets (e.g., github-client-secret)
-}
-
-// externalSensitiveFields maps configuration paths for sensitive fields from external packages
-// that the envparse library cannot automatically detect due to struct tag traversal limitations
-// Only includes fields where envparse fails to detect the sensitive:"true" tag
-var externalSensitiveFields = map[string]struct{}{
-	"core.auth.providers.github.clientSecret":          {},
-	"core.auth.providers.google.clientSecret":          {},
-	"core.authz.credentials.apiToken":                  {},
-	"core.authz.credentials.clientSecret":              {},
-	"core.totp.secret":                                 {},
-	"core.entConfig.summarizer.llm.openai.apiKey":      {},
-	"core.entConfig.summarizer.llm.anthropic.apiKey":   {},
-	"core.entConfig.summarizer.llm.mistral.apiKey":     {},
-	"core.entConfig.summarizer.llm.huggingface.apiKey": {},
-	"core.entConfig.summarizer.llm.cloudflare.apiKey":  {},
 }
 
 // schemaConfig represents the configuration for the schema generator
@@ -758,7 +743,7 @@ func appendStructEnvVars(envVars *strings.Builder, baseKey, basePath string, val
 		subValue := val.FieldByIndex(field.Index)
 		subKey := fmt.Sprintf("%s_%s", baseKey, sanitizeMapKeyForEnv(tag))
 		subPath := fmt.Sprintf("%s.%s", basePath, tag)
-		fieldSecret := parentSecret || field.Tag.Get(sensitiveTag) == "true" || isExternalSensitiveField(subPath)
+		fieldSecret := parentSecret || field.Tag.Get(sensitiveTag) == "true"
 
 		appendMapValueEnvVars(envVars, subKey, subPath, subValue, fieldSecret, sensitiveFields)
 	}
@@ -908,7 +893,7 @@ func processEnvironmentVariables(defaultConfig *config.Config, collectionIndex c
 		}
 
 		defaultVal := field.Tags.Get(defaultTag)
-		isSecret := field.Tags.Get(sensitiveTag) == "true" || isExternalSensitiveField(field.FullPath)
+		isSecret := field.Tags.Get(sensitiveTag) == "true"
 
 		isComplexCollection := field.Type.Kind() == reflect.Map || (field.Type.Kind() == reflect.Slice && field.Type.Elem().Kind() == reflect.Struct)
 
@@ -992,7 +977,7 @@ func writeConfigYAML(builder *strings.Builder, val reflect.Value, path []string,
 
 		fullPath := strings.Join(append(path, key), ".")
 		prefixedPath := fmt.Sprintf("core.%s", fullPath)
-		if isFieldSensitive(field, prefixedPath) {
+		if isFieldSensitive(field) {
 			continue
 		}
 
@@ -1010,7 +995,7 @@ func writeConfigYAML(builder *strings.Builder, val reflect.Value, path []string,
 				return err
 			}
 		case reflect.Map:
-			writeMapField(builder, key, helmRef, indent)
+			writeMapField(builder, key, helmRef, sensitiveEntryFields(fieldValue.Type().Elem()), indent)
 		case reflect.Slice, reflect.Array:
 			writeSliceField(builder, key, helmRef, indent)
 		default:
@@ -1019,6 +1004,32 @@ func writeConfigYAML(builder *strings.Builder, val reflect.Value, path []string,
 	}
 
 	return nil
+}
+
+// sensitiveEntryFields returns the koanf keys of the sensitive fields on a map's struct values, so they never render into the ConfigMap
+func sensitiveEntryFields(t reflect.Type) []string {
+	for t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+
+	if t.Kind() != reflect.Struct {
+		return nil
+	}
+
+	var keys []string
+
+	for _, field := range promotedFields(t) {
+		key := field.Tag.Get(tagName)
+		if key == "" || key == skipper {
+			continue
+		}
+
+		if field.Tag.Get(sensitiveTag) == "true" {
+			keys = append(keys, key)
+		}
+	}
+
+	return keys
 }
 
 // writeStructField renders a nested struct block guarded by Helm conditionals.
@@ -1051,12 +1062,30 @@ func writeSliceField(builder *strings.Builder, key, helmRef string, indent int) 
 }
 
 // writeMapField renders map values using Helm helpers while preserving YAML formatting.
-func writeMapField(builder *strings.Builder, key, helmRef string, indent int) {
+// sensitive fields on struct values are omitted per entry, since they are set through environment variables instead
+func writeMapField(builder *strings.Builder, key, helmRef string, sensitive []string, indent int) {
 	indentStr := strings.Repeat(" ", indent)
 	builder.WriteString(fmt.Sprintf("%s{{- $mapValue := (%s | default (dict)) }}\n", indentStr, helmRef))
 	builder.WriteString(fmt.Sprintf("%s{{- if gt (len $mapValue) 0 }}\n", indentStr))
 	builder.WriteString(fmt.Sprintf("%s%s:\n", indentStr, key))
-	builder.WriteString(fmt.Sprintf("%s{{- toYaml $mapValue | nindent %d }}\n", indentStr, indent+2))
+
+	if len(sensitive) == 0 {
+		builder.WriteString(fmt.Sprintf("%s{{- toYaml $mapValue | nindent %d }}\n", indentStr, indent+2))
+		builder.WriteString(fmt.Sprintf("%s{{- end }}\n", indentStr))
+
+		return
+	}
+
+	omitted := make([]string, 0, len(sensitive))
+	for _, s := range sensitive {
+		omitted = append(omitted, strconv.Quote(s))
+	}
+
+	entryIndent := strings.Repeat(" ", indent+2)
+	builder.WriteString(fmt.Sprintf("%s{{- range $mapKey, $mapEntry := $mapValue }}\n", indentStr))
+	builder.WriteString(fmt.Sprintf("%s{{ $mapKey }}:\n", entryIndent))
+	builder.WriteString(fmt.Sprintf("%s{{- toYaml (omit $mapEntry %s) | nindent %d }}\n", entryIndent, strings.Join(omitted, " "), indent+4))
+	builder.WriteString(fmt.Sprintf("%s{{- end }}\n", indentStr))
 	builder.WriteString(fmt.Sprintf("%s{{- end }}\n", indentStr))
 }
 
@@ -1149,8 +1178,8 @@ func appendPath(path []string, key string) []string {
 }
 
 // isFieldSensitive determines whether a field should be omitted due to sensitivity.
-func isFieldSensitive(field reflect.StructField, fullPath string) bool {
-	return field.Tag.Get(sensitiveTag) == "true" || isExternalSensitiveField(fullPath)
+func isFieldSensitive(field reflect.StructField) bool {
+	return field.Tag.Get(sensitiveTag) == "true"
 }
 
 // generateDomainConfigYAML builds conditional YAML for domain-inherited fields.
@@ -1475,7 +1504,7 @@ func generateYAMLWithComments(result *strings.Builder, prefix string, v reflect.
 		}
 
 		// Skip sensitive fields - they are handled by External Secrets
-		if field.Tag.Get("sensitive") == "true" || isExternalSensitiveField(fullPath) {
+		if field.Tag.Get("sensitive") == "true" {
 			continue
 		}
 
@@ -1548,7 +1577,7 @@ func generateYAMLWithCommentsAllFields(result *strings.Builder, prefix string, v
 			fullPath = fieldName
 		}
 
-		if field.Tag.Get("sensitive") == "true" || isExternalSensitiveField(fullPath) {
+		if field.Tag.Get("sensitive") == "true" {
 			continue
 		}
 
@@ -1716,7 +1745,7 @@ func hasSecretChildren(v reflect.Value, prefix string) bool {
 		fullPath := prefix + fieldName
 
 		// Check if this field is sensitive
-		if field.Tag.Get(sensitiveTag) == "true" || isExternalSensitiveField(fullPath) {
+		if field.Tag.Get(sensitiveTag) == "true" {
 			return true
 		}
 
@@ -1754,7 +1783,7 @@ func hasNonSecretChildren(v reflect.Value, prefix string) bool {
 		fullPath := prefix + fieldName
 
 		// Check if this field is NOT sensitive
-		if field.Tag.Get(sensitiveTag) != "true" && !isExternalSensitiveField(fullPath) {
+		if field.Tag.Get(sensitiveTag) != "true" {
 			// For non-struct fields, this counts as a non-secret child
 			if fieldValue.Kind() != reflect.Struct {
 				return true
@@ -1826,12 +1855,6 @@ spec:
 {{- end }}
 `
 	return os.WriteFile(templateFile, []byte(content), ownerReadWrite)
-}
-
-// isExternalSensitiveField checks if a field path corresponds to a sensitive field from external packages
-func isExternalSensitiveField(path string) bool {
-	_, ok := externalSensitiveFields[path]
-	return ok
 }
 
 // findSensitiveFields recursively finds all sensitive fields in a struct

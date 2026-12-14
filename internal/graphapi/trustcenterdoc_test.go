@@ -1,6 +1,7 @@
 package graphapi_test
 
 import (
+	"bytes"
 	"context"
 	"testing"
 
@@ -313,7 +314,16 @@ func TestMutationCreateTrustCenterDoc(t *testing.T) {
 
 	// Helper function to create fresh file uploads for each test case
 	createPDFUpload := th.UploadFileFunc(t, th.PdfFilePath)
-	createTXTUpload := th.UploadFileFunc(t, th.TxtFilePath)
+	createUnsupportedUpload := func() *graphql.Upload {
+		content := []byte("<!DOCTYPE html><html><body>hello</body></html>")
+
+		return &graphql.Upload{
+			File:        bytes.NewReader(content),
+			Filename:    "hello.html",
+			Size:        int64(len(content)),
+			ContentType: "text/html",
+		}
+	}
 
 	testCases := []struct {
 		name        string
@@ -432,7 +442,7 @@ func TestMutationCreateTrustCenterDoc(t *testing.T) {
 				Title:                  "Invalid File Document",
 				TrustCenterDocKindName: &docKind.Name,
 			},
-			file:        createTXTUpload(),
+			file:        createUnsupportedUpload(),
 			client:      tcOrg.AdminAPIClient,
 			ctx:         context.Background(),
 			expectedErr: "unsupported mime type",
@@ -1566,33 +1576,47 @@ func TestTrustCenterDocWatermarkingEnabledCreation(t *testing.T) {
 
 	testCases := []struct {
 		name                    string
+		filePath                string
 		watermarkingEnabled     *bool
 		expectedWatermarking    bool
 		expectedWatermarkStatus enums.WatermarkStatus
+		expectedFileSet         bool
 	}{
 		{
 			name:                    "watermarkingEnabled explicitly set to false should override global config (true)",
+			filePath:                th.PdfFilePath,
 			watermarkingEnabled:     new(false),
 			expectedWatermarking:    false,
 			expectedWatermarkStatus: enums.WatermarkStatusDisabled,
+			expectedFileSet:         true,
 		},
 		{
 			name:                    "watermarkingEnabled not set should use global config (true)",
+			filePath:                th.PdfFilePath,
 			watermarkingEnabled:     nil,
 			expectedWatermarking:    true,
 			expectedWatermarkStatus: enums.WatermarkStatusPending,
 		},
 		{
 			name:                    "watermarkingEnabled explicitly set to true should remain true",
+			filePath:                th.PdfFilePath,
 			watermarkingEnabled:     new(true),
 			expectedWatermarking:    true,
 			expectedWatermarkStatus: enums.WatermarkStatusPending,
+		},
+		{
+			name:                    "watermarkingEnabled set to true with a non-pdf file should skip watermarking",
+			filePath:                th.TxtFilePath,
+			watermarkingEnabled:     new(true),
+			expectedWatermarking:    true,
+			expectedWatermarkStatus: enums.WatermarkStatusDisabled,
+			expectedFileSet:         true,
 		},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			file := createPDFUpload()
+			file := th.UploadFile(t, tc.filePath)
 			th.ExpectUpload(t, suite.Client.MockProvider, []graphql.Upload{*file})
 
 			input := testclient.CreateTrustCenterDocInput{
@@ -1614,6 +1638,7 @@ func TestTrustCenterDocWatermarkingEnabledCreation(t *testing.T) {
 			assert.NilError(t, err)
 			assert.Check(t, is.Equal(tc.expectedWatermarking, dbDoc.WatermarkingEnabled))
 			assert.Check(t, is.Equal(tc.expectedWatermarkStatus, dbDoc.WatermarkStatus))
+			assert.Check(t, is.Equal(tc.expectedFileSet, dbDoc.FileID != nil))
 		})
 	}
 

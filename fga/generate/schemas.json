@@ -281,6 +281,15 @@
     "hasUpdate": true
   },
   {
+    "name": "OauthGrant",
+    "hasCreate": true,
+    "hasUpdate": true
+  },
+  {
+    "name": "OauthToken",
+    "excludeFromGeneration": true
+  },
+  {
     "name": "Onboarding",
     "excludeFromGeneration": true
   },
@@ -513,6 +522,10 @@
     "name": "TrustCenterWatermarkConfig",
     "hasUpdate": true,
     "hasGroupCreator": true
+  },
+  {
+    "name": "UsageLimit",
+    "excludeFromGeneration": true
   },
   {
     "name": "User",

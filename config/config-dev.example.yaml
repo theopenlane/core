@@ -76,6 +76,30 @@ auth:
       relyingpartyid: "localhost"
       requestorigins:
         - "http://localhost:3001"
+  oauthserver:
+    enabled: false
+    apps:
+      mcp:
+        resource: http://localhost:9000/mcp
+        modules:
+          - mcp_addon
+        introspectionsecret: dev-mcp-introspection-secret
+        # the MCP server swaps user tokens for API tokens before calling core
+        exchangeto:
+          - api
+        displayname: Openlane MCP
+        description: Use Openlane from Claude and other MCP clients
+      api:
+        resource: http://localhost:17608
+    # known applications listed in the console, unlisted clients still connect unless registeredclientsonly is true
+    registeredclientsonly: false
+    clients:
+      evidence-collector:
+        clientid: http://localhost:3001/oauth/client.json
+        displayname: Evidence Collector
+        description: Collect evidence from the browser
+        apps:
+          - api
 
 # totp settings
 totp:

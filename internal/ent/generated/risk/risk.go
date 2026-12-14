@@ -132,6 +132,10 @@ const (
 	FieldNextReviewDueAt = "next_review_due_at"
 	// FieldResidualScore holds the string denoting the residual_score field in the database.
 	FieldResidualScore = "residual_score"
+	// FieldResidualImpact holds the string denoting the residual_impact field in the database.
+	FieldResidualImpact = "residual_impact"
+	// FieldResidualLikelihood holds the string denoting the residual_likelihood field in the database.
+	FieldResidualLikelihood = "residual_likelihood"
 	// FieldRiskDecision holds the string denoting the risk_decision field in the database.
 	FieldRiskDecision = "risk_decision"
 	// EdgeIntegrationRuns holds the string denoting the integration_runs edge name in mutations.
@@ -488,6 +492,8 @@ var Columns = []string{
 	FieldDueDate,
 	FieldNextReviewDueAt,
 	FieldResidualScore,
+	FieldResidualImpact,
+	FieldResidualLikelihood,
 	FieldRiskDecision,
 }
 
@@ -624,7 +630,7 @@ const DefaultLikelihood enums.RiskLikelihood = "LIKELY"
 // LikelihoodValidator is a validator for the "likelihood" field enum values. It is called by the builders before save.
 func LikelihoodValidator(l enums.RiskLikelihood) error {
 	switch l.String() {
-	case "UNLIKELY", "LIKELY", "HIGHLY_LIKELY":
+	case "RARE", "UNLIKELY", "LIKELY", "HIGHLY_LIKELY", "ALMOST_CERTAIN":
 		return nil
 	default:
 		return fmt.Errorf("risk: invalid enum value for likelihood field: %q", l)
@@ -640,6 +646,26 @@ func ReviewFrequencyValidator(rf enums.Frequency) error {
 		return nil
 	default:
 		return fmt.Errorf("risk: invalid enum value for review_frequency field: %q", rf)
+	}
+}
+
+// ResidualImpactValidator is a validator for the "residual_impact" field enum values. It is called by the builders before save.
+func ResidualImpactValidator(ri enums.RiskImpact) error {
+	switch ri.String() {
+	case "LOW", "MODERATE", "HIGH", "CRITICAL":
+		return nil
+	default:
+		return fmt.Errorf("risk: invalid enum value for residual_impact field: %q", ri)
+	}
+}
+
+// ResidualLikelihoodValidator is a validator for the "residual_likelihood" field enum values. It is called by the builders before save.
+func ResidualLikelihoodValidator(rl enums.RiskLikelihood) error {
+	switch rl.String() {
+	case "RARE", "UNLIKELY", "LIKELY", "HIGHLY_LIKELY", "ALMOST_CERTAIN":
+		return nil
+	default:
+		return fmt.Errorf("risk: invalid enum value for residual_likelihood field: %q", rl)
 	}
 }
 
@@ -926,6 +952,16 @@ func ByNextReviewDueAt(opts ...sql.OrderTermOption) OrderOption {
 // ByResidualScore orders the results by the residual_score field.
 func ByResidualScore(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldResidualScore, opts...).ToFunc()
+}
+
+// ByResidualImpact orders the results by the residual_impact field.
+func ByResidualImpact(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldResidualImpact, opts...).ToFunc()
+}
+
+// ByResidualLikelihood orders the results by the residual_likelihood field.
+func ByResidualLikelihood(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldResidualLikelihood, opts...).ToFunc()
 }
 
 // ByRiskDecision orders the results by the risk_decision field.
@@ -1624,6 +1660,20 @@ var (
 	_ graphql.Marshaler = (*enums.Frequency)(nil)
 	// enums.Frequency must implement graphql.Unmarshaler.
 	_ graphql.Unmarshaler = (*enums.Frequency)(nil)
+)
+
+var (
+	// enums.RiskImpact must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.RiskImpact)(nil)
+	// enums.RiskImpact must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.RiskImpact)(nil)
+)
+
+var (
+	// enums.RiskLikelihood must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.RiskLikelihood)(nil)
+	// enums.RiskLikelihood must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.RiskLikelihood)(nil)
 )
 
 var (

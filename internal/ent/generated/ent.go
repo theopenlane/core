@@ -62,6 +62,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notification"
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationpreference"
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/onboarding"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
@@ -104,6 +106,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersubprocessor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterwatermarkconfig"
+	"github.com/theopenlane/core/v2/internal/ent/generated/usagelimit"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/vendorriskscore"
@@ -227,6 +230,8 @@ func checkColumn(t, c string) error {
 			notification.Table:                notification.ValidColumn,
 			notificationpreference.Table:      notificationpreference.ValidColumn,
 			notificationtemplate.Table:        notificationtemplate.ValidColumn,
+			oauthgrant.Table:                  oauthgrant.ValidColumn,
+			oauthtoken.Table:                  oauthtoken.ValidColumn,
 			onboarding.Table:                  onboarding.ValidColumn,
 			orgmembership.Table:               orgmembership.ValidColumn,
 			orgmodule.Table:                   orgmodule.ValidColumn,
@@ -269,6 +274,7 @@ func checkColumn(t, c string) error {
 			trustcentersetting.Table:          trustcentersetting.ValidColumn,
 			trustcentersubprocessor.Table:     trustcentersubprocessor.ValidColumn,
 			trustcenterwatermarkconfig.Table:  trustcenterwatermarkconfig.ValidColumn,
+			usagelimit.Table:                  usagelimit.ValidColumn,
 			user.Table:                        user.ValidColumn,
 			usersetting.Table:                 usersetting.ValidColumn,
 			vendorriskscore.Table:             vendorriskscore.ValidColumn,

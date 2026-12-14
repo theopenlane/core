@@ -125,6 +125,7 @@ func (e Export) Annotations() []schema.Annotation {
 // Policy of the Export
 func (e Export) Policy() ent.Policy {
 	return policy.NewPolicy(
+		policy.WithUnscopedAppAccess(),
 		policy.WithQueryRules(
 			rule.AllowQueryIfSystemAdmin(),
 		),

@@ -12,12 +12,15 @@ import (
 
 	"entgo.io/contrib/entgql"
 	"github.com/99designs/gqlgen/graphql"
+	"github.com/samber/lo"
+	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/controls"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
 	"github.com/theopenlane/gqlgen-plugins/graphutils"
@@ -69,11 +72,22 @@ func (r *mutationResolver) CreateControlsByClone(ctx context.Context, input *mod
 		return nil, rout.NewMissingRequiredFieldError("owner_id")
 	}
 
+	cloner := r.controlCloner()
+	importMappings := lo.FromPtr(input.ImportTemplateMappings)
+
+	if importMappings && r.integrationsRuntime == nil {
+		return nil, common.ErrInternalServerError
+	}
+
+	if importMappings {
+		cloner.EmitTemplateMappings = r.emitTemplateMappingsJob
+	}
+
 	filters := getCloneFilterOptions(input)
 
 	// if a standard is provided, clone those controls
 	if controls.FilterByStandard(filters) {
-		res, err := r.controlCloner().FromStandard(ctx, filters, input.ProgramID)
+		res, err := cloner.FromStandard(ctx, filters, input.ProgramID)
 		if err != nil {
 			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "control"})
 		}
@@ -99,7 +113,7 @@ func (r *mutationResolver) CreateControlsByClone(ctx context.Context, input *mod
 		return nil, parseRequestError(ctx, generated.ErrPermissionDenied, common.Action{Action: common.ActionCreate, Object: "control"})
 	}
 
-	createdControls, err := r.controlCloner().Controls(ctx, existingControls, input.ProgramID)
+	createdControls, err := cloner.Controls(ctx, existingControls, input.ProgramID)
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "control"})
 	}
@@ -280,6 +294,54 @@ func (r *mutationResolver) CloneBulkCSVControl(ctx context.Context, input graphq
 	}
 
 	return out, nil
+}
+
+// CreateTrustCenterControlFromControl is the resolver for the createTrustCenterControlFromControl field.
+func (r *mutationResolver) CreateTrustCenterControlFromControl(ctx context.Context, controlID string, trustCenterVisibility *enums.TrustCenterControlVisibility) (*model.ControlCreatePayload, error) {
+	ok, _, err := rule.HasAllFeatures(ctx, models.CatalogComplianceModule, models.CatalogTrustCenterModule)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "control"})
+	}
+
+	if !ok {
+		return nil, parseRequestError(ctx, generated.ErrPermissionDenied, common.Action{Action: common.ActionCreate, Object: "control"})
+	}
+
+	src, err := withTransactionalMutation(ctx).Control.Get(ctx, controlID)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "control"})
+	}
+
+	visibility := enums.TrustCenterControlVisibilityNotVisible
+	if trustCenterVisibility != nil {
+		visibility = *trustCenterVisibility
+	}
+
+	res, err := withTransactionalMutation(ctx).Control.Create().
+		SetIsTrustCenterControl(true).
+		SetReferenceFramework(controls.TrustCenterReferenceFramework).
+		SetRefCode(controls.TrustCenterReferenceFramework + "-" + src.RefCode).
+		SetTitle(src.Title).
+		SetDescription(src.PublicRepresentation).
+		SetCategory(src.Category).
+		SetSubcategory(src.Subcategory).
+		SetSource(enums.ControlSourceUserDefined).
+		SetTrustCenterVisibility(visibility).
+		Save(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "control"})
+	}
+
+	if err := withTransactionalMutation(ctx).MappedControl.Create().
+		AddFromControlIDs(src.ID).
+		AddToControlIDs(res.ID).
+		Exec(ctx); err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "mappedcontrol"})
+	}
+
+	return &model.ControlCreatePayload{
+		Control: res,
+	}, nil
 }
 
 // ControlDiff is the resolver for the controlDiff field.

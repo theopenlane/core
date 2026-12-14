@@ -100,8 +100,20 @@ func (h *Handler) VerifyEmail(ctx echo.Context) error {
 		return h.BadRequest(ctx, err)
 	}
 
-	// create new claims for the user
-	auth, err := h.AuthManager.GenerateUserAuthSession(userCtx, ctx.Response().Writer, entUser)
+	orgID, err := h.getUserDefaultOrgID(userCtx, entUser.ID)
+	if err != nil {
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	status, err := h.fetchSSOStatus(userCtx, orgID, entUser.ID)
+	if err != nil {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to resolve sso enforcement for user")
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	isTFARequired := status.OrgTFAEnforced && !entUser.Edges.Setting.IsTfaEnabled
+	authData, err := h.AuthManager.GenerateUserAuthSessionWithOrg(userCtx, ctx.Response().Writer, entUser, "", isTFARequired)
 	if err != nil {
 		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to create new auth session")
 
@@ -113,7 +125,10 @@ func (h *Handler) VerifyEmail(ctx echo.Context) error {
 		Email:    entUser.Email,
 		Success:  true,
 		Message:  "success",
-		AuthData: *auth,
+		AuthData: *authData,
+		AuthSecurityRequirements: models.AuthSecurityRequirements{
+			TFASetupRequired: isTFARequired,
+		},
 	}
 
 	return h.Success(ctx, out)

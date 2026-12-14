@@ -52,6 +52,8 @@ type IngestOptions struct {
 	WebhookEvent string
 	// DeliveryID is the provider-assigned delivery identifier; used for deduplication
 	DeliveryID string
+	// FilterOperation is the operation whose installation filter applies, when it differs from the ingesting operation
+	FilterOperation string
 	// WorkflowMeta carries workflow instance context
 	WorkflowMeta *types.WorkflowMeta
 }
@@ -89,6 +91,8 @@ type IngestResult struct {
 	Removed int
 	// Failures lists each failed record with its cause
 	Failures []RecordFailure
+	// Schemas lists the schemas the operation ingests
+	Schemas []string
 }
 
 // Merge adds the counts and failures of other onto r
@@ -290,7 +294,7 @@ func newPayloadRun(ctx context.Context, ic IngestContext, batch ingestBatch, han
 		return nil, ctx, ErrIngestInstanceIDRequired
 	}
 
-	filterExpr, err := resolveInstallationFilterExpr(ic.Integration, batch.OperationName)
+	filterExpr, err := resolveInstallationFilterExpr(ic.Integration, lo.CoalesceOrEmpty(batch.Options.FilterOperation, batch.OperationName))
 	if err != nil {
 		return nil, ctx, ErrIngestInstallationFilterConfigInvalid
 	}
@@ -377,7 +381,7 @@ func (run *payloadRun) applySet(ctx context.Context, payloadSet types.IngestPayl
 
 // resolveSetSchema checks the payload set's schema is declared by the operation and ingest-capable
 func (run *payloadRun) resolveSetSchema(ctx context.Context, name string) (*entityops.Schema, error) {
-	if !contractIncludesSchema(run.batch.Contracts, name) {
+	if !ContractIncludesSchema(run.batch.Contracts, name) {
 		return nil, ErrIngestSchemaNotDeclared
 	}
 
@@ -843,13 +847,9 @@ func prefetchLookupMatches(ctx context.Context, db *ent.Client, ownerID string, 
 // keyLookupRows indexes rows by their lookup alternative key
 func keyLookupRows(schema *entityops.Schema, alt entityops.LookupAlternative, rows []json.RawMessage, keyed map[string][]json.RawMessage) {
 	for _, row := range rows {
-		rowValues := make(entityops.LookupValues, len(alt.Fields))
-		for _, name := range alt.Fields {
-			rowValues[name] = entityops.FieldValue(row, name)
+		for _, key := range entityops.LookupRowKeys(schema, alt, row) {
+			keyed[key] = append(keyed[key], row)
 		}
-
-		key := entityops.EncodeLookupKey(schema, alt, rowValues)
-		keyed[key] = append(keyed[key], row)
 	}
 }
 
@@ -948,8 +948,8 @@ func findMapping(mappings []types.MappingRegistration, schema string, variant st
 	return mapping.Spec, true
 }
 
-// contractIncludesSchema reports whether the contracts include the given schema
-func contractIncludesSchema(contracts []types.IngestContract, schema string) bool {
+// ContractIncludesSchema reports whether the contracts include the given schema
+func ContractIncludesSchema(contracts []types.IngestContract, schema string) bool {
 	return lo.ContainsBy(contracts, func(contract types.IngestContract) bool {
 		return contract.Schema == schema
 	})

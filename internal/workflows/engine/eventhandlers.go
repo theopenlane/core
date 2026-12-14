@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 
 	"github.com/theopenlane/logx"
@@ -296,6 +297,11 @@ func (l *WorkflowListeners) HandleActionStarted(ctx gala.HandlerContext, payload
 
 // HandleActionCompleted determines next steps after action completion.
 func (l *WorkflowListeners) HandleActionCompleted(ctx gala.HandlerContext, payload WorkflowActionCompletedPayload) (err error) {
+	if oc, ok := gala.OperationContextFromContext(ctx.Context); ok && oc.Previous != nil {
+		payload.Success = oc.Previous.State == rivertype.JobStateCompleted
+		payload.ErrorMessage = oc.Previous.Error
+	}
+
 	scope := observability.BeginListenerTopic(ctx, l.observer, WorkflowActionCompletedEventTopic.Name, payload, nil)
 	defer scope.End(err, nil)
 

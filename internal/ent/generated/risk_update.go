@@ -780,14 +780,14 @@ func (_u *RiskUpdate) ClearLikelihood() *RiskUpdate {
 }
 
 // SetScore sets the "score" field.
-func (_u *RiskUpdate) SetScore(v int) *RiskUpdate {
+func (_u *RiskUpdate) SetScore(v float64) *RiskUpdate {
 	_u.mutation.ResetScore()
 	_u.mutation.SetScore(v)
 	return _u
 }
 
 // SetNillableScore sets the "score" field if the given value is not nil.
-func (_u *RiskUpdate) SetNillableScore(v *int) *RiskUpdate {
+func (_u *RiskUpdate) SetNillableScore(v *float64) *RiskUpdate {
 	if v != nil {
 		_u.SetScore(*v)
 	}
@@ -795,7 +795,7 @@ func (_u *RiskUpdate) SetNillableScore(v *int) *RiskUpdate {
 }
 
 // AddScore adds value to the "score" field.
-func (_u *RiskUpdate) AddScore(v int) *RiskUpdate {
+func (_u *RiskUpdate) AddScore(v float64) *RiskUpdate {
 	_u.mutation.AddScore(v)
 	return _u
 }
@@ -1081,14 +1081,14 @@ func (_u *RiskUpdate) ClearNextReviewDueAt() *RiskUpdate {
 }
 
 // SetResidualScore sets the "residual_score" field.
-func (_u *RiskUpdate) SetResidualScore(v int) *RiskUpdate {
+func (_u *RiskUpdate) SetResidualScore(v float64) *RiskUpdate {
 	_u.mutation.ResetResidualScore()
 	_u.mutation.SetResidualScore(v)
 	return _u
 }
 
 // SetNillableResidualScore sets the "residual_score" field if the given value is not nil.
-func (_u *RiskUpdate) SetNillableResidualScore(v *int) *RiskUpdate {
+func (_u *RiskUpdate) SetNillableResidualScore(v *float64) *RiskUpdate {
 	if v != nil {
 		_u.SetResidualScore(*v)
 	}
@@ -1096,7 +1096,7 @@ func (_u *RiskUpdate) SetNillableResidualScore(v *int) *RiskUpdate {
 }
 
 // AddResidualScore adds value to the "residual_score" field.
-func (_u *RiskUpdate) AddResidualScore(v int) *RiskUpdate {
+func (_u *RiskUpdate) AddResidualScore(v float64) *RiskUpdate {
 	_u.mutation.AddResidualScore(v)
 	return _u
 }
@@ -1104,6 +1104,46 @@ func (_u *RiskUpdate) AddResidualScore(v int) *RiskUpdate {
 // ClearResidualScore clears the value of the "residual_score" field.
 func (_u *RiskUpdate) ClearResidualScore() *RiskUpdate {
 	_u.mutation.ClearResidualScore()
+	return _u
+}
+
+// SetResidualImpact sets the "residual_impact" field.
+func (_u *RiskUpdate) SetResidualImpact(v enums.RiskImpact) *RiskUpdate {
+	_u.mutation.SetResidualImpact(v)
+	return _u
+}
+
+// SetNillableResidualImpact sets the "residual_impact" field if the given value is not nil.
+func (_u *RiskUpdate) SetNillableResidualImpact(v *enums.RiskImpact) *RiskUpdate {
+	if v != nil {
+		_u.SetResidualImpact(*v)
+	}
+	return _u
+}
+
+// ClearResidualImpact clears the value of the "residual_impact" field.
+func (_u *RiskUpdate) ClearResidualImpact() *RiskUpdate {
+	_u.mutation.ClearResidualImpact()
+	return _u
+}
+
+// SetResidualLikelihood sets the "residual_likelihood" field.
+func (_u *RiskUpdate) SetResidualLikelihood(v enums.RiskLikelihood) *RiskUpdate {
+	_u.mutation.SetResidualLikelihood(v)
+	return _u
+}
+
+// SetNillableResidualLikelihood sets the "residual_likelihood" field if the given value is not nil.
+func (_u *RiskUpdate) SetNillableResidualLikelihood(v *enums.RiskLikelihood) *RiskUpdate {
+	if v != nil {
+		_u.SetResidualLikelihood(*v)
+	}
+	return _u
+}
+
+// ClearResidualLikelihood clears the value of the "residual_likelihood" field.
+func (_u *RiskUpdate) ClearResidualLikelihood() *RiskUpdate {
+	_u.mutation.ClearResidualLikelihood()
 	return _u
 }
 
@@ -2161,6 +2201,16 @@ func (_u *RiskUpdate) check() error {
 			return &ValidationError{Name: "review_frequency", err: fmt.Errorf(`generated: validator failed for field "Risk.review_frequency": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ResidualImpact(); ok {
+		if err := risk.ResidualImpactValidator(v); err != nil {
+			return &ValidationError{Name: "residual_impact", err: fmt.Errorf(`generated: validator failed for field "Risk.residual_impact": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ResidualLikelihood(); ok {
+		if err := risk.ResidualLikelihoodValidator(v); err != nil {
+			return &ValidationError{Name: "residual_likelihood", err: fmt.Errorf(`generated: validator failed for field "Risk.residual_likelihood": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.RiskDecision(); ok {
 		if err := risk.RiskDecisionValidator(v); err != nil {
 			return &ValidationError{Name: "risk_decision", err: fmt.Errorf(`generated: validator failed for field "Risk.risk_decision": %w`, err)}
@@ -2358,13 +2408,13 @@ func (_u *RiskUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		_spec.ClearField(risk.FieldLikelihood, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.Score(); ok {
-		_spec.SetField(risk.FieldScore, field.TypeInt, value)
+		_spec.SetField(risk.FieldScore, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.AddedScore(); ok {
-		_spec.AddField(risk.FieldScore, field.TypeInt, value)
+		_spec.AddField(risk.FieldScore, field.TypeFloat64, value)
 	}
 	if _u.mutation.ScoreCleared() {
-		_spec.ClearField(risk.FieldScore, field.TypeInt)
+		_spec.ClearField(risk.FieldScore, field.TypeFloat64)
 	}
 	if value, ok := _u.mutation.Mitigation(); ok {
 		_spec.SetField(risk.FieldMitigation, field.TypeString, value)
@@ -2454,13 +2504,25 @@ func (_u *RiskUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		_spec.ClearField(risk.FieldNextReviewDueAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ResidualScore(); ok {
-		_spec.SetField(risk.FieldResidualScore, field.TypeInt, value)
+		_spec.SetField(risk.FieldResidualScore, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.AddedResidualScore(); ok {
-		_spec.AddField(risk.FieldResidualScore, field.TypeInt, value)
+		_spec.AddField(risk.FieldResidualScore, field.TypeFloat64, value)
 	}
 	if _u.mutation.ResidualScoreCleared() {
-		_spec.ClearField(risk.FieldResidualScore, field.TypeInt)
+		_spec.ClearField(risk.FieldResidualScore, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.ResidualImpact(); ok {
+		_spec.SetField(risk.FieldResidualImpact, field.TypeEnum, value)
+	}
+	if _u.mutation.ResidualImpactCleared() {
+		_spec.ClearField(risk.FieldResidualImpact, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.ResidualLikelihood(); ok {
+		_spec.SetField(risk.FieldResidualLikelihood, field.TypeEnum, value)
+	}
+	if _u.mutation.ResidualLikelihoodCleared() {
+		_spec.ClearField(risk.FieldResidualLikelihood, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.RiskDecision(); ok {
 		_spec.SetField(risk.FieldRiskDecision, field.TypeEnum, value)
@@ -4598,14 +4660,14 @@ func (_u *RiskUpdateOne) ClearLikelihood() *RiskUpdateOne {
 }
 
 // SetScore sets the "score" field.
-func (_u *RiskUpdateOne) SetScore(v int) *RiskUpdateOne {
+func (_u *RiskUpdateOne) SetScore(v float64) *RiskUpdateOne {
 	_u.mutation.ResetScore()
 	_u.mutation.SetScore(v)
 	return _u
 }
 
 // SetNillableScore sets the "score" field if the given value is not nil.
-func (_u *RiskUpdateOne) SetNillableScore(v *int) *RiskUpdateOne {
+func (_u *RiskUpdateOne) SetNillableScore(v *float64) *RiskUpdateOne {
 	if v != nil {
 		_u.SetScore(*v)
 	}
@@ -4613,7 +4675,7 @@ func (_u *RiskUpdateOne) SetNillableScore(v *int) *RiskUpdateOne {
 }
 
 // AddScore adds value to the "score" field.
-func (_u *RiskUpdateOne) AddScore(v int) *RiskUpdateOne {
+func (_u *RiskUpdateOne) AddScore(v float64) *RiskUpdateOne {
 	_u.mutation.AddScore(v)
 	return _u
 }
@@ -4899,14 +4961,14 @@ func (_u *RiskUpdateOne) ClearNextReviewDueAt() *RiskUpdateOne {
 }
 
 // SetResidualScore sets the "residual_score" field.
-func (_u *RiskUpdateOne) SetResidualScore(v int) *RiskUpdateOne {
+func (_u *RiskUpdateOne) SetResidualScore(v float64) *RiskUpdateOne {
 	_u.mutation.ResetResidualScore()
 	_u.mutation.SetResidualScore(v)
 	return _u
 }
 
 // SetNillableResidualScore sets the "residual_score" field if the given value is not nil.
-func (_u *RiskUpdateOne) SetNillableResidualScore(v *int) *RiskUpdateOne {
+func (_u *RiskUpdateOne) SetNillableResidualScore(v *float64) *RiskUpdateOne {
 	if v != nil {
 		_u.SetResidualScore(*v)
 	}
@@ -4914,7 +4976,7 @@ func (_u *RiskUpdateOne) SetNillableResidualScore(v *int) *RiskUpdateOne {
 }
 
 // AddResidualScore adds value to the "residual_score" field.
-func (_u *RiskUpdateOne) AddResidualScore(v int) *RiskUpdateOne {
+func (_u *RiskUpdateOne) AddResidualScore(v float64) *RiskUpdateOne {
 	_u.mutation.AddResidualScore(v)
 	return _u
 }
@@ -4922,6 +4984,46 @@ func (_u *RiskUpdateOne) AddResidualScore(v int) *RiskUpdateOne {
 // ClearResidualScore clears the value of the "residual_score" field.
 func (_u *RiskUpdateOne) ClearResidualScore() *RiskUpdateOne {
 	_u.mutation.ClearResidualScore()
+	return _u
+}
+
+// SetResidualImpact sets the "residual_impact" field.
+func (_u *RiskUpdateOne) SetResidualImpact(v enums.RiskImpact) *RiskUpdateOne {
+	_u.mutation.SetResidualImpact(v)
+	return _u
+}
+
+// SetNillableResidualImpact sets the "residual_impact" field if the given value is not nil.
+func (_u *RiskUpdateOne) SetNillableResidualImpact(v *enums.RiskImpact) *RiskUpdateOne {
+	if v != nil {
+		_u.SetResidualImpact(*v)
+	}
+	return _u
+}
+
+// ClearResidualImpact clears the value of the "residual_impact" field.
+func (_u *RiskUpdateOne) ClearResidualImpact() *RiskUpdateOne {
+	_u.mutation.ClearResidualImpact()
+	return _u
+}
+
+// SetResidualLikelihood sets the "residual_likelihood" field.
+func (_u *RiskUpdateOne) SetResidualLikelihood(v enums.RiskLikelihood) *RiskUpdateOne {
+	_u.mutation.SetResidualLikelihood(v)
+	return _u
+}
+
+// SetNillableResidualLikelihood sets the "residual_likelihood" field if the given value is not nil.
+func (_u *RiskUpdateOne) SetNillableResidualLikelihood(v *enums.RiskLikelihood) *RiskUpdateOne {
+	if v != nil {
+		_u.SetResidualLikelihood(*v)
+	}
+	return _u
+}
+
+// ClearResidualLikelihood clears the value of the "residual_likelihood" field.
+func (_u *RiskUpdateOne) ClearResidualLikelihood() *RiskUpdateOne {
+	_u.mutation.ClearResidualLikelihood()
 	return _u
 }
 
@@ -5992,6 +6094,16 @@ func (_u *RiskUpdateOne) check() error {
 			return &ValidationError{Name: "review_frequency", err: fmt.Errorf(`generated: validator failed for field "Risk.review_frequency": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ResidualImpact(); ok {
+		if err := risk.ResidualImpactValidator(v); err != nil {
+			return &ValidationError{Name: "residual_impact", err: fmt.Errorf(`generated: validator failed for field "Risk.residual_impact": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ResidualLikelihood(); ok {
+		if err := risk.ResidualLikelihoodValidator(v); err != nil {
+			return &ValidationError{Name: "residual_likelihood", err: fmt.Errorf(`generated: validator failed for field "Risk.residual_likelihood": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.RiskDecision(); ok {
 		if err := risk.RiskDecisionValidator(v); err != nil {
 			return &ValidationError{Name: "risk_decision", err: fmt.Errorf(`generated: validator failed for field "Risk.risk_decision": %w`, err)}
@@ -6206,13 +6318,13 @@ func (_u *RiskUpdateOne) sqlSave(ctx context.Context) (_node *Risk, err error) {
 		_spec.ClearField(risk.FieldLikelihood, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.Score(); ok {
-		_spec.SetField(risk.FieldScore, field.TypeInt, value)
+		_spec.SetField(risk.FieldScore, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.AddedScore(); ok {
-		_spec.AddField(risk.FieldScore, field.TypeInt, value)
+		_spec.AddField(risk.FieldScore, field.TypeFloat64, value)
 	}
 	if _u.mutation.ScoreCleared() {
-		_spec.ClearField(risk.FieldScore, field.TypeInt)
+		_spec.ClearField(risk.FieldScore, field.TypeFloat64)
 	}
 	if value, ok := _u.mutation.Mitigation(); ok {
 		_spec.SetField(risk.FieldMitigation, field.TypeString, value)
@@ -6302,13 +6414,25 @@ func (_u *RiskUpdateOne) sqlSave(ctx context.Context) (_node *Risk, err error) {
 		_spec.ClearField(risk.FieldNextReviewDueAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ResidualScore(); ok {
-		_spec.SetField(risk.FieldResidualScore, field.TypeInt, value)
+		_spec.SetField(risk.FieldResidualScore, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.AddedResidualScore(); ok {
-		_spec.AddField(risk.FieldResidualScore, field.TypeInt, value)
+		_spec.AddField(risk.FieldResidualScore, field.TypeFloat64, value)
 	}
 	if _u.mutation.ResidualScoreCleared() {
-		_spec.ClearField(risk.FieldResidualScore, field.TypeInt)
+		_spec.ClearField(risk.FieldResidualScore, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.ResidualImpact(); ok {
+		_spec.SetField(risk.FieldResidualImpact, field.TypeEnum, value)
+	}
+	if _u.mutation.ResidualImpactCleared() {
+		_spec.ClearField(risk.FieldResidualImpact, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.ResidualLikelihood(); ok {
+		_spec.SetField(risk.FieldResidualLikelihood, field.TypeEnum, value)
+	}
+	if _u.mutation.ResidualLikelihoodCleared() {
+		_spec.ClearField(risk.FieldResidualLikelihood, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.RiskDecision(); ok {
 		_spec.SetField(risk.FieldRiskDecision, field.TypeEnum, value)

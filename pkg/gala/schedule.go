@@ -2,6 +2,7 @@ package gala
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"strconv"
 	"strings"
@@ -51,8 +52,8 @@ type Schedule struct {
 type ScheduleSpec[T any] struct {
 	// Schedule controls adaptive interval computation
 	Schedule Schedule
-	// Handle is the handler invoked each cycle
-	Handle func(context.Context, T) (int, error)
+	// Handle is the handler invoked each cycle, returning the cycle's delta and output
+	Handle func(context.Context, T) (int, json.RawMessage, error)
 	// State extracts the ScheduleState from the envelope
 	State func(T) ScheduleState
 	// Wrap builds a new envelope carrying the updated ScheduleState
@@ -64,11 +65,11 @@ type ScheduleSpec[T any] struct {
 }
 
 // scheduleHandler builds the self-sustaining loop handler for a scheduled definition
-func scheduleHandler[T any](g *Gala, definition Definition[T]) Handler[T] {
+func scheduleHandler[T any](g *Gala, definition Definition[T]) func(HandlerContext, T) (json.RawMessage, error) {
 	spec := definition.Schedule
 
-	return func(ctx HandlerContext, payload T) error {
-		delta, execErr := spec.Handle(ctx.Context, payload)
+	return func(ctx HandlerContext, payload T) (json.RawMessage, error) {
+		delta, output, execErr := spec.Handle(ctx.Context, payload)
 		state := spec.State(payload)
 
 		effectiveSchedule := spec.Schedule
@@ -79,14 +80,14 @@ func scheduleHandler[T any](g *Gala, definition Definition[T]) Handler[T] {
 		}
 
 		if _, snoozed := errors.AsType[*river.JobSnoozeError](execErr); snoozed {
-			return execErr
+			return output, execErr
 		}
 
 		if execErr != nil {
 			if definition.Cancel != nil && definition.Cancel(ctx.Context, payload, execErr) {
 				logx.FromContext(ctx.Context).Error().Err(execErr).Msg("scheduled listener cycle failed, canceling loop")
 
-				return river.JobCancel(execErr)
+				return output, river.JobCancel(execErr)
 			}
 
 			streak := state.ErrorStreak + 1
@@ -97,7 +98,7 @@ func scheduleHandler[T any](g *Gala, definition Definition[T]) Handler[T] {
 
 				logx.FromContext(ctx.Context).Error().Err(execErr).Int("error_streak", streak).Msg("scheduled listener exhausted error budget, stopping loop")
 
-				return river.JobCancel(execErr)
+				return output, river.JobCancel(execErr)
 			}
 
 			logx.FromContext(ctx.Context).Warn().Err(execErr).Int("error_streak", streak).Msg("scheduled listener cycle failed, scheduling retry with backoff")
@@ -125,7 +126,7 @@ func scheduleHandler[T any](g *Gala, definition Definition[T]) Handler[T] {
 
 		// Prevent a detached running cycle from emitting its successor
 		if err := ctx.Context.Err(); err != nil {
-			return river.JobCancel(err)
+			return output, river.JobCancel(err)
 		}
 
 		headers.ScheduledAt = &scheduledAt
@@ -142,14 +143,14 @@ func scheduleHandler[T any](g *Gala, definition Definition[T]) Handler[T] {
 		if emitErr != nil {
 			logx.FromContext(ctx.Context).Error().Err(emitErr).Msg("scheduled listener re-emit failed, predecessor will retry")
 
-			return errors.Join(execErr, emitErr)
+			return output, errors.Join(execErr, emitErr)
 		}
 
 		if execErr != nil {
-			return river.JobCancel(execErr)
+			return output, river.JobCancel(execErr)
 		}
 
-		return nil
+		return output, nil
 	}
 }
 

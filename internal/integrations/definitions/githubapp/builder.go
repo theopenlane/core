@@ -50,8 +50,8 @@ func Builder(cfg Config) registry.Builder {
 					// TODO: remove with providerkit.UpgradeFromSection once every installation has been upgraded off main's client config
 					Upgraded(providerkit.UpgradeFromSection[VulnerabilitySync](mainFindingSyncKey)).
 					Policy(types.ExecutionPolicy{Reconcile: true}).
-					Ingest(types.IngestContract{Schema: entityops.SchemaVulnerability.Name}).
-					Description("Collect vulnerability alerts from the installation").
+					Ingest(types.IngestContract{Schema: entityops.SchemaVulnerability.Name}, types.IngestContract{Schema: entityops.SchemaFinding.Name}).
+					Description("Collect vulnerability and code scanning alerts from the installation").
 					Registration(),
 				types.OperationRefOf[providerkit.DirectorySync]().
 					Ingests(runDirectorySync).

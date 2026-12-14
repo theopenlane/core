@@ -17,6 +17,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/mixin"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // ControlImplementation holds the schema definition for the ControlImplementation entity
@@ -47,6 +48,13 @@ func (ControlImplementation) PluralName() string {
 // Fields of the ControlImplementation
 func (ControlImplementation) Fields() []ent.Field {
 	return []ent.Field{
+		field.String("title").
+			Optional().
+			Annotations(
+				entx.FieldSearchable(),
+				entgql.OrderField("title"),
+			).
+			Comment("the title of the implementation"),
 		field.Enum("status").
 			GoType(enums.DocumentStatus("")).
 			Default(enums.DocumentDraft.String()).
@@ -101,11 +109,12 @@ func (c ControlImplementation) Mixin() []ent.Mixin {
 		additionalMixins: []ent.Mixin{
 			newProvenanceMixin(c),
 			newObjectOwnedMixin[generated.ControlImplementation](c,
-				withParents(Control{}, Subcontrol{}),
+				withParents(Control{}, Subcontrol{}, Platform{}, SystemDetail{}),
 				withOrganizationOwner(),
 				withSkipForSystemAdmin(),
 			),
 			newGroupPermissionsMixin(),
+			newResponsibilityMixin(c, withInternalOwner(), withDelegate()),
 			mixin.NewSystemOwnedMixin(mixin.SkipTupleCreation()),
 		},
 	}.getMixins(c)
@@ -136,6 +145,18 @@ func (c ControlImplementation) Edges() []ent.Edge {
 		}),
 
 		defaultEdgeToWithPagination(c, Task{}),
+		defaultEdgeFromWithPagination(c, Evidence{}),
+		defaultEdgeFromWithPagination(c, Platform{}),
+		defaultEdgeFromWithPagination(c, SystemDetail{}),
+		edgeToWithPagination(&edgeDefinition{
+			fromSchema: c,
+			name:       "comments",
+			t:          Note.Type,
+			comment:    "discussion threads captured during the control implementation",
+			annotations: []schema.Annotation{
+				entx.CSVRef().FromColumn("Comment").CreateChild("text"),
+			},
+		}),
 	}
 }
 
@@ -174,8 +195,11 @@ func (c ControlImplementation) Policy() ent.Policy {
 			policy.CanCreateObjectsUnderParents([]string{
 				Control{}.PluralName(),
 				Subcontrol{}.PluralName(),
+				Platform{}.PluralName(),
+				SystemDetail{}.PluralName(),
 			}),
 			policy.CheckCreateAccess(),
+			rule.CheckIfCommentOnly(),
 			entfga.CheckEditAccess[*generated.ControlImplementationMutation](),
 		),
 	)

@@ -102,6 +102,10 @@ const (
 	FieldEntitySourceTypeName = "entity_source_type_name"
 	// FieldEntitySourceTypeID holds the string denoting the entity_source_type_id field in the database.
 	FieldEntitySourceTypeID = "entity_source_type_id"
+	// FieldEntityCategoryName holds the string denoting the entity_category_name field in the database.
+	FieldEntityCategoryName = "entity_category_name"
+	// FieldEntityCategoryID holds the string denoting the entity_category_id field in the database.
+	FieldEntityCategoryID = "entity_category_id"
 	// FieldEnvironmentName holds the string denoting the environment_name field in the database.
 	FieldEnvironmentName = "environment_name"
 	// FieldEnvironmentID holds the string denoting the environment_id field in the database.
@@ -182,6 +186,10 @@ const (
 	FieldLogoFileID = "logo_file_id"
 	// FieldObservedAt holds the string denoting the observed_at field in the database.
 	FieldObservedAt = "observed_at"
+	// FieldVatNumber holds the string denoting the vat_number field in the database.
+	FieldVatNumber = "vat_number"
+	// FieldAddress holds the string denoting the address field in the database.
+	FieldAddress = "address"
 	// Table holds the table name of the entityhistory in the database.
 	Table = "entity_history"
 )
@@ -230,6 +238,8 @@ var Columns = []string{
 	FieldEntitySecurityQuestionnaireStatusID,
 	FieldEntitySourceTypeName,
 	FieldEntitySourceTypeID,
+	FieldEntityCategoryName,
+	FieldEntityCategoryID,
 	FieldEnvironmentName,
 	FieldEnvironmentID,
 	FieldScopeName,
@@ -270,6 +280,8 @@ var Columns = []string{
 	FieldLogoRemoteURL,
 	FieldLogoFileID,
 	FieldObservedAt,
+	FieldVatNumber,
+	FieldAddress,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -576,6 +588,16 @@ func ByEntitySourceTypeID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEntitySourceTypeID, opts...).ToFunc()
 }
 
+// ByEntityCategoryName orders the results by the entity_category_name field.
+func ByEntityCategoryName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEntityCategoryName, opts...).ToFunc()
+}
+
+// ByEntityCategoryID orders the results by the entity_category_id field.
+func ByEntityCategoryID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEntityCategoryID, opts...).ToFunc()
+}
+
 // ByEnvironmentName orders the results by the environment_name field.
 func ByEnvironmentName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEnvironmentName, opts...).ToFunc()
@@ -744,6 +766,11 @@ func ByLogoFileID(opts ...sql.OrderTermOption) OrderOption {
 // ByObservedAt orders the results by the observed_at field.
 func ByObservedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldObservedAt, opts...).ToFunc()
+}
+
+// ByVatNumber orders the results by the vat_number field.
+func ByVatNumber(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldVatNumber, opts...).ToFunc()
 }
 
 var (

@@ -6,6 +6,9 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/samber/lo"
+	"gotest.tools/v3/assert"
+
 	integrationtypes "github.com/theopenlane/core/v2/internal/integrations/types"
 	"github.com/theopenlane/core/v2/pkg/gala"
 	"github.com/theopenlane/utils/jsonx"
@@ -434,6 +437,60 @@ func TestIndexOperationsIngestHandlerWithContracts(t *testing.T) {
 	if err := reg.Register(def); err != nil {
 		t.Fatalf("Register() error = %v", err)
 	}
+}
+
+func ingestContracts(schemas ...string) []integrationtypes.IngestContract {
+	return lo.Map(schemas, func(schema string, _ int) integrationtypes.IngestContract {
+		return integrationtypes.IngestContract{Schema: schema}
+	})
+}
+
+func ingestOperation(name string, schemas ...string) integrationtypes.OperationRegistration {
+	return integrationtypes.OperationRegistration{
+		Name:         name,
+		Topic:        gala.TopicName(name),
+		Ingest:       ingestContracts(schemas...),
+		IngestHandle: newTestIngestHandler(),
+	}
+}
+
+func TestIngestOperationFor(t *testing.T) {
+	t.Parallel()
+
+	reg := New()
+	assert.NilError(t, reg.Register(integrationtypes.Definition{
+		ID: "def_ingest_for",
+		Operations: []integrationtypes.OperationRegistration{
+			ingestOperation("vulnerability_sync", "vulnerability"),
+			ingestOperation("asset_sync", "asset"),
+			ingestOperation("finding_sync", "finding"),
+			ingestOperation("finding_backfill", "finding", "asset"),
+		},
+	}))
+
+	testCases := []struct {
+		name      string
+		schemas   []string
+		expected  string
+		expectHit bool
+	}{
+		{name: "single owning operation", schemas: []string{"vulnerability"}, expected: "vulnerability_sync", expectHit: true},
+		{name: "every schema must be covered", schemas: []string{"finding", "asset"}, expected: "finding_backfill", expectHit: true},
+		{name: "ambiguous owners resolve to none", schemas: []string{"finding"}},
+		{name: "unowned schema resolves to none", schemas: []string{"entity"}},
+		{name: "no contracts resolve to none"},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			name, ok := reg.IngestOperationFor("def_ingest_for", ingestContracts(tc.schemas...))
+			assert.Check(t, ok == tc.expectHit)
+			assert.Check(t, name == tc.expected)
+		})
+	}
+
+	_, ok := reg.IngestOperationFor("def_unknown", []integrationtypes.IngestContract{{Schema: "vulnerability"}})
+	assert.Check(t, !ok)
 }
 
 // TestIndexOperationsSnapshotRequiresIngestHandle verifies Snapshot needs an IngestHandle

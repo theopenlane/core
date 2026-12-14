@@ -187,6 +187,12 @@ func (_u *EntityHistoryUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if _u.mutation.EntitySourceTypeIDCleared() {
 		_spec.ClearField(entityhistory.FieldEntitySourceTypeID, field.TypeString)
 	}
+	if _u.mutation.EntityCategoryNameCleared() {
+		_spec.ClearField(entityhistory.FieldEntityCategoryName, field.TypeString)
+	}
+	if _u.mutation.EntityCategoryIDCleared() {
+		_spec.ClearField(entityhistory.FieldEntityCategoryID, field.TypeString)
+	}
 	if _u.mutation.EnvironmentNameCleared() {
 		_spec.ClearField(entityhistory.FieldEnvironmentName, field.TypeString)
 	}
@@ -306,6 +312,12 @@ func (_u *EntityHistoryUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	}
 	if _u.mutation.ObservedAtCleared() {
 		_spec.ClearField(entityhistory.FieldObservedAt, field.TypeTime)
+	}
+	if _u.mutation.VatNumberCleared() {
+		_spec.ClearField(entityhistory.FieldVatNumber, field.TypeString)
+	}
+	if _u.mutation.AddressCleared() {
+		_spec.ClearField(entityhistory.FieldAddress, field.TypeJSON)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -515,6 +527,12 @@ func (_u *EntityHistoryUpdateOne) sqlSave(ctx context.Context) (_node *EntityHis
 	if _u.mutation.EntitySourceTypeIDCleared() {
 		_spec.ClearField(entityhistory.FieldEntitySourceTypeID, field.TypeString)
 	}
+	if _u.mutation.EntityCategoryNameCleared() {
+		_spec.ClearField(entityhistory.FieldEntityCategoryName, field.TypeString)
+	}
+	if _u.mutation.EntityCategoryIDCleared() {
+		_spec.ClearField(entityhistory.FieldEntityCategoryID, field.TypeString)
+	}
 	if _u.mutation.EnvironmentNameCleared() {
 		_spec.ClearField(entityhistory.FieldEnvironmentName, field.TypeString)
 	}
@@ -634,6 +652,12 @@ func (_u *EntityHistoryUpdateOne) sqlSave(ctx context.Context) (_node *EntityHis
 	}
 	if _u.mutation.ObservedAtCleared() {
 		_spec.ClearField(entityhistory.FieldObservedAt, field.TypeTime)
+	}
+	if _u.mutation.VatNumberCleared() {
+		_spec.ClearField(entityhistory.FieldVatNumber, field.TypeString)
+	}
+	if _u.mutation.AddressCleared() {
+		_spec.ClearField(entityhistory.FieldAddress, field.TypeJSON)
 	}
 	_node = &EntityHistory{config: _u.config}
 	_spec.Assign = _node.assignValues

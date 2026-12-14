@@ -265,7 +265,7 @@ func Name(v string) predicate.RiskHistory {
 }
 
 // Score applies equality check predicate on the "score" field. It's identical to ScoreEQ.
-func Score(v int) predicate.RiskHistory {
+func Score(v float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldEQ(FieldScore, v))
 }
 
@@ -320,7 +320,7 @@ func NextReviewDueAt(v models.DateTime) predicate.RiskHistory {
 }
 
 // ResidualScore applies equality check predicate on the "residual_score" field. It's identical to ResidualScoreEQ.
-func ResidualScore(v int) predicate.RiskHistory {
+func ResidualScore(v float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldEQ(FieldResidualScore, v))
 }
 
@@ -3190,42 +3190,42 @@ func LikelihoodNotNil() predicate.RiskHistory {
 }
 
 // ScoreEQ applies the EQ predicate on the "score" field.
-func ScoreEQ(v int) predicate.RiskHistory {
+func ScoreEQ(v float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldEQ(FieldScore, v))
 }
 
 // ScoreNEQ applies the NEQ predicate on the "score" field.
-func ScoreNEQ(v int) predicate.RiskHistory {
+func ScoreNEQ(v float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldNEQ(FieldScore, v))
 }
 
 // ScoreIn applies the In predicate on the "score" field.
-func ScoreIn(vs ...int) predicate.RiskHistory {
+func ScoreIn(vs ...float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldIn(FieldScore, vs...))
 }
 
 // ScoreNotIn applies the NotIn predicate on the "score" field.
-func ScoreNotIn(vs ...int) predicate.RiskHistory {
+func ScoreNotIn(vs ...float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldNotIn(FieldScore, vs...))
 }
 
 // ScoreGT applies the GT predicate on the "score" field.
-func ScoreGT(v int) predicate.RiskHistory {
+func ScoreGT(v float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldGT(FieldScore, v))
 }
 
 // ScoreGTE applies the GTE predicate on the "score" field.
-func ScoreGTE(v int) predicate.RiskHistory {
+func ScoreGTE(v float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldGTE(FieldScore, v))
 }
 
 // ScoreLT applies the LT predicate on the "score" field.
-func ScoreLT(v int) predicate.RiskHistory {
+func ScoreLT(v float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldLT(FieldScore, v))
 }
 
 // ScoreLTE applies the LTE predicate on the "score" field.
-func ScoreLTE(v int) predicate.RiskHistory {
+func ScoreLTE(v float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldLTE(FieldScore, v))
 }
 
@@ -3905,42 +3905,42 @@ func NextReviewDueAtNotNil() predicate.RiskHistory {
 }
 
 // ResidualScoreEQ applies the EQ predicate on the "residual_score" field.
-func ResidualScoreEQ(v int) predicate.RiskHistory {
+func ResidualScoreEQ(v float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldEQ(FieldResidualScore, v))
 }
 
 // ResidualScoreNEQ applies the NEQ predicate on the "residual_score" field.
-func ResidualScoreNEQ(v int) predicate.RiskHistory {
+func ResidualScoreNEQ(v float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldNEQ(FieldResidualScore, v))
 }
 
 // ResidualScoreIn applies the In predicate on the "residual_score" field.
-func ResidualScoreIn(vs ...int) predicate.RiskHistory {
+func ResidualScoreIn(vs ...float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldIn(FieldResidualScore, vs...))
 }
 
 // ResidualScoreNotIn applies the NotIn predicate on the "residual_score" field.
-func ResidualScoreNotIn(vs ...int) predicate.RiskHistory {
+func ResidualScoreNotIn(vs ...float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldNotIn(FieldResidualScore, vs...))
 }
 
 // ResidualScoreGT applies the GT predicate on the "residual_score" field.
-func ResidualScoreGT(v int) predicate.RiskHistory {
+func ResidualScoreGT(v float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldGT(FieldResidualScore, v))
 }
 
 // ResidualScoreGTE applies the GTE predicate on the "residual_score" field.
-func ResidualScoreGTE(v int) predicate.RiskHistory {
+func ResidualScoreGTE(v float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldGTE(FieldResidualScore, v))
 }
 
 // ResidualScoreLT applies the LT predicate on the "residual_score" field.
-func ResidualScoreLT(v int) predicate.RiskHistory {
+func ResidualScoreLT(v float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldLT(FieldResidualScore, v))
 }
 
 // ResidualScoreLTE applies the LTE predicate on the "residual_score" field.
-func ResidualScoreLTE(v int) predicate.RiskHistory {
+func ResidualScoreLTE(v float64) predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldLTE(FieldResidualScore, v))
 }
 
@@ -3952,6 +3952,86 @@ func ResidualScoreIsNil() predicate.RiskHistory {
 // ResidualScoreNotNil applies the NotNil predicate on the "residual_score" field.
 func ResidualScoreNotNil() predicate.RiskHistory {
 	return predicate.RiskHistory(sql.FieldNotNull(FieldResidualScore))
+}
+
+// ResidualImpactEQ applies the EQ predicate on the "residual_impact" field.
+func ResidualImpactEQ(v enums.RiskImpact) predicate.RiskHistory {
+	vc := v
+	return predicate.RiskHistory(sql.FieldEQ(FieldResidualImpact, vc))
+}
+
+// ResidualImpactNEQ applies the NEQ predicate on the "residual_impact" field.
+func ResidualImpactNEQ(v enums.RiskImpact) predicate.RiskHistory {
+	vc := v
+	return predicate.RiskHistory(sql.FieldNEQ(FieldResidualImpact, vc))
+}
+
+// ResidualImpactIn applies the In predicate on the "residual_impact" field.
+func ResidualImpactIn(vs ...enums.RiskImpact) predicate.RiskHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.RiskHistory(sql.FieldIn(FieldResidualImpact, v...))
+}
+
+// ResidualImpactNotIn applies the NotIn predicate on the "residual_impact" field.
+func ResidualImpactNotIn(vs ...enums.RiskImpact) predicate.RiskHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.RiskHistory(sql.FieldNotIn(FieldResidualImpact, v...))
+}
+
+// ResidualImpactIsNil applies the IsNil predicate on the "residual_impact" field.
+func ResidualImpactIsNil() predicate.RiskHistory {
+	return predicate.RiskHistory(sql.FieldIsNull(FieldResidualImpact))
+}
+
+// ResidualImpactNotNil applies the NotNil predicate on the "residual_impact" field.
+func ResidualImpactNotNil() predicate.RiskHistory {
+	return predicate.RiskHistory(sql.FieldNotNull(FieldResidualImpact))
+}
+
+// ResidualLikelihoodEQ applies the EQ predicate on the "residual_likelihood" field.
+func ResidualLikelihoodEQ(v enums.RiskLikelihood) predicate.RiskHistory {
+	vc := v
+	return predicate.RiskHistory(sql.FieldEQ(FieldResidualLikelihood, vc))
+}
+
+// ResidualLikelihoodNEQ applies the NEQ predicate on the "residual_likelihood" field.
+func ResidualLikelihoodNEQ(v enums.RiskLikelihood) predicate.RiskHistory {
+	vc := v
+	return predicate.RiskHistory(sql.FieldNEQ(FieldResidualLikelihood, vc))
+}
+
+// ResidualLikelihoodIn applies the In predicate on the "residual_likelihood" field.
+func ResidualLikelihoodIn(vs ...enums.RiskLikelihood) predicate.RiskHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.RiskHistory(sql.FieldIn(FieldResidualLikelihood, v...))
+}
+
+// ResidualLikelihoodNotIn applies the NotIn predicate on the "residual_likelihood" field.
+func ResidualLikelihoodNotIn(vs ...enums.RiskLikelihood) predicate.RiskHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.RiskHistory(sql.FieldNotIn(FieldResidualLikelihood, v...))
+}
+
+// ResidualLikelihoodIsNil applies the IsNil predicate on the "residual_likelihood" field.
+func ResidualLikelihoodIsNil() predicate.RiskHistory {
+	return predicate.RiskHistory(sql.FieldIsNull(FieldResidualLikelihood))
+}
+
+// ResidualLikelihoodNotNil applies the NotNil predicate on the "residual_likelihood" field.
+func ResidualLikelihoodNotNil() predicate.RiskHistory {
+	return predicate.RiskHistory(sql.FieldNotNull(FieldResidualLikelihood))
 }
 
 // RiskDecisionEQ applies the EQ predicate on the "risk_decision" field.
