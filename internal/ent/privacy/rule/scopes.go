@@ -120,7 +120,7 @@ func CheckSubjectScope(ctx context.Context, objectType string, relation string, 
 	ctx = logx.WithFields(ctx, map[string]any{"scope": relation, "object_type": objectType})
 
 	// api tokens can view api tokens, but only users can create, update, or delete them
-	if auth.IsServiceAuthentication(ctx) && objectType == generated.TypeAPIToken {
+	if auth.IsAPITokenAuthentication(ctx) && objectType == generated.TypeAPIToken {
 		if relation == fgax.CanView && op == nil {
 			return privacy.Allow
 		}
