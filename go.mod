@@ -34,7 +34,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/feature/s3/manager v1.23.35
 	github.com/aws/aws-sdk-go-v2/feature/s3/transfermanager v0.6.3
 	github.com/aws/aws-sdk-go-v2/service/configservice v1.76.3
-	github.com/aws/aws-sdk-go-v2/service/iam v1.69.0
+	github.com/aws/aws-sdk-go-v2/service/iam v1.70.0
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.117.1
 	github.com/aws/aws-sdk-go-v2/service/securityhub v1.88.3
 	github.com/aws/aws-sdk-go-v2/service/sts v1.55.0
