@@ -277,7 +277,7 @@ var defaultOrgInterceptorFunc InterceptorFunc = func(o ObjectOwnedMixin) ent.Int
 
 		// if the auth into the api was an API token AND then
 		// current query is not an internal request, check scopes
-		if auth.IsAPITokenAuthentication(ctx) && !auth.IsInternalReadRequest(ctx) {
+		if auth.IsServiceAuthentication(ctx) && !auth.IsInternalReadRequest(ctx) {
 			if err := rule.CheckSubjectScope(ctx, q.Type(), fgax.CanView, nil); errors.Is(err, rule.ErrRequiredScopeNotSet) {
 				return err
 			}

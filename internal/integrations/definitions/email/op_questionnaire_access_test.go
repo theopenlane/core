@@ -85,19 +85,15 @@ func TestQuestionnaireAccessRenderUsesAuthoredContent(t *testing.T) {
 	assert.Assert(t, ok)
 
 	payload, err := json.Marshal(QuestionnaireAccessRequest{
-		QuestionnaireAuthEmail: QuestionnaireAuthEmail{
-			RecipientInfo:  RecipientInfo{Email: "vendor@example.com", FirstName: "Sam"},
-			OrgName:        "Acme",
-			AssessmentName: "SOC 2 Vendor Review",
-			AuthURL:        "https://q.example.com/auth?tok=abc",
-		},
-		QuestionnaireEmailContent: QuestionnaireEmailContent{
-			Subject:        "{{ .orgName }} needs your {{ .questionnaireName }}",
-			Title:          "Hi {{ .firstName }}",
-			Intros:         []string{"Please finish by Friday."},
-			ButtonText:     "Start now",
-			BrandOverrides: BrandOverrides{ButtonColor: "#000000", ButtonTextColor: "#ffffff"},
-		},
+		Email: "vendor@example.com", FirstName: "Sam",
+		OrgName:        "Acme",
+		AssessmentName: "SOC 2 Vendor Review",
+		AuthURL:        "https://q.example.com/auth?tok=abc",
+		Subject:        "{{ .orgName }} needs your {{ .questionnaireName }}",
+		Title:          "Hi {{ .firstName }}",
+		Intros:         []string{"Please finish by Friday."},
+		ButtonText:     "Start now",
+		ButtonColor:    "#000000", ButtonTextColor: "#ffffff",
 	})
 	assert.Assert(t, err)
 
@@ -139,7 +135,7 @@ func TestQuestionnaireBodyAlwaysLinksAuthURL(t *testing.T) {
 func TestQuestionnaireBodyAppliesHeaderLogoOverride(t *testing.T) {
 	cfg := RuntimeEmailConfig{HeaderLogoURL: "https://openlane.io/icon.png"}
 
-	body := questionnaireBody(cfg, QuestionnaireAuthEmail{}, QuestionnaireEmailContent{BrandOverrides: BrandOverrides{HeaderLogoURL: "https://acme.com/icon.png"}})
+	body := questionnaireBody(cfg, QuestionnaireAuthEmail{}, QuestionnaireEmailContent{HeaderLogoURL: "https://acme.com/icon.png"})
 
 	assert.Assert(t, body.Header.Logo != nil)
 	assert.Check(t, is.Equal("https://acme.com/icon.png", body.Header.Logo.Src))
@@ -162,17 +158,13 @@ func TestQuestionnaireAccessRenderKeepsSystemFieldsLiteral(t *testing.T) {
 	assert.Assert(t, ok)
 
 	payload, err := json.Marshal(QuestionnaireAccessRequest{
-		QuestionnaireAuthEmail: QuestionnaireAuthEmail{
-			RecipientInfo:  RecipientInfo{Email: "vendor@example.com", FirstName: "Sam {{"},
-			OrgName:        "Acme {{ .companyName }}",
-			AssessmentName: "Review {{",
-			AuthURL:        "https://q.example.com/auth",
-		},
-		CampaignContext: CampaignContext{CampaignName: "Q4 {{"},
-		QuestionnaireEmailContent: QuestionnaireEmailContent{
-			Subject: "{{ .questionnaireName }} from {{ .orgName }}",
-			Title:   "Hi {{ .firstName }} from {{ .orgName }}",
-		},
+		Email: "vendor@example.com", FirstName: "Sam {{",
+		OrgName:        "Acme {{ .companyName }}",
+		AssessmentName: "Review {{",
+		AuthURL:        "https://q.example.com/auth",
+		CampaignName:   "Q4 {{",
+		Subject:        "{{ .questionnaireName }} from {{ .orgName }}",
+		Title:          "Hi {{ .firstName }} from {{ .orgName }}",
 	})
 	assert.Assert(t, err)
 

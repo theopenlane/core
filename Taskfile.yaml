@@ -625,6 +625,13 @@ tasks:
     cmds:
       - go fmt ./...
 
+  go:fix:
+    desc: applies go fix modernizations to all go code
+    env:
+      GOFLAGS: "{{.GO_INLINE_FLAG}}"
+    cmds:
+      - go fix ./...
+
   go:work:sync:
     silent: true
     desc: Runs go work sync to ensure all modules are in sync, replaces go mod tidy for workspaces
@@ -680,6 +687,7 @@ tasks:
     desc: Runs all go test and lint related tasks
     cmds:
       - task: go:tidy
+      - task: go:fix
       - task: go:fmt
       - task: go:lint:local
       - task: go:testsum:local

@@ -50,7 +50,7 @@ func CheckCurrentOrgAccess(ctx context.Context, m ent.Mutation, relation string)
 
 	orgID, err := auth.GetOrganizationIDFromContext(ctx)
 	if err == nil {
-		if relation == fgax.CanView && !auth.IsAPITokenAuthentication(ctx) {
+		if relation == fgax.CanView && !auth.IsServiceAuthentication(ctx) {
 			// if the relation is view, we can skip the check
 			return privacy.Allow
 		}

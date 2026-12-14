@@ -443,7 +443,6 @@ func walkCSVStructFields(t reflect.Type, prefixes []string, visitor csvFieldVisi
 	}
 
 	for field := range t.Fields() {
-		field := field
 		if field.PkgPath != "" {
 			continue
 		}
@@ -548,7 +547,6 @@ func csvEmbeddedHeaderSet(t reflect.Type) map[string]struct{} {
 	}
 
 	for field := range t.Fields() {
-		field := field
 		if field.Anonymous {
 			collectCSVHeaderNames(field.Type, set, []string{""})
 			continue
@@ -743,7 +741,6 @@ func normalizeCSVEnumValue(v reflect.Value, cache map[reflect.Type]enumInfo) {
 	}
 
 	for _, field := range v.Fields() {
-		field := field
 		if !field.CanSet() {
 			// Skip unexported or non-settable fields to avoid reflection panics
 			continue
@@ -1151,7 +1148,7 @@ func CheckAllowedAuthType(ctx context.Context) error {
 		return auth.ErrNoAuthUser
 	}
 
-	if caller.AuthenticationType == auth.APITokenAuthentication {
+	if auth.IsServiceAuthentication(ctx) {
 		return fmt.Errorf("%w: unable to use API token to update user settings", rout.ErrBadRequest)
 	}
 
