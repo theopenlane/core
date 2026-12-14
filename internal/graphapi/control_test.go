@@ -797,7 +797,7 @@ func TestMutationCreateControlsByClone(t *testing.T) {
 			name: "happy path, all controls under standard using standard id",
 			request: testclient.CloneControlInput{
 				StandardID:             &publicStandard.ID,
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 			},
 			expectedMappingsCount: 0,
 			expectedStandard:      new(publicStandard.ShortName),
@@ -810,7 +810,7 @@ func TestMutationCreateControlsByClone(t *testing.T) {
 			request: testclient.CloneControlInput{
 				StandardID:             &publicStandard2.ID,
 				ProgramID:              &program.ID,
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 			},
 			expectedMappingsCount: 0,
 			expectedStandard:      new(publicStandard2.ShortName),
@@ -822,7 +822,7 @@ func TestMutationCreateControlsByClone(t *testing.T) {
 			name: "reimport framework controls does not create organization mappings",
 			request: testclient.CloneControlInput{
 				ControlIDs:             controlIDs,
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 			},
 			expectedMappingsCount: 0,
 			expectedStandard:      &publicStandard.ShortName,
@@ -834,7 +834,7 @@ func TestMutationCreateControlsByClone(t *testing.T) {
 			name: "happy path, clone single control, should  be a no-op. because the control already exists",
 			request: testclient.CloneControlInput{
 				ControlIDs:             []string{controls[7].ID},
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 			},
 			expectedMappingsCount: 0,
 			expectedControls:      []*generated.Control{controls[7]},
@@ -846,7 +846,7 @@ func TestMutationCreateControlsByClone(t *testing.T) {
 			name: "happy path, all controls under standard with program",
 			request: testclient.CloneControlInput{
 				ControlIDs:             controlIDs,
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 				ProgramID:              &program.ID,
 			},
 			expectedMappingsCount: 0,
@@ -860,7 +860,7 @@ func TestMutationCreateControlsByClone(t *testing.T) {
 			name: "happy path for support user, all controls under standard with program",
 			request: testclient.CloneControlInput{
 				ControlIDs:             controlIDs,
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 				ProgramID:              &program.ID,
 			},
 			expectedMappingsCount: 0,
@@ -874,7 +874,7 @@ func TestMutationCreateControlsByClone(t *testing.T) {
 			name: "all controls under standard with program no access",
 			request: testclient.CloneControlInput{
 				ControlIDs:             controlIDs,
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 				ProgramID:              &programAnotherOrg.ID,
 			},
 			expectedControls: controls,
@@ -887,7 +887,7 @@ func TestMutationCreateControlsByClone(t *testing.T) {
 			name: "happy path, clone control under org",
 			request: testclient.CloneControlInput{
 				ControlIDs:             []string{orgOwnedControl.ID},
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 			},
 			expectedMappingsCount: 0,
 			expectedControls:      []*generated.Control{orgOwnedControl},
@@ -900,7 +900,7 @@ func TestMutationCreateControlsByClone(t *testing.T) {
 			request: testclient.CloneControlInput{
 				ControlIDs:             []string{orgOwnedControl.ID},
 				ProgramID:              &program.ID,
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 			},
 			expectedMappingsCount: 0,
 			expectedStandard:      &orgStandard.Name,
@@ -913,7 +913,7 @@ func TestMutationCreateControlsByClone(t *testing.T) {
 			name: "happy path, clone single control using personal access token",
 			request: testclient.CloneControlInput{
 				ControlIDs:             []string{controls[:1][0].ID},
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 				OwnerID:                &th.SharedTestUser1.OrganizationID,
 			},
 			expectedMappingsCount: 0,
@@ -926,7 +926,7 @@ func TestMutationCreateControlsByClone(t *testing.T) {
 		{
 			name: "happy path, clone single control using api token",
 			request: testclient.CloneControlInput{
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 				ControlIDs:             []string{controls[:1][0].ID},
 			},
 			expectedMappingsCount: 0,
@@ -939,7 +939,7 @@ func TestMutationCreateControlsByClone(t *testing.T) {
 		{
 			name: "clone control under org, no access to control",
 			request: testclient.CloneControlInput{
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 				ControlIDs:             []string{orgOwnedControl.ID},
 			},
 			expectedStandard: new("CUSTOM"),
@@ -1091,7 +1091,7 @@ func TestMutationCreateControlsByClone(t *testing.T) {
 			assert.Assert(t, controlsFromEdge != nil)
 
 			mappings, err := tc.client.GetMappedControls(tc.ctx, nil, nil, &testclient.MappedControlWhereInput{
-				Source:              lo.ToPtr(enums.MappingSourceImported),
+				Source:              new(enums.MappingSourceImported),
 				HasOwnerWith:        []*testclient.OrganizationWhereInput{{ID: &th.SharedTestUser1.OrganizationID}},
 				HasFromControlsWith: []*testclient.ControlWhereInput{{ID: &controlsFromEdge.ID}},
 			})
@@ -1153,7 +1153,7 @@ func TestMutationCreateControlsByCloneOpenlaneControls(t *testing.T) {
 
 	resp, err := suite.Client.API.CreateControlsByClone(th.SharedTestUser1.UserCtx, testclient.CloneControlInput{
 		StandardID:             &standard.ID,
-		ImportTemplateMappings: lo.ToPtr(true),
+		ImportTemplateMappings: new(true),
 	})
 	assert.NilError(t, err)
 	assert.Check(t, resp != nil)
@@ -1312,7 +1312,7 @@ func TestMutationCreateControlsByClone_Mappings(t *testing.T) {
 			firstImportRun, err := suite.Client.API.CreateControlsByClone(ctx, testclient.CloneControlInput{
 				ControlIDs:             []string{frameworkControl.ID},
 				ProgramID:              &selectedProgram.ID,
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 			})
 			assert.NilError(t, err)
 			assert.Assert(t, is.Len(firstImportRun.CreateControlsByClone.Controls, 1))
@@ -1326,7 +1326,7 @@ func TestMutationCreateControlsByClone_Mappings(t *testing.T) {
 			cloneRequest := testclient.CloneControlInput{
 				ControlIDs:             []string{template.ID},
 				ProgramID:              &selectedProgram.ID,
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 			}
 
 			imported, err := suite.Client.API.CreateControlsByClone(ctx, cloneRequest)
@@ -1764,7 +1764,7 @@ func TestMutationCreateControlsByCloneWithFilter(t *testing.T) {
 			request: testclient.CloneControlInput{
 				StandardID:             &publicStandard.ID,
 				RefCodes:               []string{controls[0].RefCode, controls[1].RefCode, controls[2].RefCode},
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 			},
 			expectedControlCount: 3,
 			client:               suite.Client.API,
@@ -1775,7 +1775,7 @@ func TestMutationCreateControlsByCloneWithFilter(t *testing.T) {
 			request: testclient.CloneControlInput{
 				StandardID:             &publicStandard.ID,
 				RefCodes:               []string{controls[0].RefCode, controls[1].Aliases[1]},
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 			},
 			expectedControlCount: 2,
 			client:               suite.Client.API,
@@ -1786,7 +1786,7 @@ func TestMutationCreateControlsByCloneWithFilter(t *testing.T) {
 			request: testclient.CloneControlInput{
 				StandardID:             &publicStandard.ID,
 				RefCodes:               []string{controls[2].Aliases[1], controls[1].Aliases[0]},
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 			},
 			expectedControlCount: 2,
 			client:               suite.Client.API,
@@ -1797,7 +1797,7 @@ func TestMutationCreateControlsByCloneWithFilter(t *testing.T) {
 			request: testclient.CloneControlInput{
 				StandardID:             &publicStandard.ID,
 				Categories:             []string{controls[0].Category, controls[1].Category, controls[2].Category},
-				ImportTemplateMappings: lo.ToPtr(true),
+				ImportTemplateMappings: new(true),
 			},
 			expectedControlCount: 3,
 			client:               suite.Client.API,
@@ -1874,7 +1874,7 @@ func TestMutationUpdateFrameworkControl(t *testing.T) {
 
 	resp, err := suite.Client.API.CreateControlsByClone(th.SharedTestUser1.UserCtx, testclient.CloneControlInput{
 		StandardID:             &publicStandard.ID,
-		ImportTemplateMappings: lo.ToPtr(true),
+		ImportTemplateMappings: new(true),
 	})
 	assert.NilError(t, err)
 	assert.Check(t, resp != nil)
@@ -1985,7 +1985,7 @@ func TestMutationCloneControlsRevisionUpdate(t *testing.T) {
 	// clone the controls first
 	resp, err := suite.Client.API.CreateControlsByClone(th.SharedTestUser1.UserCtx, testclient.CloneControlInput{
 		StandardID:             &publicStandard.ID,
-		ImportTemplateMappings: lo.ToPtr(true),
+		ImportTemplateMappings: new(true),
 	})
 	assert.NilError(t, err)
 	assert.Assert(t, is.Len(resp.CreateControlsByClone.Controls, 1))
@@ -2010,7 +2010,7 @@ func TestMutationCloneControlsRevisionUpdate(t *testing.T) {
 
 	resp2, err := suite.Client.API.CreateControlsByClone(th.SharedTestUser1.UserCtx, testclient.CloneControlInput{
 		StandardID:             &publicStandard.ID,
-		ImportTemplateMappings: lo.ToPtr(true),
+		ImportTemplateMappings: new(true),
 	})
 	assert.NilError(t, err)
 	assert.Assert(t, is.Len(resp2.CreateControlsByClone.Controls, 1))
@@ -2041,7 +2041,7 @@ func TestMutationCloneControlsRevisionUpdate(t *testing.T) {
 	// cloning with the same revision should not do anything
 	noopResponse, err := suite.Client.API.CreateControlsByClone(th.SharedTestUser1.UserCtx, testclient.CloneControlInput{
 		StandardID:             &publicStandard.ID,
-		ImportTemplateMappings: lo.ToPtr(true),
+		ImportTemplateMappings: new(true),
 	})
 	assert.NilError(t, err)
 	assert.Assert(t, is.Len(noopResponse.CreateControlsByClone.Controls, 1))
@@ -2073,7 +2073,7 @@ func TestMutationCloneControlsRevisionUpdateWithComments(t *testing.T) {
 	// clone the controls
 	resp, err := suite.Client.API.CreateControlsByClone(th.SharedTestUser1.UserCtx, testclient.CloneControlInput{
 		StandardID:             &publicStandard.ID,
-		ImportTemplateMappings: lo.ToPtr(true),
+		ImportTemplateMappings: new(true),
 	})
 	assert.NilError(t, err)
 	assert.Assert(t, is.Len(resp.CreateControlsByClone.Controls, 1))
@@ -2115,7 +2115,7 @@ func TestMutationCloneControlsRevisionUpdateWithComments(t *testing.T) {
 	// clone again — this should succeed even though the existing control has comments on description_json
 	resp2, err := suite.Client.API.CreateControlsByClone(th.SharedTestUser1.UserCtx, testclient.CloneControlInput{
 		StandardID:             &publicStandard.ID,
-		ImportTemplateMappings: lo.ToPtr(true),
+		ImportTemplateMappings: new(true),
 	})
 	assert.NilError(t, err)
 	assert.Assert(t, is.Len(resp2.CreateControlsByClone.Controls, 1))

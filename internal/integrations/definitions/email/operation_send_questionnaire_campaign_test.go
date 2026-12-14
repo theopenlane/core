@@ -24,7 +24,7 @@ func TestQuestionnairePayloadDropsSystemKeysFromDefaults(t *testing.T) {
 	}
 
 	input := QuestionnaireAuthEmail{
-		RecipientInfo:  RecipientInfo{Email: "vendor@example.com"},
+		Email:          "vendor@example.com",
 		AssessmentName: "SOC 2 Vendor Review",
 		AuthURL:        "https://q.example.com/auth",
 	}

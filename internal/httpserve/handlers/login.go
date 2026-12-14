@@ -120,12 +120,10 @@ func (h *Handler) startTFAEnrollment(ctx echo.Context, user *ent.User, orgID str
 	metrics.RecordLogin(true)
 
 	return h.Success(ctx, models.LoginResponse{
-		Success:  true,
-		Message:  "2fa enrollment required",
-		AuthData: *authData,
-		AuthSecurityRequirements: models.AuthSecurityRequirements{
-			TFASetupRequired: true,
-		},
+		Success:          true,
+		Message:          "2fa enrollment required",
+		AuthData:         *authData,
+		TFASetupRequired: true,
 	})
 }
 

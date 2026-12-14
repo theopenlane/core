@@ -85,7 +85,7 @@ func (r *mutationResolver) MarkNotificationsAsRead(ctx context.Context, ids []st
 
 	// notifications can only be marked as read by users in the same organization, so we need to check for both organization ID and subject ID and
 	// disallow marking as read if either is missing or if the authentication type is API token (since API tokens are not associated with a user)
-	if caller.OrganizationID == "" || caller.SubjectID == "" || caller.AuthenticationType == auth.APITokenAuthentication {
+	if caller.OrganizationID == "" || caller.SubjectID == "" || auth.IsServiceAuthentication(ctx) {
 		logx.FromContext(ctx).Error().Msg("authenticated user missing organization or subject ID")
 
 		return nil, rout.ErrPermissionDenied

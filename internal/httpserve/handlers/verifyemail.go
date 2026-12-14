@@ -121,14 +121,12 @@ func (h *Handler) VerifyEmail(ctx echo.Context) error {
 	}
 
 	out := &models.VerifyResponse{
-		ID:       entUser.ID,
-		Email:    entUser.Email,
-		Success:  true,
-		Message:  "success",
-		AuthData: *authData,
-		AuthSecurityRequirements: models.AuthSecurityRequirements{
-			TFASetupRequired: isTFARequired,
-		},
+		ID:               entUser.ID,
+		Email:            entUser.Email,
+		Success:          true,
+		Message:          "success",
+		AuthData:         *authData,
+		TFASetupRequired: isTFARequired,
 	}
 
 	return h.Success(ctx, out)

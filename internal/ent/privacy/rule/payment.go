@@ -40,7 +40,7 @@ func RequirePaymentMethod() privacy.MutationRuleFunc {
 		}
 
 		if !utils.PaymentMethodCheckRequired(client) || caller.HasAny(auth.CapSystemAdmin|auth.CapOrgSupport) ||
-			auth.IsAPITokenAuthentication(ctx) {
+			auth.IsServiceAuthentication(ctx) {
 			return privacy.Skip
 		}
 

@@ -20,7 +20,7 @@ import (
 	"github.com/theopenlane/core/v2/pkg/middleware/graphapi"
 )
 
-// oauthAccessTokenAuthentication is what getTokenType returns for OAuth access tokens, the caller still gets PAT or API token authentication
+// oauthAccessTokenAuthentication is what getTokenType returns for OAuth access tokens, the caller still gets OAuth or OAuth app authentication
 const oauthAccessTokenAuthentication auth.AuthenticationType = "oauth_access_token" //nolint:gosec
 
 // checkOAuthAccessToken validates an OAuth access token and returns the caller and grant for the request
@@ -98,7 +98,7 @@ func checkOAuthAccessToken(ctx context.Context, conf *Options, token string) (*a
 			OrganizationID:     grant.OwnerID,
 			OrganizationIDs:    []string{grant.OwnerID},
 			OrganizationRole:   *role,
-			AuthenticationType: auth.PATAuthentication,
+			AuthenticationType: auth.OAuthAuthentication,
 		}
 	case enums.OAuthGrantKindOrganization:
 		caller = &auth.Caller{
@@ -106,7 +106,7 @@ func checkOAuthAccessToken(ctx context.Context, conf *Options, token string) (*a
 			SubjectName:        fmt.Sprintf("app: %s", grant.ClientName),
 			OrganizationID:     grant.OwnerID,
 			OrganizationIDs:    []string{grant.OwnerID},
-			AuthenticationType: auth.APITokenAuthentication,
+			AuthenticationType: auth.OAuthAppAuthentication,
 		}
 	default:
 		return nil, none, rout.ErrInvalidCredentials

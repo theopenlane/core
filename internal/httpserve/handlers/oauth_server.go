@@ -16,7 +16,6 @@ import (
 	"github.com/theopenlane/iam/fgax"
 	iamoauth "github.com/theopenlane/iam/oauthserver"
 	"github.com/theopenlane/logx"
-	"github.com/theopenlane/utils/rout"
 
 	"github.com/theopenlane/core/common/enums"
 	coremodels "github.com/theopenlane/core/common/models"
@@ -967,7 +966,7 @@ func (h *Handler) OAuthClientsHandler(ctx echo.Context) error {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
-	out := models.OAuthClientsReply{Reply: rout.Reply{Success: true}, Clients: []models.OAuthRegisteredClient{}, Apps: []models.OAuthListedApp{}}
+	out := models.OAuthClientsReply{Success: true, Clients: []models.OAuthRegisteredClient{}, Apps: []models.OAuthListedApp{}}
 
 	for _, name := range slices.Sorted(maps.Keys(h.OAuthServerConfig.Clients)) {
 		client := h.OAuthServerConfig.Clients[name]

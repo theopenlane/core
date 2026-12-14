@@ -275,7 +275,7 @@ func parentBlockedGroupsInterceptor(parentType string) ent.Interceptor {
 			return auth.ErrNoAuthUser
 		}
 
-		if skip := groupPermissionInterceptorSkipper(ctx, caller); skip {
+		if skip := groupPermissionInterceptorSkipper(ctx); skip {
 			return nil
 		}
 

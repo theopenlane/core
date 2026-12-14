@@ -186,7 +186,7 @@ func TestRelocateFiles(t *testing.T) {
 
 			provider.transferred = append(provider.transferred, opts.FileName)
 
-			return &storagetypes.UploadedFileMetadata{FileMetadata: storagetypes.FileMetadata{Key: opts.FileName}}, nil
+			return &storagetypes.UploadedFileMetadata{Key: opts.FileName}, nil
 		}).
 		Maybe()
 
