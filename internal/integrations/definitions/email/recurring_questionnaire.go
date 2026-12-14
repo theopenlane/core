@@ -13,7 +13,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessmentpolicy"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaign"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaigntarget"
-	"github.com/theopenlane/core/v2/internal/workflows"
+	"github.com/theopenlane/core/v2/internal/ent/tx"
 )
 
 const recurringQuestionnaireMetadataKey = "recurringQuestionnaire"
@@ -29,7 +29,7 @@ func createRecurringQuestionnaire(ctx context.Context, db *generated.Client, cam
 
 	ctx = auth.EnsureIntegrationCaller(ctx, camp.OwnerID)
 
-	_, err := workflows.WithTx(ctx, db, nil, func(ctx context.Context, tx *generated.Tx) (struct{}, error) {
+	_, err := tx.WithTx(ctx, db, func(ctx context.Context, tx *generated.Tx) (struct{}, error) {
 		assessmentObj, err := createRecurringQuestionnaireAssessment(ctx, tx.Client(), camp)
 		if err != nil {
 			return struct{}{}, err
