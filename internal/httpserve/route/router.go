@@ -424,7 +424,6 @@ func RegisterRoutes(router *Router) error {
 		registerSSOInitiateHandler,
 		registerSSOCallbackHandler,
 		registerSSOTokenAuthorizeHandler,
-		registerSSOTokenCallbackHandler,
 		registerCLIAuthorizeHandler,
 		registerCLIAuthorizeDecisionHandler,
 		registerCLITokenHandler,

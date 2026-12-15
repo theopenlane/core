@@ -82,7 +82,7 @@ func (h *Handler) validateTOTP(ctx echo.Context, subjectID, state string) error 
 		}
 	}
 
-	var pendingAuthRequest tfaAuthenticationRequest
+	var pendingRequest tfaAuthenticationRequest
 
 	// the pending state is taken before a recovery code is spent so a replayed cookie cannot burn one
 	if state != "" {
@@ -91,7 +91,7 @@ func (h *Handler) validateTOTP(ctx echo.Context, subjectID, state string) error 
 			return h.Unauthorized(ctx, ErrAuthenticationRequired)
 		}
 
-		if err := json.Unmarshal([]byte(data), &pendingAuthRequest); err != nil || pendingAuthRequest.UserID != subjectID {
+		if err := json.Unmarshal([]byte(data), &pendingRequest); err != nil || pendingRequest.UserID != subjectID {
 			return h.Unauthorized(ctx, ErrAuthenticationRequired)
 		}
 
@@ -109,5 +109,5 @@ func (h *Handler) validateTOTP(ctx echo.Context, subjectID, state string) error 
 		}
 	}
 
-	return h.completeTFALogin(ctx, state, subjectID, pendingAuthRequest.OrganizationID)
+	return h.completeTFALogin(ctx, state, subjectID, pendingRequest)
 }
