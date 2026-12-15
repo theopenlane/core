@@ -30,10 +30,15 @@ var (
 	WorkflowInstanceStateCompleted WorkflowInstanceState = "COMPLETED"
 	WorkflowInstanceStateFailed    WorkflowInstanceState = "FAILED"
 	WorkflowInstanceStatePaused    WorkflowInstanceState = "PAUSED"
+	// WorkflowInstanceStateCancelled is a workflow that was deliberately ended
+	WorkflowInstanceStateCancelled WorkflowInstanceState = "CANCELLED"
+	// WorkflowInstanceStatePendingResponse is a workflow waiting on a person to answer
+	WorkflowInstanceStatePendingResponse WorkflowInstanceState = "PENDING_RESPONSE"
 )
 
 var workflowInstanceStateValues = []WorkflowInstanceState{
 	WorkflowInstanceStateRunning, WorkflowInstanceStateCompleted, WorkflowInstanceStateFailed, WorkflowInstanceStatePaused,
+	WorkflowInstanceStateCancelled, WorkflowInstanceStatePendingResponse,
 }
 
 // WorkflowInstanceStates lists all valid workflow instance states as strings.
@@ -55,11 +60,16 @@ var (
 	WorkflowAssignmentStatusApproved         WorkflowAssignmentStatus = "APPROVED"
 	WorkflowAssignmentStatusRejected         WorkflowAssignmentStatus = "REJECTED"
 	WorkflowAssignmentStatusChangesRequested WorkflowAssignmentStatus = "CHANGES_REQUESTED"
+	// WorkflowAssignmentStatusCompleted is an assignment that was answered, whatever the answer
+	WorkflowAssignmentStatusCompleted WorkflowAssignmentStatus = "COMPLETED"
+	// WorkflowAssignmentStatusCancelled is an assignment that no longer needs an answer
+	WorkflowAssignmentStatusCancelled WorkflowAssignmentStatus = "CANCELLED"
 )
 
 var workflowAssignmentStatusValues = []WorkflowAssignmentStatus{
 	WorkflowAssignmentStatusPending, WorkflowAssignmentStatusApproved,
 	WorkflowAssignmentStatusRejected, WorkflowAssignmentStatusChangesRequested,
+	WorkflowAssignmentStatusCompleted, WorkflowAssignmentStatusCancelled,
 }
 
 // WorkflowAssignmentStatuses lists all valid workflow assignment statuses as strings.
@@ -207,6 +217,10 @@ var (
 	WorkflowEventTypeEmitFailed            WorkflowEventType = "EMIT_FAILED"
 	WorkflowEventTypeEmitRecovered         WorkflowEventType = "EMIT_RECOVERED"
 	WorkflowEventTypeEmitFailedTerminal    WorkflowEventType = "EMIT_FAILED_TERMINAL"
+	// WorkflowEventTypeInstanceCancelled records a workflow that was deliberately ended
+	WorkflowEventTypeInstanceCancelled WorkflowEventType = "WORKFLOW_CANCELLED"
+	// WorkflowEventTypeActionProgress records input received by an action that is waiting on people
+	WorkflowEventTypeActionProgress WorkflowEventType = "ACTION_PROGRESS"
 )
 
 var workflowEventTypeValues = []WorkflowEventType{
@@ -216,6 +230,7 @@ var workflowEventTypeValues = []WorkflowEventType{
 	WorkflowEventTypeAssignmentCreated, WorkflowEventTypeAssignmentResolved, WorkflowEventTypeAssignmentInvalidated,
 	WorkflowEventTypeInstancePaused, WorkflowEventTypeInstanceResumed, WorkflowEventTypeInstanceCompleted,
 	WorkflowEventTypeEmitFailed, WorkflowEventTypeEmitRecovered, WorkflowEventTypeEmitFailedTerminal,
+	WorkflowEventTypeInstanceCancelled, WorkflowEventTypeActionProgress,
 }
 
 // WorkflowEventTypes lists all valid workflow event types as strings.

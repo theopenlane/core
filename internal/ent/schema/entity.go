@@ -365,6 +365,7 @@ func (e Entity) Edges() []ent.Edge {
 			edgeSchema: Contact{},
 			annotations: []schema.Annotation{
 				accessmap.EdgeViewCheck(Organization{}.Name()),
+				entx.PeopleEdge(),
 			},
 		}),
 		defaultEdgeToWithPagination(e, DocumentData{}),

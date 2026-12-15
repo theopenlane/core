@@ -46873,6 +46873,13 @@ func (_q *IntegrationRunQuery) clonePage() *IntegrationRunQuery {
 			c.withNamedProcedures[name] = q.clonePage()
 		}
 	}
+	c.withRemediations = _q.withRemediations.clonePage()
+	if _q.withNamedRemediations != nil {
+		c.withNamedRemediations = make(map[string]*RemediationQuery, len(_q.withNamedRemediations))
+		for name, q := range _q.withNamedRemediations {
+			c.withNamedRemediations[name] = q.clonePage()
+		}
+	}
 	c.withRisks = _q.withRisks.clonePage()
 	if _q.withNamedRisks != nil {
 		c.withNamedRisks = make(map[string]*RiskQuery, len(_q.withNamedRisks))
@@ -50944,6 +50951,16 @@ func (_q *TrustCenterWatermarkConfigQuery) clonePage() *TrustCenterWatermarkConf
 		}
 	}
 	c.withFile = _q.withFile.clonePage()
+	c.loadTotal = _q.loadTotal
+	return c
+}
+
+// clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
+func (_q *UsageLimitQuery) clonePage() *UsageLimitQuery {
+	if _q == nil {
+		return nil
+	}
+	c := _q.Clone()
 	c.loadTotal = _q.loadTotal
 	return c
 }

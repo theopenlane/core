@@ -101,6 +101,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersubprocessor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterwatermarkconfig"
+	"github.com/theopenlane/core/v2/internal/ent/generated/usagelimit"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/vendorriskscore"
@@ -8899,6 +8900,64 @@ func init() {
 	trustcenterwatermarkconfigDescID := trustcenterwatermarkconfigMixinFields4[0].Descriptor()
 	// trustcenterwatermarkconfig.DefaultID holds the default value on creation for the id field.
 	trustcenterwatermarkconfig.DefaultID = trustcenterwatermarkconfigDescID.Default.(func() string)
+	usagelimitMixin := schema.UsageLimit{}.Mixin()
+	usagelimit.Policy = privacy.NewPolicies(schema.UsageLimit{})
+	usagelimit.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := usagelimit.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	usagelimitMixinHooks0 := usagelimitMixin[0].Hooks()
+	usagelimitMixinHooks1 := usagelimitMixin[1].Hooks()
+
+	usagelimit.Hooks[1] = usagelimitMixinHooks0[0]
+
+	usagelimit.Hooks[2] = usagelimitMixinHooks1[0]
+	usagelimitMixinFields0 := usagelimitMixin[0].Fields()
+	_ = usagelimitMixinFields0
+	usagelimitMixinFields3 := usagelimitMixin[3].Fields()
+	_ = usagelimitMixinFields3
+	usagelimitFields := schema.UsageLimit{}.Fields()
+	_ = usagelimitFields
+	// usagelimitDescCreatedAt is the schema descriptor for created_at field.
+	usagelimitDescCreatedAt := usagelimitMixinFields0[0].Descriptor()
+	// usagelimit.DefaultCreatedAt holds the default value on creation for the created_at field.
+	usagelimit.DefaultCreatedAt = usagelimitDescCreatedAt.Default.(func() time.Time)
+	// usagelimitDescUpdatedAt is the schema descriptor for updated_at field.
+	usagelimitDescUpdatedAt := usagelimitMixinFields0[1].Descriptor()
+	// usagelimit.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	usagelimit.DefaultUpdatedAt = usagelimitDescUpdatedAt.Default.(func() time.Time)
+	// usagelimit.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	usagelimit.UpdateDefaultUpdatedAt = usagelimitDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// usagelimitDescSubjectType is the schema descriptor for subject_type field.
+	usagelimitDescSubjectType := usagelimitFields[0].Descriptor()
+	// usagelimit.SubjectTypeValidator is a validator for the "subject_type" field. It is called by the builders before save.
+	usagelimit.SubjectTypeValidator = usagelimitDescSubjectType.Validators[0].(func(string) error)
+	// usagelimitDescWindowSeconds is the schema descriptor for window_seconds field.
+	usagelimitDescWindowSeconds := usagelimitFields[5].Descriptor()
+	// usagelimit.DefaultWindowSeconds holds the default value on creation for the window_seconds field.
+	usagelimit.DefaultWindowSeconds = usagelimitDescWindowSeconds.Default.(int64)
+	// usagelimit.WindowSecondsValidator is a validator for the "window_seconds" field. It is called by the builders before save.
+	usagelimit.WindowSecondsValidator = usagelimitDescWindowSeconds.Validators[0].(func(int64) error)
+	// usagelimitDescAmountLimit is the schema descriptor for amount_limit field.
+	usagelimitDescAmountLimit := usagelimitFields[6].Descriptor()
+	// usagelimit.AmountLimitValidator is a validator for the "amount_limit" field. It is called by the builders before save.
+	usagelimit.AmountLimitValidator = usagelimitDescAmountLimit.Validators[0].(func(int64) error)
+	// usagelimitDescActive is the schema descriptor for active field.
+	usagelimitDescActive := usagelimitFields[8].Descriptor()
+	// usagelimit.DefaultActive holds the default value on creation for the active field.
+	usagelimit.DefaultActive = usagelimitDescActive.Default.(bool)
+	// usagelimitDescDryRun is the schema descriptor for dry_run field.
+	usagelimitDescDryRun := usagelimitFields[9].Descriptor()
+	// usagelimit.DefaultDryRun holds the default value on creation for the dry_run field.
+	usagelimit.DefaultDryRun = usagelimitDescDryRun.Default.(bool)
+	// usagelimitDescID is the schema descriptor for id field.
+	usagelimitDescID := usagelimitMixinFields3[0].Descriptor()
+	// usagelimit.DefaultID holds the default value on creation for the id field.
+	usagelimit.DefaultID = usagelimitDescID.Default.(func() string)
 	userMixin := schema.User{}.Mixin()
 	user.Policy = privacy.NewPolicies(schema.User{})
 	user.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -9017,7 +9076,7 @@ func init() {
 	// user.UpdateDefaultLastSeen holds the default value on update for the last_seen field.
 	user.UpdateDefaultLastSeen = userDescLastSeen.UpdateDefault.(func() time.Time)
 	// userDescScimActive is the schema descriptor for scim_active field.
-	userDescScimActive := userFields[15].Descriptor()
+	userDescScimActive := userFields[17].Descriptor()
 	// user.DefaultScimActive holds the default value on creation for the scim_active field.
 	user.DefaultScimActive = userDescScimActive.Default.(bool)
 	// userDescID is the schema descriptor for id field.

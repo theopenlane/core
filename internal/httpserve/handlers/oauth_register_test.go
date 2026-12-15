@@ -7,7 +7,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/theopenlane/echox/middleware/echocontext"
 	"github.com/theopenlane/utils/rout"
+	"github.com/theopenlane/utils/ulids"
 
 	"github.com/theopenlane/httpsling"
 
@@ -22,6 +24,76 @@ import (
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 )
+
+func TestOauthRegisterClearsUnconfirmedPassword(t *testing.T) {
+	suite := suite.setupTest(t)
+
+	suite.registerTestHandler(http.MethodPost, "oauth/register", suite.h.OauthRegister)
+	suite.registerTestHandler(http.MethodPost, "login", suite.h.LoginHandler)
+
+	send := func(t *testing.T, path string, in any) *httptest.ResponseRecorder {
+		t.Helper()
+
+		body, err := json.Marshal(in)
+		assert.NilError(t, err)
+
+		req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(string(body)))
+		req.Header.Set(httpsling.HeaderContentType, httpsling.ContentTypeJSONUTF8)
+
+		recorder := httptest.NewRecorder()
+		suite.e.ServeHTTP(recorder, req)
+
+		return recorder
+	}
+
+	// the mocked github account owns this address
+	email := "antman@theopenlane.io"
+
+	ctx := auth.WithInternalOperationContext(echocontext.NewTestEchoContext().Request().Context())
+
+	// the mocked github account is shared with other tests, so its holder is renamed and unlinked before and after
+	releaseEmail := func() {
+		holder, err := suite.db.User.Query().Where(user.Email(email)).Only(auth.WithInternalReadContext(ctx))
+		if generated.IsNotFound(err) {
+			return
+		}
+
+		assert.NilError(t, err)
+		assert.NilError(t, suite.db.User.UpdateOneID(holder.ID).SetEmail(strings.ToLower(ulids.New().String())+"@theopenlane.io").ClearGithubUserID().Exec(ctx))
+	}
+
+	releaseEmail()
+	t.Cleanup(releaseEmail)
+
+	// someone else registers the address with a password they know and never confirms it
+	_, err := suite.db.User.Create().
+		SetEmail(email).
+		SetFirstName("Ant").
+		SetLastName("Man").
+		SetPassword(validPassword).
+		SetLastLoginProvider(enums.AuthProviderCredentials).
+		Save(ctx)
+	assert.NilError(t, err)
+
+	login := models.LoginRequest{Username: email, Password: validPassword}
+
+	assert.Check(t, is.Equal(http.StatusBadRequest, send(t, "/login", login).Code))
+
+	// the owner of the address signs in with github, which confirms the email
+	recorder := send(t, "/oauth/register", models.OauthTokenRequest{
+		Name:             "Ant Man",
+		Email:            email,
+		AuthProvider:     enums.AuthProviderGitHub.String(),
+		ExternalUserID:   "123456",
+		ExternalUserName: "scarletwitch",
+		ClientToken:      "gh_thistokenisvalid",
+	})
+
+	assert.Assert(t, is.Equal(http.StatusOK, recorder.Code))
+
+	// the password set before confirmation must not work on the confirmed account
+	assert.Check(t, is.Equal(http.StatusBadRequest, send(t, "/login", login).Code))
+}
 
 func TestOauthRegister(t *testing.T) {
 	suite := suite.setupTest(t)

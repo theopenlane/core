@@ -910,6 +910,45 @@ func (r *ShareLinkConsumeResponse) ExampleResponse() any {
 	}
 }
 
+// FileAuthorizeRequest contains the fields of a request to the `/share/:id/authorize` endpoint asking whether the
+// session on the request may be served a file
+type FileAuthorizeRequest struct {
+	// ID is the file ID in the path
+	ID string `param:"id" json:"-" description:"the file ID" example:"01J4HMNDSZCCQBTY93BF9CBF5D"`
+	// Token is the file access token from the file URL
+	Token string `json:"token" description:"the file access token from the file URL" example:"token"`
+}
+
+// Validate ensures the required fields are set on the FileAuthorizeRequest
+func (r *FileAuthorizeRequest) Validate() error {
+	if r.Token == "" {
+		return rout.NewMissingRequiredFieldError("token")
+	}
+
+	return nil
+}
+
+// ExampleFileAuthorizeRequest is an example of a file authorize request for OpenAPI documentation
+var ExampleFileAuthorizeRequest = FileAuthorizeRequest{
+	Token: "token",
+}
+
+// FileAuthorizeResponse holds the fields that are sent on a response to the `/share/:id/authorize` endpoint, naming
+// the stored object to serve
+type FileAuthorizeResponse struct {
+	// Key is the object key of the file
+	Key string `json:"key" description:"the object key of the file" example:"org/object/report.pdf"`
+	// ContentType is the detected content type of the file
+	ContentType string `json:"content_type" description:"the detected content type of the file" example:"application/pdf"`
+	// FileName is the file name provided at upload
+	FileName string `json:"file_name" description:"the file name provided at upload" example:"report.pdf"`
+}
+
+// ExampleResponse returns an example FileAuthorizeResponse for OpenAPI documentation
+func (r *FileAuthorizeResponse) ExampleResponse() any {
+	return FileAuthorizeResponse{Key: "org/object/report.pdf", ContentType: "application/pdf", FileName: "report.pdf"}
+}
+
 // UploadFilesResponse holds the fields that are sent on a response to the `/upload` endpoint
 type FileDownloadResponse struct {
 	// Reply is the reply value
@@ -2086,34 +2125,6 @@ func (SSOInitiateRequest) ExampleSet() map[string]any {
 			SlugName: "acme",
 		},
 	}
-}
-
-// SSOTokenCallbackRequest holds the query parameters for completing token SSO authorization
-type SSOTokenCallbackRequest struct {
-	// Code is the code value
-	Code string `json:"code" query:"code" description:"authorization code" example:"abc"`
-	// State is the state value
-	State string `json:"state" query:"state" description:"state value" example:"state123"`
-}
-
-// Validate ensures required fields are set on the SSOTokenCallbackRequest
-func (r *SSOTokenCallbackRequest) Validate() error {
-	r.Code = strings.TrimSpace(r.Code)
-
-	switch {
-	case r.Code == "":
-		return rout.NewMissingRequiredFieldError("code")
-	case r.State == "":
-		return rout.NewMissingRequiredFieldError("state")
-	}
-
-	return nil
-}
-
-// ExampleSSOTokenCallbackRequest is an example request for OpenAPI documentation
-var ExampleSSOTokenCallbackRequest = SSOTokenCallbackRequest{
-	Code:  "code",
-	State: "state",
 }
 
 // SSOStatusRequest is the request to check if SSO login is enforced for an organization

@@ -27453,6 +27453,14 @@ func (m *UserMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetAuthProvider(authProvider)
 	}
 
+	if googleUserID, exists := m.GoogleUserID(); exists {
+		create = create.SetNillableGoogleUserID(&googleUserID)
+	}
+
+	if githubUserID, exists := m.GithubUserID(); exists {
+		create = create.SetNillableGithubUserID(&githubUserID)
+	}
+
 	if role, exists := m.Role(); exists {
 		create = create.SetRole(role)
 	}
@@ -27631,6 +27639,18 @@ func (m *UserMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetAuthProvider(user.AuthProvider)
 		}
 
+		if googleUserID, exists := m.GoogleUserID(); exists {
+			create = create.SetNillableGoogleUserID(&googleUserID)
+		} else {
+			create = create.SetNillableGoogleUserID(user.GoogleUserID)
+		}
+
+		if githubUserID, exists := m.GithubUserID(); exists {
+			create = create.SetNillableGithubUserID(&githubUserID)
+		} else {
+			create = create.SetNillableGithubUserID(user.GithubUserID)
+		}
+
 		if role, exists := m.Role(); exists {
 			create = create.SetRole(role)
 		} else {
@@ -27725,6 +27745,8 @@ func (m *UserMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetNillablePassword(user.Password).
 			SetSub(user.Sub).
 			SetAuthProvider(user.AuthProvider).
+			SetNillableGoogleUserID(user.GoogleUserID).
+			SetNillableGithubUserID(user.GithubUserID).
 			SetRole(user.Role).
 			SetNillableScimExternalID(user.ScimExternalID).
 			SetNillableScimUsername(user.ScimUsername).
@@ -30216,6 +30238,10 @@ func (m *WorkflowAssignmentTargetMutation) CreateHistoryFromCreate(ctx context.C
 		create = create.SetResolverKey(resolverKey)
 	}
 
+	if targetEmail, exists := m.TargetEmail(); exists {
+		create = create.SetTargetEmail(targetEmail)
+	}
+
 	_, err := create.Save(ctx)
 
 	return err
@@ -30340,6 +30366,12 @@ func (m *WorkflowAssignmentTargetMutation) CreateHistoryFromUpdate(ctx context.C
 			create = create.SetResolverKey(workflowassignmenttarget.ResolverKey)
 		}
 
+		if targetEmail, exists := m.TargetEmail(); exists {
+			create = create.SetTargetEmail(targetEmail)
+		} else {
+			create = create.SetTargetEmail(workflowassignmenttarget.TargetEmail)
+		}
+
 		if _, err := create.Save(ctx); err != nil {
 			return err
 		}
@@ -30393,6 +30425,7 @@ func (m *WorkflowAssignmentTargetMutation) CreateHistoryFromDelete(ctx context.C
 			SetTargetUserID(workflowassignmenttarget.TargetUserID).
 			SetTargetGroupID(workflowassignmenttarget.TargetGroupID).
 			SetResolverKey(workflowassignmenttarget.ResolverKey).
+			SetTargetEmail(workflowassignmenttarget.TargetEmail).
 			Save(ctx)
 		if err != nil {
 			return err

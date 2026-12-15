@@ -14,6 +14,8 @@
 		PresignedURL string `json:"presignedURL,omitempty"`
 		// Base64 is the base64 representation of the file when using database storage
 		Base64 string `json:"base64,omitempty"`
+		// DownloadURL is the storage worker URL for the file, usable only by the caller it was issued to
+		DownloadURL string `json:"downloadURL,omitempty"`
 	{{- end }}
 	{{- if eq $.Name "ShareLink" }}
 		// URL is the share landing URL carrying the share token
@@ -25,5 +27,12 @@
 		AdditionalRoles []string `json:"additionalRoles,omitempty"`
 		// IsDeleted indicates whether the org membership record was retrieved from history
 		IsDeleted bool `json:"isDeleted,omitempty"`
+	{{- end }}
+{{ end }}
+
+{{ define "helper/gql_mutation_input/fields/additional" }}
+	{{- if and $.IsCreate (eq $.Name "ShareLink") }}
+		// NotifyRecipients asks for the share URL to be emailed to the recipients once the share link is created
+		NotifyRecipients bool `json:"notify_recipients,omitempty"`
 	{{- end }}
 {{ end }}

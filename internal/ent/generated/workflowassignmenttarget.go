@@ -53,6 +53,8 @@ type WorkflowAssignmentTarget struct {
 	TargetGroupID string `json:"target_group_id,omitempty"`
 	// Resolver key when target_type is RESOLVER
 	ResolverKey string `json:"resolver_key,omitempty"`
+	// Email address of the target, for a person reached by email such as an identity holder
+	TargetEmail string `json:"target_email,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the WorkflowAssignmentTargetQuery when eager-loading is set.
 	Edges                                           WorkflowAssignmentTargetEdges `json:"edges"`
@@ -128,7 +130,7 @@ func (*WorkflowAssignmentTarget) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case workflowassignmenttarget.FieldTags:
 			values[i] = new([]byte)
-		case workflowassignmenttarget.FieldID, workflowassignmenttarget.FieldCreatedBy, workflowassignmenttarget.FieldUpdatedBy, workflowassignmenttarget.FieldUpdatedByImpersonator, workflowassignmenttarget.FieldDeletedBy, workflowassignmenttarget.FieldDisplayID, workflowassignmenttarget.FieldOwnerID, workflowassignmenttarget.FieldWorkflowAssignmentID, workflowassignmenttarget.FieldTargetType, workflowassignmenttarget.FieldTargetUserID, workflowassignmenttarget.FieldTargetGroupID, workflowassignmenttarget.FieldResolverKey:
+		case workflowassignmenttarget.FieldID, workflowassignmenttarget.FieldCreatedBy, workflowassignmenttarget.FieldUpdatedBy, workflowassignmenttarget.FieldUpdatedByImpersonator, workflowassignmenttarget.FieldDeletedBy, workflowassignmenttarget.FieldDisplayID, workflowassignmenttarget.FieldOwnerID, workflowassignmenttarget.FieldWorkflowAssignmentID, workflowassignmenttarget.FieldTargetType, workflowassignmenttarget.FieldTargetUserID, workflowassignmenttarget.FieldTargetGroupID, workflowassignmenttarget.FieldResolverKey, workflowassignmenttarget.FieldTargetEmail:
 			values[i] = new(sql.NullString)
 		case workflowassignmenttarget.FieldCreatedAt, workflowassignmenttarget.FieldUpdatedAt, workflowassignmenttarget.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -248,6 +250,12 @@ func (_m *WorkflowAssignmentTarget) assignValues(columns []string, values []any)
 			} else if value.Valid {
 				_m.ResolverKey = value.String
 			}
+		case workflowassignmenttarget.FieldTargetEmail:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field target_email", values[i])
+			} else if value.Valid {
+				_m.TargetEmail = value.String
+			}
 		case workflowassignmenttarget.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field workflow_assignment_workflow_assignment_targets", values[i])
@@ -357,6 +365,9 @@ func (_m *WorkflowAssignmentTarget) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("resolver_key=")
 	builder.WriteString(_m.ResolverKey)
+	builder.WriteString(", ")
+	builder.WriteString("target_email=")
+	builder.WriteString(_m.TargetEmail)
 	builder.WriteByte(')')
 	return builder.String()
 }

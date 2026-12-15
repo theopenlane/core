@@ -361,6 +361,46 @@ func (_u *UserUpdate) SetNillableAuthProvider(v *enums.AuthProvider) *UserUpdate
 	return _u
 }
 
+// SetGoogleUserID sets the "google_user_id" field.
+func (_u *UserUpdate) SetGoogleUserID(v string) *UserUpdate {
+	_u.mutation.SetGoogleUserID(v)
+	return _u
+}
+
+// SetNillableGoogleUserID sets the "google_user_id" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableGoogleUserID(v *string) *UserUpdate {
+	if v != nil {
+		_u.SetGoogleUserID(*v)
+	}
+	return _u
+}
+
+// ClearGoogleUserID clears the value of the "google_user_id" field.
+func (_u *UserUpdate) ClearGoogleUserID() *UserUpdate {
+	_u.mutation.ClearGoogleUserID()
+	return _u
+}
+
+// SetGithubUserID sets the "github_user_id" field.
+func (_u *UserUpdate) SetGithubUserID(v string) *UserUpdate {
+	_u.mutation.SetGithubUserID(v)
+	return _u
+}
+
+// SetNillableGithubUserID sets the "github_user_id" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableGithubUserID(v *string) *UserUpdate {
+	if v != nil {
+		_u.SetGithubUserID(*v)
+	}
+	return _u
+}
+
+// ClearGithubUserID clears the value of the "github_user_id" field.
+func (_u *UserUpdate) ClearGithubUserID() *UserUpdate {
+	_u.mutation.ClearGithubUserID()
+	return _u
+}
+
 // SetRole sets the "role" field.
 func (_u *UserUpdate) SetRole(v enums.Role) *UserUpdate {
 	_u.mutation.SetRole(v)
@@ -1748,6 +1788,18 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.AuthProvider(); ok {
 		_spec.SetField(user.FieldAuthProvider, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.GoogleUserID(); ok {
+		_spec.SetField(user.FieldGoogleUserID, field.TypeString, value)
+	}
+	if _u.mutation.GoogleUserIDCleared() {
+		_spec.ClearField(user.FieldGoogleUserID, field.TypeString)
+	}
+	if value, ok := _u.mutation.GithubUserID(); ok {
+		_spec.SetField(user.FieldGithubUserID, field.TypeString, value)
+	}
+	if _u.mutation.GithubUserIDCleared() {
+		_spec.ClearField(user.FieldGithubUserID, field.TypeString)
 	}
 	if value, ok := _u.mutation.Role(); ok {
 		_spec.SetField(user.FieldRole, field.TypeEnum, value)
@@ -3513,6 +3565,46 @@ func (_u *UserUpdateOne) SetNillableAuthProvider(v *enums.AuthProvider) *UserUpd
 	return _u
 }
 
+// SetGoogleUserID sets the "google_user_id" field.
+func (_u *UserUpdateOne) SetGoogleUserID(v string) *UserUpdateOne {
+	_u.mutation.SetGoogleUserID(v)
+	return _u
+}
+
+// SetNillableGoogleUserID sets the "google_user_id" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableGoogleUserID(v *string) *UserUpdateOne {
+	if v != nil {
+		_u.SetGoogleUserID(*v)
+	}
+	return _u
+}
+
+// ClearGoogleUserID clears the value of the "google_user_id" field.
+func (_u *UserUpdateOne) ClearGoogleUserID() *UserUpdateOne {
+	_u.mutation.ClearGoogleUserID()
+	return _u
+}
+
+// SetGithubUserID sets the "github_user_id" field.
+func (_u *UserUpdateOne) SetGithubUserID(v string) *UserUpdateOne {
+	_u.mutation.SetGithubUserID(v)
+	return _u
+}
+
+// SetNillableGithubUserID sets the "github_user_id" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableGithubUserID(v *string) *UserUpdateOne {
+	if v != nil {
+		_u.SetGithubUserID(*v)
+	}
+	return _u
+}
+
+// ClearGithubUserID clears the value of the "github_user_id" field.
+func (_u *UserUpdateOne) ClearGithubUserID() *UserUpdateOne {
+	_u.mutation.ClearGithubUserID()
+	return _u
+}
+
 // SetRole sets the "role" field.
 func (_u *UserUpdateOne) SetRole(v enums.Role) *UserUpdateOne {
 	_u.mutation.SetRole(v)
@@ -4930,6 +5022,18 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	}
 	if value, ok := _u.mutation.AuthProvider(); ok {
 		_spec.SetField(user.FieldAuthProvider, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.GoogleUserID(); ok {
+		_spec.SetField(user.FieldGoogleUserID, field.TypeString, value)
+	}
+	if _u.mutation.GoogleUserIDCleared() {
+		_spec.ClearField(user.FieldGoogleUserID, field.TypeString)
+	}
+	if value, ok := _u.mutation.GithubUserID(); ok {
+		_spec.SetField(user.FieldGithubUserID, field.TypeString, value)
+	}
+	if _u.mutation.GithubUserIDCleared() {
+		_spec.ClearField(user.FieldGithubUserID, field.TypeString)
 	}
 	if value, ok := _u.mutation.Role(); ok {
 		_spec.SetField(user.FieldRole, field.TypeEnum, value)

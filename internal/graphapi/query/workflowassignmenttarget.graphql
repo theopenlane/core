@@ -35,6 +35,7 @@ query GetWorkflowAssignmentTargetByID ($workflowAssignmentTargetId: ID!) {
 		ownerID
 		resolverKey
 		tags
+		targetEmail
 		targetGroupID
 		targetType
 		targetUserID

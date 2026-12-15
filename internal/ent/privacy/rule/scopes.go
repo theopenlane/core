@@ -33,6 +33,10 @@ const (
 	CanManageShareLinkRelation = "can_manage_share_link"
 	// CanEditOrganizationSetting is the org setting required to edit an org settings
 	CanEditOrganizationSetting = "can_edit_organization_setting"
+	// CanViewShareLinkRelation is the organization relation required to read share links
+	CanViewShareLinkRelation = CanViewPrefix + "share_link"
+	// CanViewShareLinkAccessEventRelation is the organization relation required to read share link access events
+	CanViewShareLinkAccessEventRelation = CanViewPrefix + "share_link_access_event"
 )
 
 // scopedRelation returns the scoped relation based on the object type, relation, and operation. A operation is checked for for create, update, delete. If instead a specific relation should be checked, that should be passed instead of the operation
@@ -170,7 +174,7 @@ func CheckSubjectScope(ctx context.Context, objectType string, relation string, 
 		return privacy.Allow
 	}
 
-	if auth.IsAPITokenAuthentication(ctx) {
+	if auth.IsServiceAuthentication(ctx) {
 		logx.FromContext(ctx).Info().Str("token_id", caller.SubjectID).Msg("token does not have required scope to make request")
 
 		return ErrRequiredScopeNotSet

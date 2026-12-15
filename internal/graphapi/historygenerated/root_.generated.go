@@ -3271,6 +3271,7 @@ type ComplexityRoot struct {
 		Ref                   func(childComplexity int) int
 		ResolverKey           func(childComplexity int) int
 		Tags                  func(childComplexity int) int
+		TargetEmail           func(childComplexity int) int
 		TargetGroupID         func(childComplexity int) int
 		TargetType            func(childComplexity int) int
 		TargetUserID          func(childComplexity int) int
@@ -19610,6 +19611,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WorkflowAssignmentTargetHistory.Tags(childComplexity), true
+	case "WorkflowAssignmentTargetHistory.targetEmail":
+		if e.ComplexityRoot.WorkflowAssignmentTargetHistory.TargetEmail == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkflowAssignmentTargetHistory.TargetEmail(childComplexity), true
 	case "WorkflowAssignmentTargetHistory.targetGroupID":
 		if e.ComplexityRoot.WorkflowAssignmentTargetHistory.TargetGroupID == nil {
 			break
@@ -43145,6 +43152,8 @@ enum WorkflowAssignmentHistoryWorkflowAssignmentStatus @goModel(model: "github.c
   APPROVED
   REJECTED
   CHANGES_REQUESTED
+  COMPLETED
+  CANCELLED
 }
 type WorkflowAssignmentTargetHistory implements Node {
   id: ID!
@@ -43191,6 +43200,10 @@ type WorkflowAssignmentTargetHistory implements Node {
   Resolver key when target_type is RESOLVER
   """
   resolverKey: String
+  """
+  Email address of the target, for a person reached by email such as an identity holder
+  """
+  targetEmail: String
 }
 """
 A connection to a list of items.
@@ -50020,6 +50033,8 @@ func (ec *executionContext) childFields_WorkflowAssignmentTargetHistory(ctx cont
 		return ec.fieldContext_WorkflowAssignmentTargetHistory_targetGroupID(ctx, field)
 	case "resolverKey":
 		return ec.fieldContext_WorkflowAssignmentTargetHistory_resolverKey(ctx, field)
+	case "targetEmail":
+		return ec.fieldContext_WorkflowAssignmentTargetHistory_targetEmail(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type WorkflowAssignmentTargetHistory", field.Name)
 }

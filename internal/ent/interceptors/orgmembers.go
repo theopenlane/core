@@ -183,7 +183,7 @@ func dedupeOrgMembers(ctx context.Context, members []*generated.OrgMembership) (
 	var orgsMap map[string]*generated.Organization
 
 	if len(missingOrgs) > 0 {
-		orgs, err := generated.FromContext(ctx).Organization.Query().
+		orgs, err := utils.EntClientFromContext(ctx).Organization.Query().
 			Where(organization.IDIn(missingOrgs...)).
 			Select(organization.FieldID, organization.FieldParentOrganizationID).
 			All(entx.SkipSoftDelete(auth.WithInternalReadContext(ctx)))
@@ -276,7 +276,7 @@ func includeRemovedUserEdges(ctx context.Context, members []*generated.OrgMember
 		return om.UserID
 	})
 
-	users, err := generated.FromContext(ctx).User.Query().
+	users, err := utils.EntClientFromContext(ctx).User.Query().
 		Where(user.IDIn(lo.Uniq(userIDs)...)).
 		Select(user.FieldID, user.FieldDisplayName).
 		All(entx.SkipSoftDelete(auth.WithInternalReadContext(ctx)))

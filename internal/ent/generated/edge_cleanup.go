@@ -3163,6 +3163,13 @@ func TrustCenterWatermarkConfigEdgeCleanup(ctx context.Context, id string) error
 	return nil
 }
 
+func UsageLimitEdgeCleanup(ctx context.Context, id string) error {
+	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
+	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
+
+	return nil
+}
+
 func UserEdgeCleanup(ctx context.Context, id string) error {
 	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
 	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
@@ -3574,6 +3581,7 @@ func init() {
 	edgeCleanups["TrustCenterSetting"] = TrustCenterSettingEdgeCleanup
 	edgeCleanups["TrustCenterSubprocessor"] = TrustCenterSubprocessorEdgeCleanup
 	edgeCleanups["TrustCenterWatermarkConfig"] = TrustCenterWatermarkConfigEdgeCleanup
+	edgeCleanups["UsageLimit"] = UsageLimitEdgeCleanup
 	edgeCleanups["User"] = UserEdgeCleanup
 	edgeCleanups["UserSetting"] = UserSettingEdgeCleanup
 	edgeCleanups["VendorRiskScore"] = VendorRiskScoreEdgeCleanup

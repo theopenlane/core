@@ -2,6 +2,7 @@ package handlers_test
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -10,6 +11,8 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/user"
+	"github.com/theopenlane/core/v2/internal/httpserve/handlers"
 	"github.com/theopenlane/core/v2/pkg/middleware/transaction"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/utils/ulids"
@@ -231,4 +234,222 @@ func TestHandlerCheckAndCreateUser(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestHandlerCheckAndCreateProviderUser(t *testing.T) {
+	suite := suite.setupTest(t)
+
+	ec := echocontext.NewTestEchoContext().Request().Context()
+
+	// allow user creation without authentication
+	baseCtx := auth.WithInternalOperationContext(ec)
+	baseCtx = ent.NewContext(baseCtx, suite.db)
+
+	uniqueEmail := func() string {
+		return strings.ToLower(ulids.New().String()) + "@marvel.com"
+	}
+
+	// seed creates a user with the given setting and optional password and google id
+	seed := func(email string, confirmed bool, password string, googleID string) *ent.User {
+		t.Helper()
+
+		setting := suite.db.UserSetting.Create().SetEmailConfirmed(confirmed).SaveX(baseCtx)
+
+		builder := suite.db.User.Create().
+			SetFirstName("Wanda").
+			SetLastName("Maximoff").
+			SetEmail(email).
+			SetSetting(setting).
+			SetAuthProvider(enums.AuthProviderGitHub).
+			SetLastLoginProvider(enums.AuthProviderGitHub).
+			SetAvatarRemoteURL("https://example.com/images/original.jpg").
+			SetLastSeen(time.Now())
+
+		if password != "" {
+			builder.SetPassword(password)
+		}
+
+		if googleID != "" {
+			builder.SetGoogleUserID(googleID)
+		}
+
+		return builder.SaveX(baseCtx)
+	}
+
+	// begin opens a transaction and returns a context carrying it
+	begin := func(t *testing.T) (context.Context, *ent.Tx) {
+		t.Helper()
+
+		tx, err := suite.h.DBClient.Tx(baseCtx)
+		assert.NilError(t, err)
+
+		t.Cleanup(func() { tx.Commit() }) //nolint:errcheck
+
+		return transaction.NewContext(baseCtx, tx), tx
+	}
+
+	const image = "https://example.com/images/photo.jpg"
+
+	t.Run("new user, google", func(t *testing.T) {
+		ctx, _ := begin(t)
+		email := uniqueEmail()
+		id := ulids.New().String()
+
+		got, err := suite.h.CheckAndCreateProviderUser(ctx, "Wanda Maximoff", email, enums.AuthProviderGoogle, id, image)
+		assert.NilError(t, err)
+		assert.Assert(t, got != nil)
+		assert.Check(t, is.Equal(email, got.Email))
+		assert.Assert(t, got.GoogleUserID != nil)
+		assert.Check(t, is.Equal(id, *got.GoogleUserID))
+		assert.Check(t, got.GithubUserID == nil)
+		assert.Check(t, got.Edges.Setting != nil)
+	})
+
+	t.Run("new user, github", func(t *testing.T) {
+		ctx, _ := begin(t)
+		email := uniqueEmail()
+		id := ulids.New().String()
+
+		got, err := suite.h.CheckAndCreateProviderUser(ctx, "Wanda Maximoff", email, enums.AuthProviderGitHub, id, image)
+		assert.NilError(t, err)
+		assert.Assert(t, got != nil)
+		assert.Check(t, is.Equal(email, got.Email))
+		assert.Assert(t, got.GithubUserID != nil)
+		assert.Check(t, is.Equal(id, *got.GithubUserID))
+		assert.Check(t, got.GoogleUserID == nil)
+		assert.Check(t, got.Edges.Setting != nil)
+	})
+
+	t.Run("returning user matched by provider id with a changed email", func(t *testing.T) {
+		ctx, tx := begin(t)
+		emailA := uniqueEmail()
+		emailB := uniqueEmail()
+		id := ulids.New().String()
+
+		first, err := suite.h.CheckAndCreateProviderUser(ctx, "Wanda Maximoff", emailA, enums.AuthProviderGoogle, id, image)
+		assert.NilError(t, err)
+
+		second, err := suite.h.CheckAndCreateProviderUser(ctx, "Wanda Maximoff", emailB, enums.AuthProviderGoogle, id, image)
+		assert.NilError(t, err)
+		assert.Assert(t, second != nil)
+		assert.Check(t, is.Equal(first.ID, second.ID))
+		assert.Check(t, is.Equal(emailA, second.Email))
+
+		stored, err := tx.User.Get(baseCtx, first.ID)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(emailA, stored.Email))
+
+		count, err := tx.User.Query().Where(user.Email(emailB)).Count(baseCtx)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(0, count))
+	})
+
+	t.Run("linked provider account cannot reach another user by changing email", func(t *testing.T) {
+		ctx, tx := begin(t)
+		emailA := uniqueEmail()
+		emailB := uniqueEmail()
+		id := ulids.New().String()
+		other := seed(emailB, true, validPassword, "")
+
+		first, err := suite.h.CheckAndCreateProviderUser(ctx, "Wanda Maximoff", emailA, enums.AuthProviderGoogle, id, image)
+		assert.NilError(t, err)
+
+		second, err := suite.h.CheckAndCreateProviderUser(ctx, "Wanda Maximoff", emailB, enums.AuthProviderGoogle, id, image)
+		assert.NilError(t, err)
+		assert.Assert(t, second != nil)
+		assert.Check(t, is.Equal(first.ID, second.ID))
+
+		stored, err := tx.User.Get(baseCtx, other.ID)
+		assert.NilError(t, err)
+		assert.Check(t, is.Nil(stored.GoogleUserID))
+		assert.Check(t, is.Equal(enums.AuthProviderGitHub, stored.LastLoginProvider))
+	})
+
+	t.Run("first link by email keeps the password when the email is confirmed", func(t *testing.T) {
+		ctx, tx := begin(t)
+		email := uniqueEmail()
+		id := ulids.New().String()
+		existing := seed(email, true, validPassword, "")
+
+		got, err := suite.h.CheckAndCreateProviderUser(ctx, "Wanda Maximoff", email, enums.AuthProviderGoogle, id, image)
+		assert.NilError(t, err)
+		assert.Assert(t, got != nil)
+		assert.Check(t, is.Equal(existing.ID, got.ID))
+
+		stored, err := tx.User.Get(baseCtx, existing.ID)
+		assert.NilError(t, err)
+		assert.Assert(t, stored.GoogleUserID != nil)
+		assert.Check(t, is.Equal(id, *stored.GoogleUserID))
+		assert.Check(t, stored.Password != nil)
+	})
+
+	t.Run("first link by email clears the password when the email is unconfirmed", func(t *testing.T) {
+		ctx, tx := begin(t)
+		email := uniqueEmail()
+		id := ulids.New().String()
+		existing := seed(email, false, validPassword, "")
+
+		got, err := suite.h.CheckAndCreateProviderUser(ctx, "Wanda Maximoff", email, enums.AuthProviderGoogle, id, image)
+		assert.NilError(t, err)
+		assert.Assert(t, got != nil)
+		assert.Check(t, is.Equal(existing.ID, got.ID))
+
+		stored, err := tx.User.Get(baseCtx, existing.ID)
+		assert.NilError(t, err)
+		assert.Assert(t, stored.GoogleUserID != nil)
+		assert.Check(t, is.Equal(id, *stored.GoogleUserID))
+		assert.Check(t, stored.Password == nil)
+	})
+
+	t.Run("email linked to a different provider account is rejected", func(t *testing.T) {
+		ctx, tx := begin(t)
+		email := uniqueEmail()
+		idX := ulids.New().String()
+		idY := ulids.New().String()
+		existing := seed(email, true, "", idX)
+
+		got, err := suite.h.CheckAndCreateProviderUser(ctx, "Wanda Maximoff", email, enums.AuthProviderGoogle, idY, image)
+		assert.Assert(t, err != nil)
+		assert.Check(t, errors.Is(err, handlers.ErrOauthAccountMismatch))
+		assert.Check(t, is.Nil(got))
+
+		stored, err := tx.User.Get(baseCtx, existing.ID)
+		assert.NilError(t, err)
+		assert.Assert(t, stored.GoogleUserID != nil)
+		assert.Check(t, is.Equal(idX, *stored.GoogleUserID))
+		assert.Check(t, is.Equal(existing.LastLoginProvider, stored.LastLoginProvider))
+		assert.Assert(t, stored.AvatarRemoteURL != nil)
+		assert.Check(t, is.Equal(*existing.AvatarRemoteURL, *stored.AvatarRemoteURL))
+	})
+
+	t.Run("same user can hold both providers", func(t *testing.T) {
+		ctx, tx := begin(t)
+		email := uniqueEmail()
+		googleID := ulids.New().String()
+		githubID := ulids.New().String()
+
+		first, err := suite.h.CheckAndCreateProviderUser(ctx, "Wanda Maximoff", email, enums.AuthProviderGoogle, googleID, image)
+		assert.NilError(t, err)
+
+		second, err := suite.h.CheckAndCreateProviderUser(ctx, "Wanda Maximoff", email, enums.AuthProviderGitHub, githubID, image)
+		assert.NilError(t, err)
+		assert.Assert(t, second != nil)
+		assert.Check(t, is.Equal(first.ID, second.ID))
+
+		stored, err := tx.User.Get(baseCtx, first.ID)
+		assert.NilError(t, err)
+		assert.Assert(t, stored.GoogleUserID != nil)
+		assert.Assert(t, stored.GithubUserID != nil)
+		assert.Check(t, is.Equal(googleID, *stored.GoogleUserID))
+		assert.Check(t, is.Equal(githubID, *stored.GithubUserID))
+	})
+
+	t.Run("unsupported provider", func(t *testing.T) {
+		ctx, _ := begin(t)
+
+		got, err := suite.h.CheckAndCreateProviderUser(ctx, "Wanda Maximoff", uniqueEmail(), enums.AuthProviderCredentials, ulids.New().String(), image)
+		assert.Assert(t, err != nil)
+		assert.Check(t, errors.Is(err, handlers.ErrInvalidProvider))
+		assert.Check(t, is.Nil(got))
+	})
 }

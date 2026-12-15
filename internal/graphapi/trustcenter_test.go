@@ -631,9 +631,9 @@ func TestMutationTrustCenter_AdminOnlyDirective(t *testing.T) {
 
 	t.Run("system admin can update pirsch fields", func(t *testing.T) {
 		input := testclient.UpdateTrustCenterInput{
-			PirschDomainID:           lo.ToPtr(ulids.New().String()),
-			PirschIdentificationCode: lo.ToPtr(ulids.New().String()),
-			PirschAccessLink:         lo.ToPtr("https://pirsch.theopenlane.io/access"),
+			PirschDomainID:           new(ulids.New().String()),
+			PirschIdentificationCode: new(ulids.New().String()),
+			PirschAccessLink:         new("https://pirsch.theopenlane.io/access"),
 		}
 		_, err := suite.Client.API.UpdateTrustCenter(th.SharedSystemAdminUser.UserCtx, freshOrg.TrustCenter.ID, input)
 		assert.NilError(t, err)
@@ -653,19 +653,19 @@ func TestMutationTrustCenter_AdminOnlyDirective(t *testing.T) {
 		{
 			name: "cannot set domain ID",
 			input: testclient.UpdateTrustCenterInput{
-				PirschDomainID: lo.ToPtr(ulids.New().String()),
+				PirschDomainID: new(ulids.New().String()),
 			},
 		},
 		{
 			name: "cannot set identification code",
 			input: testclient.UpdateTrustCenterInput{
-				PirschIdentificationCode: lo.ToPtr(ulids.New().String()),
+				PirschIdentificationCode: new(ulids.New().String()),
 			},
 		},
 		{
 			name: "cannot set access link",
 			input: testclient.UpdateTrustCenterInput{
-				PirschAccessLink: lo.ToPtr("https://pirsch.theopenlane.io/other-access"),
+				PirschAccessLink: new("https://pirsch.theopenlane.io/other-access"),
 			},
 		},
 		{
@@ -689,9 +689,9 @@ func TestMutationTrustCenter_AdminOnlyDirective(t *testing.T) {
 		{
 			name: "cannot set all Pirsch fields",
 			input: testclient.UpdateTrustCenterInput{
-				PirschDomainID:           lo.ToPtr(ulids.New().String()),
-				PirschIdentificationCode: lo.ToPtr(ulids.New().String()),
-				PirschAccessLink:         lo.ToPtr("https://pirsch.theopenlane.io/other-access"),
+				PirschDomainID:           new(ulids.New().String()),
+				PirschIdentificationCode: new(ulids.New().String()),
+				PirschAccessLink:         new("https://pirsch.theopenlane.io/other-access"),
 			},
 		},
 	}

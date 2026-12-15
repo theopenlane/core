@@ -2071,6 +2071,7 @@ type ComplexityRoot struct {
 
 	EmailTemplateCatalogEntry struct {
 		ConfigSchema  func(childComplexity int) int
+		DefaultValues func(childComplexity int) int
 		Description   func(childComplexity int) int
 		ExampleValues func(childComplexity int) int
 		HTMLPreview   func(childComplexity int) int
@@ -2562,6 +2563,7 @@ type ComplexityRoot struct {
 		DetectedContentType    func(childComplexity int) int
 		DetectedMimeType       func(childComplexity int) int
 		Document               func(childComplexity int) int
+		DownloadURL            func(childComplexity int) int
 		Entity                 func(childComplexity int) int
 		Environment            func(childComplexity int) int
 		EnvironmentID          func(childComplexity int) int
@@ -3374,6 +3376,7 @@ type ComplexityRoot struct {
 		Owner                 func(childComplexity int) int
 		OwnerID               func(childComplexity int) int
 		Procedures            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ProcedureOrder, where *generated.ProcedureWhereInput) int
+		Remediations          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RemediationOrder, where *generated.RemediationWhereInput) int
 		Risks                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RiskOrder, where *generated.RiskWhereInput) int
 		RunType               func(childComplexity int) int
 		StartedAt             func(childComplexity int) int
@@ -8434,6 +8437,7 @@ type ComplexityRoot struct {
 		OwnerID               func(childComplexity int) int
 		ResolverKey           func(childComplexity int) int
 		Tags                  func(childComplexity int) int
+		TargetEmail           func(childComplexity int) int
 		TargetGroupID         func(childComplexity int) int
 		TargetType            func(childComplexity int) int
 		TargetUserID          func(childComplexity int) int
@@ -17933,6 +17937,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EmailTemplateCatalogEntry.ConfigSchema(childComplexity), true
+	case "EmailTemplateCatalogEntry.defaultValues":
+		if e.ComplexityRoot.EmailTemplateCatalogEntry.DefaultValues == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EmailTemplateCatalogEntry.DefaultValues(childComplexity), true
 	case "EmailTemplateCatalogEntry.description":
 		if e.ComplexityRoot.EmailTemplateCatalogEntry.Description == nil {
 			break
@@ -20312,6 +20322,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.File.Document(childComplexity), true
+	case "File.downloadURL":
+		if e.ComplexityRoot.File.DownloadURL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.File.DownloadURL(childComplexity), true
 	case "File.entity":
 		if e.ComplexityRoot.File.Entity == nil {
 			break
@@ -24677,6 +24693,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.IntegrationRun.Procedures(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.ProcedureOrder), args["where"].(*generated.ProcedureWhereInput)), true
+	case "IntegrationRun.remediations":
+		if e.ComplexityRoot.IntegrationRun.Remediations == nil {
+			break
+		}
+
+		args, err := ec.field_IntegrationRun_remediations_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.IntegrationRun.Remediations(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.RemediationOrder), args["where"].(*generated.RemediationWhereInput)), true
 	case "IntegrationRun.risks":
 		if e.ComplexityRoot.IntegrationRun.Risks == nil {
 			break
@@ -53810,6 +53837,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WorkflowAssignmentTarget.Tags(childComplexity), true
+	case "WorkflowAssignmentTarget.targetEmail":
+		if e.ComplexityRoot.WorkflowAssignmentTarget.TargetEmail == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkflowAssignmentTarget.TargetEmail(childComplexity), true
 	case "WorkflowAssignmentTarget.targetGroupID":
 		if e.ComplexityRoot.WorkflowAssignmentTarget.TargetGroupID == nil {
 			break
@@ -55385,6 +55418,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("CampaignOrder", ec.unmarshalInputCampaignOrder),
 			graphql.NewInputUnmarshaler("CampaignTargetOrder", ec.unmarshalInputCampaignTargetOrder),
 			graphql.NewInputUnmarshaler("CampaignTargetWhereInput", ec.unmarshalInputCampaignTargetWhereInput),
+			graphql.NewInputUnmarshaler("CampaignTestRecipientInput", ec.unmarshalInputCampaignTestRecipientInput),
 			graphql.NewInputUnmarshaler("CampaignWhereInput", ec.unmarshalInputCampaignWhereInput),
 			graphql.NewInputUnmarshaler("CheckResultOrder", ec.unmarshalInputCheckResultOrder),
 			graphql.NewInputUnmarshaler("CheckResultWhereInput", ec.unmarshalInputCheckResultWhereInput),
@@ -57300,7 +57334,30 @@ input SendCampaignTestEmailInput {
     """
     List of recipient emails to send the test to
     """
-    emails: [String!]!
+    emails: [String!] @deprecated(reason: "Use recipients")
+    """
+    Recipients to send the test to with optional name overrides, when a name is
+    omitted the matching organization member's name is used
+    """
+    recipients: [CampaignTestRecipientInput!]
+}
+
+"""
+A test email recipient with optional name overrides
+"""
+input CampaignTestRecipientInput {
+    """
+    Recipient email address
+    """
+    email: String!
+    """
+    Recipient first name, defaults to the matching organization member's first name
+    """
+    firstName: String
+    """
+    Recipient last name, defaults to the matching organization member's last name
+    """
+    lastName: String
 }
 
 """
@@ -60651,6 +60708,13 @@ type EmailTemplateCatalogEntry {
     the author starts from — and can see — what the default preview renders.
     """
     exampleValues: Map
+    """
+    Organization-sourced starting values for a new template form, such as the
+    organization display name and billing address, keyed by the same field
+    names as configSchema. Only keys present in this entry's configSchema are
+    included.
+    """
+    defaultValues: Map
     """
     Rendered HTML preview of the template with default/example values.
     """
@@ -99307,6 +99371,37 @@ type IntegrationRun implements Node @modules(names: ["any_module"]) {
     """
     where: ProcedureWhereInput
   ): ProcedureConnection!
+  remediations(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Remediations returned from the connection.
+    """
+    orderBy: [RemediationOrder!]
+
+    """
+    Filtering options for Remediations returned from the connection.
+    """
+    where: RemediationWhereInput
+  ): RemediationConnection!
   risks(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -99725,6 +99820,11 @@ input IntegrationRunWhereInput {
   """
   hasProcedures: Boolean
   hasProceduresWith: [ProcedureWhereInput!]
+  """
+  remediations edge predicates
+  """
+  hasRemediations: Boolean
+  hasRemediationsWith: [RemediationWhereInput!]
   """
   risks edge predicates
   """
@@ -152393,6 +152493,10 @@ type WorkflowAssignmentTarget implements Node @modules(names: ["workflow_addon"]
   Resolver key when target_type is RESOLVER
   """
   resolverKey: String
+  """
+  Email address of the target, for a person reached by email such as an identity holder
+  """
+  targetEmail: String
   owner: Organization
   """
   Assignment this target belongs to
@@ -152623,6 +152727,20 @@ input WorkflowAssignmentTargetWhereInput {
   resolverKeyNotNil: Boolean
   resolverKeyEqualFold: String
   resolverKeyContainsFold: String
+  """
+  target_email field predicates
+  """
+  targetEmail: String
+  targetEmailNEQ: String
+  targetEmailIn: [String!]
+  targetEmailNotIn: [String!]
+  targetEmailContains: String
+  targetEmailHasPrefix: String
+  targetEmailHasSuffix: String
+  targetEmailIsNil: Boolean
+  targetEmailNotNil: Boolean
+  targetEmailEqualFold: String
+  targetEmailContainsFold: String
   """
   owner edge predicates
   """
@@ -152925,6 +153043,8 @@ enum WorkflowAssignmentWorkflowAssignmentStatus @goModel(model: "github.com/theo
   APPROVED
   REJECTED
   CHANGES_REQUESTED
+  COMPLETED
+  CANCELLED
 }
 type WorkflowDefinition implements Node @modules(names: ["workflow_addon"]) {
   id: ID!
@@ -153810,6 +153930,8 @@ enum WorkflowEventWorkflowEventType @goModel(model: "github.com/theopenlane/core
   EMIT_FAILED
   EMIT_RECOVERED
   EMIT_FAILED_TERMINAL
+  WORKFLOW_CANCELLED
+  ACTION_PROGRESS
 }
 type WorkflowInstance implements Node @modules(names: ["workflow_addon"]) {
   id: ID!
@@ -154727,6 +154849,8 @@ enum WorkflowInstanceWorkflowInstanceState @goModel(model: "github.com/theopenla
   COMPLETED
   FAILED
   PAUSED
+  CANCELLED
+  PENDING_RESPONSE
 }
 type WorkflowObjectRef implements Node @modules(names: ["workflow_addon"]) {
   id: ID!
@@ -156484,6 +156608,10 @@ type FileDeletePayload {
 	{Name: "../schema/fileextended.graphql", Input: `extend type File {
     presignedURL: String
     base64: String
+    """
+    URL the file is served from, usable only within the session of the caller that requested it
+    """
+    downloadURL: String
 }
 
 input FileMetadataInput {
@@ -164041,6 +164169,13 @@ type ShareLinkDeletePayload {
     the share landing URL carrying the share token
     """
     url: String
+}
+
+extend input CreateShareLinkInput {
+    """
+    Whether to email the share URL to the recipients
+    """
+    notifyRecipients: Boolean
 }
 `, BuiltIn: false},
 	{Name: "../schema/sladefinition.graphql", Input: `extend type Query {
@@ -172617,6 +172752,8 @@ func (ec *executionContext) childFields_EmailTemplateCatalogEntry(ctx context.Co
 		return ec.fieldContext_EmailTemplateCatalogEntry_variables(ctx, field)
 	case "exampleValues":
 		return ec.fieldContext_EmailTemplateCatalogEntry_exampleValues(ctx, field)
+	case "defaultValues":
+		return ec.fieldContext_EmailTemplateCatalogEntry_defaultValues(ctx, field)
 	case "htmlPreview":
 		return ec.fieldContext_EmailTemplateCatalogEntry_htmlPreview(ctx, field)
 	}
@@ -173673,6 +173810,8 @@ func (ec *executionContext) childFields_File(ctx context.Context, field graphql.
 		return ec.fieldContext_File_presignedURL(ctx, field)
 	case "base64":
 		return ec.fieldContext_File_base64(ctx, field)
+	case "downloadURL":
+		return ec.fieldContext_File_downloadURL(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type File", field.Name)
 }
@@ -175219,6 +175358,8 @@ func (ec *executionContext) childFields_IntegrationRun(ctx context.Context, fiel
 		return ec.fieldContext_IntegrationRun_internalPolicies(ctx, field)
 	case "procedures":
 		return ec.fieldContext_IntegrationRun_procedures(ctx, field)
+	case "remediations":
+		return ec.fieldContext_IntegrationRun_remediations(ctx, field)
 	case "risks":
 		return ec.fieldContext_IntegrationRun_risks(ctx, field)
 	case "vulnerabilities":
@@ -183551,6 +183692,8 @@ func (ec *executionContext) childFields_WorkflowAssignmentTarget(ctx context.Con
 		return ec.fieldContext_WorkflowAssignmentTarget_targetGroupID(ctx, field)
 	case "resolverKey":
 		return ec.fieldContext_WorkflowAssignmentTarget_resolverKey(ctx, field)
+	case "targetEmail":
+		return ec.fieldContext_WorkflowAssignmentTarget_targetEmail(ctx, field)
 	case "owner":
 		return ec.fieldContext_WorkflowAssignmentTarget_owner(ctx, field)
 	case "workflowAssignment":

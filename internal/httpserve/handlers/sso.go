@@ -303,11 +303,28 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
+	pendingRequest := tfaAuthenticationRequest{
+		UserID:         entUser.ID,
+		OrganizationID: in.OrganizationID,
+	}
+
+	if id, err := sessions.GetCookie(ctx.Request(), "token_id"); err == nil && id.Value != "" {
+		h.clearAuthFlowCookies(ctx.Response().Writer, "token_id", "token_type")
+
+		kind, err := sessions.GetCookie(ctx.Request(), "token_type")
+		if err != nil || kind.Value == "" {
+			return h.BadRequest(ctx, errInvalidTokenType)
+		}
+
+		pendingRequest.TokenID = id.Value
+		pendingRequest.TokenType = kind.Value
+	}
+
 	switch {
 	case entUser.Edges.Setting.IsTfaEnabled:
-		return h.startTFAAuthentication(ctx, entUser.ID, in.OrganizationID)
+		return h.startTFAAuthentication(ctx, pendingRequest)
 	case orgStatus.OrgTFAEnforced:
-		return h.startTFAEnrollment(ctx, entUser, in.OrganizationID)
+		return h.startTFAEnrollment(ctx, entUser, pendingRequest)
 	}
 
 	// build the OAuth session request
@@ -350,20 +367,13 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 
 	userCtx = auth.WithCaller(userCtx, ssoCaller)
 
-	if tokenID, tErr := sessions.GetCookie(ctx.Request(), "token_id"); tErr == nil {
-		tokenType, err := sessions.GetCookie(ctx.Request(), "token_type")
-		if err != nil {
-			return h.BadRequest(ctx, err)
-		}
-
-		aErr := h.authorizeTokenSSO(auth.WithInternalOperationContext(userCtx), tokenType.Value, tokenID.Value, orgCookie.Value, ssoCaller.SubjectID)
+	if pendingRequest.TokenID != "" {
+		aErr := h.authorizeTokenSSO(auth.WithInternalOperationContext(userCtx), pendingRequest.TokenType, pendingRequest.TokenID, orgCookie.Value, ssoCaller.SubjectID)
 		if aErr != nil {
 			logx.FromContext(reqCtx).Error().Err(aErr).Msg("unable to authorize token for SSO")
 
 			return h.InternalServerError(ctx, ErrProcessingRequest)
 		}
-
-		h.clearAuthFlowCookies(ctx.Response().Writer, "token_id", "token_type")
 	}
 
 	if hasSSOTestMarker {

@@ -9,7 +9,9 @@ import (
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 
 	"github.com/samber/lo"
+	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
+	"github.com/theopenlane/newman"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
@@ -19,6 +21,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/sharelinkaccessevent"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
+	emaildef "github.com/theopenlane/core/v2/internal/integrations/definitions/email"
 	coreutils "github.com/theopenlane/core/v2/internal/testutils"
 	"github.com/theopenlane/core/v2/pkg/objects/storage/proxy"
 )
@@ -202,6 +205,43 @@ func TestQueryShareLink(t *testing.T) {
 		assert.Check(t, resp.ShareLinks.TotalCount > 0)
 	})
 
+	t.Run("Get with an api token holding every scope", func(t *testing.T) {
+		resp, err := suite.Client.APIWithToken.GetShareLinkByID(context.Background(), shareLinkID)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(shareLinkID, resp.ShareLink.ID))
+
+		file := seedStoredFile(t, th.SharedTestUser1, storagetypes.R2Provider)
+
+		tokenCtx := suite.SetupAPITokenContext(th.SharedTestUser1.UserCtx, t, th.SharedTestUser1.OrganizationID)
+
+		caller, ok := auth.CallerFromContext(tokenCtx)
+		assert.Assert(t, ok)
+
+		// sharing a file takes edit access to it, which a token has on the files it uploads
+		tuple := fgax.GetTupleKey(fgax.TupleRequest{
+			SubjectID:   caller.SubjectID,
+			SubjectType: auth.ServiceSubjectType,
+			ObjectID:    file.ID,
+			ObjectType:  "file",
+			Relation:    fgax.EditorRelation,
+		})
+
+		_, err = suite.Client.DB.Authz.WriteTupleKeys(th.SharedTestUser1.UserCtx, []fgax.TupleKey{tuple}, nil)
+		assert.NilError(t, err)
+
+		created, err := suite.Client.API.CreateShareLink(tokenCtx, testclient.CreateShareLinkInput{FileIDs: []string{file.ID}})
+		assert.NilError(t, err)
+
+		tokenLinkID := created.CreateShareLink.ShareLink.ID
+
+		resp, err = suite.Client.API.GetShareLinkByID(tokenCtx, tokenLinkID)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(tokenLinkID, resp.ShareLink.ID))
+		assert.Check(t, is.Equal(int64(0), resp.ShareLink.ShareLinkAccessEvents.TotalCount))
+
+		(&th.Cleanup[*generated.ShareLinkDeleteOne]{Client: suite.Client.DB.ShareLink, ID: tokenLinkID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+	})
+
 	(&th.Cleanup[*generated.ShareLinkDeleteOne]{Client: suite.Client.DB.ShareLink, ID: shareLinkID}).MustDelete(th.SharedTestUser1.UserCtx, t)
 }
 
@@ -219,7 +259,7 @@ func TestShareLinkURL(t *testing.T) {
 		expected       bool
 	}{
 		{name: "require session defaults to off"},
-		{name: "require session round trips", requireSession: lo.ToPtr(true), expected: true},
+		{name: "require session round trips", requireSession: new(true), expected: true},
 	}
 
 	for _, tc := range testCases {
@@ -302,7 +342,7 @@ func TestMutationCreateShareLink(t *testing.T) {
 			request: testclient.CreateShareLinkInput{
 				FileIDs:         []string{file.ID},
 				RecipientEmails: []string{shareLinkRecipient},
-				MaxUses:         lo.ToPtr(shareLinkUseLimit),
+				MaxUses:         new(shareLinkUseLimit),
 			},
 			ctx:                 th.SharedTestUser1.UserCtx,
 			expectedLandingPage: true,
@@ -310,21 +350,21 @@ func TestMutationCreateShareLink(t *testing.T) {
 		},
 		{
 			name:                "happy path, landing page requested for a single file",
-			request:             testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, LandingPage: lo.ToPtr(true)},
+			request:             testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, LandingPage: new(true)},
 			ctx:                 th.SharedTestUser1.UserCtx,
 			expectedLandingPage: true,
 			expectedMaxUses:     shareLinkDefaultUses,
 		},
 		{
 			name:                "happy path, a use limit opens the landing page",
-			request:             testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, MaxUses: lo.ToPtr(shareLinkUseLimit)},
+			request:             testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, MaxUses: new(shareLinkUseLimit)},
 			ctx:                 th.SharedTestUser1.UserCtx,
 			expectedLandingPage: true,
 			expectedMaxUses:     shareLinkUseLimit,
 		},
 		{
 			name:            "happy path, explicit unlimited uses are served directly",
-			request:         testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, MaxUses: lo.ToPtr(shareLinkDefaultUses)},
+			request:         testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, MaxUses: new(shareLinkDefaultUses)},
 			ctx:             th.SharedTestUser1.UserCtx,
 			expectedMaxUses: shareLinkDefaultUses,
 		},
@@ -356,7 +396,7 @@ func TestMutationCreateShareLink(t *testing.T) {
 		},
 		{
 			name:            "happy path, session required",
-			request:         testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, RequireSession: lo.ToPtr(true)},
+			request:         testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, RequireSession: new(true)},
 			ctx:             th.SharedTestUser1.UserCtx,
 			expectedMaxUses: shareLinkDefaultUses,
 			expectedSession: true,
@@ -375,7 +415,7 @@ func TestMutationCreateShareLink(t *testing.T) {
 		},
 		{
 			name:        "expiry beyond the maximum duration",
-			request:     testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, ExpiresAt: lo.ToPtr(time.Now().Add(shareLinkExpiryTooFar))},
+			request:     testclient.CreateShareLinkInput{FileIDs: []string{file.ID}, ExpiresAt: new(time.Now().Add(shareLinkExpiryTooFar))},
 			ctx:         th.SharedTestUser1.UserCtx,
 			expectedErr: hooks.ErrShareLinkExpiryTooLong.Error(),
 		},
@@ -437,8 +477,56 @@ func TestMutationCreateShareLink(t *testing.T) {
 	}
 }
 
+func TestMutationCreateShareLinkNotifyRecipients(t *testing.T) {
+	enableExternalSharing(t, th.SharedTestUser1)
+
+	file := seedStoredFile(t, th.SharedTestUser1, storagetypes.R2Provider)
+
+	client, ok := suite.IntegrationsRT.Registry().RuntimeClient(emaildef.DefinitionID.ID())
+	assert.Assert(t, ok, "email runtime client not found")
+
+	sender := emaildef.MockSenderFromClient(client)
+	assert.Assert(t, sender != nil, "mock sender not found")
+
+	testCases := []struct {
+		name           string
+		recipient      string
+		notify         *bool
+		expectedEmails int
+	}{
+		{name: "recipients are emailed when asked", recipient: "notified@example.com", notify: new(true), expectedEmails: 1},
+		{name: "recipients are not emailed by default", recipient: "unasked@example.com"},
+		{name: "recipients are not emailed when declined", recipient: "declined@example.com", notify: new(false)},
+	}
+
+	for _, tc := range testCases {
+		t.Run("Create "+tc.name, func(t *testing.T) {
+			resp, err := suite.Client.API.CreateShareLink(th.SharedTestUser1.UserCtx, testclient.CreateShareLinkInput{
+				FileIDs:          []string{file.ID},
+				RecipientEmails:  []string{tc.recipient},
+				NotifyRecipients: tc.notify,
+			})
+			assert.NilError(t, err)
+
+			link := resp.CreateShareLink.ShareLink
+
+			assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))
+
+			// the sender is shared with every other test, so only the emails to this recipient are counted
+			emails := lo.Filter(sender.Messages(), func(msg *newman.EmailMessage, _ int) bool { return lo.Contains(msg.To, tc.recipient) })
+			assert.Assert(t, is.Len(emails, tc.expectedEmails))
+
+			for _, email := range emails {
+				assert.Check(t, strings.Contains(email.Text+email.HTML, link.ID), "the email carries the share url")
+			}
+
+			(&th.Cleanup[*generated.ShareLinkDeleteOne]{Client: suite.Client.DB.ShareLink, ID: link.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+		})
+	}
+}
+
 func TestMutationUpdateShareLink(t *testing.T) {
-	shareLinkID := seedShareLinkWithUses(t, th.SharedTestUser1, lo.ToPtr(shareLinkSingleUse))
+	shareLinkID := seedShareLinkWithUses(t, th.SharedTestUser1, new(shareLinkSingleUse))
 	directLinkID := seedShareLink(t, th.SharedTestUser1)
 	revokedAt := time.Now()
 
@@ -451,7 +539,7 @@ func TestMutationUpdateShareLink(t *testing.T) {
 	}{
 		{
 			name:    "happy path, raise the use limit",
-			request: testclient.UpdateShareLinkInput{MaxUses: lo.ToPtr(shareLinkUseLimit)},
+			request: testclient.UpdateShareLinkInput{MaxUses: new(shareLinkUseLimit)},
 			ctx:     th.SharedTestUser1.UserCtx,
 		},
 		{
@@ -461,14 +549,14 @@ func TestMutationUpdateShareLink(t *testing.T) {
 		},
 		{
 			name:        "a revocation cannot be undone",
-			request:     testclient.UpdateShareLinkInput{ClearRevokedAt: lo.ToPtr(true)},
+			request:     testclient.UpdateShareLinkInput{ClearRevokedAt: new(true)},
 			ctx:         th.SharedTestUser1.UserCtx,
 			expectedErr: hooks.ErrShareLinkRevocationPermanent.Error(),
 		},
 		{
 			name:        "a use limit on a link that serves its file directly",
 			linkID:      directLinkID,
-			request:     testclient.UpdateShareLinkInput{MaxUses: lo.ToPtr(shareLinkUseLimit)},
+			request:     testclient.UpdateShareLinkInput{MaxUses: new(shareLinkUseLimit)},
 			ctx:         th.SharedTestUser1.UserCtx,
 			expectedErr: hooks.ErrShareLinkDirectUseCap.Error(),
 		},
@@ -563,6 +651,10 @@ func TestQueryShareLinkAccessEvents(t *testing.T) {
 
 		_, err = suite.Client.API.GetShareLinkByID(th.SharedViewOnlyUser.UserCtx, shareLinkID)
 		assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
+
+		resp, err = suite.Client.APIWithToken.GetShareLinkByID(context.Background(), shareLinkID)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(int64(1), resp.ShareLink.ShareLinkAccessEvents.TotalCount))
 	})
 
 	(&th.Cleanup[*generated.ShareLinkDeleteOne]{Client: suite.Client.DB.ShareLink, ID: shareLinkID}).MustDelete(th.SharedTestUser1.UserCtx, t)

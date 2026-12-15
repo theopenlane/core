@@ -109,6 +109,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersubprocessor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterwatermarkconfig"
+	"github.com/theopenlane/core/v2/internal/ent/generated/usagelimit"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/vendorriskscore"
@@ -228,6 +229,7 @@ const (
 	TypeTrustCenterSetting          = "TrustCenterSetting"
 	TypeTrustCenterSubprocessor     = "TrustCenterSubprocessor"
 	TypeTrustCenterWatermarkConfig  = "TrustCenterWatermarkConfig"
+	TypeUsageLimit                  = "UsageLimit"
 	TypeUser                        = "User"
 	TypeUserSetting                 = "UserSetting"
 	TypeVendorRiskScore             = "VendorRiskScore"
@@ -135262,6 +135264,9 @@ type IntegrationRunMutation struct {
 	procedures                   map[string]struct{}
 	removedprocedures            map[string]struct{}
 	clearedprocedures            bool
+	remediations                 map[string]struct{}
+	removedremediations          map[string]struct{}
+	clearedremediations          bool
 	risks                        map[string]struct{}
 	removedrisks                 map[string]struct{}
 	clearedrisks                 bool
@@ -137000,6 +137005,60 @@ func (m *IntegrationRunMutation) ResetProcedures() {
 	m.removedprocedures = nil
 }
 
+// AddRemediationIDs adds the "remediations" edge to the Remediation entity by ids.
+func (m *IntegrationRunMutation) AddRemediationIDs(ids ...string) {
+	if m.remediations == nil {
+		m.remediations = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.remediations[ids[i]] = struct{}{}
+	}
+}
+
+// ClearRemediations clears the "remediations" edge to the Remediation entity.
+func (m *IntegrationRunMutation) ClearRemediations() {
+	m.clearedremediations = true
+}
+
+// RemediationsCleared reports if the "remediations" edge to the Remediation entity was cleared.
+func (m *IntegrationRunMutation) RemediationsCleared() bool {
+	return m.clearedremediations
+}
+
+// RemoveRemediationIDs removes the "remediations" edge to the Remediation entity by IDs.
+func (m *IntegrationRunMutation) RemoveRemediationIDs(ids ...string) {
+	if m.removedremediations == nil {
+		m.removedremediations = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.remediations, ids[i])
+		m.removedremediations[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedRemediations returns the removed IDs of the "remediations" edge to the Remediation entity.
+func (m *IntegrationRunMutation) RemovedRemediationsIDs() (ids []string) {
+	for id := range m.removedremediations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// RemediationsIDs returns the "remediations" edge IDs in the mutation.
+func (m *IntegrationRunMutation) RemediationsIDs() (ids []string) {
+	for id := range m.remediations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetRemediations resets all changes to the "remediations" edge.
+func (m *IntegrationRunMutation) ResetRemediations() {
+	m.remediations = nil
+	m.clearedremediations = false
+	m.removedremediations = nil
+}
+
 // AddRiskIDs adds the "risks" edge to the Risk entity by ids.
 func (m *IntegrationRunMutation) AddRiskIDs(ids ...string) {
 	if m.risks == nil {
@@ -137690,7 +137749,7 @@ func (m *IntegrationRunMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *IntegrationRunMutation) AddedEdges() []string {
-	edges := make([]string, 0, 15)
+	edges := make([]string, 0, 16)
 	if m.owner != nil {
 		edges = append(edges, integrationrun.EdgeOwner)
 	}
@@ -137729,6 +137788,9 @@ func (m *IntegrationRunMutation) AddedEdges() []string {
 	}
 	if m.procedures != nil {
 		edges = append(edges, integrationrun.EdgeProcedures)
+	}
+	if m.remediations != nil {
+		edges = append(edges, integrationrun.EdgeRemediations)
 	}
 	if m.risks != nil {
 		edges = append(edges, integrationrun.EdgeRisks)
@@ -137817,6 +137879,12 @@ func (m *IntegrationRunMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case integrationrun.EdgeRemediations:
+		ids := make([]ent.Value, 0, len(m.remediations))
+		for id := range m.remediations {
+			ids = append(ids, id)
+		}
+		return ids
 	case integrationrun.EdgeRisks:
 		ids := make([]ent.Value, 0, len(m.risks))
 		for id := range m.risks {
@@ -137835,7 +137903,7 @@ func (m *IntegrationRunMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *IntegrationRunMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 15)
+	edges := make([]string, 0, 16)
 	if m.removedaction_plans != nil {
 		edges = append(edges, integrationrun.EdgeActionPlans)
 	}
@@ -137868,6 +137936,9 @@ func (m *IntegrationRunMutation) RemovedEdges() []string {
 	}
 	if m.removedprocedures != nil {
 		edges = append(edges, integrationrun.EdgeProcedures)
+	}
+	if m.removedremediations != nil {
+		edges = append(edges, integrationrun.EdgeRemediations)
 	}
 	if m.removedrisks != nil {
 		edges = append(edges, integrationrun.EdgeRisks)
@@ -137948,6 +138019,12 @@ func (m *IntegrationRunMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case integrationrun.EdgeRemediations:
+		ids := make([]ent.Value, 0, len(m.removedremediations))
+		for id := range m.removedremediations {
+			ids = append(ids, id)
+		}
+		return ids
 	case integrationrun.EdgeRisks:
 		ids := make([]ent.Value, 0, len(m.removedrisks))
 		for id := range m.removedrisks {
@@ -137966,7 +138043,7 @@ func (m *IntegrationRunMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *IntegrationRunMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 15)
+	edges := make([]string, 0, 16)
 	if m.clearedowner {
 		edges = append(edges, integrationrun.EdgeOwner)
 	}
@@ -138005,6 +138082,9 @@ func (m *IntegrationRunMutation) ClearedEdges() []string {
 	}
 	if m.clearedprocedures {
 		edges = append(edges, integrationrun.EdgeProcedures)
+	}
+	if m.clearedremediations {
+		edges = append(edges, integrationrun.EdgeRemediations)
 	}
 	if m.clearedrisks {
 		edges = append(edges, integrationrun.EdgeRisks)
@@ -138045,6 +138125,8 @@ func (m *IntegrationRunMutation) EdgeCleared(name string) bool {
 		return m.clearedinternal_policies
 	case integrationrun.EdgeProcedures:
 		return m.clearedprocedures
+	case integrationrun.EdgeRemediations:
+		return m.clearedremediations
 	case integrationrun.EdgeRisks:
 		return m.clearedrisks
 	case integrationrun.EdgeVulnerabilities:
@@ -138109,6 +138191,9 @@ func (m *IntegrationRunMutation) ResetEdge(name string) error {
 		return nil
 	case integrationrun.EdgeProcedures:
 		m.ResetProcedures()
+		return nil
+	case integrationrun.EdgeRemediations:
+		m.ResetRemediations()
 		return nil
 	case integrationrun.EdgeRisks:
 		m.ResetRisks()
@@ -299832,6 +299917,1408 @@ func (m *TrustCenterWatermarkConfigMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown TrustCenterWatermarkConfig edge %s", name)
 }
 
+// UsageLimitMutation represents an operation that mutates the UsageLimit nodes in the graph.
+type UsageLimitMutation struct {
+	config
+	op                      Op
+	typ                     string
+	id                      *string
+	created_at              *time.Time
+	updated_at              *time.Time
+	created_by              *string
+	updated_by              *string
+	updated_by_impersonator *string
+	subject_type            *string
+	subject_id              *string
+	match                   *[]models.UsageLimitMatch
+	appendmatch             []models.UsageLimitMatch
+	metric                  *enums.UsageLimitMetric
+	sum_field               *string
+	window_seconds          *int64
+	addwindow_seconds       *int64
+	amount_limit            *int64
+	addamount_limit         *int64
+	enforcement             *enums.UsageLimitEnforcement
+	active                  *bool
+	dry_run                 *bool
+	description             *string
+	clearedFields           map[string]struct{}
+	done                    bool
+	oldValue                func(context.Context) (*UsageLimit, error)
+	predicates              []predicate.UsageLimit
+}
+
+var _ ent.Mutation = (*UsageLimitMutation)(nil)
+
+// usagelimitOption allows management of the mutation configuration using functional options.
+type usagelimitOption func(*UsageLimitMutation)
+
+// newUsageLimitMutation creates new mutation for the UsageLimit entity.
+func newUsageLimitMutation(c config, op Op, opts ...usagelimitOption) *UsageLimitMutation {
+	m := &UsageLimitMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeUsageLimit,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withUsageLimitID sets the ID field of the mutation.
+func withUsageLimitID(id string) usagelimitOption {
+	return func(m *UsageLimitMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *UsageLimit
+		)
+		m.oldValue = func(ctx context.Context) (*UsageLimit, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().UsageLimit.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withUsageLimit sets the old UsageLimit of the mutation.
+func withUsageLimit(node *UsageLimit) usagelimitOption {
+	return func(m *UsageLimitMutation) {
+		m.oldValue = func(context.Context) (*UsageLimit, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m UsageLimitMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m UsageLimitMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("generated: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of UsageLimit entities.
+func (m *UsageLimitMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *UsageLimitMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *UsageLimitMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().UsageLimit.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *UsageLimitMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *UsageLimitMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *UsageLimitMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[usagelimit.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *UsageLimitMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[usagelimit.FieldCreatedAt]
+	return ok
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *UsageLimitMutation) ResetCreatedAt() {
+	m.created_at = nil
+	delete(m.clearedFields, usagelimit.FieldCreatedAt)
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *UsageLimitMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *UsageLimitMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *UsageLimitMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[usagelimit.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *UsageLimitMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[usagelimit.FieldUpdatedAt]
+	return ok
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *UsageLimitMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+	delete(m.clearedFields, usagelimit.FieldUpdatedAt)
+}
+
+// SetCreatedBy sets the "created_by" field.
+func (m *UsageLimitMutation) SetCreatedBy(s string) {
+	m.created_by = &s
+}
+
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *UsageLimitMutation) CreatedBy() (r string, exists bool) {
+	v := m.created_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldCreatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// ClearCreatedBy clears the value of the "created_by" field.
+func (m *UsageLimitMutation) ClearCreatedBy() {
+	m.created_by = nil
+	m.clearedFields[usagelimit.FieldCreatedBy] = struct{}{}
+}
+
+// CreatedByCleared returns if the "created_by" field was cleared in this mutation.
+func (m *UsageLimitMutation) CreatedByCleared() bool {
+	_, ok := m.clearedFields[usagelimit.FieldCreatedBy]
+	return ok
+}
+
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *UsageLimitMutation) ResetCreatedBy() {
+	m.created_by = nil
+	delete(m.clearedFields, usagelimit.FieldCreatedBy)
+}
+
+// SetUpdatedBy sets the "updated_by" field.
+func (m *UsageLimitMutation) SetUpdatedBy(s string) {
+	m.updated_by = &s
+}
+
+// UpdatedBy returns the value of the "updated_by" field in the mutation.
+func (m *UsageLimitMutation) UpdatedBy() (r string, exists bool) {
+	v := m.updated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedBy returns the old "updated_by" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldUpdatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedBy: %w", err)
+	}
+	return oldValue.UpdatedBy, nil
+}
+
+// ClearUpdatedBy clears the value of the "updated_by" field.
+func (m *UsageLimitMutation) ClearUpdatedBy() {
+	m.updated_by = nil
+	m.clearedFields[usagelimit.FieldUpdatedBy] = struct{}{}
+}
+
+// UpdatedByCleared returns if the "updated_by" field was cleared in this mutation.
+func (m *UsageLimitMutation) UpdatedByCleared() bool {
+	_, ok := m.clearedFields[usagelimit.FieldUpdatedBy]
+	return ok
+}
+
+// ResetUpdatedBy resets all changes to the "updated_by" field.
+func (m *UsageLimitMutation) ResetUpdatedBy() {
+	m.updated_by = nil
+	delete(m.clearedFields, usagelimit.FieldUpdatedBy)
+}
+
+// SetUpdatedByImpersonator sets the "updated_by_impersonator" field.
+func (m *UsageLimitMutation) SetUpdatedByImpersonator(s string) {
+	m.updated_by_impersonator = &s
+}
+
+// UpdatedByImpersonator returns the value of the "updated_by_impersonator" field in the mutation.
+func (m *UsageLimitMutation) UpdatedByImpersonator() (r string, exists bool) {
+	v := m.updated_by_impersonator
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedByImpersonator returns the old "updated_by_impersonator" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldUpdatedByImpersonator(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedByImpersonator is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedByImpersonator requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedByImpersonator: %w", err)
+	}
+	return oldValue.UpdatedByImpersonator, nil
+}
+
+// ClearUpdatedByImpersonator clears the value of the "updated_by_impersonator" field.
+func (m *UsageLimitMutation) ClearUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	m.clearedFields[usagelimit.FieldUpdatedByImpersonator] = struct{}{}
+}
+
+// UpdatedByImpersonatorCleared returns if the "updated_by_impersonator" field was cleared in this mutation.
+func (m *UsageLimitMutation) UpdatedByImpersonatorCleared() bool {
+	_, ok := m.clearedFields[usagelimit.FieldUpdatedByImpersonator]
+	return ok
+}
+
+// ResetUpdatedByImpersonator resets all changes to the "updated_by_impersonator" field.
+func (m *UsageLimitMutation) ResetUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	delete(m.clearedFields, usagelimit.FieldUpdatedByImpersonator)
+}
+
+// SetSubjectType sets the "subject_type" field.
+func (m *UsageLimitMutation) SetSubjectType(s string) {
+	m.subject_type = &s
+}
+
+// SubjectType returns the value of the "subject_type" field in the mutation.
+func (m *UsageLimitMutation) SubjectType() (r string, exists bool) {
+	v := m.subject_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubjectType returns the old "subject_type" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldSubjectType(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubjectType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubjectType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubjectType: %w", err)
+	}
+	return oldValue.SubjectType, nil
+}
+
+// ResetSubjectType resets all changes to the "subject_type" field.
+func (m *UsageLimitMutation) ResetSubjectType() {
+	m.subject_type = nil
+}
+
+// SetSubjectID sets the "subject_id" field.
+func (m *UsageLimitMutation) SetSubjectID(s string) {
+	m.subject_id = &s
+}
+
+// SubjectID returns the value of the "subject_id" field in the mutation.
+func (m *UsageLimitMutation) SubjectID() (r string, exists bool) {
+	v := m.subject_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubjectID returns the old "subject_id" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldSubjectID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubjectID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubjectID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubjectID: %w", err)
+	}
+	return oldValue.SubjectID, nil
+}
+
+// ClearSubjectID clears the value of the "subject_id" field.
+func (m *UsageLimitMutation) ClearSubjectID() {
+	m.subject_id = nil
+	m.clearedFields[usagelimit.FieldSubjectID] = struct{}{}
+}
+
+// SubjectIDCleared returns if the "subject_id" field was cleared in this mutation.
+func (m *UsageLimitMutation) SubjectIDCleared() bool {
+	_, ok := m.clearedFields[usagelimit.FieldSubjectID]
+	return ok
+}
+
+// ResetSubjectID resets all changes to the "subject_id" field.
+func (m *UsageLimitMutation) ResetSubjectID() {
+	m.subject_id = nil
+	delete(m.clearedFields, usagelimit.FieldSubjectID)
+}
+
+// SetMatch sets the "match" field.
+func (m *UsageLimitMutation) SetMatch(mlm []models.UsageLimitMatch) {
+	m.match = &mlm
+	m.appendmatch = nil
+}
+
+// Match returns the value of the "match" field in the mutation.
+func (m *UsageLimitMutation) Match() (r []models.UsageLimitMatch, exists bool) {
+	v := m.match
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMatch returns the old "match" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldMatch(ctx context.Context) (v []models.UsageLimitMatch, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMatch is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMatch requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMatch: %w", err)
+	}
+	return oldValue.Match, nil
+}
+
+// AppendMatch adds mlm to the "match" field.
+func (m *UsageLimitMutation) AppendMatch(mlm []models.UsageLimitMatch) {
+	m.appendmatch = append(m.appendmatch, mlm...)
+}
+
+// AppendedMatch returns the list of values that were appended to the "match" field in this mutation.
+func (m *UsageLimitMutation) AppendedMatch() ([]models.UsageLimitMatch, bool) {
+	if len(m.appendmatch) == 0 {
+		return nil, false
+	}
+	return m.appendmatch, true
+}
+
+// ClearMatch clears the value of the "match" field.
+func (m *UsageLimitMutation) ClearMatch() {
+	m.match = nil
+	m.appendmatch = nil
+	m.clearedFields[usagelimit.FieldMatch] = struct{}{}
+}
+
+// MatchCleared returns if the "match" field was cleared in this mutation.
+func (m *UsageLimitMutation) MatchCleared() bool {
+	_, ok := m.clearedFields[usagelimit.FieldMatch]
+	return ok
+}
+
+// ResetMatch resets all changes to the "match" field.
+func (m *UsageLimitMutation) ResetMatch() {
+	m.match = nil
+	m.appendmatch = nil
+	delete(m.clearedFields, usagelimit.FieldMatch)
+}
+
+// SetMetric sets the "metric" field.
+func (m *UsageLimitMutation) SetMetric(elm enums.UsageLimitMetric) {
+	m.metric = &elm
+}
+
+// Metric returns the value of the "metric" field in the mutation.
+func (m *UsageLimitMutation) Metric() (r enums.UsageLimitMetric, exists bool) {
+	v := m.metric
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMetric returns the old "metric" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldMetric(ctx context.Context) (v enums.UsageLimitMetric, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMetric is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMetric requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMetric: %w", err)
+	}
+	return oldValue.Metric, nil
+}
+
+// ResetMetric resets all changes to the "metric" field.
+func (m *UsageLimitMutation) ResetMetric() {
+	m.metric = nil
+}
+
+// SetSumField sets the "sum_field" field.
+func (m *UsageLimitMutation) SetSumField(s string) {
+	m.sum_field = &s
+}
+
+// SumField returns the value of the "sum_field" field in the mutation.
+func (m *UsageLimitMutation) SumField() (r string, exists bool) {
+	v := m.sum_field
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSumField returns the old "sum_field" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldSumField(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSumField is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSumField requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSumField: %w", err)
+	}
+	return oldValue.SumField, nil
+}
+
+// ClearSumField clears the value of the "sum_field" field.
+func (m *UsageLimitMutation) ClearSumField() {
+	m.sum_field = nil
+	m.clearedFields[usagelimit.FieldSumField] = struct{}{}
+}
+
+// SumFieldCleared returns if the "sum_field" field was cleared in this mutation.
+func (m *UsageLimitMutation) SumFieldCleared() bool {
+	_, ok := m.clearedFields[usagelimit.FieldSumField]
+	return ok
+}
+
+// ResetSumField resets all changes to the "sum_field" field.
+func (m *UsageLimitMutation) ResetSumField() {
+	m.sum_field = nil
+	delete(m.clearedFields, usagelimit.FieldSumField)
+}
+
+// SetWindowSeconds sets the "window_seconds" field.
+func (m *UsageLimitMutation) SetWindowSeconds(i int64) {
+	m.window_seconds = &i
+	m.addwindow_seconds = nil
+}
+
+// WindowSeconds returns the value of the "window_seconds" field in the mutation.
+func (m *UsageLimitMutation) WindowSeconds() (r int64, exists bool) {
+	v := m.window_seconds
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWindowSeconds returns the old "window_seconds" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldWindowSeconds(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWindowSeconds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWindowSeconds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWindowSeconds: %w", err)
+	}
+	return oldValue.WindowSeconds, nil
+}
+
+// AddWindowSeconds adds i to the "window_seconds" field.
+func (m *UsageLimitMutation) AddWindowSeconds(i int64) {
+	if m.addwindow_seconds != nil {
+		*m.addwindow_seconds += i
+	} else {
+		m.addwindow_seconds = &i
+	}
+}
+
+// AddedWindowSeconds returns the value that was added to the "window_seconds" field in this mutation.
+func (m *UsageLimitMutation) AddedWindowSeconds() (r int64, exists bool) {
+	v := m.addwindow_seconds
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetWindowSeconds resets all changes to the "window_seconds" field.
+func (m *UsageLimitMutation) ResetWindowSeconds() {
+	m.window_seconds = nil
+	m.addwindow_seconds = nil
+}
+
+// SetAmountLimit sets the "amount_limit" field.
+func (m *UsageLimitMutation) SetAmountLimit(i int64) {
+	m.amount_limit = &i
+	m.addamount_limit = nil
+}
+
+// AmountLimit returns the value of the "amount_limit" field in the mutation.
+func (m *UsageLimitMutation) AmountLimit() (r int64, exists bool) {
+	v := m.amount_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAmountLimit returns the old "amount_limit" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldAmountLimit(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAmountLimit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAmountLimit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAmountLimit: %w", err)
+	}
+	return oldValue.AmountLimit, nil
+}
+
+// AddAmountLimit adds i to the "amount_limit" field.
+func (m *UsageLimitMutation) AddAmountLimit(i int64) {
+	if m.addamount_limit != nil {
+		*m.addamount_limit += i
+	} else {
+		m.addamount_limit = &i
+	}
+}
+
+// AddedAmountLimit returns the value that was added to the "amount_limit" field in this mutation.
+func (m *UsageLimitMutation) AddedAmountLimit() (r int64, exists bool) {
+	v := m.addamount_limit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAmountLimit resets all changes to the "amount_limit" field.
+func (m *UsageLimitMutation) ResetAmountLimit() {
+	m.amount_limit = nil
+	m.addamount_limit = nil
+}
+
+// SetEnforcement sets the "enforcement" field.
+func (m *UsageLimitMutation) SetEnforcement(ele enums.UsageLimitEnforcement) {
+	m.enforcement = &ele
+}
+
+// Enforcement returns the value of the "enforcement" field in the mutation.
+func (m *UsageLimitMutation) Enforcement() (r enums.UsageLimitEnforcement, exists bool) {
+	v := m.enforcement
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnforcement returns the old "enforcement" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldEnforcement(ctx context.Context) (v enums.UsageLimitEnforcement, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnforcement is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnforcement requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnforcement: %w", err)
+	}
+	return oldValue.Enforcement, nil
+}
+
+// ResetEnforcement resets all changes to the "enforcement" field.
+func (m *UsageLimitMutation) ResetEnforcement() {
+	m.enforcement = nil
+}
+
+// SetActive sets the "active" field.
+func (m *UsageLimitMutation) SetActive(b bool) {
+	m.active = &b
+}
+
+// Active returns the value of the "active" field in the mutation.
+func (m *UsageLimitMutation) Active() (r bool, exists bool) {
+	v := m.active
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActive returns the old "active" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldActive(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActive is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActive requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActive: %w", err)
+	}
+	return oldValue.Active, nil
+}
+
+// ResetActive resets all changes to the "active" field.
+func (m *UsageLimitMutation) ResetActive() {
+	m.active = nil
+}
+
+// SetDryRun sets the "dry_run" field.
+func (m *UsageLimitMutation) SetDryRun(b bool) {
+	m.dry_run = &b
+}
+
+// DryRun returns the value of the "dry_run" field in the mutation.
+func (m *UsageLimitMutation) DryRun() (r bool, exists bool) {
+	v := m.dry_run
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDryRun returns the old "dry_run" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldDryRun(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDryRun is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDryRun requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDryRun: %w", err)
+	}
+	return oldValue.DryRun, nil
+}
+
+// ResetDryRun resets all changes to the "dry_run" field.
+func (m *UsageLimitMutation) ResetDryRun() {
+	m.dry_run = nil
+}
+
+// SetDescription sets the "description" field.
+func (m *UsageLimitMutation) SetDescription(s string) {
+	m.description = &s
+}
+
+// Description returns the value of the "description" field in the mutation.
+func (m *UsageLimitMutation) Description() (r string, exists bool) {
+	v := m.description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDescription returns the old "description" field's value of the UsageLimit entity.
+// If the UsageLimit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLimitMutation) OldDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+	}
+	return oldValue.Description, nil
+}
+
+// ClearDescription clears the value of the "description" field.
+func (m *UsageLimitMutation) ClearDescription() {
+	m.description = nil
+	m.clearedFields[usagelimit.FieldDescription] = struct{}{}
+}
+
+// DescriptionCleared returns if the "description" field was cleared in this mutation.
+func (m *UsageLimitMutation) DescriptionCleared() bool {
+	_, ok := m.clearedFields[usagelimit.FieldDescription]
+	return ok
+}
+
+// ResetDescription resets all changes to the "description" field.
+func (m *UsageLimitMutation) ResetDescription() {
+	m.description = nil
+	delete(m.clearedFields, usagelimit.FieldDescription)
+}
+
+// Where appends a list predicates to the UsageLimitMutation builder.
+func (m *UsageLimitMutation) Where(ps ...predicate.UsageLimit) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the UsageLimitMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *UsageLimitMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.UsageLimit, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *UsageLimitMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *UsageLimitMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (UsageLimit).
+func (m *UsageLimitMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *UsageLimitMutation) Fields() []string {
+	fields := make([]string, 0, 16)
+	if m.created_at != nil {
+		fields = append(fields, usagelimit.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, usagelimit.FieldUpdatedAt)
+	}
+	if m.created_by != nil {
+		fields = append(fields, usagelimit.FieldCreatedBy)
+	}
+	if m.updated_by != nil {
+		fields = append(fields, usagelimit.FieldUpdatedBy)
+	}
+	if m.updated_by_impersonator != nil {
+		fields = append(fields, usagelimit.FieldUpdatedByImpersonator)
+	}
+	if m.subject_type != nil {
+		fields = append(fields, usagelimit.FieldSubjectType)
+	}
+	if m.subject_id != nil {
+		fields = append(fields, usagelimit.FieldSubjectID)
+	}
+	if m.match != nil {
+		fields = append(fields, usagelimit.FieldMatch)
+	}
+	if m.metric != nil {
+		fields = append(fields, usagelimit.FieldMetric)
+	}
+	if m.sum_field != nil {
+		fields = append(fields, usagelimit.FieldSumField)
+	}
+	if m.window_seconds != nil {
+		fields = append(fields, usagelimit.FieldWindowSeconds)
+	}
+	if m.amount_limit != nil {
+		fields = append(fields, usagelimit.FieldAmountLimit)
+	}
+	if m.enforcement != nil {
+		fields = append(fields, usagelimit.FieldEnforcement)
+	}
+	if m.active != nil {
+		fields = append(fields, usagelimit.FieldActive)
+	}
+	if m.dry_run != nil {
+		fields = append(fields, usagelimit.FieldDryRun)
+	}
+	if m.description != nil {
+		fields = append(fields, usagelimit.FieldDescription)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *UsageLimitMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case usagelimit.FieldCreatedAt:
+		return m.CreatedAt()
+	case usagelimit.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case usagelimit.FieldCreatedBy:
+		return m.CreatedBy()
+	case usagelimit.FieldUpdatedBy:
+		return m.UpdatedBy()
+	case usagelimit.FieldUpdatedByImpersonator:
+		return m.UpdatedByImpersonator()
+	case usagelimit.FieldSubjectType:
+		return m.SubjectType()
+	case usagelimit.FieldSubjectID:
+		return m.SubjectID()
+	case usagelimit.FieldMatch:
+		return m.Match()
+	case usagelimit.FieldMetric:
+		return m.Metric()
+	case usagelimit.FieldSumField:
+		return m.SumField()
+	case usagelimit.FieldWindowSeconds:
+		return m.WindowSeconds()
+	case usagelimit.FieldAmountLimit:
+		return m.AmountLimit()
+	case usagelimit.FieldEnforcement:
+		return m.Enforcement()
+	case usagelimit.FieldActive:
+		return m.Active()
+	case usagelimit.FieldDryRun:
+		return m.DryRun()
+	case usagelimit.FieldDescription:
+		return m.Description()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *UsageLimitMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case usagelimit.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case usagelimit.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case usagelimit.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case usagelimit.FieldUpdatedBy:
+		return m.OldUpdatedBy(ctx)
+	case usagelimit.FieldUpdatedByImpersonator:
+		return m.OldUpdatedByImpersonator(ctx)
+	case usagelimit.FieldSubjectType:
+		return m.OldSubjectType(ctx)
+	case usagelimit.FieldSubjectID:
+		return m.OldSubjectID(ctx)
+	case usagelimit.FieldMatch:
+		return m.OldMatch(ctx)
+	case usagelimit.FieldMetric:
+		return m.OldMetric(ctx)
+	case usagelimit.FieldSumField:
+		return m.OldSumField(ctx)
+	case usagelimit.FieldWindowSeconds:
+		return m.OldWindowSeconds(ctx)
+	case usagelimit.FieldAmountLimit:
+		return m.OldAmountLimit(ctx)
+	case usagelimit.FieldEnforcement:
+		return m.OldEnforcement(ctx)
+	case usagelimit.FieldActive:
+		return m.OldActive(ctx)
+	case usagelimit.FieldDryRun:
+		return m.OldDryRun(ctx)
+	case usagelimit.FieldDescription:
+		return m.OldDescription(ctx)
+	}
+	return nil, fmt.Errorf("unknown UsageLimit field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UsageLimitMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case usagelimit.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case usagelimit.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case usagelimit.FieldCreatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedBy(v)
+		return nil
+	case usagelimit.FieldUpdatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedBy(v)
+		return nil
+	case usagelimit.FieldUpdatedByImpersonator:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedByImpersonator(v)
+		return nil
+	case usagelimit.FieldSubjectType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubjectType(v)
+		return nil
+	case usagelimit.FieldSubjectID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubjectID(v)
+		return nil
+	case usagelimit.FieldMatch:
+		v, ok := value.([]models.UsageLimitMatch)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMatch(v)
+		return nil
+	case usagelimit.FieldMetric:
+		v, ok := value.(enums.UsageLimitMetric)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMetric(v)
+		return nil
+	case usagelimit.FieldSumField:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSumField(v)
+		return nil
+	case usagelimit.FieldWindowSeconds:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWindowSeconds(v)
+		return nil
+	case usagelimit.FieldAmountLimit:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAmountLimit(v)
+		return nil
+	case usagelimit.FieldEnforcement:
+		v, ok := value.(enums.UsageLimitEnforcement)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnforcement(v)
+		return nil
+	case usagelimit.FieldActive:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActive(v)
+		return nil
+	case usagelimit.FieldDryRun:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDryRun(v)
+		return nil
+	case usagelimit.FieldDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDescription(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UsageLimit field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *UsageLimitMutation) AddedFields() []string {
+	var fields []string
+	if m.addwindow_seconds != nil {
+		fields = append(fields, usagelimit.FieldWindowSeconds)
+	}
+	if m.addamount_limit != nil {
+		fields = append(fields, usagelimit.FieldAmountLimit)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *UsageLimitMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case usagelimit.FieldWindowSeconds:
+		return m.AddedWindowSeconds()
+	case usagelimit.FieldAmountLimit:
+		return m.AddedAmountLimit()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UsageLimitMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case usagelimit.FieldWindowSeconds:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddWindowSeconds(v)
+		return nil
+	case usagelimit.FieldAmountLimit:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAmountLimit(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UsageLimit numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *UsageLimitMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(usagelimit.FieldCreatedAt) {
+		fields = append(fields, usagelimit.FieldCreatedAt)
+	}
+	if m.FieldCleared(usagelimit.FieldUpdatedAt) {
+		fields = append(fields, usagelimit.FieldUpdatedAt)
+	}
+	if m.FieldCleared(usagelimit.FieldCreatedBy) {
+		fields = append(fields, usagelimit.FieldCreatedBy)
+	}
+	if m.FieldCleared(usagelimit.FieldUpdatedBy) {
+		fields = append(fields, usagelimit.FieldUpdatedBy)
+	}
+	if m.FieldCleared(usagelimit.FieldUpdatedByImpersonator) {
+		fields = append(fields, usagelimit.FieldUpdatedByImpersonator)
+	}
+	if m.FieldCleared(usagelimit.FieldSubjectID) {
+		fields = append(fields, usagelimit.FieldSubjectID)
+	}
+	if m.FieldCleared(usagelimit.FieldMatch) {
+		fields = append(fields, usagelimit.FieldMatch)
+	}
+	if m.FieldCleared(usagelimit.FieldSumField) {
+		fields = append(fields, usagelimit.FieldSumField)
+	}
+	if m.FieldCleared(usagelimit.FieldDescription) {
+		fields = append(fields, usagelimit.FieldDescription)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *UsageLimitMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *UsageLimitMutation) ClearField(name string) error {
+	switch name {
+	case usagelimit.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case usagelimit.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	case usagelimit.FieldCreatedBy:
+		m.ClearCreatedBy()
+		return nil
+	case usagelimit.FieldUpdatedBy:
+		m.ClearUpdatedBy()
+		return nil
+	case usagelimit.FieldUpdatedByImpersonator:
+		m.ClearUpdatedByImpersonator()
+		return nil
+	case usagelimit.FieldSubjectID:
+		m.ClearSubjectID()
+		return nil
+	case usagelimit.FieldMatch:
+		m.ClearMatch()
+		return nil
+	case usagelimit.FieldSumField:
+		m.ClearSumField()
+		return nil
+	case usagelimit.FieldDescription:
+		m.ClearDescription()
+		return nil
+	}
+	return fmt.Errorf("unknown UsageLimit nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *UsageLimitMutation) ResetField(name string) error {
+	switch name {
+	case usagelimit.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case usagelimit.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case usagelimit.FieldCreatedBy:
+		m.ResetCreatedBy()
+		return nil
+	case usagelimit.FieldUpdatedBy:
+		m.ResetUpdatedBy()
+		return nil
+	case usagelimit.FieldUpdatedByImpersonator:
+		m.ResetUpdatedByImpersonator()
+		return nil
+	case usagelimit.FieldSubjectType:
+		m.ResetSubjectType()
+		return nil
+	case usagelimit.FieldSubjectID:
+		m.ResetSubjectID()
+		return nil
+	case usagelimit.FieldMatch:
+		m.ResetMatch()
+		return nil
+	case usagelimit.FieldMetric:
+		m.ResetMetric()
+		return nil
+	case usagelimit.FieldSumField:
+		m.ResetSumField()
+		return nil
+	case usagelimit.FieldWindowSeconds:
+		m.ResetWindowSeconds()
+		return nil
+	case usagelimit.FieldAmountLimit:
+		m.ResetAmountLimit()
+		return nil
+	case usagelimit.FieldEnforcement:
+		m.ResetEnforcement()
+		return nil
+	case usagelimit.FieldActive:
+		m.ResetActive()
+		return nil
+	case usagelimit.FieldDryRun:
+		m.ResetDryRun()
+		return nil
+	case usagelimit.FieldDescription:
+		m.ResetDescription()
+		return nil
+	}
+	return fmt.Errorf("unknown UsageLimit field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *UsageLimitMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *UsageLimitMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *UsageLimitMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *UsageLimitMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *UsageLimitMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *UsageLimitMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *UsageLimitMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown UsageLimit unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *UsageLimitMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown UsageLimit edge %s", name)
+}
+
 // UserMutation represents an operation that mutates the User nodes in the graph.
 type UserMutation struct {
 	config
@@ -299858,6 +301345,8 @@ type UserMutation struct {
 	password                         *string
 	sub                              *string
 	auth_provider                    *enums.AuthProvider
+	google_user_id                   *string
+	github_user_id                   *string
 	role                             *enums.Role
 	scim_external_id                 *string
 	scim_username                    *string
@@ -301004,6 +302493,104 @@ func (m *UserMutation) OldAuthProvider(ctx context.Context) (v enums.AuthProvide
 // ResetAuthProvider resets all changes to the "auth_provider" field.
 func (m *UserMutation) ResetAuthProvider() {
 	m.auth_provider = nil
+}
+
+// SetGoogleUserID sets the "google_user_id" field.
+func (m *UserMutation) SetGoogleUserID(s string) {
+	m.google_user_id = &s
+}
+
+// GoogleUserID returns the value of the "google_user_id" field in the mutation.
+func (m *UserMutation) GoogleUserID() (r string, exists bool) {
+	v := m.google_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGoogleUserID returns the old "google_user_id" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldGoogleUserID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGoogleUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGoogleUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGoogleUserID: %w", err)
+	}
+	return oldValue.GoogleUserID, nil
+}
+
+// ClearGoogleUserID clears the value of the "google_user_id" field.
+func (m *UserMutation) ClearGoogleUserID() {
+	m.google_user_id = nil
+	m.clearedFields[user.FieldGoogleUserID] = struct{}{}
+}
+
+// GoogleUserIDCleared returns if the "google_user_id" field was cleared in this mutation.
+func (m *UserMutation) GoogleUserIDCleared() bool {
+	_, ok := m.clearedFields[user.FieldGoogleUserID]
+	return ok
+}
+
+// ResetGoogleUserID resets all changes to the "google_user_id" field.
+func (m *UserMutation) ResetGoogleUserID() {
+	m.google_user_id = nil
+	delete(m.clearedFields, user.FieldGoogleUserID)
+}
+
+// SetGithubUserID sets the "github_user_id" field.
+func (m *UserMutation) SetGithubUserID(s string) {
+	m.github_user_id = &s
+}
+
+// GithubUserID returns the value of the "github_user_id" field in the mutation.
+func (m *UserMutation) GithubUserID() (r string, exists bool) {
+	v := m.github_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGithubUserID returns the old "github_user_id" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldGithubUserID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGithubUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGithubUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGithubUserID: %w", err)
+	}
+	return oldValue.GithubUserID, nil
+}
+
+// ClearGithubUserID clears the value of the "github_user_id" field.
+func (m *UserMutation) ClearGithubUserID() {
+	m.github_user_id = nil
+	m.clearedFields[user.FieldGithubUserID] = struct{}{}
+}
+
+// GithubUserIDCleared returns if the "github_user_id" field was cleared in this mutation.
+func (m *UserMutation) GithubUserIDCleared() bool {
+	_, ok := m.clearedFields[user.FieldGithubUserID]
+	return ok
+}
+
+// ResetGithubUserID resets all changes to the "github_user_id" field.
+func (m *UserMutation) ResetGithubUserID() {
+	m.github_user_id = nil
+	delete(m.clearedFields, user.FieldGithubUserID)
 }
 
 // SetRole sets the "role" field.
@@ -302925,7 +304512,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 26)
+	fields := make([]string, 0, 28)
 	if m.created_at != nil {
 		fields = append(fields, user.FieldCreatedAt)
 	}
@@ -302985,6 +304572,12 @@ func (m *UserMutation) Fields() []string {
 	}
 	if m.auth_provider != nil {
 		fields = append(fields, user.FieldAuthProvider)
+	}
+	if m.google_user_id != nil {
+		fields = append(fields, user.FieldGoogleUserID)
+	}
+	if m.github_user_id != nil {
+		fields = append(fields, user.FieldGithubUserID)
 	}
 	if m.role != nil {
 		fields = append(fields, user.FieldRole)
@@ -303052,6 +304645,10 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.Sub()
 	case user.FieldAuthProvider:
 		return m.AuthProvider()
+	case user.FieldGoogleUserID:
+		return m.GoogleUserID()
+	case user.FieldGithubUserID:
+		return m.GithubUserID()
 	case user.FieldRole:
 		return m.Role()
 	case user.FieldScimExternalID:
@@ -303113,6 +304710,10 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldSub(ctx)
 	case user.FieldAuthProvider:
 		return m.OldAuthProvider(ctx)
+	case user.FieldGoogleUserID:
+		return m.OldGoogleUserID(ctx)
+	case user.FieldGithubUserID:
+		return m.OldGithubUserID(ctx)
 	case user.FieldRole:
 		return m.OldRole(ctx)
 	case user.FieldScimExternalID:
@@ -303274,6 +304875,20 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAuthProvider(v)
 		return nil
+	case user.FieldGoogleUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGoogleUserID(v)
+		return nil
+	case user.FieldGithubUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGithubUserID(v)
+		return nil
 	case user.FieldRole:
 		v, ok := value.(enums.Role)
 		if !ok {
@@ -303394,6 +305009,12 @@ func (m *UserMutation) ClearedFields() []string {
 	if m.FieldCleared(user.FieldSub) {
 		fields = append(fields, user.FieldSub)
 	}
+	if m.FieldCleared(user.FieldGoogleUserID) {
+		fields = append(fields, user.FieldGoogleUserID)
+	}
+	if m.FieldCleared(user.FieldGithubUserID) {
+		fields = append(fields, user.FieldGithubUserID)
+	}
 	if m.FieldCleared(user.FieldRole) {
 		fields = append(fields, user.FieldRole)
 	}
@@ -303473,6 +305094,12 @@ func (m *UserMutation) ClearField(name string) error {
 		return nil
 	case user.FieldSub:
 		m.ClearSub()
+		return nil
+	case user.FieldGoogleUserID:
+		m.ClearGoogleUserID()
+		return nil
+	case user.FieldGithubUserID:
+		m.ClearGithubUserID()
 		return nil
 	case user.FieldRole:
 		m.ClearRole()
@@ -303559,6 +305186,12 @@ func (m *UserMutation) ResetField(name string) error {
 		return nil
 	case user.FieldAuthProvider:
 		m.ResetAuthProvider()
+		return nil
+	case user.FieldGoogleUserID:
+		m.ResetGoogleUserID()
+		return nil
+	case user.FieldGithubUserID:
+		m.ResetGithubUserID()
 		return nil
 	case user.FieldRole:
 		m.ResetRole()
@@ -322431,6 +324064,7 @@ type WorkflowAssignmentTargetMutation struct {
 	appendtags                 []string
 	target_type                *enums.WorkflowTargetType
 	resolver_key               *string
+	target_email               *string
 	clearedFields              map[string]struct{}
 	owner                      *string
 	clearedowner               bool
@@ -323261,6 +324895,55 @@ func (m *WorkflowAssignmentTargetMutation) ResetResolverKey() {
 	delete(m.clearedFields, workflowassignmenttarget.FieldResolverKey)
 }
 
+// SetTargetEmail sets the "target_email" field.
+func (m *WorkflowAssignmentTargetMutation) SetTargetEmail(s string) {
+	m.target_email = &s
+}
+
+// TargetEmail returns the value of the "target_email" field in the mutation.
+func (m *WorkflowAssignmentTargetMutation) TargetEmail() (r string, exists bool) {
+	v := m.target_email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTargetEmail returns the old "target_email" field's value of the WorkflowAssignmentTarget entity.
+// If the WorkflowAssignmentTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkflowAssignmentTargetMutation) OldTargetEmail(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTargetEmail is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTargetEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTargetEmail: %w", err)
+	}
+	return oldValue.TargetEmail, nil
+}
+
+// ClearTargetEmail clears the value of the "target_email" field.
+func (m *WorkflowAssignmentTargetMutation) ClearTargetEmail() {
+	m.target_email = nil
+	m.clearedFields[workflowassignmenttarget.FieldTargetEmail] = struct{}{}
+}
+
+// TargetEmailCleared returns if the "target_email" field was cleared in this mutation.
+func (m *WorkflowAssignmentTargetMutation) TargetEmailCleared() bool {
+	_, ok := m.clearedFields[workflowassignmenttarget.FieldTargetEmail]
+	return ok
+}
+
+// ResetTargetEmail resets all changes to the "target_email" field.
+func (m *WorkflowAssignmentTargetMutation) ResetTargetEmail() {
+	m.target_email = nil
+	delete(m.clearedFields, workflowassignmenttarget.FieldTargetEmail)
+}
+
 // ClearOwner clears the "owner" edge to the Organization entity.
 func (m *WorkflowAssignmentTargetMutation) ClearOwner() {
 	m.clearedowner = true
@@ -323429,7 +325112,7 @@ func (m *WorkflowAssignmentTargetMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *WorkflowAssignmentTargetMutation) Fields() []string {
-	fields := make([]string, 0, 15)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, workflowassignmenttarget.FieldCreatedAt)
 	}
@@ -323475,6 +325158,9 @@ func (m *WorkflowAssignmentTargetMutation) Fields() []string {
 	if m.resolver_key != nil {
 		fields = append(fields, workflowassignmenttarget.FieldResolverKey)
 	}
+	if m.target_email != nil {
+		fields = append(fields, workflowassignmenttarget.FieldTargetEmail)
+	}
 	return fields
 }
 
@@ -323513,6 +325199,8 @@ func (m *WorkflowAssignmentTargetMutation) Field(name string) (ent.Value, bool) 
 		return m.TargetGroupID()
 	case workflowassignmenttarget.FieldResolverKey:
 		return m.ResolverKey()
+	case workflowassignmenttarget.FieldTargetEmail:
+		return m.TargetEmail()
 	}
 	return nil, false
 }
@@ -323552,6 +325240,8 @@ func (m *WorkflowAssignmentTargetMutation) OldField(ctx context.Context, name st
 		return m.OldTargetGroupID(ctx)
 	case workflowassignmenttarget.FieldResolverKey:
 		return m.OldResolverKey(ctx)
+	case workflowassignmenttarget.FieldTargetEmail:
+		return m.OldTargetEmail(ctx)
 	}
 	return nil, fmt.Errorf("unknown WorkflowAssignmentTarget field %s", name)
 }
@@ -323666,6 +325356,13 @@ func (m *WorkflowAssignmentTargetMutation) SetField(name string, value ent.Value
 		}
 		m.SetResolverKey(v)
 		return nil
+	case workflowassignmenttarget.FieldTargetEmail:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTargetEmail(v)
+		return nil
 	}
 	return fmt.Errorf("unknown WorkflowAssignmentTarget field %s", name)
 }
@@ -323732,6 +325429,9 @@ func (m *WorkflowAssignmentTargetMutation) ClearedFields() []string {
 	if m.FieldCleared(workflowassignmenttarget.FieldResolverKey) {
 		fields = append(fields, workflowassignmenttarget.FieldResolverKey)
 	}
+	if m.FieldCleared(workflowassignmenttarget.FieldTargetEmail) {
+		fields = append(fields, workflowassignmenttarget.FieldTargetEmail)
+	}
 	return fields
 }
 
@@ -323781,6 +325481,9 @@ func (m *WorkflowAssignmentTargetMutation) ClearField(name string) error {
 		return nil
 	case workflowassignmenttarget.FieldResolverKey:
 		m.ClearResolverKey()
+		return nil
+	case workflowassignmenttarget.FieldTargetEmail:
+		m.ClearTargetEmail()
 		return nil
 	}
 	return fmt.Errorf("unknown WorkflowAssignmentTarget nullable field %s", name)
@@ -323834,6 +325537,9 @@ func (m *WorkflowAssignmentTargetMutation) ResetField(name string) error {
 		return nil
 	case workflowassignmenttarget.FieldResolverKey:
 		m.ResetResolverKey()
+		return nil
+	case workflowassignmenttarget.FieldTargetEmail:
+		m.ResetTargetEmail()
 		return nil
 	}
 	return fmt.Errorf("unknown WorkflowAssignmentTarget field %s", name)

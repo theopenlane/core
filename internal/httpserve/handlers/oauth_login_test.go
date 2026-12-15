@@ -51,3 +51,36 @@ func TestParseName(t *testing.T) {
 		})
 	}
 }
+
+func TestValidateRedirectURI(t *testing.T) {
+	h := &Handler{OauthProvider: OauthProviderConfig{RedirectURL: "https://console.example.com/login/sso"}}
+
+	tests := []struct {
+		name        string
+		redirectURI string
+		wantErr     bool
+	}{
+		{name: "configured url", redirectURI: "https://console.example.com/login/sso"},
+		{name: "same host other path", redirectURI: "https://console.example.com/dashboard"},
+		{name: "rooted relative path", redirectURI: "/dashboard"},
+		{name: "other host", redirectURI: "https://evil.example.com/login/sso", wantErr: true},
+		{name: "scheme relative host", redirectURI: "//evil.example.com/x", wantErr: true},
+		{name: "triple slash host", redirectURI: "///evil.example.com/x", wantErr: true},
+		{name: "backslash host", redirectURI: `/\evil.example.com/x`, wantErr: true},
+		{name: "unrooted relative path", redirectURI: "dashboard", wantErr: true},
+		{name: "javascript scheme", redirectURI: "javascript:alert(1)", wantErr: true},
+		{name: "empty", redirectURI: "", wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := h.validateRedirectURI(tt.redirectURI)
+			if tt.wantErr {
+				assert.Check(t, is.ErrorIs(err, ErrInvalidRedirectURI))
+
+				return
+			}
+
+			assert.Check(t, err)
+		})
+	}
+}

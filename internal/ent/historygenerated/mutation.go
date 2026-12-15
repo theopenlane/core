@@ -164971,6 +164971,8 @@ type UserHistoryMutation struct {
 	password                *string
 	sub                     *string
 	auth_provider           *enums.AuthProvider
+	google_user_id          *string
+	github_user_id          *string
 	role                    *enums.Role
 	scim_external_id        *string
 	scim_username           *string
@@ -166152,6 +166154,104 @@ func (m *UserHistoryMutation) ResetAuthProvider() {
 	m.auth_provider = nil
 }
 
+// SetGoogleUserID sets the "google_user_id" field.
+func (m *UserHistoryMutation) SetGoogleUserID(s string) {
+	m.google_user_id = &s
+}
+
+// GoogleUserID returns the value of the "google_user_id" field in the mutation.
+func (m *UserHistoryMutation) GoogleUserID() (r string, exists bool) {
+	v := m.google_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGoogleUserID returns the old "google_user_id" field's value of the UserHistory entity.
+// If the UserHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserHistoryMutation) OldGoogleUserID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGoogleUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGoogleUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGoogleUserID: %w", err)
+	}
+	return oldValue.GoogleUserID, nil
+}
+
+// ClearGoogleUserID clears the value of the "google_user_id" field.
+func (m *UserHistoryMutation) ClearGoogleUserID() {
+	m.google_user_id = nil
+	m.clearedFields[userhistory.FieldGoogleUserID] = struct{}{}
+}
+
+// GoogleUserIDCleared returns if the "google_user_id" field was cleared in this mutation.
+func (m *UserHistoryMutation) GoogleUserIDCleared() bool {
+	_, ok := m.clearedFields[userhistory.FieldGoogleUserID]
+	return ok
+}
+
+// ResetGoogleUserID resets all changes to the "google_user_id" field.
+func (m *UserHistoryMutation) ResetGoogleUserID() {
+	m.google_user_id = nil
+	delete(m.clearedFields, userhistory.FieldGoogleUserID)
+}
+
+// SetGithubUserID sets the "github_user_id" field.
+func (m *UserHistoryMutation) SetGithubUserID(s string) {
+	m.github_user_id = &s
+}
+
+// GithubUserID returns the value of the "github_user_id" field in the mutation.
+func (m *UserHistoryMutation) GithubUserID() (r string, exists bool) {
+	v := m.github_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGithubUserID returns the old "github_user_id" field's value of the UserHistory entity.
+// If the UserHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserHistoryMutation) OldGithubUserID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGithubUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGithubUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGithubUserID: %w", err)
+	}
+	return oldValue.GithubUserID, nil
+}
+
+// ClearGithubUserID clears the value of the "github_user_id" field.
+func (m *UserHistoryMutation) ClearGithubUserID() {
+	m.github_user_id = nil
+	m.clearedFields[userhistory.FieldGithubUserID] = struct{}{}
+}
+
+// GithubUserIDCleared returns if the "github_user_id" field was cleared in this mutation.
+func (m *UserHistoryMutation) GithubUserIDCleared() bool {
+	_, ok := m.clearedFields[userhistory.FieldGithubUserID]
+	return ok
+}
+
+// ResetGithubUserID resets all changes to the "github_user_id" field.
+func (m *UserHistoryMutation) ResetGithubUserID() {
+	m.github_user_id = nil
+	delete(m.clearedFields, userhistory.FieldGithubUserID)
+}
+
 // SetRole sets the "role" field.
 func (m *UserHistoryMutation) SetRole(e enums.Role) {
 	m.role = &e
@@ -166480,7 +166580,7 @@ func (m *UserHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 29)
+	fields := make([]string, 0, 31)
 	if m.history_time != nil {
 		fields = append(fields, userhistory.FieldHistoryTime)
 	}
@@ -166549,6 +166649,12 @@ func (m *UserHistoryMutation) Fields() []string {
 	}
 	if m.auth_provider != nil {
 		fields = append(fields, userhistory.FieldAuthProvider)
+	}
+	if m.google_user_id != nil {
+		fields = append(fields, userhistory.FieldGoogleUserID)
+	}
+	if m.github_user_id != nil {
+		fields = append(fields, userhistory.FieldGithubUserID)
 	}
 	if m.role != nil {
 		fields = append(fields, userhistory.FieldRole)
@@ -166622,6 +166728,10 @@ func (m *UserHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.Sub()
 	case userhistory.FieldAuthProvider:
 		return m.AuthProvider()
+	case userhistory.FieldGoogleUserID:
+		return m.GoogleUserID()
+	case userhistory.FieldGithubUserID:
+		return m.GithubUserID()
 	case userhistory.FieldRole:
 		return m.Role()
 	case userhistory.FieldScimExternalID:
@@ -166689,6 +166799,10 @@ func (m *UserHistoryMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldSub(ctx)
 	case userhistory.FieldAuthProvider:
 		return m.OldAuthProvider(ctx)
+	case userhistory.FieldGoogleUserID:
+		return m.OldGoogleUserID(ctx)
+	case userhistory.FieldGithubUserID:
+		return m.OldGithubUserID(ctx)
 	case userhistory.FieldRole:
 		return m.OldRole(ctx)
 	case userhistory.FieldScimExternalID:
@@ -166871,6 +166985,20 @@ func (m *UserHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAuthProvider(v)
 		return nil
+	case userhistory.FieldGoogleUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGoogleUserID(v)
+		return nil
+	case userhistory.FieldGithubUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGithubUserID(v)
+		return nil
 	case userhistory.FieldRole:
 		v, ok := value.(enums.Role)
 		if !ok {
@@ -166994,6 +167122,12 @@ func (m *UserHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(userhistory.FieldSub) {
 		fields = append(fields, userhistory.FieldSub)
 	}
+	if m.FieldCleared(userhistory.FieldGoogleUserID) {
+		fields = append(fields, userhistory.FieldGoogleUserID)
+	}
+	if m.FieldCleared(userhistory.FieldGithubUserID) {
+		fields = append(fields, userhistory.FieldGithubUserID)
+	}
 	if m.FieldCleared(userhistory.FieldRole) {
 		fields = append(fields, userhistory.FieldRole)
 	}
@@ -167076,6 +167210,12 @@ func (m *UserHistoryMutation) ClearField(name string) error {
 		return nil
 	case userhistory.FieldSub:
 		m.ClearSub()
+		return nil
+	case userhistory.FieldGoogleUserID:
+		m.ClearGoogleUserID()
+		return nil
+	case userhistory.FieldGithubUserID:
+		m.ClearGithubUserID()
 		return nil
 	case userhistory.FieldRole:
 		m.ClearRole()
@@ -167171,6 +167311,12 @@ func (m *UserHistoryMutation) ResetField(name string) error {
 		return nil
 	case userhistory.FieldAuthProvider:
 		m.ResetAuthProvider()
+		return nil
+	case userhistory.FieldGoogleUserID:
+		m.ResetGoogleUserID()
+		return nil
+	case userhistory.FieldGithubUserID:
+		m.ResetGithubUserID()
 		return nil
 	case userhistory.FieldRole:
 		m.ResetRole()
@@ -181661,6 +181807,7 @@ type WorkflowAssignmentTargetHistoryMutation struct {
 	target_user_id          *string
 	target_group_id         *string
 	resolver_key            *string
+	target_email            *string
 	clearedFields           map[string]struct{}
 	done                    bool
 	oldValue                func(context.Context) (*WorkflowAssignmentTargetHistory, error)
@@ -182604,6 +182751,55 @@ func (m *WorkflowAssignmentTargetHistoryMutation) ResetResolverKey() {
 	delete(m.clearedFields, workflowassignmenttargethistory.FieldResolverKey)
 }
 
+// SetTargetEmail sets the "target_email" field.
+func (m *WorkflowAssignmentTargetHistoryMutation) SetTargetEmail(s string) {
+	m.target_email = &s
+}
+
+// TargetEmail returns the value of the "target_email" field in the mutation.
+func (m *WorkflowAssignmentTargetHistoryMutation) TargetEmail() (r string, exists bool) {
+	v := m.target_email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTargetEmail returns the old "target_email" field's value of the WorkflowAssignmentTargetHistory entity.
+// If the WorkflowAssignmentTargetHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkflowAssignmentTargetHistoryMutation) OldTargetEmail(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTargetEmail is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTargetEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTargetEmail: %w", err)
+	}
+	return oldValue.TargetEmail, nil
+}
+
+// ClearTargetEmail clears the value of the "target_email" field.
+func (m *WorkflowAssignmentTargetHistoryMutation) ClearTargetEmail() {
+	m.target_email = nil
+	m.clearedFields[workflowassignmenttargethistory.FieldTargetEmail] = struct{}{}
+}
+
+// TargetEmailCleared returns if the "target_email" field was cleared in this mutation.
+func (m *WorkflowAssignmentTargetHistoryMutation) TargetEmailCleared() bool {
+	_, ok := m.clearedFields[workflowassignmenttargethistory.FieldTargetEmail]
+	return ok
+}
+
+// ResetTargetEmail resets all changes to the "target_email" field.
+func (m *WorkflowAssignmentTargetHistoryMutation) ResetTargetEmail() {
+	m.target_email = nil
+	delete(m.clearedFields, workflowassignmenttargethistory.FieldTargetEmail)
+}
+
 // Where appends a list predicates to the WorkflowAssignmentTargetHistoryMutation builder.
 func (m *WorkflowAssignmentTargetHistoryMutation) Where(ps ...predicate.WorkflowAssignmentTargetHistory) {
 	m.predicates = append(m.predicates, ps...)
@@ -182638,7 +182834,7 @@ func (m *WorkflowAssignmentTargetHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *WorkflowAssignmentTargetHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 18)
+	fields := make([]string, 0, 19)
 	if m.history_time != nil {
 		fields = append(fields, workflowassignmenttargethistory.FieldHistoryTime)
 	}
@@ -182693,6 +182889,9 @@ func (m *WorkflowAssignmentTargetHistoryMutation) Fields() []string {
 	if m.resolver_key != nil {
 		fields = append(fields, workflowassignmenttargethistory.FieldResolverKey)
 	}
+	if m.target_email != nil {
+		fields = append(fields, workflowassignmenttargethistory.FieldTargetEmail)
+	}
 	return fields
 }
 
@@ -182737,6 +182936,8 @@ func (m *WorkflowAssignmentTargetHistoryMutation) Field(name string) (ent.Value,
 		return m.TargetGroupID()
 	case workflowassignmenttargethistory.FieldResolverKey:
 		return m.ResolverKey()
+	case workflowassignmenttargethistory.FieldTargetEmail:
+		return m.TargetEmail()
 	}
 	return nil, false
 }
@@ -182782,6 +182983,8 @@ func (m *WorkflowAssignmentTargetHistoryMutation) OldField(ctx context.Context, 
 		return m.OldTargetGroupID(ctx)
 	case workflowassignmenttargethistory.FieldResolverKey:
 		return m.OldResolverKey(ctx)
+	case workflowassignmenttargethistory.FieldTargetEmail:
+		return m.OldTargetEmail(ctx)
 	}
 	return nil, fmt.Errorf("unknown WorkflowAssignmentTargetHistory field %s", name)
 }
@@ -182917,6 +183120,13 @@ func (m *WorkflowAssignmentTargetHistoryMutation) SetField(name string, value en
 		}
 		m.SetResolverKey(v)
 		return nil
+	case workflowassignmenttargethistory.FieldTargetEmail:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTargetEmail(v)
+		return nil
 	}
 	return fmt.Errorf("unknown WorkflowAssignmentTargetHistory field %s", name)
 }
@@ -182986,6 +183196,9 @@ func (m *WorkflowAssignmentTargetHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(workflowassignmenttargethistory.FieldResolverKey) {
 		fields = append(fields, workflowassignmenttargethistory.FieldResolverKey)
 	}
+	if m.FieldCleared(workflowassignmenttargethistory.FieldTargetEmail) {
+		fields = append(fields, workflowassignmenttargethistory.FieldTargetEmail)
+	}
 	return fields
 }
 
@@ -183038,6 +183251,9 @@ func (m *WorkflowAssignmentTargetHistoryMutation) ClearField(name string) error 
 		return nil
 	case workflowassignmenttargethistory.FieldResolverKey:
 		m.ClearResolverKey()
+		return nil
+	case workflowassignmenttargethistory.FieldTargetEmail:
+		m.ClearTargetEmail()
 		return nil
 	}
 	return fmt.Errorf("unknown WorkflowAssignmentTargetHistory nullable field %s", name)
@@ -183100,6 +183316,9 @@ func (m *WorkflowAssignmentTargetHistoryMutation) ResetField(name string) error 
 		return nil
 	case workflowassignmenttargethistory.FieldResolverKey:
 		m.ResetResolverKey()
+		return nil
+	case workflowassignmenttargethistory.FieldTargetEmail:
+		m.ResetTargetEmail()
 		return nil
 	}
 	return fmt.Errorf("unknown WorkflowAssignmentTargetHistory field %s", name)

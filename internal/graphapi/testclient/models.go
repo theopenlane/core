@@ -3589,6 +3589,16 @@ type CampaignTestEmailPayload struct {
 	SkippedCount int64 `json:"skippedCount"`
 }
 
+// A test email recipient with optional name overrides
+type CampaignTestRecipientInput struct {
+	// Recipient email address
+	Email string `json:"email"`
+	// Recipient first name, defaults to the matching organization member's first name
+	FirstName *string `json:"firstName,omitempty"`
+	// Recipient last name, defaults to the matching organization member's last name
+	LastName *string `json:"lastName,omitempty"`
+}
+
 // Return response for updateCampaign mutation
 type CampaignUpdatePayload struct {
 	// Updated campaign
@@ -10167,6 +10177,8 @@ type CreateShareLinkInput struct {
 	RequireSession *bool    `json:"requireSession,omitempty"`
 	OwnerID        *string  `json:"ownerID,omitempty"`
 	FileIDs        []string `json:"fileIDs"`
+	// Whether to email the share URL to the recipients
+	NotifyRecipients *bool `json:"notifyRecipients,omitempty"`
 }
 
 // CreateStandardInput is used for create Standard object.
@@ -14210,6 +14222,11 @@ type EmailTemplateCatalogEntry struct {
 	// field names as configSchema. The UI pre-fills the editor form with these so
 	// the author starts from — and can see — what the default preview renders.
 	ExampleValues map[string]any `json:"exampleValues,omitempty"`
+	// Organization-sourced starting values for a new template form, such as the
+	// organization display name and billing address, keyed by the same field
+	// names as configSchema. Only keys present in this entry's configSchema are
+	// included.
+	DefaultValues map[string]any `json:"defaultValues,omitempty"`
 	// Rendered HTML preview of the template with default/example values.
 	HTMLPreview string `json:"htmlPreview"`
 }
@@ -17181,6 +17198,8 @@ type File struct {
 	OriginalTrustCenterDoc []*TrustCenterDoc            `json:"originalTrustCenterDoc,omitempty"`
 	PresignedURL           *string                      `json:"presignedURL,omitempty"`
 	Base64                 *string                      `json:"base64,omitempty"`
+	// URL the file is served from, usable only within the session of the caller that requested it
+	DownloadURL *string `json:"downloadURL,omitempty"`
 }
 
 func (File) IsNode() {}
@@ -21333,6 +21352,7 @@ type IntegrationRun struct {
 	Findings             *FindingConnection             `json:"findings"`
 	InternalPolicies     *InternalPolicyConnection      `json:"internalPolicies"`
 	Procedures           *ProcedureConnection           `json:"procedures"`
+	Remediations         *RemediationConnection         `json:"remediations"`
 	Risks                *RiskConnection                `json:"risks"`
 	Vulnerabilities      *VulnerabilityConnection       `json:"vulnerabilities"`
 }
@@ -21571,6 +21591,9 @@ type IntegrationRunWhereInput struct {
 	// procedures edge predicates
 	HasProcedures     *bool                  `json:"hasProcedures,omitempty"`
 	HasProceduresWith []*ProcedureWhereInput `json:"hasProceduresWith,omitempty"`
+	// remediations edge predicates
+	HasRemediations     *bool                    `json:"hasRemediations,omitempty"`
+	HasRemediationsWith []*RemediationWhereInput `json:"hasRemediationsWith,omitempty"`
 	// risks edge predicates
 	HasRisks     *bool             `json:"hasRisks,omitempty"`
 	HasRisksWith []*RiskWhereInput `json:"hasRisksWith,omitempty"`
@@ -33994,7 +34017,10 @@ type SendCampaignTestEmailInput struct {
 	// ID of the campaign
 	CampaignID string `json:"campaignID"`
 	// List of recipient emails to send the test to
-	Emails []string `json:"emails"`
+	Emails []string `json:"emails,omitempty"`
+	// Recipients to send the test to with optional name overrides, when a name is
+	// omitted the matching organization member's name is used
+	Recipients []*CampaignTestRecipientInput `json:"recipients,omitempty"`
 }
 
 type ShareLink struct {
@@ -50220,7 +50246,9 @@ type WorkflowAssignmentTarget struct {
 	// Group target when target_type is GROUP
 	TargetGroupID *string `json:"targetGroupID,omitempty"`
 	// Resolver key when target_type is RESOLVER
-	ResolverKey *string       `json:"resolverKey,omitempty"`
+	ResolverKey *string `json:"resolverKey,omitempty"`
+	// Email address of the target, for a person reached by email such as an identity holder
+	TargetEmail *string       `json:"targetEmail,omitempty"`
 	Owner       *Organization `json:"owner,omitempty"`
 	// Assignment this target belongs to
 	WorkflowAssignment *WorkflowAssignment `json:"workflowAssignment"`
@@ -50406,6 +50434,18 @@ type WorkflowAssignmentTargetWhereInput struct {
 	ResolverKeyNotNil       *bool    `json:"resolverKeyNotNil,omitempty"`
 	ResolverKeyEqualFold    *string  `json:"resolverKeyEqualFold,omitempty"`
 	ResolverKeyContainsFold *string  `json:"resolverKeyContainsFold,omitempty"`
+	// target_email field predicates
+	TargetEmail             *string  `json:"targetEmail,omitempty"`
+	TargetEmailNeq          *string  `json:"targetEmailNEQ,omitempty"`
+	TargetEmailIn           []string `json:"targetEmailIn,omitempty"`
+	TargetEmailNotIn        []string `json:"targetEmailNotIn,omitempty"`
+	TargetEmailContains     *string  `json:"targetEmailContains,omitempty"`
+	TargetEmailHasPrefix    *string  `json:"targetEmailHasPrefix,omitempty"`
+	TargetEmailHasSuffix    *string  `json:"targetEmailHasSuffix,omitempty"`
+	TargetEmailIsNil        *bool    `json:"targetEmailIsNil,omitempty"`
+	TargetEmailNotNil       *bool    `json:"targetEmailNotNil,omitempty"`
+	TargetEmailEqualFold    *string  `json:"targetEmailEqualFold,omitempty"`
+	TargetEmailContainsFold *string  `json:"targetEmailContainsFold,omitempty"`
 	// owner edge predicates
 	HasOwner     *bool                     `json:"hasOwner,omitempty"`
 	HasOwnerWith []*OrganizationWhereInput `json:"hasOwnerWith,omitempty"`

@@ -2836,6 +2836,11 @@ var EdgeAccessMap = map[string]map[string]EdgeAccess{"api_token": {"owner": {
 	SkipEditCheck:       false,
 	CheckViewAccess:     false,
 	HasSystemOwnedField: true,
+}, "remediations": {
+	ObjectType:          "remediation",
+	SkipEditCheck:       false,
+	CheckViewAccess:     false,
+	HasSystemOwnedField: true,
 }, "risks": {
 	ObjectType:          "risk",
 	SkipEditCheck:       false,
@@ -6296,7 +6301,7 @@ var EdgeAccessMap = map[string]map[string]EdgeAccess{"api_token": {"owner": {
 	CheckViewAccess:     false,
 	HasSystemOwnedField: true,
 },
-}, "user": {"personal_access_tokens": {
+}, "usage_limit": {}, "user": {"personal_access_tokens": {
 	ObjectType:          "personal_access_token",
 	SkipEditCheck:       false,
 	CheckViewAccess:     false,

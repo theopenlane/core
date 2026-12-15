@@ -13,7 +13,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/samber/lo"
 	"github.com/theopenlane/httpsling"
 	"github.com/theopenlane/iam/auth"
@@ -211,9 +210,9 @@ func (suite *HandlerTestSuite) registerShareRoutes() {
 // sessionToken mints a session access token for the user in the organization
 func (suite *HandlerTestSuite) sessionToken(userID, orgID string) string {
 	access, _, err := suite.h.TokenManager.CreateTokenPair(&tokens.Claims{
-		RegisteredClaims: jwt.RegisteredClaims{Subject: userID},
-		UserID:           userID,
-		OrgID:            orgID,
+		Subject: userID,
+		UserID:  userID,
+		OrgID:   orgID,
 	})
 	assert.NilError(suite.T(), err)
 

@@ -58,6 +58,9 @@ func (WorkflowAssignmentTarget) Fields() []ent.Field {
 		field.String("resolver_key").
 			Comment("Resolver key when target_type is RESOLVER").
 			Optional(),
+		field.String("target_email").
+			Comment("Email address of the target, for a person reached by email such as an identity holder").
+			Optional(),
 	}
 }
 
@@ -93,7 +96,7 @@ func (WorkflowAssignmentTarget) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("workflow_assignment_id").
 			Annotations(entsql.IndexWhere("deleted_at IS NULL")),
-		index.Fields("workflow_assignment_id", "target_type", "target_user_id", "target_group_id", "resolver_key").
+		index.Fields("workflow_assignment_id", "target_type", "target_user_id", "target_group_id", "resolver_key", "target_email").
 			Unique().
 			Annotations(entsql.IndexWhere("deleted_at IS NULL")),
 	}
@@ -132,5 +135,6 @@ func (WorkflowAssignmentTarget) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entgql.Skip(entgql.SkipMutationCreateInput, entgql.SkipMutationUpdateInput),
 		entx.FGACrudSkip(entx.SkipAll),
+		entx.DirectWrite(),
 	}
 }

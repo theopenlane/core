@@ -56,6 +56,11 @@ func buildTemplateVars(cfg RuntimeEmailConfig, payloadVars map[string]any, opera
 		if value, ok := cfgVars[name]; ok {
 			vars[name] = value
 		}
+
+		// a payload value, such as a branded message's own company name, takes precedence over the runtime config
+		if value, ok := payloadVars[name].(string); ok && value != "" {
+			vars[name] = value
+		}
 	}
 
 	vars["year"] = strconv.Itoa(time.Now().Year())
@@ -88,6 +93,11 @@ func payloadKeys[T any]() []string {
 	return lo.Map(jsonx.PropertyDescriptors[T](), func(p jsonx.PropertyDescriptor, _ int) string {
 		return p.Name
 	})
+}
+
+// AuthoredDefaults returns the template defaults without system-supplied per-send keys, so a template cannot set the recipient or campaign context
+func AuthoredDefaults(defaults map[string]any, systemKeys ...string) map[string]any {
+	return lo.OmitByKeys(defaults, slices.Concat(baseSystemKeys, systemKeys))
 }
 
 // isSystemKey reports whether the payload key is supplied by the system, either for every operation or for this one

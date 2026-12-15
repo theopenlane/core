@@ -56,6 +56,8 @@ const (
 	FieldTargetGroupID = "target_group_id"
 	// FieldResolverKey holds the string denoting the resolver_key field in the database.
 	FieldResolverKey = "resolver_key"
+	// FieldTargetEmail holds the string denoting the target_email field in the database.
+	FieldTargetEmail = "target_email"
 	// Table holds the table name of the workflowassignmenttargethistory in the database.
 	Table = "workflow_assignment_target_history"
 )
@@ -81,6 +83,7 @@ var Columns = []string{
 	FieldTargetUserID,
 	FieldTargetGroupID,
 	FieldResolverKey,
+	FieldTargetEmail,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -225,6 +228,11 @@ func ByTargetGroupID(opts ...sql.OrderTermOption) OrderOption {
 // ByResolverKey orders the results by the resolver_key field.
 func ByResolverKey(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldResolverKey, opts...).ToFunc()
+}
+
+// ByTargetEmail orders the results by the target_email field.
+func ByTargetEmail(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTargetEmail, opts...).ToFunc()
 }
 
 var (

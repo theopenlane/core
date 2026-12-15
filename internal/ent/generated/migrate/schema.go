@@ -5093,7 +5093,6 @@ var (
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "platform_integration_runs", Type: field.TypeString, Nullable: true},
 		{Name: "program_integration_runs", Type: field.TypeString, Nullable: true},
-		{Name: "remediation_integration_runs", Type: field.TypeString, Nullable: true},
 		{Name: "review_integration_runs", Type: field.TypeString, Nullable: true},
 		{Name: "scan_integration_runs", Type: field.TypeString, Nullable: true},
 		{Name: "subcontrol_integration_runs", Type: field.TypeString, Nullable: true},
@@ -5212,56 +5211,50 @@ var (
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "integration_runs_remediations_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[36]},
-				RefColumns: []*schema.Column{RemediationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
 				Symbol:     "integration_runs_reviews_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[37]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[36]},
 				RefColumns: []*schema.Column{ReviewsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_scans_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[38]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[37]},
 				RefColumns: []*schema.Column{ScansColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_subcontrols_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[39]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[38]},
 				RefColumns: []*schema.Column{SubcontrolsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_system_details_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[40]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[39]},
 				RefColumns: []*schema.Column{SystemDetailsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_tag_definitions_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[41]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[40]},
 				RefColumns: []*schema.Column{TagDefinitionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_tasks_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[42]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[41]},
 				RefColumns: []*schema.Column{TasksColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_templates_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[43]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[42]},
 				RefColumns: []*schema.Column{TemplatesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_vendor_risk_scores_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[44]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[43]},
 				RefColumns: []*schema.Column{VendorRiskScoresColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -10111,6 +10104,39 @@ var (
 			},
 		},
 	}
+	// UsageLimitsColumns holds the columns for the "usage_limits" table.
+	UsageLimitsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "subject_type", Type: field.TypeString},
+		{Name: "subject_id", Type: field.TypeString, Nullable: true},
+		{Name: "match", Type: field.TypeJSON, Nullable: true},
+		{Name: "metric", Type: field.TypeEnum, Enums: []string{"COUNT", "SUM"}, Default: "COUNT"},
+		{Name: "sum_field", Type: field.TypeString, Nullable: true},
+		{Name: "window_seconds", Type: field.TypeInt64, Default: 0},
+		{Name: "amount_limit", Type: field.TypeInt64},
+		{Name: "enforcement", Type: field.TypeEnum, Enums: []string{"BLOCK", "WARN"}, Default: "BLOCK"},
+		{Name: "active", Type: field.TypeBool, Default: true},
+		{Name: "dry_run", Type: field.TypeBool, Default: true},
+		{Name: "description", Type: field.TypeString, Nullable: true},
+	}
+	// UsageLimitsTable holds the schema information for the "usage_limits" table.
+	UsageLimitsTable = &schema.Table{
+		Name:       "usage_limits",
+		Columns:    UsageLimitsColumns,
+		PrimaryKey: []*schema.Column{UsageLimitsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "usagelimit_subject_type_subject_id",
+				Unique:  false,
+				Columns: []*schema.Column{UsageLimitsColumns[6], UsageLimitsColumns[7]},
+			},
+		},
+	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString},
@@ -10133,6 +10159,8 @@ var (
 		{Name: "password", Type: field.TypeString, Nullable: true},
 		{Name: "sub", Type: field.TypeString, Unique: true, Nullable: true},
 		{Name: "auth_provider", Type: field.TypeEnum, Enums: []string{"CREDENTIALS", "GOOGLE", "GITHUB", "WEBAUTHN", "OIDC"}, Default: "CREDENTIALS"},
+		{Name: "google_user_id", Type: field.TypeString, Nullable: true},
+		{Name: "github_user_id", Type: field.TypeString, Nullable: true},
 		{Name: "role", Type: field.TypeEnum, Nullable: true, Enums: []string{"ADMIN", "MEMBER", "USER"}, Default: "USER"},
 		{Name: "scim_external_id", Type: field.TypeString, Nullable: true},
 		{Name: "scim_username", Type: field.TypeString, Nullable: true},
@@ -10149,7 +10177,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "users_files_avatar_file",
-				Columns:    []*schema.Column{UsersColumns[26]},
+				Columns:    []*schema.Column{UsersColumns[28]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -10159,6 +10187,22 @@ var (
 				Name:    "user_email",
 				Unique:  true,
 				Columns: []*schema.Column{UsersColumns[9]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
+			},
+			{
+				Name:    "user_google_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{UsersColumns[20]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "deleted_at is NULL",
+				},
+			},
+			{
+				Name:    "user_github_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{UsersColumns[21]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -10647,7 +10691,7 @@ var (
 		{Name: "role", Type: field.TypeString, Default: "APPROVER"},
 		{Name: "label", Type: field.TypeString, Nullable: true},
 		{Name: "required", Type: field.TypeBool, Default: true},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "APPROVED", "REJECTED", "CHANGES_REQUESTED"}, Default: "PENDING"},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "APPROVED", "REJECTED", "CHANGES_REQUESTED", "COMPLETED", "CANCELLED"}, Default: "PENDING"},
 		{Name: "metadata", Type: field.TypeJSON, Nullable: true},
 		{Name: "approval_metadata", Type: field.TypeJSON, Nullable: true},
 		{Name: "rejection_metadata", Type: field.TypeJSON, Nullable: true},
@@ -10741,6 +10785,7 @@ var (
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
 		{Name: "target_type", Type: field.TypeEnum, Enums: []string{"USER", "GROUP", "ROLE", "RESOLVER", "CHANNEL"}},
 		{Name: "resolver_key", Type: field.TypeString, Nullable: true},
+		{Name: "target_email", Type: field.TypeString, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "workflow_assignment_workflow_assignment_targets", Type: field.TypeString, Nullable: true},
 		{Name: "workflow_assignment_id", Type: field.TypeString},
@@ -10755,31 +10800,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "workflow_assignment_targets_organizations_workflow_assignment_targets",
-				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[12]},
+				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[13]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "workflow_assignment_targets_workflow_assignments_workflow_assignment_targets",
-				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[13]},
+				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[14]},
 				RefColumns: []*schema.Column{WorkflowAssignmentsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "workflow_assignment_targets_workflow_assignments_workflow_assignment",
-				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[14]},
+				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[15]},
 				RefColumns: []*schema.Column{WorkflowAssignmentsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "workflow_assignment_targets_users_user",
-				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[15]},
+				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[16]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "workflow_assignment_targets_groups_group",
-				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[16]},
+				Columns:    []*schema.Column{WorkflowAssignmentTargetsColumns[17]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -10788,35 +10833,35 @@ var (
 			{
 				Name:    "workflow_assignment_target_target_user_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[15]},
+				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[16]},
 			},
 			{
 				Name:    "workflow_assignment_target_target_group_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[16]},
+				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[17]},
 			},
 			{
 				Name:    "workflowassignmenttarget_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[8], WorkflowAssignmentTargetsColumns[12]},
+				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[8], WorkflowAssignmentTargetsColumns[13]},
 			},
 			{
 				Name:    "workflow_assignment_target_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[12]},
+				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[13]},
 			},
 			{
 				Name:    "workflowassignmenttarget_workflow_assignment_id",
 				Unique:  false,
-				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[14]},
+				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[15]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at IS NULL",
 				},
 			},
 			{
-				Name:    "workflowassignmenttarget_workflow_assignment_id_target_type_target_user_id_target_group_id_resolver_key",
+				Name:    "workflowassignmenttarget_workflow_assignment_id_target_type_target_user_id_target_group_id_resolver_key_target_email",
 				Unique:  true,
-				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[14], WorkflowAssignmentTargetsColumns[10], WorkflowAssignmentTargetsColumns[15], WorkflowAssignmentTargetsColumns[16], WorkflowAssignmentTargetsColumns[11]},
+				Columns: []*schema.Column{WorkflowAssignmentTargetsColumns[15], WorkflowAssignmentTargetsColumns[10], WorkflowAssignmentTargetsColumns[16], WorkflowAssignmentTargetsColumns[17], WorkflowAssignmentTargetsColumns[11], WorkflowAssignmentTargetsColumns[12]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at IS NULL",
 				},
@@ -10895,7 +10940,7 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
-		{Name: "event_type", Type: field.TypeEnum, Enums: []string{"ACTION", "TRIGGER", "DECISION", "WORKFLOW_TRIGGERED", "ACTION_STARTED", "ACTION_COMPLETED", "ACTION_FAILED", "ACTION_SKIPPED", "CONDITION_EVALUATED", "ASSIGNMENT_CREATED", "ASSIGNMENT_COMPLETED", "ASSIGNMENT_INVALIDATED", "INSTANCE_PAUSED", "INSTANCE_RESUMED", "WORKFLOW_COMPLETED", "EMIT_FAILED", "EMIT_RECOVERED", "EMIT_FAILED_TERMINAL"}},
+		{Name: "event_type", Type: field.TypeEnum, Enums: []string{"ACTION", "TRIGGER", "DECISION", "WORKFLOW_TRIGGERED", "ACTION_STARTED", "ACTION_COMPLETED", "ACTION_FAILED", "ACTION_SKIPPED", "CONDITION_EVALUATED", "ASSIGNMENT_CREATED", "ASSIGNMENT_COMPLETED", "ASSIGNMENT_INVALIDATED", "INSTANCE_PAUSED", "INSTANCE_RESUMED", "WORKFLOW_COMPLETED", "EMIT_FAILED", "EMIT_RECOVERED", "EMIT_FAILED_TERMINAL", "WORKFLOW_CANCELLED", "ACTION_PROGRESS"}},
 		{Name: "payload", Type: field.TypeJSON, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "workflow_instance_id", Type: field.TypeString},
@@ -10956,7 +11001,7 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "display_id", Type: field.TypeString},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
-		{Name: "state", Type: field.TypeEnum, Enums: []string{"RUNNING", "COMPLETED", "FAILED", "PAUSED"}, Default: "RUNNING"},
+		{Name: "state", Type: field.TypeEnum, Enums: []string{"RUNNING", "COMPLETED", "FAILED", "PAUSED", "CANCELLED", "PENDING_RESPONSE"}, Default: "RUNNING"},
 		{Name: "context", Type: field.TypeJSON, Nullable: true},
 		{Name: "last_evaluated_at", Type: field.TypeTime, Nullable: true},
 		{Name: "definition_snapshot", Type: field.TypeJSON, Nullable: true},
@@ -15890,6 +15935,31 @@ var (
 			},
 		},
 	}
+	// RemediationIntegrationRunsColumns holds the columns for the "remediation_integration_runs" table.
+	RemediationIntegrationRunsColumns = []*schema.Column{
+		{Name: "remediation_id", Type: field.TypeString},
+		{Name: "integration_run_id", Type: field.TypeString},
+	}
+	// RemediationIntegrationRunsTable holds the schema information for the "remediation_integration_runs" table.
+	RemediationIntegrationRunsTable = &schema.Table{
+		Name:       "remediation_integration_runs",
+		Columns:    RemediationIntegrationRunsColumns,
+		PrimaryKey: []*schema.Column{RemediationIntegrationRunsColumns[0], RemediationIntegrationRunsColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "remediation_integration_runs_remediation_id",
+				Columns:    []*schema.Column{RemediationIntegrationRunsColumns[0]},
+				RefColumns: []*schema.Column{RemediationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "remediation_integration_runs_integration_run_id",
+				Columns:    []*schema.Column{RemediationIntegrationRunsColumns[1]},
+				RefColumns: []*schema.Column{IntegrationRunsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// RemediationBlockedGroupsColumns holds the columns for the "remediation_blocked_groups" table.
 	RemediationBlockedGroupsColumns = []*schema.Column{
 		{Name: "remediation_id", Type: field.TypeString},
@@ -17736,6 +17806,7 @@ var (
 		TrustCenterSettingsTable,
 		TrustCenterSubprocessorsTable,
 		TrustCenterWatermarkConfigsTable,
+		UsageLimitsTable,
 		UsersTable,
 		UserSettingsTable,
 		VendorRiskScoresTable,
@@ -17917,6 +17988,7 @@ var (
 		ProgramNarrativesTable,
 		ProgramActionPlansTable,
 		ProgramSystemDetailsTable,
+		RemediationIntegrationRunsTable,
 		RemediationBlockedGroupsTable,
 		RemediationEditorsTable,
 		RemediationFindingsTable,
@@ -18331,15 +18403,14 @@ func init() {
 	IntegrationRunsTable.ForeignKeys[14].RefTable = OrganizationsTable
 	IntegrationRunsTable.ForeignKeys[15].RefTable = PlatformsTable
 	IntegrationRunsTable.ForeignKeys[16].RefTable = ProgramsTable
-	IntegrationRunsTable.ForeignKeys[17].RefTable = RemediationsTable
-	IntegrationRunsTable.ForeignKeys[18].RefTable = ReviewsTable
-	IntegrationRunsTable.ForeignKeys[19].RefTable = ScansTable
-	IntegrationRunsTable.ForeignKeys[20].RefTable = SubcontrolsTable
-	IntegrationRunsTable.ForeignKeys[21].RefTable = SystemDetailsTable
-	IntegrationRunsTable.ForeignKeys[22].RefTable = TagDefinitionsTable
-	IntegrationRunsTable.ForeignKeys[23].RefTable = TasksTable
-	IntegrationRunsTable.ForeignKeys[24].RefTable = TemplatesTable
-	IntegrationRunsTable.ForeignKeys[25].RefTable = VendorRiskScoresTable
+	IntegrationRunsTable.ForeignKeys[17].RefTable = ReviewsTable
+	IntegrationRunsTable.ForeignKeys[18].RefTable = ScansTable
+	IntegrationRunsTable.ForeignKeys[19].RefTable = SubcontrolsTable
+	IntegrationRunsTable.ForeignKeys[20].RefTable = SystemDetailsTable
+	IntegrationRunsTable.ForeignKeys[21].RefTable = TagDefinitionsTable
+	IntegrationRunsTable.ForeignKeys[22].RefTable = TasksTable
+	IntegrationRunsTable.ForeignKeys[23].RefTable = TemplatesTable
+	IntegrationRunsTable.ForeignKeys[24].RefTable = VendorRiskScoresTable
 	IntegrationWebhooksTable.ForeignKeys[0].RefTable = IntegrationsTable
 	IntegrationWebhooksTable.ForeignKeys[1].RefTable = OrganizationsTable
 	InternalPoliciesTable.ForeignKeys[0].RefTable = CustomTypeEnumsTable
@@ -19005,6 +19076,8 @@ func init() {
 	ProgramActionPlansTable.ForeignKeys[1].RefTable = ActionPlansTable
 	ProgramSystemDetailsTable.ForeignKeys[0].RefTable = ProgramsTable
 	ProgramSystemDetailsTable.ForeignKeys[1].RefTable = SystemDetailsTable
+	RemediationIntegrationRunsTable.ForeignKeys[0].RefTable = RemediationsTable
+	RemediationIntegrationRunsTable.ForeignKeys[1].RefTable = IntegrationRunsTable
 	RemediationBlockedGroupsTable.ForeignKeys[0].RefTable = RemediationsTable
 	RemediationBlockedGroupsTable.ForeignKeys[1].RefTable = GroupsTable
 	RemediationEditorsTable.ForeignKeys[0].RefTable = RemediationsTable

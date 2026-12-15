@@ -75,6 +75,7 @@ func (Contact) Fields() []ent.Field {
 				entx.FieldSearchable(),
 				entgql.OrderField("email"),
 				entx.IntegrationMappingField(),
+				entx.PersonEmail(),
 			).
 			Validate(func(email string) error {
 				_, err := mail.ParseAddress(email)

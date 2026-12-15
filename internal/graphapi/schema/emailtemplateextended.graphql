@@ -59,6 +59,13 @@ type EmailTemplateCatalogEntry {
     """
     exampleValues: Map
     """
+    Organization-sourced starting values for a new template form, such as the
+    organization display name and billing address, keyed by the same field
+    names as configSchema. Only keys present in this entry's configSchema are
+    included.
+    """
+    defaultValues: Map
+    """
     Rendered HTML preview of the template with default/example values.
     """
     htmlPreview: String!

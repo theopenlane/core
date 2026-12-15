@@ -2367,6 +2367,30 @@ func (f TrustCenterWatermarkConfigMutationRuleFunc) EvalMutation(ctx context.Con
 	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.TrustCenterWatermarkConfigMutation", m)
 }
 
+// The UsageLimitQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type UsageLimitQueryRuleFunc func(context.Context, *generated.UsageLimitQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f UsageLimitQueryRuleFunc) EvalQuery(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.UsageLimitQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("generated/privacy: unexpected query type %T, expect *generated.UsageLimitQuery", q)
+}
+
+// The UsageLimitMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type UsageLimitMutationRuleFunc func(context.Context, *generated.UsageLimitMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f UsageLimitMutationRuleFunc) EvalMutation(ctx context.Context, m generated.Mutation) error {
+	if m, ok := m.(*generated.UsageLimitMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.UsageLimitMutation", m)
+}
+
 // The UserQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type UserQueryRuleFunc func(context.Context, *generated.UserQuery) error
@@ -2902,6 +2926,8 @@ func queryFilter(q generated.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *generated.TrustCenterWatermarkConfigQuery:
 		return q.Filter(), nil
+	case *generated.UsageLimitQuery:
+		return q.Filter(), nil
 	case *generated.UserQuery:
 		return q.Filter(), nil
 	case *generated.UserSettingQuery:
@@ -3122,6 +3148,8 @@ func mutationFilter(m generated.Mutation) (Filter, error) {
 	case *generated.TrustCenterSubprocessorMutation:
 		return m.Filter(), nil
 	case *generated.TrustCenterWatermarkConfigMutation:
+		return m.Filter(), nil
+	case *generated.UsageLimitMutation:
 		return m.Filter(), nil
 	case *generated.UserMutation:
 		return m.Filter(), nil

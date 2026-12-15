@@ -24919,6 +24919,8 @@ type CreateShareLinkInput struct {
 	RequireSession  *bool      `json:"require_session,omitempty"`
 	OwnerID         *string    `json:"owner_id,omitempty"`
 	FileIDs         []string   `json:"file_ids,omitempty"`
+	// NotifyRecipients asks for the share URL to be emailed to the recipients once the share link is created
+	NotifyRecipients bool `json:"notify_recipients,omitempty"`
 }
 
 // Mutate applies the CreateShareLinkInput on the ShareLinkMutation builder.

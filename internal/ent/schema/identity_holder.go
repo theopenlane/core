@@ -68,6 +68,7 @@ func (IdentityHolder) Fields() []ent.Field {
 				entgql.OrderField("email"),
 				entx.FieldCaseInsensitive(),
 				entx.FieldMatchAlternative("email_aliases"),
+				entx.PersonEmail(),
 			).
 			Validate(func(email string) error {
 				_, err := mail.ParseAddress(email)
@@ -296,6 +297,7 @@ func (p IdentityHolder) Edges() []ent.Edge {
 			ref:        "identity_holder_profiles",
 			annotations: []schema.Annotation{
 				accessmap.EdgeViewCheck(User{}.Name()),
+				entx.PeopleEdge(),
 			},
 		}),
 		defaultEdgeFromWithPagination(p, InternalPolicy{}),

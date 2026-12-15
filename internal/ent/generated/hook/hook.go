@@ -1137,6 +1137,18 @@ func (f TrustCenterWatermarkConfigFunc) Mutate(ctx context.Context, m generated.
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.TrustCenterWatermarkConfigMutation", m)
 }
 
+// The UsageLimitFunc type is an adapter to allow the use of ordinary
+// function as UsageLimit mutator.
+type UsageLimitFunc func(context.Context, *generated.UsageLimitMutation) (generated.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f UsageLimitFunc) Mutate(ctx context.Context, m generated.Mutation) (generated.Value, error) {
+	if mv, ok := m.(*generated.UsageLimitMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.UsageLimitMutation", m)
+}
+
 // The UserFunc type is an adapter to allow the use of ordinary
 // function as User mutator.
 type UserFunc func(context.Context, *generated.UserMutation) (generated.Value, error)

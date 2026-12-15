@@ -61,6 +61,10 @@ type User struct {
 	Sub string `json:"sub,omitempty"`
 	// auth provider used to register the account
 	AuthProvider enums.AuthProvider `json:"auth_provider,omitempty"`
+	// the user's Google account ID, set when the account is first linked to a Google login
+	GoogleUserID *string `json:"google_user_id,omitempty"`
+	// the user's GitHub account ID, set when the account is first linked to a GitHub login
+	GithubUserID *string `json:"github_user_id,omitempty"`
 	// the user's role
 	Role enums.Role `json:"role,omitempty"`
 	// the SCIM external ID for the user
@@ -460,7 +464,7 @@ func (*User) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case user.FieldScimActive:
 			values[i] = new(sql.NullBool)
-		case user.FieldID, user.FieldCreatedBy, user.FieldUpdatedBy, user.FieldDeletedBy, user.FieldDisplayID, user.FieldEmail, user.FieldFirstName, user.FieldLastName, user.FieldDisplayName, user.FieldAvatarRemoteURL, user.FieldAvatarLocalFileID, user.FieldLastLoginProvider, user.FieldPassword, user.FieldSub, user.FieldAuthProvider, user.FieldRole, user.FieldScimExternalID, user.FieldScimUsername, user.FieldScimPreferredLanguage, user.FieldScimLocale:
+		case user.FieldID, user.FieldCreatedBy, user.FieldUpdatedBy, user.FieldDeletedBy, user.FieldDisplayID, user.FieldEmail, user.FieldFirstName, user.FieldLastName, user.FieldDisplayName, user.FieldAvatarRemoteURL, user.FieldAvatarLocalFileID, user.FieldLastLoginProvider, user.FieldPassword, user.FieldSub, user.FieldAuthProvider, user.FieldGoogleUserID, user.FieldGithubUserID, user.FieldRole, user.FieldScimExternalID, user.FieldScimUsername, user.FieldScimPreferredLanguage, user.FieldScimLocale:
 			values[i] = new(sql.NullString)
 		case user.FieldCreatedAt, user.FieldUpdatedAt, user.FieldDeletedAt, user.FieldAvatarUpdatedAt, user.FieldLastSeen:
 			values[i] = new(sql.NullTime)
@@ -611,6 +615,20 @@ func (_m *User) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field auth_provider", values[i])
 			} else if value.Valid {
 				_m.AuthProvider = enums.AuthProvider(value.String)
+			}
+		case user.FieldGoogleUserID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field google_user_id", values[i])
+			} else if value.Valid {
+				_m.GoogleUserID = new(string)
+				*_m.GoogleUserID = value.String
+			}
+		case user.FieldGithubUserID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field github_user_id", values[i])
+			} else if value.Valid {
+				_m.GithubUserID = new(string)
+				*_m.GithubUserID = value.String
 			}
 		case user.FieldRole:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -904,6 +922,16 @@ func (_m *User) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("auth_provider=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AuthProvider))
+	builder.WriteString(", ")
+	if v := _m.GoogleUserID; v != nil {
+		builder.WriteString("google_user_id=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.GithubUserID; v != nil {
+		builder.WriteString("github_user_id=")
+		builder.WriteString(*v)
+	}
 	builder.WriteString(", ")
 	builder.WriteString("role=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Role))

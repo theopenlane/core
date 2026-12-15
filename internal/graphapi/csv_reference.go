@@ -350,7 +350,6 @@ func csvFieldMetaForType(t reflect.Type, fieldName string) (csvFieldMeta, bool) 
 	}
 
 	for field := range t.Fields() {
-		field := field
 		if field.PkgPath != "" {
 			continue
 		}
@@ -677,7 +676,6 @@ func getInputFieldTypeName(t reflect.Type) string {
 // getAnonymousInputTypeName finds an anonymous embedded field matching the Create*Input pattern.
 func getAnonymousInputTypeName(t reflect.Type) string {
 	for field := range t.Fields() {
-		field := field
 		if !field.Anonymous {
 			continue
 		}

@@ -131,6 +131,11 @@ func ResolverKey(v string) predicate.WorkflowAssignmentTarget {
 	return predicate.WorkflowAssignmentTarget(sql.FieldEQ(FieldResolverKey, v))
 }
 
+// TargetEmail applies equality check predicate on the "target_email" field. It's identical to TargetEmailEQ.
+func TargetEmail(v string) predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldEQ(FieldTargetEmail, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.WorkflowAssignmentTarget {
 	return predicate.WorkflowAssignmentTarget(sql.FieldEQ(FieldCreatedAt, v))
@@ -1049,6 +1054,81 @@ func ResolverKeyEqualFold(v string) predicate.WorkflowAssignmentTarget {
 // ResolverKeyContainsFold applies the ContainsFold predicate on the "resolver_key" field.
 func ResolverKeyContainsFold(v string) predicate.WorkflowAssignmentTarget {
 	return predicate.WorkflowAssignmentTarget(sql.FieldContainsFold(FieldResolverKey, v))
+}
+
+// TargetEmailEQ applies the EQ predicate on the "target_email" field.
+func TargetEmailEQ(v string) predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldEQ(FieldTargetEmail, v))
+}
+
+// TargetEmailNEQ applies the NEQ predicate on the "target_email" field.
+func TargetEmailNEQ(v string) predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldNEQ(FieldTargetEmail, v))
+}
+
+// TargetEmailIn applies the In predicate on the "target_email" field.
+func TargetEmailIn(vs ...string) predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldIn(FieldTargetEmail, vs...))
+}
+
+// TargetEmailNotIn applies the NotIn predicate on the "target_email" field.
+func TargetEmailNotIn(vs ...string) predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldNotIn(FieldTargetEmail, vs...))
+}
+
+// TargetEmailGT applies the GT predicate on the "target_email" field.
+func TargetEmailGT(v string) predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldGT(FieldTargetEmail, v))
+}
+
+// TargetEmailGTE applies the GTE predicate on the "target_email" field.
+func TargetEmailGTE(v string) predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldGTE(FieldTargetEmail, v))
+}
+
+// TargetEmailLT applies the LT predicate on the "target_email" field.
+func TargetEmailLT(v string) predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldLT(FieldTargetEmail, v))
+}
+
+// TargetEmailLTE applies the LTE predicate on the "target_email" field.
+func TargetEmailLTE(v string) predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldLTE(FieldTargetEmail, v))
+}
+
+// TargetEmailContains applies the Contains predicate on the "target_email" field.
+func TargetEmailContains(v string) predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldContains(FieldTargetEmail, v))
+}
+
+// TargetEmailHasPrefix applies the HasPrefix predicate on the "target_email" field.
+func TargetEmailHasPrefix(v string) predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldHasPrefix(FieldTargetEmail, v))
+}
+
+// TargetEmailHasSuffix applies the HasSuffix predicate on the "target_email" field.
+func TargetEmailHasSuffix(v string) predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldHasSuffix(FieldTargetEmail, v))
+}
+
+// TargetEmailIsNil applies the IsNil predicate on the "target_email" field.
+func TargetEmailIsNil() predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldIsNull(FieldTargetEmail))
+}
+
+// TargetEmailNotNil applies the NotNil predicate on the "target_email" field.
+func TargetEmailNotNil() predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldNotNull(FieldTargetEmail))
+}
+
+// TargetEmailEqualFold applies the EqualFold predicate on the "target_email" field.
+func TargetEmailEqualFold(v string) predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldEqualFold(FieldTargetEmail, v))
+}
+
+// TargetEmailContainsFold applies the ContainsFold predicate on the "target_email" field.
+func TargetEmailContainsFold(v string) predicate.WorkflowAssignmentTarget {
+	return predicate.WorkflowAssignmentTarget(sql.FieldContainsFold(FieldTargetEmail, v))
 }
 
 // HasOwner applies the HasEdge predicate on the "owner" edge.

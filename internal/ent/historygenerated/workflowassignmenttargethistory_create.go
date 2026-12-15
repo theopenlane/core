@@ -236,6 +236,20 @@ func (_c *WorkflowAssignmentTargetHistoryCreate) SetNillableResolverKey(v *strin
 	return _c
 }
 
+// SetTargetEmail sets the "target_email" field.
+func (_c *WorkflowAssignmentTargetHistoryCreate) SetTargetEmail(v string) *WorkflowAssignmentTargetHistoryCreate {
+	_c.mutation.SetTargetEmail(v)
+	return _c
+}
+
+// SetNillableTargetEmail sets the "target_email" field if the given value is not nil.
+func (_c *WorkflowAssignmentTargetHistoryCreate) SetNillableTargetEmail(v *string) *WorkflowAssignmentTargetHistoryCreate {
+	if v != nil {
+		_c.SetTargetEmail(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *WorkflowAssignmentTargetHistoryCreate) SetID(v string) *WorkflowAssignmentTargetHistoryCreate {
 	_c.mutation.SetID(v)
@@ -455,6 +469,10 @@ func (_c *WorkflowAssignmentTargetHistoryCreate) createSpec() (*WorkflowAssignme
 	if value, ok := _c.mutation.ResolverKey(); ok {
 		_spec.SetField(workflowassignmenttargethistory.FieldResolverKey, field.TypeString, value)
 		_node.ResolverKey = value
+	}
+	if value, ok := _c.mutation.TargetEmail(); ok {
+		_spec.SetField(workflowassignmenttargethistory.FieldTargetEmail, field.TypeString, value)
+		_node.TargetEmail = value
 	}
 	return _node, _spec
 }

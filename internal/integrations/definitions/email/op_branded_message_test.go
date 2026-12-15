@@ -217,3 +217,36 @@ func TestRenderCatalogPreviewDraftOverridesExample(t *testing.T) {
 	assert.Check(t, is.Contains(html, "Read More"))
 	assert.Check(t, !strings.Contains(html, "welcome aboard"))
 }
+
+func TestBrandedMessageFirstNameFallback(t *testing.T) {
+	d, ok := DispatcherByKey(brandedMessageKey)
+	assert.Check(t, ok)
+
+	client := &Client{Config: *MockRuntimeConfig()}
+
+	tests := []struct {
+		name      string
+		firstName string
+		expected  string
+	}{
+		{name: "no first name uses fallback", expected: "Hi there, welcome"},
+		{name: "first name renders", firstName: "Jordan", expected: "Hi Jordan, welcome"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			payload, err := json.Marshal(map[string]any{
+				"email":     "recipient@example.com",
+				"firstName": tc.firstName,
+				"subject":   "Hello",
+				"title":     "Hi {{ .firstName | default `there` }}, welcome",
+			})
+			assert.NilError(t, err)
+
+			msg, err := d.RenderMessage(context.Background(), client, payload)
+			assert.NilError(t, err)
+
+			assert.Check(t, is.Contains(msg.GetHTML(), tc.expected))
+		})
+	}
+}

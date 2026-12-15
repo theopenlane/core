@@ -109,6 +109,9 @@ func (_u *WorkflowAssignmentTargetHistoryUpdate) sqlSave(ctx context.Context) (_
 	if _u.mutation.ResolverKeyCleared() {
 		_spec.ClearField(workflowassignmenttargethistory.FieldResolverKey, field.TypeString)
 	}
+	if _u.mutation.TargetEmailCleared() {
+		_spec.ClearField(workflowassignmenttargethistory.FieldTargetEmail, field.TypeString)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{workflowassignmenttargethistory.Label}
@@ -238,6 +241,9 @@ func (_u *WorkflowAssignmentTargetHistoryUpdateOne) sqlSave(ctx context.Context)
 	}
 	if _u.mutation.ResolverKeyCleared() {
 		_spec.ClearField(workflowassignmenttargethistory.FieldResolverKey, field.TypeString)
+	}
+	if _u.mutation.TargetEmailCleared() {
+		_spec.ClearField(workflowassignmenttargethistory.FieldTargetEmail, field.TypeString)
 	}
 	_node = &WorkflowAssignmentTargetHistory{config: _u.config}
 	_spec.Assign = _node.assignValues

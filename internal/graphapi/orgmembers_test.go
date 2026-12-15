@@ -446,13 +446,13 @@ func TestMutationCreateOrgMember_NoOrganizationID(t *testing.T) {
 	// no org id
 	_, err := suite.Client.API.AddUserToOrgWithRole(org.Member.UserCtx, testclient.CreateOrgMembershipInput{
 		UserID: user.ID,
-		Role:   lo.ToPtr(enums.RoleMember),
+		Role:   new(enums.RoleMember),
 	})
 	assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
 
 	_, err = suite.Client.API.AddUserToOrgWithRole(org.Owner.UserCtx, testclient.CreateOrgMembershipInput{
 		UserID:         user.ID,
-		Role:           lo.ToPtr(enums.RoleMember),
+		Role:           new(enums.RoleMember),
 		OrganizationID: org.Owner.OrganizationID,
 	})
 	assert.NilError(t, err)
@@ -1347,8 +1347,8 @@ func TestQueryOrgMembers_IncludesHistory(t *testing.T) {
 						node {
 							userID
 							user {
-								setting { 
-			            id 
+								setting {
+			            id
 			          }
 							}
 						}
