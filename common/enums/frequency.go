@@ -63,6 +63,10 @@ const (
 // calendar-relative (month boundaries, not fixed durations) so time.AddDate is used rather
 // than time.Add; frequencies without calendar semantics return the base time unchanged
 func (r Frequency) NextOccurrence(from time.Time, interval int, timezone string) time.Time {
+	if interval < 1 {
+		interval = 1
+	}
+
 	loc := time.UTC
 	if timezone != "" {
 		if parsed, err := time.LoadLocation(timezone); err == nil {

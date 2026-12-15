@@ -879,6 +879,8 @@ func init() {
 	campaignDescRecurrenceInterval := campaignFields[11].Descriptor()
 	// campaign.DefaultRecurrenceInterval holds the default value on creation for the recurrence_interval field.
 	campaign.DefaultRecurrenceInterval = campaignDescRecurrenceInterval.Default.(int)
+	// campaign.RecurrenceIntervalValidator is a validator for the "recurrence_interval" field. It is called by the builders before save.
+	campaign.RecurrenceIntervalValidator = campaignDescRecurrenceInterval.Validators[0].(func(int) error)
 	// campaignDescRecurrenceTimezone is the schema descriptor for recurrence_timezone field.
 	campaignDescRecurrenceTimezone := campaignFields[12].Descriptor()
 	// campaign.RecurrenceTimezoneValidator is a validator for the "recurrence_timezone" field. It is called by the builders before save.
