@@ -9076,7 +9076,7 @@ func init() {
 	// user.UpdateDefaultLastSeen holds the default value on update for the last_seen field.
 	user.UpdateDefaultLastSeen = userDescLastSeen.UpdateDefault.(func() time.Time)
 	// userDescScimActive is the schema descriptor for scim_active field.
-	userDescScimActive := userFields[15].Descriptor()
+	userDescScimActive := userFields[17].Descriptor()
 	// user.DefaultScimActive holds the default value on creation for the scim_active field.
 	user.DefaultScimActive = userDescScimActive.Default.(bool)
 	// userDescID is the schema descriptor for id field.

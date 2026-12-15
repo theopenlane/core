@@ -68,6 +68,10 @@ type UserHistory struct {
 	Sub string `json:"sub,omitempty"`
 	// auth provider used to register the account
 	AuthProvider enums.AuthProvider `json:"auth_provider,omitempty"`
+	// the user's Google account ID, set when the account is first linked to a Google login
+	GoogleUserID *string `json:"google_user_id,omitempty"`
+	// the user's GitHub account ID, set when the account is first linked to a GitHub login
+	GithubUserID *string `json:"github_user_id,omitempty"`
 	// the user's role
 	Role enums.Role `json:"role,omitempty"`
 	// the SCIM external ID for the user
@@ -94,7 +98,7 @@ func (*UserHistory) scanValues(columns []string) ([]any, error) {
 			values[i] = new(history.OpType)
 		case userhistory.FieldScimActive:
 			values[i] = new(sql.NullBool)
-		case userhistory.FieldID, userhistory.FieldRef, userhistory.FieldCreatedBy, userhistory.FieldUpdatedBy, userhistory.FieldDeletedBy, userhistory.FieldDisplayID, userhistory.FieldEmail, userhistory.FieldFirstName, userhistory.FieldLastName, userhistory.FieldDisplayName, userhistory.FieldAvatarRemoteURL, userhistory.FieldAvatarLocalFileID, userhistory.FieldLastLoginProvider, userhistory.FieldPassword, userhistory.FieldSub, userhistory.FieldAuthProvider, userhistory.FieldRole, userhistory.FieldScimExternalID, userhistory.FieldScimUsername, userhistory.FieldScimPreferredLanguage, userhistory.FieldScimLocale:
+		case userhistory.FieldID, userhistory.FieldRef, userhistory.FieldCreatedBy, userhistory.FieldUpdatedBy, userhistory.FieldDeletedBy, userhistory.FieldDisplayID, userhistory.FieldEmail, userhistory.FieldFirstName, userhistory.FieldLastName, userhistory.FieldDisplayName, userhistory.FieldAvatarRemoteURL, userhistory.FieldAvatarLocalFileID, userhistory.FieldLastLoginProvider, userhistory.FieldPassword, userhistory.FieldSub, userhistory.FieldAuthProvider, userhistory.FieldGoogleUserID, userhistory.FieldGithubUserID, userhistory.FieldRole, userhistory.FieldScimExternalID, userhistory.FieldScimUsername, userhistory.FieldScimPreferredLanguage, userhistory.FieldScimLocale:
 			values[i] = new(sql.NullString)
 		case userhistory.FieldHistoryTime, userhistory.FieldCreatedAt, userhistory.FieldUpdatedAt, userhistory.FieldDeletedAt, userhistory.FieldAvatarUpdatedAt, userhistory.FieldLastSeen:
 			values[i] = new(sql.NullTime)
@@ -264,6 +268,20 @@ func (_m *UserHistory) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.AuthProvider = enums.AuthProvider(value.String)
 			}
+		case userhistory.FieldGoogleUserID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field google_user_id", values[i])
+			} else if value.Valid {
+				_m.GoogleUserID = new(string)
+				*_m.GoogleUserID = value.String
+			}
+		case userhistory.FieldGithubUserID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field github_user_id", values[i])
+			} else if value.Valid {
+				_m.GithubUserID = new(string)
+				*_m.GithubUserID = value.String
+			}
 		case userhistory.FieldRole:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field role", values[i])
@@ -415,6 +433,16 @@ func (_m *UserHistory) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("auth_provider=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AuthProvider))
+	builder.WriteString(", ")
+	if v := _m.GoogleUserID; v != nil {
+		builder.WriteString("google_user_id=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.GithubUserID; v != nil {
+		builder.WriteString("github_user_id=")
+		builder.WriteString(*v)
+	}
 	builder.WriteString(", ")
 	builder.WriteString("role=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Role))

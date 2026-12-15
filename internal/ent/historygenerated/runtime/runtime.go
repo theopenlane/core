@@ -2753,7 +2753,7 @@ func init() {
 	// userhistory.DefaultAvatarUpdatedAt holds the default value on creation for the avatar_updated_at field.
 	userhistory.DefaultAvatarUpdatedAt = userhistoryDescAvatarUpdatedAt.Default.(func() time.Time)
 	// userhistoryDescScimActive is the schema descriptor for scim_active field.
-	userhistoryDescScimActive := userhistoryFields[27].Descriptor()
+	userhistoryDescScimActive := userhistoryFields[29].Descriptor()
 	// userhistory.DefaultScimActive holds the default value on creation for the scim_active field.
 	userhistory.DefaultScimActive = userhistoryDescScimActive.Default.(bool)
 	// userhistoryDescID is the schema descriptor for id field.

@@ -306,6 +306,34 @@ func (_c *UserHistoryCreate) SetNillableAuthProvider(v *enums.AuthProvider) *Use
 	return _c
 }
 
+// SetGoogleUserID sets the "google_user_id" field.
+func (_c *UserHistoryCreate) SetGoogleUserID(v string) *UserHistoryCreate {
+	_c.mutation.SetGoogleUserID(v)
+	return _c
+}
+
+// SetNillableGoogleUserID sets the "google_user_id" field if the given value is not nil.
+func (_c *UserHistoryCreate) SetNillableGoogleUserID(v *string) *UserHistoryCreate {
+	if v != nil {
+		_c.SetGoogleUserID(*v)
+	}
+	return _c
+}
+
+// SetGithubUserID sets the "github_user_id" field.
+func (_c *UserHistoryCreate) SetGithubUserID(v string) *UserHistoryCreate {
+	_c.mutation.SetGithubUserID(v)
+	return _c
+}
+
+// SetNillableGithubUserID sets the "github_user_id" field if the given value is not nil.
+func (_c *UserHistoryCreate) SetNillableGithubUserID(v *string) *UserHistoryCreate {
+	if v != nil {
+		_c.SetGithubUserID(*v)
+	}
+	return _c
+}
+
 // SetRole sets the "role" field.
 func (_c *UserHistoryCreate) SetRole(v enums.Role) *UserHistoryCreate {
 	_c.mutation.SetRole(v)
@@ -661,6 +689,14 @@ func (_c *UserHistoryCreate) createSpec() (*UserHistory, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.AuthProvider(); ok {
 		_spec.SetField(userhistory.FieldAuthProvider, field.TypeEnum, value)
 		_node.AuthProvider = value
+	}
+	if value, ok := _c.mutation.GoogleUserID(); ok {
+		_spec.SetField(userhistory.FieldGoogleUserID, field.TypeString, value)
+		_node.GoogleUserID = &value
+	}
+	if value, ok := _c.mutation.GithubUserID(); ok {
+		_spec.SetField(userhistory.FieldGithubUserID, field.TypeString, value)
+		_node.GithubUserID = &value
 	}
 	if value, ok := _c.mutation.Role(); ok {
 		_spec.SetField(userhistory.FieldRole, field.TypeEnum, value)

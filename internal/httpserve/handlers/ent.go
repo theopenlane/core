@@ -471,35 +471,130 @@ func (h *Handler) updateUserPassword(ctx context.Context, id string, password st
 func (h *Handler) CheckAndCreateUser(ctx context.Context, name, email string, provider enums.AuthProvider, image string) (*ent.User, error) {
 	// check if users exists
 	entUser, err := h.getUserByEmail(ctx, email)
-	if err != nil {
+
+	switch {
+	case ent.IsNotFound(err):
 		// if the user is not found, create now
-		if ent.IsNotFound(err) {
-			// create the input based on the provider
-			input := createUserInput(name, email, provider, image)
+		return h.createProviderUser(ctx, name, email, provider, image)
+	case err != nil:
+		return nil, err
+	}
 
-			// create user in the database
-			entUser, err = h.createUser(ctx, input)
-			if err != nil {
-				logx.FromContext(ctx).Error().Err(err).Msg("error creating new user")
+	return h.recordUserLogin(ctx, entUser, provider, image)
+}
 
-				return nil, err
-			}
+// CheckAndCreateProviderUser finds the user linked to the provider account, falling back to the email once to link or create them
+func (h *Handler) CheckAndCreateProviderUser(ctx context.Context, name, email string, provider enums.AuthProvider, providerUserID, image string) (*ent.User, error) {
+	entUser, err := h.getUserByProviderID(ctx, provider, providerUserID)
 
-			// pull latest user settings to ensure any hook updates are included
-			entUser.Edges.Setting, err = entUser.QuerySetting().Only(ctx)
-			if err != nil {
-				logx.FromContext(ctx).Error().Err(err).Msg("error fetching user settings")
+	switch {
+	case err == nil:
+		return h.recordUserLogin(ctx, entUser, provider, image)
+	case !ent.IsNotFound(err):
+		return nil, err
+	}
 
-				return nil, err
-			}
+	entUser, err = h.getUserByEmail(ctx, email)
 
-			// return newly created user
-			return entUser, nil
+	switch {
+	case ent.IsNotFound(err):
+		entUser, err = h.createProviderUser(ctx, name, email, provider, image)
+		if err != nil {
+			return nil, err
 		}
+
+		return h.linkProviderUser(ctx, entUser, provider, providerUserID)
+	case err != nil:
+		return nil, err
+	}
+
+	// link before recording the login so a rejected link leaves the matched user untouched
+	entUser, err = h.linkProviderUser(ctx, entUser, provider, providerUserID)
+	if err != nil {
+		return nil, err
+	}
+
+	return h.recordUserLogin(ctx, entUser, provider, image)
+}
+
+// getUserByProviderID returns the ent user with the user settings linked to the provider account
+func (h *Handler) getUserByProviderID(ctx context.Context, provider enums.AuthProvider, providerUserID string) (*ent.User, error) {
+	query := transaction.FromContext(ctx).User.Query().WithSetting()
+
+	switch provider {
+	case enums.AuthProviderGoogle:
+		query.Where(user.GoogleUserID(providerUserID))
+	case enums.AuthProviderGitHub:
+		query.Where(user.GithubUserID(providerUserID))
+	default:
+		return nil, ErrInvalidProvider
+	}
+
+	return query.Only(auth.WithInternalReadContext(ctx))
+}
+
+// linkProviderUser records the provider account on a user matched by email, rejecting a user already linked to another account
+func (h *Handler) linkProviderUser(ctx context.Context, entUser *ent.User, provider enums.AuthProvider, providerUserID string) (*ent.User, error) {
+	update := transaction.FromContext(ctx).User.UpdateOneID(entUser.ID)
+
+	var linked *string
+
+	switch provider {
+	case enums.AuthProviderGoogle:
+		linked = entUser.GoogleUserID
+		update.SetGoogleUserID(providerUserID)
+	case enums.AuthProviderGitHub:
+		linked = entUser.GithubUserID
+		update.SetGithubUserID(providerUserID)
+	}
+
+	if linked != nil {
+		return nil, ErrOauthAccountMismatch
+	}
+
+	// a password set before the email was confirmed may belong to someone else
+	if !entUser.Edges.Setting.EmailConfirmed {
+		update.ClearPassword()
+	}
+
+	linkedUser, err := update.Save(ctx)
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("error linking provider account to user")
 
 		return nil, err
 	}
 
+	linkedUser.Edges = entUser.Edges
+
+	return linkedUser, nil
+}
+
+// createProviderUser creates a user from the provider profile and returns them with their settings
+func (h *Handler) createProviderUser(ctx context.Context, name, email string, provider enums.AuthProvider, image string) (*ent.User, error) {
+	// create the input based on the provider
+	input := createUserInput(name, email, provider, image)
+
+	// create user in the database
+	entUser, err := h.createUser(ctx, input)
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("error creating new user")
+
+		return nil, err
+	}
+
+	// pull latest user settings to ensure any hook updates are included
+	entUser.Edges.Setting, err = entUser.QuerySetting().Only(ctx)
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("error fetching user settings")
+
+		return nil, err
+	}
+
+	return entUser, nil
+}
+
+// recordUserLogin updates the last seen, login provider and avatar of a returning user
+func (h *Handler) recordUserLogin(ctx context.Context, entUser *ent.User, provider enums.AuthProvider, image string) (*ent.User, error) {
 	// update last seen of user
 	if err := h.updateUserLastSeen(ctx, entUser.ID, provider); err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("error updating user last seen")

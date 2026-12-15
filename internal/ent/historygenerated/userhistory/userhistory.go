@@ -66,6 +66,10 @@ const (
 	FieldSub = "sub"
 	// FieldAuthProvider holds the string denoting the auth_provider field in the database.
 	FieldAuthProvider = "auth_provider"
+	// FieldGoogleUserID holds the string denoting the google_user_id field in the database.
+	FieldGoogleUserID = "google_user_id"
+	// FieldGithubUserID holds the string denoting the github_user_id field in the database.
+	FieldGithubUserID = "github_user_id"
 	// FieldRole holds the string denoting the role field in the database.
 	FieldRole = "role"
 	// FieldScimExternalID holds the string denoting the scim_external_id field in the database.
@@ -108,6 +112,8 @@ var Columns = []string{
 	FieldPassword,
 	FieldSub,
 	FieldAuthProvider,
+	FieldGoogleUserID,
+	FieldGithubUserID,
 	FieldRole,
 	FieldScimExternalID,
 	FieldScimUsername,
@@ -311,6 +317,16 @@ func BySub(opts ...sql.OrderTermOption) OrderOption {
 // ByAuthProvider orders the results by the auth_provider field.
 func ByAuthProvider(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAuthProvider, opts...).ToFunc()
+}
+
+// ByGoogleUserID orders the results by the google_user_id field.
+func ByGoogleUserID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldGoogleUserID, opts...).ToFunc()
+}
+
+// ByGithubUserID orders the results by the github_user_id field.
+func ByGithubUserID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldGithubUserID, opts...).ToFunc()
 }
 
 // ByRole orders the results by the role field.
