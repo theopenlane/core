@@ -7112,6 +7112,23 @@ type CampaignTestEmailPayload {
 	skippedCount: Int!
 }
 """
+A test email recipient with optional name overrides
+"""
+input CampaignTestRecipientInput {
+	"""
+	Recipient email address
+	"""
+	email: String!
+	"""
+	Recipient first name, defaults to the matching organization member's first name
+	"""
+	firstName: String
+	"""
+	Recipient last name, defaults to the matching organization member's last name
+	"""
+	lastName: String
+}
+"""
 Return response for updateCampaign mutation
 """
 type CampaignUpdatePayload {
@@ -26267,6 +26284,13 @@ type EmailTemplateCatalogEntry {
 	the author starts from — and can see — what the default preview renders.
 	"""
 	exampleValues: Map
+	"""
+	Organization-sourced starting values for a new template form, such as the
+	organization display name and billing address, keyed by the same field
+	names as configSchema. Only keys present in this entry's configSchema are
+	included.
+	"""
+	defaultValues: Map
 	"""
 	Rendered HTML preview of the template with default/example values.
 	"""
@@ -81319,7 +81343,12 @@ input SendCampaignTestEmailInput {
 	"""
 	List of recipient emails to send the test to
 	"""
-	emails: [String!]!
+	emails: [String!] @deprecated(reason: "Use recipients")
+	"""
+	Recipients to send the test to with optional name overrides, when a name is
+	omitted the matching organization member's name is used
+	"""
+	recipients: [CampaignTestRecipientInput!]
 }
 type ShareLink implements Node @modules(names: ["any_module"]) {
 	id: ID!

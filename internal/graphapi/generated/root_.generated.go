@@ -2071,6 +2071,7 @@ type ComplexityRoot struct {
 
 	EmailTemplateCatalogEntry struct {
 		ConfigSchema  func(childComplexity int) int
+		DefaultValues func(childComplexity int) int
 		Description   func(childComplexity int) int
 		ExampleValues func(childComplexity int) int
 		HTMLPreview   func(childComplexity int) int
@@ -17936,6 +17937,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EmailTemplateCatalogEntry.ConfigSchema(childComplexity), true
+	case "EmailTemplateCatalogEntry.defaultValues":
+		if e.ComplexityRoot.EmailTemplateCatalogEntry.DefaultValues == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EmailTemplateCatalogEntry.DefaultValues(childComplexity), true
 	case "EmailTemplateCatalogEntry.description":
 		if e.ComplexityRoot.EmailTemplateCatalogEntry.Description == nil {
 			break
@@ -55411,6 +55418,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("CampaignOrder", ec.unmarshalInputCampaignOrder),
 			graphql.NewInputUnmarshaler("CampaignTargetOrder", ec.unmarshalInputCampaignTargetOrder),
 			graphql.NewInputUnmarshaler("CampaignTargetWhereInput", ec.unmarshalInputCampaignTargetWhereInput),
+			graphql.NewInputUnmarshaler("CampaignTestRecipientInput", ec.unmarshalInputCampaignTestRecipientInput),
 			graphql.NewInputUnmarshaler("CampaignWhereInput", ec.unmarshalInputCampaignWhereInput),
 			graphql.NewInputUnmarshaler("CheckResultOrder", ec.unmarshalInputCheckResultOrder),
 			graphql.NewInputUnmarshaler("CheckResultWhereInput", ec.unmarshalInputCheckResultWhereInput),
@@ -57326,7 +57334,30 @@ input SendCampaignTestEmailInput {
     """
     List of recipient emails to send the test to
     """
-    emails: [String!]!
+    emails: [String!] @deprecated(reason: "Use recipients")
+    """
+    Recipients to send the test to with optional name overrides, when a name is
+    omitted the matching organization member's name is used
+    """
+    recipients: [CampaignTestRecipientInput!]
+}
+
+"""
+A test email recipient with optional name overrides
+"""
+input CampaignTestRecipientInput {
+    """
+    Recipient email address
+    """
+    email: String!
+    """
+    Recipient first name, defaults to the matching organization member's first name
+    """
+    firstName: String
+    """
+    Recipient last name, defaults to the matching organization member's last name
+    """
+    lastName: String
 }
 
 """
@@ -60677,6 +60708,13 @@ type EmailTemplateCatalogEntry {
     the author starts from — and can see — what the default preview renders.
     """
     exampleValues: Map
+    """
+    Organization-sourced starting values for a new template form, such as the
+    organization display name and billing address, keyed by the same field
+    names as configSchema. Only keys present in this entry's configSchema are
+    included.
+    """
+    defaultValues: Map
     """
     Rendered HTML preview of the template with default/example values.
     """
@@ -172714,6 +172752,8 @@ func (ec *executionContext) childFields_EmailTemplateCatalogEntry(ctx context.Co
 		return ec.fieldContext_EmailTemplateCatalogEntry_variables(ctx, field)
 	case "exampleValues":
 		return ec.fieldContext_EmailTemplateCatalogEntry_exampleValues(ctx, field)
+	case "defaultValues":
+		return ec.fieldContext_EmailTemplateCatalogEntry_defaultValues(ctx, field)
 	case "htmlPreview":
 		return ec.fieldContext_EmailTemplateCatalogEntry_htmlPreview(ctx, field)
 	}
