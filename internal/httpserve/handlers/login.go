@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"strings"
@@ -88,11 +89,15 @@ func (h *Handler) LoginHandler(ctx echo.Context) error {
 		return h.BadRequest(ctx, fmt.Errorf("%w: please check your email and verify your account", auth.ErrUnverifiedUser))
 	}
 
+	pendingRequest := tfaAuthenticationRequest{
+		UserID: user.ID,
+	}
+
 	switch {
 	case user.Edges.Setting.IsTfaEnabled:
-		return h.startTFAAuthentication(ctx, user.ID, "")
+		return h.startTFAAuthentication(ctx, pendingRequest)
 	case orgTFAEnforced:
-		return h.startTFAEnrollment(ctx, user, "")
+		return h.startTFAEnrollment(ctx, user, pendingRequest)
 	}
 
 	authData, err := h.generateAuthSession(ctx, user, false, "")
@@ -111,10 +116,26 @@ func (h *Handler) LoginHandler(ctx echo.Context) error {
 
 // startTFAEnrollment issues an enrollment-only session when the organization enforces two factor authentication
 // and the user has not enrolled yet
-func (h *Handler) startTFAEnrollment(ctx echo.Context, user *ent.User, orgID string) error {
-	authData, err := h.generateAuthSession(ctx, user, true, orgID)
+func (h *Handler) startTFAEnrollment(ctx echo.Context, user *ent.User, pendingRequest tfaAuthenticationRequest) error {
+	authData, err := h.generateAuthSession(ctx, user, true, pendingRequest.OrganizationID)
 	if err != nil {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	if pendingRequest.TokenID != "" {
+		buf, err := json.Marshal(pendingRequest)
+		if err != nil {
+			return h.InternalServerError(ctx, ErrProcessingRequest)
+		}
+
+		reqCtx := ctx.Request().Context()
+		key := createSSOEnrollmentKey(authData.AccessToken)
+
+		if err := h.SessionConfig.RedisStore.StoreSessionWithExpiration(reqCtx, key, string(buf), tfaPendingTTL); err != nil {
+			logx.FromContext(reqCtx).Error().Err(err).Msg("could not store sso token enrollment state in redis")
+
+			return h.InternalServerError(ctx, ErrProcessingRequest)
+		}
 	}
 
 	metrics.RecordLogin(true)

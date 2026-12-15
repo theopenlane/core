@@ -95,11 +95,16 @@ func (h *Handler) OauthRegister(ctx echo.Context) error {
 		return ctx.Redirect(http.StatusFound, sso.SSOLogin(ctx.Echo(), orgID))
 	}
 
+	pendingRequest := tfaAuthenticationRequest{
+		UserID:         user.ID,
+		OrganizationID: in.OrgID,
+	}
+
 	switch {
 	case user.Edges.Setting.IsTfaEnabled:
-		return h.startTFAAuthentication(ctx, user.ID, in.OrgID)
+		return h.startTFAAuthentication(ctx, pendingRequest)
 	case orgStatus.OrgTFAEnforced:
-		return h.startTFAEnrollment(ctx, user, in.OrgID)
+		return h.startTFAEnrollment(ctx, user, pendingRequest)
 	}
 
 	// create claims for verified user, with the user as the caller so the org access check runs

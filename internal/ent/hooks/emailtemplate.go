@@ -30,7 +30,7 @@ func HookEmailTemplateSanitize() ent.Hook {
 			}
 
 			if len(defaults) > 0 {
-				m.SetDefaults(scrubMapStrings(defaults))
+				m.SetDefaults(scrubMapStrings(emaildef.AuthoredDefaults(defaults)))
 			}
 
 			if name, ok := m.Name(); ok {

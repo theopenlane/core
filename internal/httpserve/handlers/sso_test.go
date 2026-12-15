@@ -780,3 +780,147 @@ func TestSSOCallbackJITProvisioning(t *testing.T) {
 	assert.NilError(t, err)
 	assert.Check(t, is.DeepEqual(enums.RoleMember, membership.Role))
 }
+
+func TestSSOTokenTFA(t *testing.T) {
+	suite := suite.setupParallelTest(t)
+
+	suite.registerTestHandler(http.MethodGet, "/v1/sso/login", suite.h.SSOLoginHandler)
+	suite.registerTestHandler(http.MethodGet, "/v1/sso/callback", suite.h.SSOCallbackHandler)
+	suite.registerTestHandler(http.MethodPost, tfaLoginValidatePath, suite.h.ValidateLoginTOTP)
+	suite.registerAuthenticatedTestHandler(http.MethodPost, tfaValidatePath, suite.h.ValidateTOTP)
+
+	testCases := []struct {
+		name      string
+		tokenType string
+		enroll    bool
+	}{
+		{
+			name:      "api token requires two factor verification",
+			tokenType: "api",
+		},
+		{
+			name:      "personal access token requires two factor verification",
+			tokenType: "personal",
+		},
+		{
+			name:      "api token requires two factor enrollment",
+			tokenType: "api",
+			enroll:    true,
+		},
+		{
+			name:      "personal access token requires two factor enrollment",
+			tokenType: "personal",
+			enroll:    true,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			user := suite.userBuilderWithInput(t.Context(), &userInput{
+				confirmedUser: true,
+				tfaEnabled:    !tc.enroll,
+			})
+
+			ctx := user.UserCtx
+			orgID := user.OrganizationID
+
+			oidc := newMockOIDCServer(t,
+				withExpectedCode("code123"),
+				withClientSecret("secret"),
+				withUserInfo(user.UserInfo.Email, "SSO User", ""),
+			)
+			defer oidc.Close()
+
+			assert.NilError(t, suite.db.OrganizationSetting.Update().
+				Where(organizationsetting.OrganizationID(orgID)).
+				SetOidcDiscoveryEndpoint(oidc.server.URL+"/.well-known/openid-configuration").
+				SetIdentityProviderClientID("client").
+				SetIdentityProviderClientSecret("secret").
+				SetMultifactorAuthEnforced(tc.enroll).
+				Exec(ctx))
+
+			var tokenID string
+
+			switch tc.tokenType {
+			case "api":
+				tokenID = suite.db.APIToken.Create().
+					SetName(ulids.New().String()).
+					SaveX(ctx).ID
+			case "personal":
+				tokenID = suite.db.PersonalAccessToken.Create().
+					SetName(ulids.New().String()).
+					AddOrganizationIDs(orgID).
+					SaveX(ctx).ID
+			}
+
+			var setting *ent.TFASetting
+
+			if !tc.enroll {
+				setting = suite.verifiedTFASetting(t, user)
+			}
+
+			req := httptest.NewRequest(http.MethodGet, "/v1/sso/login?organization_id="+orgID, nil)
+			rec := httptest.NewRecorder()
+			suite.e.ServeHTTP(rec, req)
+
+			assert.Assert(t, is.Equal(http.StatusOK, rec.Code))
+
+			cookies := cookieMap(rec.Result().Cookies())
+			oidc.nonce = cookies["nonce"].Value
+
+			cbReq := httptest.NewRequest(http.MethodGet, "/v1/sso/callback?code=code123&state="+url.QueryEscape(cookies["state"].Value)+"&organization_id="+orgID, nil)
+			cbReq.AddCookie(cookies["state"])
+			cbReq.AddCookie(cookies["nonce"])
+			cbReq.AddCookie(cookies["organization_id"])
+			cbReq.AddCookie(&http.Cookie{Name: "token_id", Value: tokenID})
+			cbReq.AddCookie(&http.Cookie{Name: "token_type", Value: tc.tokenType})
+
+			cbRec := httptest.NewRecorder()
+			suite.e.ServeHTTP(cbRec, cbReq)
+
+			assert.Assert(t, is.Equal(http.StatusOK, cbRec.Code), cbRec.Body.String())
+
+			var out models.LoginResponse
+			assert.NilError(t, json.NewDecoder(cbRec.Body).Decode(&out))
+
+			path := tfaLoginValidatePath
+
+			if tc.enroll {
+				assert.Assert(t, out.TFASetupRequired)
+				path = tfaValidatePath
+
+				setting = suite.db.TFASetting.Create().
+					SetOwnerID(user.ID).
+					SetTotpAllowed(true).
+					SaveX(ctx)
+			} else {
+				assert.Assert(t, out.TFAEnabled)
+				assert.Check(t, is.Equal("", out.AccessToken))
+			}
+
+			res, _ := suite.postTFAValidate(t, path, models.TFARequest{RecoveryCode: "invalid"}, cbRec.Result().Cookies(), out.AccessToken)
+			assert.Check(t, is.Equal(http.StatusBadRequest, res.StatusCode))
+
+			switch tc.tokenType {
+			case "api":
+				assert.Check(t, suite.db.APIToken.GetX(ctx, tokenID).SSOAuthorizations[orgID].IsZero())
+			case "personal":
+				assert.Check(t, suite.db.PersonalAccessToken.GetX(ctx, tokenID).SSOAuthorizations[orgID].IsZero())
+			}
+
+			code, err := totpGenerator(*setting.TfaSecret)
+			assert.NilError(t, err)
+
+			res, login := suite.postTFAValidate(t, path, models.TFARequest{TOTPCode: code}, cbRec.Result().Cookies(), out.AccessToken)
+			assert.Assert(t, is.Equal(http.StatusOK, res.StatusCode))
+			assert.Check(t, login.Success)
+
+			switch tc.tokenType {
+			case "api":
+				assert.Check(t, is.Contains(suite.db.APIToken.GetX(ctx, tokenID).SSOAuthorizations, orgID))
+			case "personal":
+				assert.Check(t, is.Contains(suite.db.PersonalAccessToken.GetX(ctx, tokenID).SSOAuthorizations, orgID))
+			}
+		})
+	}
+}

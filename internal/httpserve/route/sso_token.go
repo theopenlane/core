@@ -22,21 +22,3 @@ func registerSSOTokenAuthorizeHandler(router *Router) error {
 
 	return router.AddV1HandlerRoute(config)
 }
-
-// registerSSOTokenCallbackHandler registers the SSO token callback endpoint.
-func registerSSOTokenCallbackHandler(router *Router) error {
-	config := Config{
-		Path:        "/sso/token/callback",
-		Method:      http.MethodGet,
-		Name:        "SSOTokenCallback",
-		Description: "Handle SSO token callback",
-		Tags:        []string{"sso"},
-		OperationID: "SSOTokenCallback",
-		Security:    handlers.PublicSecurity,
-		Middlewares: *publicEndpoint,
-		RateLimit:   authFlowRateLimit,
-		Handler:     router.Handler.SSOTokenCallbackHandler,
-	}
-
-	return router.AddV1HandlerRoute(config)
-}

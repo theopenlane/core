@@ -202,6 +202,29 @@ func (ec *executionContext) fieldContext_EmailTemplateCatalogEntry_exampleValues
 	return graphql.NewScalarFieldContext("EmailTemplateCatalogEntry", field, false, false, "Map")
 }
 
+func (ec *executionContext) _EmailTemplateCatalogEntry_defaultValues(ctx context.Context, field graphql.CollectedField, obj *model.EmailTemplateCatalogEntry) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_EmailTemplateCatalogEntry_defaultValues(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DefaultValues, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v map[string]any) graphql.Marshaler {
+			return ec.marshalOMap2map(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_EmailTemplateCatalogEntry_defaultValues(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("EmailTemplateCatalogEntry", field, false, false, "Map")
+}
+
 func (ec *executionContext) _EmailTemplateCatalogEntry_htmlPreview(ctx context.Context, field graphql.CollectedField, obj *model.EmailTemplateCatalogEntry) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -308,6 +331,11 @@ func (ec *executionContext) _EmailTemplateCatalogEntry(ctx context.Context, sel 
 			}
 		case "exampleValues":
 			out.Values[i] = ec._EmailTemplateCatalogEntry_exampleValues(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "defaultValues":
+			out.Values[i] = ec._EmailTemplateCatalogEntry_defaultValues(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}

@@ -87,7 +87,30 @@ input SendCampaignTestEmailInput {
     """
     List of recipient emails to send the test to
     """
-    emails: [String!]!
+    emails: [String!] @deprecated(reason: "Use recipients")
+    """
+    Recipients to send the test to with optional name overrides, when a name is
+    omitted the matching organization member's name is used
+    """
+    recipients: [CampaignTestRecipientInput!]
+}
+
+"""
+A test email recipient with optional name overrides
+"""
+input CampaignTestRecipientInput {
+    """
+    Recipient email address
+    """
+    email: String!
+    """
+    Recipient first name, defaults to the matching organization member's first name
+    """
+    firstName: String
+    """
+    Recipient last name, defaults to the matching organization member's last name
+    """
+    lastName: String
 }
 
 """
