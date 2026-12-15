@@ -1,9 +1,13 @@
 package handlers
 
 import (
+	"crypto/sha256"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"time"
 
+	"github.com/redis/go-redis/v9"
 	echo "github.com/theopenlane/echox"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/sessions"
@@ -25,6 +29,8 @@ const (
 type tfaAuthenticationRequest struct {
 	UserID         string `json:"user_id"`
 	OrganizationID string `json:"organization_id,omitempty"`
+	TokenID        string `json:"token_id,omitempty"`
+	TokenType      string `json:"token_type,omitempty"`
 }
 
 // ValidateLoginTOTP completes a pending login by validating the second factor of the user tied to the pending cookie
@@ -53,7 +59,7 @@ func (h *Handler) ValidateLoginTOTP(ctx echo.Context) error {
 // the orgID if provided is preserved as that would be the identifier for the org the user is to be logged into. In
 // cases where the sso starts with the org level sso login url, we need to bring the user back into that org.
 // Without tracking, we cannot generate a sesion for the specific org
-func (h *Handler) startTFAAuthentication(ctx echo.Context, userID, orgID string) error {
+func (h *Handler) startTFAAuthentication(ctx echo.Context, pendingRequest tfaAuthenticationRequest) error {
 	state, err := auth.GenerateOAuthState(stateLength)
 	if err != nil {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
@@ -61,12 +67,7 @@ func (h *Handler) startTFAAuthentication(ctx echo.Context, userID, orgID string)
 
 	reqCtx := ctx.Request().Context()
 
-	data := tfaAuthenticationRequest{
-		OrganizationID: orgID,
-		UserID:         userID,
-	}
-
-	buf, err := json.Marshal(data)
+	buf, err := json.Marshal(pendingRequest)
 	if err != nil {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
@@ -91,12 +92,12 @@ func (h *Handler) startTFAAuthentication(ctx echo.Context, userID, orgID string)
 }
 
 // completeTFALogin responds to a proven second factor, issuing a full session
-func (h *Handler) completeTFALogin(ctx echo.Context, state, subjectID, orgID string) error {
+func (h *Handler) completeTFALogin(ctx echo.Context, state, subjectID string, pendingRequest tfaAuthenticationRequest) error {
 	reqCtx := ctx.Request().Context()
 
 	switch {
 	case state != "":
-		return h.issueTFALoginSession(ctx, subjectID, orgID)
+		return h.issueTFALoginSession(ctx, pendingRequest)
 	case auth.IsTFAEnrollmentRequiredFromContext(reqCtx):
 		orgID, err := auth.GetOrganizationIDFromContext(reqCtx)
 		if err != nil {
@@ -108,12 +109,28 @@ func (h *Handler) completeTFALogin(ctx echo.Context, state, subjectID, orgID str
 			return h.Unauthorized(ctx, err)
 		}
 
+		data, err := h.SessionConfig.RedisStore.TakeSession(reqCtx, createSSOEnrollmentKey(accessToken))
+		if err != nil && !errors.Is(err, redis.Nil) {
+			return h.InternalServerError(ctx, ErrProcessingRequest)
+		}
+
+		pendingRequest = tfaAuthenticationRequest{
+			UserID:         subjectID,
+			OrganizationID: orgID,
+		}
+
+		if data != "" {
+			if err := json.Unmarshal([]byte(data), &pendingRequest); err != nil || pendingRequest.UserID != subjectID || pendingRequest.OrganizationID != orgID {
+				return h.Unauthorized(ctx, ErrAuthenticationRequired)
+			}
+		}
+
 		// the enrollment-only access token is retired before the full session replaces it
 		if err := h.revokeToken(reqCtx, accessToken); err != nil {
 			return h.InternalServerError(ctx, ErrProcessingRequest)
 		}
 
-		return h.issueTFALoginSession(ctx, subjectID, orgID)
+		return h.issueTFALoginSession(ctx, pendingRequest)
 	default:
 		return h.Success(ctx, models.TFAResponse{
 			Success: true,
@@ -122,8 +139,10 @@ func (h *Handler) completeTFALogin(ctx echo.Context, state, subjectID, orgID str
 }
 
 // issueTFALoginSession mints the full session once the second factor is proven
-func (h *Handler) issueTFALoginSession(ctx echo.Context, userID, orgID string) error {
+func (h *Handler) issueTFALoginSession(ctx echo.Context, pendingRequest tfaAuthenticationRequest) error {
 	reqCtx := ctx.Request().Context()
+
+	userID, orgID := pendingRequest.UserID, pendingRequest.OrganizationID
 
 	user, err := h.getUserDetailsByID(auth.WithInternalReadContext(reqCtx), userID)
 	if err != nil {
@@ -144,6 +163,16 @@ func (h *Handler) issueTFALoginSession(ctx echo.Context, userID, orgID string) e
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
+	if pendingRequest.TokenID != "" {
+		userCtx := auth.WithCallerScopedToOrg(setAuthenticatedContext(reqCtx, user), orgID)
+
+		if err := h.authorizeTokenSSO(auth.WithInternalOperationContext(userCtx), pendingRequest.TokenType, pendingRequest.TokenID, orgID, userID); err != nil {
+			logx.FromContext(reqCtx).Error().Err(err).Msg("unable to authorize token for SSO after 2FA")
+
+			return h.InternalServerError(ctx, ErrProcessingRequest)
+		}
+	}
+
 	metrics.RecordLogin(true)
 
 	return h.Success(ctx, models.LoginResponse{
@@ -152,4 +181,8 @@ func (h *Handler) issueTFALoginSession(ctx echo.Context, userID, orgID string) e
 		Message:    "success",
 		AuthData:   *authData,
 	})
+}
+
+func createSSOEnrollmentKey(accessToken string) string {
+	return fmt.Sprintf("tfa:enrollment:sso:%x", sha256.Sum256([]byte(accessToken)))
 }

@@ -2127,34 +2127,6 @@ func (SSOInitiateRequest) ExampleSet() map[string]any {
 	}
 }
 
-// SSOTokenCallbackRequest holds the query parameters for completing token SSO authorization
-type SSOTokenCallbackRequest struct {
-	// Code is the code value
-	Code string `json:"code" query:"code" description:"authorization code" example:"abc"`
-	// State is the state value
-	State string `json:"state" query:"state" description:"state value" example:"state123"`
-}
-
-// Validate ensures required fields are set on the SSOTokenCallbackRequest
-func (r *SSOTokenCallbackRequest) Validate() error {
-	r.Code = strings.TrimSpace(r.Code)
-
-	switch {
-	case r.Code == "":
-		return rout.NewMissingRequiredFieldError("code")
-	case r.State == "":
-		return rout.NewMissingRequiredFieldError("state")
-	}
-
-	return nil
-}
-
-// ExampleSSOTokenCallbackRequest is an example request for OpenAPI documentation
-var ExampleSSOTokenCallbackRequest = SSOTokenCallbackRequest{
-	Code:  "code",
-	State: "state",
-}
-
 // SSOStatusRequest is the request to check if SSO login is enforced for an organization
 type SSOStatusRequest struct {
 	// Resource is the resource value

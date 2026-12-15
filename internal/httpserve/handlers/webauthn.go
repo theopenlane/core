@@ -359,11 +359,15 @@ func (h *Handler) FinishWebauthnLogin(ctx echo.Context) error {
 		}
 	}
 
+	pendingRequest := tfaAuthenticationRequest{
+		UserID: entUser.ID,
+	}
+
 	switch {
 	case entUser.Edges.Setting.IsTfaEnabled:
-		return h.startTFAAuthentication(ctx, entUser.ID, "")
+		return h.startTFAAuthentication(ctx, pendingRequest)
 	case orgStatus != nil && orgStatus.OrgTFAEnforced:
-		return h.startTFAEnrollment(ctx, entUser, "")
+		return h.startTFAEnrollment(ctx, entUser, pendingRequest)
 	}
 
 	// create claims for verified user
