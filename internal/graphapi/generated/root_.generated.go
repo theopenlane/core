@@ -2844,6 +2844,9 @@ type ComplexityRoot struct {
 		ActionPlanEditors                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ActionPlanOrder, where *generated.ActionPlanWhereInput) int
 		ActionPlanViewers                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ActionPlanOrder, where *generated.ActionPlanWhereInput) int
 		AdditionalRoles                    func(childComplexity int) int
+		AssessmentBlockedGroups            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssessmentOrder, where *generated.AssessmentWhereInput) int
+		AssessmentEditors                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssessmentOrder, where *generated.AssessmentWhereInput) int
+		AssessmentViewers                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssessmentOrder, where *generated.AssessmentWhereInput) int
 		AvatarFile                         func(childComplexity int) int
 		AvatarLocalFileID                  func(childComplexity int) int
 		CampaignBlockedGroups              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CampaignOrder, where *generated.CampaignWhereInput) int
@@ -21810,6 +21813,39 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Group.AdditionalRoles(childComplexity), true
+	case "Group.assessmentBlockedGroups":
+		if e.ComplexityRoot.Group.AssessmentBlockedGroups == nil {
+			break
+		}
+
+		args, err := ec.field_Group_assessmentBlockedGroups_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Group.AssessmentBlockedGroups(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.AssessmentOrder), args["where"].(*generated.AssessmentWhereInput)), true
+	case "Group.assessmentEditors":
+		if e.ComplexityRoot.Group.AssessmentEditors == nil {
+			break
+		}
+
+		args, err := ec.field_Group_assessmentEditors_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Group.AssessmentEditors(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.AssessmentOrder), args["where"].(*generated.AssessmentWhereInput)), true
+	case "Group.assessmentViewers":
+		if e.ComplexityRoot.Group.AssessmentViewers == nil {
+			break
+		}
+
+		args, err := ec.field_Group_assessmentViewers_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Group.AssessmentViewers(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.AssessmentOrder), args["where"].(*generated.AssessmentWhereInput)), true
 	case "Group.avatarFile":
 		if e.ComplexityRoot.Group.AvatarFile == nil {
 			break
@@ -75811,6 +75847,9 @@ input CreateGroupInput {
   campaignEditorIDs: [ID!]
   campaignBlockedGroupIDs: [ID!]
   campaignViewerIDs: [ID!]
+  assessmentEditorIDs: [ID!]
+  assessmentBlockedGroupIDs: [ID!]
+  assessmentViewerIDs: [ID!]
   procedureEditorIDs: [ID!]
   procedureBlockedGroupIDs: [ID!]
   internalPolicyEditorIDs: [ID!]
@@ -94231,6 +94270,99 @@ type Group implements Node {
     """
     where: CampaignWhereInput
   ): CampaignConnection!
+  assessmentEditors(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Assessments returned from the connection.
+    """
+    orderBy: [AssessmentOrder!]
+
+    """
+    Filtering options for Assessments returned from the connection.
+    """
+    where: AssessmentWhereInput
+  ): AssessmentConnection!
+  assessmentBlockedGroups(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Assessments returned from the connection.
+    """
+    orderBy: [AssessmentOrder!]
+
+    """
+    Filtering options for Assessments returned from the connection.
+    """
+    where: AssessmentWhereInput
+  ): AssessmentConnection!
+  assessmentViewers(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Assessments returned from the connection.
+    """
+    orderBy: [AssessmentOrder!]
+
+    """
+    Filtering options for Assessments returned from the connection.
+    """
+    where: AssessmentWhereInput
+  ): AssessmentConnection!
   procedureEditors(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -95980,6 +96112,21 @@ input GroupWhereInput {
   """
   hasCampaignViewers: Boolean
   hasCampaignViewersWith: [CampaignWhereInput!]
+  """
+  assessment_editors edge predicates
+  """
+  hasAssessmentEditors: Boolean
+  hasAssessmentEditorsWith: [AssessmentWhereInput!]
+  """
+  assessment_blocked_groups edge predicates
+  """
+  hasAssessmentBlockedGroups: Boolean
+  hasAssessmentBlockedGroupsWith: [AssessmentWhereInput!]
+  """
+  assessment_viewers edge predicates
+  """
+  hasAssessmentViewers: Boolean
+  hasAssessmentViewersWith: [AssessmentWhereInput!]
   """
   procedure_editors edge predicates
   """
@@ -142180,6 +142327,15 @@ input UpdateGroupInput {
   addCampaignViewerIDs: [ID!]
   removeCampaignViewerIDs: [ID!]
   clearCampaignViewers: Boolean
+  addAssessmentEditorIDs: [ID!]
+  removeAssessmentEditorIDs: [ID!]
+  clearAssessmentEditors: Boolean
+  addAssessmentBlockedGroupIDs: [ID!]
+  removeAssessmentBlockedGroupIDs: [ID!]
+  clearAssessmentBlockedGroups: Boolean
+  addAssessmentViewerIDs: [ID!]
+  removeAssessmentViewerIDs: [ID!]
+  clearAssessmentViewers: Boolean
   addProcedureEditorIDs: [ID!]
   removeProcedureEditorIDs: [ID!]
   clearProcedureEditors: Boolean
@@ -174352,6 +174508,12 @@ func (ec *executionContext) childFields_Group(ctx context.Context, field graphql
 		return ec.fieldContext_Group_campaignBlockedGroups(ctx, field)
 	case "campaignViewers":
 		return ec.fieldContext_Group_campaignViewers(ctx, field)
+	case "assessmentEditors":
+		return ec.fieldContext_Group_assessmentEditors(ctx, field)
+	case "assessmentBlockedGroups":
+		return ec.fieldContext_Group_assessmentBlockedGroups(ctx, field)
+	case "assessmentViewers":
+		return ec.fieldContext_Group_assessmentViewers(ctx, field)
 	case "procedureEditors":
 		return ec.fieldContext_Group_procedureEditors(ctx, field)
 	case "procedureBlockedGroups":
