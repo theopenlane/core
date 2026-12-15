@@ -78,8 +78,8 @@ func Middleware(conf *Config) echo.MiddlewareFunc {
 var csrfSkipperFunc = func(c echo.Context) bool {
 	ac := auth.GetAuthTypeFromEchoContext(c)
 
-	// only skip CSRF checks for API Token or PAT authentication
-	if ac == auth.APITokenAuthentication || ac == auth.PATAuthentication {
+	// skip CSRF checks for token authentication
+	if ac.IsToken() {
 		return true
 	}
 

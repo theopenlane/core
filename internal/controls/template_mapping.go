@@ -312,7 +312,7 @@ func createMappings(ctx context.Context, mappings []*generated.MappedControl, so
 		existingMappings[key] = struct{}{}
 
 		input := generated.CreateMappedControlInput{
-			Source:            lo.ToPtr(enums.MappingSourceImported),
+			Source:            new(enums.MappingSourceImported),
 			MappingType:       &m.MappingType,
 			Relation:          &m.Relation,
 			Confidence:        m.Confidence,

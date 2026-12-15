@@ -118,11 +118,7 @@ const (
 	TaskWebhookDelivery   = "webhook_delivery"
 
 	// Authentication types
-	AuthTypeJWT          = "jwt"
 	AuthTypeJWTAnonymous = "jwt_anonymous"
-	AuthTypePAT          = "pat"
-	AuthTypeAPIToken     = "api_token"
-	AuthTypeOAuth        = "oauth"
 )
 
 // RecordWorkerExecution records a worker execution with appropriate labels

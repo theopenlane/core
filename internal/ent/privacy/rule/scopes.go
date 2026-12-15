@@ -174,7 +174,7 @@ func CheckSubjectScope(ctx context.Context, objectType string, relation string, 
 		return privacy.Allow
 	}
 
-	if auth.IsAPITokenAuthentication(ctx) {
+	if auth.IsServiceAuthentication(ctx) {
 		logx.FromContext(ctx).Info().Str("token_id", caller.SubjectID).Msg("token does not have required scope to make request")
 
 		return ErrRequiredScopeNotSet

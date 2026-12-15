@@ -199,7 +199,7 @@ func (g GroupPermissionsMixin) Interceptors() []ent.Interceptor {
 			return auth.ErrNoAuthUser
 		}
 
-		if skip := groupPermissionInterceptorSkipper(ctx, caller); skip {
+		if skip := groupPermissionInterceptorSkipper(ctx); skip {
 			return nil
 		}
 
@@ -231,9 +231,9 @@ func (g GroupPermissionsMixin) Interceptors() []ent.Interceptor {
 	})}
 }
 
-func groupPermissionInterceptorSkipper(ctx context.Context, caller *auth.Caller) bool {
+func groupPermissionInterceptorSkipper(ctx context.Context) bool {
 	// if its a service account, we don't need to filter by groups
-	if caller.AuthenticationType == auth.APITokenAuthentication {
+	if auth.IsServiceAuthentication(ctx) {
 		return true
 	}
 

@@ -63,6 +63,11 @@ func TestReconcileLoopUnresolvableClientMarksUnhealthy(t *testing.T) {
 
 	installation, fragment := newHarnessInstallation(t, internalCtx, testint.ModeUnresolvable)
 
+	waitForEvents()
+
+	_, err := suite.IntegrationsRT.PurgeInstallationJobs(internalCtx, installation.ID)
+	assert.NilError(t, err)
+
 	assert.NilError(t, suite.IntegrationsRT.ResetReconcileLoops(internalCtx, installation))
 
 	waitForEvents()

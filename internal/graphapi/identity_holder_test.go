@@ -86,7 +86,7 @@ func TestIdentityHolder_IsOpenlaneUser(t *testing.T) {
 	assert.NilError(t, err)
 
 	holders, err := client.GetIdentityHolders(ctx, nil, nil, nil, nil, nil, &testclient.IdentityHolderWhereInput{
-		IsOpenlaneUser: lo.ToPtr(true),
+		IsOpenlaneUser: new(true),
 	})
 	assert.NilError(t, err)
 
@@ -112,7 +112,7 @@ func TestIdentityHolder_AutoSetOpenlaneUserFromOrgMembership(t *testing.T) {
 	_, err := client.AddUserToOrgWithRole(ctx, testclient.CreateOrgMembershipInput{
 		OrganizationID: orgID,
 		UserID:         th.SharedTestUser2.ID,
-		Role:           lo.ToPtr(enums.RoleMember),
+		Role:           new(enums.RoleMember),
 	})
 
 	assert.NilError(t, err)
@@ -132,7 +132,7 @@ func TestIdentityHolder_AutoSetOpenlaneUserFromOrgMembership(t *testing.T) {
 	// now add the user to the org
 	_, err = client.AddUserToOrgWithRole(ctx, testclient.CreateOrgMembershipInput{
 		OrganizationID: orgID,
-		Role:           lo.ToPtr(enums.RoleMember),
+		Role:           new(enums.RoleMember),
 		UserID:         th.SharedTestUser1.ID,
 	})
 	assert.NilError(t, err)

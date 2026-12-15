@@ -39,13 +39,11 @@ var QuestionnaireAccessOp = types.OperationPayloadOf[QuestionnaireAccessRequest]
 
 // questionnaireAccessExample seeds the editor and preview with the default questionnaire wording
 var questionnaireAccessExample = QuestionnaireAccessRequest{
-	QuestionnaireAuthEmail: QuestionnaireAuthEmail{
-		RecipientInfo:  RecipientInfo{Email: "jordan.avery@example.com", FirstName: "Jordan", LastName: "Avery"},
-		OrgName:        "Acme Security",
-		AssessmentName: "Vendor Security Review",
-		AuthURL:        "https://example.com/questionnaire",
-	},
-	CampaignContext:           CampaignContext{CampaignName: "Vendor Security Review"},
+	Email: "jordan.avery@example.com", FirstName: "Jordan", LastName: "Avery",
+	OrgName:                   "Acme Security",
+	AssessmentName:            "Vendor Security Review",
+	AuthURL:                   "https://example.com/questionnaire",
+	CampaignName:              "Vendor Security Review",
 	QuestionnaireEmailContent: defaultQuestionnaireContent(QuestionnaireAuthEmail{OrgName: "{{ .orgName }}", AssessmentName: "{{ .questionnaireName }}"}),
 }
 

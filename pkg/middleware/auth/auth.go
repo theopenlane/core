@@ -49,7 +49,7 @@ const (
 )
 
 // SessionSkipperFunc is the function that determines if the session check should be skipped
-// due to the request being a PAT or API Token auth request
+// due to the request being token auth request
 var SessionSkipperFunc = func(c echo.Context) bool {
 	return auth.GetAuthTypeFromEchoContext(c) != auth.JWTAuthentication
 }
@@ -159,22 +159,11 @@ func AuthenticateRequest(c echo.Context, conf *Options, validator tokens.Validat
 
 		// privacy rules read the grant from the context
 		c.SetRequest(c.Request().WithContext(oauthserver.WithCallerGrant(c.Request().Context(), grant)))
-
-		metrics.RecordAuthentication(metrics.AuthTypeOAuth)
 	case auth.PATAuthentication, auth.APITokenAuthentication:
 		caller, id, err = checkToken(reqCtx, conf, bearerToken, auth.GetOrganizationContextHeader(c))
 		if err != nil {
 			return err
 		}
-
-		// Record authentication metric based on token type
-		switch caller.AuthenticationType {
-		case auth.PATAuthentication:
-			metrics.RecordAuthentication(metrics.AuthTypePAT)
-		case auth.APITokenAuthentication:
-			metrics.RecordAuthentication(metrics.AuthTypeAPIToken)
-		}
-
 	default:
 		claims, err := validator.VerifyWithContext(reqCtx, bearerToken)
 		if err != nil {
@@ -224,10 +213,9 @@ func AuthenticateRequest(c echo.Context, conf *Options, validator tokens.Validat
 
 		ctx := auth.WithRefreshToken(c.Request().Context(), bearerToken)
 		c.SetRequest(c.Request().WithContext(ctx))
-
-		// Record regular JWT authentication
-		metrics.RecordAuthentication(metrics.AuthTypeJWT)
 	}
+
+	metrics.RecordAuthentication(caller.AuthenticationType.String())
 
 	c.SetRequest(c.Request().WithContext(auth.WithCaller(c.Request().Context(), caller)))
 

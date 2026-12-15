@@ -97,7 +97,7 @@ func verifiedShareLink(ctx context.Context, links *ent.ShareLinkClient, id, pres
 		return nil, false, err
 	}
 
-	token := tokens.ShareToken{ShareID: link.ID, OrgID: tokenOrgID, SigningInfo: tokens.SigningInfo{ExpiresAt: link.ExpiresAt}}
+	token := tokens.ShareToken{ShareID: link.ID, OrgID: tokenOrgID, ExpiresAt: link.ExpiresAt}
 
 	err = token.Verify(signature, link.Secret)
 
