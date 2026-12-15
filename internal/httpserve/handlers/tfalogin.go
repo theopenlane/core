@@ -16,6 +16,7 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	models "github.com/theopenlane/core/common/openapi"
 
+	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/pkg/metrics"
 )
 
@@ -158,19 +159,23 @@ func (h *Handler) issueTFALoginSession(ctx echo.Context, pendingRequest tfaAuthe
 		return h.BadRequest(ctx, ErrLoginFailed)
 	}
 
-	authData, err := h.generateAuthSession(ctx, user, false, orgID)
-	if err != nil {
-		return h.InternalServerError(ctx, ErrProcessingRequest)
-	}
-
 	if pendingRequest.TokenID != "" {
 		userCtx := auth.WithCallerScopedToOrg(setAuthenticatedContext(reqCtx, user), orgID)
 
 		if err := h.authorizeTokenSSO(auth.WithInternalOperationContext(userCtx), pendingRequest.TokenType, pendingRequest.TokenID, orgID, userID); err != nil {
 			logx.FromContext(reqCtx).Error().Err(err).Msg("unable to authorize token for SSO after 2FA")
 
+			if errors.Is(err, generated.ErrPermissionDenied) || generated.IsNotFound(err) {
+				return h.Forbidden(ctx, ErrUnauthorized)
+			}
+
 			return h.InternalServerError(ctx, ErrProcessingRequest)
 		}
+	}
+
+	authData, err := h.generateAuthSession(ctx, user, false, orgID)
+	if err != nil {
+		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
 	metrics.RecordLogin(true)
