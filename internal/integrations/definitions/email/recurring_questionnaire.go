@@ -5,6 +5,7 @@ import (
 	"maps"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/theopenlane/iam/auth"
 
 	"github.com/theopenlane/core/common/enums"
@@ -70,39 +71,80 @@ func createRecurringQuestionnaire(ctx context.Context, db *generated.Client, cam
 }
 
 func createRecurringQuestionnaireAssessment(ctx context.Context, db *generated.Client, camp *generated.Campaign) (*generated.Assessment, error) {
-	create := db.Assessment.Create().
-		SetName(generateQuestionnaireTitle(camp))
-
 	if camp.AssessmentID == "" && camp.TemplateID == "" {
 		return nil, ErrCampaignMissingAssessment
 	}
 
-	if camp.AssessmentID == "" {
-		return create.SetOwnerID(camp.OwnerID).
-			SetTemplateID(camp.TemplateID).
-			Save(ctx)
+	input := generated.CreateAssessmentInput{
+		OwnerID:    &camp.OwnerID,
+		TemplateID: &camp.TemplateID,
 	}
 
-	source, err := db.Assessment.Get(ctx, camp.AssessmentID)
+	if camp.AssessmentID != "" {
+		source, err := db.Assessment.Get(ctx, camp.AssessmentID)
+		if err != nil {
+			return nil, err
+		}
+
+		input, err = createRecurringAssessmentInput(ctx, source)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	input.Name = generateQuestionnaireTitle(camp)
+	assessment, err := db.Assessment.Create().SetInput(input).Save(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	cloned, err := create.SetOwnerID(source.OwnerID).
-		SetAssessmentType(source.AssessmentType).
-		SetResponseDueDuration(source.ResponseDueDuration).
-		SetJsonconfig(source.Jsonconfig).
-		SetUischema(source.Uischema).
-		Save(ctx)
+	if camp.AssessmentID != "" {
+		if err := cloneAssessmentPolicies(ctx, db, camp.AssessmentID, assessment); err != nil {
+			return nil, err
+		}
+	}
+
+	return assessment, nil
+}
+
+func createRecurringAssessmentInput(ctx context.Context, source *generated.Assessment) (generated.CreateAssessmentInput, error) {
+	input := generated.CreateAssessmentInput{
+		OwnerID:             &source.OwnerID,
+		TemplateID:          lo.EmptyableToPtr(source.TemplateID),
+		Tags:                source.Tags,
+		AssessmentType:      &source.AssessmentType,
+		ResponseDueDuration: &source.ResponseDueDuration,
+		Jsonconfig:          source.Jsonconfig,
+		Uischema:            source.Uischema,
+	}
+
+	var err error
+	input.EditorIDs, err = source.QueryEditors().IDs(ctx)
 	if err != nil {
-		return nil, err
+		return generated.CreateAssessmentInput{}, err
 	}
 
-	if err := cloneAssessmentPolicies(ctx, db, source.ID, cloned); err != nil {
-		return nil, err
+	input.ViewerIDs, err = source.QueryViewers().IDs(ctx)
+	if err != nil {
+		return generated.CreateAssessmentInput{}, err
 	}
 
-	return cloned, nil
+	input.BlockedGroupIDs, err = source.QueryBlockedGroups().IDs(ctx)
+	if err != nil {
+		return generated.CreateAssessmentInput{}, err
+	}
+
+	input.PlatformIDs, err = source.QueryPlatforms().IDs(ctx)
+	if err != nil {
+		return generated.CreateAssessmentInput{}, err
+	}
+
+	input.IdentityHolderIDs, err = source.QueryIdentityHolders().IDs(ctx)
+	if err != nil {
+		return generated.CreateAssessmentInput{}, err
+	}
+
+	return input, nil
 }
 
 func cloneAssessmentPolicies(ctx context.Context, db *generated.Client, sourceID string, cloned *generated.Assessment) error {

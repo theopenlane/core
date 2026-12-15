@@ -11940,6 +11940,7 @@ func init() {
 			TargetType:  "Group",
 			CreateField: "blocked_group_ids",
 			AddField:    "add_blocked_group_ids",
+			ManyToMany:  true,
 			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
 				return client.Assessment.Query().
 					Where(predicate.Assessment(sql.FieldEQ("id", sourceID))).
@@ -11970,6 +11971,7 @@ func init() {
 			TargetType:  "Group",
 			CreateField: "editor_ids",
 			AddField:    "add_editor_ids",
+			ManyToMany:  true,
 			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
 				return client.Assessment.Query().
 					Where(predicate.Assessment(sql.FieldEQ("id", sourceID))).
@@ -12104,6 +12106,7 @@ func init() {
 			TargetType:  "Group",
 			CreateField: "viewer_ids",
 			AddField:    "add_viewer_ids",
+			ManyToMany:  true,
 			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
 				return client.Assessment.Query().
 					Where(predicate.Assessment(sql.FieldEQ("id", sourceID))).
@@ -17413,6 +17416,54 @@ func init() {
 					Where(predicate.Group(sql.FieldEQ("id", sourceID))).
 					QueryActionPlanViewers().
 					Where(predicate.ActionPlan(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
+			Name:        "assessment_blocked_groups",
+			Label:       "AssessmentBlockedGroups",
+			Target:      SchemaAssessment,
+			TargetType:  "Assessment",
+			CreateField: "assessment_blocked_group_ids",
+			AddField:    "add_assessment_blocked_group_ids",
+			ManyToMany:  true,
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.Group.Query().
+					Where(predicate.Group(sql.FieldEQ("id", sourceID))).
+					QueryAssessmentBlockedGroups().
+					Where(predicate.Assessment(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
+			Name:        "assessment_editors",
+			Label:       "AssessmentEditors",
+			Target:      SchemaAssessment,
+			TargetType:  "Assessment",
+			CreateField: "assessment_editor_ids",
+			AddField:    "add_assessment_editor_ids",
+			ManyToMany:  true,
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.Group.Query().
+					Where(predicate.Group(sql.FieldEQ("id", sourceID))).
+					QueryAssessmentEditors().
+					Where(predicate.Assessment(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
+			Name:        "assessment_viewers",
+			Label:       "AssessmentViewers",
+			Target:      SchemaAssessment,
+			TargetType:  "Assessment",
+			CreateField: "assessment_viewer_ids",
+			AddField:    "add_assessment_viewer_ids",
+			ManyToMany:  true,
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.Group.Query().
+					Where(predicate.Group(sql.FieldEQ("id", sourceID))).
+					QueryAssessmentViewers().
+					Where(predicate.Assessment(sql.FieldIn("id", targetIDs...))).
 					IDs(ctx)
 			},
 		},

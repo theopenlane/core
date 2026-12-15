@@ -309,6 +309,116 @@ func TestRecurringQuestionnaireCampaignCreatesNewAssessment(t *testing.T) {
 	(&th.Cleanup[*generated.TemplateDeleteOne]{Client: suite.Client.DB.Template, ID: templateID}).MustDelete(ctx, t)
 }
 
+func TestRecurringQuestionnaireCopiedFields(t *testing.T) {
+	ctx := suite.UserBuilder(t.Context(), t).UserCtx
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(ctx, t)
+	})
+
+	template, err := suite.Client.API.CreateTemplate(ctx, testclient.CreateTemplateInput{
+		Name: th.RandomName(t),
+		Kind: &enums.TemplateKindQuestionnaire,
+		Jsonconfig: map[string]any{
+			"type": "object",
+		},
+	}, nil)
+	assert.NilError(t, err)
+
+	createGroupFn := func() string {
+		t.Helper()
+
+		group, err := suite.Client.API.CreateGroup(ctx, testclient.CreateGroupInput{
+			Name: th.RandomName(t),
+		})
+		assert.NilError(t, err)
+
+		return group.CreateGroup.Group.ID
+	}
+
+	editorGroupID := createGroupFn()
+	viewerGroupID := createGroupFn()
+	blockedGroupID := createGroupFn()
+
+	platform, err := suite.Client.API.CreatePlatform(ctx, testclient.CreatePlatformInput{
+		Name: th.RandomName(t),
+	}, nil, nil, nil)
+	assert.NilError(t, err)
+
+	holder, err := suite.Client.API.CreateIdentityHolder(ctx, testclient.CreateIdentityHolderInput{
+		FullName: th.RandomName(t),
+		Email:    "holder@example.com",
+	})
+	assert.NilError(t, err)
+
+	source, err := suite.Client.API.CreateAssessment(ctx, testclient.CreateAssessmentInput{
+		Name:       th.RandomName(t),
+		TemplateID: &template.CreateTemplate.Template.ID,
+		Tags: []string{
+			"annual",
+		},
+		EditorIDs: []string{
+			editorGroupID,
+		},
+		ViewerIDs: []string{
+			viewerGroupID,
+		},
+		BlockedGroupIDs: []string{
+			blockedGroupID,
+		},
+		PlatformIDs: []string{
+			platform.CreatePlatform.Platform.ID,
+		},
+		IdentityHolderIDs: []string{
+			holder.CreateIdentityHolder.IdentityHolder.ID,
+		},
+	})
+	assert.NilError(t, err)
+
+	created := createRecurringQuestionnaireTestCampaign(t, ctx, testclient.CreateCampaignInput{
+		AssessmentID: &source.CreateAssessment.Assessment.ID,
+	})
+	client, _ := createQuestionnaireEmailClient(t)
+
+	cloneID := sweepAndSendQuestionnaireCampaign(t, ctx, created.CreateCampaignWithTargets.Campaign.ID, time.Now().Add(-time.Hour), client)
+
+	result, err := suite.Client.API.GetAssessments(ctx, nil, nil, &testclient.AssessmentWhereInput{
+		IDIn: []string{
+			source.CreateAssessment.Assessment.ID,
+			cloneID,
+		},
+		TemplateID: &template.CreateTemplate.Template.ID,
+		TagsHas:    new("annual"),
+		HasEditorsWith: []*testclient.GroupWhereInput{
+			{
+				ID: &editorGroupID,
+			},
+		},
+		HasViewersWith: []*testclient.GroupWhereInput{
+			{
+				ID: &viewerGroupID,
+			},
+		},
+		HasBlockedGroupsWith: []*testclient.GroupWhereInput{
+			{
+				ID: &blockedGroupID,
+			},
+		},
+		HasPlatformsWith: []*testclient.PlatformWhereInput{
+			{
+				ID: &platform.CreatePlatform.Platform.ID,
+			},
+		},
+		HasIdentityHoldersWith: []*testclient.IdentityHolderWhereInput{
+			{
+				ID: &holder.CreateIdentityHolder.IdentityHolder.ID,
+			},
+		},
+	})
+	assert.NilError(t, err)
+	assert.Assert(t, is.Len(result.Assessments.Edges, 2))
+}
+
 func sweepAndSendQuestionnaireCampaign(t *testing.T, ctx context.Context, campaignID string, scheduledAt time.Time, client *email.Client) string {
 	t.Helper()
 

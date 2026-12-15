@@ -2294,6 +2294,21 @@ var EdgeAccessMap = map[string]map[string]EdgeAccess{"api_token": {"owner": {
 	SkipEditCheck:       false,
 	CheckViewAccess:     false,
 	HasSystemOwnedField: false,
+}, "assessment_editors": {
+	ObjectType:          "assessment",
+	SkipEditCheck:       false,
+	CheckViewAccess:     false,
+	HasSystemOwnedField: true,
+}, "assessment_blocked_groups": {
+	ObjectType:          "assessment",
+	SkipEditCheck:       false,
+	CheckViewAccess:     false,
+	HasSystemOwnedField: true,
+}, "assessment_viewers": {
+	ObjectType:          "assessment",
+	SkipEditCheck:       false,
+	CheckViewAccess:     false,
+	HasSystemOwnedField: true,
 }, "procedure_editors": {
 	ObjectType:          "procedure",
 	SkipEditCheck:       false,

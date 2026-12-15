@@ -47064,6 +47064,18 @@ type GroupWhereInput struct {
 	HasCampaignViewers     *bool                 `json:"hasCampaignViewers,omitempty"`
 	HasCampaignViewersWith []*CampaignWhereInput `json:"hasCampaignViewersWith,omitempty"`
 
+	// "assessment_editors" edge predicates.
+	HasAssessmentEditors     *bool                   `json:"hasAssessmentEditors,omitempty"`
+	HasAssessmentEditorsWith []*AssessmentWhereInput `json:"hasAssessmentEditorsWith,omitempty"`
+
+	// "assessment_blocked_groups" edge predicates.
+	HasAssessmentBlockedGroups     *bool                   `json:"hasAssessmentBlockedGroups,omitempty"`
+	HasAssessmentBlockedGroupsWith []*AssessmentWhereInput `json:"hasAssessmentBlockedGroupsWith,omitempty"`
+
+	// "assessment_viewers" edge predicates.
+	HasAssessmentViewers     *bool                   `json:"hasAssessmentViewers,omitempty"`
+	HasAssessmentViewersWith []*AssessmentWhereInput `json:"hasAssessmentViewersWith,omitempty"`
+
 	// "procedure_editors" edge predicates.
 	HasProcedureEditors     *bool                  `json:"hasProcedureEditors,omitempty"`
 	HasProcedureEditorsWith []*ProcedureWhereInput `json:"hasProcedureEditorsWith,omitempty"`
@@ -48539,6 +48551,63 @@ func (i *GroupWhereInput) P() (predicate.Group, error) {
 			with = append(with, p)
 		}
 		predicates = append(predicates, group.HasCampaignViewersWith(with...))
+	}
+	if i.HasAssessmentEditors != nil {
+		p := group.HasAssessmentEditors()
+		if !*i.HasAssessmentEditors {
+			p = group.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasAssessmentEditorsWith) > 0 {
+		with := make([]predicate.Assessment, 0, len(i.HasAssessmentEditorsWith))
+		with = append(with, assessment.DeletedAtIsNil())
+		for _, w := range i.HasAssessmentEditorsWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasAssessmentEditorsWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, group.HasAssessmentEditorsWith(with...))
+	}
+	if i.HasAssessmentBlockedGroups != nil {
+		p := group.HasAssessmentBlockedGroups()
+		if !*i.HasAssessmentBlockedGroups {
+			p = group.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasAssessmentBlockedGroupsWith) > 0 {
+		with := make([]predicate.Assessment, 0, len(i.HasAssessmentBlockedGroupsWith))
+		with = append(with, assessment.DeletedAtIsNil())
+		for _, w := range i.HasAssessmentBlockedGroupsWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasAssessmentBlockedGroupsWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, group.HasAssessmentBlockedGroupsWith(with...))
+	}
+	if i.HasAssessmentViewers != nil {
+		p := group.HasAssessmentViewers()
+		if !*i.HasAssessmentViewers {
+			p = group.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasAssessmentViewersWith) > 0 {
+		with := make([]predicate.Assessment, 0, len(i.HasAssessmentViewersWith))
+		with = append(with, assessment.DeletedAtIsNil())
+		for _, w := range i.HasAssessmentViewersWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasAssessmentViewersWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, group.HasAssessmentViewersWith(with...))
 	}
 	if i.HasProcedureEditors != nil {
 		p := group.HasProcedureEditors()
