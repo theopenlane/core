@@ -489,7 +489,7 @@ func CreateDefaultOrgModulesProductsPrices(ctx context.Context, db *ent.Client, 
 		var monthlyPrice *catalog.Price
 
 		for _, price := range mod.Billing.Prices {
-			if price.Interval == "month" {
+			if price.Interval == entitlements.PriceIntervalMonth {
 				monthlyPrice = &price
 				break
 			}

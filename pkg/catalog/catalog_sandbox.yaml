@@ -11,14 +11,19 @@ modules:
         unit_amount: 0
         nickname: base_module_monthly
         lookup_key: base_module_monthly
-        price_id: price_1S3qXEJIzM4Pa2Zc3bZXrIC8
+        price_id: price_1RnPMmQsIOtQgZAIywN4pEcD
+      - interval: quarter
+        unit_amount: 0
+        nickname: base_module_quarterly
+        lookup_key: base_module_quarterly
+        price_id: price_1Ulcn4QsIOtQgZAIZrQtPazs
       - interval: year
         unit_amount: 0
         nickname: base_module_free
         lookup_key: base_module_free
-        price_id: price_1S3qXEJIzM4Pa2ZcYaKVbHkk
+        price_id: price_1RnPMnQsIOtQgZAIQuMmMN2Q
     audience: public
-    product_id: prod_Szq52Y33Hzvxc6
+    product_id: prod_Sir4DHmlTwNTLu
     personal_org: true
     include_with_trial: true
   compliance_module:
@@ -32,16 +37,21 @@ modules:
         unit_amount: 45000
         nickname: price_compliance_monthly
         lookup_key: price_compliance_monthly
-        price_id: price_1S3qX6JIzM4Pa2ZcRtuinRdG
+        price_id: price_1RnPMrQsIOtQgZAIdAF1TY4c
+      - interval: quarter
+        unit_amount: 135000
+        nickname: price_compliance_quarterly
+        lookup_key: price_compliance_quarterly
+        price_id: price_1Ulcn6QsIOtQgZAIsklMizPF
       - interval: year
         unit_amount: 500000
         nickname: price_compliance_annually
         lookup_key: price_compliance_annually
-        price_id: price_1S3qX7JIzM4Pa2ZchMVxiS1l
+        price_id: price_1RnPMsQsIOtQgZAILrkvLDq7
     audience: public
     usage:
       evidence_storage_gb: 25000
-    product_id: prod_SzqDyAvxP2D7fA
+    product_id: prod_Sir43Od2PyTiua
     include_with_trial: true
   entity_management_module:
     display_name: Vendor Risk Management
@@ -54,14 +64,19 @@ modules:
         unit_amount: 20000
         nickname: price_entity_monthly
         lookup_key: price_entity_monthly
-        price_id: price_1S3qX8JIzM4Pa2ZcQNF64Nta
+        price_id: price_1RnPMwQsIOtQgZAIDWYFRS6y
+      - interval: quarter
+        unit_amount: 60000
+        nickname: price_entity_quarterly
+        lookup_key: price_entity_quarterly
+        price_id: price_1Ulcn9QsIOtQgZAI3P74wWi9
       - interval: year
         unit_amount: 200000
         nickname: price_vendor_annually
         lookup_key: price_vendor_annually
-        price_id: price_1S3qX9JIzM4Pa2ZcNFO9ciiV
+        price_id: price_1RnPMxQsIOtQgZAIFfvIL8sY
     audience: private
-    product_id: prod_SzqDiFERRVzRmP
+    product_id: prod_Sir5QyuCjNUQpt
   registry_module:
     display_name: Registry
     lookup_key: registry_module
@@ -73,14 +88,19 @@ modules:
         unit_amount: 0
         nickname: price_registry_monthly
         lookup_key: price_registry_monthly
-        price_id: price_1Tm59FJIzM4Pa2ZcgKUBWL8L
+        price_id: price_1UC2o2QsIOtQgZAI3D8ypblG
+      - interval: quarter
+        unit_amount: 0
+        nickname: price_registry_quarterly
+        lookup_key: price_registry_quarterly
+        price_id: price_1UlcnBQsIOtQgZAI5IVOPOpB
       - interval: year
         unit_amount: 0
         nickname: price_registry_annually
         lookup_key: price_registry_annually
-        price_id: price_1Tm59FJIzM4Pa2Zctv6XeooE
+        price_id: price_1UC2o3QsIOtQgZAIgDzazGK7
     audience: private
-    product_id: prod_UlcOm2q6nv0DJC
+    product_id: prod_VCRhBFY52Bon6y
   trust_center_module:
     display_name: Trust Center
     lookup_key: trust_center_module
@@ -92,14 +112,19 @@ modules:
         unit_amount: 30000
         nickname: price_trustcenter_monthly
         lookup_key: price_trustcenter_monthly
-        price_id: price_1S3qXAJIzM4Pa2Zc61jfLMe9
+        price_id: price_1RnPN1QsIOtQgZAI2Cw2Xu1D
+      - interval: quarter
+        unit_amount: 90000
+        nickname: price_trustcenter_quarterly
+        lookup_key: price_trustcenter_quarterly
+        price_id: price_1UlcnEQsIOtQgZAIakckWkAp
       - interval: year
         unit_amount: 300000
         nickname: price_trustcenter_annually
         lookup_key: price_trustcenter_annually
-        price_id: price_1S3qXBJIzM4Pa2Zcq3Y0vzDa
+        price_id: price_1RnPN3QsIOtQgZAIFosQfSx3
     audience: public
-    product_id: prod_SzqDywr83XkXk5
+    product_id: prod_Sir5icUIPdUDFp
     include_with_trial: true
   vulnerability_management_module:
     display_name: Vulnerability Tracking and Management
@@ -112,14 +137,19 @@ modules:
         unit_amount: 10000
         nickname: price_vulnerability_mgmt_monthly
         lookup_key: price_vulnerability_mgmt_monthly
-        price_id: price_1S3qXCJIzM4Pa2ZcYODHbvop
+        price_id: price_1RnPN6QsIOtQgZAIOWKE8EaG
+      - interval: quarter
+        unit_amount: 30000
+        nickname: price_vulnerability_mgmt_quarterly
+        lookup_key: price_vulnerability_mgmt_quarterly
+        price_id: price_1UlcnGQsIOtQgZAIYadFbARb
       - interval: year
         unit_amount: 100000
         nickname: price_vulnerability_mgmt_annually
         lookup_key: price_vulnerability_mgmt_annually
-        price_id: price_1S3qXCJIzM4Pa2ZcViTlqrmK
+        price_id: price_1RnPN8QsIOtQgZAIWSe48kGN
     audience: private
-    product_id: prod_SzpzB3d9rAjrb3
+    product_id: prod_Sir5ZkrfKbKZ7h
 addons:
   assessment_custom_domain_addon:
     display_name: Questionnaire custom domain
@@ -132,14 +162,19 @@ addons:
         unit_amount: 2500
         nickname: price_questionnaire_custom_domain_monthly
         lookup_key: price_assessment_custom_domain_monthly
-        price_id: price_1UQvl2JIzM4Pa2ZcAdAEbinC
+        price_id: price_1UQvgoQsIOtQgZAIzMjTPRpM
+      - interval: quarter
+        unit_amount: 7500
+        nickname: price_questionnaire_custom_domain_quarterly
+        lookup_key: price_assessment_custom_domain_quarterly
+        price_id: price_1Ulcv4QsIOtQgZAIkeGBTpgx
       - interval: year
         unit_amount: 27000
         nickname: price_questionnaire_custom_domain_yearly
         lookup_key: price_assessment_custom_domain_yearly
-        price_id: price_1UQvl2JIzM4Pa2Zcy9JuYGrz
+        price_id: price_1UQvgpQsIOtQgZAI4GdBfjg1
     audience: private
-    product_id: prod_VRKVWuKkT9FOGT
+    product_id: prod_VRKNNKZtQpAhbQ
   branding_assessment_addon:
     display_name: Assessment Branding
     lookup_key: branding_assessment_addon
@@ -151,14 +186,19 @@ addons:
         unit_amount: 2500
         nickname: price_assessment_branding_monthly
         lookup_key: price_branding_assessment_monthly
-        price_id: price_1UUviHJIzM4Pa2ZcrMIuRkBA
+        price_id: price_1UUs5OQsIOtQgZAIIP8GDD5I
+      - interval: quarter
+        unit_amount: 7500
+        nickname: price_assessment_branding_quarterly
+        lookup_key: price_branding_assessment_quarterly
+        price_id: price_1Ulcv9QsIOtQgZAIrUF8R7lU
       - interval: year
         unit_amount: 27000
         nickname: price_assessment_branding_annually
         lookup_key: price_branding_assessment_yearly
-        price_id: price_1UUviIJIzM4Pa2ZctSKiPEBP
+        price_id: price_1UUs5PQsIOtQgZAI02bUrlOb
     audience: public
-    product_id: prod_VVxdpnZhQfO5lM
+    product_id: prod_VVttJVxGREBMEY
   branding_trustcenter_addon:
     display_name: Trustcenter Branding
     lookup_key: branding_trustcenter_addon
@@ -170,14 +210,19 @@ addons:
         unit_amount: 2500
         nickname: price_trustcenter_branding_monthly
         lookup_key: price_branding_trustcenter_monthly
-        price_id: price_1UQvl5JIzM4Pa2ZcohBfcn2z
+        price_id: price_1UQvggQsIOtQgZAI5jX6QPc8
+      - interval: quarter
+        unit_amount: 7500
+        nickname: price_trustcenter_branding_quarterly
+        lookup_key: price_branding_trustcenter_quarterly
+        price_id: price_1Ulcv6QsIOtQgZAIObkywJCd
       - interval: year
         unit_amount: 27000
         nickname: price_trustcenter_branding_annually
         lookup_key: price_branding_trustcenter_yearly
-        price_id: price_1UQvl6JIzM4Pa2ZcSzpwqgEA
+        price_id: price_1UQvggQsIOtQgZAINTei0miD
     audience: public
-    product_id: prod_VRKVprEOFUrczE
+    product_id: prod_VRHA5OQbmXLxvx
   domain_scanning_addon:
     display_name: Domain and Vulnerability Scanning
     lookup_key: domain_scanning_addon
@@ -189,14 +234,19 @@ addons:
         unit_amount: 10000
         nickname: domain_scan_monthly
         lookup_key: domain_scan_monthly
-        price_id: price_1S3qXLJIzM4Pa2ZcYRPuLSoJ
+        price_id: price_1RnPNBQsIOtQgZAImWlQr0gc
+      - interval: quarter
+        unit_amount: 30000
+        nickname: domain_scan_quarterly
+        lookup_key: domain_scan_quarterly
+        price_id: price_1UlcvCQsIOtQgZAIn22J8NJR
       - interval: year
         unit_amount: 100000
         nickname: domain_scan_annually
         lookup_key: domain_scan_annually
-        price_id: price_1S3qXLJIzM4Pa2Zc8Y6fRo5x
+        price_id: price_1RnPNDQsIOtQgZAII2FicFRM
     audience: private
-    product_id: prod_SzqDWb1fSmvyXC
+    product_id: prod_Sir5sZmMkwJadw
   extra_evidence_storage_addon:
     display_name: Additional Evidence Storage (100GB)
     lookup_key: extra_evidence_storage_addon
@@ -210,9 +260,16 @@ addons:
         lookup_key: extra_evidence_storage_100gb
         metadata:
           increment_gb: "100"
-        price_id: price_1S3qXFJIzM4Pa2ZcUKyDYErM
+        price_id: price_1RnPNGQsIOtQgZAIvgnH6EGi
+      - interval: quarter
+        unit_amount: 3000
+        nickname: extra_evidence_storage_100gb_quarterly
+        lookup_key: extra_evidence_storage_100gb_quarterly
+        metadata:
+          increment_gb: "100"
+        price_id: price_1UlcvEQsIOtQgZAIMZNSkSOT
     audience: private
-    product_id: prod_SzqDCzuPVc6Lrn
+    product_id: prod_Sir59RpF5oXO5U
   mcp_addon:
     display_name: MCP Server
     lookup_key: mcp_addon
@@ -224,14 +281,19 @@ addons:
         unit_amount: 0
         nickname: price_mcp_monthly
         lookup_key: price_mcp_monthly
-        price_id: price_1UlHFuJIzM4Pa2Zcm4atLdUj
+        price_id: price_1UlcnUQsIOtQgZAI0zAMrcGS
+      - interval: quarter
+        unit_amount: 0
+        nickname: price_mcp_quarterly
+        lookup_key: price_mcp_quarterly
+        price_id: price_1UlcvGQsIOtQgZAImvqwkByX
       - interval: year
         unit_amount: 0
         nickname: price_mcp_annually
         lookup_key: price_mcp_annually
-        price_id: price_1UlHFuJIzM4Pa2ZcNU5l18Yw
+        price_id: price_1UlcnUQsIOtQgZAI6jtx1V6m
     audience: beta
-    product_id: prod_VmqxsE17aI5HFT
+    product_id: prod_VnDDiqiLVOTxHp
   policy_management_addon:
     display_name: Policy and Procedure Management
     lookup_key: policy_management_addon
@@ -243,14 +305,19 @@ addons:
         unit_amount: 1000
         nickname: price_policy_mgmt_monthly
         lookup_key: price_policy_mgmt_monthly
-        price_id: price_1S3qXHJIzM4Pa2ZcWKG6pb5z
+        price_id: price_1RnPNKQsIOtQgZAIBlQEWIvR
+      - interval: quarter
+        unit_amount: 3000
+        nickname: price_policy_mgmt_quarterly
+        lookup_key: price_policy_mgmt_quarterly
+        price_id: price_1UlcvJQsIOtQgZAIBPO8aNox
       - interval: month
         unit_amount: 10000
         nickname: price_policy_mgmt_annually
         lookup_key: price_policy_mgmt_annually
-        price_id: price_1S3qXHJIzM4Pa2Zcjl8y3TWX
+        price_id: price_1RnPNLQsIOtQgZAISH7iKY8K
     audience: beta
-    product_id: prod_SzqDMmZeWJiUDm
+    product_id: prod_Sir59lIzlGXEeQ
   risk_management_addon:
     display_name: Risk Management
     lookup_key: risk_management_addon
@@ -262,14 +329,19 @@ addons:
         unit_amount: 1000
         nickname: price_risk_mgmt_monthly
         lookup_key: price_risk_mgmt_monthly
-        price_id: price_1S3qXJJIzM4Pa2Zcl4Vn7Gc6
+        price_id: price_1RnPNOQsIOtQgZAIBj29WWvu
+      - interval: quarter
+        unit_amount: 3000
+        nickname: price_risk_mgmt_quarterly
+        lookup_key: price_risk_mgmt_quarterly
+        price_id: price_1UlcvLQsIOtQgZAIYeHTRY1z
       - interval: year
         unit_amount: 10000
         nickname: price_risk_mgmt_annually
         lookup_key: price_risk_mgmt_annually
-        price_id: price_1S3qXJJIzM4Pa2Zc0V7TvS0A
+        price_id: price_1RnPNQQsIOtQgZAIaoA1EEYR
     audience: beta
-    product_id: prod_SzqDvmryWdfvr7
+    product_id: prod_Sir5v8JKCLB3mf
   workflow_addon:
     display_name: Workflow Automation
     lookup_key: workflow_addon
@@ -280,12 +352,17 @@ addons:
         unit_amount: 5000
         nickname: price_workflow_monthly
         lookup_key: price_workflow_monthly
-        price_id: price_1UQBQwJIzM4Pa2ZcEH0cTcCK
+        price_id: price_1UQ8aAQsIOtQgZAISjq1uT1D
+      - interval: quarter
+        unit_amount: 15000
+        nickname: price_workflow_quarterly
+        lookup_key: price_workflow_quarterly
+        price_id: price_1UlcvOQsIOtQgZAIQzWMPJJw
       - interval: year
         unit_amount: 54000
         nickname: price_workflow_annually
         lookup_key: price_workflow_annually
-        price_id: price_1UQCbUJIzM4Pa2Zceo2OxN0l
+        price_id: price_1UQRirQsIOtQgZAII7fr8aL6
     audience: private
-    product_id: prod_VR3Yf3aDYWFdDm
+    product_id: prod_VR0b3U0Wy2fbRH
     include_with_trial: true

@@ -66,6 +66,42 @@ func TestFindPriceForProductByAttributes(t *testing.T) {
 	assert.Check(t, is.DeepEqual(price, found))
 }
 
+func TestFindQuarterlyPrice(t *testing.T) {
+	monthly := &stripe.Price{
+		ID: "price_monthly",
+		Product: &stripe.Product{
+			ID: "prod_1",
+		},
+		Recurring: &stripe.PriceRecurring{
+			Interval:      stripe.PriceRecurringIntervalMonth,
+			IntervalCount: 1,
+		},
+	}
+
+	quarterly := &stripe.Price{
+		ID:      "price_quarterly",
+		Product: monthly.Product,
+		Recurring: &stripe.PriceRecurring{
+			Interval:      stripe.PriceRecurringIntervalMonth,
+			IntervalCount: 3,
+		},
+	}
+
+	sc, _ := setupPriceClient([]*stripe.Price{monthly, quarterly}, nil)
+	ctx := context.Background()
+
+	found, err := sc.FindPriceForProduct(ctx, "prod_1", "", 0, "", entitlements.PriceIntervalQuarter, "", "", nil)
+
+	assert.NilError(t, err)
+	assert.Assert(t, is.DeepEqual(quarterly, found))
+
+	prices := sc.GetPricesMapped(ctx)
+
+	assert.Assert(t, is.Len(prices, 2))
+	assert.Check(t, is.Equal(entitlements.PriceIntervalMonth, prices[0].Interval))
+	assert.Check(t, is.Equal(entitlements.PriceIntervalQuarter, prices[1].Interval))
+}
+
 func TestFindPriceForProductNoMatch(t *testing.T) {
 	ctx := context.Background()
 	price := &stripe.Price{ID: "price_1", LookupKey: "basic", Product: &stripe.Product{ID: "prod_1"}}

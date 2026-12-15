@@ -12,17 +12,47 @@ const MigrateToKey = "migrate_to"
 // UpsellToKey is the metadata key used to denote the price that another price should upsell into
 const UpsellToKey = "upsell_to"
 
+const (
+	PriceIntervalMonth   = "month"
+	PriceIntervalQuarter = "quarter"
+	monthsPerQuarter     = 3
+)
+
+func buildRecurringPriceParams(interval string) *stripe.PriceCreateRecurringParams {
+	if interval == PriceIntervalQuarter {
+		return &stripe.PriceCreateRecurringParams{
+			Interval:      stripe.String(PriceIntervalMonth),
+			IntervalCount: stripe.Int64(monthsPerQuarter),
+		}
+	}
+
+	return &stripe.PriceCreateRecurringParams{
+		Interval: stripe.String(interval),
+	}
+}
+
+// ParsePriceInterval returns the catalog interval for a recurring Stripe price.
+func ParsePriceInterval(p *stripe.PriceRecurring) string {
+	if p == nil {
+		return ""
+	}
+
+	if p.Interval == stripe.PriceRecurringIntervalMonth && p.IntervalCount == monthsPerQuarter {
+		return PriceIntervalQuarter
+	}
+
+	return string(p.Interval)
+}
+
 // CreatePrice a price for a product in stripe
 func (sc *StripeClient) CreatePrice(ctx context.Context, productID string, unitAmount int64, currency, interval, nickname, lookupKey string, metadata map[string]string) (*stripe.Price, error) {
 	params := &stripe.PriceCreateParams{
 		Product:    stripe.String(productID),
 		UnitAmount: new(unitAmount),
 		Currency:   stripe.String(currency),
-		Recurring: &stripe.PriceCreateRecurringParams{
-			Interval: stripe.String(interval),
-		},
-		Nickname:  stripe.String(nickname),
-		LookupKey: stripe.String(lookupKey),
+		Recurring:  buildRecurringPriceParams(interval),
+		Nickname:   stripe.String(nickname),
+		LookupKey:  stripe.String(lookupKey),
 	}
 
 	if len(metadata) > 0 {
@@ -75,7 +105,7 @@ func (sc *StripeClient) GetPricesMapped(ctx context.Context) (prices []Price) {
 			ID:        priceData.ID,
 			Price:     float64(priceData.UnitAmount) / 100, //nolint:mnd
 			ProductID: priceData.Product.ID,
-			Interval:  string(priceData.Recurring.Interval),
+			Interval:  ParsePriceInterval(priceData.Recurring),
 		})
 	}
 
@@ -176,10 +206,8 @@ func (sc *StripeClient) FindPriceForProduct(ctx context.Context, productID, pric
 			continue
 		}
 
-		if interval != "" {
-			if p.Recurring == nil || string(p.Recurring.Interval) != interval {
-				continue
-			}
+		if interval != "" && ParsePriceInterval(p.Recurring) != interval {
+			continue
 		}
 
 		if unitAmount != 0 && p.UnitAmount != unitAmount {
