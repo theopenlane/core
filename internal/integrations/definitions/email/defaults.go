@@ -1,7 +1,7 @@
 package email
 
 import (
-	"encoding/json"
+	"github.com/theopenlane/utils/jsonx"
 
 	"github.com/theopenlane/core/common/models"
 )
@@ -41,22 +41,21 @@ func orgCopyright(org OrgDefaults) string {
 	return "© {{ .year }} " + org.DisplayName
 }
 
-// schemaProperties is the subset of a JSON schema needed to read its top-level property names
-type schemaProperties struct {
-	Properties map[string]json.RawMessage `json:"properties"`
-}
-
 // DefaultValues returns organization-sourced form defaults for the keys present in the dispatcher's config schema
 func DefaultValues(d Dispatcher, org OrgDefaults) (map[string]any, error) {
-	var schema schemaProperties
-	if err := json.Unmarshal(d.Registration().Input.Schema, &schema); err != nil {
+	root, _, err := jsonx.SchemaRoot(d.Registration().Input.Schema)
+	if err != nil {
 		return nil, err
 	}
 
 	values := map[string]any{}
 
+	if root.Properties == nil {
+		return values, nil
+	}
+
 	for key, source := range orgDefaultKeys {
-		if _, ok := schema.Properties[key]; !ok {
+		if _, ok := root.Properties.Get(key); !ok {
 			continue
 		}
 
