@@ -4,10 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"slices"
 	"strings"
 
-	"github.com/samber/lo"
 	"github.com/theopenlane/newman"
 
 	"github.com/theopenlane/iam/tokens"
@@ -180,7 +178,7 @@ func sendQuestionnaireToRecipient(ctx context.Context, req types.OperationReques
 // questionnairePayload merges the template defaults with the per-send fields
 // system keys are dropped from the defaults so a template cannot change the recipient, questionnaire, or access link
 func questionnairePayload(dispatch questionnaireDispatch, input QuestionnaireAuthEmail) (json.RawMessage, error) {
-	defaults := lo.OmitByKeys(dispatch.defaults, slices.Concat(baseSystemKeys, questionnaireAccess.SystemKeys))
+	defaults := AuthoredDefaults(dispatch.defaults, questionnaireAccess.SystemKeys...)
 
 	return templatekit.BuildDispatchPayload(defaults, dispatch.overlay, input)
 }

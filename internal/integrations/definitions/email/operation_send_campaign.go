@@ -223,6 +223,7 @@ func renderCampaignMessages(ctx context.Context, client *Client, dispatcher Disp
 	messages := make([]*newman.EmailMessage, 0, len(targets))
 	targetIDs := make([]string, 0, len(targets))
 	failed := 0
+	defaults = AuthoredDefaults(defaults)
 
 	for _, target := range targets {
 		first, last := splitFullName(target.FullName)
