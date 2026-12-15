@@ -248,6 +248,62 @@ func (ec *executionContext) fieldContext_CampaignTestEmailPayload_skippedCount(_
 
 // region    **************************** input.gotpl *****************************
 
+func (ec *executionContext) unmarshalInputCampaignTestRecipientInput(ctx context.Context, obj any) (model.CampaignTestRecipientInput, error) {
+	var it model.CampaignTestRecipientInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"email", "firstName", "lastName"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "email":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("email"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Email = data
+		case "firstName":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("firstName"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.FirstName = data
+		case "lastName":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("lastName"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.LastName = data
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalCampaignTestRecipientInput unmarshals raw into the CampaignTestRecipientInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalCampaignTestRecipientInput(ctx context.Context, raw any) (model.CampaignTestRecipientInput, error) {
+	var out model.CampaignTestRecipientInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "CampaignTestRecipientInput", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputCreateCampaignWithTargetsInput(ctx context.Context, obj any) (model.CreateCampaignWithTargetsInput, error) {
 	var it model.CreateCampaignWithTargetsInput
 	if obj == nil {
@@ -413,7 +469,7 @@ func (ec *executionContext) unmarshalInputSendCampaignTestEmailInput(ctx context
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"campaignID", "emails"}
+	fieldsInOrder := [...]string{"campaignID", "emails", "recipients"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -429,11 +485,18 @@ func (ec *executionContext) unmarshalInputSendCampaignTestEmailInput(ctx context
 			it.CampaignID = data
 		case "emails":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("emails"))
-			data, err := ec.unmarshalNString2ᚕstringᚄ(ctx, v)
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.Emails = data
+		case "recipients":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("recipients"))
+			data, err := ec.unmarshalOCampaignTestRecipientInput2ᚕᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋgraphapiᚋmodelᚐCampaignTestRecipientInputᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Recipients = data
 		}
 	}
 	return it, nil
@@ -611,6 +674,11 @@ func (ec *executionContext) marshalNCampaignTestEmailPayload2ᚖgithubᚗcomᚋt
 	return ec._CampaignTestEmailPayload(ctx, sel, v)
 }
 
+func (ec *executionContext) unmarshalNCampaignTestRecipientInput2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋgraphapiᚋmodelᚐCampaignTestRecipientInput(ctx context.Context, v any) (*model.CampaignTestRecipientInput, error) {
+	res, err := ec.unmarshalInputCampaignTestRecipientInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) unmarshalNCreateCampaignWithTargetsInput2githubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋgraphapiᚋmodelᚐCreateCampaignWithTargetsInput(ctx context.Context, v any) (model.CreateCampaignWithTargetsInput, error) {
 	res, err := ec.unmarshalInputCreateCampaignWithTargetsInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -629,6 +697,23 @@ func (ec *executionContext) unmarshalNResendCampaignIncompleteInput2githubᚗcom
 func (ec *executionContext) unmarshalNSendCampaignTestEmailInput2githubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋgraphapiᚋmodelᚐSendCampaignTestEmailInput(ctx context.Context, v any) (model.SendCampaignTestEmailInput, error) {
 	res, err := ec.unmarshalInputSendCampaignTestEmailInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalOCampaignTestRecipientInput2ᚕᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋgraphapiᚋmodelᚐCampaignTestRecipientInputᚄ(ctx context.Context, v any) ([]*model.CampaignTestRecipientInput, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]*model.CampaignTestRecipientInput, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNCampaignTestRecipientInput2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋgraphapiᚋmodelᚐCampaignTestRecipientInput(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
 }
 
 // endregion ***************************** type.gotpl *****************************

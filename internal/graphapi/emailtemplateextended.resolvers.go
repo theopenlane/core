@@ -28,6 +28,13 @@ func (r *queryResolver) EmailTemplateCatalog(ctx context.Context) (*model.EmailT
 
 	sharedVariables := email.TemplateVariables()
 
+	orgDefaults, err := catalogOrgDefaults(ctx)
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed loading organization defaults for template catalog")
+
+		return nil, err
+	}
+
 	entries := make([]*model.EmailTemplateCatalogEntry, 0, len(dispatchers))
 	for _, d := range dispatchers {
 		reg := d.Registration()
@@ -53,6 +60,13 @@ func (r *queryResolver) EmailTemplateCatalog(ctx context.Context) (*model.EmailT
 			return nil, err
 		}
 
+		defaultValues, err := email.DefaultValues(d, orgDefaults)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Str("key", reg.Name).Msg("failed building catalog default values")
+
+			return nil, err
+		}
+
 		// preview failures must not break the catalog listing; an empty preview is acceptable
 		htmlPreview, _ := email.RenderCatalogPreview(ctx, emailClient, d, nil)
 
@@ -63,6 +77,7 @@ func (r *queryResolver) EmailTemplateCatalog(ctx context.Context) (*model.EmailT
 			UISchema:      uiSchema,
 			Variables:     catalogVariables(sharedVariables, d.TemplateVariables()),
 			ExampleValues: exampleValues,
+			DefaultValues: defaultValues,
 			HTMLPreview:   htmlPreview,
 		})
 	}

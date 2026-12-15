@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/theopenlane/newman"
@@ -37,11 +38,28 @@ type CampaignDispatchInput struct {
 	IncludeOverdue bool `json:"includeOverdue,omitempty" jsonschema:"description=Whether overdue targets should be included"`
 }
 
+// CampaignTestRecipient identifies the recipient of a single test campaign send
+type CampaignTestRecipient struct {
+	// TestEmail dispatches a single test message without creating or updating campaign targets
+	TestEmail string `json:"testEmail,omitempty" jsonschema:"description=Recipient email for a test campaign send"`
+	// TestFirstName is the first name rendered for the test recipient
+	TestFirstName string `json:"testFirstName,omitempty" jsonschema:"description=Recipient first name for a test campaign send"`
+	// TestLastName is the last name rendered for the test recipient
+	TestLastName string `json:"testLastName,omitempty" jsonschema:"description=Recipient last name for a test campaign send"`
+}
+
+// testTarget returns a stand-in campaign target for the test recipient, never persisted
+func (r CampaignTestRecipient) testTarget() *generated.CampaignTarget {
+	return &generated.CampaignTarget{
+		Email:    r.TestEmail,
+		FullName: strings.TrimSpace(r.TestFirstName + " " + r.TestLastName),
+	}
+}
+
 // SendBrandedCampaignRequest is the operation config for dispatching a branded email campaign
 type SendBrandedCampaignRequest struct {
 	CampaignDispatchInput
-	// TestEmail dispatches a single test message without creating or updating campaign targets
-	TestEmail string `json:"testEmail,omitempty" jsonschema:"description=Recipient email for a test campaign send"`
+	CampaignTestRecipient
 }
 
 // SendBrandedCampaign dispatches templated branded emails to all pending campaign targets
@@ -139,7 +157,7 @@ func sendBrandedCampaignTestEmail(ctx context.Context, db *generated.Client, cli
 
 	template := camp.Edges.EmailTemplate
 
-	messages, _, renderFailed := renderMessagesForCampaign(ctx, client, dispatcher, camp, template, campaignOverlay(camp), []*generated.CampaignTarget{{Email: cfg.TestEmail}})
+	messages, _, renderFailed := renderMessagesForCampaign(ctx, client, dispatcher, camp, template, campaignOverlay(camp), []*generated.CampaignTarget{cfg.testTarget()})
 	if renderFailed > 0 || len(messages) == 0 {
 		logx.FromContext(ctx).Error().Str("campaign_id", camp.ID).Msg("failed rendering campaign test email")
 
@@ -205,6 +223,7 @@ func renderCampaignMessages(ctx context.Context, client *Client, dispatcher Disp
 	messages := make([]*newman.EmailMessage, 0, len(targets))
 	targetIDs := make([]string, 0, len(targets))
 	failed := 0
+	defaults = AuthoredDefaults(defaults)
 
 	for _, target := range targets {
 		first, last := splitFullName(target.FullName)
