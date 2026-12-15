@@ -121,6 +121,12 @@ func (_u *UserHistoryUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if _u.mutation.SubCleared() {
 		_spec.ClearField(userhistory.FieldSub, field.TypeString)
 	}
+	if _u.mutation.GoogleUserIDCleared() {
+		_spec.ClearField(userhistory.FieldGoogleUserID, field.TypeString)
+	}
+	if _u.mutation.GithubUserIDCleared() {
+		_spec.ClearField(userhistory.FieldGithubUserID, field.TypeString)
+	}
 	if _u.mutation.RoleCleared() {
 		_spec.ClearField(userhistory.FieldRole, field.TypeEnum)
 	}
@@ -280,6 +286,12 @@ func (_u *UserHistoryUpdateOne) sqlSave(ctx context.Context) (_node *UserHistory
 	}
 	if _u.mutation.SubCleared() {
 		_spec.ClearField(userhistory.FieldSub, field.TypeString)
+	}
+	if _u.mutation.GoogleUserIDCleared() {
+		_spec.ClearField(userhistory.FieldGoogleUserID, field.TypeString)
+	}
+	if _u.mutation.GithubUserIDCleared() {
+		_spec.ClearField(userhistory.FieldGithubUserID, field.TypeString)
 	}
 	if _u.mutation.RoleCleared() {
 		_spec.ClearField(userhistory.FieldRole, field.TypeEnum)

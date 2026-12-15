@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
 
 	echo "github.com/theopenlane/echox"
@@ -39,17 +40,26 @@ func (h *Handler) OauthRegister(ctx echo.Context) error {
 	}
 
 	// verify the token provided to ensure the user is valid
-	if err := h.verifyClientToken(ctxWithToken, in.AuthProvider, tok, in.Email); err != nil {
+	providerUserID, err := h.verifyClientToken(ctxWithToken, in.AuthProvider, tok, in.Email)
+	if err != nil {
 		return h.InvalidInput(ctx, err)
 	}
 
+	// the account id comes from the provider, never from the request
+	in.ExternalUserID = providerUserID
+
 	// check if users exists and create if not, updates last seen of existing user
-	user, err := h.CheckAndCreateUser(ctxWithToken, in.Name, in.Email, enums.AuthProvider(strings.ToUpper(in.AuthProvider)), in.Image)
+	user, err := h.CheckAndCreateProviderUser(ctxWithToken, in.Name, in.Email, enums.AuthProvider(strings.ToUpper(in.AuthProvider)), providerUserID, in.Image)
 	if err != nil {
-		if errors.Is(err, entval.ErrEmailNotAllowed) {
+		switch {
+		case errors.Is(err, entval.ErrEmailNotAllowed):
 			logx.FromContext(reqCtx).Error().Err(err).Str("email", in.Email).Msg("email not allowed during registration")
 
 			return h.InvalidInput(ctx, err)
+		case errors.Is(err, ErrOauthAccountMismatch):
+			logx.FromContext(reqCtx).Error().Err(err).Str("email", in.Email).Msg("email linked to a different provider account")
+
+			return h.BadRequest(ctx, err)
 		}
 
 		return h.InternalServerError(ctx, ErrProcessingRequest)
@@ -116,19 +126,30 @@ func (h *Handler) OauthRegister(ctx echo.Context) error {
 	return h.Success(ctx, out)
 }
 
-// verifyClientToken verifies the provided access token from an external oauth2 provider is valid and matches the user's email
-// supported providers are Github and Google
-func (h *Handler) verifyClientToken(ctx context.Context, provider string, token *oauth2.Token, email string) error {
+// verifyClientToken verifies the provided access token from an external oauth2 provider is valid and matches the user's email,
+// returning the user's account id at the provider; supported providers are Github and Google
+func (h *Handler) verifyClientToken(ctx context.Context, provider string, token *oauth2.Token, email string) (string, error) {
 	switch strings.ToLower(provider) {
 	case githubProvider:
 		config := h.getGithubOauth2Config()
 		cc := github.ClientConfig{IsMock: h.IsTest}
 
-		return github.VerifyClientToken(ctx, token, config, email, &cc)
+		githubUser, err := github.VerifyClientToken(ctx, token, config, email, &cc)
+		if err != nil {
+			return "", err
+		}
+
+		return strconv.FormatInt(githubUser.GetID(), 10), nil
 	case googleProvider:
 		config := h.getGoogleOauth2Config()
-		return google.VerifyClientToken(ctx, token, config, email)
+
+		googleUser, err := google.VerifyClientToken(ctx, token, config, email)
+		if err != nil {
+			return "", err
+		}
+
+		return googleUser.Id, nil
 	default:
-		return ErrInvalidProvider
+		return "", ErrInvalidProvider
 	}
 }

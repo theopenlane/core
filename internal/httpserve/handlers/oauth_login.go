@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 
 	"golang.org/x/oauth2"
@@ -147,9 +148,14 @@ func (h *Handler) issueGoogleSession() http.Handler {
 		ctxWithToken := token.NewContextWithOauthTooToken(ctx, googleUser.Email)
 
 		// check if users exists and create if not
-		user, err := h.CheckAndCreateUser(ctxWithToken, googleUser.Name, googleUser.Email, enums.AuthProviderGoogle, googleUser.Picture)
+		user, err := h.CheckAndCreateProviderUser(ctxWithToken, googleUser.Name, googleUser.Email, enums.AuthProviderGoogle, googleUser.Id, googleUser.Picture)
 		if err != nil {
 			oauthLoginErrorWrapper(ctx, w, err, http.StatusInternalServerError)
+			return
+		}
+
+		if user.Edges.Setting.Status != enums.UserStatusActive {
+			oauthLoginErrorWrapper(ctx, w, ErrLoginFailed, http.StatusBadRequest)
 			return
 		}
 
@@ -224,18 +230,24 @@ func (h *Handler) issueGitHubSession() http.Handler {
 		}
 
 		ctxWithToken := token.NewContextWithOauthTooToken(ctx, *githubUser.Email)
+		githubUserID := strconv.FormatInt(githubUser.GetID(), 10)
 
 		// check if users exists and create if not, updates last seen of existing user
-		user, err := h.CheckAndCreateUser(ctxWithToken, *githubUser.Name, *githubUser.Email, enums.AuthProviderGitHub, *githubUser.AvatarURL)
+		user, err := h.CheckAndCreateProviderUser(ctxWithToken, githubUser.GetName(), *githubUser.Email, enums.AuthProviderGitHub, githubUserID, githubUser.GetAvatarURL())
 		if err != nil {
 			oauthLoginErrorWrapper(ctx, w, err, http.StatusInternalServerError)
 			return
 		}
 
+		if user.Edges.Setting.Status != enums.UserStatusActive {
+			oauthLoginErrorWrapper(ctx, w, ErrLoginFailed, http.StatusBadRequest)
+			return
+		}
+
 		oauthReq := models.OauthTokenRequest{
 			Email:            *githubUser.Email,
-			ExternalUserName: *githubUser.Login,
-			ExternalUserID:   fmt.Sprintf("%v", githubUser.ID),
+			ExternalUserName: githubUser.GetLogin(),
+			ExternalUserID:   githubUserID,
 			AuthProvider:     githubProvider,
 		}
 
@@ -298,8 +310,13 @@ func (h *Handler) validateRedirectURI(redirectURI string) error {
 		return ErrInvalidRedirectURI
 	}
 
-	// relative paths are always safe
+	// a relative path is safe only when rooted at a single slash: browsers resolve a
+	// leading // or /\ as another host, which would carry the session off site
 	if !parsed.IsAbs() {
+		if !strings.HasPrefix(redirectURI, "/") || strings.HasPrefix(redirectURI, "//") || strings.HasPrefix(redirectURI, `/\`) {
+			return ErrInvalidRedirectURI
+		}
+
 		return nil
 	}
 
@@ -320,7 +337,7 @@ func (h *Handler) validateRedirectURI(redirectURI string) error {
 func oauthLoginErrorWrapper(ctx context.Context, w http.ResponseWriter, err error, code int) {
 	logx.FromContext(ctx).Error().Err(err).Msg("error during oauth login")
 
-	if errors.Is(err, entval.ErrEmailNotAllowed) {
+	if errors.Is(err, entval.ErrEmailNotAllowed) || errors.Is(err, ErrOauthAccountMismatch) {
 		code = http.StatusBadRequest
 	}
 

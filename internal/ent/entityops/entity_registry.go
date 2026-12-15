@@ -11220,6 +11220,8 @@ func init() {
 		{Name: "display_name", Label: "DisplayName", Type: "string", MatchKey: true},
 		{Name: "email", Label: "Email", Type: "string", MatchKey: true},
 		{Name: "first_name", Label: "FirstName", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "github_user_id", Label: "GithubUserID", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "google_user_id", Label: "GoogleUserID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "last_login_provider", Label: "LastLoginProvider", Type: "enums.AuthProvider", Clearable: true},
 		{Name: "last_name", Label: "LastName", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "last_seen", Label: "LastSeen", Type: "time.Time", Clearable: true},

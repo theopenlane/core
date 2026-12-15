@@ -73,6 +73,8 @@ var (
 	ErrUnableToUnsubscribe = errors.New("could not unsubscribe")
 	// ErrMaxAttempts is returned when user has requested the max retry attempts to verify their email
 	ErrMaxAttempts = errors.New("max attempts verifying email address")
+	// ErrOauthAccountMismatch is returned when the email belongs to a user linked to a different account at the oauth provider
+	ErrOauthAccountMismatch = errors.New("email is linked to a different account at the oauth provider")
 	// ErrNoEmailFound is returned when using an oauth provider and the email address cannot be determined
 	ErrNoEmailFound = errors.New("no email found from oauth provider")
 	// ErrInvalidProvider is returned when registering a user with an unsupported oauth provider

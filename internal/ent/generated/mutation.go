@@ -301345,6 +301345,8 @@ type UserMutation struct {
 	password                         *string
 	sub                              *string
 	auth_provider                    *enums.AuthProvider
+	google_user_id                   *string
+	github_user_id                   *string
 	role                             *enums.Role
 	scim_external_id                 *string
 	scim_username                    *string
@@ -302491,6 +302493,104 @@ func (m *UserMutation) OldAuthProvider(ctx context.Context) (v enums.AuthProvide
 // ResetAuthProvider resets all changes to the "auth_provider" field.
 func (m *UserMutation) ResetAuthProvider() {
 	m.auth_provider = nil
+}
+
+// SetGoogleUserID sets the "google_user_id" field.
+func (m *UserMutation) SetGoogleUserID(s string) {
+	m.google_user_id = &s
+}
+
+// GoogleUserID returns the value of the "google_user_id" field in the mutation.
+func (m *UserMutation) GoogleUserID() (r string, exists bool) {
+	v := m.google_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGoogleUserID returns the old "google_user_id" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldGoogleUserID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGoogleUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGoogleUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGoogleUserID: %w", err)
+	}
+	return oldValue.GoogleUserID, nil
+}
+
+// ClearGoogleUserID clears the value of the "google_user_id" field.
+func (m *UserMutation) ClearGoogleUserID() {
+	m.google_user_id = nil
+	m.clearedFields[user.FieldGoogleUserID] = struct{}{}
+}
+
+// GoogleUserIDCleared returns if the "google_user_id" field was cleared in this mutation.
+func (m *UserMutation) GoogleUserIDCleared() bool {
+	_, ok := m.clearedFields[user.FieldGoogleUserID]
+	return ok
+}
+
+// ResetGoogleUserID resets all changes to the "google_user_id" field.
+func (m *UserMutation) ResetGoogleUserID() {
+	m.google_user_id = nil
+	delete(m.clearedFields, user.FieldGoogleUserID)
+}
+
+// SetGithubUserID sets the "github_user_id" field.
+func (m *UserMutation) SetGithubUserID(s string) {
+	m.github_user_id = &s
+}
+
+// GithubUserID returns the value of the "github_user_id" field in the mutation.
+func (m *UserMutation) GithubUserID() (r string, exists bool) {
+	v := m.github_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGithubUserID returns the old "github_user_id" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldGithubUserID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGithubUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGithubUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGithubUserID: %w", err)
+	}
+	return oldValue.GithubUserID, nil
+}
+
+// ClearGithubUserID clears the value of the "github_user_id" field.
+func (m *UserMutation) ClearGithubUserID() {
+	m.github_user_id = nil
+	m.clearedFields[user.FieldGithubUserID] = struct{}{}
+}
+
+// GithubUserIDCleared returns if the "github_user_id" field was cleared in this mutation.
+func (m *UserMutation) GithubUserIDCleared() bool {
+	_, ok := m.clearedFields[user.FieldGithubUserID]
+	return ok
+}
+
+// ResetGithubUserID resets all changes to the "github_user_id" field.
+func (m *UserMutation) ResetGithubUserID() {
+	m.github_user_id = nil
+	delete(m.clearedFields, user.FieldGithubUserID)
 }
 
 // SetRole sets the "role" field.
@@ -304412,7 +304512,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 26)
+	fields := make([]string, 0, 28)
 	if m.created_at != nil {
 		fields = append(fields, user.FieldCreatedAt)
 	}
@@ -304472,6 +304572,12 @@ func (m *UserMutation) Fields() []string {
 	}
 	if m.auth_provider != nil {
 		fields = append(fields, user.FieldAuthProvider)
+	}
+	if m.google_user_id != nil {
+		fields = append(fields, user.FieldGoogleUserID)
+	}
+	if m.github_user_id != nil {
+		fields = append(fields, user.FieldGithubUserID)
 	}
 	if m.role != nil {
 		fields = append(fields, user.FieldRole)
@@ -304539,6 +304645,10 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.Sub()
 	case user.FieldAuthProvider:
 		return m.AuthProvider()
+	case user.FieldGoogleUserID:
+		return m.GoogleUserID()
+	case user.FieldGithubUserID:
+		return m.GithubUserID()
 	case user.FieldRole:
 		return m.Role()
 	case user.FieldScimExternalID:
@@ -304600,6 +304710,10 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldSub(ctx)
 	case user.FieldAuthProvider:
 		return m.OldAuthProvider(ctx)
+	case user.FieldGoogleUserID:
+		return m.OldGoogleUserID(ctx)
+	case user.FieldGithubUserID:
+		return m.OldGithubUserID(ctx)
 	case user.FieldRole:
 		return m.OldRole(ctx)
 	case user.FieldScimExternalID:
@@ -304761,6 +304875,20 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAuthProvider(v)
 		return nil
+	case user.FieldGoogleUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGoogleUserID(v)
+		return nil
+	case user.FieldGithubUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGithubUserID(v)
+		return nil
 	case user.FieldRole:
 		v, ok := value.(enums.Role)
 		if !ok {
@@ -304881,6 +305009,12 @@ func (m *UserMutation) ClearedFields() []string {
 	if m.FieldCleared(user.FieldSub) {
 		fields = append(fields, user.FieldSub)
 	}
+	if m.FieldCleared(user.FieldGoogleUserID) {
+		fields = append(fields, user.FieldGoogleUserID)
+	}
+	if m.FieldCleared(user.FieldGithubUserID) {
+		fields = append(fields, user.FieldGithubUserID)
+	}
 	if m.FieldCleared(user.FieldRole) {
 		fields = append(fields, user.FieldRole)
 	}
@@ -304960,6 +305094,12 @@ func (m *UserMutation) ClearField(name string) error {
 		return nil
 	case user.FieldSub:
 		m.ClearSub()
+		return nil
+	case user.FieldGoogleUserID:
+		m.ClearGoogleUserID()
+		return nil
+	case user.FieldGithubUserID:
+		m.ClearGithubUserID()
 		return nil
 	case user.FieldRole:
 		m.ClearRole()
@@ -305046,6 +305186,12 @@ func (m *UserMutation) ResetField(name string) error {
 		return nil
 	case user.FieldAuthProvider:
 		m.ResetAuthProvider()
+		return nil
+	case user.FieldGoogleUserID:
+		m.ResetGoogleUserID()
+		return nil
+	case user.FieldGithubUserID:
+		m.ResetGithubUserID()
 		return nil
 	case user.FieldRole:
 		m.ResetRole()

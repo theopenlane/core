@@ -140,6 +140,22 @@ func (User) Fields() []ent.Field {
 			Comment("auth provider used to register the account").
 			GoType(enums.AuthProvider("")).
 			Default(string(enums.AuthProviderCredentials)),
+		field.String("google_user_id").
+			Comment("the user's Google account ID, set when the account is first linked to a Google login").
+			Optional().
+			Nillable().
+			Annotations(
+				// set by the oauth callback only
+				entgql.Skip(entgql.SkipAll),
+			),
+		field.String("github_user_id").
+			Comment("the user's GitHub account ID, set when the account is first linked to a GitHub login").
+			Optional().
+			Nillable().
+			Annotations(
+				// set by the oauth callback only
+				entgql.Skip(entgql.SkipAll),
+			),
 		field.Enum("role").
 			Comment("the user's role").
 			GoType(enums.Role("")).
@@ -173,6 +189,10 @@ func (User) Fields() []ent.Field {
 func (User) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("email").
+			Unique().Annotations(entsql.IndexWhere("deleted_at is NULL")),
+		index.Fields("google_user_id").
+			Unique().Annotations(entsql.IndexWhere("deleted_at is NULL")),
+		index.Fields("github_user_id").
 			Unique().Annotations(entsql.IndexWhere("deleted_at is NULL")),
 	}
 }

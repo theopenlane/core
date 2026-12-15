@@ -3928,6 +3928,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			user.FieldPassword:              {Type: field.TypeString, Column: user.FieldPassword},
 			user.FieldSub:                   {Type: field.TypeString, Column: user.FieldSub},
 			user.FieldAuthProvider:          {Type: field.TypeEnum, Column: user.FieldAuthProvider},
+			user.FieldGoogleUserID:          {Type: field.TypeString, Column: user.FieldGoogleUserID},
+			user.FieldGithubUserID:          {Type: field.TypeString, Column: user.FieldGithubUserID},
 			user.FieldRole:                  {Type: field.TypeEnum, Column: user.FieldRole},
 			user.FieldScimExternalID:        {Type: field.TypeString, Column: user.FieldScimExternalID},
 			user.FieldScimUsername:          {Type: field.TypeString, Column: user.FieldScimUsername},
@@ -55015,6 +55017,16 @@ func (f *UserFilter) WhereSub(p entql.StringP) {
 // WhereAuthProvider applies the entql string predicate on the auth_provider field.
 func (f *UserFilter) WhereAuthProvider(p entql.StringP) {
 	f.Where(p.Field(user.FieldAuthProvider))
+}
+
+// WhereGoogleUserID applies the entql string predicate on the google_user_id field.
+func (f *UserFilter) WhereGoogleUserID(p entql.StringP) {
+	f.Where(p.Field(user.FieldGoogleUserID))
+}
+
+// WhereGithubUserID applies the entql string predicate on the github_user_id field.
+func (f *UserFilter) WhereGithubUserID(p entql.StringP) {
+	f.Where(p.Field(user.FieldGithubUserID))
 }
 
 // WhereRole applies the entql string predicate on the role field.
