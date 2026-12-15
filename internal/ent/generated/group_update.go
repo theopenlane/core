@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
+	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaign"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaigntarget"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
@@ -998,6 +999,51 @@ func (_u *GroupUpdate) AddCampaignViewers(v ...*Campaign) *GroupUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddCampaignViewerIDs(ids...)
+}
+
+// AddAssessmentEditorIDs adds the "assessment_editors" edge to the Assessment entity by IDs.
+func (_u *GroupUpdate) AddAssessmentEditorIDs(ids ...string) *GroupUpdate {
+	_u.mutation.AddAssessmentEditorIDs(ids...)
+	return _u
+}
+
+// AddAssessmentEditors adds the "assessment_editors" edges to the Assessment entity.
+func (_u *GroupUpdate) AddAssessmentEditors(v ...*Assessment) *GroupUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAssessmentEditorIDs(ids...)
+}
+
+// AddAssessmentBlockedGroupIDs adds the "assessment_blocked_groups" edge to the Assessment entity by IDs.
+func (_u *GroupUpdate) AddAssessmentBlockedGroupIDs(ids ...string) *GroupUpdate {
+	_u.mutation.AddAssessmentBlockedGroupIDs(ids...)
+	return _u
+}
+
+// AddAssessmentBlockedGroups adds the "assessment_blocked_groups" edges to the Assessment entity.
+func (_u *GroupUpdate) AddAssessmentBlockedGroups(v ...*Assessment) *GroupUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAssessmentBlockedGroupIDs(ids...)
+}
+
+// AddAssessmentViewerIDs adds the "assessment_viewers" edge to the Assessment entity by IDs.
+func (_u *GroupUpdate) AddAssessmentViewerIDs(ids ...string) *GroupUpdate {
+	_u.mutation.AddAssessmentViewerIDs(ids...)
+	return _u
+}
+
+// AddAssessmentViewers adds the "assessment_viewers" edges to the Assessment entity.
+func (_u *GroupUpdate) AddAssessmentViewers(v ...*Assessment) *GroupUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAssessmentViewerIDs(ids...)
 }
 
 // AddProcedureEditorIDs adds the "procedure_editors" edge to the Procedure entity by IDs.
@@ -2040,6 +2086,69 @@ func (_u *GroupUpdate) RemoveCampaignViewers(v ...*Campaign) *GroupUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveCampaignViewerIDs(ids...)
+}
+
+// ClearAssessmentEditors clears all "assessment_editors" edges to the Assessment entity.
+func (_u *GroupUpdate) ClearAssessmentEditors() *GroupUpdate {
+	_u.mutation.ClearAssessmentEditors()
+	return _u
+}
+
+// RemoveAssessmentEditorIDs removes the "assessment_editors" edge to Assessment entities by IDs.
+func (_u *GroupUpdate) RemoveAssessmentEditorIDs(ids ...string) *GroupUpdate {
+	_u.mutation.RemoveAssessmentEditorIDs(ids...)
+	return _u
+}
+
+// RemoveAssessmentEditors removes "assessment_editors" edges to Assessment entities.
+func (_u *GroupUpdate) RemoveAssessmentEditors(v ...*Assessment) *GroupUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAssessmentEditorIDs(ids...)
+}
+
+// ClearAssessmentBlockedGroups clears all "assessment_blocked_groups" edges to the Assessment entity.
+func (_u *GroupUpdate) ClearAssessmentBlockedGroups() *GroupUpdate {
+	_u.mutation.ClearAssessmentBlockedGroups()
+	return _u
+}
+
+// RemoveAssessmentBlockedGroupIDs removes the "assessment_blocked_groups" edge to Assessment entities by IDs.
+func (_u *GroupUpdate) RemoveAssessmentBlockedGroupIDs(ids ...string) *GroupUpdate {
+	_u.mutation.RemoveAssessmentBlockedGroupIDs(ids...)
+	return _u
+}
+
+// RemoveAssessmentBlockedGroups removes "assessment_blocked_groups" edges to Assessment entities.
+func (_u *GroupUpdate) RemoveAssessmentBlockedGroups(v ...*Assessment) *GroupUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAssessmentBlockedGroupIDs(ids...)
+}
+
+// ClearAssessmentViewers clears all "assessment_viewers" edges to the Assessment entity.
+func (_u *GroupUpdate) ClearAssessmentViewers() *GroupUpdate {
+	_u.mutation.ClearAssessmentViewers()
+	return _u
+}
+
+// RemoveAssessmentViewerIDs removes the "assessment_viewers" edge to Assessment entities by IDs.
+func (_u *GroupUpdate) RemoveAssessmentViewerIDs(ids ...string) *GroupUpdate {
+	_u.mutation.RemoveAssessmentViewerIDs(ids...)
+	return _u
+}
+
+// RemoveAssessmentViewers removes "assessment_viewers" edges to Assessment entities.
+func (_u *GroupUpdate) RemoveAssessmentViewers(v ...*Assessment) *GroupUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAssessmentViewerIDs(ids...)
 }
 
 // ClearProcedureEditors clears all "procedure_editors" edges to the Procedure entity.
@@ -4156,6 +4265,141 @@ func (_u *GroupUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(campaign.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AssessmentEditorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentEditorsTable,
+			Columns: group.AssessmentEditorsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAssessmentEditorsIDs(); len(nodes) > 0 && !_u.mutation.AssessmentEditorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentEditorsTable,
+			Columns: group.AssessmentEditorsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AssessmentEditorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentEditorsTable,
+			Columns: group.AssessmentEditorsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AssessmentBlockedGroupsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentBlockedGroupsTable,
+			Columns: group.AssessmentBlockedGroupsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAssessmentBlockedGroupsIDs(); len(nodes) > 0 && !_u.mutation.AssessmentBlockedGroupsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentBlockedGroupsTable,
+			Columns: group.AssessmentBlockedGroupsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AssessmentBlockedGroupsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentBlockedGroupsTable,
+			Columns: group.AssessmentBlockedGroupsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AssessmentViewersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentViewersTable,
+			Columns: group.AssessmentViewersPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAssessmentViewersIDs(); len(nodes) > 0 && !_u.mutation.AssessmentViewersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentViewersTable,
+			Columns: group.AssessmentViewersPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AssessmentViewersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentViewersTable,
+			Columns: group.AssessmentViewersPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -6420,6 +6664,51 @@ func (_u *GroupUpdateOne) AddCampaignViewers(v ...*Campaign) *GroupUpdateOne {
 	return _u.AddCampaignViewerIDs(ids...)
 }
 
+// AddAssessmentEditorIDs adds the "assessment_editors" edge to the Assessment entity by IDs.
+func (_u *GroupUpdateOne) AddAssessmentEditorIDs(ids ...string) *GroupUpdateOne {
+	_u.mutation.AddAssessmentEditorIDs(ids...)
+	return _u
+}
+
+// AddAssessmentEditors adds the "assessment_editors" edges to the Assessment entity.
+func (_u *GroupUpdateOne) AddAssessmentEditors(v ...*Assessment) *GroupUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAssessmentEditorIDs(ids...)
+}
+
+// AddAssessmentBlockedGroupIDs adds the "assessment_blocked_groups" edge to the Assessment entity by IDs.
+func (_u *GroupUpdateOne) AddAssessmentBlockedGroupIDs(ids ...string) *GroupUpdateOne {
+	_u.mutation.AddAssessmentBlockedGroupIDs(ids...)
+	return _u
+}
+
+// AddAssessmentBlockedGroups adds the "assessment_blocked_groups" edges to the Assessment entity.
+func (_u *GroupUpdateOne) AddAssessmentBlockedGroups(v ...*Assessment) *GroupUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAssessmentBlockedGroupIDs(ids...)
+}
+
+// AddAssessmentViewerIDs adds the "assessment_viewers" edge to the Assessment entity by IDs.
+func (_u *GroupUpdateOne) AddAssessmentViewerIDs(ids ...string) *GroupUpdateOne {
+	_u.mutation.AddAssessmentViewerIDs(ids...)
+	return _u
+}
+
+// AddAssessmentViewers adds the "assessment_viewers" edges to the Assessment entity.
+func (_u *GroupUpdateOne) AddAssessmentViewers(v ...*Assessment) *GroupUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAssessmentViewerIDs(ids...)
+}
+
 // AddProcedureEditorIDs adds the "procedure_editors" edge to the Procedure entity by IDs.
 func (_u *GroupUpdateOne) AddProcedureEditorIDs(ids ...string) *GroupUpdateOne {
 	_u.mutation.AddProcedureEditorIDs(ids...)
@@ -7460,6 +7749,69 @@ func (_u *GroupUpdateOne) RemoveCampaignViewers(v ...*Campaign) *GroupUpdateOne 
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveCampaignViewerIDs(ids...)
+}
+
+// ClearAssessmentEditors clears all "assessment_editors" edges to the Assessment entity.
+func (_u *GroupUpdateOne) ClearAssessmentEditors() *GroupUpdateOne {
+	_u.mutation.ClearAssessmentEditors()
+	return _u
+}
+
+// RemoveAssessmentEditorIDs removes the "assessment_editors" edge to Assessment entities by IDs.
+func (_u *GroupUpdateOne) RemoveAssessmentEditorIDs(ids ...string) *GroupUpdateOne {
+	_u.mutation.RemoveAssessmentEditorIDs(ids...)
+	return _u
+}
+
+// RemoveAssessmentEditors removes "assessment_editors" edges to Assessment entities.
+func (_u *GroupUpdateOne) RemoveAssessmentEditors(v ...*Assessment) *GroupUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAssessmentEditorIDs(ids...)
+}
+
+// ClearAssessmentBlockedGroups clears all "assessment_blocked_groups" edges to the Assessment entity.
+func (_u *GroupUpdateOne) ClearAssessmentBlockedGroups() *GroupUpdateOne {
+	_u.mutation.ClearAssessmentBlockedGroups()
+	return _u
+}
+
+// RemoveAssessmentBlockedGroupIDs removes the "assessment_blocked_groups" edge to Assessment entities by IDs.
+func (_u *GroupUpdateOne) RemoveAssessmentBlockedGroupIDs(ids ...string) *GroupUpdateOne {
+	_u.mutation.RemoveAssessmentBlockedGroupIDs(ids...)
+	return _u
+}
+
+// RemoveAssessmentBlockedGroups removes "assessment_blocked_groups" edges to Assessment entities.
+func (_u *GroupUpdateOne) RemoveAssessmentBlockedGroups(v ...*Assessment) *GroupUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAssessmentBlockedGroupIDs(ids...)
+}
+
+// ClearAssessmentViewers clears all "assessment_viewers" edges to the Assessment entity.
+func (_u *GroupUpdateOne) ClearAssessmentViewers() *GroupUpdateOne {
+	_u.mutation.ClearAssessmentViewers()
+	return _u
+}
+
+// RemoveAssessmentViewerIDs removes the "assessment_viewers" edge to Assessment entities by IDs.
+func (_u *GroupUpdateOne) RemoveAssessmentViewerIDs(ids ...string) *GroupUpdateOne {
+	_u.mutation.RemoveAssessmentViewerIDs(ids...)
+	return _u
+}
+
+// RemoveAssessmentViewers removes "assessment_viewers" edges to Assessment entities.
+func (_u *GroupUpdateOne) RemoveAssessmentViewers(v ...*Assessment) *GroupUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAssessmentViewerIDs(ids...)
 }
 
 // ClearProcedureEditors clears all "procedure_editors" edges to the Procedure entity.
@@ -9606,6 +9958,141 @@ func (_u *GroupUpdateOne) sqlSave(ctx context.Context) (_node *Group, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(campaign.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AssessmentEditorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentEditorsTable,
+			Columns: group.AssessmentEditorsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAssessmentEditorsIDs(); len(nodes) > 0 && !_u.mutation.AssessmentEditorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentEditorsTable,
+			Columns: group.AssessmentEditorsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AssessmentEditorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentEditorsTable,
+			Columns: group.AssessmentEditorsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AssessmentBlockedGroupsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentBlockedGroupsTable,
+			Columns: group.AssessmentBlockedGroupsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAssessmentBlockedGroupsIDs(); len(nodes) > 0 && !_u.mutation.AssessmentBlockedGroupsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentBlockedGroupsTable,
+			Columns: group.AssessmentBlockedGroupsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AssessmentBlockedGroupsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentBlockedGroupsTable,
+			Columns: group.AssessmentBlockedGroupsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AssessmentViewersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentViewersTable,
+			Columns: group.AssessmentViewersPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAssessmentViewersIDs(); len(nodes) > 0 && !_u.mutation.AssessmentViewersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentViewersTable,
+			Columns: group.AssessmentViewersPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AssessmentViewersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentViewersTable,
+			Columns: group.AssessmentViewersPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

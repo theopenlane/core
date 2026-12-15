@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
+	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaign"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaigntarget"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
@@ -888,6 +889,51 @@ func (_c *GroupCreate) AddCampaignViewers(v ...*Campaign) *GroupCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddCampaignViewerIDs(ids...)
+}
+
+// AddAssessmentEditorIDs adds the "assessment_editors" edge to the Assessment entity by IDs.
+func (_c *GroupCreate) AddAssessmentEditorIDs(ids ...string) *GroupCreate {
+	_c.mutation.AddAssessmentEditorIDs(ids...)
+	return _c
+}
+
+// AddAssessmentEditors adds the "assessment_editors" edges to the Assessment entity.
+func (_c *GroupCreate) AddAssessmentEditors(v ...*Assessment) *GroupCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAssessmentEditorIDs(ids...)
+}
+
+// AddAssessmentBlockedGroupIDs adds the "assessment_blocked_groups" edge to the Assessment entity by IDs.
+func (_c *GroupCreate) AddAssessmentBlockedGroupIDs(ids ...string) *GroupCreate {
+	_c.mutation.AddAssessmentBlockedGroupIDs(ids...)
+	return _c
+}
+
+// AddAssessmentBlockedGroups adds the "assessment_blocked_groups" edges to the Assessment entity.
+func (_c *GroupCreate) AddAssessmentBlockedGroups(v ...*Assessment) *GroupCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAssessmentBlockedGroupIDs(ids...)
+}
+
+// AddAssessmentViewerIDs adds the "assessment_viewers" edge to the Assessment entity by IDs.
+func (_c *GroupCreate) AddAssessmentViewerIDs(ids ...string) *GroupCreate {
+	_c.mutation.AddAssessmentViewerIDs(ids...)
+	return _c
+}
+
+// AddAssessmentViewers adds the "assessment_viewers" edges to the Assessment entity.
+func (_c *GroupCreate) AddAssessmentViewers(v ...*Assessment) *GroupCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAssessmentViewerIDs(ids...)
 }
 
 // AddProcedureEditorIDs adds the "procedure_editors" edge to the Procedure entity by IDs.
@@ -2060,6 +2106,54 @@ func (_c *GroupCreate) createSpec() (*Group, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(campaign.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AssessmentEditorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentEditorsTable,
+			Columns: group.AssessmentEditorsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AssessmentBlockedGroupsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentBlockedGroupsTable,
+			Columns: group.AssessmentBlockedGroupsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AssessmentViewersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentViewersTable,
+			Columns: group.AssessmentViewersPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(assessment.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

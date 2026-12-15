@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
+	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaign"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaigntarget"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
@@ -84,6 +85,9 @@ type GroupQuery struct {
 	withCampaignEditors                         *CampaignQuery
 	withCampaignBlockedGroups                   *CampaignQuery
 	withCampaignViewers                         *CampaignQuery
+	withAssessmentEditors                       *AssessmentQuery
+	withAssessmentBlockedGroups                 *AssessmentQuery
+	withAssessmentViewers                       *AssessmentQuery
 	withProcedureEditors                        *ProcedureQuery
 	withProcedureBlockedGroups                  *ProcedureQuery
 	withInternalPolicyEditors                   *InternalPolicyQuery
@@ -144,6 +148,9 @@ type GroupQuery struct {
 	withNamedCampaignEditors                    map[string]*CampaignQuery
 	withNamedCampaignBlockedGroups              map[string]*CampaignQuery
 	withNamedCampaignViewers                    map[string]*CampaignQuery
+	withNamedAssessmentEditors                  map[string]*AssessmentQuery
+	withNamedAssessmentBlockedGroups            map[string]*AssessmentQuery
+	withNamedAssessmentViewers                  map[string]*AssessmentQuery
 	withNamedProcedureEditors                   map[string]*ProcedureQuery
 	withNamedProcedureBlockedGroups             map[string]*ProcedureQuery
 	withNamedInternalPolicyEditors              map[string]*InternalPolicyQuery
@@ -838,6 +845,72 @@ func (_q *GroupQuery) QueryCampaignViewers() *CampaignQuery {
 			sqlgraph.From(group.Table, group.FieldID, selector),
 			sqlgraph.To(campaign.Table, campaign.FieldID),
 			sqlgraph.Edge(sqlgraph.M2M, true, group.CampaignViewersTable, group.CampaignViewersPrimaryKey...),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAssessmentEditors chains the current query on the "assessment_editors" edge.
+func (_q *GroupQuery) QueryAssessmentEditors() *AssessmentQuery {
+	query := (&AssessmentClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(group.Table, group.FieldID, selector),
+			sqlgraph.To(assessment.Table, assessment.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, group.AssessmentEditorsTable, group.AssessmentEditorsPrimaryKey...),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAssessmentBlockedGroups chains the current query on the "assessment_blocked_groups" edge.
+func (_q *GroupQuery) QueryAssessmentBlockedGroups() *AssessmentQuery {
+	query := (&AssessmentClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(group.Table, group.FieldID, selector),
+			sqlgraph.To(assessment.Table, assessment.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, group.AssessmentBlockedGroupsTable, group.AssessmentBlockedGroupsPrimaryKey...),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAssessmentViewers chains the current query on the "assessment_viewers" edge.
+func (_q *GroupQuery) QueryAssessmentViewers() *AssessmentQuery {
+	query := (&AssessmentClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(group.Table, group.FieldID, selector),
+			sqlgraph.To(assessment.Table, assessment.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, group.AssessmentViewersTable, group.AssessmentViewersPrimaryKey...),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -1704,6 +1777,9 @@ func (_q *GroupQuery) Clone() *GroupQuery {
 		withCampaignEditors:                    _q.withCampaignEditors.Clone(),
 		withCampaignBlockedGroups:              _q.withCampaignBlockedGroups.Clone(),
 		withCampaignViewers:                    _q.withCampaignViewers.Clone(),
+		withAssessmentEditors:                  _q.withAssessmentEditors.Clone(),
+		withAssessmentBlockedGroups:            _q.withAssessmentBlockedGroups.Clone(),
+		withAssessmentViewers:                  _q.withAssessmentViewers.Clone(),
 		withProcedureEditors:                   _q.withProcedureEditors.Clone(),
 		withProcedureBlockedGroups:             _q.withProcedureBlockedGroups.Clone(),
 		withInternalPolicyEditors:              _q.withInternalPolicyEditors.Clone(),
@@ -2056,6 +2132,39 @@ func (_q *GroupQuery) WithCampaignViewers(opts ...func(*CampaignQuery)) *GroupQu
 		opt(query)
 	}
 	_q.withCampaignViewers = query
+	return _q
+}
+
+// WithAssessmentEditors tells the query-builder to eager-load the nodes that are connected to
+// the "assessment_editors" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *GroupQuery) WithAssessmentEditors(opts ...func(*AssessmentQuery)) *GroupQuery {
+	query := (&AssessmentClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAssessmentEditors = query
+	return _q
+}
+
+// WithAssessmentBlockedGroups tells the query-builder to eager-load the nodes that are connected to
+// the "assessment_blocked_groups" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *GroupQuery) WithAssessmentBlockedGroups(opts ...func(*AssessmentQuery)) *GroupQuery {
+	query := (&AssessmentClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAssessmentBlockedGroups = query
+	return _q
+}
+
+// WithAssessmentViewers tells the query-builder to eager-load the nodes that are connected to
+// the "assessment_viewers" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *GroupQuery) WithAssessmentViewers(opts ...func(*AssessmentQuery)) *GroupQuery {
+	query := (&AssessmentClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAssessmentViewers = query
 	return _q
 }
 
@@ -2463,7 +2572,7 @@ func (_q *GroupQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Group,
 		nodes       = []*Group{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [58]bool{
+		loadedTypes = [61]bool{
 			_q.withIntegrationRuns != nil,
 			_q.withOwner != nil,
 			_q.withProgramEditors != nil,
@@ -2493,6 +2602,9 @@ func (_q *GroupQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Group,
 			_q.withCampaignEditors != nil,
 			_q.withCampaignBlockedGroups != nil,
 			_q.withCampaignViewers != nil,
+			_q.withAssessmentEditors != nil,
+			_q.withAssessmentBlockedGroups != nil,
+			_q.withAssessmentViewers != nil,
 			_q.withProcedureEditors != nil,
 			_q.withProcedureBlockedGroups != nil,
 			_q.withInternalPolicyEditors != nil,
@@ -2763,6 +2875,29 @@ func (_q *GroupQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Group,
 		if err := _q.loadCampaignViewers(ctx, query, nodes,
 			func(n *Group) { n.Edges.CampaignViewers = []*Campaign{} },
 			func(n *Group, e *Campaign) { n.Edges.CampaignViewers = append(n.Edges.CampaignViewers, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAssessmentEditors; query != nil {
+		if err := _q.loadAssessmentEditors(ctx, query, nodes,
+			func(n *Group) { n.Edges.AssessmentEditors = []*Assessment{} },
+			func(n *Group, e *Assessment) { n.Edges.AssessmentEditors = append(n.Edges.AssessmentEditors, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAssessmentBlockedGroups; query != nil {
+		if err := _q.loadAssessmentBlockedGroups(ctx, query, nodes,
+			func(n *Group) { n.Edges.AssessmentBlockedGroups = []*Assessment{} },
+			func(n *Group, e *Assessment) {
+				n.Edges.AssessmentBlockedGroups = append(n.Edges.AssessmentBlockedGroups, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAssessmentViewers; query != nil {
+		if err := _q.loadAssessmentViewers(ctx, query, nodes,
+			func(n *Group) { n.Edges.AssessmentViewers = []*Assessment{} },
+			func(n *Group, e *Assessment) { n.Edges.AssessmentViewers = append(n.Edges.AssessmentViewers, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -3172,6 +3307,27 @@ func (_q *GroupQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Group,
 		if err := _q.loadCampaignViewers(ctx, query, nodes,
 			func(n *Group) { n.appendNamedCampaignViewers(name) },
 			func(n *Group, e *Campaign) { n.appendNamedCampaignViewers(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedAssessmentEditors {
+		if err := _q.loadAssessmentEditors(ctx, query, nodes,
+			func(n *Group) { n.appendNamedAssessmentEditors(name) },
+			func(n *Group, e *Assessment) { n.appendNamedAssessmentEditors(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedAssessmentBlockedGroups {
+		if err := _q.loadAssessmentBlockedGroups(ctx, query, nodes,
+			func(n *Group) { n.appendNamedAssessmentBlockedGroups(name) },
+			func(n *Group, e *Assessment) { n.appendNamedAssessmentBlockedGroups(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedAssessmentViewers {
+		if err := _q.loadAssessmentViewers(ctx, query, nodes,
+			func(n *Group) { n.appendNamedAssessmentViewers(name) },
+			func(n *Group, e *Assessment) { n.appendNamedAssessmentViewers(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -5072,6 +5228,189 @@ func (_q *GroupQuery) loadCampaignViewers(ctx context.Context, query *CampaignQu
 		nodes, ok := nids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected "campaign_viewers" node returned %v`, n.ID)
+		}
+		for kn := range nodes {
+			assign(kn, n)
+		}
+	}
+	return nil
+}
+func (_q *GroupQuery) loadAssessmentEditors(ctx context.Context, query *AssessmentQuery, nodes []*Group, init func(*Group), assign func(*Group, *Assessment)) error {
+	edgeIDs := make([]driver.Value, len(nodes))
+	byID := make(map[string]*Group)
+	nids := make(map[string]map[*Group]struct{})
+	for i, node := range nodes {
+		edgeIDs[i] = node.ID
+		byID[node.ID] = node
+		if init != nil {
+			init(node)
+		}
+	}
+	query.Where(func(s *sql.Selector) {
+		joinT := sql.Table(group.AssessmentEditorsTable)
+		s.Join(joinT).On(s.C(assessment.FieldID), joinT.C(group.AssessmentEditorsPrimaryKey[0]))
+		s.Where(sql.InValues(joinT.C(group.AssessmentEditorsPrimaryKey[1]), edgeIDs...))
+		columns := s.SelectedColumns()
+		s.Select(joinT.C(group.AssessmentEditorsPrimaryKey[1]))
+		s.AppendSelect(columns...)
+		s.SetDistinct(false)
+	})
+	if err := query.prepareQuery(ctx); err != nil {
+		return err
+	}
+	qr := QuerierFunc(func(ctx context.Context, q Query) (Value, error) {
+		return query.sqlAll(ctx, func(_ context.Context, spec *sqlgraph.QuerySpec) {
+			assign := spec.Assign
+			values := spec.ScanValues
+			spec.ScanValues = func(columns []string) ([]any, error) {
+				values, err := values(columns[1:])
+				if err != nil {
+					return nil, err
+				}
+				return append([]any{new(sql.NullString)}, values...), nil
+			}
+			spec.Assign = func(columns []string, values []any) error {
+				outValue := values[0].(*sql.NullString).String
+				inValue := values[1].(*sql.NullString).String
+				if nids[inValue] == nil {
+					nids[inValue] = map[*Group]struct{}{byID[outValue]: {}}
+					return assign(columns[1:], values[1:])
+				}
+				nids[inValue][byID[outValue]] = struct{}{}
+				return nil
+			}
+		})
+	})
+	neighbors, err := withInterceptors[[]*Assessment](ctx, query, qr, query.inters)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected "assessment_editors" node returned %v`, n.ID)
+		}
+		for kn := range nodes {
+			assign(kn, n)
+		}
+	}
+	return nil
+}
+func (_q *GroupQuery) loadAssessmentBlockedGroups(ctx context.Context, query *AssessmentQuery, nodes []*Group, init func(*Group), assign func(*Group, *Assessment)) error {
+	edgeIDs := make([]driver.Value, len(nodes))
+	byID := make(map[string]*Group)
+	nids := make(map[string]map[*Group]struct{})
+	for i, node := range nodes {
+		edgeIDs[i] = node.ID
+		byID[node.ID] = node
+		if init != nil {
+			init(node)
+		}
+	}
+	query.Where(func(s *sql.Selector) {
+		joinT := sql.Table(group.AssessmentBlockedGroupsTable)
+		s.Join(joinT).On(s.C(assessment.FieldID), joinT.C(group.AssessmentBlockedGroupsPrimaryKey[0]))
+		s.Where(sql.InValues(joinT.C(group.AssessmentBlockedGroupsPrimaryKey[1]), edgeIDs...))
+		columns := s.SelectedColumns()
+		s.Select(joinT.C(group.AssessmentBlockedGroupsPrimaryKey[1]))
+		s.AppendSelect(columns...)
+		s.SetDistinct(false)
+	})
+	if err := query.prepareQuery(ctx); err != nil {
+		return err
+	}
+	qr := QuerierFunc(func(ctx context.Context, q Query) (Value, error) {
+		return query.sqlAll(ctx, func(_ context.Context, spec *sqlgraph.QuerySpec) {
+			assign := spec.Assign
+			values := spec.ScanValues
+			spec.ScanValues = func(columns []string) ([]any, error) {
+				values, err := values(columns[1:])
+				if err != nil {
+					return nil, err
+				}
+				return append([]any{new(sql.NullString)}, values...), nil
+			}
+			spec.Assign = func(columns []string, values []any) error {
+				outValue := values[0].(*sql.NullString).String
+				inValue := values[1].(*sql.NullString).String
+				if nids[inValue] == nil {
+					nids[inValue] = map[*Group]struct{}{byID[outValue]: {}}
+					return assign(columns[1:], values[1:])
+				}
+				nids[inValue][byID[outValue]] = struct{}{}
+				return nil
+			}
+		})
+	})
+	neighbors, err := withInterceptors[[]*Assessment](ctx, query, qr, query.inters)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected "assessment_blocked_groups" node returned %v`, n.ID)
+		}
+		for kn := range nodes {
+			assign(kn, n)
+		}
+	}
+	return nil
+}
+func (_q *GroupQuery) loadAssessmentViewers(ctx context.Context, query *AssessmentQuery, nodes []*Group, init func(*Group), assign func(*Group, *Assessment)) error {
+	edgeIDs := make([]driver.Value, len(nodes))
+	byID := make(map[string]*Group)
+	nids := make(map[string]map[*Group]struct{})
+	for i, node := range nodes {
+		edgeIDs[i] = node.ID
+		byID[node.ID] = node
+		if init != nil {
+			init(node)
+		}
+	}
+	query.Where(func(s *sql.Selector) {
+		joinT := sql.Table(group.AssessmentViewersTable)
+		s.Join(joinT).On(s.C(assessment.FieldID), joinT.C(group.AssessmentViewersPrimaryKey[0]))
+		s.Where(sql.InValues(joinT.C(group.AssessmentViewersPrimaryKey[1]), edgeIDs...))
+		columns := s.SelectedColumns()
+		s.Select(joinT.C(group.AssessmentViewersPrimaryKey[1]))
+		s.AppendSelect(columns...)
+		s.SetDistinct(false)
+	})
+	if err := query.prepareQuery(ctx); err != nil {
+		return err
+	}
+	qr := QuerierFunc(func(ctx context.Context, q Query) (Value, error) {
+		return query.sqlAll(ctx, func(_ context.Context, spec *sqlgraph.QuerySpec) {
+			assign := spec.Assign
+			values := spec.ScanValues
+			spec.ScanValues = func(columns []string) ([]any, error) {
+				values, err := values(columns[1:])
+				if err != nil {
+					return nil, err
+				}
+				return append([]any{new(sql.NullString)}, values...), nil
+			}
+			spec.Assign = func(columns []string, values []any) error {
+				outValue := values[0].(*sql.NullString).String
+				inValue := values[1].(*sql.NullString).String
+				if nids[inValue] == nil {
+					nids[inValue] = map[*Group]struct{}{byID[outValue]: {}}
+					return assign(columns[1:], values[1:])
+				}
+				nids[inValue][byID[outValue]] = struct{}{}
+				return nil
+			}
+		})
+	})
+	neighbors, err := withInterceptors[[]*Assessment](ctx, query, qr, query.inters)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected "assessment_viewers" node returned %v`, n.ID)
 		}
 		for kn := range nodes {
 			assign(kn, n)
@@ -7184,6 +7523,48 @@ func (_q *GroupQuery) WithNamedCampaignViewers(name string, opts ...func(*Campai
 		_q.withNamedCampaignViewers = make(map[string]*CampaignQuery)
 	}
 	_q.withNamedCampaignViewers[name] = query
+	return _q
+}
+
+// WithNamedAssessmentEditors tells the query-builder to eager-load the nodes that are connected to the "assessment_editors"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *GroupQuery) WithNamedAssessmentEditors(name string, opts ...func(*AssessmentQuery)) *GroupQuery {
+	query := (&AssessmentClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedAssessmentEditors == nil {
+		_q.withNamedAssessmentEditors = make(map[string]*AssessmentQuery)
+	}
+	_q.withNamedAssessmentEditors[name] = query
+	return _q
+}
+
+// WithNamedAssessmentBlockedGroups tells the query-builder to eager-load the nodes that are connected to the "assessment_blocked_groups"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *GroupQuery) WithNamedAssessmentBlockedGroups(name string, opts ...func(*AssessmentQuery)) *GroupQuery {
+	query := (&AssessmentClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedAssessmentBlockedGroups == nil {
+		_q.withNamedAssessmentBlockedGroups = make(map[string]*AssessmentQuery)
+	}
+	_q.withNamedAssessmentBlockedGroups[name] = query
+	return _q
+}
+
+// WithNamedAssessmentViewers tells the query-builder to eager-load the nodes that are connected to the "assessment_viewers"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *GroupQuery) WithNamedAssessmentViewers(name string, opts ...func(*AssessmentQuery)) *GroupQuery {
+	query := (&AssessmentClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedAssessmentViewers == nil {
+		_q.withNamedAssessmentViewers = make(map[string]*AssessmentQuery)
+	}
+	_q.withNamedAssessmentViewers[name] = query
 	return _q
 }
 

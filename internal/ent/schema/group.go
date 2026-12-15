@@ -214,7 +214,7 @@ func (g Group) Mixin() []ent.Mixin {
 			newOrgOwnedMixin(g, withFilterQueryResults[generated.Group]()),
 			// Add the reverse edges for m:m relationships permissions based on the groups
 			newGroupPermissionsEdgesMixin(
-				withEdges(Program{}, Report{}, Risk{}, ControlObjective{}, Narrative{}, ControlImplementation{}, ActionPlan{}, Platform{}, Campaign{}),
+				withEdges(Program{}, Report{}, Risk{}, ControlObjective{}, Narrative{}, ControlImplementation{}, ActionPlan{}, Platform{}, Campaign{}, Assessment{}),
 				withEdgesNoView(Procedure{}, InternalPolicy{}, Control{}, MappedControl{}, Scan{}, Entity{}, Finding{}, Review{}, Remediation{}),
 			),
 		},

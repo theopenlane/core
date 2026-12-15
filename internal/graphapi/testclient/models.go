@@ -8698,6 +8698,9 @@ type CreateGroupInput struct {
 	CampaignEditorIDs                    []string                 `json:"campaignEditorIDs,omitempty"`
 	CampaignBlockedGroupIDs              []string                 `json:"campaignBlockedGroupIDs,omitempty"`
 	CampaignViewerIDs                    []string                 `json:"campaignViewerIDs,omitempty"`
+	AssessmentEditorIDs                  []string                 `json:"assessmentEditorIDs,omitempty"`
+	AssessmentBlockedGroupIDs            []string                 `json:"assessmentBlockedGroupIDs,omitempty"`
+	AssessmentViewerIDs                  []string                 `json:"assessmentViewerIDs,omitempty"`
 	ProcedureEditorIDs                   []string                 `json:"procedureEditorIDs,omitempty"`
 	ProcedureBlockedGroupIDs             []string                 `json:"procedureBlockedGroupIDs,omitempty"`
 	InternalPolicyEditorIDs              []string                 `json:"internalPolicyEditorIDs,omitempty"`
@@ -19035,6 +19038,9 @@ type Group struct {
 	CampaignEditors                    *CampaignConnection              `json:"campaignEditors"`
 	CampaignBlockedGroups              *CampaignConnection              `json:"campaignBlockedGroups"`
 	CampaignViewers                    *CampaignConnection              `json:"campaignViewers"`
+	AssessmentEditors                  *AssessmentConnection            `json:"assessmentEditors"`
+	AssessmentBlockedGroups            *AssessmentConnection            `json:"assessmentBlockedGroups"`
+	AssessmentViewers                  *AssessmentConnection            `json:"assessmentViewers"`
 	ProcedureEditors                   *ProcedureConnection             `json:"procedureEditors"`
 	ProcedureBlockedGroups             *ProcedureConnection             `json:"procedureBlockedGroups"`
 	InternalPolicyEditors              *InternalPolicyConnection        `json:"internalPolicyEditors"`
@@ -19946,6 +19952,15 @@ type GroupWhereInput struct {
 	// campaign_viewers edge predicates
 	HasCampaignViewers     *bool                 `json:"hasCampaignViewers,omitempty"`
 	HasCampaignViewersWith []*CampaignWhereInput `json:"hasCampaignViewersWith,omitempty"`
+	// assessment_editors edge predicates
+	HasAssessmentEditors     *bool                   `json:"hasAssessmentEditors,omitempty"`
+	HasAssessmentEditorsWith []*AssessmentWhereInput `json:"hasAssessmentEditorsWith,omitempty"`
+	// assessment_blocked_groups edge predicates
+	HasAssessmentBlockedGroups     *bool                   `json:"hasAssessmentBlockedGroups,omitempty"`
+	HasAssessmentBlockedGroupsWith []*AssessmentWhereInput `json:"hasAssessmentBlockedGroupsWith,omitempty"`
+	// assessment_viewers edge predicates
+	HasAssessmentViewers     *bool                   `json:"hasAssessmentViewers,omitempty"`
+	HasAssessmentViewersWith []*AssessmentWhereInput `json:"hasAssessmentViewersWith,omitempty"`
 	// procedure_editors edge predicates
 	HasProcedureEditors     *bool                  `json:"hasProcedureEditors,omitempty"`
 	HasProcedureEditorsWith []*ProcedureWhereInput `json:"hasProcedureEditorsWith,omitempty"`
@@ -43458,6 +43473,15 @@ type UpdateGroupInput struct {
 	AddCampaignViewerIDs                       []string                      `json:"addCampaignViewerIDs,omitempty"`
 	RemoveCampaignViewerIDs                    []string                      `json:"removeCampaignViewerIDs,omitempty"`
 	ClearCampaignViewers                       *bool                         `json:"clearCampaignViewers,omitempty"`
+	AddAssessmentEditorIDs                     []string                      `json:"addAssessmentEditorIDs,omitempty"`
+	RemoveAssessmentEditorIDs                  []string                      `json:"removeAssessmentEditorIDs,omitempty"`
+	ClearAssessmentEditors                     *bool                         `json:"clearAssessmentEditors,omitempty"`
+	AddAssessmentBlockedGroupIDs               []string                      `json:"addAssessmentBlockedGroupIDs,omitempty"`
+	RemoveAssessmentBlockedGroupIDs            []string                      `json:"removeAssessmentBlockedGroupIDs,omitempty"`
+	ClearAssessmentBlockedGroups               *bool                         `json:"clearAssessmentBlockedGroups,omitempty"`
+	AddAssessmentViewerIDs                     []string                      `json:"addAssessmentViewerIDs,omitempty"`
+	RemoveAssessmentViewerIDs                  []string                      `json:"removeAssessmentViewerIDs,omitempty"`
+	ClearAssessmentViewers                     *bool                         `json:"clearAssessmentViewers,omitempty"`
 	AddProcedureEditorIDs                      []string                      `json:"addProcedureEditorIDs,omitempty"`
 	RemoveProcedureEditorIDs                   []string                      `json:"removeProcedureEditorIDs,omitempty"`
 	ClearProcedureEditors                      *bool                         `json:"clearProcedureEditors,omitempty"`

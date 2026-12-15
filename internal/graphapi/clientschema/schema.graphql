@@ -16754,6 +16754,9 @@ input CreateGroupInput {
 	campaignEditorIDs: [ID!]
 	campaignBlockedGroupIDs: [ID!]
 	campaignViewerIDs: [ID!]
+	assessmentEditorIDs: [ID!]
+	assessmentBlockedGroupIDs: [ID!]
+	assessmentViewerIDs: [ID!]
 	procedureEditorIDs: [ID!]
 	procedureBlockedGroupIDs: [ID!]
 	internalPolicyEditorIDs: [ID!]
@@ -36572,6 +36575,99 @@ type Group implements Node {
 		"""
 		where: CampaignWhereInput
 	): CampaignConnection!
+	assessmentEditors(
+		"""
+		Returns the elements in the list that come after the specified cursor.
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ elements from the list.
+		"""
+		first: Int
+
+		"""
+		Returns the elements in the list that come before the specified cursor.
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ elements from the list.
+		"""
+		last: Int
+
+		"""
+		Ordering options for Assessments returned from the connection.
+		"""
+		orderBy: [AssessmentOrder!]
+
+		"""
+		Filtering options for Assessments returned from the connection.
+		"""
+		where: AssessmentWhereInput
+	): AssessmentConnection!
+	assessmentBlockedGroups(
+		"""
+		Returns the elements in the list that come after the specified cursor.
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ elements from the list.
+		"""
+		first: Int
+
+		"""
+		Returns the elements in the list that come before the specified cursor.
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ elements from the list.
+		"""
+		last: Int
+
+		"""
+		Ordering options for Assessments returned from the connection.
+		"""
+		orderBy: [AssessmentOrder!]
+
+		"""
+		Filtering options for Assessments returned from the connection.
+		"""
+		where: AssessmentWhereInput
+	): AssessmentConnection!
+	assessmentViewers(
+		"""
+		Returns the elements in the list that come after the specified cursor.
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ elements from the list.
+		"""
+		first: Int
+
+		"""
+		Returns the elements in the list that come before the specified cursor.
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ elements from the list.
+		"""
+		last: Int
+
+		"""
+		Ordering options for Assessments returned from the connection.
+		"""
+		orderBy: [AssessmentOrder!]
+
+		"""
+		Filtering options for Assessments returned from the connection.
+		"""
+		where: AssessmentWhereInput
+	): AssessmentConnection!
 	procedureEditors(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -38701,6 +38797,21 @@ input GroupWhereInput {
 	"""
 	hasCampaignViewers: Boolean
 	hasCampaignViewersWith: [CampaignWhereInput!]
+	"""
+	assessment_editors edge predicates
+	"""
+	hasAssessmentEditors: Boolean
+	hasAssessmentEditorsWith: [AssessmentWhereInput!]
+	"""
+	assessment_blocked_groups edge predicates
+	"""
+	hasAssessmentBlockedGroups: Boolean
+	hasAssessmentBlockedGroupsWith: [AssessmentWhereInput!]
+	"""
+	assessment_viewers edge predicates
+	"""
+	hasAssessmentViewers: Boolean
+	hasAssessmentViewersWith: [AssessmentWhereInput!]
 	"""
 	procedure_editors edge predicates
 	"""
@@ -97422,6 +97533,15 @@ input UpdateGroupInput {
 	addCampaignViewerIDs: [ID!]
 	removeCampaignViewerIDs: [ID!]
 	clearCampaignViewers: Boolean
+	addAssessmentEditorIDs: [ID!]
+	removeAssessmentEditorIDs: [ID!]
+	clearAssessmentEditors: Boolean
+	addAssessmentBlockedGroupIDs: [ID!]
+	removeAssessmentBlockedGroupIDs: [ID!]
+	clearAssessmentBlockedGroups: Boolean
+	addAssessmentViewerIDs: [ID!]
+	removeAssessmentViewerIDs: [ID!]
+	clearAssessmentViewers: Boolean
 	addProcedureEditorIDs: [ID!]
 	removeProcedureEditorIDs: [ID!]
 	clearProcedureEditors: Boolean

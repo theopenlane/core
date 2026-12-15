@@ -46198,6 +46198,27 @@ func (_q *GroupQuery) clonePage() *GroupQuery {
 			c.withNamedCampaignViewers[name] = q.clonePage()
 		}
 	}
+	c.withAssessmentEditors = _q.withAssessmentEditors.clonePage()
+	if _q.withNamedAssessmentEditors != nil {
+		c.withNamedAssessmentEditors = make(map[string]*AssessmentQuery, len(_q.withNamedAssessmentEditors))
+		for name, q := range _q.withNamedAssessmentEditors {
+			c.withNamedAssessmentEditors[name] = q.clonePage()
+		}
+	}
+	c.withAssessmentBlockedGroups = _q.withAssessmentBlockedGroups.clonePage()
+	if _q.withNamedAssessmentBlockedGroups != nil {
+		c.withNamedAssessmentBlockedGroups = make(map[string]*AssessmentQuery, len(_q.withNamedAssessmentBlockedGroups))
+		for name, q := range _q.withNamedAssessmentBlockedGroups {
+			c.withNamedAssessmentBlockedGroups[name] = q.clonePage()
+		}
+	}
+	c.withAssessmentViewers = _q.withAssessmentViewers.clonePage()
+	if _q.withNamedAssessmentViewers != nil {
+		c.withNamedAssessmentViewers = make(map[string]*AssessmentQuery, len(_q.withNamedAssessmentViewers))
+		for name, q := range _q.withNamedAssessmentViewers {
+			c.withNamedAssessmentViewers[name] = q.clonePage()
+		}
+	}
 	c.withProcedureEditors = _q.withProcedureEditors.clonePage()
 	if _q.withNamedProcedureEditors != nil {
 		c.withNamedProcedureEditors = make(map[string]*ProcedureQuery, len(_q.withNamedProcedureEditors))

@@ -4729,10 +4729,10 @@ var schemaGraph = func() *sqlgraph.Schema {
 	graph.MustAddE(
 		"blocked_groups",
 		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   assessment.BlockedGroupsTable,
-			Columns: []string{assessment.BlockedGroupsColumn},
+			Columns: assessment.BlockedGroupsPrimaryKey,
 			Bidi:    false,
 		},
 		"Assessment",
@@ -4741,10 +4741,10 @@ var schemaGraph = func() *sqlgraph.Schema {
 	graph.MustAddE(
 		"editors",
 		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   assessment.EditorsTable,
-			Columns: []string{assessment.EditorsColumn},
+			Columns: assessment.EditorsPrimaryKey,
 			Bidi:    false,
 		},
 		"Assessment",
@@ -4753,10 +4753,10 @@ var schemaGraph = func() *sqlgraph.Schema {
 	graph.MustAddE(
 		"viewers",
 		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   assessment.ViewersTable,
-			Columns: []string{assessment.ViewersColumn},
+			Columns: assessment.ViewersPrimaryKey,
 			Bidi:    false,
 		},
 		"Assessment",
@@ -9813,6 +9813,42 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Group",
 		"Campaign",
+	)
+	graph.MustAddE(
+		"assessment_editors",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentEditorsTable,
+			Columns: group.AssessmentEditorsPrimaryKey,
+			Bidi:    false,
+		},
+		"Group",
+		"Assessment",
+	)
+	graph.MustAddE(
+		"assessment_blocked_groups",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentBlockedGroupsTable,
+			Columns: group.AssessmentBlockedGroupsPrimaryKey,
+			Bidi:    false,
+		},
+		"Group",
+		"Assessment",
+	)
+	graph.MustAddE(
+		"assessment_viewers",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   group.AssessmentViewersTable,
+			Columns: group.AssessmentViewersPrimaryKey,
+			Bidi:    false,
+		},
+		"Group",
+		"Assessment",
 	)
 	graph.MustAddE(
 		"procedure_editors",
@@ -33770,6 +33806,48 @@ func (f *GroupFilter) WhereHasCampaignViewers() {
 // WhereHasCampaignViewersWith applies a predicate to check if query has an edge campaign_viewers with a given conditions (other predicates).
 func (f *GroupFilter) WhereHasCampaignViewersWith(preds ...predicate.Campaign) {
 	f.Where(entql.HasEdgeWith("campaign_viewers", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasAssessmentEditors applies a predicate to check if query has an edge assessment_editors.
+func (f *GroupFilter) WhereHasAssessmentEditors() {
+	f.Where(entql.HasEdge("assessment_editors"))
+}
+
+// WhereHasAssessmentEditorsWith applies a predicate to check if query has an edge assessment_editors with a given conditions (other predicates).
+func (f *GroupFilter) WhereHasAssessmentEditorsWith(preds ...predicate.Assessment) {
+	f.Where(entql.HasEdgeWith("assessment_editors", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasAssessmentBlockedGroups applies a predicate to check if query has an edge assessment_blocked_groups.
+func (f *GroupFilter) WhereHasAssessmentBlockedGroups() {
+	f.Where(entql.HasEdge("assessment_blocked_groups"))
+}
+
+// WhereHasAssessmentBlockedGroupsWith applies a predicate to check if query has an edge assessment_blocked_groups with a given conditions (other predicates).
+func (f *GroupFilter) WhereHasAssessmentBlockedGroupsWith(preds ...predicate.Assessment) {
+	f.Where(entql.HasEdgeWith("assessment_blocked_groups", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
+}
+
+// WhereHasAssessmentViewers applies a predicate to check if query has an edge assessment_viewers.
+func (f *GroupFilter) WhereHasAssessmentViewers() {
+	f.Where(entql.HasEdge("assessment_viewers"))
+}
+
+// WhereHasAssessmentViewersWith applies a predicate to check if query has an edge assessment_viewers with a given conditions (other predicates).
+func (f *GroupFilter) WhereHasAssessmentViewersWith(preds ...predicate.Assessment) {
+	f.Where(entql.HasEdgeWith("assessment_viewers", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}

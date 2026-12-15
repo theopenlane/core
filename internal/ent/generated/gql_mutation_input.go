@@ -11951,6 +11951,9 @@ type CreateGroupInput struct {
 	CampaignEditorIDs                    []string `json:"campaign_editor_ids,omitempty"`
 	CampaignBlockedGroupIDs              []string `json:"campaign_blocked_group_ids,omitempty"`
 	CampaignViewerIDs                    []string `json:"campaign_viewer_ids,omitempty"`
+	AssessmentEditorIDs                  []string `json:"assessment_editor_ids,omitempty"`
+	AssessmentBlockedGroupIDs            []string `json:"assessment_blocked_group_ids,omitempty"`
+	AssessmentViewerIDs                  []string `json:"assessment_viewer_ids,omitempty"`
 	ProcedureEditorIDs                   []string `json:"procedure_editor_ids,omitempty"`
 	ProcedureBlockedGroupIDs             []string `json:"procedure_blocked_group_ids,omitempty"`
 	InternalPolicyEditorIDs              []string `json:"internal_policy_editor_ids,omitempty"`
@@ -12104,6 +12107,15 @@ func (i *CreateGroupInput) Mutate(m *GroupMutation) {
 	}
 	if v := i.CampaignViewerIDs; len(v) > 0 {
 		m.AddCampaignViewerIDs(v...)
+	}
+	if v := i.AssessmentEditorIDs; len(v) > 0 {
+		m.AddAssessmentEditorIDs(v...)
+	}
+	if v := i.AssessmentBlockedGroupIDs; len(v) > 0 {
+		m.AddAssessmentBlockedGroupIDs(v...)
+	}
+	if v := i.AssessmentViewerIDs; len(v) > 0 {
+		m.AddAssessmentViewerIDs(v...)
 	}
 	if v := i.ProcedureEditorIDs; len(v) > 0 {
 		m.AddProcedureEditorIDs(v...)
@@ -12305,6 +12317,15 @@ type UpdateGroupInput struct {
 	ClearCampaignViewers                       bool
 	AddCampaignViewerIDs                       []string `json:"add_campaign_viewer_ids,omitempty"`
 	RemoveCampaignViewerIDs                    []string `json:"remove_campaign_viewer_ids,omitempty"`
+	ClearAssessmentEditors                     bool
+	AddAssessmentEditorIDs                     []string `json:"add_assessment_editor_ids,omitempty"`
+	RemoveAssessmentEditorIDs                  []string `json:"remove_assessment_editor_ids,omitempty"`
+	ClearAssessmentBlockedGroups               bool
+	AddAssessmentBlockedGroupIDs               []string `json:"add_assessment_blocked_group_ids,omitempty"`
+	RemoveAssessmentBlockedGroupIDs            []string `json:"remove_assessment_blocked_group_ids,omitempty"`
+	ClearAssessmentViewers                     bool
+	AddAssessmentViewerIDs                     []string `json:"add_assessment_viewer_ids,omitempty"`
+	RemoveAssessmentViewerIDs                  []string `json:"remove_assessment_viewer_ids,omitempty"`
 	ClearProcedureEditors                      bool
 	AddProcedureEditorIDs                      []string `json:"add_procedure_editor_ids,omitempty"`
 	RemoveProcedureEditorIDs                   []string `json:"remove_procedure_editor_ids,omitempty"`
@@ -12720,6 +12741,33 @@ func (i *UpdateGroupInput) Mutate(m *GroupMutation) {
 	}
 	if v := i.RemoveCampaignViewerIDs; len(v) > 0 {
 		m.RemoveCampaignViewerIDs(v...)
+	}
+	if i.ClearAssessmentEditors {
+		m.ClearAssessmentEditors()
+	}
+	if v := i.AddAssessmentEditorIDs; len(v) > 0 {
+		m.AddAssessmentEditorIDs(v...)
+	}
+	if v := i.RemoveAssessmentEditorIDs; len(v) > 0 {
+		m.RemoveAssessmentEditorIDs(v...)
+	}
+	if i.ClearAssessmentBlockedGroups {
+		m.ClearAssessmentBlockedGroups()
+	}
+	if v := i.AddAssessmentBlockedGroupIDs; len(v) > 0 {
+		m.AddAssessmentBlockedGroupIDs(v...)
+	}
+	if v := i.RemoveAssessmentBlockedGroupIDs; len(v) > 0 {
+		m.RemoveAssessmentBlockedGroupIDs(v...)
+	}
+	if i.ClearAssessmentViewers {
+		m.ClearAssessmentViewers()
+	}
+	if v := i.AddAssessmentViewerIDs; len(v) > 0 {
+		m.AddAssessmentViewerIDs(v...)
+	}
+	if v := i.RemoveAssessmentViewerIDs; len(v) > 0 {
+		m.RemoveAssessmentViewerIDs(v...)
 	}
 	if i.ClearProcedureEditors {
 		m.ClearProcedureEditors()

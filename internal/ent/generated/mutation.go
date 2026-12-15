@@ -111571,6 +111571,15 @@ type GroupMutation struct {
 	campaign_viewers                             map[string]struct{}
 	removedcampaign_viewers                      map[string]struct{}
 	clearedcampaign_viewers                      bool
+	assessment_editors                           map[string]struct{}
+	removedassessment_editors                    map[string]struct{}
+	clearedassessment_editors                    bool
+	assessment_blocked_groups                    map[string]struct{}
+	removedassessment_blocked_groups             map[string]struct{}
+	clearedassessment_blocked_groups             bool
+	assessment_viewers                           map[string]struct{}
+	removedassessment_viewers                    map[string]struct{}
+	clearedassessment_viewers                    bool
 	procedure_editors                            map[string]struct{}
 	removedprocedure_editors                     map[string]struct{}
 	clearedprocedure_editors                     bool
@@ -114816,6 +114825,168 @@ func (m *GroupMutation) ResetCampaignViewers() {
 	m.removedcampaign_viewers = nil
 }
 
+// AddAssessmentEditorIDs adds the "assessment_editors" edge to the Assessment entity by ids.
+func (m *GroupMutation) AddAssessmentEditorIDs(ids ...string) {
+	if m.assessment_editors == nil {
+		m.assessment_editors = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.assessment_editors[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAssessmentEditors clears the "assessment_editors" edge to the Assessment entity.
+func (m *GroupMutation) ClearAssessmentEditors() {
+	m.clearedassessment_editors = true
+}
+
+// AssessmentEditorsCleared reports if the "assessment_editors" edge to the Assessment entity was cleared.
+func (m *GroupMutation) AssessmentEditorsCleared() bool {
+	return m.clearedassessment_editors
+}
+
+// RemoveAssessmentEditorIDs removes the "assessment_editors" edge to the Assessment entity by IDs.
+func (m *GroupMutation) RemoveAssessmentEditorIDs(ids ...string) {
+	if m.removedassessment_editors == nil {
+		m.removedassessment_editors = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.assessment_editors, ids[i])
+		m.removedassessment_editors[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAssessmentEditors returns the removed IDs of the "assessment_editors" edge to the Assessment entity.
+func (m *GroupMutation) RemovedAssessmentEditorsIDs() (ids []string) {
+	for id := range m.removedassessment_editors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AssessmentEditorsIDs returns the "assessment_editors" edge IDs in the mutation.
+func (m *GroupMutation) AssessmentEditorsIDs() (ids []string) {
+	for id := range m.assessment_editors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAssessmentEditors resets all changes to the "assessment_editors" edge.
+func (m *GroupMutation) ResetAssessmentEditors() {
+	m.assessment_editors = nil
+	m.clearedassessment_editors = false
+	m.removedassessment_editors = nil
+}
+
+// AddAssessmentBlockedGroupIDs adds the "assessment_blocked_groups" edge to the Assessment entity by ids.
+func (m *GroupMutation) AddAssessmentBlockedGroupIDs(ids ...string) {
+	if m.assessment_blocked_groups == nil {
+		m.assessment_blocked_groups = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.assessment_blocked_groups[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAssessmentBlockedGroups clears the "assessment_blocked_groups" edge to the Assessment entity.
+func (m *GroupMutation) ClearAssessmentBlockedGroups() {
+	m.clearedassessment_blocked_groups = true
+}
+
+// AssessmentBlockedGroupsCleared reports if the "assessment_blocked_groups" edge to the Assessment entity was cleared.
+func (m *GroupMutation) AssessmentBlockedGroupsCleared() bool {
+	return m.clearedassessment_blocked_groups
+}
+
+// RemoveAssessmentBlockedGroupIDs removes the "assessment_blocked_groups" edge to the Assessment entity by IDs.
+func (m *GroupMutation) RemoveAssessmentBlockedGroupIDs(ids ...string) {
+	if m.removedassessment_blocked_groups == nil {
+		m.removedassessment_blocked_groups = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.assessment_blocked_groups, ids[i])
+		m.removedassessment_blocked_groups[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAssessmentBlockedGroups returns the removed IDs of the "assessment_blocked_groups" edge to the Assessment entity.
+func (m *GroupMutation) RemovedAssessmentBlockedGroupsIDs() (ids []string) {
+	for id := range m.removedassessment_blocked_groups {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AssessmentBlockedGroupsIDs returns the "assessment_blocked_groups" edge IDs in the mutation.
+func (m *GroupMutation) AssessmentBlockedGroupsIDs() (ids []string) {
+	for id := range m.assessment_blocked_groups {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAssessmentBlockedGroups resets all changes to the "assessment_blocked_groups" edge.
+func (m *GroupMutation) ResetAssessmentBlockedGroups() {
+	m.assessment_blocked_groups = nil
+	m.clearedassessment_blocked_groups = false
+	m.removedassessment_blocked_groups = nil
+}
+
+// AddAssessmentViewerIDs adds the "assessment_viewers" edge to the Assessment entity by ids.
+func (m *GroupMutation) AddAssessmentViewerIDs(ids ...string) {
+	if m.assessment_viewers == nil {
+		m.assessment_viewers = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.assessment_viewers[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAssessmentViewers clears the "assessment_viewers" edge to the Assessment entity.
+func (m *GroupMutation) ClearAssessmentViewers() {
+	m.clearedassessment_viewers = true
+}
+
+// AssessmentViewersCleared reports if the "assessment_viewers" edge to the Assessment entity was cleared.
+func (m *GroupMutation) AssessmentViewersCleared() bool {
+	return m.clearedassessment_viewers
+}
+
+// RemoveAssessmentViewerIDs removes the "assessment_viewers" edge to the Assessment entity by IDs.
+func (m *GroupMutation) RemoveAssessmentViewerIDs(ids ...string) {
+	if m.removedassessment_viewers == nil {
+		m.removedassessment_viewers = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.assessment_viewers, ids[i])
+		m.removedassessment_viewers[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAssessmentViewers returns the removed IDs of the "assessment_viewers" edge to the Assessment entity.
+func (m *GroupMutation) RemovedAssessmentViewersIDs() (ids []string) {
+	for id := range m.removedassessment_viewers {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AssessmentViewersIDs returns the "assessment_viewers" edge IDs in the mutation.
+func (m *GroupMutation) AssessmentViewersIDs() (ids []string) {
+	for id := range m.assessment_viewers {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAssessmentViewers resets all changes to the "assessment_viewers" edge.
+func (m *GroupMutation) ResetAssessmentViewers() {
+	m.assessment_viewers = nil
+	m.clearedassessment_viewers = false
+	m.removedassessment_viewers = nil
+}
+
 // AddProcedureEditorIDs adds the "procedure_editors" edge to the Procedure entity by ids.
 func (m *GroupMutation) AddProcedureEditorIDs(ids ...string) {
 	if m.procedure_editors == nil {
@@ -117167,7 +117338,7 @@ func (m *GroupMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *GroupMutation) AddedEdges() []string {
-	edges := make([]string, 0, 58)
+	edges := make([]string, 0, 61)
 	if m.integration_runs != nil {
 		edges = append(edges, group.EdgeIntegrationRuns)
 	}
@@ -117254,6 +117425,15 @@ func (m *GroupMutation) AddedEdges() []string {
 	}
 	if m.campaign_viewers != nil {
 		edges = append(edges, group.EdgeCampaignViewers)
+	}
+	if m.assessment_editors != nil {
+		edges = append(edges, group.EdgeAssessmentEditors)
+	}
+	if m.assessment_blocked_groups != nil {
+		edges = append(edges, group.EdgeAssessmentBlockedGroups)
+	}
+	if m.assessment_viewers != nil {
+		edges = append(edges, group.EdgeAssessmentViewers)
 	}
 	if m.procedure_editors != nil {
 		edges = append(edges, group.EdgeProcedureEditors)
@@ -117521,6 +117701,24 @@ func (m *GroupMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case group.EdgeAssessmentEditors:
+		ids := make([]ent.Value, 0, len(m.assessment_editors))
+		for id := range m.assessment_editors {
+			ids = append(ids, id)
+		}
+		return ids
+	case group.EdgeAssessmentBlockedGroups:
+		ids := make([]ent.Value, 0, len(m.assessment_blocked_groups))
+		for id := range m.assessment_blocked_groups {
+			ids = append(ids, id)
+		}
+		return ids
+	case group.EdgeAssessmentViewers:
+		ids := make([]ent.Value, 0, len(m.assessment_viewers))
+		for id := range m.assessment_viewers {
+			ids = append(ids, id)
+		}
+		return ids
 	case group.EdgeProcedureEditors:
 		ids := make([]ent.Value, 0, len(m.procedure_editors))
 		for id := range m.procedure_editors {
@@ -117697,7 +117895,7 @@ func (m *GroupMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *GroupMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 58)
+	edges := make([]string, 0, 61)
 	if m.removedintegration_runs != nil {
 		edges = append(edges, group.EdgeIntegrationRuns)
 	}
@@ -117781,6 +117979,15 @@ func (m *GroupMutation) RemovedEdges() []string {
 	}
 	if m.removedcampaign_viewers != nil {
 		edges = append(edges, group.EdgeCampaignViewers)
+	}
+	if m.removedassessment_editors != nil {
+		edges = append(edges, group.EdgeAssessmentEditors)
+	}
+	if m.removedassessment_blocked_groups != nil {
+		edges = append(edges, group.EdgeAssessmentBlockedGroups)
+	}
+	if m.removedassessment_viewers != nil {
+		edges = append(edges, group.EdgeAssessmentViewers)
 	}
 	if m.removedprocedure_editors != nil {
 		edges = append(edges, group.EdgeProcedureEditors)
@@ -118038,6 +118245,24 @@ func (m *GroupMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case group.EdgeAssessmentEditors:
+		ids := make([]ent.Value, 0, len(m.removedassessment_editors))
+		for id := range m.removedassessment_editors {
+			ids = append(ids, id)
+		}
+		return ids
+	case group.EdgeAssessmentBlockedGroups:
+		ids := make([]ent.Value, 0, len(m.removedassessment_blocked_groups))
+		for id := range m.removedassessment_blocked_groups {
+			ids = append(ids, id)
+		}
+		return ids
+	case group.EdgeAssessmentViewers:
+		ids := make([]ent.Value, 0, len(m.removedassessment_viewers))
+		for id := range m.removedassessment_viewers {
+			ids = append(ids, id)
+		}
+		return ids
 	case group.EdgeProcedureEditors:
 		ids := make([]ent.Value, 0, len(m.removedprocedure_editors))
 		for id := range m.removedprocedure_editors {
@@ -118206,7 +118431,7 @@ func (m *GroupMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *GroupMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 58)
+	edges := make([]string, 0, 61)
 	if m.clearedintegration_runs {
 		edges = append(edges, group.EdgeIntegrationRuns)
 	}
@@ -118293,6 +118518,15 @@ func (m *GroupMutation) ClearedEdges() []string {
 	}
 	if m.clearedcampaign_viewers {
 		edges = append(edges, group.EdgeCampaignViewers)
+	}
+	if m.clearedassessment_editors {
+		edges = append(edges, group.EdgeAssessmentEditors)
+	}
+	if m.clearedassessment_blocked_groups {
+		edges = append(edges, group.EdgeAssessmentBlockedGroups)
+	}
+	if m.clearedassessment_viewers {
+		edges = append(edges, group.EdgeAssessmentViewers)
 	}
 	if m.clearedprocedure_editors {
 		edges = append(edges, group.EdgeProcedureEditors)
@@ -118446,6 +118680,12 @@ func (m *GroupMutation) EdgeCleared(name string) bool {
 		return m.clearedcampaign_blocked_groups
 	case group.EdgeCampaignViewers:
 		return m.clearedcampaign_viewers
+	case group.EdgeAssessmentEditors:
+		return m.clearedassessment_editors
+	case group.EdgeAssessmentBlockedGroups:
+		return m.clearedassessment_blocked_groups
+	case group.EdgeAssessmentViewers:
+		return m.clearedassessment_viewers
 	case group.EdgeProcedureEditors:
 		return m.clearedprocedure_editors
 	case group.EdgeProcedureBlockedGroups:
@@ -118615,6 +118855,15 @@ func (m *GroupMutation) ResetEdge(name string) error {
 		return nil
 	case group.EdgeCampaignViewers:
 		m.ResetCampaignViewers()
+		return nil
+	case group.EdgeAssessmentEditors:
+		m.ResetAssessmentEditors()
+		return nil
+	case group.EdgeAssessmentBlockedGroups:
+		m.ResetAssessmentBlockedGroups()
+		return nil
+	case group.EdgeAssessmentViewers:
+		m.ResetAssessmentViewers()
 		return nil
 	case group.EdgeProcedureEditors:
 		m.ResetProcedureEditors()
