@@ -461,5 +461,3 @@ require (
 	mvdan.cc/sh/v3 v3.14.1 // indirect
 	mvdan.cc/sh/x v0.0.0-20260922090537-aebdf2b86f56 // indirect
 )
-
-replace github.com/theopenlane/iam => /Users/manderson/openlane/iam
