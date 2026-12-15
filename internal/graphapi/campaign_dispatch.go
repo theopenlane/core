@@ -239,7 +239,7 @@ func (r *mutationResolver) dispatchCampaignOperation(ctx context.Context, state 
 		return ErrCampaignDispatchRuntimeRequired
 	}
 
-	req, err := r.buildCampaignEmailDispatchRequest(ctx, rt, state.campaignObj, state.resend, state.includeOverdue, "", nil)
+	req, err := r.buildCampaignEmailDispatchRequest(ctx, rt, state.campaignObj, state.resend, state.includeOverdue, emaildef.CampaignTestRecipient{}, nil)
 	if err != nil {
 		return err
 	}
@@ -368,25 +368,25 @@ func resolveCampaignScheduleAt(now time.Time, campaignObj *generated.Campaign, a
 }
 
 // buildCampaignEmailDispatchRequest constructs the integration dispatch request for the campaign email operation
-func (r *mutationResolver) buildCampaignEmailDispatchRequest(ctx context.Context, rt *intruntime.Runtime, campaignObj *generated.Campaign, resend bool, includeOverdue bool, testEmail string, scheduledAt *time.Time) (types.DispatchRequest, error) {
+func (r *mutationResolver) buildCampaignEmailDispatchRequest(ctx context.Context, rt *intruntime.Runtime, campaignObj *generated.Campaign, resend bool, includeOverdue bool, testRecipient emaildef.CampaignTestRecipient, scheduledAt *time.Time) (types.DispatchRequest, error) {
 	if campaignObj == nil {
 		return types.DispatchRequest{}, emaildef.ErrCampaignNotFound
 	}
 
 	operation := emaildef.SendCampaignOp.Name()
 	config, err := json.Marshal(emaildef.SendBrandedCampaignRequest{
-		CampaignID:     campaignObj.ID,
-		Resend:         resend,
-		IncludeOverdue: includeOverdue,
-		TestEmail:      testEmail,
+		CampaignID:            campaignObj.ID,
+		Resend:                resend,
+		IncludeOverdue:        includeOverdue,
+		CampaignTestRecipient: testRecipient,
 	})
 	if campaignObj.CampaignType == enums.CampaignTypeQuestionnaire {
 		operation = emaildef.SendQuestionnaireCampaignOp.Name()
 		config, err = json.Marshal(emaildef.SendQuestionnaireCampaignRequest{
-			CampaignID:     campaignObj.ID,
-			Resend:         resend,
-			IncludeOverdue: includeOverdue,
-			TestEmail:      testEmail,
+			CampaignID:            campaignObj.ID,
+			Resend:                resend,
+			IncludeOverdue:        includeOverdue,
+			CampaignTestRecipient: testRecipient,
 		})
 	}
 	if err != nil {
@@ -425,7 +425,7 @@ func (r *mutationResolver) enqueueCampaignDispatchJob(ctx context.Context, state
 		return ErrCampaignDispatchRuntimeRequired
 	}
 
-	req, err := r.buildCampaignEmailDispatchRequest(ctx, rt, state.campaignObj, state.resend, state.includeOverdue, "", state.scheduleAt)
+	req, err := r.buildCampaignEmailDispatchRequest(ctx, rt, state.campaignObj, state.resend, state.includeOverdue, emaildef.CampaignTestRecipient{}, state.scheduleAt)
 	if err != nil {
 		return err
 	}

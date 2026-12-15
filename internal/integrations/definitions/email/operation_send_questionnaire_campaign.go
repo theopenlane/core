@@ -28,8 +28,7 @@ const maxQuestionnaireTags = 3
 // SendQuestionnaireCampaignRequest is the operation config for dispatching a questionnaire campaign
 type SendQuestionnaireCampaignRequest struct {
 	CampaignDispatchInput
-	// TestEmail dispatches a single test questionnaire email without adding a campaign target
-	TestEmail string `json:"testEmail,omitempty" jsonschema:"description=Recipient email for a test questionnaire send"`
+	CampaignTestRecipient
 }
 
 // SendQuestionnaireCampaign dispatches questionnaire access emails to all pending campaign targets, creating assessment responses and generating anonymous access tokens for each recipient
@@ -84,7 +83,7 @@ func (SendQuestionnaireCampaign) Run(ctx context.Context, req types.OperationReq
 	}
 
 	if cfg.TestEmail != "" {
-		if err := sendQuestionnaireToRecipient(ctx, req, client, dispatch, &generated.CampaignTarget{Email: cfg.TestEmail}, true); err != nil {
+		if err := sendQuestionnaireToRecipient(ctx, req, client, dispatch, cfg.testTarget(), true); err != nil {
 			logx.FromContext(ctx).Error().Err(err).Msg("failed dispatching questionnaire test email")
 
 			return nil, fmt.Errorf("%w: %s", ErrQuestionnaireDispatchFailed, cfg.TestEmail)

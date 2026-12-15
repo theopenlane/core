@@ -339,6 +339,16 @@ type CampaignTestEmailPayload struct {
 	SkippedCount int `json:"skippedCount"`
 }
 
+// A test email recipient with optional name overrides
+type CampaignTestRecipientInput struct {
+	// Recipient email address
+	Email string `json:"email"`
+	// Recipient first name, defaults to the matching organization member's first name
+	FirstName *string `json:"firstName,omitempty"`
+	// Recipient last name, defaults to the matching organization member's last name
+	LastName *string `json:"lastName,omitempty"`
+}
+
 // Return response for updateCampaign mutation
 type CampaignUpdatePayload struct {
 	// Updated campaign
@@ -1260,6 +1270,11 @@ type EmailTemplateCatalogEntry struct {
 	// field names as configSchema. The UI pre-fills the editor form with these so
 	// the author starts from — and can see — what the default preview renders.
 	ExampleValues map[string]any `json:"exampleValues,omitempty"`
+	// Organization-sourced starting values for a new template form, such as the
+	// organization display name and billing address, keyed by the same field
+	// names as configSchema. Only keys present in this entry's configSchema are
+	// included.
+	DefaultValues map[string]any `json:"defaultValues,omitempty"`
 	// Rendered HTML preview of the template with default/example values.
 	HTMLPreview string `json:"htmlPreview"`
 }
@@ -3093,7 +3108,10 @@ type SendCampaignTestEmailInput struct {
 	// ID of the campaign
 	CampaignID string `json:"campaignID"`
 	// List of recipient emails to send the test to
-	Emails []string `json:"emails"`
+	Emails []string `json:"emails,omitempty"`
+	// Recipients to send the test to with optional name overrides, when a name is
+	// omitted the matching organization member's name is used
+	Recipients []*CampaignTestRecipientInput `json:"recipients,omitempty"`
 }
 
 // Return response for createShareLink mutation
