@@ -1,7 +1,10 @@
 package handlers
 
 import (
+	"errors"
+
 	echo "github.com/theopenlane/echox"
+	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/sessions"
 	"github.com/theopenlane/logx"
 
@@ -9,18 +12,57 @@ import (
 	"github.com/theopenlane/core/v2/pkg/objects/storage/proxy"
 )
 
-// RequireSession returns the session middleware for endpoints reached with only the session cookie: the request must
-// present a valid session, and one is never created for a request that has none
-func (h *Handler) RequireSession() echo.MiddlewareFunc {
+// RequireSessionOrBearer requires a valid session unless the request presents a bearer token for the handler to check
+func (h *Handler) RequireSessionOrBearer() echo.MiddlewareFunc {
 	config := *h.SessionConfig
-	config.Skipper = nil
+	config.Skipper = hasBearerToken
 	config.FallbackUserID = nil
 
 	return sessions.LoadAndSaveWithConfig(config)
 }
 
+// hasBearerToken reports whether the request presents a bearer token
+func hasBearerToken(ctx echo.Context) bool {
+	_, err := auth.GetBearerToken(ctx)
+
+	return err == nil
+}
+
+// fileCallerID returns the bearer's caller, else the session user; ErrUnauthorized when neither identifies a user
+func (h *Handler) fileCallerID(ctx echo.Context) (string, error) {
+	if !hasBearerToken(ctx) {
+		userID, err := sessions.UserIDFromContext(ctx.Request().Context())
+		if err != nil {
+			logx.FromContext(ctx.Request().Context()).Debug().Err(err).Msg("file request carries no session user")
+
+			return "", ErrUnauthorized
+		}
+
+		return userID, nil
+	}
+
+	authenticated, err := h.authenticateForwarded(ctx)
+	if err != nil {
+		return "", err
+	}
+
+	callerCtx := ctx.Request().Context()
+	if !authenticated || auth.IsTFAEnrollmentRequiredFromContext(callerCtx) {
+		return "", ErrUnauthorized
+	}
+
+	userID, err := auth.GetSubjectIDFromContext(callerCtx)
+	if err != nil {
+		logx.FromContext(callerCtx).Debug().Err(err).Msg("file request carries no authenticated user")
+
+		return "", ErrUnauthorized
+	}
+
+	return userID, nil
+}
+
 // FileAuthorizeHandler tells the storage worker which stored object to serve for a file URL: the file access token
-// must verify for the file in the path, and the session on the request must belong to the caller the token names
+// must verify for the file in the path, and the session or bearer on the request must belong to the caller it names
 func (h *Handler) FileAuthorizeHandler(ctx echo.Context) error {
 	if ok, err := h.forwarderSecretPresented(ctx); !ok {
 		return err
@@ -40,15 +82,19 @@ func (h *Handler) FileAuthorizeHandler(ctx echo.Context) error {
 		return h.Forbidden(ctx, ErrUnauthorized)
 	}
 
-	userID, err := sessions.UserIDFromContext(reqCtx)
-	if err != nil {
-		logx.FromContext(reqCtx).Debug().Err(err).Msg("file request carries no session user")
+	userID, err := h.fileCallerID(ctx)
 
-		return h.Unauthorized(ctx, ErrUnauthorized)
+	switch {
+	case errors.Is(err, ErrUnauthorized):
+		return h.Unauthorized(ctx, err)
+	case err != nil:
+		logx.FromContext(reqCtx).Error().Err(err).Msg("error authenticating file request")
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
 	if access.FileID != in.ID || access.SubjectID != userID {
-		logx.FromContext(reqCtx).Debug().Msg("file access token does not name the requested file and session user")
+		logx.FromContext(reqCtx).Debug().Msg("file access token does not name the requested file and caller")
 
 		return h.Forbidden(ctx, ErrUnauthorized)
 	}

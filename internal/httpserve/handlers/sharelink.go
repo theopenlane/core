@@ -566,17 +566,31 @@ func (h *Handler) shareLinkRecipientVerified(link *ent.ShareLink, verifiedToken 
 	return shareID == link.ID && recipientHashMatch(link, recipientHash) == 1
 }
 
+// authenticateForwarded reports whether the forwarded credential authenticates; the error is a server fault
+func (h *Handler) authenticateForwarded(ctx echo.Context) (bool, error) {
+	validator, err := h.AuthOptions.Validator()
+	if err != nil {
+		return false, err
+	}
+
+	if err := authmw.AuthenticateRequest(ctx, h.AuthOptions, validator); err != nil {
+		logx.FromContext(ctx.Request().Context()).Debug().Err(err).Msg("forwarded credential rejected")
+
+		return false, nil
+	}
+
+	return true, nil
+}
+
 // shareLinkSessionDenyReason authenticates the credential forwarded with the request and returns why it may not
 // download the file, or an empty string when it is the share link creator and can still read the file
 func (h *Handler) shareLinkSessionDenyReason(ctx echo.Context, files *ent.FileClient, link *ent.ShareLink, fileID string) (string, error) {
-	validator, err := h.AuthOptions.Validator()
+	authenticated, err := h.authenticateForwarded(ctx)
 	if err != nil {
 		return "", err
 	}
 
-	if err := authmw.AuthenticateRequest(ctx, h.AuthOptions, validator); err != nil {
-		logx.FromContext(ctx.Request().Context()).Debug().Err(err).Str("share_link_id", link.ID).Msg("share link session credential rejected")
-
+	if !authenticated {
 		return models.ShareLinkConsumeReasonSessionRequired, nil
 	}
 

@@ -187,11 +187,8 @@ func (suite *HandlerTestSuite) postShare(path, secret string, body any) *httptes
 	return recorder
 }
 
-// registerShareRoutes registers the share link endpoints on the test router and configures the forwarder secret and
-// the auth options session bound downloads authenticate with
-func (suite *HandlerTestSuite) registerShareRoutes() {
-	suite.h.ForwarderSecret = shareTestSecret
-
+// setForwardedAuthOptions sets the auth options a forwarded bearer is checked with
+func (suite *HandlerTestSuite) setForwardedAuthOptions() {
 	keys, err := suite.db.TokenManager.Keys()
 	assert.NilError(suite.T(), err)
 
@@ -200,6 +197,13 @@ func (suite *HandlerTestSuite) registerShareRoutes() {
 		authmiddleware.WithValidator(tokens.NewJWKSValidator(keys, testTokenIssuer, testTokenIssuer)),
 	)
 	suite.h.AuthOptions = &conf
+}
+
+// registerShareRoutes registers the share link endpoints on the test router and configures the forwarder secret and
+// the auth options session bound downloads authenticate with
+func (suite *HandlerTestSuite) registerShareRoutes() {
+	suite.h.ForwarderSecret = shareTestSecret
+	suite.setForwardedAuthOptions()
 
 	suite.registerTestHandler(http.MethodPost, "share/:id/resolve", suite.h.ShareLinkResolveHandler)
 	suite.registerTestHandler(http.MethodPost, "share/:id/code", suite.h.ShareLinkCodeHandler)
