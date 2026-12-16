@@ -138,7 +138,7 @@ require (
 	goauthentik.io/api/v3 v3.2026110.0
 	gocloud.dev v0.50.0
 	golang.org/x/crypto v0.61.0
-	golang.org/x/mod v0.43.0
+	golang.org/x/mod v0.44.0
 	golang.org/x/net v0.65.0
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/sync v0.25.0
