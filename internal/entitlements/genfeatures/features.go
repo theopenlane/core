@@ -18,6 +18,7 @@ import (
 	"golang.org/x/tools/imports"
 
 	"github.com/theopenlane/core/common/models"
+	"github.com/theopenlane/core/v2/internal/genhelpers"
 )
 
 const (
@@ -34,21 +35,14 @@ type ModuleEntry struct {
 // ParseModuleEntries walks through the schema files at schemaPath and returns the
 // module requirements declared by each schema's Modules() method
 func ParseModuleEntries(schemaPath string) ([]ModuleEntry, error) {
-	schemaFiles, err := filepath.Glob(filepath.Join(schemaPath, "*.go"))
+	schemaFiles, err := genhelpers.SchemaFiles(schemaPath)
 	if err != nil {
-		return nil, fmt.Errorf("finding schema files: %w", err)
+		return nil, err
 	}
 
 	var entries []ModuleEntry
 
 	for _, schemaFile := range schemaFiles {
-		fileName := filepath.Base(schemaFile)
-
-		if strings.Contains(fileName, "mixin") ||
-			strings.Contains(fileName, "default") {
-			continue
-		}
-
 		schemaName, modules := parseSchemaInfo(schemaFile)
 		if schemaName != "" && len(modules) > 0 {
 			entries = append(entries, ModuleEntry{

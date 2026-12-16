@@ -5,8 +5,9 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"path/filepath"
 	"slices"
+
+	"github.com/theopenlane/core/v2/internal/genhelpers"
 )
 
 // agentExcludedCalls are the policy calls that deny OAuth applications, by package and function
@@ -17,9 +18,9 @@ var agentExcludedCalls = map[string][]string{
 
 // ParseAgentExcluded returns the schemas whose Policy denies OAuth applications, read from the schema files at schemaPath
 func ParseAgentExcluded(schemaPath string) ([]string, error) {
-	files, err := filepath.Glob(filepath.Join(schemaPath, "*.go"))
+	files, err := genhelpers.SchemaFiles(schemaPath)
 	if err != nil {
-		return nil, fmt.Errorf("finding schema files: %w", err)
+		return nil, err
 	}
 
 	var schemas []string
@@ -43,7 +44,7 @@ func ParseAgentExcluded(schemaPath string) ([]string, error) {
 // agentExcludedSchema returns the receiver of a Policy method that calls one of agentExcludedCalls
 func agentExcludedSchema(decl ast.Decl) (string, bool) {
 	fn, ok := decl.(*ast.FuncDecl)
-	if !ok || fn.Name.Name != "Policy" || fn.Recv == nil || len(fn.Recv.List) == 0 || fn.Body == nil {
+	if !ok || fn.Name.Name != "Policy" || fn.Recv == nil {
 		return "", false
 	}
 
