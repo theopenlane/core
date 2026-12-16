@@ -427,6 +427,8 @@ var (
 	DefaultIsRecurring bool
 	// DefaultRecurrenceInterval holds the default value on creation for the "recurrence_interval" field.
 	DefaultRecurrenceInterval int
+	// RecurrenceIntervalValidator is a validator for the "recurrence_interval" field. It is called by the builders before save.
+	RecurrenceIntervalValidator func(int) error
 	// RecurrenceTimezoneValidator is a validator for the "recurrence_timezone" field. It is called by the builders before save.
 	RecurrenceTimezoneValidator func(string) error
 	// RecurrenceCronValidator is a validator for the "recurrence_cron" field. It is called by the builders before save.

@@ -1540,6 +1540,11 @@ func (_u *CampaignUpdate) check() error {
 			return &ValidationError{Name: "recurrence_frequency", err: fmt.Errorf(`generated: validator failed for field "Campaign.recurrence_frequency": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.RecurrenceInterval(); ok {
+		if err := campaign.RecurrenceIntervalValidator(v); err != nil {
+			return &ValidationError{Name: "recurrence_interval", err: fmt.Errorf(`generated: validator failed for field "Campaign.recurrence_interval": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.RecurrenceTimezone(); ok {
 		if err := campaign.RecurrenceTimezoneValidator(v); err != nil {
 			return &ValidationError{Name: "recurrence_timezone", err: fmt.Errorf(`generated: validator failed for field "Campaign.recurrence_timezone": %w`, err)}
@@ -4125,6 +4130,11 @@ func (_u *CampaignUpdateOne) check() error {
 	if v, ok := _u.mutation.RecurrenceFrequency(); ok {
 		if err := campaign.RecurrenceFrequencyValidator(v); err != nil {
 			return &ValidationError{Name: "recurrence_frequency", err: fmt.Errorf(`generated: validator failed for field "Campaign.recurrence_frequency": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.RecurrenceInterval(); ok {
+		if err := campaign.RecurrenceIntervalValidator(v); err != nil {
+			return &ValidationError{Name: "recurrence_interval", err: fmt.Errorf(`generated: validator failed for field "Campaign.recurrence_interval": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.RecurrenceTimezone(); ok {

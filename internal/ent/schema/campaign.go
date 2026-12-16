@@ -133,6 +133,7 @@ func (Campaign) Fields() []ent.Field {
 				entx.FieldWorkflowEligible(),
 			),
 		field.Int("recurrence_interval").
+			Positive().
 			Comment("the recurrence interval for the campaign, combined with the recurrence frequency").
 			Default(1).
 			Optional().
