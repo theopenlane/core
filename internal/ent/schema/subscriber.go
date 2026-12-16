@@ -206,6 +206,7 @@ func (Subscriber) Annotations() []schema.Annotation {
 // Policy of the Subscriber
 func (Subscriber) Policy() ent.Policy {
 	return policy.NewPolicy(
+		policy.WithDenyAppMutations(),
 		policy.WithQueryRules(
 			rule.AllowIfContextHasPrivacyTokenOfType[*token.SignUpToken](),
 			rule.AllowIfContextHasPrivacyTokenOfType[*token.VerifyToken](),

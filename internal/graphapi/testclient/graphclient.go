@@ -124277,92 +124277,6 @@ func (t *GlobalSearch_Search_InternalPolicies) GetTotalCount() int64 {
 	return t.TotalCount
 }
 
-type GlobalSearch_Search_Invites_PageInfo struct {
-	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
-	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
-	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
-	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
-}
-
-func (t *GlobalSearch_Search_Invites_PageInfo) GetEndCursor() *string {
-	if t == nil {
-		t = &GlobalSearch_Search_Invites_PageInfo{}
-	}
-	return t.EndCursor
-}
-func (t *GlobalSearch_Search_Invites_PageInfo) GetHasNextPage() bool {
-	if t == nil {
-		t = &GlobalSearch_Search_Invites_PageInfo{}
-	}
-	return t.HasNextPage
-}
-func (t *GlobalSearch_Search_Invites_PageInfo) GetHasPreviousPage() bool {
-	if t == nil {
-		t = &GlobalSearch_Search_Invites_PageInfo{}
-	}
-	return t.HasPreviousPage
-}
-func (t *GlobalSearch_Search_Invites_PageInfo) GetStartCursor() *string {
-	if t == nil {
-		t = &GlobalSearch_Search_Invites_PageInfo{}
-	}
-	return t.StartCursor
-}
-
-type GlobalSearch_Search_Invites_Edges_Node struct {
-	ID        string `json:"id" graphql:"id"`
-	Recipient string `json:"recipient" graphql:"recipient"`
-}
-
-func (t *GlobalSearch_Search_Invites_Edges_Node) GetID() string {
-	if t == nil {
-		t = &GlobalSearch_Search_Invites_Edges_Node{}
-	}
-	return t.ID
-}
-func (t *GlobalSearch_Search_Invites_Edges_Node) GetRecipient() string {
-	if t == nil {
-		t = &GlobalSearch_Search_Invites_Edges_Node{}
-	}
-	return t.Recipient
-}
-
-type GlobalSearch_Search_Invites_Edges struct {
-	Node *GlobalSearch_Search_Invites_Edges_Node `json:"node,omitempty" graphql:"node"`
-}
-
-func (t *GlobalSearch_Search_Invites_Edges) GetNode() *GlobalSearch_Search_Invites_Edges_Node {
-	if t == nil {
-		t = &GlobalSearch_Search_Invites_Edges{}
-	}
-	return t.Node
-}
-
-type GlobalSearch_Search_Invites struct {
-	Edges      []*GlobalSearch_Search_Invites_Edges `json:"edges,omitempty" graphql:"edges"`
-	PageInfo   GlobalSearch_Search_Invites_PageInfo `json:"pageInfo" graphql:"pageInfo"`
-	TotalCount int64                                `json:"totalCount" graphql:"totalCount"`
-}
-
-func (t *GlobalSearch_Search_Invites) GetEdges() []*GlobalSearch_Search_Invites_Edges {
-	if t == nil {
-		t = &GlobalSearch_Search_Invites{}
-	}
-	return t.Edges
-}
-func (t *GlobalSearch_Search_Invites) GetPageInfo() *GlobalSearch_Search_Invites_PageInfo {
-	if t == nil {
-		t = &GlobalSearch_Search_Invites{}
-	}
-	return &t.PageInfo
-}
-func (t *GlobalSearch_Search_Invites) GetTotalCount() int64 {
-	if t == nil {
-		t = &GlobalSearch_Search_Invites{}
-	}
-	return t.TotalCount
-}
-
 type GlobalSearch_Search_Narratives_PageInfo struct {
 	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
 	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
@@ -126637,7 +126551,6 @@ type GlobalSearch_Search struct {
 	IdentityHolders        *GlobalSearch_Search_IdentityHolders        `json:"identityHolders,omitempty" graphql:"identityHolders"`
 	Integrations           *GlobalSearch_Search_Integrations           `json:"integrations,omitempty" graphql:"integrations"`
 	InternalPolicies       *GlobalSearch_Search_InternalPolicies       `json:"internalPolicies,omitempty" graphql:"internalPolicies"`
-	Invites                *GlobalSearch_Search_Invites                `json:"invites,omitempty" graphql:"invites"`
 	Narratives             *GlobalSearch_Search_Narratives             `json:"narratives,omitempty" graphql:"narratives"`
 	NotificationTemplates  *GlobalSearch_Search_NotificationTemplates  `json:"notificationTemplates,omitempty" graphql:"notificationTemplates"`
 	Organizations          *GlobalSearch_Search_Organizations          `json:"organizations,omitempty" graphql:"organizations"`
@@ -126775,12 +126688,6 @@ func (t *GlobalSearch_Search) GetInternalPolicies() *GlobalSearch_Search_Interna
 		t = &GlobalSearch_Search{}
 	}
 	return t.InternalPolicies
-}
-func (t *GlobalSearch_Search) GetInvites() *GlobalSearch_Search_Invites {
-	if t == nil {
-		t = &GlobalSearch_Search{}
-	}
-	return t.Invites
 }
 func (t *GlobalSearch_Search) GetNarratives() *GlobalSearch_Search_Narratives {
 	if t == nil {
@@ -220511,21 +220418,6 @@ const GlobalSearchDocument = `query GlobalSearch ($query: String!) {
 					id
 					name
 					tags
-				}
-			}
-		}
-		invites {
-			totalCount
-			pageInfo {
-				hasNextPage
-				hasPreviousPage
-				startCursor
-				endCursor
-			}
-			edges {
-				node {
-					id
-					recipient
 				}
 			}
 		}

@@ -116,6 +116,7 @@ func (ReportMembership) Hooks() []ent.Hook {
 
 func (ReportMembership) Policy() ent.Policy {
 	return policy.NewPolicy(
+		policy.WithDenyAppMutations(),
 		policy.WithMutationRules(
 			entfga.CheckEditAccess[*generated.ReportMembershipMutation](),
 		),

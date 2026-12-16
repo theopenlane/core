@@ -19,6 +19,20 @@ type Extension struct {
 	// modules are the modules each schema requires, keyed by schema name, used to add the
 	// @modules directive to the object types
 	modules map[string][]models.OrgModule
+
+	// agentExcluded are the schemas whose policy denies OAuth applications, used to add the
+	// @agentExcluded directive to the object types
+	agentExcluded []string
+}
+
+// WithAgentExcluded sets the schemas whose policy denies OAuth applications so the
+// @agentExcluded directive can be added to the object types
+func WithAgentExcluded(schemas []string) ExtensionOption {
+	return func(e *Extension) error {
+		e.agentExcluded = schemas
+
+		return nil
+	}
 }
 
 // WithModules sets the modules each schema requires so the @modules directive can be added
@@ -59,6 +73,26 @@ func (e *Extension) SchemaHooks() []entgql.SchemaHook {
 			argsWithControlSource(enums.ControlSourceFramework),
 		}),
 		addModulesDirectiveHook(e.modules),
+		addAgentExcludedDirectiveHook(e.agentExcluded),
+	}
+}
+
+// addAgentExcludedDirectiveHook adds the @agentExcluded directive to the object type of every
+// schema whose policy denies OAuth applications, so clients read it off the schema
+func addAgentExcludedDirectiveHook(schemas []string) func(_ *gen.Graph, s *ast.Schema) error {
+	return func(_ *gen.Graph, s *ast.Schema) error {
+		for _, schemaName := range schemas {
+			t := s.Types[schemaName]
+
+			// schemas that are not exposed in the graph api have no type to annotate
+			if t == nil || t.Kind != ast.Object {
+				continue
+			}
+
+			t.Directives = append(t.Directives, &ast.Directive{Name: AgentExcluded})
+		}
+
+		return nil
 	}
 }
 

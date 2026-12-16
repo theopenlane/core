@@ -9,7 +9,7 @@ import (
 )
 
 // getPrePolicies returns the pre-policies which are executed before privacy policy
-func getPrePolicies(skipDenyOrgRule, unscopedAppAccess bool, beforeScope privacy.MutationPolicy) privacy.Policy {
+func getPrePolicies(skipDenyOrgRule, unscopedAppAccess bool, beforeScope privacy.MutationPolicy, beforeHistory privacy.QueryPolicy) privacy.Policy {
 	// prePolicy is executed before privacy policy
 	base := privacy.Policy{
 		Query: privacy.QueryPolicy{
@@ -32,6 +32,9 @@ func getPrePolicies(skipDenyOrgRule, unscopedAppAccess bool, beforeScope privacy
 		// deny mutations of object types a personal connection's scopes don't cover
 		base.Mutation = append(base.Mutation, rule.DenyIfOAuthAppMissingMutationScope())
 	}
+
+	// before the history allow, so a query marked as a history request can't skip the deny
+	base.Query = append(base.Query, beforeHistory...)
 
 	// allow history requests to proceed to query tables
 	base.Query = append(base.Query, history.AllowIfHistoryRequest())
@@ -71,6 +74,7 @@ type policies struct {
 	query             privacy.QueryPolicy
 	mutation          privacy.MutationPolicy
 	beforeScope       privacy.MutationPolicy
+	beforeHistory     privacy.QueryPolicy
 	pre, post         privacy.Policy
 	skipDenyRule      bool
 	unscopedAppAccess bool
@@ -150,6 +154,14 @@ func WithDenyAppMutations() Option {
 	return WithMutationRulesBeforeScope(rule.DenyIfOAuthApp())
 }
 
+// WithDenyOAuthApp marks a schema installed OAuth applications may never read or modify, such as secrets and credentials
+func WithDenyOAuthApp() Option {
+	return func(policies *policies) {
+		policies.beforeScope = append(policies.beforeScope, rule.DenyIfOAuthApp())
+		policies.beforeHistory = append(policies.beforeHistory, rule.DenyIfOAuthAppQuery())
+	}
+}
+
 // WithUnscopedAppAccess lets personal OAuth connections use a schema with no scope in the FGA model, leaving access to its own policy
 func WithUnscopedAppAccess() Option {
 	return func(policies *policies) {
@@ -174,7 +186,7 @@ func NewPolicy(opts ...Option) ent.Policy {
 		opt(&policies)
 	}
 
-	policies.pre = getPrePolicies(policies.skipDenyRule, policies.unscopedAppAccess, policies.beforeScope)
+	policies.pre = getPrePolicies(policies.skipDenyRule, policies.unscopedAppAccess, policies.beforeScope, policies.beforeHistory)
 
 	return privacy.Policy{
 		Query:    policies.queryPolicy(),

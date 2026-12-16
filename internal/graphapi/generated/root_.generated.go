@@ -5627,7 +5627,6 @@ type ComplexityRoot struct {
 		InternalPolicy                  func(childComplexity int, id string) int
 		InternalPolicySearch            func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Invite                          func(childComplexity int, id string) int
-		InviteSearch                    func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		Invites                         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.InviteOrder, where *generated.InviteWhereInput) int
 		MappableDomain                  func(childComplexity int, id string) int
 		MappableDomains                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.MappableDomainOrder, where *generated.MappableDomainWhereInput) int
@@ -6511,7 +6510,6 @@ type ComplexityRoot struct {
 		IdentityHolders        func(childComplexity int) int
 		Integrations           func(childComplexity int) int
 		InternalPolicies       func(childComplexity int) int
-		Invites                func(childComplexity int) int
 		Narratives             func(childComplexity int) int
 		NotificationTemplates  func(childComplexity int) int
 		Organizations          func(childComplexity int) int
@@ -40063,17 +40061,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Invite(childComplexity, args["id"].(string)), true
-	case "Query.inviteSearch":
-		if e.ComplexityRoot.Query.InviteSearch == nil {
-			break
-		}
-
-		args, err := ec.field_Query_inviteSearch_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Query.InviteSearch(childComplexity, args["query"].(string), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
 	case "Query.invites":
 		if e.ComplexityRoot.Query.Invites == nil {
 			break
@@ -45347,12 +45334,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SearchResults.InternalPolicies(childComplexity), true
-	case "SearchResults.invites":
-		if e.ComplexityRoot.SearchResults.Invites == nil {
-			break
-		}
-
-		return e.ComplexityRoot.SearchResults.Invites(childComplexity), true
 	case "SearchResults.narratives":
 		if e.ComplexityRoot.SearchResults.Narratives == nil {
 			break
@@ -55930,7 +55911,12 @@ directive @catalogManaged on FIELD_DEFINITION
 Indicates the modules an organization must have enabled to access this object,
 at least one of the listed modules is required
 """
-directive @modules(names: [String!]!) on OBJECT`, BuiltIn: false},
+directive @modules(names: [String!]!) on OBJECT
+"""
+Indicates OAuth applications such as agents and MCP clients cannot change this object,
+set from the schema's policy, so generic tools leave it out
+"""
+directive @agentExcluded on OBJECT`, BuiltIn: false},
 	{Name: "../schema/common/scalars.graphql", Input: `"""
 The ` + "`" + `Upload` + "`" + ` scalar type represents a file upload.
 This scalar is typically used to handle file uploads in GraphQL mutations.
@@ -60742,7 +60728,7 @@ extend type Query {
 `, BuiltIn: false},
 	{Name: "../schema/ent.graphql", Input: `directive @goField(forceResolver: Boolean, name: String, omittable: Boolean) on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
 directive @goModel(model: String, models: [String!], forceGenerate: Boolean) on OBJECT | INPUT_OBJECT | SCALAR | ENUM | INTERFACE | UNION
-type APIToken implements Node @modules(names: ["any_module"]) {
+type APIToken implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -79628,7 +79614,7 @@ Define a Relay Cursor type:
 https://relay.dev/graphql/connections.htm#sec-Cursor
 """
 scalar Cursor
-type CustomDomain implements Node @modules(names: ["trust_center_module","assessment_custom_domain_addon"]) {
+type CustomDomain implements Node @modules(names: ["trust_center_module","assessment_custom_domain_addon"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -84217,7 +84203,7 @@ input DocumentDataWhereInput {
   """
   tagsHas: String
 }
-type EmailTemplate implements Node @modules(names: ["any_module"]) {
+type EmailTemplate implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -93294,7 +93280,7 @@ input FindingWhereInput {
   """
   targetsHas: String
 }
-type Group implements Node {
+type Group implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -95108,7 +95094,7 @@ type GroupEdge {
   """
   cursor: Cursor!
 }
-type GroupMembership implements Node {
+type GroupMembership implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -95323,7 +95309,7 @@ enum GroupOrderField {
   name
   display_name
 }
-type GroupSetting implements Node {
+type GroupSetting implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -96167,7 +96153,7 @@ input GroupWhereInput {
   """
   oscalContactUuidsHas: String
 }
-type Hush implements Node {
+type Hush implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -98159,7 +98145,7 @@ input IdentityHolderWhereInput {
   """
   emailAliasesHas: String
 }
-type Integration implements Node @modules(names: ["any_module"]) {
+type Integration implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -101930,7 +101916,7 @@ input InternalPolicyWhereInput {
   """
   dismissedImprovementSuggestionsHas: String
 }
-type Invite implements Node {
+type Invite implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -104983,7 +104969,7 @@ input NotificationPreferenceWhereInput {
   """
   topicPatternsHas: String
 }
-type NotificationTemplate implements Node @modules(names: ["any_module"]) {
+type NotificationTemplate implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -105566,7 +105552,7 @@ input NotificationTemplateWhereInput {
   hasEmailTemplate: Boolean
   hasEmailTemplateWith: [EmailTemplateWhereInput!]
 }
-type OauthGrant implements Node @modules(names: ["any_module"]) {
+type OauthGrant implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -106104,7 +106090,7 @@ enum OrderDirection {
   """
   DESC
 }
-type OrgMembership implements Node {
+type OrgMembership implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -106726,7 +106712,7 @@ input OrgSubscriptionWhereInput {
   """
   tagsHas: String
 }
-type Organization implements Node {
+type Organization implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -109510,7 +109496,7 @@ type Organization implements Node {
     where: OrgMembershipWhereInput
   ): OrgMembershipConnection!
 }
-type OrganizationBrandingSetting implements Node {
+type OrganizationBrandingSetting implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -109836,7 +109822,7 @@ enum OrganizationOrderField {
   name
   display_name
 }
-type OrganizationSetting implements Node {
+type OrganizationSetting implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -111085,7 +111071,7 @@ type PageInfo {
   """
   endCursor: Cursor
 }
-type PersonalAccessToken implements Node @modules(names: ["any_module"]) {
+type PersonalAccessToken implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -116051,7 +116037,7 @@ type ProgramEdge {
   """
   cursor: Cursor!
 }
-type ProgramMembership implements Node @modules(names: ["compliance_module"]) {
+type ProgramMembership implements Node @modules(names: ["compliance_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -121485,7 +121471,7 @@ type ReportEdge {
   """
   cursor: Cursor!
 }
-type ReportMembership implements Node @modules(names: ["any_module"]) {
+type ReportMembership implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -127366,7 +127352,7 @@ input ScanWhereInput {
   """
   discoveredVulnerabilityIdsHas: String
 }
-type ShareLink implements Node @modules(names: ["any_module"]) {
+type ShareLink implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -130648,7 +130634,7 @@ input SubprocessorWhereInput {
   """
   tagsHas: String
 }
-type Subscriber implements Node @modules(names: ["any_module"]) {
+type Subscriber implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -131735,7 +131721,7 @@ input SystemDetailWhereInput {
   """
   tagsHas: String
 }
-type TFASetting implements Node {
+type TFASetting implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -134535,7 +134521,7 @@ input TemplateWhereInput {
 The builtin Time type
 """
 scalar Time
-type TrustCenter implements Node @modules(names: ["trust_center_module"]) {
+type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -136911,7 +136897,7 @@ enum TrustCenterOrderField {
   created_at
   updated_at
 }
-type TrustCenterSetting implements Node @modules(names: ["trust_center_module"]) {
+type TrustCenterSetting implements Node @modules(names: ["trust_center_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -147600,7 +147586,7 @@ input UpdateWorkflowDefinitionInput {
   removeEmailTemplateIDs: [ID!]
   clearEmailTemplates: Boolean
 }
-type User implements Node {
+type User implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -148460,7 +148446,7 @@ enum UserRole @goModel(model: "github.com/theopenlane/core/common/enums.Role") {
   MEMBER
   USER
 }
-type UserSetting implements Node {
+type UserSetting implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -152121,7 +152107,7 @@ input VulnerabilityWhereInput {
   """
   cweIdsHas: String
 }
-type Webauthn implements Node {
+type Webauthn implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -163418,31 +163404,6 @@ type ScanBulkDeletePayload {
         last: Int
     ): InternalPolicyConnection
     """
-    Search across Invite objects
-    """
-    inviteSearch(
-        """
-        Query string to search across objects
-        """
-        query: String!
-        """
-        Returns the elements in the list that come after the specified cursor.
-        """
-        after: Cursor
-        """
-        Returns the first _n_ elements from the list.
-        """
-        first: Int
-        """
-        Returns the elements in the list that come before the specified cursor.
-        """
-        before: Cursor
-        """
-        Returns the last _n_ elements from the list.
-        """
-        last: Int
-    ): InviteConnection
-    """
     Search across Narrative objects
     """
     narrativeSearch(
@@ -163996,7 +163957,6 @@ type SearchResults{
   identityHolders: IdentityHolderConnection
   integrations: IntegrationConnection
   internalPolicies: InternalPolicyConnection
-  invites: InviteConnection
   narratives: NarrativeConnection
   notificationTemplates: NotificationTemplateConnection
   organizations: OrganizationConnection
@@ -179874,8 +179834,6 @@ func (ec *executionContext) childFields_SearchResults(ctx context.Context, field
 		return ec.fieldContext_SearchResults_integrations(ctx, field)
 	case "internalPolicies":
 		return ec.fieldContext_SearchResults_internalPolicies(ctx, field)
-	case "invites":
-		return ec.fieldContext_SearchResults_invites(ctx, field)
 	case "narratives":
 		return ec.fieldContext_SearchResults_narratives(ctx, field)
 	case "notificationTemplates":

@@ -283,6 +283,7 @@ func (Group) Hooks() []ent.Hook {
 // Policy of the Group
 func (g Group) Policy() ent.Policy {
 	return policy.NewPolicy(
+		policy.WithDenyAppMutations(),
 		policy.WithMutationRules(
 			policy.CheckCreateAccess(),
 			entfga.CheckEditAccess[*generated.GroupMutation](),

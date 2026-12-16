@@ -193,6 +193,7 @@ func (ShareLink) Interceptors() []ent.Interceptor {
 // Policy of the ShareLink
 func (ShareLink) Policy() ent.Policy {
 	return policy.NewPolicy(
+		policy.WithDenyAppMutations(),
 		policy.WithQueryRules(
 			// a share link grants downloads, so only members who can manage share links may read them
 			policy.CheckOrgRelationAccess(rule.CanViewShareLinkRelation),

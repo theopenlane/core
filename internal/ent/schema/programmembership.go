@@ -131,6 +131,7 @@ func (ProgramMembership) Interceptors() []ent.Interceptor {
 // // Policy of the ProgramMembership
 func (ProgramMembership) Policy() ent.Policy {
 	return policy.NewPolicy(
+		policy.WithDenyAppMutations(),
 		policy.WithMutationRules(
 			entfga.CheckEditAccess[*generated.ProgramMembershipMutation](),
 		),

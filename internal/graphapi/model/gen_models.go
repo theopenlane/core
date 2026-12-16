@@ -3063,7 +3063,6 @@ type SearchResults struct {
 	IdentityHolders        *generated.IdentityHolderConnection        `json:"identityHolders,omitempty"`
 	Integrations           *generated.IntegrationConnection           `json:"integrations,omitempty"`
 	InternalPolicies       *generated.InternalPolicyConnection        `json:"internalPolicies,omitempty"`
-	Invites                *generated.InviteConnection                `json:"invites,omitempty"`
 	Narratives             *generated.NarrativeConnection             `json:"narratives,omitempty"`
 	NotificationTemplates  *generated.NotificationTemplateConnection  `json:"notificationTemplates,omitempty"`
 	Organizations          *generated.OrganizationConnection          `json:"organizations,omitempty"`

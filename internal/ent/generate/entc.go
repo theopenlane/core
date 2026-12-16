@@ -239,7 +239,13 @@ func getEntGqlExtension() *entgql.Extension {
 		log.Fatal().Err(err).Msg("parsing schema modules")
 	}
 
-	dExt, err := directives.NewExtension(directives.WithModules(modules))
+	// read from the policies the same way, so the directive follows what core enforces
+	agentExcluded, err := directives.ParseAgentExcluded(schemaPath)
+	if err != nil {
+		log.Fatal().Err(err).Msg("parsing agent excluded schemas")
+	}
+
+	dExt, err := directives.NewExtension(directives.WithModules(modules), directives.WithAgentExcluded(agentExcluded))
 	if err != nil {
 		log.Fatal().Err(err).Msg("creating directives extension")
 	}
