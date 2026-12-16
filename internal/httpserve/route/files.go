@@ -70,7 +70,7 @@ func registerFileDownloadHandler(router *Router) error {
 }
 
 // registerFileAuthorizeHandler registers the endpoint the storage worker calls before serving a file URL; it is
-// authenticated by the forwarder secret and the session cookie the worker forwards from the browser
+// authenticated by the forwarder secret and the session cookie or bearer the worker forwards from the browser
 func registerFileAuthorizeHandler(router *Router) error {
 	config := Config{
 		Path:        "/share/:id/authorize",
@@ -80,7 +80,7 @@ func registerFileAuthorizeHandler(router *Router) error {
 		Tags:        []string{"files"},
 		OperationID: "FileAuthorize",
 		Security:    handlers.PublicSecurity,
-		Middlewares: append(slices.Clone(*unauthenticatedEndpoint), router.Handler.RequireSession()),
+		Middlewares: append(slices.Clone(*unauthenticatedEndpoint), router.Handler.RequireSessionOrBearer()),
 		RateLimit:   publicStaticRateLimit,
 		Handler:     router.Handler.FileAuthorizeHandler,
 	}

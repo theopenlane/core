@@ -27,8 +27,9 @@ import (
 // registerFileAuthorizeRoute registers the file authorize endpoint behind the session middleware its route uses
 func (suite *HandlerTestSuite) registerFileAuthorizeRoute() {
 	suite.h.ForwarderSecret = shareTestSecret
+	suite.setForwardedAuthOptions()
 
-	suite.e.Add(http.MethodPost, "share/:id/authorize", suite.h.FileAuthorizeHandler, suite.h.RequireSession())
+	suite.e.Add(http.MethodPost, "share/:id/authorize", suite.h.FileAuthorizeHandler, suite.h.RequireSessionOrBearer())
 }
 
 // sessionCookies creates a session for the user and returns the cookies a browser would hold for it
@@ -55,8 +56,8 @@ func (suite *HandlerTestSuite) fileAccessToken(userID string, f *ent.File) strin
 	return token
 }
 
-// authorizeFile posts an authorize request for the file presenting the token, the forwarder secret, and the cookies
-func (suite *HandlerTestSuite) authorizeFile(fileID, token, secret string, cookies []*http.Cookie) *httptest.ResponseRecorder {
+// authorizeFile posts an authorize request for the file presenting the token, the forwarder secret, cookies, and bearer
+func (suite *HandlerTestSuite) authorizeFile(fileID, token, secret string, cookies []*http.Cookie, bearer string) *httptest.ResponseRecorder {
 	raw, err := json.Marshal(models.FileAuthorizeRequest{Token: token})
 	assert.NilError(suite.T(), err)
 
@@ -69,6 +70,10 @@ func (suite *HandlerTestSuite) authorizeFile(fileID, token, secret string, cooki
 
 	for _, cookie := range cookies {
 		req.AddCookie(cookie)
+	}
+
+	if bearer != "" {
+		req.Header.Set(httpsling.HeaderAuthorization, "Bearer "+bearer)
 	}
 
 	recorder := httptest.NewRecorder()
@@ -90,6 +95,9 @@ func TestFileAuthorizeHandler(t *testing.T) {
 	ownerCookies := suite.sessionCookies(fx.userID)
 	strangerCookies := suite.sessionCookies(stranger.ID)
 
+	ownerBearer := suite.sessionToken(fx.userID, fx.orgID)
+	strangerBearer := suite.sessionToken(stranger.ID, stranger.PersonalOrgID)
+
 	ownerToken := suite.fileAccessToken(fx.userID, served)
 
 	testCases := []struct {
@@ -98,9 +106,14 @@ func TestFileAuthorizeHandler(t *testing.T) {
 		token          string
 		secret         string
 		cookies        []*http.Cookie
+		bearer         string
 		expectedStatus int
 	}{
 		{name: "session of the caller the url was issued to", fileID: served.ID, token: ownerToken, secret: shareTestSecret, cookies: ownerCookies, expectedStatus: http.StatusOK},
+		{name: "bearer of the caller the url was issued to", fileID: served.ID, token: ownerToken, secret: shareTestSecret, bearer: ownerBearer, expectedStatus: http.StatusOK},
+		{name: "bearer of another user", fileID: served.ID, token: ownerToken, secret: shareTestSecret, bearer: strangerBearer, expectedStatus: http.StatusForbidden},
+		{name: "bearer of another user with the session of the caller", fileID: served.ID, token: ownerToken, secret: shareTestSecret, cookies: ownerCookies, bearer: strangerBearer, expectedStatus: http.StatusForbidden},
+		{name: "bearer that does not verify", fileID: served.ID, token: ownerToken, secret: shareTestSecret, bearer: shareTestWrongToken, expectedStatus: http.StatusUnauthorized},
 		{name: "no session", fileID: served.ID, token: ownerToken, secret: shareTestSecret, expectedStatus: http.StatusUnauthorized},
 		{name: "session of another user", fileID: served.ID, token: ownerToken, secret: shareTestSecret, cookies: strangerCookies, expectedStatus: http.StatusForbidden},
 		{name: "token issued for another file", fileID: other.ID, token: ownerToken, secret: shareTestSecret, cookies: ownerCookies, expectedStatus: http.StatusForbidden},
@@ -114,7 +127,7 @@ func TestFileAuthorizeHandler(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			recorder := suite.authorizeFile(tc.fileID, tc.token, tc.secret, tc.cookies)
+			recorder := suite.authorizeFile(tc.fileID, tc.token, tc.secret, tc.cookies, tc.bearer)
 			assert.Assert(t, is.Equal(tc.expectedStatus, recorder.Code), recorder.Body.String())
 
 			if tc.expectedStatus != http.StatusOK {
@@ -130,7 +143,7 @@ func TestFileAuthorizeHandler(t *testing.T) {
 	}
 
 	t.Run("session cookie is refreshed on the response", func(t *testing.T) {
-		recorder := suite.authorizeFile(served.ID, ownerToken, shareTestSecret, ownerCookies)
+		recorder := suite.authorizeFile(served.ID, ownerToken, shareTestSecret, ownerCookies, "")
 		assert.Assert(t, is.Equal(http.StatusOK, recorder.Code), recorder.Body.String())
 
 		names := lo.Map(recorder.Result().Cookies(), func(cookie *http.Cookie, _ int) string { return cookie.Name })
@@ -141,7 +154,7 @@ func TestFileAuthorizeHandler(t *testing.T) {
 	t.Run("disabled without configured secret", func(t *testing.T) {
 		suite.h.ForwarderSecret = ""
 
-		recorder := suite.authorizeFile(served.ID, ownerToken, shareTestSecret, ownerCookies)
+		recorder := suite.authorizeFile(served.ID, ownerToken, shareTestSecret, ownerCookies, "")
 		assert.Check(t, is.Equal(http.StatusNotFound, recorder.Code))
 	})
 }
@@ -188,7 +201,7 @@ func TestFileDownloadURLAuthorize(t *testing.T) {
 	assert.Assert(t, token != "")
 
 	t.Run("session of the caller the url was issued to", func(t *testing.T) {
-		recorder := suite.authorizeFile(fileID, token, shareTestSecret, suite.sessionCookies(fx.userID))
+		recorder := suite.authorizeFile(fileID, token, shareTestSecret, suite.sessionCookies(fx.userID), "")
 		assert.Assert(t, is.Equal(http.StatusOK, recorder.Code), recorder.Body.String())
 
 		var out models.FileAuthorizeResponse
@@ -199,12 +212,12 @@ func TestFileDownloadURLAuthorize(t *testing.T) {
 	})
 
 	t.Run("no session", func(t *testing.T) {
-		recorder := suite.authorizeFile(fileID, token, shareTestSecret, nil)
+		recorder := suite.authorizeFile(fileID, token, shareTestSecret, nil, "")
 		assert.Check(t, is.Equal(http.StatusUnauthorized, recorder.Code), recorder.Body.String())
 	})
 
 	t.Run("session of another user", func(t *testing.T) {
-		recorder := suite.authorizeFile(fileID, token, shareTestSecret, suite.sessionCookies(stranger.ID))
+		recorder := suite.authorizeFile(fileID, token, shareTestSecret, suite.sessionCookies(stranger.ID), "")
 		assert.Check(t, is.Equal(http.StatusForbidden, recorder.Code), recorder.Body.String())
 	})
 
