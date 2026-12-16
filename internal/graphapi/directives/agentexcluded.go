@@ -1,13 +1,12 @@
 package directives
 
 import (
-	"fmt"
 	"go/ast"
-	"go/parser"
-	"go/token"
 	"slices"
 
-	"github.com/theopenlane/core/v2/internal/genhelpers"
+	"entgo.io/ent/entc/load"
+
+	"github.com/theopenlane/core/v2/fga/generate/schemaparse"
 )
 
 // agentExcludedCalls are the policy calls that deny OAuth applications, by package and function
@@ -16,47 +15,17 @@ var agentExcludedCalls = map[string][]string{
 	"rule":   {"DenyIfOAuthApp"},
 }
 
-// ParseAgentExcluded returns the schemas whose Policy denies OAuth applications, read from the schema files at schemaPath
-func ParseAgentExcluded(schemaPath string) ([]string, error) {
-	files, err := genhelpers.SchemaFiles(schemaPath)
-	if err != nil {
-		return nil, err
-	}
-
-	var schemas []string
-
-	for _, path := range files {
-		file, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
-		if err != nil {
-			return nil, fmt.Errorf("parsing schema file %s: %w", path, err)
-		}
-
-		for _, decl := range file.Decls {
-			if name, ok := agentExcludedSchema(decl); ok {
-				schemas = append(schemas, name)
-			}
-		}
-	}
-
-	return schemas, nil
-}
-
-// agentExcludedSchema returns the receiver of a Policy method that calls one of agentExcludedCalls
-func agentExcludedSchema(decl ast.Decl) (string, bool) {
-	fn, ok := decl.(*ast.FuncDecl)
-	if !ok || fn.Name.Name != "Policy" || fn.Recv == nil {
-		return "", false
-	}
-
-	receiver, ok := fn.Recv.List[0].Type.(*ast.Ident)
-	if !ok {
-		return "", false
+// isAgentExcluded reports whether the schema's Policy calls one of agentExcludedCalls
+func isAgentExcluded(schema *load.Schema) bool {
+	body := schemaparse.ParsePolicyBody(schema)
+	if body == nil {
+		return false
 	}
 
 	finder := &agentExcludedFinder{}
-	ast.Walk(finder, fn.Body)
+	ast.Walk(finder, body)
 
-	return receiver.Name, finder.found
+	return finder.found
 }
 
 // agentExcludedFinder walks a function body until it finds one of agentExcludedCalls

@@ -131,7 +131,8 @@ func (s *parsedSchema) functionContainsCheckCreateAccess(body *ast.BlockStmt) {
 	}
 }
 
-func parsePolicyBody(schema *load.Schema) *ast.BlockStmt {
+// ParsePolicyBody returns the body of the schema's Policy method, read from its source file
+func ParsePolicyBody(schema *load.Schema) *ast.BlockStmt {
 	srcFile, _, _ := strings.Cut(schema.Pos, ":") //nolint:mnd
 	if srcFile == "" {
 		return nil
