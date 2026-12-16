@@ -21,16 +21,11 @@ func StripePriceToOrgPrice(p *stripe.Price) *ent.OrgPrice {
 		return nil
 	}
 
-	interval := ""
-	if p.Recurring != nil {
-		interval = string(p.Recurring.Interval)
-	}
-
 	currency := string(p.Currency)
 
 	price := models.Price{
 		Amount:   float64(p.UnitAmount) / 100.0, //nolint:mnd
-		Interval: interval,
+		Interval: entitlements.ParsePriceInterval(p.Recurring),
 		Currency: currency,
 	}
 
@@ -109,14 +104,9 @@ func StripeSubscriptionItemToOrgModule(item *stripe.SubscriptionItem) *ent.OrgMo
 		return nil
 	}
 
-	interval := ""
-	if item.Price.Recurring != nil {
-		interval = string(item.Price.Recurring.Interval)
-	}
-
 	price := models.Price{
 		Amount:   float64(item.Price.UnitAmount) / 100.0, //nolint:mnd
-		Interval: interval,
+		Interval: entitlements.ParsePriceInterval(item.Price.Recurring),
 		Currency: string(item.Price.Currency),
 	}
 
@@ -162,14 +152,9 @@ func ApplyStripePrice[T OrgPriceSetter[T]](b T, p *stripe.Price) T {
 		return b
 	}
 
-	interval := ""
-	if p.Recurring != nil {
-		interval = string(p.Recurring.Interval)
-	}
-
 	price := models.Price{
 		Amount:   float64(p.UnitAmount) / 100.0, //nolint:mnd
-		Interval: interval,
+		Interval: entitlements.ParsePriceInterval(p.Recurring),
 		Currency: string(p.Currency),
 	}
 
@@ -254,14 +239,9 @@ func ApplyStripeSubscription[T OrgSubscriptionSetter[T]](b T, sub *stripe.Subscr
 	if sub.Items != nil && len(sub.Items.Data) > 0 {
 		item := sub.Items.Data[0]
 		if item.Price != nil {
-			interval := ""
-			if item.Price.Recurring != nil {
-				interval = string(item.Price.Recurring.Interval)
-			}
-
 			price = models.Price{
 				Amount:   float64(item.Price.UnitAmount) / 100.0, //nolint:mnd
-				Interval: interval,
+				Interval: entitlements.ParsePriceInterval(item.Price.Recurring),
 				Currency: string(item.Price.Currency),
 			}
 		}
@@ -298,14 +278,9 @@ func ApplyStripeSubscriptionItem[T OrgModuleSetter[T]](ctx context.Context, b T,
 		return b
 	}
 
-	interval := ""
-	if item.Price.Recurring != nil {
-		interval = string(item.Price.Recurring.Interval)
-	}
-
 	price := models.Price{
 		Amount:   float64(item.Price.UnitAmount) / 100.0, //nolint:mnd
-		Interval: interval,
+		Interval: entitlements.ParsePriceInterval(item.Price.Recurring),
 		Currency: string(item.Price.Currency),
 	}
 

@@ -15,6 +15,12 @@ var DefaultSandboxCatalog = models.Catalog{
 				PriceID:    "price_1UQvl2JIzM4Pa2ZcAdAEbinC",
 				UnitAmount: int64(2500),
 			}, models.ItemPrice{
+				Interval:   "quarter",
+				LookupKey:  "price_assessment_custom_domain_quarterly",
+				Nickname:   "price_questionnaire_custom_domain_quarterly",
+				PriceID:    "price_1Un3aMJIzM4Pa2ZcgN4ouWAq",
+				UnitAmount: int64(7500),
+			}, models.ItemPrice{
 				Interval:   "year",
 				LookupKey:  "price_assessment_custom_domain_yearly",
 				Nickname:   "price_questionnaire_custom_domain_yearly",
@@ -35,6 +41,12 @@ var DefaultSandboxCatalog = models.Catalog{
 				Nickname:   "price_assessment_branding_monthly",
 				PriceID:    "price_1UUviHJIzM4Pa2ZcrMIuRkBA",
 				UnitAmount: int64(2500),
+			}, models.ItemPrice{
+				Interval:   "quarter",
+				LookupKey:  "price_branding_assessment_quarterly",
+				Nickname:   "price_assessment_branding_quarterly",
+				PriceID:    "price_1Un3aPJIzM4Pa2ZcOzZiyb2m",
+				UnitAmount: int64(7500),
 			}, models.ItemPrice{
 				Interval:   "year",
 				LookupKey:  "price_branding_assessment_yearly",
@@ -57,6 +69,12 @@ var DefaultSandboxCatalog = models.Catalog{
 				PriceID:    "price_1UQvl5JIzM4Pa2ZcohBfcn2z",
 				UnitAmount: int64(2500),
 			}, models.ItemPrice{
+				Interval:   "quarter",
+				LookupKey:  "price_branding_trustcenter_quarterly",
+				Nickname:   "price_trustcenter_branding_quarterly",
+				PriceID:    "price_1Un3aSJIzM4Pa2ZcNlUQeDfR",
+				UnitAmount: int64(7500),
+			}, models.ItemPrice{
 				Interval:   "year",
 				LookupKey:  "price_branding_trustcenter_yearly",
 				Nickname:   "price_trustcenter_branding_annually",
@@ -77,6 +95,12 @@ var DefaultSandboxCatalog = models.Catalog{
 				Nickname:   "domain_scan_monthly",
 				PriceID:    "price_1S3qXLJIzM4Pa2ZcYRPuLSoJ",
 				UnitAmount: int64(10000),
+			}, models.ItemPrice{
+				Interval:   "quarter",
+				LookupKey:  "domain_scan_quarterly",
+				Nickname:   "domain_scan_quarterly",
+				PriceID:    "price_1Un3aUJIzM4Pa2ZcPqzV7srJ",
+				UnitAmount: int64(30000),
 			}, models.ItemPrice{
 				Interval:   "year",
 				LookupKey:  "domain_scan_annually",
@@ -99,6 +123,13 @@ var DefaultSandboxCatalog = models.Catalog{
 				Nickname:   "extra_evidence_storage_100gb",
 				PriceID:    "price_1S3qXFJIzM4Pa2ZcUKyDYErM",
 				UnitAmount: int64(1000),
+			}, models.ItemPrice{
+				Interval:   "quarter",
+				LookupKey:  "extra_evidence_storage_100gb_quarterly",
+				Metadata:   map[string]string{"increment_gb": "100"},
+				Nickname:   "extra_evidence_storage_100gb_quarterly",
+				PriceID:    "price_1Un3aKJIzM4Pa2Zc1yACIPqt",
+				UnitAmount: int64(3000),
 			}}},
 			Description:          "Additional Evidence Storage for Compliance Evidence and Documents (100GB)",
 			DisplayName:          "Additional Evidence Storage (100GB)",
@@ -113,6 +144,12 @@ var DefaultSandboxCatalog = models.Catalog{
 				LookupKey:  "price_mcp_monthly",
 				Nickname:   "price_mcp_monthly",
 				PriceID:    "price_1UlHFuJIzM4Pa2Zcm4atLdUj",
+				UnitAmount: int64(0),
+			}, models.ItemPrice{
+				Interval:   "quarter",
+				LookupKey:  "price_mcp_quarterly",
+				Nickname:   "price_mcp_quarterly",
+				PriceID:    "price_1Un3a8JIzM4Pa2ZcM9gxsIfd",
 				UnitAmount: int64(0),
 			}, models.ItemPrice{
 				Interval:   "year",
@@ -136,6 +173,12 @@ var DefaultSandboxCatalog = models.Catalog{
 				PriceID:    "price_1S3qXHJIzM4Pa2ZcWKG6pb5z",
 				UnitAmount: int64(1000),
 			}, models.ItemPrice{
+				Interval:   "quarter",
+				LookupKey:  "price_policy_mgmt_quarterly",
+				Nickname:   "price_policy_mgmt_quarterly",
+				PriceID:    "price_1Un3aBJIzM4Pa2ZcZG9juJUL",
+				UnitAmount: int64(3000),
+			}, models.ItemPrice{
 				Interval:   "month",
 				LookupKey:  "price_policy_mgmt_annually",
 				Nickname:   "price_policy_mgmt_annually",
@@ -157,6 +200,12 @@ var DefaultSandboxCatalog = models.Catalog{
 				PriceID:    "price_1S3qXJJIzM4Pa2Zcl4Vn7Gc6",
 				UnitAmount: int64(1000),
 			}, models.ItemPrice{
+				Interval:   "quarter",
+				LookupKey:  "price_risk_mgmt_quarterly",
+				Nickname:   "price_risk_mgmt_quarterly",
+				PriceID:    "price_1Un3aDJIzM4Pa2ZcM3GFbD28",
+				UnitAmount: int64(3000),
+			}, models.ItemPrice{
 				Interval:   "year",
 				LookupKey:  "price_risk_mgmt_annually",
 				Nickname:   "price_risk_mgmt_annually",
@@ -177,6 +226,12 @@ var DefaultSandboxCatalog = models.Catalog{
 				Nickname:   "price_workflow_monthly",
 				PriceID:    "price_1UQBQwJIzM4Pa2ZcEH0cTcCK",
 				UnitAmount: int64(5000),
+			}, models.ItemPrice{
+				Interval:   "quarter",
+				LookupKey:  "price_workflow_quarterly",
+				Nickname:   "price_workflow_quarterly",
+				PriceID:    "price_1Un3aGJIzM4Pa2ZceeWOtDJz",
+				UnitAmount: int64(15000),
 			}, models.ItemPrice{
 				Interval:   "year",
 				LookupKey:  "price_workflow_annually",
@@ -202,6 +257,12 @@ var DefaultSandboxCatalog = models.Catalog{
 				PriceID:    "price_1S3qXEJIzM4Pa2Zc3bZXrIC8",
 				UnitAmount: int64(0),
 			}, models.ItemPrice{
+				Interval:   "quarter",
+				LookupKey:  "base_module_quarterly",
+				Nickname:   "base_module_quarterly",
+				PriceID:    "price_1Un3ZrJIzM4Pa2ZcqwgucXkG",
+				UnitAmount: int64(0),
+			}, models.ItemPrice{
 				Interval:   "year",
 				LookupKey:  "base_module_free",
 				Nickname:   "base_module_free",
@@ -224,6 +285,12 @@ var DefaultSandboxCatalog = models.Catalog{
 				Nickname:   "price_compliance_monthly",
 				PriceID:    "price_1S3qX6JIzM4Pa2ZcRtuinRdG",
 				UnitAmount: int64(45000),
+			}, models.ItemPrice{
+				Interval:   "quarter",
+				LookupKey:  "price_compliance_quarterly",
+				Nickname:   "price_compliance_quarterly",
+				PriceID:    "price_1Un3ZuJIzM4Pa2Zck33Qvi46",
+				UnitAmount: int64(135000),
 			}, models.ItemPrice{
 				Interval:   "year",
 				LookupKey:  "price_compliance_annually",
@@ -248,6 +315,12 @@ var DefaultSandboxCatalog = models.Catalog{
 				PriceID:    "price_1S3qX8JIzM4Pa2ZcQNF64Nta",
 				UnitAmount: int64(20000),
 			}, models.ItemPrice{
+				Interval:   "quarter",
+				LookupKey:  "price_entity_quarterly",
+				Nickname:   "price_entity_quarterly",
+				PriceID:    "price_1Un3ZxJIzM4Pa2ZcXxhJol12",
+				UnitAmount: int64(60000),
+			}, models.ItemPrice{
 				Interval:   "year",
 				LookupKey:  "price_vendor_annually",
 				Nickname:   "price_vendor_annually",
@@ -267,6 +340,12 @@ var DefaultSandboxCatalog = models.Catalog{
 				LookupKey:  "price_registry_monthly",
 				Nickname:   "price_registry_monthly",
 				PriceID:    "price_1Tm59FJIzM4Pa2ZcgKUBWL8L",
+				UnitAmount: int64(0),
+			}, models.ItemPrice{
+				Interval:   "quarter",
+				LookupKey:  "price_registry_quarterly",
+				Nickname:   "price_registry_quarterly",
+				PriceID:    "price_1Un3ZzJIzM4Pa2ZcckSjPR35",
 				UnitAmount: int64(0),
 			}, models.ItemPrice{
 				Interval:   "year",
@@ -290,6 +369,12 @@ var DefaultSandboxCatalog = models.Catalog{
 				PriceID:    "price_1S3qXAJIzM4Pa2Zc61jfLMe9",
 				UnitAmount: int64(30000),
 			}, models.ItemPrice{
+				Interval:   "quarter",
+				LookupKey:  "price_trustcenter_quarterly",
+				Nickname:   "price_trustcenter_quarterly",
+				PriceID:    "price_1Un3a2JIzM4Pa2Zc25hOixXE",
+				UnitAmount: int64(90000),
+			}, models.ItemPrice{
 				Interval:   "year",
 				LookupKey:  "price_trustcenter_annually",
 				Nickname:   "price_trustcenter_annually",
@@ -311,6 +396,12 @@ var DefaultSandboxCatalog = models.Catalog{
 				Nickname:   "price_vulnerability_mgmt_monthly",
 				PriceID:    "price_1S3qXCJIzM4Pa2ZcYODHbvop",
 				UnitAmount: int64(10000),
+			}, models.ItemPrice{
+				Interval:   "quarter",
+				LookupKey:  "price_vulnerability_mgmt_quarterly",
+				Nickname:   "price_vulnerability_mgmt_quarterly",
+				PriceID:    "price_1Un3a5JIzM4Pa2ZcUKJ92itD",
+				UnitAmount: int64(30000),
 			}, models.ItemPrice{
 				Interval:   "year",
 				LookupKey:  "price_vulnerability_mgmt_annually",

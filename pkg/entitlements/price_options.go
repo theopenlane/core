@@ -29,7 +29,7 @@ func WithPriceCurrency(currency string) PriceCreateOption {
 // WithPriceRecurring sets the recurring interval for the price
 func WithPriceRecurring(interval string) PriceCreateOption {
 	return func(params *stripe.PriceCreateParams) {
-		params.Recurring = &stripe.PriceCreateRecurringParams{Interval: stripe.String(interval)}
+		params.Recurring = buildRecurringPriceParams(interval)
 	}
 }
 

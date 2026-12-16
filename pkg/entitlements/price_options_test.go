@@ -18,6 +18,15 @@ func TestPriceCreateOptions(t *testing.T) {
 	assert.Check(t, is.Equal("bar", params.Metadata["foo"]))
 }
 
+func TestQuarterlyPriceCreateOption(t *testing.T) {
+	params := (&StripeClient{}).CreatePriceWithOptions(&stripe.PriceCreateParams{}, WithPriceRecurring(PriceIntervalQuarter))
+
+	assert.Assert(t, params.Recurring != nil)
+	assert.Check(t, is.Equal(PriceIntervalMonth, *params.Recurring.Interval))
+	assert.Assert(t, params.Recurring.IntervalCount != nil)
+	assert.Check(t, is.Equal(int64(3), *params.Recurring.IntervalCount))
+}
+
 func TestPriceUpdateOptions(t *testing.T) {
 	params := &stripe.PriceUpdateParams{}
 	params = (&StripeClient{}).UpdatePriceWithOptions(params, WithUpdatePriceMetadata(map[string]string{"baz": "qux"}))

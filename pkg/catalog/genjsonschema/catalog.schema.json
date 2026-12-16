@@ -135,7 +135,8 @@
           "type": "string",
           "enum": [
             "year",
-            "month"
+            "month",
+            "quarter"
           ],
           "description": "Billing interval for the price",
           "examples": [

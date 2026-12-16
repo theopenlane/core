@@ -165,9 +165,9 @@ func (sc *StripeClient) MapStripeSubscription(ctx context.Context, subs *stripe.
 			log.Warn().Err(err).Msg("failed to get product by ID")
 		}
 
-		interval := "month"
+		interval := PriceIntervalMonth
 		if item.Price.Recurring != nil {
-			interval = string(item.Price.Recurring.Interval)
+			interval = ParsePriceInterval(item.Price.Recurring)
 		}
 
 		prices = append(prices, Price{

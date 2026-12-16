@@ -374,7 +374,7 @@ func (c *Catalog) EnsurePrices(ctx context.Context, sc *entitlements.StripeClien
 			f.Billing.Prices[i].PriceID = price.ID
 
 			switch p.Interval {
-			case "month":
+			case entitlements.PriceIntervalMonth:
 				monthPriceID = price.ID
 			case "year":
 				yearPriceID = price.ID

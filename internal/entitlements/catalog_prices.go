@@ -28,7 +28,7 @@ func TrialMonthlyPrices(useSandbox bool) []entitlements.Price {
 func FreeMonthlyPriceIDs(useSandbox bool) []string {
 	return monthlyPriceIDs(func(f catalog.Feature) bool {
 		for _, p := range f.Billing.Prices {
-			if p.Interval == "month" && p.UnitAmount > 0 {
+			if p.Interval == entitlements.PriceIntervalMonth && p.UnitAmount > 0 {
 				return false
 			}
 		}
@@ -51,7 +51,7 @@ func monthlyPriceIDs(filter func(catalog.Feature) bool, useSandbox bool) []strin
 	for _, f := range gencatalog.GetModules(useSandbox) {
 		if filter(f) {
 			for _, p := range f.Billing.Prices {
-				if p.Interval == "month" {
+				if p.Interval == entitlements.PriceIntervalMonth {
 					ids = append(ids, p.PriceID)
 				}
 			}
@@ -70,7 +70,7 @@ func monthlyPrices(filter func(catalog.Feature) bool, useSandbox bool) []entitle
 	for module, f := range gencatalog.GetModules(useSandbox) {
 		if filter(f) {
 			for _, p := range f.Billing.Prices {
-				if p.Interval == "month" {
+				if p.Interval == entitlements.PriceIntervalMonth {
 					prices = append(prices, entitlements.Price{
 						ID:          p.PriceID,
 						Price:       float64(p.UnitAmount),

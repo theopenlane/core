@@ -534,10 +534,8 @@ func priceMatchesStripe(p *stripe.Price, cp catalog.Price, prodID string) bool {
 		return false
 	}
 
-	if cp.Interval != "" {
-		if p.Recurring == nil || string(p.Recurring.Interval) != cp.Interval {
-			return false
-		}
+	if cp.Interval != "" && entitlements.ParsePriceInterval(p.Recurring) != cp.Interval {
+		return false
 	}
 
 	if cp.Nickname != "" && p.Nickname != cp.Nickname {
