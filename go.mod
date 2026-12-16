@@ -43,7 +43,7 @@ require (
 	github.com/cloudflare/cloudflare-go/v7 v7.16.0
 	github.com/coder/websocket v1.8.16
 	github.com/didasy/tldr v0.7.0
-	github.com/elimity-com/scim v0.0.0-20261113092633-5fffe914c211
+	github.com/elimity-com/scim v0.0.0-20261209071753-8fd06e39fd23
 	github.com/fatih/camelcase v1.0.0
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/fsouza/fake-gcs-server v1.56.1
