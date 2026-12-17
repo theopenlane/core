@@ -186,7 +186,12 @@ func (r *mutationResolver) TransferOrganizationOwnership(ctx context.Context, ne
 func (r *createOrganizationInputResolver) CreateOrgSettings(ctx context.Context, obj *generated.CreateOrganizationInput, data *generated.CreateOrganizationSettingInput) error {
 	c := withTransactionalMutation(ctx)
 
-	orgSettings, err := c.OrganizationSetting.Create().SetInput(*data).Save(ctx)
+	saveCtx := ctx
+	if data.OrganizationID == nil || *data.OrganizationID == "" {
+		saveCtx = auth.WithInternalOperationContext(ctx)
+	}
+
+	orgSettings, err := c.OrganizationSetting.Create().SetInput(*data).Save(saveCtx)
 	if err != nil {
 		return parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "organization"})
 	}
