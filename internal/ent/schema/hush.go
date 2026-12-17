@@ -122,7 +122,8 @@ func (h Hush) Edges() []ent.Edge {
 // Mixin of the Hush shhhh
 func (h Hush) Mixin() []ent.Mixin {
 	return mixinConfig{
-		excludeTags: true,
+		excludeTags:        true,
+		excludeAnnotations: true,
 		additionalMixins: []ent.Mixin{
 			newOrgOwnedMixin(h),
 			mixin.NewSystemOwnedMixin(mixin.SkipTupleCreation()),
@@ -147,6 +148,7 @@ func (Hush) Policy() ent.Policy {
 func (Hush) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entx.FileCategory(SchemaHush),
+		entgql.Mutations(entgql.MutationCreate(), entgql.MutationUpdate()),
 	}
 }
 

@@ -8336,7 +8336,6 @@ type CreateEventInput struct {
 	OrganizationIDs        []string       `json:"organizationIDs,omitempty"`
 	InviteIDs              []string       `json:"inviteIDs,omitempty"`
 	PersonalAccessTokenIDs []string       `json:"personalAccessTokenIDs,omitempty"`
-	SecretIDs              []string       `json:"secretIDs,omitempty"`
 	SubscriberIDs          []string       `json:"subscriberIDs,omitempty"`
 	FileIDs                []string       `json:"fileIDs,omitempty"`
 	OrgSubscriptionIDs     []string       `json:"orgSubscriptionIDs,omitempty"`
@@ -8482,7 +8481,6 @@ type CreateFileInput struct {
 	ScanIDs                   []string   `json:"scanIDs,omitempty"`
 	EventIDs                  []string   `json:"eventIDs,omitempty"`
 	IntegrationIDs            []string   `json:"integrationIDs,omitempty"`
-	SecretIDs                 []string   `json:"secretIDs,omitempty"`
 	TrustCenterEntityIDs      []string   `json:"trustCenterEntityIDs,omitempty"`
 	TrustCenterDocIDs         []string   `json:"trustCenterDocIDs,omitempty"`
 	OriginalTrustCenterDocIDs []string   `json:"originalTrustCenterDocIDs,omitempty"`
@@ -16100,7 +16098,6 @@ type Event struct {
 	Organizations        *OrganizationConnection        `json:"organizations"`
 	Invites              *InviteConnection              `json:"invites"`
 	PersonalAccessTokens *PersonalAccessTokenConnection `json:"personalAccessTokens"`
-	Secrets              *HushConnection                `json:"secrets"`
 	OrgMemberships       *OrgMembershipConnection       `json:"orgMemberships"`
 	GroupMemberships     *GroupMembershipConnection     `json:"groupMemberships"`
 	Subscribers          *SubscriberConnection          `json:"subscribers"`
@@ -16287,9 +16284,6 @@ type EventWhereInput struct {
 	// personal_access_tokens edge predicates
 	HasPersonalAccessTokens     *bool                            `json:"hasPersonalAccessTokens,omitempty"`
 	HasPersonalAccessTokensWith []*PersonalAccessTokenWhereInput `json:"hasPersonalAccessTokensWith,omitempty"`
-	// secrets edge predicates
-	HasSecrets     *bool             `json:"hasSecrets,omitempty"`
-	HasSecretsWith []*HushWhereInput `json:"hasSecretsWith,omitempty"`
 	// org_memberships edge predicates
 	HasOrgMemberships     *bool                      `json:"hasOrgMemberships,omitempty"`
 	HasOrgMembershipsWith []*OrgMembershipWhereInput `json:"hasOrgMembershipsWith,omitempty"`
@@ -17192,7 +17186,6 @@ type File struct {
 	Scan                   []*Scan                      `json:"scan,omitempty"`
 	Events                 *EventConnection             `json:"events"`
 	Integrations           *IntegrationConnection       `json:"integrations"`
-	Secrets                *HushConnection              `json:"secrets"`
 	TrustCenterEntities    *TrustCenterEntityConnection `json:"trustCenterEntities"`
 	TrustCenterDoc         []*TrustCenterDoc            `json:"trustCenterDoc,omitempty"`
 	OriginalTrustCenterDoc []*TrustCenterDoc            `json:"originalTrustCenterDoc,omitempty"`
@@ -17636,9 +17629,6 @@ type FileWhereInput struct {
 	// integrations edge predicates
 	HasIntegrations     *bool                    `json:"hasIntegrations,omitempty"`
 	HasIntegrationsWith []*IntegrationWhereInput `json:"hasIntegrationsWith,omitempty"`
-	// secrets edge predicates
-	HasSecrets     *bool             `json:"hasSecrets,omitempty"`
-	HasSecretsWith []*HushWhereInput `json:"hasSecretsWith,omitempty"`
 	// trust_center_entities edge predicates
 	HasTrustCenterEntities     *bool                          `json:"hasTrustCenterEntities,omitempty"`
 	HasTrustCenterEntitiesWith []*TrustCenterEntityWhereInput `json:"hasTrustCenterEntitiesWith,omitempty"`
@@ -20088,38 +20078,6 @@ type Hush struct {
 
 func (Hush) IsNode() {}
 
-// Return response for deleteBulkHush mutation
-type HushBulkDeletePayload struct {
-	// Deleted hush IDs
-	DeletedIDs []string `json:"deletedIDs"`
-	// IDs that were not deleted
-	NotDeletedIDs []string `json:"notDeletedIDs"`
-	// Error message when the bulk delete did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
-// Return response for updateBulkHush mutation
-type HushBulkUpdatePayload struct {
-	// Updated hushs
-	Hushes []*Hush `json:"hushes,omitempty"`
-	// IDs of the updated hushs
-	UpdatedIDs []string `json:"updatedIDs,omitempty"`
-	// IDs that were not updated
-	NotUpdatedIDs []string `json:"notUpdatedIDs"`
-	// Error message when the bulk update did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
-// A connection to a list of items.
-type HushConnection struct {
-	// A list of edges.
-	Edges []*HushEdge `json:"edges,omitempty"`
-	// Information to aid in pagination.
-	PageInfo *PageInfo `json:"pageInfo"`
-	// Identifies the total count of items in the connection.
-	TotalCount int64 `json:"totalCount"`
-}
-
 // Return response for createHush mutation
 type HushCreatePayload struct {
 	// Created hush
@@ -20130,14 +20088,6 @@ type HushCreatePayload struct {
 type HushDeletePayload struct {
 	// Deleted hush ID
 	DeletedID string `json:"deletedID"`
-}
-
-// An edge in a connection.
-type HushEdge struct {
-	// The item at the end of the edge.
-	Node *Hush `json:"node,omitempty"`
-	// A cursor for use in pagination.
-	Cursor string `json:"cursor"`
 }
 
 // Ordering options for Hush connections
@@ -21243,7 +21193,6 @@ type Integration struct {
 	Owner                *Organization                  `json:"owner,omitempty"`
 	Environment          *CustomTypeEnum                `json:"environment,omitempty"`
 	Scope                *CustomTypeEnum                `json:"scope,omitempty"`
-	Secrets              *HushConnection                `json:"secrets"`
 	Files                *FileConnection                `json:"files"`
 	Events               *EventConnection               `json:"events"`
 	Findings             *FindingConnection             `json:"findings"`
@@ -21878,9 +21827,6 @@ type IntegrationWhereInput struct {
 	// scope edge predicates
 	HasScope     *bool                       `json:"hasScope,omitempty"`
 	HasScopeWith []*CustomTypeEnumWhereInput `json:"hasScopeWith,omitempty"`
-	// secrets edge predicates
-	HasSecrets     *bool             `json:"hasSecrets,omitempty"`
-	HasSecretsWith []*HushWhereInput `json:"hasSecretsWith,omitempty"`
 	// files edge predicates
 	HasFiles     *bool             `json:"hasFiles,omitempty"`
 	HasFilesWith []*FileWhereInput `json:"hasFilesWith,omitempty"`
@@ -42817,9 +42763,6 @@ type UpdateEventInput struct {
 	AddPersonalAccessTokenIDs    []string       `json:"addPersonalAccessTokenIDs,omitempty"`
 	RemovePersonalAccessTokenIDs []string       `json:"removePersonalAccessTokenIDs,omitempty"`
 	ClearPersonalAccessTokens    *bool          `json:"clearPersonalAccessTokens,omitempty"`
-	AddSecretIDs                 []string       `json:"addSecretIDs,omitempty"`
-	RemoveSecretIDs              []string       `json:"removeSecretIDs,omitempty"`
-	ClearSecrets                 *bool          `json:"clearSecrets,omitempty"`
 	AddSubscriberIDs             []string       `json:"addSubscriberIDs,omitempty"`
 	RemoveSubscriberIDs          []string       `json:"removeSubscriberIDs,omitempty"`
 	ClearSubscribers             *bool          `json:"clearSubscribers,omitempty"`
@@ -43071,9 +43014,6 @@ type UpdateFileInput struct {
 	AddIntegrationIDs               []string   `json:"addIntegrationIDs,omitempty"`
 	RemoveIntegrationIDs            []string   `json:"removeIntegrationIDs,omitempty"`
 	ClearIntegrations               *bool      `json:"clearIntegrations,omitempty"`
-	AddSecretIDs                    []string   `json:"addSecretIDs,omitempty"`
-	RemoveSecretIDs                 []string   `json:"removeSecretIDs,omitempty"`
-	ClearSecrets                    *bool      `json:"clearSecrets,omitempty"`
 	AddTrustCenterEntityIDs         []string   `json:"addTrustCenterEntityIDs,omitempty"`
 	RemoveTrustCenterEntityIDs      []string   `json:"removeTrustCenterEntityIDs,omitempty"`
 	ClearTrustCenterEntities        *bool      `json:"clearTrustCenterEntities,omitempty"`

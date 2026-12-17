@@ -135,7 +135,11 @@ func (f File) Edges() []ent.Edge {
 				accessmap.EdgeViewCheck(Organization{}.Name()),
 			},
 		}),
-		defaultEdgeToWithPagination(f, Hush{}),
+		edgeToWithPagination(&edgeDefinition{
+			fromSchema:  f,
+			edgeSchema:  Hush{},
+			annotations: []schema.Annotation{entgql.Skip(entgql.SkipAll)},
+		}),
 		defaultEdgeToWithPagination(f, TrustCenterEntity{}),
 		edgeFromWithPagination(&edgeDefinition{
 			fromSchema: f,

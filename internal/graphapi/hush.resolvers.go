@@ -9,10 +9,8 @@ import (
 	"context"
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
-	"github.com/theopenlane/core/v2/internal/ent/generated/hush"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
-	"github.com/theopenlane/utils/rout"
 )
 
 // CreateHush is the resolver for the createHush field.
@@ -29,15 +27,6 @@ func (r *mutationResolver) CreateHush(ctx context.Context, input generated.Creat
 	return &model.HushCreatePayload{
 		Hush: res,
 	}, nil
-}
-
-// UpdateBulkHush is the resolver for the updateBulkHush field.
-func (r *mutationResolver) UpdateBulkHush(ctx context.Context, ids []string, input generated.UpdateHushInput) (*model.HushBulkUpdatePayload, error) {
-	if len(ids) == 0 {
-		return nil, rout.NewMissingRequiredFieldError("ids")
-	}
-
-	return r.bulkUpdateHush(ctx, ids, input)
 }
 
 // UpdateHush is the resolver for the updateHush field.
@@ -73,28 +62,4 @@ func (r *mutationResolver) DeleteHush(ctx context.Context, id string) (*model.Hu
 	return &model.HushDeletePayload{
 		DeletedID: id,
 	}, nil
-}
-
-// DeleteBulkHush is the resolver for the deleteBulkHush field.
-func (r *mutationResolver) DeleteBulkHush(ctx context.Context, ids []string) (*model.HushBulkDeletePayload, error) {
-	if len(ids) == 0 {
-		return nil, rout.NewMissingRequiredFieldError("ids")
-	}
-
-	return r.bulkDeleteHush(ctx, ids)
-}
-
-// Hush is the resolver for the hush field.
-func (r *queryResolver) Hush(ctx context.Context, id string) (*generated.Hush, error) {
-	query, err := withTransactionalMutation(ctx).Hush.Query().Where(hush.ID(id)).CollectFields(ctx)
-	if err != nil {
-		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "hush"})
-	}
-
-	res, err := query.Only(ctx)
-	if err != nil {
-		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "hush"})
-	}
-
-	return res, nil
 }

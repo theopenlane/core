@@ -193,6 +193,9 @@ func (i Integration) Edges() []ent.Edge {
 			fromSchema: i,
 			edgeSchema: Hush{},
 			comment:    "the secrets associated with the integration",
+			annotations: []schema.Annotation{
+				entgql.Skip(entgql.SkipAll),
+			},
 		}),
 		edgeToWithPagination(&edgeDefinition{
 			fromSchema: i,
