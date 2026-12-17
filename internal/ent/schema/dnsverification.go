@@ -136,6 +136,7 @@ func (DNSVerification) Modules() []models.OrgModule {
 // Policy of the DNSVerification
 func (DNSVerification) Policy() ent.Policy {
 	return policy.NewPolicy(
+		policy.WithDenyAppMutations(),
 		policy.WithMutationRules(
 			rule.AllowMutationIfSystemAdmin(),
 		),

@@ -136,6 +136,7 @@ func (Onboarding) Hooks() []ent.Hook {
 func (o Onboarding) Policy() ent.Policy {
 	return policy.NewPolicy(
 		policy.WithSkipDenyOrganizationRule(),
+		policy.WithDenyAppMutations(),
 		policy.WithQueryRules(
 			privacy.AlwaysDenyRule(), // deny all queries by default
 		),

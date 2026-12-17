@@ -221,7 +221,7 @@ func (f File) Mixin() []ent.Mixin {
 					// Organization{} is a special case for files for backwards compatibility
 					Organization{}, Program{}, Platform{}, Scan{}, Control{}, Procedure{}, Template{}, Subcontrol{}, DocumentData{},
 					Contact{}, InternalPolicy{}, Narrative{}, Evidence{}, TrustCenterSetting{}, Subprocessor{}, Export{},
-					TrustCenterDoc{}, Standard{}, TrustCenterEntity{}, TrustCenterSubprocessor{}, Entity{}, IdentityHolder{}, Contact{}, Review{}),
+					TrustCenterDoc{}, Standard{}, TrustCenterEntity{}, TrustCenterSubprocessor{}, Entity{}, IdentityHolder{}, Contact{}, Review{}, Remediation{}, Finding{}, Vulnerability{}),
 				withHookFuncs(), // use an empty hook, file processing is handled in middleware
 				withAnonymousTrustCenterScope(interceptors.AnonScopeFile),
 				withSkipperFunc(skipInterceptorForSystemAdmins),

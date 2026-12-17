@@ -1093,6 +1093,8 @@ func init() {
 	contact.Hooks[6] = contactHooks[0]
 
 	contact.Hooks[7] = contactHooks[1]
+
+	contact.Hooks[8] = contactHooks[2]
 	contactMixinInters3 := contactMixin[3].Interceptors()
 	contactMixinInters8 := contactMixin[8].Interceptors()
 	contact.Interceptors[0] = contactMixinInters3[0]
