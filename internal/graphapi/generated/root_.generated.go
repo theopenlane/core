@@ -3111,7 +3111,7 @@ type ComplexityRoot struct {
 	}
 
 	HushCreatePayload struct {
-		Hush func(childComplexity int) int
+		CreatedID func(childComplexity int) int
 	}
 
 	HushDeletePayload struct {
@@ -3119,7 +3119,7 @@ type ComplexityRoot struct {
 	}
 
 	HushUpdatePayload struct {
-		Hush func(childComplexity int) int
+		UpdatedID func(childComplexity int) int
 	}
 
 	IdentityHolder struct {
@@ -23157,12 +23157,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Hush.UpdatedByImpersonator(childComplexity), true
 
-	case "HushCreatePayload.hush":
-		if e.ComplexityRoot.HushCreatePayload.Hush == nil {
+	case "HushCreatePayload.createdID":
+		if e.ComplexityRoot.HushCreatePayload.CreatedID == nil {
 			break
 		}
 
-		return e.ComplexityRoot.HushCreatePayload.Hush(childComplexity), true
+		return e.ComplexityRoot.HushCreatePayload.CreatedID(childComplexity), true
 
 	case "HushDeletePayload.deletedID":
 		if e.ComplexityRoot.HushDeletePayload.DeletedID == nil {
@@ -23171,12 +23171,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.HushDeletePayload.DeletedID(childComplexity), true
 
-	case "HushUpdatePayload.hush":
-		if e.ComplexityRoot.HushUpdatePayload.Hush == nil {
+	case "HushUpdatePayload.updatedID":
+		if e.ComplexityRoot.HushUpdatePayload.UpdatedID == nil {
 			break
 		}
 
-		return e.ComplexityRoot.HushUpdatePayload.Hush(childComplexity), true
+		return e.ComplexityRoot.HushUpdatePayload.UpdatedID(childComplexity), true
 
 	case "IdentityHolder.accessPlatforms":
 		if e.ComplexityRoot.IdentityHolder.AccessPlatforms == nil {
@@ -158065,9 +158065,9 @@ Return response for createHush mutation
 """
 type HushCreatePayload {
     """
-    Created hush
+    Created hush ID
     """
-    hush: Hush!
+    createdID: ID!
 }
 
 """
@@ -158075,9 +158075,9 @@ Return response for updateHush mutation
 """
 type HushUpdatePayload {
     """
-    Updated hush
+    Updated hush ID
     """
-    hush: Hush!
+    updatedID: ID!
 }
 
 """
@@ -174287,58 +174287,10 @@ func (ec *executionContext) childFields_GroupUpdatePayload(ctx context.Context, 
 	return nil, fmt.Errorf("no field named %q was found under type GroupUpdatePayload", field.Name)
 }
 
-func (ec *executionContext) childFields_Hush(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "id":
-		return ec.fieldContext_Hush_id(ctx, field)
-	case "createdAt":
-		return ec.fieldContext_Hush_createdAt(ctx, field)
-	case "updatedAt":
-		return ec.fieldContext_Hush_updatedAt(ctx, field)
-	case "createdBy":
-		return ec.fieldContext_Hush_createdBy(ctx, field)
-	case "updatedBy":
-		return ec.fieldContext_Hush_updatedBy(ctx, field)
-	case "updatedByImpersonator":
-		return ec.fieldContext_Hush_updatedByImpersonator(ctx, field)
-	case "ownerID":
-		return ec.fieldContext_Hush_ownerID(ctx, field)
-	case "systemOwned":
-		return ec.fieldContext_Hush_systemOwned(ctx, field)
-	case "internalNotes":
-		return ec.fieldContext_Hush_internalNotes(ctx, field)
-	case "systemInternalID":
-		return ec.fieldContext_Hush_systemInternalID(ctx, field)
-	case "name":
-		return ec.fieldContext_Hush_name(ctx, field)
-	case "description":
-		return ec.fieldContext_Hush_description(ctx, field)
-	case "kind":
-		return ec.fieldContext_Hush_kind(ctx, field)
-	case "secretName":
-		return ec.fieldContext_Hush_secretName(ctx, field)
-	case "metadata":
-		return ec.fieldContext_Hush_metadata(ctx, field)
-	case "lastUsedAt":
-		return ec.fieldContext_Hush_lastUsedAt(ctx, field)
-	case "expiresAt":
-		return ec.fieldContext_Hush_expiresAt(ctx, field)
-	case "owner":
-		return ec.fieldContext_Hush_owner(ctx, field)
-	case "integrations":
-		return ec.fieldContext_Hush_integrations(ctx, field)
-	case "files":
-		return ec.fieldContext_Hush_files(ctx, field)
-	case "events":
-		return ec.fieldContext_Hush_events(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type Hush", field.Name)
-}
-
 func (ec *executionContext) childFields_HushCreatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
-	case "hush":
-		return ec.fieldContext_HushCreatePayload_hush(ctx, field)
+	case "createdID":
+		return ec.fieldContext_HushCreatePayload_createdID(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type HushCreatePayload", field.Name)
 }
@@ -174353,8 +174305,8 @@ func (ec *executionContext) childFields_HushDeletePayload(ctx context.Context, f
 
 func (ec *executionContext) childFields_HushUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
-	case "hush":
-		return ec.fieldContext_HushUpdatePayload_hush(ctx, field)
+	case "updatedID":
+		return ec.fieldContext_HushUpdatePayload_updatedID(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type HushUpdatePayload", field.Name)
 }
