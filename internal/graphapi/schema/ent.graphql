@@ -14521,7 +14521,6 @@ input CreateEventInput {
   organizationIDs: [ID!]
   inviteIDs: [ID!]
   personalAccessTokenIDs: [ID!]
-  secretIDs: [ID!]
   subscriberIDs: [ID!]
   fileIDs: [ID!]
   orgSubscriptionIDs: [ID!]
@@ -14758,7 +14757,6 @@ input CreateFileInput {
   scanIDs: [ID!]
   eventIDs: [ID!]
   integrationIDs: [ID!]
-  secretIDs: [ID!]
   trustCenterEntityIDs: [ID!]
   trustCenterDocIDs: [ID!]
   originalTrustCenterDocIDs: [ID!]
@@ -27381,37 +27379,6 @@ type Event implements Node {
     """
     where: PersonalAccessTokenWhereInput
   ): PersonalAccessTokenConnection!
-  secrets(
-    """
-    Returns the elements in the list that come after the specified cursor.
-    """
-    after: Cursor
-
-    """
-    Returns the first _n_ elements from the list.
-    """
-    first: Int
-
-    """
-    Returns the elements in the list that come before the specified cursor.
-    """
-    before: Cursor
-
-    """
-    Returns the last _n_ elements from the list.
-    """
-    last: Int
-
-    """
-    Ordering options for Hushes returned from the connection.
-    """
-    orderBy: [HushOrder!]
-
-    """
-    Filtering options for Hushes returned from the connection.
-    """
-    where: HushWhereInput
-  ): HushConnection!
   orgMemberships(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -27753,11 +27720,6 @@ input EventWhereInput {
   """
   hasPersonalAccessTokens: Boolean
   hasPersonalAccessTokensWith: [PersonalAccessTokenWhereInput!]
-  """
-  secrets edge predicates
-  """
-  hasSecrets: Boolean
-  hasSecretsWith: [HushWhereInput!]
   """
   org_memberships edge predicates
   """
@@ -29547,37 +29509,6 @@ type File implements Node @modules(names: ["any_module"]) {
     """
     where: IntegrationWhereInput
   ): IntegrationConnection!
-  secrets(
-    """
-    Returns the elements in the list that come after the specified cursor.
-    """
-    after: Cursor
-
-    """
-    Returns the first _n_ elements from the list.
-    """
-    first: Int
-
-    """
-    Returns the elements in the list that come before the specified cursor.
-    """
-    before: Cursor
-
-    """
-    Returns the last _n_ elements from the list.
-    """
-    last: Int
-
-    """
-    Ordering options for Hushes returned from the connection.
-    """
-    orderBy: [HushOrder!]
-
-    """
-    Filtering options for Hushes returned from the connection.
-    """
-    where: HushWhereInput
-  ): HushConnection!
   trustCenterEntities(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -30154,11 +30085,6 @@ input FileWhereInput {
   """
   hasIntegrations: Boolean
   hasIntegrationsWith: [IntegrationWhereInput!]
-  """
-  secrets edge predicates
-  """
-  hasSecrets: Boolean
-  hasSecretsWith: [HushWhereInput!]
   """
   trust_center_entities edge predicates
   """
@@ -35572,36 +35498,6 @@ type Hush implements Node @agentExcluded {
   ): EventConnection!
 }
 """
-A connection to a list of items.
-"""
-type HushConnection {
-  """
-  A list of edges.
-  """
-  edges: [HushEdge]
-  """
-  Information to aid in pagination.
-  """
-  pageInfo: PageInfo!
-  """
-  Identifies the total count of items in the connection.
-  """
-  totalCount: Int!
-}
-"""
-An edge in a connection.
-"""
-type HushEdge {
-  """
-  The item at the end of the edge.
-  """
-  node: Hush
-  """
-  A cursor for use in pagination.
-  """
-  cursor: Cursor!
-}
-"""
 Ordering options for Hush connections
 """
 input HushOrder {
@@ -37530,37 +37426,6 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
   owner: Organization
   environment: CustomTypeEnum
   scope: CustomTypeEnum
-  secrets(
-    """
-    Returns the elements in the list that come after the specified cursor.
-    """
-    after: Cursor
-
-    """
-    Returns the first _n_ elements from the list.
-    """
-    first: Int
-
-    """
-    Returns the elements in the list that come before the specified cursor.
-    """
-    before: Cursor
-
-    """
-    Returns the last _n_ elements from the list.
-    """
-    last: Int
-
-    """
-    Ordering options for Hushes returned from the connection.
-    """
-    orderBy: [HushOrder!]
-
-    """
-    Filtering options for Hushes returned from the connection.
-    """
-    where: HushWhereInput
-  ): HushConnection!
   files(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -39430,11 +39295,6 @@ input IntegrationWhereInput {
   """
   hasScope: Boolean
   hasScopeWith: [CustomTypeEnumWhereInput!]
-  """
-  secrets edge predicates
-  """
-  hasSecrets: Boolean
-  hasSecretsWith: [HushWhereInput!]
   """
   files edge predicates
   """
@@ -57112,37 +56972,6 @@ type Query {
     """
     where: GroupSettingWhereInput
   ): GroupSettingConnection!
-  hushes(
-    """
-    Returns the elements in the list that come after the specified cursor.
-    """
-    after: Cursor
-
-    """
-    Returns the first _n_ elements from the list.
-    """
-    first: Int
-
-    """
-    Returns the elements in the list that come before the specified cursor.
-    """
-    before: Cursor
-
-    """
-    Returns the last _n_ elements from the list.
-    """
-    last: Int
-
-    """
-    Ordering options for Hushes returned from the connection.
-    """
-    orderBy: [HushOrder!]
-
-    """
-    Filtering options for Hushes returned from the connection.
-    """
-    where: HushWhereInput
-  ): HushConnection!
   identityHolders(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -80604,9 +80433,6 @@ input UpdateEventInput {
   addPersonalAccessTokenIDs: [ID!]
   removePersonalAccessTokenIDs: [ID!]
   clearPersonalAccessTokens: Boolean
-  addSecretIDs: [ID!]
-  removeSecretIDs: [ID!]
-  clearSecrets: Boolean
   addSubscriberIDs: [ID!]
   removeSubscriberIDs: [ID!]
   clearSubscribers: Boolean
@@ -80941,9 +80767,6 @@ input UpdateFileInput {
   addIntegrationIDs: [ID!]
   removeIntegrationIDs: [ID!]
   clearIntegrations: Boolean
-  addSecretIDs: [ID!]
-  removeSecretIDs: [ID!]
-  clearSecrets: Boolean
   addTrustCenterEntityIDs: [ID!]
   removeTrustCenterEntityIDs: [ID!]
   clearTrustCenterEntities: Boolean

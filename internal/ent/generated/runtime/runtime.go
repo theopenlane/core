@@ -3449,7 +3449,7 @@ func init() {
 	// groupsetting.DefaultID holds the default value on creation for the id field.
 	groupsetting.DefaultID = groupsettingDescID.Default.(func() string)
 	hushMixin := schema.Hush{}.Mixin()
-	hush.Policy = privacy.NewPolicies(hushMixin[7], schema.Hush{})
+	hush.Policy = privacy.NewPolicies(hushMixin[6], schema.Hush{})
 	hush.Hooks[0] = func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 			if err := hush.Policy.EvalMutation(ctx, m); err != nil {
@@ -3461,8 +3461,8 @@ func init() {
 	hushMixinHooks0 := hushMixin[0].Hooks()
 	hushMixinHooks1 := hushMixin[1].Hooks()
 	hushMixinHooks3 := hushMixin[3].Hooks()
+	hushMixinHooks5 := hushMixin[5].Hooks()
 	hushMixinHooks6 := hushMixin[6].Hooks()
-	hushMixinHooks7 := hushMixin[7].Hooks()
 
 	hush.Hooks[1] = hushMixinHooks0[0]
 
@@ -3470,20 +3470,20 @@ func init() {
 
 	hush.Hooks[3] = hushMixinHooks3[0]
 
-	hush.Hooks[4] = hushMixinHooks6[0]
+	hush.Hooks[4] = hushMixinHooks5[0]
 
-	hush.Hooks[5] = hushMixinHooks7[0]
+	hush.Hooks[5] = hushMixinHooks6[0]
 	hushMixinInters3 := hushMixin[3].Interceptors()
-	hushMixinInters6 := hushMixin[6].Interceptors()
+	hushMixinInters5 := hushMixin[5].Interceptors()
 	hush.Interceptors[0] = hushMixinInters3[0]
-	hush.Interceptors[1] = hushMixinInters6[0]
-	hush.Interceptors[2] = hushMixinInters6[1]
+	hush.Interceptors[1] = hushMixinInters5[0]
+	hush.Interceptors[2] = hushMixinInters5[1]
 	hushMixinFields0 := hushMixin[0].Fields()
 	_ = hushMixinFields0
 	hushMixinFields4 := hushMixin[4].Fields()
 	_ = hushMixinFields4
-	hushMixinFields7 := hushMixin[7].Fields()
-	_ = hushMixinFields7
+	hushMixinFields6 := hushMixin[6].Fields()
+	_ = hushMixinFields6
 	hushFields := schema.Hush{}.Fields()
 	_ = hushFields
 	// hushDescCreatedAt is the schema descriptor for created_at field.
@@ -3497,7 +3497,7 @@ func init() {
 	// hush.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	hush.UpdateDefaultUpdatedAt = hushDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// hushDescSystemOwned is the schema descriptor for system_owned field.
-	hushDescSystemOwned := hushMixinFields7[0].Descriptor()
+	hushDescSystemOwned := hushMixinFields6[0].Descriptor()
 	// hush.DefaultSystemOwned holds the default value on creation for the system_owned field.
 	hush.DefaultSystemOwned = hushDescSystemOwned.Default.(bool)
 	// hushDescName is the schema descriptor for name field.
