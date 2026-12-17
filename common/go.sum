@@ -197,8 +197,8 @@ github.com/theopenlane/entx v0.39.1 h1:OBiCVEi5HJGITP2n2uGTgVW1U1om+y5mNzw1U/1zc
 github.com/theopenlane/entx v0.39.1/go.mod h1:m9AW0rpCm/TIxiO3V5hY5voShKQvLZGt13fqifHPYPg=
 github.com/theopenlane/httpsling v0.3.0 h1:Bad0dGdqCqAB8UVDyVo+YCevzRvGHhmkK22F7T3pXtY=
 github.com/theopenlane/httpsling v0.3.0/go.mod h1:iJc3XRLYTFIpfCnPpLZVMBP0xsWIPAb7ozARtQoclAE=
-github.com/theopenlane/iam v0.43.2 h1:wMRfgK7c7qXxuangORGSHgXAfyStUgSAhO96HXysQ6Y=
-github.com/theopenlane/iam v0.43.2/go.mod h1:+Xz4F4fFYDOYmokHgOr7OkP4S88dy5oHsG2omqIpvY4=
+github.com/theopenlane/iam v0.43.4-0.20261217133724-fd49569b6dfe h1:x8E9WGCRmJAB6D2LiEBE6nBpuzmFqOCQX8P8W2DV2uk=
+github.com/theopenlane/iam v0.43.4-0.20261217133724-fd49569b6dfe/go.mod h1:+Xz4F4fFYDOYmokHgOr7OkP4S88dy5oHsG2omqIpvY4=
 github.com/theopenlane/logx v0.1.1 h1:V9pYUKuWdsi3ejcZ83f29h8KJbVqnZqmKhThsWU5+pE=
 github.com/theopenlane/logx v0.1.1/go.mod h1:xhSn1p6b0XUcXKv7q6NC+I5neBAgrT9G2YDJ93WrzgA=
 github.com/theopenlane/utils v0.7.6 h1:pt4FQ0axTqJc4nQqcmxqHt6lTWJla9Ll+N3+nRwsnVk=
