@@ -75,9 +75,6 @@ func (Invite) Fields() []ent.Field {
 				_, err := mail.ParseAddress(email)
 				return err
 			}).
-			Annotations(
-				entx.FieldSearchable(),
-			).
 			Immutable().
 			NotEmpty(),
 		field.Enum("status").
@@ -170,7 +167,7 @@ func (Invite) Hooks() []ent.Hook {
 // Policy of the Invite
 func (i Invite) Policy() ent.Policy {
 	return policy.NewPolicy(
-		policy.WithDenyAppMutations(),
+		policy.WithDenyOAuthApp(),
 		policy.WithQueryRules(
 			rule.AllowIfContextHasPrivacyTokenOfType[*token.OrgInviteToken](),
 		),

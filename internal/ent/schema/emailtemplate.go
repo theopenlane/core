@@ -252,6 +252,7 @@ func (EmailTemplate) Hooks() []ent.Hook {
 // Policy of the EmailTemplate.
 func (EmailTemplate) Policy() ent.Policy {
 	return policy.NewPolicy(
+		policy.WithDenyAppMutations(),
 		policy.WithMutationRules(
 			rule.AllowMutationIfSystemAdmin(),
 			policy.CheckCreateAccess(),

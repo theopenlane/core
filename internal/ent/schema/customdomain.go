@@ -144,7 +144,7 @@ func (CustomDomain) Indexes() []ent.Index {
 // Policy of the CustomDomain
 func (e CustomDomain) Policy() ent.Policy {
 	return policy.NewPolicy(
-		policy.WithDenyAppMutations(),
+		policy.WithDenyOAuthApp(),
 		policy.WithQueryRules(
 			rule.AllowQueryIfSystemAdmin(),
 		),

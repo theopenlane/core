@@ -345,21 +345,6 @@ query GlobalSearch($query: String!) {
         }
       }
     }
-    invites {
-      totalCount
-      pageInfo {
-        hasNextPage
-        hasPreviousPage
-        startCursor
-        endCursor
-      }
-      edges {
-        node {
-          id
-          recipient
-        }
-      }
-    }
     narratives {
       totalCount
       pageInfo {

@@ -33964,7 +33964,6 @@ type SearchResults struct {
 	IdentityHolders        *IdentityHolderConnection        `json:"identityHolders,omitempty"`
 	Integrations           *IntegrationConnection           `json:"integrations,omitempty"`
 	InternalPolicies       *InternalPolicyConnection        `json:"internalPolicies,omitempty"`
-	Invites                *InviteConnection                `json:"invites,omitempty"`
 	Narratives             *NarrativeConnection             `json:"narratives,omitempty"`
 	NotificationTemplates  *NotificationTemplateConnection  `json:"notificationTemplates,omitempty"`
 	Organizations          *OrganizationConnection          `json:"organizations,omitempty"`

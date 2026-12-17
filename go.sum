@@ -902,8 +902,16 @@ github.com/theopenlane/gqlgen-plugins v0.19.4 h1:kQGXyiev7tLTfv6ym2FmwZ/ImWi+XxA
 github.com/theopenlane/gqlgen-plugins v0.19.4/go.mod h1:KMmpj9UomMMlIS3YvqueRi4jdFlbcLS4Frpbmhdb+ko=
 github.com/theopenlane/httpsling v0.3.0 h1:Bad0dGdqCqAB8UVDyVo+YCevzRvGHhmkK22F7T3pXtY=
 github.com/theopenlane/httpsling v0.3.0/go.mod h1:iJc3XRLYTFIpfCnPpLZVMBP0xsWIPAb7ozARtQoclAE=
+<<<<<<< HEAD
 github.com/theopenlane/iam v0.43.4-0.20261217133724-fd49569b6dfe h1:x8E9WGCRmJAB6D2LiEBE6nBpuzmFqOCQX8P8W2DV2uk=
 github.com/theopenlane/iam v0.43.4-0.20261217133724-fd49569b6dfe/go.mod h1:+Xz4F4fFYDOYmokHgOr7OkP4S88dy5oHsG2omqIpvY4=
+||||||| dcab1b4cc
+github.com/theopenlane/iam v0.43.2 h1:wMRfgK7c7qXxuangORGSHgXAfyStUgSAhO96HXysQ6Y=
+github.com/theopenlane/iam v0.43.2/go.mod h1:+Xz4F4fFYDOYmokHgOr7OkP4S88dy5oHsG2omqIpvY4=
+=======
+github.com/theopenlane/iam v0.43.3 h1:vvfuJA9jFKtEU9rJFdV/S31JnZdyOYAPSXeIwOClK+0=
+github.com/theopenlane/iam v0.43.3/go.mod h1:+Xz4F4fFYDOYmokHgOr7OkP4S88dy5oHsG2omqIpvY4=
+>>>>>>> origin/main
 github.com/theopenlane/logx v0.1.1 h1:V9pYUKuWdsi3ejcZ83f29h8KJbVqnZqmKhThsWU5+pE=
 github.com/theopenlane/logx v0.1.1/go.mod h1:xhSn1p6b0XUcXKv7q6NC+I5neBAgrT9G2YDJ93WrzgA=
 github.com/theopenlane/newman v0.7.0 h1:Uslnj2v9UmH5yiLb8YOlBsJ4D82UvAYq7Lh+2i6zI7A=

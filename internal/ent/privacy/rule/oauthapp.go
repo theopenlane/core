@@ -100,7 +100,7 @@ func checkOAuthAppScope(ctx context.Context, g oauthserver.CallerGrant, relation
 	return privacy.Skip
 }
 
-// DenyIfOAuthApp denies mutations made by any installed application, for schemas marked with policy.WithDenyAppMutations
+// DenyIfOAuthApp denies mutations made by any installed application, for schemas marked with policy.WithDenyAppMutations or policy.WithDenyOAuthApp
 func DenyIfOAuthApp() privacy.MutationRule {
 	return privacy.MutationRuleFunc(func(ctx context.Context, _ ent.Mutation) error {
 		return denyOAuthApp(ctx)

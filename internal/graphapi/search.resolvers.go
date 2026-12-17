@@ -42,7 +42,6 @@ func (r *queryResolver) Search(ctx context.Context, query string, after *entgql.
 		identityholderResults        *generated.IdentityHolderConnection
 		integrationResults           *generated.IntegrationConnection
 		internalpolicyResults        *generated.InternalPolicyConnection
-		inviteResults                *generated.InviteConnection
 		narrativeResults             *generated.NarrativeConnection
 		notificationtemplateResults  *generated.NotificationTemplateConnection
 		organizationResults          *generated.OrganizationConnection
@@ -297,18 +296,6 @@ func (r *queryResolver) Search(ctx context.Context, query string, after *entgql.
 
 			if hasSearchContext {
 				highlightSearchContext(ctx, query, internalpolicyResults, highlightTracker)
-			}
-		},
-		func() {
-			var err error
-			inviteResults, err = searchInvites(ctx, query, after, first, before, last)
-			// ignore not found errors
-			if err != nil && !generated.IsNotFound(err) {
-				errors = append(errors, err)
-			}
-
-			if hasSearchContext {
-				highlightSearchContext(ctx, query, inviteResults, highlightTracker)
 			}
 		},
 		func() {
@@ -672,11 +659,6 @@ func (r *queryResolver) Search(ctx context.Context, query string, after *entgql.
 
 		res.TotalCount += internalpolicyResults.TotalCount
 	}
-	if inviteResults != nil && len(inviteResults.Edges) > 0 {
-		res.Invites = inviteResults
-
-		res.TotalCount += inviteResults.TotalCount
-	}
 	if narrativeResults != nil && len(narrativeResults.Edges) > 0 {
 		res.Narratives = narrativeResults
 
@@ -974,16 +956,6 @@ func (r *queryResolver) InternalPolicySearch(ctx context.Context, query string, 
 
 	// return the results
 	return internalpolicyResults, nil
-}
-func (r *queryResolver) InviteSearch(ctx context.Context, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) (*generated.InviteConnection, error) {
-	inviteResults, err := searchInvites(ctx, query, after, first, before, last)
-
-	if err != nil {
-		return nil, common.ErrSearchFailed
-	}
-
-	// return the results
-	return inviteResults, nil
 }
 func (r *queryResolver) NarrativeSearch(ctx context.Context, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) (*generated.NarrativeConnection, error) {
 	narrativeResults, err := searchNarratives(ctx, query, after, first, before, last)

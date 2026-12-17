@@ -20127,7 +20127,12 @@ directive @catalogManaged on FIELD_DEFINITION
 Indicates the modules an organization must have enabled to access this object,
 at least one of the listed modules is required
 """
-directive @modules(names: [String!]!) on OBJECT`, BuiltIn: false},
+directive @modules(names: [String!]!) on OBJECT
+"""
+Indicates OAuth applications such as agents and MCP clients cannot change this object,
+set from the schema's policy, so generic tools leave it out
+"""
+directive @agentExcluded on OBJECT`, BuiltIn: false},
 	{Name: "../schema/common/scalars.graphql", Input: `"""
 The ` + "`" + `Upload` + "`" + ` scalar type represents a file upload.
 This scalar is typically used to handle file uploads in GraphQL mutations.

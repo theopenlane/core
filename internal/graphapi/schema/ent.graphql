@@ -1,6 +1,6 @@
 directive @goField(forceResolver: Boolean, name: String, omittable: Boolean) on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
 directive @goModel(model: String, models: [String!], forceGenerate: Boolean) on OBJECT | INPUT_OBJECT | SCALAR | ENUM | INTERFACE | UNION
-type APIToken implements Node @modules(names: ["any_module"]) {
+type APIToken implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -18886,7 +18886,7 @@ Define a Relay Cursor type:
 https://relay.dev/graphql/connections.htm#sec-Cursor
 """
 scalar Cursor
-type CustomDomain implements Node @modules(names: ["trust_center_module","assessment_custom_domain_addon"]) {
+type CustomDomain implements Node @modules(names: ["trust_center_module","assessment_custom_domain_addon"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -23475,7 +23475,7 @@ input DocumentDataWhereInput {
   """
   tagsHas: String
 }
-type EmailTemplate implements Node @modules(names: ["any_module"]) {
+type EmailTemplate implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -32552,7 +32552,7 @@ input FindingWhereInput {
   """
   targetsHas: String
 }
-type Group implements Node {
+type Group implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -34366,7 +34366,7 @@ type GroupEdge {
   """
   cursor: Cursor!
 }
-type GroupMembership implements Node {
+type GroupMembership implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -34581,7 +34581,7 @@ enum GroupOrderField {
   name
   display_name
 }
-type GroupSetting implements Node {
+type GroupSetting implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -35425,7 +35425,7 @@ input GroupWhereInput {
   """
   oscalContactUuidsHas: String
 }
-type Hush implements Node {
+type Hush implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -37417,7 +37417,7 @@ input IdentityHolderWhereInput {
   """
   emailAliasesHas: String
 }
-type Integration implements Node @modules(names: ["any_module"]) {
+type Integration implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -41188,7 +41188,7 @@ input InternalPolicyWhereInput {
   """
   dismissedImprovementSuggestionsHas: String
 }
-type Invite implements Node {
+type Invite implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -44241,7 +44241,7 @@ input NotificationPreferenceWhereInput {
   """
   topicPatternsHas: String
 }
-type NotificationTemplate implements Node @modules(names: ["any_module"]) {
+type NotificationTemplate implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -44824,7 +44824,7 @@ input NotificationTemplateWhereInput {
   hasEmailTemplate: Boolean
   hasEmailTemplateWith: [EmailTemplateWhereInput!]
 }
-type OauthGrant implements Node @modules(names: ["any_module"]) {
+type OauthGrant implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -45362,7 +45362,7 @@ enum OrderDirection {
   """
   DESC
 }
-type OrgMembership implements Node {
+type OrgMembership implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -45984,7 +45984,7 @@ input OrgSubscriptionWhereInput {
   """
   tagsHas: String
 }
-type Organization implements Node {
+type Organization implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -48768,7 +48768,7 @@ type Organization implements Node {
     where: OrgMembershipWhereInput
   ): OrgMembershipConnection!
 }
-type OrganizationBrandingSetting implements Node {
+type OrganizationBrandingSetting implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -49094,7 +49094,7 @@ enum OrganizationOrderField {
   name
   display_name
 }
-type OrganizationSetting implements Node {
+type OrganizationSetting implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -50343,7 +50343,7 @@ type PageInfo {
   """
   endCursor: Cursor
 }
-type PersonalAccessToken implements Node @modules(names: ["any_module"]) {
+type PersonalAccessToken implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -55309,7 +55309,7 @@ type ProgramEdge {
   """
   cursor: Cursor!
 }
-type ProgramMembership implements Node @modules(names: ["compliance_module"]) {
+type ProgramMembership implements Node @modules(names: ["compliance_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -60743,7 +60743,7 @@ type ReportEdge {
   """
   cursor: Cursor!
 }
-type ReportMembership implements Node @modules(names: ["any_module"]) {
+type ReportMembership implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -66624,7 +66624,7 @@ input ScanWhereInput {
   """
   discoveredVulnerabilityIdsHas: String
 }
-type ShareLink implements Node @modules(names: ["any_module"]) {
+type ShareLink implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -69906,7 +69906,7 @@ input SubprocessorWhereInput {
   """
   tagsHas: String
 }
-type Subscriber implements Node @modules(names: ["any_module"]) {
+type Subscriber implements Node @modules(names: ["any_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -70993,7 +70993,7 @@ input SystemDetailWhereInput {
   """
   tagsHas: String
 }
-type TFASetting implements Node {
+type TFASetting implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -73793,7 +73793,7 @@ input TemplateWhereInput {
 The builtin Time type
 """
 scalar Time
-type TrustCenter implements Node @modules(names: ["trust_center_module"]) {
+type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -76169,7 +76169,7 @@ enum TrustCenterOrderField {
   created_at
   updated_at
 }
-type TrustCenterSetting implements Node @modules(names: ["trust_center_module"]) {
+type TrustCenterSetting implements Node @modules(names: ["trust_center_module"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -86858,7 +86858,7 @@ input UpdateWorkflowDefinitionInput {
   removeEmailTemplateIDs: [ID!]
   clearEmailTemplates: Boolean
 }
-type User implements Node {
+type User implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -87718,7 +87718,7 @@ enum UserRole @goModel(model: "github.com/theopenlane/core/common/enums.Role") {
   MEMBER
   USER
 }
-type UserSetting implements Node {
+type UserSetting implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -91379,7 +91379,7 @@ input VulnerabilityWhereInput {
   """
   cweIdsHas: String
 }
-type Webauthn implements Node {
+type Webauthn implements Node @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time

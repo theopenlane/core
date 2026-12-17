@@ -34,6 +34,8 @@ const (
 	CatalogManaged = "catalogManaged"
 	// Modules is used to indicate the modules an organization must have enabled to access the object
 	Modules = "modules"
+	// AgentExcluded is used to mark an object OAuth applications cannot change, set from the schema's policy
+	AgentExcluded = "agentExcluded"
 )
 
 // NewHiddenDirective returns a new hidden directive with the value set

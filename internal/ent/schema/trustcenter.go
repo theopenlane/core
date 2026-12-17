@@ -255,6 +255,7 @@ func (TrustCenter) Hooks() []ent.Hook {
 // Policy of the TrustCenter
 func (t TrustCenter) Policy() ent.Policy {
 	return policy.NewPolicy(
+		policy.WithDenyAppMutations(),
 		policy.WithQueryRules(
 			rule.AllowQueryIfSystemAdmin(),
 		),

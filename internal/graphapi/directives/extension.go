@@ -59,7 +59,24 @@ func (e *Extension) SchemaHooks() []entgql.SchemaHook {
 			argsWithControlSource(enums.ControlSourceFramework),
 		}),
 		addModulesDirectiveHook(e.modules),
+		addAgentExcludedDirectiveHook,
 	}
+}
+
+// addAgentExcludedDirectiveHook adds @agentExcluded to the object type of every schema whose policy denies OAuth applications
+func addAgentExcludedDirectiveHook(g *gen.Graph, s *ast.Schema) error {
+	for _, schema := range g.Schemas {
+		t := s.Types[schema.Name]
+
+		// schemas that are not exposed in the graph api have no type to annotate
+		if t == nil || t.Kind != ast.Object || !isAgentExcluded(schema) {
+			continue
+		}
+
+		t.Directives = append(t.Directives, &ast.Directive{Name: AgentExcluded})
+	}
+
+	return nil
 }
 
 // addModulesDirectiveHook adds the @modules directive to every object type whose schema

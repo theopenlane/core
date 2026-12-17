@@ -1,4 +1,9 @@
 """
+Indicates OAuth applications such as agents and MCP clients cannot change this object,
+set from the schema's policy, so generic tools leave it out
+"""
+directive @agentExcluded on OBJECT
+"""
 Indicates the field's value is copied from the catalog row on adopt and rewritten on refresh while the row stays linked
 """
 directive @catalogManaged on FIELD_DEFINITION

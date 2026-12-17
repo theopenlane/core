@@ -28,7 +28,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/identityholder"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integration"
 	"github.com/theopenlane/core/v2/internal/ent/generated/internalpolicy"
-	"github.com/theopenlane/core/v2/internal/ent/generated/invite"
 	"github.com/theopenlane/core/v2/internal/ent/generated/narrative"
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
@@ -410,19 +409,6 @@ func searchInternalPolicies(ctx context.Context, query string, after *entgql.Cur
 					likeQuery := "%" + query + "%"
 					s.Where(sql.ExprP("(tags)::text LIKE $5", likeQuery)) // search by Tags
 				},
-			),
-		)
-
-	return request.Paginate(ctx, after, first, before, last)
-}
-
-// searchInvite searches for Invite based on the query string looking for matches
-func searchInvites(ctx context.Context, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) (*generated.InviteConnection, error) {
-	request := withTransactionalMutation(ctx).Invite.Query().
-		Where(
-			invite.Or(
-				invite.ID(query),                    // search equal to ID
-				invite.RecipientContainsFold(query), // search by Recipient
 			),
 		)
 
