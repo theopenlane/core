@@ -245,6 +245,29 @@ func (t TrustCenter) Edges() []ent.Edge {
 			edgeSchema:    Campaign{},
 			cascadeDelete: "TrustCenter",
 		}),
+		edgeToWithPagination(&edgeDefinition{
+			fromSchema:    t,
+			edgeSchema:    Enrichment{},
+			comment:       "published enrichments",
+			cascadeDelete: "TrustCenter",
+		}),
+		edgeToWithPagination(&edgeDefinition{
+			fromSchema: t,
+			edgeSchema: OauthGrant{},
+			comment:    "access grants",
+			annotations: []schema.Annotation{
+				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
+			},
+			cascadeDelete: "TrustCenter",
+		}),
+		edgeToWithPagination(&edgeDefinition{
+			fromSchema: t,
+			edgeSchema: AccessEvent{},
+			comment:    "access events",
+			annotations: []schema.Annotation{
+				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
+			},
+		}),
 	}
 }
 

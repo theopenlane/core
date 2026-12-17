@@ -46,6 +46,54 @@ The EvidenceRequests scalar type that represents documents or artifacts that can
 """
 scalar EvidenceRequests
 """
+ControlClassRequirement JSON object
+"""
+scalar ControlClassRequirement
+"""
+ControlRequirementDetails JSON object
+"""
+scalar ControlRequirementDetails
+"""
+StandardDefinition JSON object
+"""
+scalar StandardDefinition
+"""
+EnrichmentCompany JSON object
+"""
+scalar EnrichmentCompany
+"""
+EnrichmentContract JSON object
+"""
+scalar EnrichmentContract
+"""
+EnrichmentSecurity JSON object
+"""
+scalar EnrichmentSecurity
+"""
+EnrichmentContact JSON object
+"""
+scalar EnrichmentContact
+"""
+EnrichmentProduct JSON object
+"""
+scalar EnrichmentProduct
+"""
+EnrichmentCompliance JSON object
+"""
+scalar EnrichmentCompliance
+"""
+EnrichmentDocument JSON object
+"""
+scalar EnrichmentDocument
+"""
+EnrichmentLink JSON object
+"""
+scalar EnrichmentLink
+"""
+EnrichmentDependency JSON object
+"""
+scalar EnrichmentDependency
+"""
 VersionBump allows a revision to automatically be bumped based on "Major", "Minor", "Patch", or "Draft"
 """
 scalar VersionBump

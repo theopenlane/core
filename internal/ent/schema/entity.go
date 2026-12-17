@@ -379,6 +379,11 @@ func (e Entity) Edges() []ent.Edge {
 		defaultEdgeToWithPagination(e, VendorRiskScore{}),
 		edgeToWithPagination(&edgeDefinition{
 			fromSchema: e,
+			edgeSchema: Enrichment{},
+			comment:    "enrichments",
+		}),
+		edgeToWithPagination(&edgeDefinition{
+			fromSchema: e,
 			edgeSchema: Integration{},
 			annotations: []schema.Annotation{
 				accessmap.EdgeViewCheck(Organization{}.Name()),

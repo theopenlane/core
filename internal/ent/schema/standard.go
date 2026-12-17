@@ -126,6 +126,9 @@ func (Standard) Fields() []ent.Field {
 		field.String("version").
 			Optional().
 			Comment("version of the standard"),
+		field.JSON("definitions", []models.StandardDefinition{}).
+			Optional().
+			Comment("terms the standard defines"),
 		field.String("logo_file_id").
 			Comment("URL of the logo").
 			Optional().

@@ -29,6 +29,7 @@ contents:
 
     - registry/asset.fga
     - registry/contact.fga
+    - registry/enrichment.fga
     - registry/entity.fga
     - registry/identity_holder.fga
     - registry/platform.fga

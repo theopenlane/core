@@ -35,7 +35,7 @@ extend type organization
     # @role: Policy Manager | Manage all policies and procedures
     define policy_manager: [service, user, group#member]
 
-    # @crud: asset, entity, contact, identity_holder, platform, system_detail
+    # @crud: asset, entity, contact, identity_holder, platform, system_detail, enrichment
     define can_manage_registry: registry_manager or admin
     # @role: Registry Manager | Manage assets, entities, contacts, platforms, and system details
     define registry_manager: [service, user, group#member]
@@ -45,7 +45,8 @@ extend type organization
     # @role: Group Manager | Manage organization groups
     define group_manager: [service, user, group#member]
 
-    # @crud: trust_center, trust_center_doc, trust_center_faq, trust_center_subprocessor, trust_center_compliance, trust_center_entity, trust_center_nda_request, trust_center_faq, trust_center_watermark_config
+    # @crud: trust_center, trust_center_doc, trust_center_faq, trust_center_subprocessor, trust_center_compliance, trust_center_entity, trust_center_nda_request, trust_center_faq, trust_center_watermark_config, enrichment
+    # @view: access_event
     define can_manage_trust_center: trust_center_manager or full_access
     # @role: Trust Center Manager | Manage trust center content, documents, entities, and requests
     define trust_center_manager: [service, user, group#member]
