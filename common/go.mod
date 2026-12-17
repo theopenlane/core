@@ -75,7 +75,7 @@ require (
 	github.com/samber/lo v1.53.0 // indirect
 	github.com/sosodev/duration v1.4.0 // indirect
 	github.com/theopenlane/httpsling v0.3.0 // indirect
-	github.com/theopenlane/iam v0.43.2 // indirect
+	github.com/theopenlane/iam v0.43.3 // indirect
 	github.com/theopenlane/logx v0.1.1 // indirect
 	github.com/tidwall/gjson v1.20.2 // indirect
 	github.com/tidwall/match v1.2.0 // indirect
