@@ -14,11 +14,11 @@ import (
 
 // verify confirms the user's drive is reachable and resolves the tenant from the access token claims
 func verify(ctx context.Context, req types.ConnectionRequest[oneDriveCred], c *DriveClient) (InstallationMetadata, error) {
-	drive, err := c.Graph.Me().Drive().Get(ctx, nil)
+	drive, err := c.Graph.Drives().ByDriveId("me").WithUrl(c.driveURL()).Get(ctx, nil)
 	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("onedrive: drive lookup failed")
+		logx.FromContext(ctx).Error().Err(err).Str("drive_id", c.DriveID).Msg("onedrive: drive lookup failed")
 
-		return InstallationMetadata{}, ErrHealthCheckFailed
+		return InstallationMetadata{}, graphError(ErrHealthCheckFailed, err)
 	}
 
 	metadata := InstallationMetadata{
