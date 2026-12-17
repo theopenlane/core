@@ -16,6 +16,25 @@ import (
 // osvEcosystemArchive is the archive of every record of one ecosystem
 const osvEcosystemArchive = "all.zip"
 
+// seedFirstEcosystems are seeded in this order before the rest, which follow alphabetically
+var seedFirstEcosystems = []string{"Go", "PyPI", "npm", "Linux", "Maven", "NuGet", "RubyGems", "crates.io", "Packagist", "Pub", "Hex", "GitHub Actions", "SwiftURL"}
+
+// compareSeedOrder orders the seedFirstEcosystems first, then the rest alphabetically
+func compareSeedOrder(a, b string) int {
+	ai, bi := slices.Index(seedFirstEcosystems, a), slices.Index(seedFirstEcosystems, b)
+
+	switch {
+	case ai >= 0 && bi >= 0:
+		return ai - bi
+	case ai >= 0:
+		return -1
+	case bi >= 0:
+		return 1
+	default:
+		return strings.Compare(a, b)
+	}
+}
+
 // seed copies every ecosystem's records into the mirror, at most maxPerRun records per cycle, then sets the delta
 // position to the newest modified time when the seed started so changes made during the seed are applied after it
 func (s *osvSyncer) seed(ctx context.Context) (int, error) {
@@ -78,7 +97,7 @@ func (s *osvSyncer) startSeed(ctx context.Context) (mirrorSeed, error) {
 		return mirrorSeed{}, fmt.Errorf("%w: empty modified index", ErrOSVBucketRequest)
 	}
 
-	slices.Sort(seed.Ecosystems)
+	slices.SortFunc(seed.Ecosystems, compareSeedOrder)
 
 	logx.FromContext(ctx).Info().Int("ecosystems", len(seed.Ecosystems)).Time("started_at", seed.StartedAt).Msg("vulnintel: osv seed started")
 

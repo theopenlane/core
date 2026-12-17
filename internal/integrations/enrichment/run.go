@@ -96,6 +96,10 @@ func (r *run[Row, Record]) record(ctx context.Context, key string) *Record {
 		if found {
 			return r.remember(key, &record)
 		}
+
+		if err == nil {
+			logx.FromContext(ctx).Warn().Str("enricher", r.opts.Name).Str("key", key).Msg("enrichment: key not in local copy")
+		}
 	}
 
 	if r.result.Lookups >= r.opts.MaxLookups || r.failures >= r.opts.MaxConsecutiveFailures || ctx.Err() != nil {
