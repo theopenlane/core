@@ -37,9 +37,9 @@ Return response for createHush mutation
 """
 type HushCreatePayload {
     """
-    Created hush
+    Created hush ID
     """
-    hush: Hush!
+    createdID: ID!
 }
 
 """
@@ -47,9 +47,9 @@ Return response for updateHush mutation
 """
 type HushUpdatePayload {
     """
-    Updated hush
+    Updated hush ID
     """
-    hush: Hush!
+    updatedID: ID!
 }
 
 """

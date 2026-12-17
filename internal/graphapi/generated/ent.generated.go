@@ -469040,14 +469040,6 @@ func (ec *executionContext) unmarshalNGroupWhereInput2ᚖgithubᚗcomᚋtheopenl
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNHush2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋentᚋgeneratedᚐHush(ctx context.Context, sel ast.SelectionSet, v *generated.Hush) graphql.Marshaler {
-	if v == nil {
-		graphql.AddInvalidNullError(ctx, "Hush!")
-		return graphql.Null
-	}
-	return ec._Hush(ctx, sel, v)
-}
-
 func (ec *executionContext) unmarshalNHushOrderField2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋentᚋgeneratedᚐHushOrderField(ctx context.Context, v any) (*generated.HushOrderField, error) {
 	var res = new(generated.HushOrderField)
 	err := res.UnmarshalGQL(v)

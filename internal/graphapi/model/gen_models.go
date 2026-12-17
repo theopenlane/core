@@ -1838,8 +1838,8 @@ type GroupUpdatePayload struct {
 
 // Return response for createHush mutation
 type HushCreatePayload struct {
-	// Created hush
-	Hush *generated.Hush `json:"hush"`
+	// Created hush ID
+	CreatedID string `json:"createdID"`
 }
 
 // Return response for deleteHush mutation
@@ -1850,8 +1850,8 @@ type HushDeletePayload struct {
 
 // Return response for updateHush mutation
 type HushUpdatePayload struct {
-	// Updated hush
-	Hush *generated.Hush `json:"hush"`
+	// Updated hush ID
+	UpdatedID string `json:"updatedID"`
 }
 
 // Return response for createBulkIdentityHolder mutation

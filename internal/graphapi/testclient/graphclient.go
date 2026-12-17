@@ -65650,352 +65650,26 @@ func (t *UpdateGroupSetting_UpdateGroupSetting) GetGroupSetting() *UpdateGroupSe
 	return &t.GroupSetting
 }
 
-type CreateHush_CreateHush_Hush_Integrations_Edges_Node struct {
-	ID string `json:"id" graphql:"id"`
-}
-
-func (t *CreateHush_CreateHush_Hush_Integrations_Edges_Node) GetID() string {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush_Integrations_Edges_Node{}
-	}
-	return t.ID
-}
-
-type CreateHush_CreateHush_Hush_Integrations_Edges struct {
-	Node *CreateHush_CreateHush_Hush_Integrations_Edges_Node `json:"node,omitempty" graphql:"node"`
-}
-
-func (t *CreateHush_CreateHush_Hush_Integrations_Edges) GetNode() *CreateHush_CreateHush_Hush_Integrations_Edges_Node {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush_Integrations_Edges{}
-	}
-	return t.Node
-}
-
-type CreateHush_CreateHush_Hush_Integrations struct {
-	Edges []*CreateHush_CreateHush_Hush_Integrations_Edges `json:"edges,omitempty" graphql:"edges"`
-}
-
-func (t *CreateHush_CreateHush_Hush_Integrations) GetEdges() []*CreateHush_CreateHush_Hush_Integrations_Edges {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush_Integrations{}
-	}
-	return t.Edges
-}
-
-type CreateHush_CreateHush_Hush struct {
-	CreatedAt             *time.Time                              `json:"createdAt,omitempty" graphql:"createdAt"`
-	CreatedBy             *string                                 `json:"createdBy,omitempty" graphql:"createdBy"`
-	Description           *string                                 `json:"description,omitempty" graphql:"description"`
-	ExpiresAt             *time.Time                              `json:"expiresAt,omitempty" graphql:"expiresAt"`
-	ID                    string                                  `json:"id" graphql:"id"`
-	Integrations          CreateHush_CreateHush_Hush_Integrations `json:"integrations" graphql:"integrations"`
-	InternalNotes         *string                                 `json:"internalNotes,omitempty" graphql:"internalNotes"`
-	Kind                  *string                                 `json:"kind,omitempty" graphql:"kind"`
-	LastUsedAt            *time.Time                              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
-	Metadata              map[string]any                          `json:"metadata,omitempty" graphql:"metadata"`
-	Name                  string                                  `json:"name" graphql:"name"`
-	OwnerID               *string                                 `json:"ownerID,omitempty" graphql:"ownerID"`
-	SecretName            *string                                 `json:"secretName,omitempty" graphql:"secretName"`
-	SystemInternalID      *string                                 `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
-	SystemOwned           *bool                                   `json:"systemOwned,omitempty" graphql:"systemOwned"`
-	UpdatedAt             *time.Time                              `json:"updatedAt,omitempty" graphql:"updatedAt"`
-	UpdatedBy             *string                                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
-	UpdatedByImpersonator *string                                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
-}
-
-func (t *CreateHush_CreateHush_Hush) GetCreatedAt() *time.Time {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.CreatedAt
-}
-func (t *CreateHush_CreateHush_Hush) GetCreatedBy() *string {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.CreatedBy
-}
-func (t *CreateHush_CreateHush_Hush) GetDescription() *string {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.Description
-}
-func (t *CreateHush_CreateHush_Hush) GetExpiresAt() *time.Time {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.ExpiresAt
-}
-func (t *CreateHush_CreateHush_Hush) GetID() string {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.ID
-}
-func (t *CreateHush_CreateHush_Hush) GetIntegrations() *CreateHush_CreateHush_Hush_Integrations {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return &t.Integrations
-}
-func (t *CreateHush_CreateHush_Hush) GetInternalNotes() *string {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.InternalNotes
-}
-func (t *CreateHush_CreateHush_Hush) GetKind() *string {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.Kind
-}
-func (t *CreateHush_CreateHush_Hush) GetLastUsedAt() *time.Time {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.LastUsedAt
-}
-func (t *CreateHush_CreateHush_Hush) GetMetadata() map[string]any {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.Metadata
-}
-func (t *CreateHush_CreateHush_Hush) GetName() string {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.Name
-}
-func (t *CreateHush_CreateHush_Hush) GetOwnerID() *string {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.OwnerID
-}
-func (t *CreateHush_CreateHush_Hush) GetSecretName() *string {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.SecretName
-}
-func (t *CreateHush_CreateHush_Hush) GetSystemInternalID() *string {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.SystemInternalID
-}
-func (t *CreateHush_CreateHush_Hush) GetSystemOwned() *bool {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.SystemOwned
-}
-func (t *CreateHush_CreateHush_Hush) GetUpdatedAt() *time.Time {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.UpdatedAt
-}
-func (t *CreateHush_CreateHush_Hush) GetUpdatedBy() *string {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.UpdatedBy
-}
-func (t *CreateHush_CreateHush_Hush) GetUpdatedByImpersonator() *string {
-	if t == nil {
-		t = &CreateHush_CreateHush_Hush{}
-	}
-	return t.UpdatedByImpersonator
-}
-
 type CreateHush_CreateHush struct {
-	Hush CreateHush_CreateHush_Hush `json:"hush" graphql:"hush"`
+	CreatedID string `json:"createdID" graphql:"createdID"`
 }
 
-func (t *CreateHush_CreateHush) GetHush() *CreateHush_CreateHush_Hush {
+func (t *CreateHush_CreateHush) GetCreatedID() string {
 	if t == nil {
 		t = &CreateHush_CreateHush{}
 	}
-	return &t.Hush
-}
-
-type UpdateHush_UpdateHush_Hush_Integrations_Edges_Node struct {
-	ID string `json:"id" graphql:"id"`
-}
-
-func (t *UpdateHush_UpdateHush_Hush_Integrations_Edges_Node) GetID() string {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush_Integrations_Edges_Node{}
-	}
-	return t.ID
-}
-
-type UpdateHush_UpdateHush_Hush_Integrations_Edges struct {
-	Node *UpdateHush_UpdateHush_Hush_Integrations_Edges_Node `json:"node,omitempty" graphql:"node"`
-}
-
-func (t *UpdateHush_UpdateHush_Hush_Integrations_Edges) GetNode() *UpdateHush_UpdateHush_Hush_Integrations_Edges_Node {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush_Integrations_Edges{}
-	}
-	return t.Node
-}
-
-type UpdateHush_UpdateHush_Hush_Integrations struct {
-	Edges []*UpdateHush_UpdateHush_Hush_Integrations_Edges `json:"edges,omitempty" graphql:"edges"`
-}
-
-func (t *UpdateHush_UpdateHush_Hush_Integrations) GetEdges() []*UpdateHush_UpdateHush_Hush_Integrations_Edges {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush_Integrations{}
-	}
-	return t.Edges
-}
-
-type UpdateHush_UpdateHush_Hush struct {
-	CreatedAt             *time.Time                              `json:"createdAt,omitempty" graphql:"createdAt"`
-	CreatedBy             *string                                 `json:"createdBy,omitempty" graphql:"createdBy"`
-	Description           *string                                 `json:"description,omitempty" graphql:"description"`
-	ExpiresAt             *time.Time                              `json:"expiresAt,omitempty" graphql:"expiresAt"`
-	ID                    string                                  `json:"id" graphql:"id"`
-	Integrations          UpdateHush_UpdateHush_Hush_Integrations `json:"integrations" graphql:"integrations"`
-	InternalNotes         *string                                 `json:"internalNotes,omitempty" graphql:"internalNotes"`
-	Kind                  *string                                 `json:"kind,omitempty" graphql:"kind"`
-	LastUsedAt            *time.Time                              `json:"lastUsedAt,omitempty" graphql:"lastUsedAt"`
-	Metadata              map[string]any                          `json:"metadata,omitempty" graphql:"metadata"`
-	Name                  string                                  `json:"name" graphql:"name"`
-	OwnerID               *string                                 `json:"ownerID,omitempty" graphql:"ownerID"`
-	SecretName            *string                                 `json:"secretName,omitempty" graphql:"secretName"`
-	SystemInternalID      *string                                 `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
-	SystemOwned           *bool                                   `json:"systemOwned,omitempty" graphql:"systemOwned"`
-	UpdatedAt             *time.Time                              `json:"updatedAt,omitempty" graphql:"updatedAt"`
-	UpdatedBy             *string                                 `json:"updatedBy,omitempty" graphql:"updatedBy"`
-	UpdatedByImpersonator *string                                 `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
-}
-
-func (t *UpdateHush_UpdateHush_Hush) GetCreatedAt() *time.Time {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.CreatedAt
-}
-func (t *UpdateHush_UpdateHush_Hush) GetCreatedBy() *string {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.CreatedBy
-}
-func (t *UpdateHush_UpdateHush_Hush) GetDescription() *string {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.Description
-}
-func (t *UpdateHush_UpdateHush_Hush) GetExpiresAt() *time.Time {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.ExpiresAt
-}
-func (t *UpdateHush_UpdateHush_Hush) GetID() string {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.ID
-}
-func (t *UpdateHush_UpdateHush_Hush) GetIntegrations() *UpdateHush_UpdateHush_Hush_Integrations {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return &t.Integrations
-}
-func (t *UpdateHush_UpdateHush_Hush) GetInternalNotes() *string {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.InternalNotes
-}
-func (t *UpdateHush_UpdateHush_Hush) GetKind() *string {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.Kind
-}
-func (t *UpdateHush_UpdateHush_Hush) GetLastUsedAt() *time.Time {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.LastUsedAt
-}
-func (t *UpdateHush_UpdateHush_Hush) GetMetadata() map[string]any {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.Metadata
-}
-func (t *UpdateHush_UpdateHush_Hush) GetName() string {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.Name
-}
-func (t *UpdateHush_UpdateHush_Hush) GetOwnerID() *string {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.OwnerID
-}
-func (t *UpdateHush_UpdateHush_Hush) GetSecretName() *string {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.SecretName
-}
-func (t *UpdateHush_UpdateHush_Hush) GetSystemInternalID() *string {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.SystemInternalID
-}
-func (t *UpdateHush_UpdateHush_Hush) GetSystemOwned() *bool {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.SystemOwned
-}
-func (t *UpdateHush_UpdateHush_Hush) GetUpdatedAt() *time.Time {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.UpdatedAt
-}
-func (t *UpdateHush_UpdateHush_Hush) GetUpdatedBy() *string {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.UpdatedBy
-}
-func (t *UpdateHush_UpdateHush_Hush) GetUpdatedByImpersonator() *string {
-	if t == nil {
-		t = &UpdateHush_UpdateHush_Hush{}
-	}
-	return t.UpdatedByImpersonator
+	return t.CreatedID
 }
 
 type UpdateHush_UpdateHush struct {
-	Hush UpdateHush_UpdateHush_Hush `json:"hush" graphql:"hush"`
+	UpdatedID string `json:"updatedID" graphql:"updatedID"`
 }
 
-func (t *UpdateHush_UpdateHush) GetHush() *UpdateHush_UpdateHush_Hush {
+func (t *UpdateHush_UpdateHush) GetUpdatedID() string {
 	if t == nil {
 		t = &UpdateHush_UpdateHush{}
 	}
-	return &t.Hush
+	return t.UpdatedID
 }
 
 type CreateBulkCSVIdentityHolder_CreateBulkCSVIdentityHolder_IdentityHolders struct {
@@ -205650,32 +205324,7 @@ func (c *Client) UpdateGroupSetting(ctx context.Context, updateGroupSettingID st
 
 const CreateHushDocument = `mutation CreateHush ($input: CreateHushInput!) {
 	createHush(input: $input) {
-		hush {
-			createdAt
-			createdBy
-			description
-			expiresAt
-			id
-			internalNotes
-			kind
-			lastUsedAt
-			metadata
-			name
-			ownerID
-			secretName
-			systemInternalID
-			systemOwned
-			updatedAt
-			updatedBy
-			updatedByImpersonator
-			integrations {
-				edges {
-					node {
-						id
-					}
-				}
-			}
-		}
+		createdID
 	}
 }
 `
@@ -205699,32 +205348,7 @@ func (c *Client) CreateHush(ctx context.Context, input CreateHushInput, intercep
 
 const UpdateHushDocument = `mutation UpdateHush ($updateHushId: ID!, $input: UpdateHushInput!) {
 	updateHush(id: $updateHushId, input: $input) {
-		hush {
-			createdAt
-			createdBy
-			description
-			expiresAt
-			id
-			internalNotes
-			kind
-			lastUsedAt
-			metadata
-			name
-			ownerID
-			secretName
-			systemInternalID
-			systemOwned
-			updatedAt
-			updatedBy
-			updatedByImpersonator
-			integrations {
-				edges {
-					node {
-						id
-					}
-				}
-			}
-		}
+		updatedID
 	}
 }
 `

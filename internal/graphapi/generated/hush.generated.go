@@ -9,7 +9,6 @@ import (
 	"sync/atomic"
 
 	"github.com/99designs/gqlgen/graphql"
-	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
 	"github.com/vektah/gqlparser/v2/ast"
 )
@@ -24,36 +23,27 @@ import (
 
 // region    **************************** field.gotpl *****************************
 
-func (ec *executionContext) _HushCreatePayload_hush(ctx context.Context, field graphql.CollectedField, obj *model.HushCreatePayload) (ret graphql.Marshaler) {
+func (ec *executionContext) _HushCreatePayload_createdID(ctx context.Context, field graphql.CollectedField, obj *model.HushCreatePayload) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_HushCreatePayload_hush(ctx, field)
+			return ec.fieldContext_HushCreatePayload_createdID(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Hush, nil
+			return obj.CreatedID, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *generated.Hush) graphql.Marshaler {
-			return ec.marshalNHush2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋentᚋgeneratedᚐHush(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_HushCreatePayload_hush(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "HushCreatePayload",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_Hush(ctx, field)
-		},
-	}
-	return fc, nil
+func (ec *executionContext) fieldContext_HushCreatePayload_createdID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("HushCreatePayload", field, false, false, "ID")
 }
 
 func (ec *executionContext) _HushDeletePayload_deletedID(ctx context.Context, field graphql.CollectedField, obj *model.HushDeletePayload) (ret graphql.Marshaler) {
@@ -79,36 +69,27 @@ func (ec *executionContext) fieldContext_HushDeletePayload_deletedID(_ context.C
 	return graphql.NewScalarFieldContext("HushDeletePayload", field, false, false, "ID")
 }
 
-func (ec *executionContext) _HushUpdatePayload_hush(ctx context.Context, field graphql.CollectedField, obj *model.HushUpdatePayload) (ret graphql.Marshaler) {
+func (ec *executionContext) _HushUpdatePayload_updatedID(ctx context.Context, field graphql.CollectedField, obj *model.HushUpdatePayload) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_HushUpdatePayload_hush(ctx, field)
+			return ec.fieldContext_HushUpdatePayload_updatedID(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Hush, nil
+			return obj.UpdatedID, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *generated.Hush) graphql.Marshaler {
-			return ec.marshalNHush2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋentᚋgeneratedᚐHush(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_HushUpdatePayload_hush(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "HushUpdatePayload",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_Hush(ctx, field)
-		},
-	}
-	return fc, nil
+func (ec *executionContext) fieldContext_HushUpdatePayload_updatedID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("HushUpdatePayload", field, false, false, "ID")
 }
 
 // endregion **************************** field.gotpl *****************************
@@ -134,8 +115,8 @@ func (ec *executionContext) _HushCreatePayload(ctx context.Context, sel ast.Sele
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("HushCreatePayload")
-		case "hush":
-			out.Values[i] = ec._HushCreatePayload_hush(ctx, field, obj)
+		case "createdID":
+			out.Values[i] = ec._HushCreatePayload_createdID(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -200,8 +181,8 @@ func (ec *executionContext) _HushUpdatePayload(ctx context.Context, sel ast.Sele
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("HushUpdatePayload")
-		case "hush":
-			out.Values[i] = ec._HushUpdatePayload_hush(ctx, field, obj)
+		case "updatedID":
+			out.Values[i] = ec._HushUpdatePayload_updatedID(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

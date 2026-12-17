@@ -20080,8 +20080,8 @@ func (Hush) IsNode() {}
 
 // Return response for createHush mutation
 type HushCreatePayload struct {
-	// Created hush
-	Hush *Hush `json:"hush"`
+	// Created hush ID
+	CreatedID string `json:"createdID"`
 }
 
 // Return response for deleteHush mutation
@@ -20100,8 +20100,8 @@ type HushOrder struct {
 
 // Return response for updateHush mutation
 type HushUpdatePayload struct {
-	// Updated hush
-	Hush *Hush `json:"hush"`
+	// Updated hush ID
+	UpdatedID string `json:"updatedID"`
 }
 
 // HushWhereInput is used for filtering Hush objects.
