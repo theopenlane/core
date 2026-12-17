@@ -80794,7 +80794,7 @@ input CustomTypeEnumWhereInput {
   hasPlatforms: Boolean
   hasPlatformsWith: [PlatformWhereInput!]
 }
-type DNSVerification implements Node @modules(names: ["trust_center_module","assessment_custom_domain_addon"]) {
+type DNSVerification implements Node @modules(names: ["trust_center_module","assessment_custom_domain_addon"]) @agentExcluded {
   id: ID!
   createdAt: Time
   updatedAt: Time
@@ -105962,7 +105962,7 @@ input OauthGrantWhereInput {
   """
   scopesHas: String
 }
-type Onboarding implements Node {
+type Onboarding implements Node @agentExcluded {
   id: ID!
   organizationID: ID
   """

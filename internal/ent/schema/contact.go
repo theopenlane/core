@@ -15,6 +15,7 @@ import (
 	"github.com/theopenlane/core/common/models"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
@@ -146,6 +147,10 @@ func (Contact) Hooks() []ent.Hook {
 	return []ent.Hook{
 		hooks.HookContact(),
 		hooks.HookFiles("contactFiles"),
+		hook.On(
+			hooks.OrgOwnedTuplesHook(),
+			ent.OpCreate,
+		),
 	}
 }
 
