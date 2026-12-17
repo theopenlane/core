@@ -25,7 +25,7 @@ func (r *mutationResolver) CreateHush(ctx context.Context, input generated.Creat
 	}
 
 	return &model.HushCreatePayload{
-		Hush: res,
+		CreatedID: res.ID,
 	}, nil
 }
 
@@ -45,7 +45,7 @@ func (r *mutationResolver) UpdateHush(ctx context.Context, id string, input gene
 	}
 
 	return &model.HushUpdatePayload{
-		Hush: res,
+		UpdatedID: res.ID,
 	}, nil
 }
 
