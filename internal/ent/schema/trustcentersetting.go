@@ -295,6 +295,7 @@ func (TrustCenterSetting) Hooks() []ent.Hook {
 // Policy of the TrustCenterSetting
 func (t TrustCenterSetting) Policy() ent.Policy {
 	return policy.NewPolicy(
+		policy.WithDenyAppMutations(),
 		policy.WithOnMutationRules(ent.OpCreate,
 			rule.AllowIfTrustCenterEditor(),
 			policy.CanCreateObjectsUnderParents([]string{

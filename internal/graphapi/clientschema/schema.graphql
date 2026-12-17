@@ -1,4 +1,9 @@
 """
+Indicates OAuth applications such as agents and MCP clients cannot change this object,
+set from the schema's policy, so generic tools leave it out
+"""
+directive @agentExcluded on OBJECT
+"""
 Indicates the field's value is copied from the catalog row on adopt and rewritten on refresh while the row stays linked
 """
 directive @catalogManaged on FIELD_DEFINITION
@@ -36,7 +41,7 @@ directive @readOnly on INPUT_FIELD_DEFINITION
 AAGUID (Authenticator Attestation Global Unique Identifier) is a 128-bit identifier used in the WebAuthn and FIDO2 protocols to uniquely identify the model of an authenticator device
 """
 scalar AAGUID
-type APIToken implements Node @modules(names: ["any_module"]) {
+type APIToken implements Node @modules(names: ["any_module"]) @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -20699,7 +20704,7 @@ Define a Relay Cursor type:
 https://relay.dev/graphql/connections.htm#sec-Cursor
 """
 scalar Cursor
-type CustomDomain implements Node @modules(names: ["trust_center_module","assessment_custom_domain_addon"]) {
+type CustomDomain implements Node @modules(names: ["trust_center_module","assessment_custom_domain_addon"]) @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -25851,7 +25856,7 @@ input DocumentDataWhereInput {
 	"""
 	tagsHas: String
 }
-type EmailTemplate implements Node @modules(names: ["any_module"]) {
+type EmailTemplate implements Node @modules(names: ["any_module"]) @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -35621,7 +35626,7 @@ input FindingWhereInput {
 	"""
 	targetsHas: String
 }
-type Group implements Node {
+type Group implements Node @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -37556,7 +37561,7 @@ input GroupMembersInput {
 	role: GroupMembershipRole
 	userID: ID!
 }
-type GroupMembership implements Node {
+type GroupMembership implements Node @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -37947,7 +37952,7 @@ input GroupPermissionWhereInput {
 	permissionEqualFold: String
 	permissionContainsFold: String
 }
-type GroupSetting implements Node {
+type GroupSetting implements Node @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -38874,7 +38879,7 @@ input GroupWhereInput {
 	"""
 	oscalContactUuidsHas: String
 }
-type Hush implements Node {
+type Hush implements Node @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -41205,7 +41210,7 @@ input ImportDomainScanReviewVendorInput {
 	"""
 	categories: [String!]
 }
-type Integration implements Node @modules(names: ["any_module"]) {
+type Integration implements Node @modules(names: ["any_module"]) @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -45088,7 +45093,7 @@ input InternalPolicyWhereInput {
 	"""
 	dismissedImprovementSuggestionsHas: String
 }
-type Invite implements Node {
+type Invite implements Node @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -54834,7 +54839,7 @@ input NotificationPreferenceWhereInput {
 	"""
 	topicPatternsHas: String
 }
-type NotificationTemplate implements Node @modules(names: ["any_module"]) {
+type NotificationTemplate implements Node @modules(names: ["any_module"]) @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -55500,7 +55505,7 @@ type NotificationUpdatePayload {
 	"""
 	notification: Notification!
 }
-type OauthGrant implements Node @modules(names: ["any_module"]) {
+type OauthGrant implements Node @modules(names: ["any_module"]) @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -56073,7 +56078,7 @@ input OrgMembersInput {
 	role: OrgMembershipRole
 	userID: ID!
 }
-type OrgMembership implements Node {
+type OrgMembership implements Node @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -56776,7 +56781,7 @@ input OrgSubscriptionWhereInput {
 	"""
 	tagsHas: String
 }
-type Organization implements Node {
+type Organization implements Node @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -59560,7 +59565,7 @@ type Organization implements Node {
 		where: OrgMembershipWhereInput
 	): OrgMembershipConnection!
 }
-type OrganizationBrandingSetting implements Node {
+type OrganizationBrandingSetting implements Node @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -59987,7 +59992,7 @@ enum OrganizationOrderField {
 	name
 	display_name
 }
-type OrganizationSetting implements Node {
+type OrganizationSetting implements Node @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -61294,7 +61299,7 @@ enum Permission @goModel(model: "github.com/theopenlane/core/common/enums.Permis
 	CREATOR
 	BLOCKED
 }
-type PersonalAccessToken implements Node @modules(names: ["any_module"]) {
+type PersonalAccessToken implements Node @modules(names: ["any_module"]) @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -66528,7 +66533,7 @@ type ProgramEdge {
 	"""
 	cursor: Cursor!
 }
-type ProgramMembership implements Node @modules(names: ["compliance_module"]) {
+type ProgramMembership implements Node @modules(names: ["compliance_module"]) @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -71867,35 +71872,6 @@ type Query {
 		last: Int
 	): InternalPolicyConnection
 	"""
-	Search across Invite objects
-	"""
-	inviteSearch(
-		"""
-		Query string to search across objects
-		"""
-		query: String!
-
-		"""
-		Returns the elements in the list that come after the specified cursor.
-		"""
-		after: Cursor
-
-		"""
-		Returns the first _n_ elements from the list.
-		"""
-		first: Int
-
-		"""
-		Returns the elements in the list that come before the specified cursor.
-		"""
-		before: Cursor
-
-		"""
-		Returns the last _n_ elements from the list.
-		"""
-		last: Int
-	): InviteConnection
-	"""
 	Search across Narrative objects
 	"""
 	narrativeSearch(
@@ -74818,7 +74794,7 @@ type ReportEdge {
 	"""
 	cursor: Cursor!
 }
-type ReportMembership implements Node @modules(names: ["any_module"]) {
+type ReportMembership implements Node @modules(names: ["any_module"]) @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -81272,7 +81248,6 @@ type SearchResults {
 	identityHolders: IdentityHolderConnection
 	integrations: IntegrationConnection
 	internalPolicies: InternalPolicyConnection
-	invites: InviteConnection
 	narratives: NarrativeConnection
 	notificationTemplates: NotificationTemplateConnection
 	organizations: OrganizationConnection
@@ -81350,7 +81325,7 @@ input SendCampaignTestEmailInput {
 	"""
 	recipients: [CampaignTestRecipientInput!]
 }
-type ShareLink implements Node @modules(names: ["any_module"]) {
+type ShareLink implements Node @modules(names: ["any_module"]) @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -84934,7 +84909,7 @@ input SubprocessorWhereInput {
 	"""
 	tagsHas: String
 }
-type Subscriber implements Node @modules(names: ["any_module"]) {
+type Subscriber implements Node @modules(names: ["any_module"]) @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -86137,7 +86112,7 @@ input SystemDetailWhereInput {
 	"""
 	tagsHas: String
 }
-type TFASetting implements Node {
+type TFASetting implements Node @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -89218,7 +89193,7 @@ scalar TestingProcedures
 The builtin Time type
 """
 scalar Time
-type TrustCenter implements Node @modules(names: ["trust_center_module"]) {
+type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -91963,7 +91938,7 @@ type TrustCenterPreviewSettingCreatePayload {
 	"""
 	trustCenterSetting: TrustCenterSetting!
 }
-type TrustCenterSetting implements Node @modules(names: ["trust_center_module"]) {
+type TrustCenterSetting implements Node @modules(names: ["trust_center_module"]) @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -102912,7 +102887,7 @@ scalar Upload
 UploadFileName allows passing file name overrides for uploaded files without requiring a resolver.
 """
 scalar UploadFileName
-type User implements Node {
+type User implements Node @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -103799,7 +103774,7 @@ enum UserRole @goModel(model: "github.com/theopenlane/core/common/enums.Role") {
 	MEMBER
 	USER
 }
-type UserSetting implements Node {
+type UserSetting implements Node @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time
@@ -107837,7 +107812,7 @@ input VulnerabilityWhereInput {
 	"""
 	cweIdsHas: String
 }
-type Webauthn implements Node {
+type Webauthn implements Node @agentExcluded {
 	id: ID!
 	createdAt: Time
 	updatedAt: Time

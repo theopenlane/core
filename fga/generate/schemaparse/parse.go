@@ -33,7 +33,7 @@ func GetSchemas(loaded []*load.Schema) []schemainfo.SchemaInfo {
 
 		si.OnlyAllowCreate = si.HasCreate && !si.HasUpdate && !si.HasDelete
 
-		if body := parsePolicyBody(schema); body != nil {
+		if body := ParsePolicyBody(schema); body != nil {
 			si.functionContainsCheckCreateAccess(body)
 		}
 

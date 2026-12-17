@@ -113,6 +113,7 @@ func (GroupSetting) Mixin() []ent.Mixin {
 // Policy of the GroupSetting
 func (GroupSetting) Policy() ent.Policy {
 	return policy.NewPolicy(
+		policy.WithDenyAppMutations(),
 		policy.WithMutationRules(
 			entfga.CheckEditAccess[*generated.GroupSettingMutation](),
 		),

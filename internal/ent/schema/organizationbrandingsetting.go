@@ -95,6 +95,7 @@ func (OrganizationBrandingSetting) Indexes() []ent.Index {
 
 func (OrganizationBrandingSetting) Policy() ent.Policy {
 	return policy.NewPolicy(
+		policy.WithDenyAppMutations(),
 		policy.WithQueryRules(
 			policy.CheckOrgReadAccess(),
 			rule.AllowQueryIfSystemAdmin(),
