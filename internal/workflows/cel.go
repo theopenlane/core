@@ -2,8 +2,7 @@ package workflows
 
 import (
 	"cel.dev/cel-go/cel"
-
-	"github.com/theopenlane/core/v2/pkg/celx"
+	"github.com/theopenlane/celx"
 )
 
 // CELExpressionScope determines which variables are available when compiling CEL expressions

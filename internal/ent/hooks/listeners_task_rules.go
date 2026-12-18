@@ -20,7 +20,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/task"
 	"github.com/theopenlane/core/v2/internal/ent/taskrules"
-	"github.com/theopenlane/core/v2/pkg/celx"
+	"github.com/theopenlane/celx"
 	"github.com/theopenlane/core/v2/pkg/gala"
 	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/jsonx"

@@ -11,7 +11,7 @@ import (
 	celtypes "cel.dev/cel-go/common/types"
 
 	"github.com/theopenlane/core/v2/internal/integrations/types"
-	"github.com/theopenlane/core/v2/pkg/celx"
+	"github.com/theopenlane/celx"
 )
 
 const (

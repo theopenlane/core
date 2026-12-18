@@ -26,7 +26,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	wfworkflows "github.com/theopenlane/core/v2/internal/workflows"
 	"github.com/theopenlane/core/v2/internal/workflows/observability"
-	"github.com/theopenlane/core/v2/pkg/celx"
+	"github.com/theopenlane/celx"
 	"github.com/theopenlane/core/v2/pkg/urlx"
 )
 

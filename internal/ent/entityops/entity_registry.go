@@ -107,7 +107,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/workflowinstance"
 	"github.com/theopenlane/core/v2/internal/ent/generated/workflowobjectref"
 	"github.com/theopenlane/core/v2/internal/ent/generated/workflowproposal"
-	"github.com/theopenlane/core/v2/pkg/celx"
+	"github.com/theopenlane/celx"
 	"github.com/theopenlane/core/v2/pkg/gala"
 	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/jsonx"
