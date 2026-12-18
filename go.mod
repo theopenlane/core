@@ -460,3 +460,6 @@ require (
 	gotest.tools/gotestsum v1.13.0 // indirect
 	mvdan.cc/sh/v3 v3.15.0 // indirect
 )
+
+// TODO: remove once core/common is released with fgascopes
+replace github.com/theopenlane/core/common => ./common

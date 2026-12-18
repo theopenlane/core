@@ -10,36 +10,17 @@ import (
 	"entgo.io/ent/schema/mixin"
 	"github.com/theopenlane/iam/fgax"
 
-	fgamodel "github.com/theopenlane/core/v2/fga/model"
+	"github.com/theopenlane/core/common/fgascopes"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/entx/accessmap"
 )
 
 // createObjectTypes is derived from the model scopes for service subjects.
-var createObjectTypes = func() []string {
-	opts, err := fgamodel.CreateOptions()
-	if err != nil {
-		return nil
-	}
-
-	return opts
-}()
+var createObjectTypes = fgascopes.CreateOptions()
 
 // roleRelations are the organization role relations annotated with @role in the fga model, e.g. campaign_manager
-var roleRelations = func() []string {
-	roles, err := fgamodel.OrganizationRoles()
-	if err != nil {
-		return nil
-	}
-
-	relations := make([]string, 0, len(roles))
-	for _, role := range roles {
-		relations = append(relations, role.ID)
-	}
-
-	return relations
-}()
+var roleRelations = fgascopes.OrganizationRoleIDs
 
 // GroupBasedCreateAccessMixin is a mixin for group permissions for creation of an entity
 // that should be added to both the to schema (Group) and the from schema (Organization)

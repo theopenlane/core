@@ -3,9 +3,9 @@ package rule
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"github.com/stoewer/go-strcase"
+	"github.com/theopenlane/core/common/fgascopes"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/privacy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
@@ -52,7 +52,7 @@ func checkCreateAccess(ctx context.Context, m generated.Mutation, serviceOnly bo
 	}
 
 	// get the relation, which will be can_create_<object_type>
-	relation := fmt.Sprintf("%s%s", CanCreatePrefix, strcase.SnakeCase(m.Type()))
+	relation := fgascopes.ScopeRelation(fgascopes.CanCreate, strcase.SnakeCase(m.Type()))
 
 	ac := fgax.AccessCheck{
 		SubjectID:   caller.SubjectID,

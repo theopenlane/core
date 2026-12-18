@@ -21,6 +21,7 @@ tasks:
       GOFLAGS: "{{.GO_INLINE_FLAG}}"
     cmds:
       - go run fga/generate/main.go
+      - go run fga/generate/scopes/main.go
       - task: generate:version
 
   ci:

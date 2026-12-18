@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/stoewer/go-strcase"
+	"github.com/theopenlane/core/common/fgascopes"
 	"github.com/theopenlane/core/v2/fga/generate/modelparse"
 	"github.com/theopenlane/core/v2/fga/generate/schemainfo"
 )
@@ -25,10 +26,10 @@ const (
 )
 
 const (
-	canDeletePrefix         = "can_delete_"
-	canEditPrefix           = "can_edit_"
-	canViewPrefix           = "can_view_"
-	canCreatePrefix         = "can_create_"
+	canDeletePrefix         = fgascopes.CanDelete + "_"
+	canEditPrefix           = fgascopes.CanEdit + "_"
+	canViewPrefix           = fgascopes.CanView + "_"
+	canCreatePrefix         = fgascopes.CanCreate + "_"
 	creatorSuffix           = "_creator"
 	defaultRelations        = "[service, user, group#member]"
 	defaultRelationsNoGroup = "[service, user]"

@@ -18,9 +18,9 @@ import (
 	"github.com/theopenlane/logx"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/fgascopes"
 	coremodels "github.com/theopenlane/core/common/models"
 	models "github.com/theopenlane/core/common/openapi"
-	fgamodel "github.com/theopenlane/core/v2/fga/model"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
@@ -35,7 +35,7 @@ import (
 const oauthConsolePath = "/oauth/consent"
 
 // installOrgAppRelation is the permission to install an organization app, the same as creating an API token
-var installOrgAppRelation = rule.CanCreatePrefix + strcase.SnakeCase(ent.TypeAPIToken)
+var installOrgAppRelation = fgascopes.ScopeRelation(fgascopes.CanCreate, strcase.SnakeCase(ent.TypeAPIToken))
 
 // oauthInstall is a validated consent decision
 type oauthInstall struct {
@@ -51,12 +51,7 @@ func (h *Handler) oauthIssuer() string {
 
 // OAuthServerMetadataHandler serves RFC 8414 authorization server metadata
 func (h *Handler) OAuthServerMetadataHandler(ctx echo.Context) error {
-	scopes, err := fgamodel.ScopeList()
-	if err != nil {
-		logx.FromContext(ctx.Request().Context()).Error().Err(err).Msg("oauth metadata: unable to list scopes")
-	}
-
-	return ctx.JSON(http.StatusOK, iamoauth.NewMetadata(h.oauthIssuer(), scopes))
+	return ctx.JSON(http.StatusOK, iamoauth.NewMetadata(h.oauthIssuer(), fgascopes.ScopeList()))
 }
 
 // OAuthAuthorizeHandler validates an authorization request, stores it, and sends the browser to the consent screen

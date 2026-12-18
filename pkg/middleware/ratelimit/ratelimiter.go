@@ -10,9 +10,8 @@ import (
 
 	"github.com/rs/zerolog"
 	echo "github.com/theopenlane/echox"
+	"github.com/theopenlane/echox/middleware/clientip"
 	"github.com/theopenlane/logx"
-
-	"github.com/theopenlane/core/v2/pkg/middleware/clientip"
 )
 
 const (

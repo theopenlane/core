@@ -17,11 +17,9 @@ import (
 	"github.com/theopenlane/utils/rout"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/fgascopes"
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/common/storagetypes"
-
-	fgamodel "github.com/theopenlane/core/v2/fga/model"
-	"github.com/theopenlane/core/v2/pkg/urlx"
 
 	"github.com/theopenlane/utils/passwd"
 )
@@ -3099,12 +3097,7 @@ func (r *OrganizationRolesRequest) Validate() error {
 		return rout.NewMissingRequiredFieldError("role")
 	}
 
-	ok, err := fgamodel.IsOrganizationRole(r.Role)
-	if err != nil {
-		return err
-	}
-
-	if !ok {
+	if !fgascopes.IsOrganizationRole(r.Role) {
 		return rout.InvalidField("role")
 	}
 
@@ -3195,7 +3188,7 @@ var loopbackHosts = []string{"127.0.0.1", "localhost"}
 
 // IsLoopbackRedirectURI reports whether the URI is a plain http URL on the loopback interface
 func IsLoopbackRedirectURI(redirectURI string) bool {
-	parsed, err := urlx.ParseAbsolute(redirectURI)
+	parsed, err := url.Parse(strings.TrimSpace(redirectURI))
 	if err != nil {
 		return false
 	}
