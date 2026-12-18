@@ -6,6 +6,7 @@ import (
 	echo "github.com/theopenlane/echox"
 
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/iam/fgax"
 
 	"github.com/theopenlane/core/common/fgascopes"
 	models "github.com/theopenlane/core/common/openapi"
@@ -17,7 +18,7 @@ func (h *Handler) ScopesHandler(ctx echo.Context) error {
 		func(_ context.Context, _ *models.ScopesRequest, _ *auth.Caller) (*models.ScopesResponse, error) {
 			resp := &models.ScopesResponse{
 				Success: true,
-				Scopes:  fgascopes.ScopeOptions(),
+				Scopes:  fgax.ScopeOptions(fgascopes.ServiceScopes),
 			}
 
 			return resp, nil

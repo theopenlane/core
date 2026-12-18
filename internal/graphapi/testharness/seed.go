@@ -197,12 +197,12 @@ func (suite *GraphTestSuite) setupPatClient(user TestUserDetails, t *testing.T, 
 
 func (suite *GraphTestSuite) SetupAPITokenClient(ctx context.Context, t *testing.T) *testclient.TestClient {
 	// setup client with an API token with comprehensive scopes for testing
-	return SetupAPIToken(ctx, t, fgascopes.ScopeList())
+	return SetupAPIToken(ctx, t, fgax.ScopeList(fgascopes.ServiceScopes))
 }
 
 // SetupAPITokenContext creates an API token with all scopes and returns a context carrying the caller the auth middleware builds for it
 func (suite *GraphTestSuite) SetupAPITokenContext(ctx context.Context, t *testing.T, orgID string) context.Context {
-	apiToken := (&APITokenBuilder{Client: suite.Client, Scopes: fgascopes.ScopeList()}).MustNew(ctx, t)
+	apiToken := (&APITokenBuilder{Client: suite.Client, Scopes: fgax.ScopeList(fgascopes.ServiceScopes)}).MustNew(ctx, t)
 
 	caller := &auth.Caller{
 		SubjectID:          apiToken.ID,

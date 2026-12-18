@@ -182,7 +182,7 @@ func scopeTuples(ctx context.Context, scopes []string, orgID, tokenID string) ([
 	var tuples []fgax.TupleKey
 
 	for _, scope := range scopes {
-		relation := fgascopes.NormalizeScope(scope)
+		relation := fgax.NormalizeScope(scope)
 
 		if relation == "" {
 			logx.FromContext(ctx).Warn().Str("scope", scope).Msg("ignoring empty scope on api token")

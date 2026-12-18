@@ -136,8 +136,7 @@ github.com/theopenlane/entx v0.39.1 h1:OBiCVEi5HJGITP2n2uGTgVW1U1om+y5mNzw1U/1zc
 github.com/theopenlane/entx v0.39.1/go.mod h1:m9AW0rpCm/TIxiO3V5hY5voShKQvLZGt13fqifHPYPg=
 github.com/theopenlane/utils v0.7.6 h1:pt4FQ0axTqJc4nQqcmxqHt6lTWJla9Ll+N3+nRwsnVk=
 github.com/theopenlane/utils v0.7.6/go.mod h1:hyxvhVl+Rt9Lsm0DiwzxyHkoQvCT+KC78gBRaXORO3c=
-github.com/tidwall/gjson v1.20.2 h1:Ag48cSOUCOq/sheSLXV3M4ZS0FOd4YMnY1N7FRoxGQY=
-github.com/tidwall/gjson v1.20.2/go.mod h1:jV1Xkr7LRLVFhesDFU/nInoQ+MjVlnuqkUreTWMveUo=
+github.com/tidwall/gjson v1.20.7 h1:gD5awu3KIaG52afpLBeHqeepkCT1ZsUrUQlQQNX9npk=
 github.com/tidwall/match v1.2.0 h1:0pt8FlkOwjN2fPt4bIl4BoNxb98gGHN2ObFEDkrfZnM=
 github.com/tidwall/match v1.2.0/go.mod h1:eRSPERbgtNPcGhD8UCthc6PmLEQXEWd3PRB5JTxsfmM=
 github.com/tidwall/pretty v1.3.0 h1:DZmEzADnMIbThFXXslDgq9C0LCC/xzMrONm7iM77RM0=

@@ -17,7 +17,7 @@ import (
 )
 
 // createObjectTypes is derived from the model scopes for service subjects.
-var createObjectTypes = fgascopes.CreateOptions()
+var createObjectTypes = fgax.CreateOptions(fgascopes.ServiceScopes)
 
 // roleRelations are the organization role relations annotated with @role in the fga model, e.g. campaign_manager
 var roleRelations = fgascopes.OrganizationRoleIDs

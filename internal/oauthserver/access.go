@@ -74,7 +74,7 @@ func grantsWrite(scopes []string) bool {
 			return true
 		}
 
-		if relation, _, ok := fgascopes.ParseScopeRelation(s); ok && relation != fgax.CanView {
+		if relation, _, ok := fgax.ParseScopeRelation(s); ok && relation != fgax.CanView {
 			return true
 		}
 	}
@@ -90,7 +90,7 @@ func ObjectScopes(scopes []string) []string {
 // InvalidObjectScopes returns the scopes that don't map to a service relation in the FGA model
 func InvalidObjectScopes(scopes []string) []string {
 	return lo.Reject(scopes, func(s string, _ int) bool {
-		return fgascopes.IsServiceScope(fgascopes.NormalizeScope(s))
+		return fgascopes.IsServiceScope(fgax.NormalizeScope(s))
 	})
 }
 
@@ -100,7 +100,7 @@ func validPersonalScope(scope string) bool {
 		return true
 	}
 
-	_, _, ok := fgascopes.ParseScopeRelation(scope)
+	_, _, ok := fgax.ParseScopeRelation(scope)
 
 	return ok && len(InvalidObjectScopes([]string{scope})) == 0
 }
@@ -119,7 +119,7 @@ func NewScopeSet(scopes []string) ScopeSet {
 			continue
 		}
 
-		set[fgascopes.NormalizeScope(s)] = true
+		set[fgax.NormalizeScope(s)] = true
 	}
 
 	return set
@@ -141,7 +141,7 @@ func (s ScopeSet) Allows(object, relation string) bool {
 	}
 
 	for _, implied := range impliedBy[relation] {
-		if s[fgascopes.ScopeRelation(implied, object)] {
+		if s[fgax.ScopeRelation(implied, object)] {
 			return true
 		}
 	}
@@ -194,7 +194,7 @@ func requestCovers(req ScopeSet, granted string) bool {
 		return req.WritesAll()
 	}
 
-	relation, object, _ := fgascopes.ParseScopeRelation(granted)
+	relation, object, _ := fgax.ParseScopeRelation(granted)
 
 	return req.Allows(object, relation)
 }

@@ -9,6 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/theopenlane/core/common/fgascopes"
+	"github.com/theopenlane/iam/fgax"
 )
 
 var scopesCmd = &cobra.Command{
@@ -31,7 +32,7 @@ const (
 
 // allScopes returns all available scopes
 func allScopes() error {
-	scopes := fgascopes.ScopeOptions()
+	scopes := fgax.ScopeOptions(fgascopes.ServiceScopes)
 
 	objects := make([]string, 0, len(scopes))
 	for obj := range scopes {

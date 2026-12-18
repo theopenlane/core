@@ -35,7 +35,7 @@ import (
 const oauthConsolePath = "/oauth/consent"
 
 // installOrgAppRelation is the permission to install an organization app, the same as creating an API token
-var installOrgAppRelation = fgascopes.ScopeRelation(fgascopes.CanCreate, strcase.SnakeCase(ent.TypeAPIToken))
+var installOrgAppRelation = fgax.ScopeRelation(fgax.CanCreate, strcase.SnakeCase(ent.TypeAPIToken))
 
 // oauthInstall is a validated consent decision
 type oauthInstall struct {
@@ -51,7 +51,7 @@ func (h *Handler) oauthIssuer() string {
 
 // OAuthServerMetadataHandler serves RFC 8414 authorization server metadata
 func (h *Handler) OAuthServerMetadataHandler(ctx echo.Context) error {
-	return ctx.JSON(http.StatusOK, iamoauth.NewMetadata(h.oauthIssuer(), fgascopes.ScopeList()))
+	return ctx.JSON(http.StatusOK, iamoauth.NewMetadata(h.oauthIssuer(), fgax.ScopeList(fgascopes.ServiceScopes)))
 }
 
 // OAuthAuthorizeHandler validates an authorization request, stores it, and sends the browser to the consent screen

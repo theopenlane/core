@@ -28,9 +28,9 @@ const (
 	// CanEditOrganizationSetting is the org setting required to edit an org settings
 	CanEditOrganizationSetting = "can_edit_organization_setting"
 	// CanViewShareLinkRelation is the organization relation required to read share links
-	CanViewShareLinkRelation = fgascopes.CanView + "_share_link"
+	CanViewShareLinkRelation = fgax.CanView + "_share_link"
 	// CanViewShareLinkAccessEventRelation is the organization relation required to read share link access events
-	CanViewShareLinkAccessEventRelation = fgascopes.CanView + "_share_link_access_event"
+	CanViewShareLinkAccessEventRelation = fgax.CanView + "_share_link_access_event"
 )
 
 // scopedRelation returns the scoped relation based on the object type, relation, and operation. A operation is checked for for create, update, delete. If instead a specific relation should be checked, that should be passed instead of the operation
@@ -43,17 +43,17 @@ func scopedRelation(objectType string, relation string, op *ent.Op) string {
 	if op != nil {
 		switch {
 		case op.Is(ent.OpCreate):
-			return fgascopes.ScopeRelation(fgascopes.CanCreate, object)
+			return fgax.ScopeRelation(fgax.CanCreate, object)
 		case op.Is(ent.OpUpdate | ent.OpUpdateOne):
-			return fgascopes.ScopeRelation(fgascopes.CanEdit, object)
+			return fgax.ScopeRelation(fgax.CanEdit, object)
 		case op.Is(ent.OpDelete | ent.OpDeleteOne):
-			return fgascopes.ScopeRelation(fgascopes.CanDelete, object)
+			return fgax.ScopeRelation(fgax.CanDelete, object)
 		}
 	}
 
 	switch relation {
 	case fgax.CanEdit, fgax.CanView, fgax.CanDelete:
-		return fgascopes.ScopeRelation(relation, object)
+		return fgax.ScopeRelation(relation, object)
 	default:
 		return ""
 	}
@@ -182,9 +182,9 @@ func checkOrgScope(ctx context.Context, subjectID, subjectType, relation, orgID 
 // supportUserAccess checks scopes for the support user and allows access based on specific scopes, denying all organization delete
 func supportUserAccess(ctx context.Context, scopedRelation string, objectType string) error {
 	// support user should be able to perform delete objects asides the actual organization
-	relation, _, _ := fgascopes.ParseScopeRelation(scopedRelation)
+	relation, _, _ := fgax.ParseScopeRelation(scopedRelation)
 
-	switch relation == fgascopes.CanDelete {
+	switch relation == fgax.CanDelete {
 	case false:
 		return privacy.Allow
 
