@@ -46,12 +46,16 @@ type DriveClient struct {
 	TS oauth2.TokenSource
 	// Cfg is the operator-level configuration for export operations
 	Cfg Config
+	// DriveID is the drive resolved from the installation's SharePoint link, empty for the user's own OneDrive
+	DriveID string
 }
 
 // UserInput holds installation-specific configuration collected from the user
 type UserInput struct {
 	// Primary marks this installation as the authoritative OneDrive source for live document exports
 	Primary bool `json:"primary,omitempty" jsonschema:"title=Primary"`
+	// SharePointURL is a link to a SharePoint document library or folder, empty to use the signed-in user's OneDrive
+	SharePointURL string `json:"sharePointUrl,omitempty" jsonschema:"title=SharePoint Library Link,description=Link to a SharePoint document library or folder. Leave empty to use your own OneDrive"`
 }
 
 // InstallationMetadata holds the stable OneDrive target selected for one installation

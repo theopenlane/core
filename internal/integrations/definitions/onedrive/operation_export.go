@@ -29,14 +29,14 @@ func (c DriveClient) Export(ctx context.Context, cfg *operations.DocumentExport)
 		return ErrExportFailed
 	}
 
-	log := logx.FromContext(ctx).With().Str("item_id", cfg.FileID).Logger()
+	log := logx.FromContext(ctx).With().Str("item_id", cfg.FileID).Str("drive_id", c.DriveID).Logger()
 
-	itemURL := fmt.Sprintf("https://graph.microsoft.com/v1.0/me/drive/items/%s", cfg.FileID)
+	itemURL := c.itemURL(cfg.FileID)
 
 	item, err := c.Graph.Drives().ByDriveId("me").Items().ByDriveItemId(cfg.FileID).WithUrl(itemURL).Get(ctx, nil)
 	if err != nil {
 		log.Error().Err(err).Msg("onedrive: failed to get item metadata")
-		return ErrExportFailed
+		return graphError(ErrExportFailed, err)
 	}
 
 	if item.GetFile() != nil {
@@ -47,10 +47,10 @@ func (c DriveClient) Export(ctx context.Context, cfg *operations.DocumentExport)
 	cfg.Name = strings.TrimSuffix(name, path.Ext(name))
 
 	if c.Cfg.ContentMode == "pdf" {
-		pdfBytes, err := fetchPDF(ctx, c.TS, cfg.FileID)
+		pdfBytes, err := fetchPDF(ctx, c.TS, itemURL)
 		if err != nil {
 			log.Warn().Err(err).Msg("onedrive: pdf export failed")
-			return ErrExportFailed
+			return fmt.Errorf("%w: %w", ErrExportFailed, err)
 		}
 
 		cfg.PDF = pdfBytes
@@ -58,27 +58,27 @@ func (c DriveClient) Export(ctx context.Context, cfg *operations.DocumentExport)
 		return nil
 	}
 
-	cfg.HTML = fetchIframeEmbed(ctx, c.TS, cfg.FileID)
+	html, err := fetchIframeEmbed(ctx, c.TS, itemURL)
+	if err != nil {
+		log.Warn().Err(err).Msg("onedrive: iframe embed failed")
+		return fmt.Errorf("%w: %w", ErrExportFailed, err)
+	}
+
+	cfg.HTML = html
 
 	return nil
 }
 
-// fetchIframeEmbed returns an <iframe> for the Graph preview URL
-func fetchIframeEmbed(ctx context.Context, ts oauth2.TokenSource, itemID string) string {
-	log := logx.FromContext(ctx).With().Str("item_id", itemID).Logger()
-
+// fetchIframeEmbed returns an <iframe> for the Graph preview URL of the item at itemURL
+func fetchIframeEmbed(ctx context.Context, ts oauth2.TokenSource, itemURL string) (string, error) {
 	tok, err := ts.Token()
 	if err != nil {
-		log.Warn().Err(err).Msg("onedrive: failed to get token for iframe embed")
-		return ""
+		return "", err
 	}
-
-	u := fmt.Sprintf("https://graph.microsoft.com/v1.0/me/drive/items/%s/preview", itemID)
 
 	requester, err := urlx.NewRequester()
 	if err != nil {
-		log.Warn().Err(err).Msg("onedrive: failed to build preview API requester")
-		return ""
+		return "", err
 	}
 
 	var result struct {
@@ -86,41 +86,38 @@ func fetchIframeEmbed(ctx context.Context, ts oauth2.TokenSource, itemID string)
 	}
 
 	resp, err := requester.ReceiveWithContext(ctx, &result,
-		httpsling.Post(u),
+		httpsling.Post(itemURL+"/preview"),
 		httpsling.BearerAuth(tok.AccessToken),
 		httpsling.Body("{}"),
 		httpsling.ContentType(httpsling.ContentTypeJSON),
 	)
 	if err != nil {
-		log.Warn().Err(err).Msg("onedrive: preview API request failed")
-		return ""
+		return "", err
 	}
 
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		log.Warn().Int("status", resp.StatusCode).Msg("onedrive: preview API returned non-200")
-		return ""
+		return "", fmt.Errorf("graph returned %d fetching preview", resp.StatusCode) //nolint:err113
 	}
 
 	if result.GetURL == "" {
-		log.Warn().Msg("onedrive: empty getUrl in preview response")
-		return ""
+		return "", ErrPreviewURLMissing
 	}
 
-	return `<iframe src="` + result.GetURL + `" width="100%" height="600" frameborder="0" allowfullscreen></iframe>`
+	return `<iframe src="` + result.GetURL + `" width="100%" height="600" frameborder="0" allowfullscreen></iframe>`, nil
 }
 
-// fetchPDF downloads the item as a PDF using the Graph convert-to-PDF endpoint
-func fetchPDF(ctx context.Context, ts oauth2.TokenSource, itemID string) ([]byte, error) {
-	log := logx.FromContext(ctx).With().Str("item_id", itemID).Logger()
+// fetchPDF downloads the item at itemURL as a PDF using the Graph convert-to-PDF endpoint
+func fetchPDF(ctx context.Context, ts oauth2.TokenSource, itemURL string) ([]byte, error) {
+	log := logx.FromContext(ctx).With().Str("item_url", itemURL).Logger()
 
 	tok, err := ts.Token()
 	if err != nil {
 		return nil, err
 	}
 
-	u := fmt.Sprintf("https://graph.microsoft.com/v1.0/me/drive/items/%s/content?format=pdf", itemID)
+	u := itemURL + "/content?format=pdf"
 
 	requester, err := urlx.NewRequester()
 	if err != nil {

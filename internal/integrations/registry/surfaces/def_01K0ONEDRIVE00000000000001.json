@@ -1,6 +1,6 @@
 {
-  "hash": "ef53051572379905566918cd5b4df54b6475aa919d61bd6f8a124e44b45d28b8",
-  "version": "01M5DPJKBFQ7CN33WMJ7V7DY2Q",
+  "hash": "67690a749c940195322cc2150e51b7d89351c84abe28c533628679ccb4ddec5b",
+  "version": "01MA0P9VRDNCVHF4D7KJ8H7QB3",
   "surface": {
     "id": "def_01K0ONEDRIVE00000000000001",
     "credentials": [
@@ -68,6 +68,11 @@
               "primary": {
                 "type": "boolean",
                 "title": "Primary"
+              },
+              "sharePointUrl": {
+                "type": "string",
+                "title": "SharePoint Library Link",
+                "description": "Link to a SharePoint document library or folder. Leave empty to use your own OneDrive"
               }
             },
             "additionalProperties": false,
