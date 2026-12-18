@@ -33,15 +33,12 @@ func TestGeneratedScopesMatchModel(t *testing.T) {
 	assert.NilError(t, err)
 
 	ids := make([]string, 0, len(roles))
-	generated := make([]fgascopes.OrganizationRole, 0, len(roles))
-
 	for _, role := range roles {
 		ids = append(ids, role.ID)
-		generated = append(generated, fgascopes.OrganizationRole{ID: role.ID, Name: role.Name, Description: role.Description})
 	}
 
 	assert.Check(t, is.DeepEqual(ids, fgascopes.OrganizationRoleIDs), "run task fga:generate")
-	assert.Check(t, is.DeepEqual(generated, fgascopes.OrganizationRoles), "run task fga:generate")
+	assert.Check(t, is.DeepEqual(roles, fgascopes.OrganizationRoles), "run task fga:generate")
 }
 
 func TestOrganizationRolesExistInModel(t *testing.T) {

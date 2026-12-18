@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"text/template"
 
-	"github.com/theopenlane/core/v2/fga/generate/modelparse"
+	"github.com/theopenlane/core/common/fgascopes"
 	"github.com/theopenlane/core/v2/fga/model"
 )
 
@@ -47,7 +47,7 @@ var OrganizationRoles = []OrganizationRole{
 // generatedLists is the data generatedTemplate renders
 type generatedLists struct {
 	Scopes []string
-	Roles  []modelparse.OrganizationRole
+	Roles  []fgascopes.OrganizationRole
 }
 
 func main() {

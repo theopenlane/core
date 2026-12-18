@@ -19,7 +19,7 @@ func (h *Handler) RolesHandler(ctx echo.Context) error {
 		func(_ context.Context, _ *models.RolesRequest, _ *auth.Caller) (*models.RolesResponse, error) {
 			resp := &models.RolesResponse{
 				Success: true,
-				Roles:   convertOrgRolesToOpenAPI(fgascopes.OrganizationRoles),
+				Roles:   fgascopes.OrganizationRoles,
 			}
 
 			return resp, nil
@@ -73,7 +73,7 @@ func (h *Handler) AccountRolesMeHandler(ctx echo.Context) error {
 
 	return h.Success(ctx, models.AccountRolesMeResponse{
 		Success:        true,
-		Roles:          convertOrgRolesToOpenAPI(fgascopes.FilterOrganizationRoles(assignedRoles)),
+		Roles:          fgascopes.FilterOrganizationRoles(assignedRoles),
 		OrganizationID: orgID,
 	})
 }
@@ -136,19 +136,6 @@ func isCallerAdmin(caller *auth.Caller) bool {
 	}
 
 	return false
-}
-
-func convertOrgRolesToOpenAPI(roles []fgascopes.OrganizationRole) []models.OrganizationRole {
-	resp := make([]models.OrganizationRole, 0, len(roles))
-	for _, role := range roles {
-		resp = append(resp, models.OrganizationRole{
-			ID:          role.ID,
-			Name:        role.Name,
-			Description: role.Description,
-		})
-	}
-
-	return resp
 }
 
 func convertOrgRolesToTuples(orgID, role string, userIDs, groupIDs []string) []fgax.TupleKey {

@@ -9,11 +9,11 @@ import (
 // OrganizationRole is an organization role annotated in the FGA roles model
 type OrganizationRole struct {
 	// ID is the organization relation that grants the role, such as compliance_manager
-	ID string
+	ID string `json:"id" description:"The role relation ID" example:"policy_manager"`
 	// Name is the role's display name
-	Name string
+	Name string `json:"name" description:"The display name for the role" example:"Policy Manager"`
 	// Description says what the role allows
-	Description string
+	Description string `json:"description" description:"The role description" example:"Manage all policies and procedures"`
 }
 
 // serviceScopeSet holds ServiceScopes for IsServiceScope

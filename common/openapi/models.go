@@ -3017,13 +3017,6 @@ var ExampleScopesResponse = ScopesResponse{
 // Roles
 // =========
 
-// OrganizationRole contains certain metadata for a role that can be assigned to users.
-type OrganizationRole struct {
-	ID          string `json:"id" description:"The role relation ID" example:"policy_manager"`
-	Name        string `json:"name" description:"The display name for the role" example:"Policy Manager"`
-	Description string `json:"description" description:"The role description" example:"Manage all policies and procedures"`
-}
-
 // RolesRequest contains roles that can be assigned to users on top of org roles
 type RolesRequest struct{}
 
@@ -3032,7 +3025,7 @@ type RolesResponse struct {
 	// Reply is the reply value
 	rout.Reply
 	// Roles is a list of organization responsibility roles that can be assigned.
-	Roles []OrganizationRole `json:"roles,omitempty" description:"Organization roles and responsibilities that can be assigned"`
+	Roles []fgascopes.OrganizationRole `json:"roles,omitempty" description:"Organization roles and responsibilities that can be assigned"`
 }
 
 // ExampleResponse returns an example RolesResponse for OpenAPI documentation
@@ -3053,7 +3046,7 @@ func (RolesRequest) ExampleSet() map[string]any {
 // ExampleRolesResponse is an example of a successful `/roles` response for OpenAPI documentation
 var ExampleRolesResponse = RolesResponse{
 	Success: true,
-	Roles: []OrganizationRole{
+	Roles: []fgascopes.OrganizationRole{
 		{
 			ID:          "policy_manager",
 			Name:        "Policy Manager",
@@ -3088,8 +3081,8 @@ type AccountRolesMeRequest struct{}
 // AccountRolesMeResponse holds the organization responsibility roles assigned to the authenticated caller.
 type AccountRolesMeResponse struct {
 	rout.Reply
-	Roles          []OrganizationRole `json:"roles" description:"Organization responsibility roles assigned to the authenticated caller"`
-	OrganizationID string             `json:"organization_id" description:"The ID of the organization the roles apply to" example:"01J4HMNDSZCCQBTY93BF9CBF5D"`
+	Roles          []fgascopes.OrganizationRole `json:"roles" description:"Organization responsibility roles assigned to the authenticated caller"`
+	OrganizationID string                       `json:"organization_id" description:"The ID of the organization the roles apply to" example:"01J4HMNDSZCCQBTY93BF9CBF5D"`
 }
 
 func (r *OrganizationRolesRequest) Validate() error {
@@ -3145,7 +3138,7 @@ func (AccountRolesMeResponse) ExampleSet() map[string]any {
 	return map[string]any{
 		"AccountRolesMeResponse": AccountRolesMeResponse{
 			Reply: rout.Reply{Success: true},
-			Roles: []OrganizationRole{
+			Roles: []fgascopes.OrganizationRole{
 				{
 					ID:          "policy_manager",
 					Name:        "Policy Manager",

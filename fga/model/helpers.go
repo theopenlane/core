@@ -13,6 +13,7 @@ import (
 	"github.com/pkg/errors"
 	"google.golang.org/protobuf/encoding/protojson"
 
+	"github.com/theopenlane/core/common/fgascopes"
 	"github.com/theopenlane/core/v2/fga/generate/modelparse"
 )
 
@@ -57,7 +58,7 @@ var (
 	rolesErr   error
 
 	organizationRolesOnce     sync.Once
-	organizationRoles         []modelparse.OrganizationRole
+	organizationRoles         []fgascopes.OrganizationRole
 	organizationRolesParseErr error
 )
 
@@ -122,7 +123,7 @@ func RelationsForService() ([]string, error) {
 }
 
 // OrganizationRoles returns the roles parsed from fga
-func OrganizationRoles() ([]modelparse.OrganizationRole, error) {
+func OrganizationRoles() ([]fgascopes.OrganizationRole, error) {
 	organizationRolesOnce.Do(func() {
 		if _, err := GetRolesAuthorizationModel(); err != nil {
 			organizationRolesParseErr = err
@@ -145,7 +146,7 @@ func OrganizationRoles() ([]modelparse.OrganizationRole, error) {
 		return nil, organizationRolesParseErr
 	}
 
-	roles := make([]modelparse.OrganizationRole, len(organizationRoles))
+	roles := make([]fgascopes.OrganizationRole, len(organizationRoles))
 	copy(roles, organizationRoles)
 	return roles, nil
 }
