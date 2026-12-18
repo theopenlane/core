@@ -1,10 +1,48 @@
 mutation CreateHush ($input: CreateHushInput!) {
 	createHush(input: $input) {
+		hush {
+			createdAt
+			createdBy
+			description
+			expiresAt
+			id
+			internalNotes
+			kind
+			lastUsedAt
+			metadata
+			name
+			ownerID
+			secretName
+			systemInternalID
+			systemOwned
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
 		createdID
 	}
 }
 mutation UpdateHush ($updateHushId: ID!, $input: UpdateHushInput!) {
 	updateHush(id: $updateHushId, input: $input) {
+		hush {
+			createdAt
+			createdBy
+			description
+			expiresAt
+			id
+			internalNotes
+			kind
+			lastUsedAt
+			metadata
+			name
+			ownerID
+			secretName
+			systemInternalID
+			systemOwned
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
 		updatedID
 	}
 }
