@@ -159,6 +159,7 @@ tasks:
       - internal/ent/generate/templates/**/*
       - internal/ent/taskrules/**/*.go
       - common/enums/**/*.go
+      - common/fgascopes/**/*.go
       - fga/generate/schemaparse/**/*.go
       - exclude: '**/*_test.go'
     generates:
