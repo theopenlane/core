@@ -145,6 +145,8 @@ tasks:
     env:
       GOFLAGS: "{{.GO_INLINE_FLAG}}"
     cmds:
+      # roles.fga feeds the ent schema through fgascopes, so refresh it first
+      - task: fga:generate:scopes
       - task: generate:ent:smart
       - task: generate:graphql:smart
 
