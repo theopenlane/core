@@ -10,13 +10,11 @@ var (
 	OAuthGrantKindUser OAuthGrantKind = "USER"
 	// OAuthGrantKindOrganization is an organization install that acts as a service subject, like an API token
 	OAuthGrantKindOrganization OAuthGrantKind = "ORGANIZATION"
-	// OAuthGrantKindTrustCenter is a grant of access to a trust center
-	OAuthGrantKindTrustCenter OAuthGrantKind = "TRUST_CENTER"
 	// OAuthGrantKindInvalid represents an invalid grant kind
 	OAuthGrantKindInvalid OAuthGrantKind = "INVALID"
 )
 
-var oauthGrantKindValues = []OAuthGrantKind{OAuthGrantKindUser, OAuthGrantKindOrganization, OAuthGrantKindTrustCenter}
+var oauthGrantKindValues = []OAuthGrantKind{OAuthGrantKindUser, OAuthGrantKindOrganization}
 
 // Values returns a slice of strings that represents all the possible values of the OAuthGrantKind enum
 func (OAuthGrantKind) Values() []string { return stringValues(oauthGrantKindValues) }

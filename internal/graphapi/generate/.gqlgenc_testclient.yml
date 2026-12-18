@@ -61,6 +61,9 @@ models:
   EnrichmentContact:
     model:
       - github.com/theopenlane/core/common/models.EnrichmentContact
+  EnrichmentIdentifier:
+    model:
+      - github.com/theopenlane/core/common/models.EnrichmentIdentifier
   EnrichmentProduct:
     model:
       - github.com/theopenlane/core/common/models.EnrichmentProduct

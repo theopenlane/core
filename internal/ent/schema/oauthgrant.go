@@ -124,44 +124,6 @@ func (OauthGrant) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Annotations(entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput)),
-		field.String("trust_center_id").
-			Comment("trust center the grant gives access to").
-			Optional().
-			Immutable().
-			Annotations(entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput)),
-		field.String("grantee_name").
-			Comment("grantee name").
-			Optional().
-			Annotations(
-				entgql.Skip(entgql.SkipMutationCreateInput|entgql.SkipMutationUpdateInput),
-				entgql.OrderField("grantee_name"),
-			),
-		field.String("grantee_email").
-			Comment("grantee email").
-			Optional().
-			Annotations(
-				entgql.Skip(entgql.SkipMutationCreateInput|entgql.SkipMutationUpdateInput),
-				entgql.OrderField("grantee_email"),
-			),
-		field.String("grantee_organization").
-			Comment("grantee organization").
-			Optional().
-			Annotations(
-				entgql.Skip(entgql.SkipMutationCreateInput|entgql.SkipMutationUpdateInput),
-				entgql.OrderField("grantee_organization"),
-			),
-		field.Bool("federal_agency").
-			Comment("grantee is a federal agency").
-			Default(false).
-			Annotations(entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput)),
-		field.Time("expires_at").
-			Comment("when the grant expires").
-			Optional().
-			Nillable().
-			Annotations(
-				entgql.Skip(entgql.SkipMutationCreateInput|entgql.SkipMutationUpdateInput),
-				entgql.OrderField("expires_at"),
-			),
 	}
 }
 
@@ -174,16 +136,6 @@ func (g OauthGrant) Edges() []ent.Edge {
 			field:      "user_id",
 			immutable:  true,
 			comment:    "for USER grants, the user the application acts as",
-			annotations: []schema.Annotation{
-				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
-			},
-		}),
-		uniqueEdgeFrom(&edgeDefinition{
-			fromSchema: g,
-			edgeSchema: TrustCenter{},
-			field:      "trust_center_id",
-			immutable:  true,
-			comment:    "trust center the grant gives access to",
 			annotations: []schema.Annotation{
 				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
 			},

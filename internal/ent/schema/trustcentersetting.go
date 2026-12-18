@@ -223,6 +223,30 @@ func (TrustCenterSetting) Fields() []ent.Field {
 			}).
 			Optional().
 			Annotations(entgql.Skip(entgql.SkipWhereInput, entgql.SkipOrderField)),
+		field.JSON("offering", models.EnrichmentProduct{}).
+			Comment("published service offering").
+			Optional().
+			Annotations(entgql.Skip(entgql.SkipWhereInput, entgql.SkipOrderField)),
+		field.JSON("identifiers", []models.EnrichmentIdentifier{}).
+			Comment("published registration identifiers").
+			Optional().
+			Annotations(entgql.Skip(entgql.SkipWhereInput, entgql.SkipOrderField)),
+		field.JSON("certifications", []models.EnrichmentCompliance{}).
+			Comment("published certification standing").
+			Optional().
+			Annotations(entgql.Skip(entgql.SkipWhereInput, entgql.SkipOrderField)),
+		field.JSON("contacts", []models.EnrichmentContact{}).
+			Comment("published points of contact").
+			Optional().
+			Annotations(entgql.Skip(entgql.SkipWhereInput, entgql.SkipOrderField)),
+		field.JSON("links", []models.EnrichmentLink{}).
+			Comment("published repository links").
+			Optional().
+			Annotations(entgql.Skip(entgql.SkipWhereInput, entgql.SkipOrderField)),
+		field.JSON("dependencies", []models.EnrichmentDependency{}).
+			Comment("published third party dependencies").
+			Optional().
+			Annotations(entgql.Skip(entgql.SkipWhereInput, entgql.SkipOrderField)),
 		field.Bool("disable_default_domain").
 			Default(true).
 			Comment("if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing").

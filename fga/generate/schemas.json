@@ -16,6 +16,10 @@
     "hasUpdate": true
   },
   {
+    "name": "AccessEvent",
+    "viewOnly": true
+  },
+  {
     "name": "ActionPlan",
     "hasCreate": true,
     "hasUpdate": true,
@@ -140,6 +144,11 @@
   {
     "name": "EmailVerificationToken",
     "excludeFromGeneration": true
+  },
+  {
+    "name": "Enrichment",
+    "hasCreate": true,
+    "hasUpdate": true
   },
   {
     "name": "Entity",

@@ -44,6 +44,10 @@ func (AccessEvent) PluralName() string {
 // Fields of the AccessEvent
 func (AccessEvent) Fields() []ent.Field {
 	return []ent.Field{
+		field.String("event_id").
+			Comment("identifier assigned where the access was served").
+			Immutable().
+			Optional(),
 		field.Enum("action").
 			Comment("action taken").
 			GoType(enums.AccessEventAction("")).
@@ -74,10 +78,6 @@ func (AccessEvent) Fields() []ent.Field {
 			Comment("file downloaded").
 			Immutable().
 			Optional(),
-		field.String("oauth_grant_id").
-			Comment("access grant used").
-			Immutable().
-			Optional(),
 		field.String("subject_id").
 			Comment("caller id").
 			Immutable().
@@ -93,17 +93,10 @@ func (AccessEvent) Fields() []ent.Field {
 			Annotations(
 				entgql.OrderField("subject_email"),
 			),
-		field.String("subject_organization").
-			Comment("caller organization").
+		field.String("host").
+			Comment("host the request arrived on").
 			Immutable().
-			Optional().
-			Annotations(
-				entgql.OrderField("subject_organization"),
-			),
-		field.Bool("federal_agency").
-			Comment("caller is a federal agency").
-			Immutable().
-			Default(false),
+			Optional(),
 		field.String("ip_address").
 			Comment("client address").
 			Immutable().
@@ -118,7 +111,8 @@ func (AccessEvent) Fields() []ent.Field {
 // Mixin of the AccessEvent
 func (a AccessEvent) Mixin() []ent.Mixin {
 	return mixinConfig{
-		excludeTags: true,
+		excludeTags:       true,
+		excludeSoftDelete: true,
 		additionalMixins: []ent.Mixin{
 			newOrgOwnedMixin(a),
 		},
@@ -142,7 +136,8 @@ func (a AccessEvent) Edges() []ent.Edge {
 func (AccessEvent) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("trust_center_id", "created_at"),
-		index.Fields("oauth_grant_id", "created_at"),
+		index.Fields("event_id").
+			Unique(),
 	}
 }
 

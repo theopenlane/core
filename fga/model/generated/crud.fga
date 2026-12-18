@@ -12,6 +12,7 @@ extend type organization
     define can_edit_access_grant: [service, user] or can_delete_access_grant or full_access
     define can_delete_access_grant: [service, user] or full_access
     define can_create_access_grant: can_edit or can_edit_access_grant
+    define can_view_access_event: [service, user] or can_manage_trust_center or full_access
 
     define can_view_action_plan: [service, user, group#member] or can_edit_action_plan or can_manage_compliance or can_manage_risk or full_access
     define can_edit_action_plan: [service, user, group#member] or can_delete_action_plan or can_manage_compliance or can_manage_risk or full_access
@@ -116,6 +117,11 @@ extend type organization
     define can_delete_email_template: [service, user, group#member] or can_manage_campaigns or full_access
     define email_template_creator: [group#member]
     define can_create_email_template: can_edit or can_edit_email_template or email_template_creator or can_manage_campaigns
+
+    define can_view_enrichment: [service, user] or can_edit_enrichment or can_manage_compliance or can_manage_registry or full_access
+    define can_edit_enrichment: [service, user] or can_delete_enrichment or can_manage_compliance or can_manage_registry or full_access
+    define can_delete_enrichment: [service, user] or can_manage_compliance or can_manage_registry or full_access
+    define can_create_enrichment: can_edit or can_edit_enrichment or can_manage_registry or can_manage_compliance
 
     define can_view_entity: [service, user, group#member] or auditor or can_edit_entity or can_manage_compliance or can_manage_registry or full_access
     define can_edit_entity: [service, user, group#member] or can_delete_entity or can_manage_compliance or can_manage_registry or full_access
@@ -419,4 +425,3 @@ extend type organization
     define can_delete_workflow_definition: [service, user, group#member] or can_manage_workflows or full_access
     define workflow_definition_creator: [group#member]
     define can_create_workflow_definition: can_edit or can_edit_workflow_definition or workflow_definition_creator or can_manage_workflows
-

@@ -231,6 +231,16 @@ func (e *EnrichmentCompany) UnmarshalGQL(v any) error {
 }
 
 // MarshalGQL implements the Marshaler interface for gqlgen
+func (e EnrichmentIdentifier) MarshalGQL(w io.Writer) {
+	marshalGQLJSON(w, e)
+}
+
+// UnmarshalGQL implements the Unmarshaler interface for gqlgen
+func (e *EnrichmentIdentifier) UnmarshalGQL(v any) error {
+	return unmarshalGQLJSON(v, e)
+}
+
+// MarshalGQL implements the Marshaler interface for gqlgen
 func (e EnrichmentContract) MarshalGQL(w io.Writer) {
 	marshalGQLJSON(w, e)
 }

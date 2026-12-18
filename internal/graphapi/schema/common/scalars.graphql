@@ -74,6 +74,10 @@ EnrichmentContact JSON object
 """
 scalar EnrichmentContact
 """
+EnrichmentIdentifier JSON object
+"""
+scalar EnrichmentIdentifier
+"""
 EnrichmentProduct JSON object
 """
 scalar EnrichmentProduct

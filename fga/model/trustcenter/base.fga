@@ -19,8 +19,6 @@ type trust_center
 
     # trust_center specific permissions, used for child objects such as trust_center_docs that need to check for nda_signed
     define nda_signed: [user]
-    # access grant holders
-    define access_granted: [user]
 
     # every access grant that belongs to the trust center, and the people holding an active one
     define grant: [access_grant]
@@ -140,7 +138,6 @@ type trust_center_doc
 
     # tuples written before access grants existed, honoured until each one is converted to an access grant
     define nda_signed: nda_signed from parent
-    define access_granted: access_granted from parent
 
     # a grant covers the document when it names it, or when it covers all documents and the document is
     # included in full access; both resolve through the document's own trust center

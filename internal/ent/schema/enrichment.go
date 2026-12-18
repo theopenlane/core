@@ -9,7 +9,7 @@ import (
 	"github.com/theopenlane/iam/entfga"
 
 	"github.com/theopenlane/core/common/models"
-	"github.com/theopenlane/core/v2/internal/ent/interceptors"
+	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
 )
@@ -64,9 +64,6 @@ func (Enrichment) Fields() []ent.Field {
 		field.String("entity_id").
 			Comment("entity described").
 			Optional(),
-		field.String("trust_center_id").
-			Comment("trust center published on").
-			Optional(),
 		field.JSON("company", models.EnrichmentCompany{}).
 			Comment("company profile").
 			Optional(),
@@ -101,10 +98,9 @@ func (Enrichment) Fields() []ent.Field {
 func (e Enrichment) Mixin() []ent.Mixin {
 	return mixinConfig{
 		additionalMixins: []ent.Mixin{
-			newObjectOwnedMixin[Enrichment](e,
-				withParents(Entity{}, TrustCenter{}),
+			newObjectOwnedMixin[generated.Enrichment](e,
+				withParents(Entity{}),
 				withOrganizationOwner(),
-				withAnonymousTrustCenterAccess(),
 			),
 		},
 	}.getMixins(e)
@@ -119,19 +115,6 @@ func (e Enrichment) Edges() []ent.Edge {
 			field:      "entity_id",
 			comment:    "entity described",
 		}),
-		uniqueEdgeFrom(&edgeDefinition{
-			fromSchema: e,
-			edgeSchema: TrustCenter{},
-			field:      "trust_center_id",
-			comment:    "trust center published on",
-		}),
-	}
-}
-
-// Interceptors of the Enrichment
-func (Enrichment) Interceptors() []ent.Interceptor {
-	return []ent.Interceptor{
-		interceptors.AnonInterceptorTrustCenterChild(),
 	}
 }
 
@@ -144,9 +127,8 @@ func (Enrichment) Policy() ent.Policy {
 		policy.WithMutationRules(
 			policy.CanCreateObjectsUnderParents([]string{
 				Entity{}.Name(),
-				TrustCenter{}.Name(),
 			}),
-			policy.CheckOrgWriteAccess(),
+			entfga.CheckEditAccess[*generated.EnrichmentMutation](),
 		),
 	)
 }
@@ -162,6 +144,5 @@ func (Enrichment) Annotations() []schema.Annotation {
 func (Enrichment) Modules() []models.OrgModule {
 	return []models.OrgModule{
 		models.CatalogEntityManagementModule,
-		models.CatalogTrustCenterModule,
 	}
 }
