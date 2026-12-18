@@ -11,6 +11,7 @@ import (
 	"github.com/theopenlane/iam/entfga"
 	"github.com/theopenlane/logx"
 
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -118,6 +119,13 @@ import (
 )
 
 func APITokenEdgeCleanup(ctx context.Context, id string) error {
+	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
+	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
+
+	return nil
+}
+
+func AccessGrantEdgeCleanup(ctx context.Context, id string) error {
 	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
 	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
 
@@ -2477,6 +2485,29 @@ func OrganizationEdgeCleanup(ctx context.Context, id string) error {
 		}
 	}
 
+	{
+		ids, err := FromContext(ctx).AccessGrant.Query().Where(accessgrant.HasOwnerWith(organization.ID(id))).IDs(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("error querying accessgrant ids for cleanup")
+			return err
+		}
+		for _, edgeID := range ids {
+			if err := AccessGrantEdgeCleanup(ctx, edgeID); err != nil {
+				logx.FromContext(ctx).Error().Err(err).Str("id", edgeID).Msg("error cleaning up accessgrant edges")
+				return err
+			}
+		}
+	}
+	if exists, err := FromContext(ctx).AccessGrant.Query().Where((accessgrant.HasOwnerWith(organization.ID(id)))).Exist(ctx); err == nil && exists {
+		if err := PurgeAccessGrantHistory(ctx, accessgrant.HasOwnerWith(organization.ID(id))); err != nil {
+			return err
+		}
+		if accessgrantCount, err := FromContext(ctx).AccessGrant.Delete().Where(accessgrant.HasOwnerWith(organization.ID(id))).Exec(ctx); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Int("count", accessgrantCount).Msg("error deleting accessgrant")
+			return err
+		}
+	}
+
 	if exists, err := FromContext(ctx).OrgMembership.Query().Where((orgmembership.HasOrganizationWith(organization.ID(id)))).Exist(ctx); err == nil && exists {
 		if err := PurgeOrgMembershipHistory(ctx, orgmembership.HasOrganizationWith(organization.ID(id))); err != nil {
 			return err
@@ -2965,6 +2996,29 @@ func TrustCenterEdgeCleanup(ctx context.Context, id string) error {
 		}
 		if trustcenterndarequestCount, err := FromContext(ctx).TrustCenterNDARequest.Delete().Where(trustcenterndarequest.HasTrustCenterWith(trustcenter.ID(id))).Exec(ctx); err != nil {
 			logx.FromContext(ctx).Error().Err(err).Int("count", trustcenterndarequestCount).Msg("error deleting trustcenterndarequest")
+			return err
+		}
+	}
+
+	{
+		ids, err := FromContext(ctx).AccessGrant.Query().Where(accessgrant.HasTrustCenterWith(trustcenter.ID(id))).IDs(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("error querying accessgrant ids for cleanup")
+			return err
+		}
+		for _, edgeID := range ids {
+			if err := AccessGrantEdgeCleanup(ctx, edgeID); err != nil {
+				logx.FromContext(ctx).Error().Err(err).Str("id", edgeID).Msg("error cleaning up accessgrant edges")
+				return err
+			}
+		}
+	}
+	if exists, err := FromContext(ctx).AccessGrant.Query().Where((accessgrant.HasTrustCenterWith(trustcenter.ID(id)))).Exist(ctx); err == nil && exists {
+		if err := PurgeAccessGrantHistory(ctx, accessgrant.HasTrustCenterWith(trustcenter.ID(id))); err != nil {
+			return err
+		}
+		if accessgrantCount, err := FromContext(ctx).AccessGrant.Delete().Where(accessgrant.HasTrustCenterWith(trustcenter.ID(id))).Exec(ctx); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Int("count", accessgrantCount).Msg("error deleting accessgrant")
 			return err
 		}
 	}
@@ -3488,6 +3542,7 @@ func WorkflowProposalEdgeCleanup(ctx context.Context, id string) error {
 // registers each schema's edge cleanup for EdgeCleanupFor, outside of code generation only
 func init() {
 	edgeCleanups["APIToken"] = APITokenEdgeCleanup
+	edgeCleanups["AccessGrant"] = AccessGrantEdgeCleanup
 	edgeCleanups["ActionPlan"] = ActionPlanEdgeCleanup
 	edgeCleanups["Assessment"] = AssessmentEdgeCleanup
 	edgeCleanups["AssessmentPolicy"] = AssessmentPolicyEdgeCleanup

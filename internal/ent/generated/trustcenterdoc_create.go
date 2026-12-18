@@ -11,12 +11,14 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 )
 
 // TrustCenterDocCreate is the builder for creating a TrustCenterDoc entity.
@@ -248,6 +250,20 @@ func (_c *TrustCenterDocCreate) SetNillableVisibility(v *enums.TrustCenterDocume
 	return _c
 }
 
+// SetAccessSetting sets the "access_setting" field.
+func (_c *TrustCenterDocCreate) SetAccessSetting(v enums.AccessSetting) *TrustCenterDocCreate {
+	_c.mutation.SetAccessSetting(v)
+	return _c
+}
+
+// SetNillableAccessSetting sets the "access_setting" field if the given value is not nil.
+func (_c *TrustCenterDocCreate) SetNillableAccessSetting(v *enums.AccessSetting) *TrustCenterDocCreate {
+	if v != nil {
+		_c.SetAccessSetting(*v)
+	}
+	return _c
+}
+
 // SetStandardID sets the "standard_id" field.
 func (_c *TrustCenterDocCreate) SetStandardID(v string) *TrustCenterDocCreate {
 	_c.mutation.SetStandardID(v)
@@ -331,6 +347,36 @@ func (_c *TrustCenterDocCreate) SetOriginalFile(v *File) *TrustCenterDocCreate {
 	return _c.SetOriginalFileID(v.ID)
 }
 
+// AddAccessGrantIDs adds the "access_grants" edge to the AccessGrant entity by IDs.
+func (_c *TrustCenterDocCreate) AddAccessGrantIDs(ids ...string) *TrustCenterDocCreate {
+	_c.mutation.AddAccessGrantIDs(ids...)
+	return _c
+}
+
+// AddAccessGrants adds the "access_grants" edges to the AccessGrant entity.
+func (_c *TrustCenterDocCreate) AddAccessGrants(v ...*AccessGrant) *TrustCenterDocCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAccessGrantIDs(ids...)
+}
+
+// AddTrustCenterNdaRequestIDs adds the "trust_center_nda_requests" edge to the TrustCenterNDARequest entity by IDs.
+func (_c *TrustCenterDocCreate) AddTrustCenterNdaRequestIDs(ids ...string) *TrustCenterDocCreate {
+	_c.mutation.AddTrustCenterNdaRequestIDs(ids...)
+	return _c
+}
+
+// AddTrustCenterNdaRequests adds the "trust_center_nda_requests" edges to the TrustCenterNDARequest entity.
+func (_c *TrustCenterDocCreate) AddTrustCenterNdaRequests(v ...*TrustCenterNDARequest) *TrustCenterDocCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddTrustCenterNdaRequestIDs(ids...)
+}
+
 // Mutation returns the TrustCenterDocMutation object of the builder.
 func (_c *TrustCenterDocCreate) Mutation() *TrustCenterDocMutation {
 	return _c.mutation
@@ -394,6 +440,10 @@ func (_c *TrustCenterDocCreate) defaults() error {
 		v := trustcenterdoc.DefaultVisibility
 		_c.mutation.SetVisibility(v)
 	}
+	if _, ok := _c.mutation.AccessSetting(); !ok {
+		v := trustcenterdoc.DefaultAccessSetting
+		_c.mutation.SetAccessSetting(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		if trustcenterdoc.DefaultID == nil {
 			return fmt.Errorf("generated: uninitialized trustcenterdoc.DefaultID (forgotten import generated/runtime?)")
@@ -427,6 +477,14 @@ func (_c *TrustCenterDocCreate) check() error {
 	if v, ok := _c.mutation.Visibility(); ok {
 		if err := trustcenterdoc.VisibilityValidator(v); err != nil {
 			return &ValidationError{Name: "visibility", err: fmt.Errorf(`generated: validator failed for field "TrustCenterDoc.visibility": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.AccessSetting(); !ok {
+		return &ValidationError{Name: "access_setting", err: errors.New(`generated: missing required field "TrustCenterDoc.access_setting"`)}
+	}
+	if v, ok := _c.mutation.AccessSetting(); ok {
+		if err := trustcenterdoc.AccessSettingValidator(v); err != nil {
+			return &ValidationError{Name: "access_setting", err: fmt.Errorf(`generated: validator failed for field "TrustCenterDoc.access_setting": %w`, err)}
 		}
 	}
 	return nil
@@ -515,6 +573,10 @@ func (_c *TrustCenterDocCreate) createSpec() (*TrustCenterDoc, *sqlgraph.CreateS
 	if value, ok := _c.mutation.Visibility(); ok {
 		_spec.SetField(trustcenterdoc.FieldVisibility, field.TypeEnum, value)
 		_node.Visibility = value
+	}
+	if value, ok := _c.mutation.AccessSetting(); ok {
+		_spec.SetField(trustcenterdoc.FieldAccessSetting, field.TypeEnum, value)
+		_node.AccessSetting = value
 	}
 	if nodes := _c.mutation.TrustCenterDocKindIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -631,6 +693,38 @@ func (_c *TrustCenterDocCreate) createSpec() (*TrustCenterDoc, *sqlgraph.CreateS
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.OriginalFileID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AccessGrantsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   trustcenterdoc.AccessGrantsTable,
+			Columns: trustcenterdoc.AccessGrantsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TrustCenterNdaRequestsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   trustcenterdoc.TrustCenterNdaRequestsTable,
+			Columns: trustcenterdoc.TrustCenterNdaRequestsPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(trustcenterndarequest.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

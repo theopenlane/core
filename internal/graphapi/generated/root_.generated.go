@@ -159,6 +159,75 @@ type ComplexityRoot struct {
 		APIToken func(childComplexity int) int
 	}
 
+	AccessGrant struct {
+		AgreementRequired     func(childComplexity int) int
+		AgreementSignedAt     func(childComplexity int) int
+		ApprovalMethod        func(childComplexity int) int
+		CompanyName           func(childComplexity int) int
+		CreatedAt             func(childComplexity int) int
+		CreatedBy             func(childComplexity int) int
+		Email                 func(childComplexity int) int
+		ExpiresAt             func(childComplexity int) int
+		GrantedAt             func(childComplexity int) int
+		GrantedByUser         func(childComplexity int) int
+		GrantedByUserID       func(childComplexity int) int
+		ID                    func(childComplexity int) int
+		Name                  func(childComplexity int) int
+		Owner                 func(childComplexity int) int
+		OwnerID               func(childComplexity int) int
+		RevokedAt             func(childComplexity int) int
+		RevokedByUser         func(childComplexity int) int
+		RevokedByUserID       func(childComplexity int) int
+		Scope                 func(childComplexity int) int
+		Status                func(childComplexity int) int
+		TrustCenter           func(childComplexity int) int
+		TrustCenterDocs       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterDocOrder, where *generated.TrustCenterDocWhereInput) int
+		TrustCenterID         func(childComplexity int) int
+		UpdatedAt             func(childComplexity int) int
+		UpdatedBy             func(childComplexity int) int
+		UpdatedByImpersonator func(childComplexity int) int
+	}
+
+	AccessGrantBulkCreatePayload struct {
+		AccessGrants func(childComplexity int) int
+	}
+
+	AccessGrantBulkDeletePayload struct {
+		DeletedIDs    func(childComplexity int) int
+		Error         func(childComplexity int) int
+		NotDeletedIDs func(childComplexity int) int
+	}
+
+	AccessGrantBulkUpdatePayload struct {
+		AccessGrants  func(childComplexity int) int
+		Error         func(childComplexity int) int
+		NotUpdatedIDs func(childComplexity int) int
+		UpdatedIDs    func(childComplexity int) int
+	}
+
+	AccessGrantConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	AccessGrantCreatePayload struct {
+		AccessGrant func(childComplexity int) int
+	}
+
+	AccessGrantDeletePayload struct {
+		DeletedID func(childComplexity int) int
+	}
+
+	AccessGrantEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	AccessGrantUpdatePayload struct {
+		AccessGrant func(childComplexity int) int
+	}
+
 	ActionNotificationsReadPayload struct {
 		ReadIDs func(childComplexity int) int
 	}
@@ -3698,6 +3767,7 @@ type ComplexityRoot struct {
 	Mutation struct {
 		AdminReassignWorkflowAssignment          func(childComplexity int, input model.ReassignWorkflowAssignmentInput) int
 		AdoptEntity                              func(childComplexity int, catalogID string, input *generated.CreateEntityInput) int
+		ApproveAccessGrant                       func(childComplexity int, id string) int
 		ApproveNDARequests                       func(childComplexity int, ids []string) int
 		ApproveWorkflowAssignment                func(childComplexity int, id string) int
 		BulkCancelWorkflowInstances              func(childComplexity int, ids []string, reason *string) int
@@ -3705,6 +3775,7 @@ type ComplexityRoot struct {
 		CancelWorkflowInstance                   func(childComplexity int, id string, reason *string) int
 		CloneBulkCSVControl                      func(childComplexity int, input graphql.Upload) int
 		CreateAPIToken                           func(childComplexity int, input generated.CreateAPITokenInput) int
+		CreateAccessGrant                        func(childComplexity int, input generated.CreateAccessGrantInput) int
 		CreateActionPlan                         func(childComplexity int, input generated.CreateActionPlanInput) int
 		CreateAssessment                         func(childComplexity int, input generated.CreateAssessmentInput) int
 		CreateAssessmentDomain                   func(childComplexity int, input model.CreateAssessmentDomainInput) int
@@ -3713,9 +3784,11 @@ type ComplexityRoot struct {
 		CreateAssessmentTemplate                 func(childComplexity int, input model.CreateAssessmentTemplateInput) int
 		CreateAssessmentWithPolicies             func(childComplexity int, assessmentInput generated.CreateAssessmentInput, policies []*model.AssessmentPoliciesInput) int
 		CreateAsset                              func(childComplexity int, input generated.CreateAssetInput) int
+		CreateBulkAccessGrant                    func(childComplexity int, input []*generated.CreateAccessGrantInput) int
 		CreateBulkActionPlan                     func(childComplexity int, input []*generated.CreateActionPlanInput) int
 		CreateBulkAssessmentPolicy               func(childComplexity int, input []*generated.CreateAssessmentPolicyInput) int
 		CreateBulkAsset                          func(childComplexity int, input []*generated.CreateAssetInput) int
+		CreateBulkCSVAccessGrant                 func(childComplexity int, input graphql.Upload) int
 		CreateBulkCSVActionPlan                  func(childComplexity int, input graphql.Upload) int
 		CreateBulkCSVAssessmentPolicy            func(childComplexity int, input graphql.Upload) int
 		CreateBulkCSVAsset                       func(childComplexity int, input graphql.Upload) int
@@ -3934,12 +4007,14 @@ type ComplexityRoot struct {
 		CreateVulnerability                      func(childComplexity int, input generated.CreateVulnerabilityInput, vulnerabilityFiles []*graphql.Upload, vulnerabilityFilesMetadata []*model.FileMetadataInput) int
 		CreateWorkflowDefinition                 func(childComplexity int, input generated.CreateWorkflowDefinitionInput) int
 		DeleteAPIToken                           func(childComplexity int, id string) int
+		DeleteAccessGrant                        func(childComplexity int, id string) int
 		DeleteActionPlan                         func(childComplexity int, id string) int
 		DeleteAssessment                         func(childComplexity int, id string) int
 		DeleteAssessmentPolicy                   func(childComplexity int, id string) int
 		DeleteAssessmentResponse                 func(childComplexity int, id string) int
 		DeleteAsset                              func(childComplexity int, id string) int
 		DeleteBulkAPIToken                       func(childComplexity int, ids []string) int
+		DeleteBulkAccessGrant                    func(childComplexity int, ids []string) int
 		DeleteBulkActionPlan                     func(childComplexity int, ids []string) int
 		DeleteBulkAssessment                     func(childComplexity int, ids []string) int
 		DeleteBulkAssessmentPolicy               func(childComplexity int, ids []string) int
@@ -4084,6 +4159,7 @@ type ComplexityRoot struct {
 		RequestNewTrustCenterToken               func(childComplexity int, email string) int
 		ResendCampaignIncompleteTargets          func(childComplexity int, input model.ResendCampaignIncompleteInput) int
 		ResolveVulnerability                     func(childComplexity int, id string, input model.ResolveVulnerabilityInput) int
+		RevokeAccessGrant                        func(childComplexity int, id string) int
 		SeedDemoData                             func(childComplexity int, input model.SeedDemoDataInput) int
 		SendCampaignTestEmail                    func(childComplexity int, input model.SendCampaignTestEmailInput) int
 		SetupTrustCenterDomains                  func(childComplexity int, trustCenterID string) int
@@ -4092,14 +4168,17 @@ type ComplexityRoot struct {
 		TransferOrganizationOwnership            func(childComplexity int, newOwnerEmail string) int
 		UnlinkEntityCatalog                      func(childComplexity int, id string) int
 		UpdateAPIToken                           func(childComplexity int, id string, input generated.UpdateAPITokenInput) int
+		UpdateAccessGrant                        func(childComplexity int, id string, input generated.UpdateAccessGrantInput) int
 		UpdateActionPlan                         func(childComplexity int, id string, input generated.UpdateActionPlanInput, actionPlanFile *graphql.Upload, actionPlanFileMetadata *model.FileMetadataInput) int
 		UpdateAssessment                         func(childComplexity int, id string, input generated.UpdateAssessmentInput) int
 		UpdateAssessmentPolicy                   func(childComplexity int, id string, input generated.UpdateAssessmentPolicyInput) int
 		UpdateAsset                              func(childComplexity int, id string, input generated.UpdateAssetInput) int
 		UpdateBulkAPIToken                       func(childComplexity int, ids []string, input generated.UpdateAPITokenInput) int
+		UpdateBulkAccessGrant                    func(childComplexity int, ids []string, input generated.UpdateAccessGrantInput) int
 		UpdateBulkActionPlan                     func(childComplexity int, ids []string, input generated.UpdateActionPlanInput) int
 		UpdateBulkAssessmentPolicy               func(childComplexity int, ids []string, input generated.UpdateAssessmentPolicyInput) int
 		UpdateBulkAsset                          func(childComplexity int, ids []string, input generated.UpdateAssetInput) int
+		UpdateBulkCSVAccessGrant                 func(childComplexity int, input graphql.Upload) int
 		UpdateBulkCSVActionPlan                  func(childComplexity int, input graphql.Upload) int
 		UpdateBulkCSVAssessmentPolicy            func(childComplexity int, input graphql.Upload) int
 		UpdateBulkCSVAsset                       func(childComplexity int, input graphql.Upload) int
@@ -4772,6 +4851,7 @@ type ComplexityRoot struct {
 
 	Organization struct {
 		APITokenCreators                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
+		AccessGrantCreators                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		ActionPlanCreators                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		AssessmentCreators                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		AssessmentPolicyCreators           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
@@ -5520,6 +5600,8 @@ type ComplexityRoot struct {
 	Query struct {
 		APIToken                        func(childComplexity int, id string) int
 		APITokens                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.APITokenOrder, where *generated.APITokenWhereInput) int
+		AccessGrant                     func(childComplexity int, id string) int
+		AccessGrants                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AccessGrantOrder, where *generated.AccessGrantWhereInput) int
 		ActionPlan                      func(childComplexity int, id string) int
 		ActionPlanSearch                func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		ActionPlans                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ActionPlanOrder, where *generated.ActionPlanWhereInput) int
@@ -7330,6 +7412,7 @@ type ComplexityRoot struct {
 	}
 
 	TrustCenter struct {
+		AccessGrants             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AccessGrantOrder, where *generated.AccessGrantWhereInput) int
 		BlockedGroups            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		Campaigns                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CampaignOrder, where *generated.CampaignWhereInput) int
 		CreatedAt                func(childComplexity int) int
@@ -7442,6 +7525,7 @@ type ComplexityRoot struct {
 	}
 
 	TrustCenterDoc struct {
+		AccessSetting          func(childComplexity int) int
 		BlockedGroups          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		CreatedAt              func(childComplexity int) int
 		CreatedBy              func(childComplexity int) int
@@ -7632,6 +7716,8 @@ type ComplexityRoot struct {
 	}
 
 	TrustCenterNDARequest struct {
+		AccessGrant           func(childComplexity int) int
+		AccessGrantID         func(childComplexity int) int
 		AccessLevel           func(childComplexity int) int
 		ApprovedAt            func(childComplexity int) int
 		ApprovedByUser        func(childComplexity int) int
@@ -9001,6 +9087,272 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.APITokenUpdatePayload.APIToken(childComplexity), true
+
+	case "AccessGrant.agreementRequired":
+		if e.ComplexityRoot.AccessGrant.AgreementRequired == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.AgreementRequired(childComplexity), true
+	case "AccessGrant.agreementSignedAt":
+		if e.ComplexityRoot.AccessGrant.AgreementSignedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.AgreementSignedAt(childComplexity), true
+	case "AccessGrant.approvalMethod":
+		if e.ComplexityRoot.AccessGrant.ApprovalMethod == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.ApprovalMethod(childComplexity), true
+	case "AccessGrant.companyName":
+		if e.ComplexityRoot.AccessGrant.CompanyName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.CompanyName(childComplexity), true
+	case "AccessGrant.createdAt":
+		if e.ComplexityRoot.AccessGrant.CreatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.CreatedAt(childComplexity), true
+	case "AccessGrant.createdBy":
+		if e.ComplexityRoot.AccessGrant.CreatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.CreatedBy(childComplexity), true
+	case "AccessGrant.email":
+		if e.ComplexityRoot.AccessGrant.Email == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.Email(childComplexity), true
+	case "AccessGrant.expiresAt":
+		if e.ComplexityRoot.AccessGrant.ExpiresAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.ExpiresAt(childComplexity), true
+	case "AccessGrant.grantedAt":
+		if e.ComplexityRoot.AccessGrant.GrantedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.GrantedAt(childComplexity), true
+	case "AccessGrant.grantedByUser":
+		if e.ComplexityRoot.AccessGrant.GrantedByUser == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.GrantedByUser(childComplexity), true
+	case "AccessGrant.grantedByUserID":
+		if e.ComplexityRoot.AccessGrant.GrantedByUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.GrantedByUserID(childComplexity), true
+	case "AccessGrant.id":
+		if e.ComplexityRoot.AccessGrant.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.ID(childComplexity), true
+	case "AccessGrant.name":
+		if e.ComplexityRoot.AccessGrant.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.Name(childComplexity), true
+	case "AccessGrant.owner":
+		if e.ComplexityRoot.AccessGrant.Owner == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.Owner(childComplexity), true
+	case "AccessGrant.ownerID":
+		if e.ComplexityRoot.AccessGrant.OwnerID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.OwnerID(childComplexity), true
+	case "AccessGrant.revokedAt":
+		if e.ComplexityRoot.AccessGrant.RevokedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.RevokedAt(childComplexity), true
+	case "AccessGrant.revokedByUser":
+		if e.ComplexityRoot.AccessGrant.RevokedByUser == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.RevokedByUser(childComplexity), true
+	case "AccessGrant.revokedByUserID":
+		if e.ComplexityRoot.AccessGrant.RevokedByUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.RevokedByUserID(childComplexity), true
+	case "AccessGrant.scope":
+		if e.ComplexityRoot.AccessGrant.Scope == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.Scope(childComplexity), true
+	case "AccessGrant.status":
+		if e.ComplexityRoot.AccessGrant.Status == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.Status(childComplexity), true
+	case "AccessGrant.trustCenter":
+		if e.ComplexityRoot.AccessGrant.TrustCenter == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.TrustCenter(childComplexity), true
+	case "AccessGrant.trustCenterDocs":
+		if e.ComplexityRoot.AccessGrant.TrustCenterDocs == nil {
+			break
+		}
+
+		args, err := ec.field_AccessGrant_trustCenterDocs_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.AccessGrant.TrustCenterDocs(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.TrustCenterDocOrder), args["where"].(*generated.TrustCenterDocWhereInput)), true
+	case "AccessGrant.trustCenterID":
+		if e.ComplexityRoot.AccessGrant.TrustCenterID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.TrustCenterID(childComplexity), true
+	case "AccessGrant.updatedAt":
+		if e.ComplexityRoot.AccessGrant.UpdatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.UpdatedAt(childComplexity), true
+	case "AccessGrant.updatedBy":
+		if e.ComplexityRoot.AccessGrant.UpdatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.UpdatedBy(childComplexity), true
+	case "AccessGrant.updatedByImpersonator":
+		if e.ComplexityRoot.AccessGrant.UpdatedByImpersonator == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.UpdatedByImpersonator(childComplexity), true
+
+	case "AccessGrantBulkCreatePayload.accessGrants":
+		if e.ComplexityRoot.AccessGrantBulkCreatePayload.AccessGrants == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantBulkCreatePayload.AccessGrants(childComplexity), true
+
+	case "AccessGrantBulkDeletePayload.deletedIDs":
+		if e.ComplexityRoot.AccessGrantBulkDeletePayload.DeletedIDs == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantBulkDeletePayload.DeletedIDs(childComplexity), true
+	case "AccessGrantBulkDeletePayload.error":
+		if e.ComplexityRoot.AccessGrantBulkDeletePayload.Error == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantBulkDeletePayload.Error(childComplexity), true
+	case "AccessGrantBulkDeletePayload.notDeletedIDs":
+		if e.ComplexityRoot.AccessGrantBulkDeletePayload.NotDeletedIDs == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantBulkDeletePayload.NotDeletedIDs(childComplexity), true
+
+	case "AccessGrantBulkUpdatePayload.accessGrants":
+		if e.ComplexityRoot.AccessGrantBulkUpdatePayload.AccessGrants == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantBulkUpdatePayload.AccessGrants(childComplexity), true
+	case "AccessGrantBulkUpdatePayload.error":
+		if e.ComplexityRoot.AccessGrantBulkUpdatePayload.Error == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantBulkUpdatePayload.Error(childComplexity), true
+	case "AccessGrantBulkUpdatePayload.notUpdatedIDs":
+		if e.ComplexityRoot.AccessGrantBulkUpdatePayload.NotUpdatedIDs == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantBulkUpdatePayload.NotUpdatedIDs(childComplexity), true
+	case "AccessGrantBulkUpdatePayload.updatedIDs":
+		if e.ComplexityRoot.AccessGrantBulkUpdatePayload.UpdatedIDs == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantBulkUpdatePayload.UpdatedIDs(childComplexity), true
+
+	case "AccessGrantConnection.edges":
+		if e.ComplexityRoot.AccessGrantConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantConnection.Edges(childComplexity), true
+	case "AccessGrantConnection.pageInfo":
+		if e.ComplexityRoot.AccessGrantConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantConnection.PageInfo(childComplexity), true
+	case "AccessGrantConnection.totalCount":
+		if e.ComplexityRoot.AccessGrantConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantConnection.TotalCount(childComplexity), true
+
+	case "AccessGrantCreatePayload.accessGrant":
+		if e.ComplexityRoot.AccessGrantCreatePayload.AccessGrant == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantCreatePayload.AccessGrant(childComplexity), true
+
+	case "AccessGrantDeletePayload.deletedID":
+		if e.ComplexityRoot.AccessGrantDeletePayload.DeletedID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDeletePayload.DeletedID(childComplexity), true
+
+	case "AccessGrantEdge.cursor":
+		if e.ComplexityRoot.AccessGrantEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantEdge.Cursor(childComplexity), true
+	case "AccessGrantEdge.node":
+		if e.ComplexityRoot.AccessGrantEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantEdge.Node(childComplexity), true
+
+	case "AccessGrantUpdatePayload.accessGrant":
+		if e.ComplexityRoot.AccessGrantUpdatePayload.AccessGrant == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantUpdatePayload.AccessGrant(childComplexity), true
 
 	case "ActionNotificationsReadPayload.readIDs":
 		if e.ComplexityRoot.ActionNotificationsReadPayload.ReadIDs == nil {
@@ -26201,6 +26553,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.AdoptEntity(childComplexity, args["catalogID"].(string), args["input"].(*generated.CreateEntityInput)), true
+	case "Mutation.approveAccessGrant":
+		if e.ComplexityRoot.Mutation.ApproveAccessGrant == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_approveAccessGrant_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.ApproveAccessGrant(childComplexity, args["id"].(string)), true
 	case "Mutation.approveNDARequests":
 		if e.ComplexityRoot.Mutation.ApproveNDARequests == nil {
 			break
@@ -26278,6 +26641,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.CreateAPIToken(childComplexity, args["input"].(generated.CreateAPITokenInput)), true
+	case "Mutation.createAccessGrant":
+		if e.ComplexityRoot.Mutation.CreateAccessGrant == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createAccessGrant_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CreateAccessGrant(childComplexity, args["input"].(generated.CreateAccessGrantInput)), true
 	case "Mutation.createActionPlan":
 		if e.ComplexityRoot.Mutation.CreateActionPlan == nil {
 			break
@@ -26366,6 +26740,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.CreateAsset(childComplexity, args["input"].(generated.CreateAssetInput)), true
+	case "Mutation.createBulkAccessGrant":
+		if e.ComplexityRoot.Mutation.CreateBulkAccessGrant == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createBulkAccessGrant_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CreateBulkAccessGrant(childComplexity, args["input"].([]*generated.CreateAccessGrantInput)), true
 	case "Mutation.createBulkActionPlan":
 		if e.ComplexityRoot.Mutation.CreateBulkActionPlan == nil {
 			break
@@ -26399,6 +26784,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.CreateBulkAsset(childComplexity, args["input"].([]*generated.CreateAssetInput)), true
+	case "Mutation.createBulkCSVAccessGrant":
+		if e.ComplexityRoot.Mutation.CreateBulkCSVAccessGrant == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createBulkCSVAccessGrant_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CreateBulkCSVAccessGrant(childComplexity, args["input"].(graphql.Upload)), true
 	case "Mutation.createBulkCSVActionPlan":
 		if e.ComplexityRoot.Mutation.CreateBulkCSVActionPlan == nil {
 			break
@@ -28797,6 +29193,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.DeleteAPIToken(childComplexity, args["id"].(string)), true
+	case "Mutation.deleteAccessGrant":
+		if e.ComplexityRoot.Mutation.DeleteAccessGrant == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteAccessGrant_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteAccessGrant(childComplexity, args["id"].(string)), true
 	case "Mutation.deleteActionPlan":
 		if e.ComplexityRoot.Mutation.DeleteActionPlan == nil {
 			break
@@ -28863,6 +29270,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.DeleteBulkAPIToken(childComplexity, args["ids"].([]string)), true
+	case "Mutation.deleteBulkAccessGrant":
+		if e.ComplexityRoot.Mutation.DeleteBulkAccessGrant == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteBulkAccessGrant_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteBulkAccessGrant(childComplexity, args["ids"].([]string)), true
 	case "Mutation.deleteBulkActionPlan":
 		if e.ComplexityRoot.Mutation.DeleteBulkActionPlan == nil {
 			break
@@ -30442,6 +30860,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.ResolveVulnerability(childComplexity, args["id"].(string), args["input"].(model.ResolveVulnerabilityInput)), true
+	case "Mutation.revokeAccessGrant":
+		if e.ComplexityRoot.Mutation.RevokeAccessGrant == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_revokeAccessGrant_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RevokeAccessGrant(childComplexity, args["id"].(string)), true
 	case "Mutation.seedDemoData":
 		if e.ComplexityRoot.Mutation.SeedDemoData == nil {
 			break
@@ -30530,6 +30959,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.UpdateAPIToken(childComplexity, args["id"].(string), args["input"].(generated.UpdateAPITokenInput)), true
+	case "Mutation.updateAccessGrant":
+		if e.ComplexityRoot.Mutation.UpdateAccessGrant == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateAccessGrant_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateAccessGrant(childComplexity, args["id"].(string), args["input"].(generated.UpdateAccessGrantInput)), true
 	case "Mutation.updateActionPlan":
 		if e.ComplexityRoot.Mutation.UpdateActionPlan == nil {
 			break
@@ -30585,6 +31025,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.UpdateBulkAPIToken(childComplexity, args["ids"].([]string), args["input"].(generated.UpdateAPITokenInput)), true
+	case "Mutation.updateBulkAccessGrant":
+		if e.ComplexityRoot.Mutation.UpdateBulkAccessGrant == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateBulkAccessGrant_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateBulkAccessGrant(childComplexity, args["ids"].([]string), args["input"].(generated.UpdateAccessGrantInput)), true
 	case "Mutation.updateBulkActionPlan":
 		if e.ComplexityRoot.Mutation.UpdateBulkActionPlan == nil {
 			break
@@ -30618,6 +31069,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.UpdateBulkAsset(childComplexity, args["ids"].([]string), args["input"].(generated.UpdateAssetInput)), true
+	case "Mutation.updateBulkCSVAccessGrant":
+		if e.ComplexityRoot.Mutation.UpdateBulkCSVAccessGrant == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateBulkCSVAccessGrant_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateBulkCSVAccessGrant(childComplexity, args["input"].(graphql.Upload)), true
 	case "Mutation.updateBulkCSVActionPlan":
 		if e.ComplexityRoot.Mutation.UpdateBulkCSVActionPlan == nil {
 			break
@@ -34693,6 +35155,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Organization.APITokenCreators(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.GroupOrder), args["where"].(*generated.GroupWhereInput)), true
+	case "Organization.accessGrantCreators":
+		if e.ComplexityRoot.Organization.AccessGrantCreators == nil {
+			break
+		}
+
+		args, err := ec.field_Organization_accessGrantCreators_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Organization.AccessGrantCreators(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.GroupOrder), args["where"].(*generated.GroupWhereInput)), true
 	case "Organization.actionPlanCreators":
 		if e.ComplexityRoot.Organization.ActionPlanCreators == nil {
 			break
@@ -38898,6 +39371,28 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.APITokens(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.APITokenOrder), args["where"].(*generated.APITokenWhereInput)), true
+	case "Query.accessGrant":
+		if e.ComplexityRoot.Query.AccessGrant == nil {
+			break
+		}
+
+		args, err := ec.field_Query_accessGrant_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.AccessGrant(childComplexity, args["id"].(string)), true
+	case "Query.accessGrants":
+		if e.ComplexityRoot.Query.AccessGrants == nil {
+			break
+		}
+
+		args, err := ec.field_Query_accessGrants_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.AccessGrants(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.AccessGrantOrder), args["where"].(*generated.AccessGrantWhereInput)), true
 	case "Query.actionPlan":
 		if e.ComplexityRoot.Query.ActionPlan == nil {
 			break
@@ -49059,6 +49554,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.TemplateVariable.Name(childComplexity), true
 
+	case "TrustCenter.accessGrants":
+		if e.ComplexityRoot.TrustCenter.AccessGrants == nil {
+			break
+		}
+
+		args, err := ec.field_TrustCenter_accessGrants_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.TrustCenter.AccessGrants(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.AccessGrantOrder), args["where"].(*generated.AccessGrantWhereInput)), true
 	case "TrustCenter.blockedGroups":
 		if e.ComplexityRoot.TrustCenter.BlockedGroups == nil {
 			break
@@ -49568,6 +50074,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.TrustCenterDeletePayload.DeletedID(childComplexity), true
 
+	case "TrustCenterDoc.accessSetting":
+		if e.ComplexityRoot.TrustCenterDoc.AccessSetting == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterDoc.AccessSetting(childComplexity), true
 	case "TrustCenterDoc.blockedGroups":
 		if e.ComplexityRoot.TrustCenterDoc.BlockedGroups == nil {
 			break
@@ -50245,6 +50757,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.TrustCenterNDACreatePayload.Template(childComplexity), true
 
+	case "TrustCenterNDARequest.accessGrant":
+		if e.ComplexityRoot.TrustCenterNDARequest.AccessGrant == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterNDARequest.AccessGrant(childComplexity), true
+	case "TrustCenterNDARequest.accessGrantID":
+		if e.ComplexityRoot.TrustCenterNDARequest.AccessGrantID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterNDARequest.AccessGrantID(childComplexity), true
 	case "TrustCenterNDARequest.accessLevel":
 		if e.ComplexityRoot.TrustCenterNDARequest.AccessLevel == nil {
 			break
@@ -55384,6 +55908,8 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		return graphql.NewInputUnmarshalerIndex(
 			graphql.NewInputUnmarshaler("APITokenOrder", ec.unmarshalInputAPITokenOrder),
 			graphql.NewInputUnmarshaler("APITokenWhereInput", ec.unmarshalInputAPITokenWhereInput),
+			graphql.NewInputUnmarshaler("AccessGrantOrder", ec.unmarshalInputAccessGrantOrder),
+			graphql.NewInputUnmarshaler("AccessGrantWhereInput", ec.unmarshalInputAccessGrantWhereInput),
 			graphql.NewInputUnmarshaler("ActionPlanOrder", ec.unmarshalInputActionPlanOrder),
 			graphql.NewInputUnmarshaler("ActionPlanWhereInput", ec.unmarshalInputActionPlanWhereInput),
 			graphql.NewInputUnmarshaler("AddProgramMembershipInput", ec.unmarshalInputAddProgramMembershipInput),
@@ -55417,6 +55943,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("ControlReportOrder", ec.unmarshalInputControlReportOrder),
 			graphql.NewInputUnmarshaler("ControlWhereInput", ec.unmarshalInputControlWhereInput),
 			graphql.NewInputUnmarshaler("CreateAPITokenInput", ec.unmarshalInputCreateAPITokenInput),
+			graphql.NewInputUnmarshaler("CreateAccessGrantInput", ec.unmarshalInputCreateAccessGrantInput),
 			graphql.NewInputUnmarshaler("CreateActionPlanInput", ec.unmarshalInputCreateActionPlanInput),
 			graphql.NewInputUnmarshaler("CreateAssessmentDomainInput", ec.unmarshalInputCreateAssessmentDomainInput),
 			graphql.NewInputUnmarshaler("CreateAssessmentInput", ec.unmarshalInputCreateAssessmentInput),
@@ -55677,6 +56204,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("TrustCenterWatermarkConfigWhereInput", ec.unmarshalInputTrustCenterWatermarkConfigWhereInput),
 			graphql.NewInputUnmarshaler("TrustCenterWhereInput", ec.unmarshalInputTrustCenterWhereInput),
 			graphql.NewInputUnmarshaler("UpdateAPITokenInput", ec.unmarshalInputUpdateAPITokenInput),
+			graphql.NewInputUnmarshaler("UpdateAccessGrantInput", ec.unmarshalInputUpdateAccessGrantInput),
 			graphql.NewInputUnmarshaler("UpdateActionPlanInput", ec.unmarshalInputUpdateActionPlanInput),
 			graphql.NewInputUnmarshaler("UpdateAssessmentInput", ec.unmarshalInputUpdateAssessmentInput),
 			graphql.NewInputUnmarshaler("UpdateAssessmentPolicyInput", ec.unmarshalInputUpdateAssessmentPolicyInput),
@@ -56068,6 +56596,202 @@ The ` + "`" + `IntegrationHealth` + "`" + ` scalar type records the runtime heal
 scalar IntegrationHealth
 
 scalar TrustCenterNDARequestSetting
+`, BuiltIn: false},
+	{Name: "../schema/accessgrant.graphql", Input: `extend type Query {
+    """
+    Look up accessGrant by ID
+    """
+     accessGrant(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+    ):  AccessGrant!
+}
+
+extend type Mutation{
+    """
+    Create a new accessGrant
+    """
+    createAccessGrant(
+        """
+        values of the accessGrant
+        """
+        input: CreateAccessGrantInput!
+    ): AccessGrantCreatePayload!
+    """
+    Create multiple new accessGrants
+    """
+    createBulkAccessGrant(
+        """
+        values of the accessGrant
+        """
+        input: [CreateAccessGrantInput!]
+    ): AccessGrantBulkCreatePayload!
+    """
+    Create multiple new accessGrants via file upload
+    """
+    createBulkCSVAccessGrant(
+        """
+        csv file containing values of the accessGrant
+        """
+        input: Upload!
+    ): AccessGrantBulkCreatePayload!
+    """
+    Update multiple existing accessGrants
+    """
+    updateBulkAccessGrant(
+        """
+        IDs of the accessGrants to update
+        """
+        ids: [ID!]!
+        """
+        values to update the accessGrants with
+        """
+        input: UpdateAccessGrantInput!
+    ): AccessGrantBulkUpdatePayload!
+    """
+    Update multiple existing accessGrants via file upload
+    """
+    updateBulkCSVAccessGrant(
+        """
+        csv file containing values of the accessGrant, must include ID column
+        """
+        input: Upload!
+    ): AccessGrantBulkUpdatePayload!
+    """
+    Update an existing accessGrant
+    """
+    updateAccessGrant(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+        """
+        New values for the accessGrant
+        """
+        input: UpdateAccessGrantInput!
+    ): AccessGrantUpdatePayload!
+    """
+    Delete an existing accessGrant
+    """
+    deleteAccessGrant(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+    ): AccessGrantDeletePayload!
+    """
+    Delete multiple accessGrants
+    """
+    deleteBulkAccessGrant(
+        """
+        IDs of the accessGrants to delete
+        """
+        ids: [ID!]!
+    ): AccessGrantBulkDeletePayload!
+}
+
+"""
+Return response for createAccessGrant mutation
+"""
+type AccessGrantCreatePayload {
+    """
+    Created accessGrant
+    """
+    accessGrant: AccessGrant!
+}
+
+"""
+Return response for updateAccessGrant mutation
+"""
+type AccessGrantUpdatePayload {
+    """
+    Updated accessGrant
+    """
+    accessGrant: AccessGrant!
+}
+
+"""
+Return response for deleteAccessGrant mutation
+"""
+type AccessGrantDeletePayload {
+    """
+    Deleted accessGrant ID
+    """
+    deletedID: ID!
+}
+
+"""
+Return response for createBulkAccessGrant mutation
+"""
+type AccessGrantBulkCreatePayload {
+    """
+    Created accessGrants
+    """
+    accessGrants: [AccessGrant!]
+}
+
+"""
+Return response for updateBulkAccessGrant mutation
+"""
+type AccessGrantBulkUpdatePayload {
+    """
+    Updated accessGrants
+    """
+    accessGrants: [AccessGrant!]
+    """
+    IDs of the updated accessGrants
+    """
+    updatedIDs: [ID!]
+    """
+    IDs that were not updated
+    """
+    notUpdatedIDs: [ID!]!
+    """
+    Error message when the bulk update did not apply to every requested ID
+    """
+    error: String
+}
+
+"""
+Return response for deleteBulkAccessGrant mutation
+"""
+type AccessGrantBulkDeletePayload {
+    """
+    Deleted accessGrant IDs
+    """
+    deletedIDs: [ID!]!
+    """
+    Error returned when the bulk delete is only partially applied
+    """
+    error: String
+    """
+    IDs of accessGrants that were not deleted
+    """
+    notDeletedIDs: [ID!]
+}
+`, BuiltIn: false},
+	{Name: "../schema/accessgrantextended.graphql", Input: `extend type Mutation{
+    """
+    Approve an accessGrant. The grant becomes active once approved and, when it requires an agreement, the agreement is signed
+    """
+    approveAccessGrant(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+    ): AccessGrantUpdatePayload!
+    """
+    Revoke an accessGrant, access is removed immediately
+    """
+    revokeAccessGrant(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+    ): AccessGrantUpdatePayload!
+}
 `, BuiltIn: false},
 	{Name: "../schema/actionplan.graphql", Input: `extend type ActionPlan {
     """
@@ -61020,6 +61744,457 @@ input APITokenWhereInput {
   Filter for scopesHas to contain a specific value
   """
   scopesHas: String
+}
+type AccessGrant implements Node @modules(names: ["any_module"]) {
+  id: ID!
+  createdAt: Time
+  updatedAt: Time
+  createdBy: String
+  updatedBy: String
+  """
+  the real user acting through an impersonation session when the record was last mutated, if any
+  """
+  updatedByImpersonator: String
+  """
+  the ID of the organization owner of the object
+  """
+  ownerID: ID
+  """
+  ID of the trust center the grant belongs to, a credential issued for the grant only works for this trust center
+  """
+  trustCenterID: ID
+  """
+  email address of the person the grant is for, stored as a bare lower case address
+  """
+  email: String!
+  """
+  name of the person the grant is for
+  """
+  name: String
+  """
+  company of the person the grant is for
+  """
+  companyName: String
+  """
+  status of the grant, set when the grant is approved, completed by a signed agreement, or revoked
+  """
+  status: AccessGrantAccessGrantStatus!
+  """
+  whether the grant covers every object included in full access grants or only the objects linked to it
+  """
+  scope: AccessGrantAccessGrantScope!
+  """
+  how the grant was approved
+  """
+  approvalMethod: AccessGrantAccessGrantApprovalMethod
+  """
+  when the grant was approved
+  """
+  grantedAt: Time
+  """
+  ID of the user who approved the grant, empty when it was approved automatically
+  """
+  grantedByUserID: ID
+  """
+  whether the person must sign an agreement before the grant gives access
+  """
+  agreementRequired: Boolean!
+  """
+  when the person signed the agreement the grant requires
+  """
+  agreementSignedAt: Time
+  """
+  when the grant was revoked
+  """
+  revokedAt: Time
+  """
+  ID of the user who revoked the grant
+  """
+  revokedByUserID: ID
+  """
+  when the grant stops giving access, empty for no expiry
+  """
+  expiresAt: Time
+  owner: Organization
+  trustCenter: TrustCenter
+  trustCenterDocs(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for TrustCenterDocs returned from the connection.
+    """
+    orderBy: [TrustCenterDocOrder!]
+
+    """
+    Filtering options for TrustCenterDocs returned from the connection.
+    """
+    where: TrustCenterDocWhereInput
+  ): TrustCenterDocConnection!
+  grantedByUser: User
+  revokedByUser: User
+}
+"""
+AccessGrantAccessGrantApprovalMethod is enum for the field approval_method
+"""
+enum AccessGrantAccessGrantApprovalMethod @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantApprovalMethod") {
+  MANUAL
+  AUTOMATIC
+}
+"""
+AccessGrantAccessGrantScope is enum for the field scope
+"""
+enum AccessGrantAccessGrantScope @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantScope") {
+  ALL
+  SELECTED
+}
+"""
+AccessGrantAccessGrantStatus is enum for the field status
+"""
+enum AccessGrantAccessGrantStatus @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantStatus") {
+  PENDING
+  ACTIVE
+  REVOKED
+}
+"""
+A connection to a list of items.
+"""
+type AccessGrantConnection {
+  """
+  A list of edges.
+  """
+  edges: [AccessGrantEdge]
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  Identifies the total count of items in the connection.
+  """
+  totalCount: Int!
+}
+"""
+An edge in a connection.
+"""
+type AccessGrantEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: AccessGrant
+  """
+  A cursor for use in pagination.
+  """
+  cursor: Cursor!
+}
+"""
+Ordering options for AccessGrant connections
+"""
+input AccessGrantOrder {
+  """
+  The ordering direction.
+  """
+  direction: OrderDirection! = ASC
+  """
+  The field by which to order AccessGrants.
+  """
+  field: AccessGrantOrderField!
+}
+"""
+Properties by which AccessGrant connections can be ordered.
+"""
+enum AccessGrantOrderField {
+  created_at
+  updated_at
+  email
+  status
+  granted_at
+  expires_at
+}
+"""
+AccessGrantWhereInput is used for filtering AccessGrant objects.
+Input was generated by ent.
+"""
+input AccessGrantWhereInput {
+  not: AccessGrantWhereInput
+  and: [AccessGrantWhereInput!]
+  or: [AccessGrantWhereInput!]
+  """
+  id field predicates
+  """
+  id: ID
+  idNEQ: ID
+  idIn: [ID!]
+  idNotIn: [ID!]
+  idEqualFold: ID
+  idContainsFold: ID
+  """
+  created_at field predicates
+  """
+  createdAt: Time
+  createdAtGT: Time
+  createdAtGTE: Time
+  createdAtLT: Time
+  createdAtLTE: Time
+  createdAtIsNil: Boolean
+  createdAtNotNil: Boolean
+  """
+  updated_at field predicates
+  """
+  updatedAt: Time
+  updatedAtGT: Time
+  updatedAtGTE: Time
+  updatedAtLT: Time
+  updatedAtLTE: Time
+  updatedAtIsNil: Boolean
+  updatedAtNotNil: Boolean
+  """
+  created_by field predicates
+  """
+  createdBy: String
+  createdByNEQ: String
+  createdByIn: [String!]
+  createdByNotIn: [String!]
+  createdByContains: String
+  createdByHasPrefix: String
+  createdByHasSuffix: String
+  createdByIsNil: Boolean
+  createdByNotNil: Boolean
+  createdByEqualFold: String
+  createdByContainsFold: String
+  """
+  updated_by field predicates
+  """
+  updatedBy: String
+  updatedByNEQ: String
+  updatedByIn: [String!]
+  updatedByNotIn: [String!]
+  updatedByContains: String
+  updatedByHasPrefix: String
+  updatedByHasSuffix: String
+  updatedByIsNil: Boolean
+  updatedByNotNil: Boolean
+  updatedByEqualFold: String
+  updatedByContainsFold: String
+  """
+  updated_by_impersonator field predicates
+  """
+  updatedByImpersonator: String
+  updatedByImpersonatorNEQ: String
+  updatedByImpersonatorIn: [String!]
+  updatedByImpersonatorNotIn: [String!]
+  updatedByImpersonatorContains: String
+  updatedByImpersonatorHasPrefix: String
+  updatedByImpersonatorHasSuffix: String
+  updatedByImpersonatorIsNil: Boolean
+  updatedByImpersonatorNotNil: Boolean
+  updatedByImpersonatorEqualFold: String
+  updatedByImpersonatorContainsFold: String
+  """
+  owner_id field predicates
+  """
+  ownerID: ID
+  ownerIDNEQ: ID
+  ownerIDIn: [ID!]
+  ownerIDNotIn: [ID!]
+  ownerIDContains: ID
+  ownerIDHasPrefix: ID
+  ownerIDHasSuffix: ID
+  ownerIDIsNil: Boolean
+  ownerIDNotNil: Boolean
+  ownerIDEqualFold: ID
+  ownerIDContainsFold: ID
+  """
+  trust_center_id field predicates
+  """
+  trustCenterID: ID
+  trustCenterIDNEQ: ID
+  trustCenterIDIn: [ID!]
+  trustCenterIDNotIn: [ID!]
+  trustCenterIDContains: ID
+  trustCenterIDHasPrefix: ID
+  trustCenterIDHasSuffix: ID
+  trustCenterIDIsNil: Boolean
+  trustCenterIDNotNil: Boolean
+  trustCenterIDEqualFold: ID
+  trustCenterIDContainsFold: ID
+  """
+  email field predicates
+  """
+  email: String
+  emailNEQ: String
+  emailIn: [String!]
+  emailNotIn: [String!]
+  emailContains: String
+  emailHasPrefix: String
+  emailHasSuffix: String
+  emailEqualFold: String
+  emailContainsFold: String
+  """
+  name field predicates
+  """
+  name: String
+  nameNEQ: String
+  nameIn: [String!]
+  nameNotIn: [String!]
+  nameContains: String
+  nameHasPrefix: String
+  nameHasSuffix: String
+  nameIsNil: Boolean
+  nameNotNil: Boolean
+  nameEqualFold: String
+  nameContainsFold: String
+  """
+  company_name field predicates
+  """
+  companyName: String
+  companyNameNEQ: String
+  companyNameIn: [String!]
+  companyNameNotIn: [String!]
+  companyNameContains: String
+  companyNameHasPrefix: String
+  companyNameHasSuffix: String
+  companyNameIsNil: Boolean
+  companyNameNotNil: Boolean
+  companyNameEqualFold: String
+  companyNameContainsFold: String
+  """
+  status field predicates
+  """
+  status: AccessGrantAccessGrantStatus
+  statusNEQ: AccessGrantAccessGrantStatus
+  statusIn: [AccessGrantAccessGrantStatus!]
+  statusNotIn: [AccessGrantAccessGrantStatus!]
+  """
+  scope field predicates
+  """
+  scope: AccessGrantAccessGrantScope
+  scopeNEQ: AccessGrantAccessGrantScope
+  scopeIn: [AccessGrantAccessGrantScope!]
+  scopeNotIn: [AccessGrantAccessGrantScope!]
+  """
+  approval_method field predicates
+  """
+  approvalMethod: AccessGrantAccessGrantApprovalMethod
+  approvalMethodNEQ: AccessGrantAccessGrantApprovalMethod
+  approvalMethodIn: [AccessGrantAccessGrantApprovalMethod!]
+  approvalMethodNotIn: [AccessGrantAccessGrantApprovalMethod!]
+  approvalMethodIsNil: Boolean
+  approvalMethodNotNil: Boolean
+  """
+  granted_at field predicates
+  """
+  grantedAt: Time
+  grantedAtGT: Time
+  grantedAtGTE: Time
+  grantedAtLT: Time
+  grantedAtLTE: Time
+  grantedAtIsNil: Boolean
+  grantedAtNotNil: Boolean
+  """
+  granted_by_user_id field predicates
+  """
+  grantedByUserID: ID
+  grantedByUserIDNEQ: ID
+  grantedByUserIDIn: [ID!]
+  grantedByUserIDNotIn: [ID!]
+  grantedByUserIDContains: ID
+  grantedByUserIDHasPrefix: ID
+  grantedByUserIDHasSuffix: ID
+  grantedByUserIDIsNil: Boolean
+  grantedByUserIDNotNil: Boolean
+  grantedByUserIDEqualFold: ID
+  grantedByUserIDContainsFold: ID
+  """
+  agreement_required field predicates
+  """
+  agreementRequired: Boolean
+  agreementRequiredNEQ: Boolean
+  """
+  agreement_signed_at field predicates
+  """
+  agreementSignedAt: Time
+  agreementSignedAtGT: Time
+  agreementSignedAtGTE: Time
+  agreementSignedAtLT: Time
+  agreementSignedAtLTE: Time
+  agreementSignedAtIsNil: Boolean
+  agreementSignedAtNotNil: Boolean
+  """
+  revoked_at field predicates
+  """
+  revokedAt: Time
+  revokedAtGT: Time
+  revokedAtGTE: Time
+  revokedAtLT: Time
+  revokedAtLTE: Time
+  revokedAtIsNil: Boolean
+  revokedAtNotNil: Boolean
+  """
+  revoked_by_user_id field predicates
+  """
+  revokedByUserID: ID
+  revokedByUserIDNEQ: ID
+  revokedByUserIDIn: [ID!]
+  revokedByUserIDNotIn: [ID!]
+  revokedByUserIDContains: ID
+  revokedByUserIDHasPrefix: ID
+  revokedByUserIDHasSuffix: ID
+  revokedByUserIDIsNil: Boolean
+  revokedByUserIDNotNil: Boolean
+  revokedByUserIDEqualFold: ID
+  revokedByUserIDContainsFold: ID
+  """
+  expires_at field predicates
+  """
+  expiresAt: Time
+  expiresAtGT: Time
+  expiresAtGTE: Time
+  expiresAtLT: Time
+  expiresAtLTE: Time
+  expiresAtIsNil: Boolean
+  expiresAtNotNil: Boolean
+  """
+  owner edge predicates
+  """
+  hasOwner: Boolean
+  hasOwnerWith: [OrganizationWhereInput!]
+  """
+  trust_center edge predicates
+  """
+  hasTrustCenter: Boolean
+  hasTrustCenterWith: [TrustCenterWhereInput!]
+  """
+  trust_center_docs edge predicates
+  """
+  hasTrustCenterDocs: Boolean
+  hasTrustCenterDocsWith: [TrustCenterDocWhereInput!]
+  """
+  granted_by_user edge predicates
+  """
+  hasGrantedByUser: Boolean
+  hasGrantedByUserWith: [UserWhereInput!]
+  """
+  revoked_by_user edge predicates
+  """
+  hasRevokedByUser: Boolean
+  hasRevokedByUserWith: [UserWhereInput!]
 }
 type ActionPlan implements Node @modules(names: ["compliance_module","policy_management_addon","risk_management_addon","entity_management_module"]) {
   id: ID!
@@ -73337,6 +74512,39 @@ input CreateAPITokenInput {
   ownerID: ID
 }
 """
+CreateAccessGrantInput is used for create AccessGrant object.
+Input was generated by ent.
+"""
+input CreateAccessGrantInput {
+  """
+  email address of the person the grant is for, stored as a bare lower case address
+  """
+  email: String!
+  """
+  name of the person the grant is for
+  """
+  name: String
+  """
+  company of the person the grant is for
+  """
+  companyName: String
+  """
+  whether the grant covers every object included in full access grants or only the objects linked to it
+  """
+  scope: AccessGrantAccessGrantScope
+  """
+  whether the person must sign an agreement before the grant gives access
+  """
+  agreementRequired: Boolean
+  """
+  when the grant stops giving access, empty for no expiry
+  """
+  expiresAt: Time
+  ownerID: ID
+  trustCenterID: ID
+  trustCenterDocIDs: [ID!]
+}
+"""
 CreateActionPlanInput is used for create ActionPlan object.
 Input was generated by ent.
 """
@@ -76774,6 +77982,7 @@ input CreateOrganizationInput {
   The time the user's (local) avatar was last updated
   """
   avatarUpdatedAt: Time
+  accessGrantCreatorIDs: [ID!]
   actionPlanCreatorIDs: [ID!]
   apiTokenCreatorIDs: [ID!]
   assessmentCreatorIDs: [ID!]
@@ -78749,6 +79958,10 @@ input CreateTrustCenterDocInput {
   visibility of the document
   """
   visibility: TrustCenterDocTrustCenterDocumentVisibility
+  """
+  which access grants may cover the document while it is protected: full access grants, individual grants, or both
+  """
+  accessSetting: TrustCenterDocAccessSetting
   trustCenterDocKindID: ID
   blockedGroupIDs: [ID!]
   editorIDs: [ID!]
@@ -78841,6 +80054,7 @@ input CreateTrustCenterInput {
   postIDs: [ID!]
   trustCenterEntityIDs: [ID!]
   trustCenterNdaRequestIDs: [ID!]
+  accessGrantIDs: [ID!]
   trustCenterFaqIDs: [ID!]
   subscriberIDs: [ID!]
   emailTemplateIDs: [ID!]
@@ -106762,6 +107976,37 @@ type Organization implements Node @agentExcluded {
   a stable slug identifying the organization in its public SSO initiation URL, e.g. /orgs/<sso_slug>/sso
   """
   slugName: String
+  accessGrantCreators(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Groups returned from the connection.
+    """
+    orderBy: [GroupOrder!]
+
+    """
+    Filtering options for Groups returned from the connection.
+    """
+    where: GroupWhereInput
+  ): GroupConnection!
   actionPlanCreators(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -110579,6 +111824,11 @@ input OrganizationWhereInput {
   slugNameNotNil: Boolean
   slugNameEqualFold: String
   slugNameContainsFold: String
+  """
+  access_grant_creators edge predicates
+  """
+  hasAccessGrantCreators: Boolean
+  hasAccessGrantCreatorsWith: [GroupWhereInput!]
   """
   action_plan_creators edge predicates
   """
@@ -116848,6 +118098,37 @@ type Query {
     """
     where: APITokenWhereInput
   ): APITokenConnection!
+  accessGrants(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for AccessGrants returned from the connection.
+    """
+    orderBy: [AccessGrantOrder!]
+
+    """
+    Filtering options for AccessGrants returned from the connection.
+    """
+    where: AccessGrantWhereInput
+  ): AccessGrantConnection!
   actionPlans(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -134856,6 +136137,37 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     """
     where: TrustCenterNDARequestWhereInput
   ): TrustCenterNDARequestConnection!
+  accessGrants(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for AccessGrants returned from the connection.
+    """
+    orderBy: [AccessGrantOrder!]
+
+    """
+    Filtering options for AccessGrants returned from the connection.
+    """
+    where: AccessGrantWhereInput
+  ): AccessGrantConnection!
   trustCenterFaqs(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -135316,6 +136628,10 @@ type TrustCenterDoc implements Node @modules(names: ["trust_center_module"]) {
   """
   visibility: TrustCenterDocTrustCenterDocumentVisibility
   """
+  which access grants may cover the document while it is protected: full access grants, individual grants, or both
+  """
+  accessSetting: TrustCenterDocAccessSetting!
+  """
   ID of the standard
   """
   standardID: ID
@@ -135392,6 +136708,14 @@ type TrustCenterDoc implements Node @modules(names: ["trust_center_module"]) {
   the file containing the document content, pre watermarking
   """
   originalFile: File
+}
+"""
+TrustCenterDocAccessSetting is enum for the field access_setting
+"""
+enum TrustCenterDocAccessSetting @goModel(model: "github.com/theopenlane/core/common/enums.AccessSetting") {
+  ALL_GRANTS
+  INDIVIDUAL_ONLY
+  FULL_ONLY
 }
 """
 A connection to a list of items.
@@ -135647,6 +136971,13 @@ input TrustCenterDocWhereInput {
   visibilityNotIn: [TrustCenterDocTrustCenterDocumentVisibility!]
   visibilityIsNil: Boolean
   visibilityNotNil: Boolean
+  """
+  access_setting field predicates
+  """
+  accessSetting: TrustCenterDocAccessSetting
+  accessSettingNEQ: TrustCenterDocAccessSetting
+  accessSettingIn: [TrustCenterDocAccessSetting!]
+  accessSettingNotIn: [TrustCenterDocAccessSetting!]
   """
   standard_id field predicates
   """
@@ -136422,6 +137753,10 @@ type TrustCenterNDARequest implements Node @modules(names: ["trust_center_module
   ID of the template file at the time the NDA was signed
   """
   fileID: ID
+  """
+  ID of the access grant created when the NDA was signed
+  """
+  accessGrantID: ID
   blockedGroups(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -136525,6 +137860,10 @@ type TrustCenterNDARequest implements Node @modules(names: ["trust_center_module
   """
   file: File
   approvedByUser: User
+  """
+  the access grant created when the NDA was signed
+  """
+  accessGrant: AccessGrant
 }
 """
 A connection to a list of items.
@@ -136838,6 +138177,20 @@ input TrustCenterNDARequestWhereInput {
   fileIDEqualFold: ID
   fileIDContainsFold: ID
   """
+  access_grant_id field predicates
+  """
+  accessGrantID: ID
+  accessGrantIDNEQ: ID
+  accessGrantIDIn: [ID!]
+  accessGrantIDNotIn: [ID!]
+  accessGrantIDContains: ID
+  accessGrantIDHasPrefix: ID
+  accessGrantIDHasSuffix: ID
+  accessGrantIDIsNil: Boolean
+  accessGrantIDNotNil: Boolean
+  accessGrantIDEqualFold: ID
+  accessGrantIDContainsFold: ID
+  """
   blocked_groups edge predicates
   """
   hasBlockedGroups: Boolean
@@ -136872,6 +138225,11 @@ input TrustCenterNDARequestWhereInput {
   """
   hasApprovedByUser: Boolean
   hasApprovedByUserWith: [UserWhereInput!]
+  """
+  access_grant edge predicates
+  """
+  hasAccessGrant: Boolean
+  hasAccessGrantWith: [AccessGrantWhereInput!]
   """
   Filter for tagsHas to contain a specific value
   """
@@ -138660,6 +140018,11 @@ input TrustCenterWhereInput {
   hasTrustCenterNdaRequests: Boolean
   hasTrustCenterNdaRequestsWith: [TrustCenterNDARequestWhereInput!]
   """
+  access_grants edge predicates
+  """
+  hasAccessGrants: Boolean
+  hasAccessGrantsWith: [AccessGrantWhereInput!]
+  """
   trust_center_faqs edge predicates
   """
   hasTrustCenterFaqs: Boolean
@@ -138736,6 +140099,34 @@ input UpdateAPITokenInput {
   clearRevokedAt: Boolean
   ownerID: ID
   clearOwner: Boolean
+}
+"""
+UpdateAccessGrantInput is used for update AccessGrant object.
+Input was generated by ent.
+"""
+input UpdateAccessGrantInput {
+  """
+  name of the person the grant is for
+  """
+  name: String
+  clearName: Boolean
+  """
+  company of the person the grant is for
+  """
+  companyName: String
+  clearCompanyName: Boolean
+  """
+  whether the grant covers every object included in full access grants or only the objects linked to it
+  """
+  scope: AccessGrantAccessGrantScope
+  """
+  when the grant stops giving access, empty for no expiry
+  """
+  expiresAt: Time
+  clearExpiresAt: Boolean
+  addTrustCenterDocIDs: [ID!]
+  removeTrustCenterDocIDs: [ID!]
+  clearTrustCenterDocs: Boolean
 }
 """
 UpdateActionPlanInput is used for update ActionPlan object.
@@ -143404,6 +144795,9 @@ input UpdateOrganizationInput {
   """
   avatarUpdatedAt: Time
   clearAvatarUpdatedAt: Boolean
+  addAccessGrantCreatorIDs: [ID!]
+  removeAccessGrantCreatorIDs: [ID!]
+  clearAccessGrantCreators: Boolean
   addActionPlanCreatorIDs: [ID!]
   removeActionPlanCreatorIDs: [ID!]
   clearActionPlanCreators: Boolean
@@ -146411,6 +147805,10 @@ input UpdateTrustCenterDocInput {
   """
   visibility: TrustCenterDocTrustCenterDocumentVisibility
   clearVisibility: Boolean
+  """
+  which access grants may cover the document while it is protected: full access grants, individual grants, or both
+  """
+  accessSetting: TrustCenterDocAccessSetting
   trustCenterDocKindID: ID
   clearTrustCenterDocKind: Boolean
   addBlockedGroupIDs: [ID!]
@@ -146545,6 +147943,9 @@ input UpdateTrustCenterInput {
   addTrustCenterNdaRequestIDs: [ID!]
   removeTrustCenterNdaRequestIDs: [ID!]
   clearTrustCenterNdaRequests: Boolean
+  addAccessGrantIDs: [ID!]
+  removeAccessGrantIDs: [ID!]
+  clearAccessGrants: Boolean
   addTrustCenterFaqIDs: [ID!]
   removeTrustCenterFaqIDs: [ID!]
   clearTrustCenterFaqs: Boolean
@@ -168890,6 +170291,144 @@ func (ec *executionContext) childFields_APITokenUpdatePayload(ctx context.Contex
 	return nil, fmt.Errorf("no field named %q was found under type APITokenUpdatePayload", field.Name)
 }
 
+func (ec *executionContext) childFields_AccessGrant(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_AccessGrant_id(ctx, field)
+	case "createdAt":
+		return ec.fieldContext_AccessGrant_createdAt(ctx, field)
+	case "updatedAt":
+		return ec.fieldContext_AccessGrant_updatedAt(ctx, field)
+	case "createdBy":
+		return ec.fieldContext_AccessGrant_createdBy(ctx, field)
+	case "updatedBy":
+		return ec.fieldContext_AccessGrant_updatedBy(ctx, field)
+	case "updatedByImpersonator":
+		return ec.fieldContext_AccessGrant_updatedByImpersonator(ctx, field)
+	case "ownerID":
+		return ec.fieldContext_AccessGrant_ownerID(ctx, field)
+	case "trustCenterID":
+		return ec.fieldContext_AccessGrant_trustCenterID(ctx, field)
+	case "email":
+		return ec.fieldContext_AccessGrant_email(ctx, field)
+	case "name":
+		return ec.fieldContext_AccessGrant_name(ctx, field)
+	case "companyName":
+		return ec.fieldContext_AccessGrant_companyName(ctx, field)
+	case "status":
+		return ec.fieldContext_AccessGrant_status(ctx, field)
+	case "scope":
+		return ec.fieldContext_AccessGrant_scope(ctx, field)
+	case "approvalMethod":
+		return ec.fieldContext_AccessGrant_approvalMethod(ctx, field)
+	case "grantedAt":
+		return ec.fieldContext_AccessGrant_grantedAt(ctx, field)
+	case "grantedByUserID":
+		return ec.fieldContext_AccessGrant_grantedByUserID(ctx, field)
+	case "agreementRequired":
+		return ec.fieldContext_AccessGrant_agreementRequired(ctx, field)
+	case "agreementSignedAt":
+		return ec.fieldContext_AccessGrant_agreementSignedAt(ctx, field)
+	case "revokedAt":
+		return ec.fieldContext_AccessGrant_revokedAt(ctx, field)
+	case "revokedByUserID":
+		return ec.fieldContext_AccessGrant_revokedByUserID(ctx, field)
+	case "expiresAt":
+		return ec.fieldContext_AccessGrant_expiresAt(ctx, field)
+	case "owner":
+		return ec.fieldContext_AccessGrant_owner(ctx, field)
+	case "trustCenter":
+		return ec.fieldContext_AccessGrant_trustCenter(ctx, field)
+	case "trustCenterDocs":
+		return ec.fieldContext_AccessGrant_trustCenterDocs(ctx, field)
+	case "grantedByUser":
+		return ec.fieldContext_AccessGrant_grantedByUser(ctx, field)
+	case "revokedByUser":
+		return ec.fieldContext_AccessGrant_revokedByUser(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessGrant", field.Name)
+}
+
+func (ec *executionContext) childFields_AccessGrantBulkCreatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "accessGrants":
+		return ec.fieldContext_AccessGrantBulkCreatePayload_accessGrants(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessGrantBulkCreatePayload", field.Name)
+}
+
+func (ec *executionContext) childFields_AccessGrantBulkDeletePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "deletedIDs":
+		return ec.fieldContext_AccessGrantBulkDeletePayload_deletedIDs(ctx, field)
+	case "error":
+		return ec.fieldContext_AccessGrantBulkDeletePayload_error(ctx, field)
+	case "notDeletedIDs":
+		return ec.fieldContext_AccessGrantBulkDeletePayload_notDeletedIDs(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessGrantBulkDeletePayload", field.Name)
+}
+
+func (ec *executionContext) childFields_AccessGrantBulkUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "accessGrants":
+		return ec.fieldContext_AccessGrantBulkUpdatePayload_accessGrants(ctx, field)
+	case "updatedIDs":
+		return ec.fieldContext_AccessGrantBulkUpdatePayload_updatedIDs(ctx, field)
+	case "notUpdatedIDs":
+		return ec.fieldContext_AccessGrantBulkUpdatePayload_notUpdatedIDs(ctx, field)
+	case "error":
+		return ec.fieldContext_AccessGrantBulkUpdatePayload_error(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessGrantBulkUpdatePayload", field.Name)
+}
+
+func (ec *executionContext) childFields_AccessGrantConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_AccessGrantConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_AccessGrantConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_AccessGrantConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessGrantConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_AccessGrantCreatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "accessGrant":
+		return ec.fieldContext_AccessGrantCreatePayload_accessGrant(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessGrantCreatePayload", field.Name)
+}
+
+func (ec *executionContext) childFields_AccessGrantDeletePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "deletedID":
+		return ec.fieldContext_AccessGrantDeletePayload_deletedID(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessGrantDeletePayload", field.Name)
+}
+
+func (ec *executionContext) childFields_AccessGrantEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_AccessGrantEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_AccessGrantEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessGrantEdge", field.Name)
+}
+
+func (ec *executionContext) childFields_AccessGrantUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "accessGrant":
+		return ec.fieldContext_AccessGrantUpdatePayload_accessGrant(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessGrantUpdatePayload", field.Name)
+}
+
 func (ec *executionContext) childFields_ActionNotificationsReadPayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "readIDs":
@@ -176942,6 +178481,8 @@ func (ec *executionContext) childFields_Organization(ctx context.Context, field 
 		return ec.fieldContext_Organization_stripeCustomerID(ctx, field)
 	case "slugName":
 		return ec.fieldContext_Organization_slugName(ctx, field)
+	case "accessGrantCreators":
+		return ec.fieldContext_Organization_accessGrantCreators(ctx, field)
 	case "actionPlanCreators":
 		return ec.fieldContext_Organization_actionPlanCreators(ctx, field)
 	case "apiTokenCreators":
@@ -181516,6 +183057,8 @@ func (ec *executionContext) childFields_TrustCenter(ctx context.Context, field g
 		return ec.fieldContext_TrustCenter_trustCenterEntities(ctx, field)
 	case "trustCenterNdaRequests":
 		return ec.fieldContext_TrustCenter_trustCenterNdaRequests(ctx, field)
+	case "accessGrants":
+		return ec.fieldContext_TrustCenter_accessGrants(ctx, field)
 	case "trustCenterFaqs":
 		return ec.fieldContext_TrustCenter_trustCenterFaqs(ctx, field)
 	case "subscribers":
@@ -181710,6 +183253,8 @@ func (ec *executionContext) childFields_TrustCenterDoc(ctx context.Context, fiel
 		return ec.fieldContext_TrustCenterDoc_watermarkStatus(ctx, field)
 	case "visibility":
 		return ec.fieldContext_TrustCenterDoc_visibility(ctx, field)
+	case "accessSetting":
+		return ec.fieldContext_TrustCenterDoc_accessSetting(ctx, field)
 	case "standardID":
 		return ec.fieldContext_TrustCenterDoc_standardID(ctx, field)
 	case "trustCenterDocKind":
@@ -182100,6 +183645,8 @@ func (ec *executionContext) childFields_TrustCenterNDARequest(ctx context.Contex
 		return ec.fieldContext_TrustCenterNDARequest_documentDataID(ctx, field)
 	case "fileID":
 		return ec.fieldContext_TrustCenterNDARequest_fileID(ctx, field)
+	case "accessGrantID":
+		return ec.fieldContext_TrustCenterNDARequest_accessGrantID(ctx, field)
 	case "blockedGroups":
 		return ec.fieldContext_TrustCenterNDARequest_blockedGroups(ctx, field)
 	case "editors":
@@ -182114,6 +183661,8 @@ func (ec *executionContext) childFields_TrustCenterNDARequest(ctx context.Contex
 		return ec.fieldContext_TrustCenterNDARequest_file(ctx, field)
 	case "approvedByUser":
 		return ec.fieldContext_TrustCenterNDARequest_approvedByUser(ctx, field)
+	case "accessGrant":
+		return ec.fieldContext_TrustCenterNDARequest_accessGrant(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type TrustCenterNDARequest", field.Name)
 }

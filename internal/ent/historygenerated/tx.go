@@ -14,6 +14,8 @@ import (
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
 	config
+	// AccessGrantHistory is the client for interacting with the AccessGrantHistory builders.
+	AccessGrantHistory *AccessGrantHistoryClient
 	// ActionPlanHistory is the client for interacting with the ActionPlanHistory builders.
 	ActionPlanHistory *ActionPlanHistoryClient
 	// AssessmentHistory is the client for interacting with the AssessmentHistory builders.
@@ -285,6 +287,7 @@ func (tx *Tx) Client() *Client {
 }
 
 func (tx *Tx) init() {
+	tx.AccessGrantHistory = NewAccessGrantHistoryClient(tx.config)
 	tx.ActionPlanHistory = NewActionPlanHistoryClient(tx.config)
 	tx.AssessmentHistory = NewAssessmentHistoryClient(tx.config)
 	tx.AssessmentPolicyHistory = NewAssessmentPolicyHistoryClient(tx.config)
@@ -364,7 +367,7 @@ func (tx *Tx) init() {
 // of them in order to commit or rollback the transaction.
 //
 // If a closed transaction is embedded in one of the generated entities, and the entity
-// applies a query, for example: ActionPlanHistory.QueryXXX(), the query will be executed
+// applies a query, for example: AccessGrantHistory.QueryXXX(), the query will be executed
 // through the driver which created this transaction.
 //
 // Note that txDriver is not goroutine safe.

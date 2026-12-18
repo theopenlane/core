@@ -177,6 +177,114 @@ func (c *APITokenUpdateOne) SetInput(i UpdateAPITokenInput) *APITokenUpdateOne {
 	return c
 }
 
+// CreateAccessGrantInput represents a mutation input for creating accessgrants.
+type CreateAccessGrantInput struct {
+	Email             string                  `json:"email,omitempty"`
+	Name              *string                 `json:"name,omitempty"`
+	CompanyName       *string                 `json:"company_name,omitempty"`
+	Scope             *enums.AccessGrantScope `json:"scope,omitempty"`
+	AgreementRequired *bool                   `json:"agreement_required,omitempty"`
+	ExpiresAt         *time.Time              `json:"expires_at,omitempty"`
+	OwnerID           *string                 `json:"owner_id,omitempty"`
+	TrustCenterID     *string                 `json:"trust_center_id,omitempty"`
+	TrustCenterDocIDs []string                `json:"trust_center_doc_ids,omitempty"`
+}
+
+// Mutate applies the CreateAccessGrantInput on the AccessGrantMutation builder.
+func (i *CreateAccessGrantInput) Mutate(m *AccessGrantMutation) {
+	m.SetEmail(i.Email)
+	if v := i.Name; v != nil {
+		m.SetName(*v)
+	}
+	if v := i.CompanyName; v != nil {
+		m.SetCompanyName(*v)
+	}
+	if v := i.Scope; v != nil {
+		m.SetScope(*v)
+	}
+	if v := i.AgreementRequired; v != nil {
+		m.SetAgreementRequired(*v)
+	}
+	if v := i.ExpiresAt; v != nil {
+		m.SetExpiresAt(*v)
+	}
+	if v := i.OwnerID; v != nil {
+		m.SetOwnerID(*v)
+	}
+	if v := i.TrustCenterID; v != nil {
+		m.SetTrustCenterID(*v)
+	}
+	if v := i.TrustCenterDocIDs; len(v) > 0 {
+		m.AddTrustCenterDocIDs(v...)
+	}
+}
+
+// SetInput applies the change-set in the CreateAccessGrantInput on the AccessGrantCreate builder.
+func (c *AccessGrantCreate) SetInput(i CreateAccessGrantInput) *AccessGrantCreate {
+	i.Mutate(c.Mutation())
+	return c
+}
+
+// UpdateAccessGrantInput represents a mutation input for updating accessgrants.
+type UpdateAccessGrantInput struct {
+	ClearName               bool
+	Name                    *string `json:"name,omitempty"`
+	ClearCompanyName        bool
+	CompanyName             *string                 `json:"company_name,omitempty"`
+	Scope                   *enums.AccessGrantScope `json:"scope,omitempty"`
+	ClearExpiresAt          bool
+	ExpiresAt               *time.Time `json:"expires_at,omitempty"`
+	ClearTrustCenterDocs    bool
+	AddTrustCenterDocIDs    []string `json:"add_trust_center_doc_ids,omitempty"`
+	RemoveTrustCenterDocIDs []string `json:"remove_trust_center_doc_ids,omitempty"`
+}
+
+// Mutate applies the UpdateAccessGrantInput on the AccessGrantMutation builder.
+func (i *UpdateAccessGrantInput) Mutate(m *AccessGrantMutation) {
+	if i.ClearName {
+		m.ClearName()
+	}
+	if v := i.Name; v != nil {
+		m.SetName(*v)
+	}
+	if i.ClearCompanyName {
+		m.ClearCompanyName()
+	}
+	if v := i.CompanyName; v != nil {
+		m.SetCompanyName(*v)
+	}
+	if v := i.Scope; v != nil {
+		m.SetScope(*v)
+	}
+	if i.ClearExpiresAt {
+		m.ClearExpiresAt()
+	}
+	if v := i.ExpiresAt; v != nil {
+		m.SetExpiresAt(*v)
+	}
+	if i.ClearTrustCenterDocs {
+		m.ClearTrustCenterDocs()
+	}
+	if v := i.AddTrustCenterDocIDs; len(v) > 0 {
+		m.AddTrustCenterDocIDs(v...)
+	}
+	if v := i.RemoveTrustCenterDocIDs; len(v) > 0 {
+		m.RemoveTrustCenterDocIDs(v...)
+	}
+}
+
+// SetInput applies the change-set in the UpdateAccessGrantInput on the AccessGrantUpdate builder.
+func (c *AccessGrantUpdate) SetInput(i UpdateAccessGrantInput) *AccessGrantUpdate {
+	i.Mutate(c.Mutation())
+	return c
+}
+
+// SetInput applies the change-set in the UpdateAccessGrantInput on the AccessGrantUpdateOne builder.
+func (c *AccessGrantUpdateOne) SetInput(i UpdateAccessGrantInput) *AccessGrantUpdateOne {
+	i.Mutate(c.Mutation())
+	return c
+}
+
 // CreateActionPlanInput represents a mutation input for creating actionplans.
 type CreateActionPlanInput struct {
 	Tags                            []string                      `json:"tags,omitempty"`
@@ -16750,6 +16858,7 @@ type CreateOrganizationInput struct {
 	PersonalOrg                          *bool      `json:"personal_org,omitempty"`
 	AvatarRemoteURL                      *string    `json:"avatar_remote_url,omitempty"`
 	AvatarUpdatedAt                      *time.Time `json:"avatar_updated_at,omitempty"`
+	AccessGrantCreatorIDs                []string   `json:"access_grant_creator_ids,omitempty"`
 	ActionPlanCreatorIDs                 []string   `json:"action_plan_creator_ids,omitempty"`
 	APITokenCreatorIDs                   []string   `json:"api_token_creator_ids,omitempty"`
 	AssessmentCreatorIDs                 []string   `json:"assessment_creator_ids,omitempty"`
@@ -16863,6 +16972,9 @@ func (i *CreateOrganizationInput) Mutate(m *OrganizationMutation) {
 	}
 	if v := i.AvatarUpdatedAt; v != nil {
 		m.SetAvatarUpdatedAt(*v)
+	}
+	if v := i.AccessGrantCreatorIDs; len(v) > 0 {
+		m.AddAccessGrantCreatorIDs(v...)
 	}
 	if v := i.ActionPlanCreatorIDs; len(v) > 0 {
 		m.AddActionPlanCreatorIDs(v...)
@@ -17157,6 +17269,9 @@ type UpdateOrganizationInput struct {
 	AvatarRemoteURL                            *string `json:"avatar_remote_url,omitempty"`
 	ClearAvatarUpdatedAt                       bool
 	AvatarUpdatedAt                            *time.Time `json:"avatar_updated_at,omitempty"`
+	ClearAccessGrantCreators                   bool
+	AddAccessGrantCreatorIDs                   []string `json:"add_access_grant_creator_ids,omitempty"`
+	RemoveAccessGrantCreatorIDs                []string `json:"remove_access_grant_creator_ids,omitempty"`
 	ClearActionPlanCreators                    bool
 	AddActionPlanCreatorIDs                    []string `json:"add_action_plan_creator_ids,omitempty"`
 	RemoveActionPlanCreatorIDs                 []string `json:"remove_action_plan_creator_ids,omitempty"`
@@ -17457,6 +17572,15 @@ func (i *UpdateOrganizationInput) Mutate(m *OrganizationMutation) {
 	}
 	if v := i.AvatarUpdatedAt; v != nil {
 		m.SetAvatarUpdatedAt(*v)
+	}
+	if i.ClearAccessGrantCreators {
+		m.ClearAccessGrantCreators()
+	}
+	if v := i.AddAccessGrantCreatorIDs; len(v) > 0 {
+		m.AddAccessGrantCreatorIDs(v...)
+	}
+	if v := i.RemoveAccessGrantCreatorIDs; len(v) > 0 {
+		m.RemoveAccessGrantCreatorIDs(v...)
 	}
 	if i.ClearActionPlanCreators {
 		m.ClearActionPlanCreators()
@@ -27990,6 +28114,7 @@ type CreateTrustCenterInput struct {
 	PostIDs                    []string                        `json:"post_ids,omitempty"`
 	TrustCenterEntityIDs       []string                        `json:"trust_center_entity_ids,omitempty"`
 	TrustCenterNdaRequestIDs   []string                        `json:"trust_center_nda_request_ids,omitempty"`
+	AccessGrantIDs             []string                        `json:"access_grant_ids,omitempty"`
 	TrustCenterFaqIDs          []string                        `json:"trust_center_faq_ids,omitempty"`
 	SubscriberIDs              []string                        `json:"subscriber_ids,omitempty"`
 	EmailTemplateIDs           []string                        `json:"email_template_ids,omitempty"`
@@ -28054,6 +28179,9 @@ func (i *CreateTrustCenterInput) Mutate(m *TrustCenterMutation) {
 	}
 	if v := i.TrustCenterNdaRequestIDs; len(v) > 0 {
 		m.AddTrustCenterNdaRequestIDs(v...)
+	}
+	if v := i.AccessGrantIDs; len(v) > 0 {
+		m.AddAccessGrantIDs(v...)
 	}
 	if v := i.TrustCenterFaqIDs; len(v) > 0 {
 		m.AddTrustCenterFaqIDs(v...)
@@ -28125,6 +28253,9 @@ type UpdateTrustCenterInput struct {
 	ClearTrustCenterNdaRequests      bool
 	AddTrustCenterNdaRequestIDs      []string `json:"add_trust_center_nda_request_ids,omitempty"`
 	RemoveTrustCenterNdaRequestIDs   []string `json:"remove_trust_center_nda_request_ids,omitempty"`
+	ClearAccessGrants                bool
+	AddAccessGrantIDs                []string `json:"add_access_grant_ids,omitempty"`
+	RemoveAccessGrantIDs             []string `json:"remove_access_grant_ids,omitempty"`
 	ClearTrustCenterFaqs             bool
 	AddTrustCenterFaqIDs             []string `json:"add_trust_center_faq_ids,omitempty"`
 	RemoveTrustCenterFaqIDs          []string `json:"remove_trust_center_faq_ids,omitempty"`
@@ -28285,6 +28416,15 @@ func (i *UpdateTrustCenterInput) Mutate(m *TrustCenterMutation) {
 	if v := i.RemoveTrustCenterNdaRequestIDs; len(v) > 0 {
 		m.RemoveTrustCenterNdaRequestIDs(v...)
 	}
+	if i.ClearAccessGrants {
+		m.ClearAccessGrants()
+	}
+	if v := i.AddAccessGrantIDs; len(v) > 0 {
+		m.AddAccessGrantIDs(v...)
+	}
+	if v := i.RemoveAccessGrantIDs; len(v) > 0 {
+		m.RemoveAccessGrantIDs(v...)
+	}
 	if i.ClearTrustCenterFaqs {
 		m.ClearTrustCenterFaqs()
 	}
@@ -28435,6 +28575,7 @@ type CreateTrustCenterDocInput struct {
 	WatermarkingEnabled    *bool                                `json:"watermarking_enabled,omitempty"`
 	WatermarkStatus        *enums.WatermarkStatus               `json:"watermark_status,omitempty"`
 	Visibility             *enums.TrustCenterDocumentVisibility `json:"visibility,omitempty"`
+	AccessSetting          *enums.AccessSetting                 `json:"access_setting,omitempty"`
 	TrustCenterDocKindID   *string                              `json:"trust_center_doc_kind_id,omitempty"`
 	BlockedGroupIDs        []string                             `json:"blocked_group_ids,omitempty"`
 	EditorIDs              []string                             `json:"editor_ids,omitempty"`
@@ -28461,6 +28602,9 @@ func (i *CreateTrustCenterDocInput) Mutate(m *TrustCenterDocMutation) {
 	}
 	if v := i.Visibility; v != nil {
 		m.SetVisibility(*v)
+	}
+	if v := i.AccessSetting; v != nil {
+		m.SetAccessSetting(*v)
 	}
 	if v := i.TrustCenterDocKindID; v != nil {
 		m.SetTrustCenterDocKindID(*v)
@@ -28505,6 +28649,7 @@ type UpdateTrustCenterDocInput struct {
 	WatermarkStatus             *enums.WatermarkStatus `json:"watermark_status,omitempty"`
 	ClearVisibility             bool
 	Visibility                  *enums.TrustCenterDocumentVisibility `json:"visibility,omitempty"`
+	AccessSetting               *enums.AccessSetting                 `json:"access_setting,omitempty"`
 	ClearTrustCenterDocKind     bool
 	TrustCenterDocKindID        *string `json:"trust_center_doc_kind_id,omitempty"`
 	ClearBlockedGroups          bool
@@ -28558,6 +28703,9 @@ func (i *UpdateTrustCenterDocInput) Mutate(m *TrustCenterDocMutation) {
 	}
 	if v := i.Visibility; v != nil {
 		m.SetVisibility(*v)
+	}
+	if v := i.AccessSetting; v != nil {
+		m.SetAccessSetting(*v)
 	}
 	if i.ClearTrustCenterDocKind {
 		m.ClearTrustCenterDocKind()

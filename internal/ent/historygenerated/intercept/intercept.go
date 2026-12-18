@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgranthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/actionplanhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmentpolicyhistory"
@@ -137,6 +138,33 @@ func (f TraverseFunc) Traverse(ctx context.Context, q historygenerated.Query) er
 		return err
 	}
 	return f(ctx, query)
+}
+
+// The AccessGrantHistoryFunc type is an adapter to allow the use of ordinary function as a Querier.
+type AccessGrantHistoryFunc func(context.Context, *historygenerated.AccessGrantHistoryQuery) (historygenerated.Value, error)
+
+// Query calls f(ctx, q).
+func (f AccessGrantHistoryFunc) Query(ctx context.Context, q historygenerated.Query) (historygenerated.Value, error) {
+	if q, ok := q.(*historygenerated.AccessGrantHistoryQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *historygenerated.AccessGrantHistoryQuery", q)
+}
+
+// The TraverseAccessGrantHistory type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseAccessGrantHistory func(context.Context, *historygenerated.AccessGrantHistoryQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseAccessGrantHistory) Intercept(next historygenerated.Querier) historygenerated.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseAccessGrantHistory) Traverse(ctx context.Context, q historygenerated.Query) error {
+	if q, ok := q.(*historygenerated.AccessGrantHistoryQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *historygenerated.AccessGrantHistoryQuery", q)
 }
 
 // The ActionPlanHistoryFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -2032,6 +2060,8 @@ func (f TraverseWorkflowDefinitionHistory) Traverse(ctx context.Context, q histo
 // NewQuery returns the generic Query interface for the given typed query.
 func NewQuery(q historygenerated.Query) (Query, error) {
 	switch q := q.(type) {
+	case *historygenerated.AccessGrantHistoryQuery:
+		return &query[*historygenerated.AccessGrantHistoryQuery, predicate.AccessGrantHistory, accessgranthistory.OrderOption]{typ: historygenerated.TypeAccessGrantHistory, tq: q}, nil
 	case *historygenerated.ActionPlanHistoryQuery:
 		return &query[*historygenerated.ActionPlanHistoryQuery, predicate.ActionPlanHistory, actionplanhistory.OrderOption]{typ: historygenerated.TypeActionPlanHistory, tq: q}, nil
 	case *historygenerated.AssessmentHistoryQuery:

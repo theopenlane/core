@@ -1,0 +1,27 @@
+module base
+
+# an access grant records that a person outside the organization may access a set of objects
+# the objects a grant covers point at the grant, so every check resolves through the single grantee tuple
+# and deleting that tuple removes all access the grant gives
+type access_grant
+  relations
+    # base permissions - these should all be derived permissions
+    define can_view: (viewer but not blocked)
+    define can_edit: (editor but not blocked) or can_delete
+    define can_delete: (editor but not blocked)
+
+    # tuple based permissions for edit, view, blocked, and audit log viewing
+    define editor: [user, service, group#member] or parent_editor
+    define viewer: [user, service, group#member] or editor or parent_viewer
+    define blocked: [user, service, group#member]
+    define audit_log_viewer: (([user, service, group#member] or audit_log_viewer from parent or audit_log_viewer from parent_context) and can_view) or can_view
+
+    # the person the grant is for, written only while the grant is active
+    define grantee: [user]
+
+    # parent permissions derived from the organization or the parent the grant belongs to
+    # grants hold the contact details of external people, so view access is not given to every organization member
+    define parent_editor: can_edit from parent_context or can_edit from parent
+    define parent_viewer: can_edit from parent
+    define parent_context: [organization]
+    define parent: [trust_center]

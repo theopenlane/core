@@ -1288,6 +1288,36 @@ func VisibilityNotNil() predicate.TrustCenterDocHistory {
 	return predicate.TrustCenterDocHistory(sql.FieldNotNull(FieldVisibility))
 }
 
+// AccessSettingEQ applies the EQ predicate on the "access_setting" field.
+func AccessSettingEQ(v enums.AccessSetting) predicate.TrustCenterDocHistory {
+	vc := v
+	return predicate.TrustCenterDocHistory(sql.FieldEQ(FieldAccessSetting, vc))
+}
+
+// AccessSettingNEQ applies the NEQ predicate on the "access_setting" field.
+func AccessSettingNEQ(v enums.AccessSetting) predicate.TrustCenterDocHistory {
+	vc := v
+	return predicate.TrustCenterDocHistory(sql.FieldNEQ(FieldAccessSetting, vc))
+}
+
+// AccessSettingIn applies the In predicate on the "access_setting" field.
+func AccessSettingIn(vs ...enums.AccessSetting) predicate.TrustCenterDocHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrustCenterDocHistory(sql.FieldIn(FieldAccessSetting, v...))
+}
+
+// AccessSettingNotIn applies the NotIn predicate on the "access_setting" field.
+func AccessSettingNotIn(vs ...enums.AccessSetting) predicate.TrustCenterDocHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrustCenterDocHistory(sql.FieldNotIn(FieldAccessSetting, v...))
+}
+
 // StandardIDEQ applies the EQ predicate on the "standard_id" field.
 func StandardIDEQ(v string) predicate.TrustCenterDocHistory {
 	return predicate.TrustCenterDocHistory(sql.FieldEQ(FieldStandardID, v))

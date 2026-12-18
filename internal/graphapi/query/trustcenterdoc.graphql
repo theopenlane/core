@@ -78,6 +78,7 @@ query GetAllTrustCenterDocs {
 }
 query GetTrustCenterDocByID ($trustCenterDocId: ID!) {
 	trustCenterDoc(id: $trustCenterDocId) {
+		accessSetting
 		createdAt
 		createdBy
 		fileID

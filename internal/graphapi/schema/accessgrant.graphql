@@ -1,0 +1,174 @@
+extend type Query {
+    """
+    Look up accessGrant by ID
+    """
+     accessGrant(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+    ):  AccessGrant!
+}
+
+extend type Mutation{
+    """
+    Create a new accessGrant
+    """
+    createAccessGrant(
+        """
+        values of the accessGrant
+        """
+        input: CreateAccessGrantInput!
+    ): AccessGrantCreatePayload!
+    """
+    Create multiple new accessGrants
+    """
+    createBulkAccessGrant(
+        """
+        values of the accessGrant
+        """
+        input: [CreateAccessGrantInput!]
+    ): AccessGrantBulkCreatePayload!
+    """
+    Create multiple new accessGrants via file upload
+    """
+    createBulkCSVAccessGrant(
+        """
+        csv file containing values of the accessGrant
+        """
+        input: Upload!
+    ): AccessGrantBulkCreatePayload!
+    """
+    Update multiple existing accessGrants
+    """
+    updateBulkAccessGrant(
+        """
+        IDs of the accessGrants to update
+        """
+        ids: [ID!]!
+        """
+        values to update the accessGrants with
+        """
+        input: UpdateAccessGrantInput!
+    ): AccessGrantBulkUpdatePayload!
+    """
+    Update multiple existing accessGrants via file upload
+    """
+    updateBulkCSVAccessGrant(
+        """
+        csv file containing values of the accessGrant, must include ID column
+        """
+        input: Upload!
+    ): AccessGrantBulkUpdatePayload!
+    """
+    Update an existing accessGrant
+    """
+    updateAccessGrant(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+        """
+        New values for the accessGrant
+        """
+        input: UpdateAccessGrantInput!
+    ): AccessGrantUpdatePayload!
+    """
+    Delete an existing accessGrant
+    """
+    deleteAccessGrant(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+    ): AccessGrantDeletePayload!
+    """
+    Delete multiple accessGrants
+    """
+    deleteBulkAccessGrant(
+        """
+        IDs of the accessGrants to delete
+        """
+        ids: [ID!]!
+    ): AccessGrantBulkDeletePayload!
+}
+
+"""
+Return response for createAccessGrant mutation
+"""
+type AccessGrantCreatePayload {
+    """
+    Created accessGrant
+    """
+    accessGrant: AccessGrant!
+}
+
+"""
+Return response for updateAccessGrant mutation
+"""
+type AccessGrantUpdatePayload {
+    """
+    Updated accessGrant
+    """
+    accessGrant: AccessGrant!
+}
+
+"""
+Return response for deleteAccessGrant mutation
+"""
+type AccessGrantDeletePayload {
+    """
+    Deleted accessGrant ID
+    """
+    deletedID: ID!
+}
+
+"""
+Return response for createBulkAccessGrant mutation
+"""
+type AccessGrantBulkCreatePayload {
+    """
+    Created accessGrants
+    """
+    accessGrants: [AccessGrant!]
+}
+
+"""
+Return response for updateBulkAccessGrant mutation
+"""
+type AccessGrantBulkUpdatePayload {
+    """
+    Updated accessGrants
+    """
+    accessGrants: [AccessGrant!]
+    """
+    IDs of the updated accessGrants
+    """
+    updatedIDs: [ID!]
+    """
+    IDs that were not updated
+    """
+    notUpdatedIDs: [ID!]!
+    """
+    Error message when the bulk update did not apply to every requested ID
+    """
+    error: String
+}
+
+"""
+Return response for deleteBulkAccessGrant mutation
+"""
+type AccessGrantBulkDeletePayload {
+    """
+    Deleted accessGrant IDs
+    """
+    deletedIDs: [ID!]!
+    """
+    Error returned when the bulk delete is only partially applied
+    """
+    error: String
+    """
+    IDs of accessGrants that were not deleted
+    """
+    notDeletedIDs: [ID!]
+}

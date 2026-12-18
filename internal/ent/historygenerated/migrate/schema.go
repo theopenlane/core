@@ -11,6 +11,48 @@ import (
 )
 
 var (
+	// AccessGrantHistoryColumns holds the columns for the "access_grant_history" table.
+	AccessGrantHistoryColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "history_time", Type: field.TypeTime},
+		{Name: "ref", Type: field.TypeString, Nullable: true},
+		{Name: "operation", Type: field.TypeEnum, Enums: []string{"INSERT", "UPDATE", "DELETE"}},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
+		{Name: "owner_id", Type: field.TypeString, Nullable: true},
+		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
+		{Name: "email", Type: field.TypeString},
+		{Name: "name", Type: field.TypeString, Nullable: true},
+		{Name: "company_name", Type: field.TypeString, Nullable: true},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "ACTIVE", "REVOKED"}, Default: "PENDING"},
+		{Name: "scope", Type: field.TypeEnum, Enums: []string{"ALL", "SELECTED"}, Default: "ALL"},
+		{Name: "approval_method", Type: field.TypeEnum, Nullable: true, Enums: []string{"MANUAL", "AUTOMATIC"}},
+		{Name: "granted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "granted_by_user_id", Type: field.TypeString, Nullable: true},
+		{Name: "agreement_required", Type: field.TypeBool, Default: false},
+		{Name: "agreement_signed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "revoked_at", Type: field.TypeTime, Nullable: true},
+		{Name: "revoked_by_user_id", Type: field.TypeString, Nullable: true},
+		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
+	}
+	// AccessGrantHistoryTable holds the schema information for the "access_grant_history" table.
+	AccessGrantHistoryTable = &schema.Table{
+		Name:       "access_grant_history",
+		Columns:    AccessGrantHistoryColumns,
+		PrimaryKey: []*schema.Column{AccessGrantHistoryColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "accessgranthistory_history_time",
+				Unique:  false,
+				Columns: []*schema.Column{AccessGrantHistoryColumns[1]},
+			},
+		},
+	}
 	// ActionPlanHistoryColumns holds the columns for the "action_plan_history" table.
 	ActionPlanHistoryColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString},
@@ -2827,6 +2869,7 @@ var (
 		{Name: "watermarking_enabled", Type: field.TypeBool, Nullable: true},
 		{Name: "watermark_status", Type: field.TypeEnum, Nullable: true, Enums: []string{"PENDING", "IN_PROGRESS", "SUCCESS", "FAILED", "DISABLED"}, Default: "PENDING"},
 		{Name: "visibility", Type: field.TypeEnum, Nullable: true, Enums: []string{"PUBLICLY_VISIBLE", "PROTECTED", "NOT_VISIBLE"}, Default: "NOT_VISIBLE"},
+		{Name: "access_setting", Type: field.TypeEnum, Enums: []string{"ALL_GRANTS", "INDIVIDUAL_ONLY", "FULL_ONLY"}, Default: "ALL_GRANTS"},
 		{Name: "standard_id", Type: field.TypeString, Nullable: true},
 	}
 	// TrustCenterDocHistoryTable holds the schema information for the "trust_center_doc_history" table.
@@ -2972,6 +3015,7 @@ var (
 		{Name: "signed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "document_data_id", Type: field.TypeString, Nullable: true},
 		{Name: "file_id", Type: field.TypeString, Nullable: true},
+		{Name: "access_grant_id", Type: field.TypeString, Nullable: true},
 	}
 	// TrustCenterNdaRequestHistoryTable holds the schema information for the "trust_center_nda_request_history" table.
 	TrustCenterNdaRequestHistoryTable = &schema.Table{
@@ -3517,6 +3561,7 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		AccessGrantHistoryTable,
 		ActionPlanHistoryTable,
 		AssessmentHistoryTable,
 		AssessmentPolicyHistoryTable,
@@ -3591,6 +3636,9 @@ var (
 )
 
 func init() {
+	AccessGrantHistoryTable.Annotation = &entsql.Annotation{
+		Table: "access_grant_history",
+	}
 	ActionPlanHistoryTable.Annotation = &entsql.Annotation{
 		Table: "action_plan_history",
 	}

@@ -3,6 +3,8 @@ package hooks
 import (
 	"context"
 	"fmt"
+	"net/mail"
+	"strings"
 	"time"
 
 	"entgo.io/ent"
@@ -10,11 +12,14 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/groupmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/template"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/tx"
@@ -80,7 +85,19 @@ func HookTrustCenterNDARequestCreate() ent.Hook {
 					return recordSignedNDARequest(ctx, queryCtx, m, existingRequest)
 				}
 
-				return existingRequest, nil
+				return reopenRevokedNDARequest(ctx, queryCtx, m, existingRequest)
+			}
+
+			// the documents a request names become the documents of its access grant, so they are
+			// checked against the trust center here and anonymous requesters cannot name any others
+			requestedDocIDs := m.TrustCenterDocsIDs()
+
+			if accessLevel, _ := m.AccessLevel(); accessLevel == enums.TrustCenterNDARequestAccessLevelLimited && len(requestedDocIDs) == 0 {
+				return nil, ErrDocumentsRequired
+			}
+
+			if err := checkGrantableDocuments(ctx, m.Client(), trustCenterID, requestedDocIDs); err != nil {
+				return nil, err
 			}
 
 			if recordSigned {
@@ -184,7 +201,27 @@ func HookTrustCenterNDARequestUpdate() ent.Hook {
 				m.SetApprovedByUserID(userID)
 			}
 
-			return next.Mutate(ctx, m)
+			// resolve the targets first, the approval of a request that was already signed is completed below
+			requests, err := ndaRequestsFromMutation(ctx, m)
+			if err != nil {
+				return nil, err
+			}
+
+			retVal, err := next.Mutate(ctx, m)
+			if err != nil {
+				return nil, err
+			}
+
+			restored, err := restoreSignedNDAAccess(ctx, m, requests, autoApproved)
+			if err != nil {
+				return nil, err
+			}
+
+			if _, ok := retVal.(*generated.TrustCenterNDARequest); ok && len(restored) == 1 {
+				return restored[0], nil
+			}
+
+			return retVal, nil
 		})
 	}, ent.OpUpdateOne|ent.OpUpdate|ent.OpDeleteOne|ent.OpDelete)
 }
@@ -210,6 +247,20 @@ func handleNDARequestDelete(ctx context.Context, m *generated.TrustCenterNDARequ
 		return ErrInternalServerError
 	}
 
+	// deleting a request has always removed the requester's access, so the grant it produced is revoked
+	for _, request := range requests {
+		if request.AccessGrantID == nil {
+			continue
+		}
+
+		err := m.Client().AccessGrant.UpdateOneID(*request.AccessGrantID).
+			SetStatus(enums.AccessGrantStatusRevoked).
+			Exec(ctx)
+		if err != nil && !generated.IsNotFound(err) {
+			return err
+		}
+	}
+
 	return nil
 }
 
@@ -230,8 +281,9 @@ func defaultSignedAt(m *generated.TrustCenterNDARequestMutation) error {
 	return nil
 }
 
-// ndaSignedTuple builds the tuple granting trust center document access to the signer of an NDA
-// request; the subject is the anonymous identity minted for that request in the access email
+// ndaSignedTuple builds the tuple that gave trust center document access to the signer of an NDA
+// request before access grants existed; it is no longer written and is only deleted, when a request
+// is deleted or converted to an access grant
 func ndaSignedTuple(requestID, trustCenterID string) fgax.TupleKey {
 	return fgax.GetTupleKey(fgax.TupleRequest{
 		SubjectID:   fmt.Sprintf("%s%s", authmanager.AnonTrustCenterJWTPrefix, requestID),
@@ -242,27 +294,226 @@ func ndaSignedTuple(requestID, trustCenterID string) fgax.TupleKey {
 	})
 }
 
-// grantNDASignedAccess writes the nda_signed tuples for requests that have been signed
+// grantNDASignedAccess gives every signed request its access grant, the grant and not the request drives permissions
 func grantNDASignedAccess(ctx context.Context, m *generated.TrustCenterNDARequestMutation, requests []*generated.TrustCenterNDARequest) error {
-	if len(requests) == 0 {
-		return nil
-	}
-
-	tuples := make([]fgax.TupleKey, 0, len(requests))
 	for _, request := range requests {
-		tuples = append(tuples, ndaSignedTuple(request.ID, request.TrustCenterID))
-	}
+		signed, err := m.Client().TrustCenterNDARequest.Query().
+			Where(trustcenterndarequest.ID(request.ID)).
+			WithTrustCenterDocs(func(q *generated.TrustCenterDocQuery) {
+				q.Select(trustcenterdoc.FieldID)
+			}).
+			Only(auth.WithInternalReadContext(ctx))
+		if err != nil {
+			return err
+		}
 
-	if _, err := m.Authz.WriteTupleKeys(ctx, tuples, nil); err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("failed to create nda_signed relationship tuple")
+		if err := activateNDAAccessGrant(ctx, m.Client(), signed); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to activate access grant for signed nda request")
 
-		return ErrInternalServerError
+			return err
+		}
 	}
 
 	return nil
 }
 
-// ndaRequestsFromMutation loads the id and trust center id of every request the mutation targets
+// activateNDAAccessGrant records the signed NDA on the access grant of the requester, creating the grant
+// when the requester has none, and links the request to it. The grant scope comes from the access level
+// and the documents of the request. A revoked grant stays revoked, only its signature is recorded.
+// The request must be loaded with its documents
+func activateNDAAccessGrant(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest) error {
+	ownerID, err := trustCenterOwnerID(ctx, client, request.TrustCenterID)
+	if err != nil {
+		return err
+	}
+
+	address, err := mail.ParseAddress(request.Email)
+	if err != nil {
+		return err
+	}
+
+	email := strings.ToLower(address.Address)
+
+	// the signer is anonymous and cannot read or write grants, the grant is written for the owning
+	// organization; the request notifies the signer, so the grant does not send its own link
+	grantCtx, err := withoutAccessGrantLink(auth.WithOrgInternalCaller(ctx, ownerID))
+	if err != nil {
+		return err
+	}
+
+	signedAt := time.Now()
+	if request.SignedAt != nil {
+		signedAt = time.Time(*request.SignedAt)
+	}
+
+	method := enums.AccessGrantApprovalMethodManual
+	if request.AutoApproved || request.ApprovedByUserID == nil {
+		method = enums.AccessGrantApprovalMethodAutomatic
+	}
+
+	grant, err := client.AccessGrant.Query().
+		Where(accessgrant.TrustCenterID(request.TrustCenterID), accessgrant.Email(email)).
+		Only(grantCtx)
+
+	switch {
+	case generated.IsNotFound(err):
+		grant, err = createNDAAccessGrant(grantCtx, client, request, ownerID, email, signedAt, method)
+		if err != nil {
+			return err
+		}
+	case err != nil:
+		return err
+	case grant.AgreementSignedAt == nil || grant.Status == enums.AccessGrantStatusPending:
+		update := client.AccessGrant.UpdateOne(grant)
+
+		if grant.AgreementSignedAt == nil {
+			update.SetAgreementSignedAt(signedAt)
+		}
+
+		// a pending grant that was already approved becomes active when its agreement is recorded,
+		// one that was not is approved by the approval of the request
+		if grant.Status == enums.AccessGrantStatusPending && grant.GrantedAt == nil {
+			update.SetStatus(enums.AccessGrantStatusActive).SetApprovalMethod(method).SetNillableGrantedByUserID(request.ApprovedByUserID)
+		}
+
+		if err := update.Exec(grantCtx); err != nil {
+			return err
+		}
+	}
+
+	if request.AccessGrantID != nil && *request.AccessGrantID == grant.ID {
+		return nil
+	}
+
+	return client.TrustCenterNDARequest.UpdateOneID(request.ID).
+		SetAccessGrantID(grant.ID).
+		Exec(auth.WithInternalOperationContext(ctx))
+}
+
+// ConvertSignedNDARequest gives a request that was signed before access grants existed its access
+// grant and removes the tuple that gave it access until now. The request must be loaded with its documents
+func ConvertSignedNDARequest(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest) error {
+	if err := activateNDAAccessGrant(ctx, client, request); err != nil {
+		return err
+	}
+
+	_, err := client.Authz.WriteTupleKeys(ctx, nil, []fgax.TupleKey{ndaSignedTuple(request.ID, request.TrustCenterID)})
+
+	return err
+}
+
+// trustCenterOwnerID returns the organization that owns the trust center
+func trustCenterOwnerID(ctx context.Context, client *generated.Client, trustCenterID string) (string, error) {
+	return client.TrustCenter.Query().
+		Where(trustcenter.ID(trustCenterID)).
+		Select(trustcenter.FieldOwnerID).
+		String(auth.WithInternalReadContext(ctx))
+}
+
+// createNDAAccessGrant creates the active access grant of a signed NDA request
+func createNDAAccessGrant(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, ownerID, email string, signedAt time.Time, method enums.AccessGrantApprovalMethod) (*generated.AccessGrant, error) {
+	requested := lo.Map(request.Edges.TrustCenterDocs, func(doc *generated.TrustCenterDoc, _ int) string { return doc.ID })
+
+	// a document may have stopped being grantable since it was requested, it is left out instead of failing the signature
+	docIDs, err := grantableDocumentIDs(ctx, client, request.TrustCenterID, requested)
+	if err != nil {
+		return nil, err
+	}
+
+	scope := enums.AccessGrantScopeAll
+	if request.AccessLevel == enums.TrustCenterNDARequestAccessLevelLimited {
+		scope = enums.AccessGrantScopeSelected
+	}
+
+	create := client.AccessGrant.Create().
+		SetOwnerID(ownerID).
+		SetTrustCenterID(request.TrustCenterID).
+		SetEmail(email).
+		SetName(strings.TrimSpace(request.FirstName + " " + request.LastName)).
+		SetNillableCompanyName(request.CompanyName).
+		SetScope(scope).
+		SetAgreementRequired(true).
+		SetAgreementSignedAt(signedAt).
+		SetStatus(enums.AccessGrantStatusActive).
+		SetApprovalMethod(method).
+		SetNillableGrantedByUserID(request.ApprovedByUserID).
+		AddTrustCenterDocIDs(docIDs...)
+
+	if request.ApprovedAt != nil {
+		create.SetGrantedAt(time.Time(*request.ApprovedAt))
+	}
+
+	return create.Save(ctx)
+}
+
+// reopenRevokedNDARequest sends a repeat request from a requester whose access grant was revoked or
+// deleted back for approval, any other repeat request is returned unchanged
+func reopenRevokedNDARequest(ctx, queryCtx context.Context, m *generated.TrustCenterNDARequestMutation, existing *generated.TrustCenterNDARequest) (*generated.TrustCenterNDARequest, error) {
+	if existing.Status != enums.TrustCenterNDARequestStatusSigned || existing.AccessGrantID == nil {
+		return existing, nil
+	}
+
+	ownerID, err := trustCenterOwnerID(ctx, m.Client(), existing.TrustCenterID)
+	if err != nil {
+		return nil, err
+	}
+
+	// the requester is anonymous and cannot read grants, the grant is read with read only access
+	// limited to the organization that owns the trust center
+	held, err := m.Client().AccessGrant.Query().
+		Where(accessgrant.ID(*existing.AccessGrantID), accessgrant.StatusNEQ(enums.AccessGrantStatusRevoked)).
+		Exist(auth.WithCaller(ctx, &auth.Caller{OrganizationID: ownerID, Capabilities: auth.CapInternalRead}))
+	if err != nil || held {
+		return existing, err
+	}
+
+	return tx.FromContext(ctx).TrustCenterNDARequest.UpdateOne(existing).
+		SetStatus(enums.TrustCenterNDARequestStatusNeedsApproval).
+		Save(queryCtx)
+}
+
+// restoreSignedNDAAccess completes the approval of requests that were signed before their access grant
+// was revoked or deleted: the grant is approved again, or replaced when it was deleted, and the request
+// returns to signed without a new signature
+func restoreSignedNDAAccess(ctx context.Context, m *generated.TrustCenterNDARequestMutation, requests []*generated.TrustCenterNDARequest, autoApproved bool) ([]*generated.TrustCenterNDARequest, error) {
+	var restored []*generated.TrustCenterNDARequest
+
+	for _, request := range requests {
+		if request.AccessGrantID == nil || request.SignedAt == nil {
+			continue
+		}
+
+		approve := m.Client().AccessGrant.UpdateOneID(*request.AccessGrantID).SetStatus(enums.AccessGrantStatusActive)
+		if autoApproved {
+			approve.SetApprovalMethod(enums.AccessGrantApprovalMethodAutomatic)
+		}
+
+		// the signed request notifies the requester, so the grant does not send its own link
+		grantCtx, err := withoutAccessGrantLink(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		// a deleted grant is replaced when the request returns to signed below
+		if err := approve.Exec(grantCtx); err != nil && !generated.IsNotFound(err) {
+			return nil, err
+		}
+
+		signed, err := m.Client().TrustCenterNDARequest.UpdateOneID(request.ID).
+			SetStatus(enums.TrustCenterNDARequestStatusSigned).
+			SetSignedAt(*request.SignedAt).
+			Save(auth.WithInternalOperationContext(ctx))
+		if err != nil {
+			return nil, err
+		}
+
+		restored = append(restored, signed)
+	}
+
+	return restored, nil
+}
+
+// ndaRequestsFromMutation loads the id, trust center id, access grant id and signed time of every request the mutation targets
 func ndaRequestsFromMutation(ctx context.Context, m *generated.TrustCenterNDARequestMutation) ([]*generated.TrustCenterNDARequest, error) {
 	var ids []string
 
@@ -289,7 +540,7 @@ func ndaRequestsFromMutation(ctx context.Context, m *generated.TrustCenterNDAReq
 
 	return m.Client().TrustCenterNDARequest.Query().
 		Where(trustcenterndarequest.IDIn(ids...)).
-		Select(trustcenterndarequest.FieldID, trustcenterndarequest.FieldTrustCenterID).
+		Select(trustcenterndarequest.FieldID, trustcenterndarequest.FieldTrustCenterID, trustcenterndarequest.FieldAccessGrantID, trustcenterndarequest.FieldSignedAt).
 		All(auth.WithInternalReadContext(ctx))
 }
 

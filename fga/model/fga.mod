@@ -6,6 +6,7 @@ contents:
     - base/groups.fga
     - base/export.fga
     - base/report.fga
+    - base/access_grant.fga
     - base/file.fga
     - base/note.fga
     - base/task.fga

@@ -98,6 +98,8 @@ type TrustCenterEdges struct {
 	TrustCenterEntities []*TrustCenterEntity `json:"trust_center_entities,omitempty"`
 	// TrustCenterNdaRequests holds the value of the trust_center_nda_requests edge.
 	TrustCenterNdaRequests []*TrustCenterNDARequest `json:"trust_center_nda_requests,omitempty"`
+	// AccessGrants holds the value of the access_grants edge.
+	AccessGrants []*AccessGrant `json:"access_grants,omitempty"`
 	// TrustCenterFaqs holds the value of the trust_center_faqs edge.
 	TrustCenterFaqs []*TrustCenterFAQ `json:"trust_center_faqs,omitempty"`
 	// Subscribers holds the value of the subscribers edge.
@@ -108,9 +110,9 @@ type TrustCenterEdges struct {
 	Campaigns []*Campaign `json:"campaigns,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [19]bool
+	loadedTypes [20]bool
 	// totalCount holds the count of the edges above.
-	totalCount [19]map[string]int
+	totalCount [20]map[string]int
 
 	namedBlockedGroups            map[string][]*Group
 	namedEditors                  map[string][]*Group
@@ -121,6 +123,7 @@ type TrustCenterEdges struct {
 	namedPosts                    map[string][]*Note
 	namedTrustCenterEntities      map[string][]*TrustCenterEntity
 	namedTrustCenterNdaRequests   map[string][]*TrustCenterNDARequest
+	namedAccessGrants             map[string][]*AccessGrant
 	namedTrustCenterFaqs          map[string][]*TrustCenterFAQ
 	namedSubscribers              map[string][]*Subscriber
 	namedEmailTemplates           map[string][]*EmailTemplate
@@ -274,10 +277,19 @@ func (e TrustCenterEdges) TrustCenterNdaRequestsOrErr() ([]*TrustCenterNDAReques
 	return nil, &NotLoadedError{edge: "trust_center_nda_requests"}
 }
 
+// AccessGrantsOrErr returns the AccessGrants value or an error if the edge
+// was not loaded in eager-loading.
+func (e TrustCenterEdges) AccessGrantsOrErr() ([]*AccessGrant, error) {
+	if e.loadedTypes[15] {
+		return e.AccessGrants, nil
+	}
+	return nil, &NotLoadedError{edge: "access_grants"}
+}
+
 // TrustCenterFaqsOrErr returns the TrustCenterFaqs value or an error if the edge
 // was not loaded in eager-loading.
 func (e TrustCenterEdges) TrustCenterFaqsOrErr() ([]*TrustCenterFAQ, error) {
-	if e.loadedTypes[15] {
+	if e.loadedTypes[16] {
 		return e.TrustCenterFaqs, nil
 	}
 	return nil, &NotLoadedError{edge: "trust_center_faqs"}
@@ -286,7 +298,7 @@ func (e TrustCenterEdges) TrustCenterFaqsOrErr() ([]*TrustCenterFAQ, error) {
 // SubscribersOrErr returns the Subscribers value or an error if the edge
 // was not loaded in eager-loading.
 func (e TrustCenterEdges) SubscribersOrErr() ([]*Subscriber, error) {
-	if e.loadedTypes[16] {
+	if e.loadedTypes[17] {
 		return e.Subscribers, nil
 	}
 	return nil, &NotLoadedError{edge: "subscribers"}
@@ -295,7 +307,7 @@ func (e TrustCenterEdges) SubscribersOrErr() ([]*Subscriber, error) {
 // EmailTemplatesOrErr returns the EmailTemplates value or an error if the edge
 // was not loaded in eager-loading.
 func (e TrustCenterEdges) EmailTemplatesOrErr() ([]*EmailTemplate, error) {
-	if e.loadedTypes[17] {
+	if e.loadedTypes[18] {
 		return e.EmailTemplates, nil
 	}
 	return nil, &NotLoadedError{edge: "email_templates"}
@@ -304,7 +316,7 @@ func (e TrustCenterEdges) EmailTemplatesOrErr() ([]*EmailTemplate, error) {
 // CampaignsOrErr returns the Campaigns value or an error if the edge
 // was not loaded in eager-loading.
 func (e TrustCenterEdges) CampaignsOrErr() ([]*Campaign, error) {
-	if e.loadedTypes[18] {
+	if e.loadedTypes[19] {
 		return e.Campaigns, nil
 	}
 	return nil, &NotLoadedError{edge: "campaigns"}
@@ -561,6 +573,11 @@ func (_m *TrustCenter) QueryTrustCenterEntities() *TrustCenterEntityQuery {
 // QueryTrustCenterNdaRequests queries the "trust_center_nda_requests" edge of the TrustCenter entity.
 func (_m *TrustCenter) QueryTrustCenterNdaRequests() *TrustCenterNDARequestQuery {
 	return NewTrustCenterClient(_m.config).QueryTrustCenterNdaRequests(_m)
+}
+
+// QueryAccessGrants queries the "access_grants" edge of the TrustCenter entity.
+func (_m *TrustCenter) QueryAccessGrants() *AccessGrantQuery {
+	return NewTrustCenterClient(_m.config).QueryAccessGrants(_m)
 }
 
 // QueryTrustCenterFaqs queries the "trust_center_faqs" edge of the TrustCenter entity.
@@ -877,6 +894,30 @@ func (_m *TrustCenter) appendNamedTrustCenterNdaRequests(name string, edges ...*
 		_m.Edges.namedTrustCenterNdaRequests[name] = []*TrustCenterNDARequest{}
 	} else {
 		_m.Edges.namedTrustCenterNdaRequests[name] = append(_m.Edges.namedTrustCenterNdaRequests[name], edges...)
+	}
+}
+
+// NamedAccessGrants returns the AccessGrants named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *TrustCenter) NamedAccessGrants(name string) ([]*AccessGrant, error) {
+	if _m.Edges.namedAccessGrants == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedAccessGrants[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *TrustCenter) appendNamedAccessGrants(name string, edges ...*AccessGrant) {
+	if _m.Edges.namedAccessGrants == nil {
+		_m.Edges.namedAccessGrants = make(map[string][]*AccessGrant)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedAccessGrants[name] = []*AccessGrant{}
+	} else {
+		_m.Edges.namedAccessGrants[name] = append(_m.Edges.namedAccessGrants[name], edges...)
 	}
 }
 

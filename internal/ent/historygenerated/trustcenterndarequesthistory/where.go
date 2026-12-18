@@ -174,6 +174,11 @@ func FileID(v string) predicate.TrustCenterNDARequestHistory {
 	return predicate.TrustCenterNDARequestHistory(sql.FieldEQ(FieldFileID, v))
 }
 
+// AccessGrantID applies equality check predicate on the "access_grant_id" field. It's identical to AccessGrantIDEQ.
+func AccessGrantID(v string) predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldEQ(FieldAccessGrantID, v))
+}
+
 // HistoryTimeEQ applies the EQ predicate on the "history_time" field.
 func HistoryTimeEQ(v time.Time) predicate.TrustCenterNDARequestHistory {
 	return predicate.TrustCenterNDARequestHistory(sql.FieldEQ(FieldHistoryTime, v))
@@ -1612,6 +1617,81 @@ func FileIDEqualFold(v string) predicate.TrustCenterNDARequestHistory {
 // FileIDContainsFold applies the ContainsFold predicate on the "file_id" field.
 func FileIDContainsFold(v string) predicate.TrustCenterNDARequestHistory {
 	return predicate.TrustCenterNDARequestHistory(sql.FieldContainsFold(FieldFileID, v))
+}
+
+// AccessGrantIDEQ applies the EQ predicate on the "access_grant_id" field.
+func AccessGrantIDEQ(v string) predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldEQ(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDNEQ applies the NEQ predicate on the "access_grant_id" field.
+func AccessGrantIDNEQ(v string) predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldNEQ(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDIn applies the In predicate on the "access_grant_id" field.
+func AccessGrantIDIn(vs ...string) predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldIn(FieldAccessGrantID, vs...))
+}
+
+// AccessGrantIDNotIn applies the NotIn predicate on the "access_grant_id" field.
+func AccessGrantIDNotIn(vs ...string) predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldNotIn(FieldAccessGrantID, vs...))
+}
+
+// AccessGrantIDGT applies the GT predicate on the "access_grant_id" field.
+func AccessGrantIDGT(v string) predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldGT(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDGTE applies the GTE predicate on the "access_grant_id" field.
+func AccessGrantIDGTE(v string) predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldGTE(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDLT applies the LT predicate on the "access_grant_id" field.
+func AccessGrantIDLT(v string) predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldLT(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDLTE applies the LTE predicate on the "access_grant_id" field.
+func AccessGrantIDLTE(v string) predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldLTE(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDContains applies the Contains predicate on the "access_grant_id" field.
+func AccessGrantIDContains(v string) predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldContains(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDHasPrefix applies the HasPrefix predicate on the "access_grant_id" field.
+func AccessGrantIDHasPrefix(v string) predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldHasPrefix(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDHasSuffix applies the HasSuffix predicate on the "access_grant_id" field.
+func AccessGrantIDHasSuffix(v string) predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldHasSuffix(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDIsNil applies the IsNil predicate on the "access_grant_id" field.
+func AccessGrantIDIsNil() predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldIsNull(FieldAccessGrantID))
+}
+
+// AccessGrantIDNotNil applies the NotNil predicate on the "access_grant_id" field.
+func AccessGrantIDNotNil() predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldNotNull(FieldAccessGrantID))
+}
+
+// AccessGrantIDEqualFold applies the EqualFold predicate on the "access_grant_id" field.
+func AccessGrantIDEqualFold(v string) predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldEqualFold(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDContainsFold applies the ContainsFold predicate on the "access_grant_id" field.
+func AccessGrantIDContainsFold(v string) predicate.TrustCenterNDARequestHistory {
+	return predicate.TrustCenterNDARequestHistory(sql.FieldContainsFold(FieldAccessGrantID, v))
 }
 
 // And groups predicates with the AND operator between them.

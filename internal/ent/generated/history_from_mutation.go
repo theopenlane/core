@@ -31,6 +31,358 @@ func EntOpToHistoryOp(op ent.Op) history.OpType {
 	}
 }
 
+func (m *AccessGrantMutation) skipper(ctx context.Context) bool {
+
+	if PurgeHistoryEnabled(ctx) {
+		return true
+	}
+
+	return auth.HasInLineageContextCaller(ctx, auth.CapBypassAuditLog)
+
+}
+
+func (m *AccessGrantMutation) CreateHistoryFromCreate(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+	client := m.Client()
+
+	id, ok := m.ID()
+	if !ok {
+		return idNotFoundError
+	}
+
+	create := client.HistoryClient.AccessGrantHistory.Create()
+
+	create = create.
+		SetOperation(EntOpToHistoryOp(m.Op())).
+		SetHistoryTime(time.Now()).
+		SetRef(id)
+
+	if createdAt, exists := m.CreatedAt(); exists {
+		create = create.SetCreatedAt(createdAt)
+	}
+
+	if updatedAt, exists := m.UpdatedAt(); exists {
+		create = create.SetUpdatedAt(updatedAt)
+	}
+
+	if createdBy, exists := m.CreatedBy(); exists {
+		create = create.SetCreatedBy(createdBy)
+	}
+
+	if updatedBy, exists := m.UpdatedBy(); exists {
+		create = create.SetUpdatedBy(updatedBy)
+	}
+
+	if updatedByImpersonator, exists := m.UpdatedByImpersonator(); exists {
+		create = create.SetNillableUpdatedByImpersonator(&updatedByImpersonator)
+	}
+
+	if deletedAt, exists := m.DeletedAt(); exists {
+		create = create.SetDeletedAt(deletedAt)
+	}
+
+	if deletedBy, exists := m.DeletedBy(); exists {
+		create = create.SetDeletedBy(deletedBy)
+	}
+
+	if ownerID, exists := m.OwnerID(); exists {
+		create = create.SetOwnerID(ownerID)
+	}
+
+	if trustCenterID, exists := m.TrustCenterID(); exists {
+		create = create.SetTrustCenterID(trustCenterID)
+	}
+
+	if email, exists := m.Email(); exists {
+		create = create.SetEmail(email)
+	}
+
+	if name, exists := m.Name(); exists {
+		create = create.SetName(name)
+	}
+
+	if companyName, exists := m.CompanyName(); exists {
+		create = create.SetNillableCompanyName(&companyName)
+	}
+
+	if status, exists := m.Status(); exists {
+		create = create.SetStatus(status)
+	}
+
+	if scope, exists := m.Scope(); exists {
+		create = create.SetScope(scope)
+	}
+
+	if approvalMethod, exists := m.ApprovalMethod(); exists {
+		create = create.SetNillableApprovalMethod(&approvalMethod)
+	}
+
+	if grantedAt, exists := m.GrantedAt(); exists {
+		create = create.SetNillableGrantedAt(&grantedAt)
+	}
+
+	if grantedByUserID, exists := m.GrantedByUserID(); exists {
+		create = create.SetNillableGrantedByUserID(&grantedByUserID)
+	}
+
+	if agreementRequired, exists := m.AgreementRequired(); exists {
+		create = create.SetAgreementRequired(agreementRequired)
+	}
+
+	if agreementSignedAt, exists := m.AgreementSignedAt(); exists {
+		create = create.SetNillableAgreementSignedAt(&agreementSignedAt)
+	}
+
+	if revokedAt, exists := m.RevokedAt(); exists {
+		create = create.SetNillableRevokedAt(&revokedAt)
+	}
+
+	if revokedByUserID, exists := m.RevokedByUserID(); exists {
+		create = create.SetNillableRevokedByUserID(&revokedByUserID)
+	}
+
+	if expiresAt, exists := m.ExpiresAt(); exists {
+		create = create.SetNillableExpiresAt(&expiresAt)
+	}
+
+	_, err := create.Save(ctx)
+
+	return err
+}
+
+func (m *AccessGrantMutation) CreateHistoryFromUpdate(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+	// check for soft delete operation and delete instead
+	if entx.CheckIsSoftDeleteType(ctx, m.Type()) {
+		return m.CreateHistoryFromDelete(ctx)
+	}
+	client := m.Client()
+
+	ids, err := m.IDs(ctx)
+	if err != nil {
+		return fmt.Errorf("getting ids: %w", err)
+	}
+
+	for _, id := range ids {
+		accessgrant, err := client.AccessGrant.Get(ctx, id)
+		if err != nil {
+			return err
+		}
+
+		create := client.HistoryClient.AccessGrantHistory.Create()
+
+		create = create.
+			SetOperation(EntOpToHistoryOp(m.Op())).
+			SetHistoryTime(time.Now()).
+			SetRef(id)
+
+		if createdAt, exists := m.CreatedAt(); exists {
+			create = create.SetCreatedAt(createdAt)
+		} else {
+			create = create.SetCreatedAt(accessgrant.CreatedAt)
+		}
+
+		if updatedAt, exists := m.UpdatedAt(); exists {
+			create = create.SetUpdatedAt(updatedAt)
+		} else {
+			create = create.SetUpdatedAt(accessgrant.UpdatedAt)
+		}
+
+		if createdBy, exists := m.CreatedBy(); exists {
+			create = create.SetCreatedBy(createdBy)
+		} else {
+			create = create.SetCreatedBy(accessgrant.CreatedBy)
+		}
+
+		if updatedBy, exists := m.UpdatedBy(); exists {
+			create = create.SetUpdatedBy(updatedBy)
+		} else {
+			create = create.SetUpdatedBy(accessgrant.UpdatedBy)
+		}
+
+		if updatedByImpersonator, exists := m.UpdatedByImpersonator(); exists {
+			create = create.SetNillableUpdatedByImpersonator(&updatedByImpersonator)
+		} else {
+			create = create.SetNillableUpdatedByImpersonator(accessgrant.UpdatedByImpersonator)
+		}
+
+		if deletedAt, exists := m.DeletedAt(); exists {
+			create = create.SetDeletedAt(deletedAt)
+		} else {
+			create = create.SetDeletedAt(accessgrant.DeletedAt)
+		}
+
+		if deletedBy, exists := m.DeletedBy(); exists {
+			create = create.SetDeletedBy(deletedBy)
+		} else {
+			create = create.SetDeletedBy(accessgrant.DeletedBy)
+		}
+
+		if ownerID, exists := m.OwnerID(); exists {
+			create = create.SetOwnerID(ownerID)
+		} else {
+			create = create.SetOwnerID(accessgrant.OwnerID)
+		}
+
+		if trustCenterID, exists := m.TrustCenterID(); exists {
+			create = create.SetTrustCenterID(trustCenterID)
+		} else {
+			create = create.SetTrustCenterID(accessgrant.TrustCenterID)
+		}
+
+		if email, exists := m.Email(); exists {
+			create = create.SetEmail(email)
+		} else {
+			create = create.SetEmail(accessgrant.Email)
+		}
+
+		if name, exists := m.Name(); exists {
+			create = create.SetName(name)
+		} else {
+			create = create.SetName(accessgrant.Name)
+		}
+
+		if companyName, exists := m.CompanyName(); exists {
+			create = create.SetNillableCompanyName(&companyName)
+		} else {
+			create = create.SetNillableCompanyName(accessgrant.CompanyName)
+		}
+
+		if status, exists := m.Status(); exists {
+			create = create.SetStatus(status)
+		} else {
+			create = create.SetStatus(accessgrant.Status)
+		}
+
+		if scope, exists := m.Scope(); exists {
+			create = create.SetScope(scope)
+		} else {
+			create = create.SetScope(accessgrant.Scope)
+		}
+
+		if approvalMethod, exists := m.ApprovalMethod(); exists {
+			create = create.SetNillableApprovalMethod(&approvalMethod)
+		} else {
+			create = create.SetNillableApprovalMethod(accessgrant.ApprovalMethod)
+		}
+
+		if grantedAt, exists := m.GrantedAt(); exists {
+			create = create.SetNillableGrantedAt(&grantedAt)
+		} else {
+			create = create.SetNillableGrantedAt(accessgrant.GrantedAt)
+		}
+
+		if grantedByUserID, exists := m.GrantedByUserID(); exists {
+			create = create.SetNillableGrantedByUserID(&grantedByUserID)
+		} else {
+			create = create.SetNillableGrantedByUserID(accessgrant.GrantedByUserID)
+		}
+
+		if agreementRequired, exists := m.AgreementRequired(); exists {
+			create = create.SetAgreementRequired(agreementRequired)
+		} else {
+			create = create.SetAgreementRequired(accessgrant.AgreementRequired)
+		}
+
+		if agreementSignedAt, exists := m.AgreementSignedAt(); exists {
+			create = create.SetNillableAgreementSignedAt(&agreementSignedAt)
+		} else {
+			create = create.SetNillableAgreementSignedAt(accessgrant.AgreementSignedAt)
+		}
+
+		if revokedAt, exists := m.RevokedAt(); exists {
+			create = create.SetNillableRevokedAt(&revokedAt)
+		} else {
+			create = create.SetNillableRevokedAt(accessgrant.RevokedAt)
+		}
+
+		if revokedByUserID, exists := m.RevokedByUserID(); exists {
+			create = create.SetNillableRevokedByUserID(&revokedByUserID)
+		} else {
+			create = create.SetNillableRevokedByUserID(accessgrant.RevokedByUserID)
+		}
+
+		if expiresAt, exists := m.ExpiresAt(); exists {
+			create = create.SetNillableExpiresAt(&expiresAt)
+		} else {
+			create = create.SetNillableExpiresAt(accessgrant.ExpiresAt)
+		}
+
+		if _, err := create.Save(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *AccessGrantMutation) CreateHistoryFromDelete(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+
+	// check for soft delete operation and skip so it happens on update
+	if entx.CheckIsSoftDeleteType(ctx, m.Type()) {
+		return nil
+	}
+
+	client := m.Client()
+
+	ids, err := m.IDs(ctx)
+	if err != nil {
+		return fmt.Errorf("getting ids: %w", err)
+	}
+
+	for _, id := range ids {
+		accessgrant, err := client.AccessGrant.Get(ctx, id)
+		if err != nil {
+			return err
+		}
+
+		create := client.HistoryClient.AccessGrantHistory.Create()
+
+		_, err = create.
+			SetOperation(EntOpToHistoryOp(m.Op())).
+			SetHistoryTime(time.Now()).
+			SetRef(id).
+			SetCreatedAt(accessgrant.CreatedAt).
+			SetUpdatedAt(accessgrant.UpdatedAt).
+			SetCreatedBy(accessgrant.CreatedBy).
+			SetUpdatedBy(accessgrant.UpdatedBy).
+			SetNillableUpdatedByImpersonator(accessgrant.UpdatedByImpersonator).
+			SetDeletedAt(accessgrant.DeletedAt).
+			SetDeletedBy(accessgrant.DeletedBy).
+			SetOwnerID(accessgrant.OwnerID).
+			SetTrustCenterID(accessgrant.TrustCenterID).
+			SetEmail(accessgrant.Email).
+			SetName(accessgrant.Name).
+			SetNillableCompanyName(accessgrant.CompanyName).
+			SetStatus(accessgrant.Status).
+			SetScope(accessgrant.Scope).
+			SetNillableApprovalMethod(accessgrant.ApprovalMethod).
+			SetNillableGrantedAt(accessgrant.GrantedAt).
+			SetNillableGrantedByUserID(accessgrant.GrantedByUserID).
+			SetAgreementRequired(accessgrant.AgreementRequired).
+			SetNillableAgreementSignedAt(accessgrant.AgreementSignedAt).
+			SetNillableRevokedAt(accessgrant.RevokedAt).
+			SetNillableRevokedByUserID(accessgrant.RevokedByUserID).
+			SetNillableExpiresAt(accessgrant.ExpiresAt).
+			Save(ctx)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 func (m *ActionPlanMutation) skipper(ctx context.Context) bool {
 
 	if PurgeHistoryEnabled(ctx) {
@@ -25208,6 +25560,10 @@ func (m *TrustCenterDocMutation) CreateHistoryFromCreate(ctx context.Context) er
 		create = create.SetVisibility(visibility)
 	}
 
+	if accessSetting, exists := m.AccessSetting(); exists {
+		create = create.SetAccessSetting(accessSetting)
+	}
+
 	if standardID, exists := m.StandardID(); exists {
 		create = create.SetStandardID(standardID)
 	}
@@ -25348,6 +25704,12 @@ func (m *TrustCenterDocMutation) CreateHistoryFromUpdate(ctx context.Context) er
 			create = create.SetVisibility(trustcenterdoc.Visibility)
 		}
 
+		if accessSetting, exists := m.AccessSetting(); exists {
+			create = create.SetAccessSetting(accessSetting)
+		} else {
+			create = create.SetAccessSetting(trustcenterdoc.AccessSetting)
+		}
+
 		if standardID, exists := m.StandardID(); exists {
 			create = create.SetStandardID(standardID)
 		} else {
@@ -25409,6 +25771,7 @@ func (m *TrustCenterDocMutation) CreateHistoryFromDelete(ctx context.Context) er
 			SetWatermarkingEnabled(trustcenterdoc.WatermarkingEnabled).
 			SetWatermarkStatus(trustcenterdoc.WatermarkStatus).
 			SetVisibility(trustcenterdoc.Visibility).
+			SetAccessSetting(trustcenterdoc.AccessSetting).
 			SetStandardID(trustcenterdoc.StandardID).
 			Save(ctx)
 		if err != nil {
@@ -26031,6 +26394,10 @@ func (m *TrustCenterNDARequestMutation) CreateHistoryFromCreate(ctx context.Cont
 		create = create.SetNillableFileID(&fileID)
 	}
 
+	if accessGrantID, exists := m.AccessGrantID(); exists {
+		create = create.SetNillableAccessGrantID(&accessGrantID)
+	}
+
 	_, err := create.Save(ctx)
 
 	return err
@@ -26197,6 +26564,12 @@ func (m *TrustCenterNDARequestMutation) CreateHistoryFromUpdate(ctx context.Cont
 			create = create.SetNillableFileID(trustcenterndarequest.FileID)
 		}
 
+		if accessGrantID, exists := m.AccessGrantID(); exists {
+			create = create.SetNillableAccessGrantID(&accessGrantID)
+		} else {
+			create = create.SetNillableAccessGrantID(trustcenterndarequest.AccessGrantID)
+		}
+
 		if _, err := create.Save(ctx); err != nil {
 			return err
 		}
@@ -26257,6 +26630,7 @@ func (m *TrustCenterNDARequestMutation) CreateHistoryFromDelete(ctx context.Cont
 			SetNillableSignedAt(trustcenterndarequest.SignedAt).
 			SetNillableDocumentDataID(trustcenterndarequest.DocumentDataID).
 			SetNillableFileID(trustcenterndarequest.FileID).
+			SetNillableAccessGrantID(trustcenterndarequest.AccessGrantID).
 			Save(ctx)
 		if err != nil {
 			return err

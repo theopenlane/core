@@ -60,6 +60,8 @@ const (
 	FieldWatermarkStatus = "watermark_status"
 	// FieldVisibility holds the string denoting the visibility field in the database.
 	FieldVisibility = "visibility"
+	// FieldAccessSetting holds the string denoting the access_setting field in the database.
+	FieldAccessSetting = "access_setting"
 	// FieldStandardID holds the string denoting the standard_id field in the database.
 	FieldStandardID = "standard_id"
 	// Table holds the table name of the trustcenterdochistory in the database.
@@ -89,6 +91,7 @@ var Columns = []string{
 	FieldWatermarkingEnabled,
 	FieldWatermarkStatus,
 	FieldVisibility,
+	FieldAccessSetting,
 	FieldStandardID,
 }
 
@@ -154,6 +157,18 @@ func VisibilityValidator(v enums.TrustCenterDocumentVisibility) error {
 		return nil
 	default:
 		return fmt.Errorf("trustcenterdochistory: invalid enum value for visibility field: %q", v)
+	}
+}
+
+const DefaultAccessSetting enums.AccessSetting = "ALL_GRANTS"
+
+// AccessSettingValidator is a validator for the "access_setting" field enum values. It is called by the builders before save.
+func AccessSettingValidator(as enums.AccessSetting) error {
+	switch as.String() {
+	case "ALL_GRANTS", "INDIVIDUAL_ONLY", "FULL_ONLY":
+		return nil
+	default:
+		return fmt.Errorf("trustcenterdochistory: invalid enum value for access_setting field: %q", as)
 	}
 }
 
@@ -260,6 +275,11 @@ func ByVisibility(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVisibility, opts...).ToFunc()
 }
 
+// ByAccessSetting orders the results by the access_setting field.
+func ByAccessSetting(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAccessSetting, opts...).ToFunc()
+}
+
 // ByStandardID orders the results by the standard_id field.
 func ByStandardID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStandardID, opts...).ToFunc()
@@ -284,4 +304,11 @@ var (
 	_ graphql.Marshaler = (*enums.TrustCenterDocumentVisibility)(nil)
 	// enums.TrustCenterDocumentVisibility must implement graphql.Unmarshaler.
 	_ graphql.Unmarshaler = (*enums.TrustCenterDocumentVisibility)(nil)
+)
+
+var (
+	// enums.AccessSetting must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.AccessSetting)(nil)
+	// enums.AccessSetting must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.AccessSetting)(nil)
 )

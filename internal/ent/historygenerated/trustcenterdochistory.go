@@ -62,6 +62,8 @@ type TrustCenterDocHistory struct {
 	WatermarkStatus enums.WatermarkStatus `json:"watermark_status,omitempty"`
 	// visibility of the document
 	Visibility enums.TrustCenterDocumentVisibility `json:"visibility,omitempty"`
+	// which access grants may cover the document while it is protected: full access grants, individual grants, or both
+	AccessSetting enums.AccessSetting `json:"access_setting,omitempty"`
 	// ID of the standard
 	StandardID   string `json:"standard_id,omitempty"`
 	selectValues sql.SelectValues
@@ -78,7 +80,7 @@ func (*TrustCenterDocHistory) scanValues(columns []string) ([]any, error) {
 			values[i] = new(history.OpType)
 		case trustcenterdochistory.FieldWatermarkingEnabled:
 			values[i] = new(sql.NullBool)
-		case trustcenterdochistory.FieldID, trustcenterdochistory.FieldRef, trustcenterdochistory.FieldCreatedBy, trustcenterdochistory.FieldUpdatedBy, trustcenterdochistory.FieldUpdatedByImpersonator, trustcenterdochistory.FieldDeletedBy, trustcenterdochistory.FieldTrustCenterDocKindName, trustcenterdochistory.FieldTrustCenterDocKindID, trustcenterdochistory.FieldTrustCenterID, trustcenterdochistory.FieldTitle, trustcenterdochistory.FieldFileID, trustcenterdochistory.FieldOriginalFileID, trustcenterdochistory.FieldWatermarkStatus, trustcenterdochistory.FieldVisibility, trustcenterdochistory.FieldStandardID:
+		case trustcenterdochistory.FieldID, trustcenterdochistory.FieldRef, trustcenterdochistory.FieldCreatedBy, trustcenterdochistory.FieldUpdatedBy, trustcenterdochistory.FieldUpdatedByImpersonator, trustcenterdochistory.FieldDeletedBy, trustcenterdochistory.FieldTrustCenterDocKindName, trustcenterdochistory.FieldTrustCenterDocKindID, trustcenterdochistory.FieldTrustCenterID, trustcenterdochistory.FieldTitle, trustcenterdochistory.FieldFileID, trustcenterdochistory.FieldOriginalFileID, trustcenterdochistory.FieldWatermarkStatus, trustcenterdochistory.FieldVisibility, trustcenterdochistory.FieldAccessSetting, trustcenterdochistory.FieldStandardID:
 			values[i] = new(sql.NullString)
 		case trustcenterdochistory.FieldHistoryTime, trustcenterdochistory.FieldCreatedAt, trustcenterdochistory.FieldUpdatedAt, trustcenterdochistory.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -228,6 +230,12 @@ func (_m *TrustCenterDocHistory) assignValues(columns []string, values []any) er
 			} else if value.Valid {
 				_m.Visibility = enums.TrustCenterDocumentVisibility(value.String)
 			}
+		case trustcenterdochistory.FieldAccessSetting:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field access_setting", values[i])
+			} else if value.Valid {
+				_m.AccessSetting = enums.AccessSetting(value.String)
+			}
 		case trustcenterdochistory.FieldStandardID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field standard_id", values[i])
@@ -335,6 +343,9 @@ func (_m *TrustCenterDocHistory) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("visibility=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Visibility))
+	builder.WriteString(", ")
+	builder.WriteString("access_setting=")
+	builder.WriteString(fmt.Sprintf("%v", _m.AccessSetting))
 	builder.WriteString(", ")
 	builder.WriteString("standard_id=")
 	builder.WriteString(_m.StandardID)

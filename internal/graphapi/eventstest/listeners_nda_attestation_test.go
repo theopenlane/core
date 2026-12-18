@@ -113,7 +113,10 @@ func TestNDAAttestationListener(t *testing.T) {
 		assert.Assert(t, signed.FileID != nil)
 		assert.Check(t, is.Equal(*tcOrg.NDAFileID, *signed.FileID))
 
-		signedDocCtx, _ := th.CreateAnonymousTrustCenterContextForSubject(trustCenter.ID, trustCenter.OwnerID, signed.ID, "")
+		// the signed request produced an access grant, the grant is what gives access
+		assert.Assert(t, signed.AccessGrantID != nil)
+
+		signedDocCtx := th.CreateAccessGrantContext(trustCenter.ID, trustCenter.OwnerID, *signed.AccessGrantID)
 
 		signerDocResp, err := suite.Client.API.GetTrustCenterDocByID(signedDocCtx, protectedDoc.ID)
 		assert.NilError(t, err)

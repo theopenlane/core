@@ -148,8 +148,20 @@ func TestMutationSubmitTrustCenterNDADocAccess(t *testing.T) {
 	assert.Assert(t, len(signedEmails) == 1, "expected one email with the signed PDF attachment")
 	assert.Assert(t, len(signedEmails[0].Attachments[0].Content) > 0, "expected non-empty PDF content in attachment")
 
-	// now, check that the anonymous user can query the protected doc's files
+	// the signed request produced an access grant, the emailed link carries a credential for it
+	signedRequest, err := suite.Client.DB.TrustCenterNDARequest.Get(th.SetInternalContext(tcOrg.Owner.UserCtx, suite.Client.DB), ndaRequestID)
+	assert.NilError(t, err)
+	assert.Assert(t, signedRequest.AccessGrantID != nil)
+
+	grantCtx := th.CreateAccessGrantContext(trustCenter.ID, trustCenter.OwnerID, *signedRequest.AccessGrantID)
+
+	// the signing identity is the request and no longer gives access to the protected doc's files
 	getTrustCenterDocResp, err = suite.Client.API.GetTrustCenterDocByID(anonCtx, trustCenterDocProtected.ID)
+	assert.NilError(t, err)
+	assert.Assert(t, getTrustCenterDocResp.TrustCenterDoc.OriginalFile == nil)
+
+	// now, check that the grantee can query the protected doc's files
+	getTrustCenterDocResp, err = suite.Client.API.GetTrustCenterDocByID(grantCtx, trustCenterDocProtected.ID)
 	assert.NilError(t, err)
 	assert.Assert(t, getTrustCenterDocResp.TrustCenterDoc.OriginalFile != nil)
 

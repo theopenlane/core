@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/theopenlane/core/common/models"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgranthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/actionplanhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmentpolicyhistory"
@@ -89,6 +90,39 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	accessgranthistory.Policy = privacy.NewPolicies(historyschema.AccessGrantHistory{})
+	accessgranthistory.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := accessgranthistory.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	accessgranthistoryInters := historyschema.AccessGrantHistory{}.Interceptors()
+	accessgranthistory.Interceptors[0] = accessgranthistoryInters[0]
+	accessgranthistoryFields := historyschema.AccessGrantHistory{}.Fields()
+	_ = accessgranthistoryFields
+	// accessgranthistoryDescHistoryTime is the schema descriptor for history_time field.
+	accessgranthistoryDescHistoryTime := accessgranthistoryFields[0].Descriptor()
+	// accessgranthistory.DefaultHistoryTime holds the default value on creation for the history_time field.
+	accessgranthistory.DefaultHistoryTime = accessgranthistoryDescHistoryTime.Default.(func() time.Time)
+	// accessgranthistoryDescCreatedAt is the schema descriptor for created_at field.
+	accessgranthistoryDescCreatedAt := accessgranthistoryFields[3].Descriptor()
+	// accessgranthistory.DefaultCreatedAt holds the default value on creation for the created_at field.
+	accessgranthistory.DefaultCreatedAt = accessgranthistoryDescCreatedAt.Default.(func() time.Time)
+	// accessgranthistoryDescUpdatedAt is the schema descriptor for updated_at field.
+	accessgranthistoryDescUpdatedAt := accessgranthistoryFields[4].Descriptor()
+	// accessgranthistory.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	accessgranthistory.DefaultUpdatedAt = accessgranthistoryDescUpdatedAt.Default.(func() time.Time)
+	// accessgranthistoryDescAgreementRequired is the schema descriptor for agreement_required field.
+	accessgranthistoryDescAgreementRequired := accessgranthistoryFields[21].Descriptor()
+	// accessgranthistory.DefaultAgreementRequired holds the default value on creation for the agreement_required field.
+	accessgranthistory.DefaultAgreementRequired = accessgranthistoryDescAgreementRequired.Default.(bool)
+	// accessgranthistoryDescID is the schema descriptor for id field.
+	accessgranthistoryDescID := accessgranthistoryFields[10].Descriptor()
+	// accessgranthistory.DefaultID holds the default value on creation for the id field.
+	accessgranthistory.DefaultID = accessgranthistoryDescID.Default.(func() string)
 	actionplanhistory.Policy = privacy.NewPolicies(historyschema.ActionPlanHistory{})
 	actionplanhistory.Hooks[0] = func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {

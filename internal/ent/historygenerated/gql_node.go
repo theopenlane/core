@@ -11,6 +11,7 @@ import (
 	"entgo.io/contrib/entgql"
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/hashicorp/go-multierror"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgranthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/actionplanhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmentpolicyhistory"
@@ -87,6 +88,11 @@ import (
 type Noder interface {
 	IsNode()
 }
+
+var accessgranthistoryImplementors = []string{"AccessGrantHistory", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*AccessGrantHistory) IsNode() {}
 
 var actionplanhistoryImplementors = []string{"ActionPlanHistory", "Node"}
 
@@ -496,6 +502,15 @@ func (c *Client) Noder(ctx context.Context, id string, opts ...NodeOption) (_ No
 
 func (c *Client) noder(ctx context.Context, table string, id string) (Noder, error) {
 	switch table {
+	case accessgranthistory.Table:
+		query := c.AccessGrantHistory.Query().
+			Where(accessgranthistory.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, accessgranthistoryImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
 	case actionplanhistory.Table:
 		query := c.ActionPlanHistory.Query().
 			Where(actionplanhistory.ID(id))
@@ -1199,6 +1214,22 @@ func (c *Client) noders(ctx context.Context, table string, ids []string) ([]Node
 		idmap[id] = append(idmap[id], &noders[i])
 	}
 	switch table {
+	case accessgranthistory.Table:
+		query := c.AccessGrantHistory.Query().
+			Where(accessgranthistory.IDIn(ids...))
+		query, err := query.CollectFields(ctx, accessgranthistoryImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
 	case actionplanhistory.Table:
 		query := c.ActionPlanHistory.Query().
 			Where(actionplanhistory.IDIn(ids...))

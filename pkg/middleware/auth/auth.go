@@ -26,10 +26,12 @@ import (
 	api "github.com/theopenlane/core/common/openapi"
 
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/personalaccesstoken"
+	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 	"github.com/theopenlane/core/v2/internal/oauthserver"
 	"github.com/theopenlane/core/v2/internal/ssoenforcement"
 	"github.com/theopenlane/core/v2/pkg/metrics"
@@ -180,6 +182,10 @@ func AuthenticateRequest(c echo.Context, conf *Options, validator tokens.Validat
 			// token carries exactly one of a trust center id or an assessment id
 			switch {
 			case claims.TrustCenterID != "" && claims.AssessmentID == "":
+				if err := verifyAccessGrant(reqCtx, conf, claims); err != nil {
+					return err
+				}
+
 				ctx := auth.WithCaller(c.Request().Context(), auth.NewTrustCenterCaller(claims.OrgID, claims.UserID, "Anonymous User", claims.Email))
 				ctx = auth.ActiveTrustCenterIDKey.Set(ctx, claims.TrustCenterID)
 				c.SetRequest(c.Request().WithContext(ctx))
@@ -775,3 +781,35 @@ var (
 
 	getOrgRoleFunc = getOrganizationRole
 )
+
+// verifyAccessGrant rejects a credential issued for an access grant unless that grant still gives access
+func verifyAccessGrant(ctx context.Context, conf *Options, claims *tokens.Claims) error {
+	grantID, ok := strings.CutPrefix(claims.UserID, authmanager.AnonAccessGrantJWTPrefix)
+	if !ok {
+		return nil
+	}
+
+	active, err := conf.DBClient.AccessGrant.Query().
+		Where(
+			accessgrant.ID(grantID),
+			accessgrant.TrustCenterID(claims.TrustCenterID),
+			accessgrant.OwnerID(claims.OrgID),
+			accessgrant.StatusEQ(enums.AccessGrantStatusActive),
+			accessgrant.Or(accessgrant.ExpiresAtIsNil(), accessgrant.ExpiresAtGT(time.Now())),
+		).
+		// choosing this to scope to the org but limit to read operations vs. using CapInternalOperation which carries mutation ability
+		Exist(auth.WithCaller(ctx, &auth.Caller{OrganizationID: claims.OrgID, Capabilities: auth.CapInternalRead}))
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to query for active access grant")
+
+		return err
+	}
+
+	if !active {
+		logx.FromContext(ctx).Error().Err(ErrAnonymousAccessNotAllowed).Msg("access grant is not active")
+
+		return ErrAnonymousAccessNotAllowed
+	}
+
+	return nil
+}

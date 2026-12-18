@@ -15,7 +15,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
-	gqlgenerated "github.com/theopenlane/core/v2/internal/graphapi/generated"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
 	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
@@ -236,8 +235,3 @@ func (r *queryResolver) ActionPlan(ctx context.Context, id string) (*generated.A
 
 	return res, nil
 }
-
-// Mutation returns gqlgenerated.MutationResolver implementation.
-func (r *Resolver) Mutation() gqlgenerated.MutationResolver { return &mutationResolver{r} }
-
-type mutationResolver struct{ *Resolver }

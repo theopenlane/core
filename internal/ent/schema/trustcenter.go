@@ -214,6 +214,11 @@ func (t TrustCenter) Edges() []ent.Edge {
 		}),
 		edgeToWithPagination(&edgeDefinition{
 			fromSchema:    t,
+			edgeSchema:    AccessGrant{},
+			cascadeDelete: "TrustCenter",
+		}),
+		edgeToWithPagination(&edgeDefinition{
+			fromSchema:    t,
 			name:          "faqs",
 			edgeSchema:    TrustCenterFAQ{},
 			cascadeDelete: "TrustCenter",

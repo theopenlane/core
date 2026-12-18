@@ -1,6 +1,7 @@
 mutation CreateBulkCSVTrustCenterNDARequest ($input: Upload!) {
 	createBulkCSVTrustCenterNDARequest(input: $input) {
 		trustCenterNDARequests {
+			accessGrantID
 			accessLevel
 			approvedAt
 			approvedByUserID
@@ -28,6 +29,7 @@ mutation CreateBulkCSVTrustCenterNDARequest ($input: Upload!) {
 mutation CreateBulkTrustCenterNDARequest ($input: [CreateTrustCenterNDARequestInput!]) {
 	createBulkTrustCenterNDARequest(input: $input) {
 		trustCenterNDARequests {
+			accessGrantID
 			accessLevel
 			approvedAt
 			approvedByUserID
@@ -55,6 +57,7 @@ mutation CreateBulkTrustCenterNDARequest ($input: [CreateTrustCenterNDARequestIn
 mutation CreateTrustCenterNDARequest ($input: CreateTrustCenterNDARequestInput!) {
 	createTrustCenterNDARequest(input: $input) {
 		trustCenterNDARequest {
+			accessGrantID
 			accessLevel
 			approvedAt
 			approvedByUserID
@@ -102,6 +105,7 @@ query GetAllTrustCenterNDARequests ($first: Int, $last: Int, $after: Cursor, $be
 		}
 		edges {
 			node {
+				accessGrantID
 				accessLevel
 				approvedAt
 				approvedByUserID
@@ -129,6 +133,7 @@ query GetAllTrustCenterNDARequests ($first: Int, $last: Int, $after: Cursor, $be
 }
 query GetTrustCenterNDARequestByID ($trustCenterNDARequestId: ID!) {
 	trustCenterNDARequest(id: $trustCenterNDARequestId) {
+		accessGrantID
 		accessLevel
 		approvedAt
 		approvedByUserID
@@ -163,6 +168,7 @@ query GetTrustCenterNDARequests ($first: Int, $last: Int, $after: Cursor, $befor
 		}
 		edges {
 			node {
+				accessGrantID
 				accessLevel
 				approvedAt
 				approvedByUserID
@@ -196,6 +202,7 @@ mutation RequestNewTrustCenterToken ($email: String!) {
 mutation UpdateTrustCenterNDARequest ($updateTrustCenterNDARequestId: ID!, $input: UpdateTrustCenterNDARequestInput!) {
 	updateTrustCenterNDARequest(id: $updateTrustCenterNDARequestId, input: $input) {
 		trustCenterNDARequest {
+			accessGrantID
 			accessLevel
 			approvedAt
 			approvedByUserID

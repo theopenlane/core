@@ -288,6 +288,7 @@ func (o Organization) Edges() []ent.Edge {
 		hiddenOwnerEdge(o, CheckResult{}),
 		hiddenOwnerEdge(o, ShareLink{}),
 		hiddenOwnerEdge(o, ShareLinkAccessEvent{}),
+		hiddenOwnerEdge(o, AccessGrant{}),
 	}
 }
 

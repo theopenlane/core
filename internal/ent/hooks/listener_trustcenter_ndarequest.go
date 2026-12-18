@@ -16,6 +16,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/contact"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
@@ -121,6 +122,10 @@ func handleNDARequestApproval(inv entityops.Invocation, payload entityops.Mutati
 	switch req.Status {
 	// requested status is the default case and we still fall in here if auto approval is not turned on
 	case enums.TrustCenterNDARequestStatusRequested, enums.TrustCenterNDARequestStatusApproved:
+		// a request that was signed before is approved to restore its access grant, there is nothing to sign
+		if req.SignedAt != nil {
+			return nil
+		}
 
 		err := sendSystemEmail(inv.Context, emaildef.TCNDARequestOp.Name(), emaildef.TrustCenterNDARequestEmail{
 			Email:         req.Email,
@@ -154,9 +159,14 @@ func handleNDARequestApproval(inv entityops.Invocation, payload entityops.Mutati
 
 	case enums.TrustCenterNDARequestStatusSigned:
 
+		// the link carries a credential for the access grant, a signed request without one gives no access
+		if req.AccessGrantID == nil {
+			return nil
+		}
+
 		err := sendSystemEmail(inv.Context, emaildef.TCAuthOp.Name(), emaildef.TrustCenterAuthEmail{
 			Email:         req.Email,
-			RequestID:     req.ID,
+			AccessGrantID: *req.AccessGrantID,
 			TrustCenterID: req.TrustCenterID,
 		})
 
@@ -197,7 +207,18 @@ func processApproval(ctx context.Context, client *generated.Client, request *gen
 		return nil, err
 	}
 
-	if !setting.NdaApprovalRequired {
+	// a document that is excluded from full access grants is only released by a person
+	restricted, err := client.TrustCenterDoc.Query().
+		Where(
+			trustcenterdoc.HasTrustCenterNdaRequestsWith(trustcenterndarequest.ID(request.ID)),
+			trustcenterdoc.AccessSettingEQ(enums.AccessSettingIndividualOnly),
+		).
+		Exist(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if !setting.NdaApprovalRequired && !restricted {
 		return request, nil
 	}
 
@@ -207,7 +228,7 @@ func processApproval(ctx context.Context, client *generated.Client, request *gen
 
 	status := enums.TrustCenterNDARequestStatusNeedsApproval
 
-	if setting.EnableAutoApproval {
+	if setting.EnableAutoApproval && !restricted {
 		ok, err = evaluateRules(ctx, client, request, rules)
 		if err != nil {
 			return nil, err

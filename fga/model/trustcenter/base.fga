@@ -20,6 +20,14 @@ type trust_center
     # trust_center specific permissions, used for child objects such as trust_center_docs that need to check for nda_signed
     define nda_signed: [user]
 
+    # every access grant that belongs to the trust center, and the people holding an active one
+    define grant: [access_grant]
+    define grantee: grantee from grant
+
+    # access grants that cover every document included in full access grants
+    define all_documents_grant: [access_grant]
+    define all_documents_grantee: grantee from all_documents_grant
+
     # parent permissions derived based on `crud` permissions or parents
     define parent_editor: can_edit from parent_context or can_edit_trust_center from parent_context
     define parent_viewer: can_view from parent_context or can_view_trust_center from parent_context
@@ -107,7 +115,7 @@ type trust_center_doc
   relations
     # base permissions - these should all be derived permissions except public tuples
     # wildcard to allow public trust center documents to be viewed by all users vs
-    # protected documents that require nda_signed
+    # protected documents that require an access grant
     define can_view: [user:*, service:*] or (viewer but not blocked)
     define can_edit: (editor but not blocked) or can_delete
     define can_delete: (editor but not blocked)
@@ -128,8 +136,18 @@ type trust_center_doc
     # in order to allow anon users to get the doc name, but not the file without the nda signed need a separate definition
     define public_viewer: parent_viewer from parent
 
-    # specific for trust center doc inheritance
+    # tuples written before access grants existed, honoured until each one is converted to an access grant
     define nda_signed: nda_signed from parent
+
+    # a grant covers the document when it names the document, or when it covers all documents and the
+    # document is included in full access grants; both paths resolve through the document's own trust
+    # center, so a grant linked to a document of another trust center gives nothing
+    # both flags are only written while the document is protected: individually_grantable unless the
+    # document is limited to full access grants, full_grant_included unless it is excluded from them
+    define grant_parent: [access_grant]
+    define individually_grantable: [user:*]
+    define full_grant_included: [user:*]
+    define grantee: (grantee from grant_parent and grantee from parent and individually_grantable) or (all_documents_grantee from parent and full_grant_included)
 
 type trust_center_entity
   relations
@@ -206,5 +224,3 @@ type trust_center_watermark_config
     # anonymous users should not be able to view this information.
     define parent_viewer: parent_viewer from parent
     define parent: [trust_center]
-
-

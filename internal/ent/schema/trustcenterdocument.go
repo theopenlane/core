@@ -84,6 +84,10 @@ func (TrustCenterDoc) Fields() []ent.Field {
 			Default(enums.TrustCenterDocumentVisibilityNotVisible.String()).
 			Optional().
 			Comment("visibility of the document"),
+		field.Enum("access_setting").
+			GoType(enums.AccessSetting("")).
+			Default(enums.AccessSettingAllGrants.String()).
+			Comment("which access grants may cover the document while it is protected: full access grants, individual grants, or both"),
 		field.String("standard_id").
 			Comment("ID of the standard").
 			Optional(),
@@ -137,6 +141,22 @@ func (t TrustCenterDoc) Edges() []ent.Edge {
 			comment:       "the file containing the document content, pre watermarking",
 			cascadeDelete: "TrustCenterDoc",
 		}),
+		edgeFromWithPagination(&edgeDefinition{
+			fromSchema: t,
+			edgeSchema: AccessGrant{},
+			comment:    "the access grants that name the document",
+			annotations: []schema.Annotation{
+				entgql.Skip(entgql.SkipAll),
+			},
+		}),
+		edgeFromWithPagination(&edgeDefinition{
+			fromSchema: t,
+			edgeSchema: TrustCenterNDARequest{},
+			comment:    "the NDA requests that asked for the document",
+			annotations: []schema.Annotation{
+				entgql.Skip(entgql.SkipAll),
+			},
+		}),
 	}
 }
 
@@ -145,6 +165,7 @@ func (TrustCenterDoc) Hooks() []ent.Hook {
 	return []ent.Hook{
 		hooks.HookCreateTrustCenterDoc(),
 		hooks.HookUpdateTrustCenterDoc(),
+		hooks.HookTrustCenterDocGrantAccess(),
 	}
 }
 

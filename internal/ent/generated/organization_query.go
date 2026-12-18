@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -112,6 +113,7 @@ type OrganizationQuery struct {
 	order                                       []organization.OrderOption
 	inters                                      []Interceptor
 	predicates                                  []predicate.Organization
+	withAccessGrantCreators                     *GroupQuery
 	withActionPlanCreators                      *GroupQuery
 	withAPITokenCreators                        *GroupQuery
 	withAssessmentCreators                      *GroupQuery
@@ -281,9 +283,11 @@ type OrganizationQuery struct {
 	withCheckResults                            *CheckResultQuery
 	withShareLinks                              *ShareLinkQuery
 	withShareLinkAccessEvents                   *ShareLinkAccessEventQuery
+	withAccessGrants                            *AccessGrantQuery
 	withMembers                                 *OrgMembershipQuery
 	loadTotal                                   []func(context.Context, []*Organization) error
 	modifiers                                   []func(*sql.Selector)
+	withNamedAccessGrantCreators                map[string]*GroupQuery
 	withNamedActionPlanCreators                 map[string]*GroupQuery
 	withNamedAPITokenCreators                   map[string]*GroupQuery
 	withNamedAssessmentCreators                 map[string]*GroupQuery
@@ -449,6 +453,7 @@ type OrganizationQuery struct {
 	withNamedCheckResults                       map[string]*CheckResultQuery
 	withNamedShareLinks                         map[string]*ShareLinkQuery
 	withNamedShareLinkAccessEvents              map[string]*ShareLinkAccessEventQuery
+	withNamedAccessGrants                       map[string]*AccessGrantQuery
 	withNamedMembers                            map[string]*OrgMembershipQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -484,6 +489,28 @@ func (_q *OrganizationQuery) Unique(unique bool) *OrganizationQuery {
 func (_q *OrganizationQuery) Order(o ...organization.OrderOption) *OrganizationQuery {
 	_q.order = append(_q.order, o...)
 	return _q
+}
+
+// QueryAccessGrantCreators chains the current query on the "access_grant_creators" edge.
+func (_q *OrganizationQuery) QueryAccessGrantCreators() *GroupQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.AccessGrantCreatorsTable, organization.AccessGrantCreatorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
 }
 
 // QueryActionPlanCreators chains the current query on the "action_plan_creators" edge.
@@ -4204,6 +4231,28 @@ func (_q *OrganizationQuery) QueryShareLinkAccessEvents() *ShareLinkAccessEventQ
 	return query
 }
 
+// QueryAccessGrants chains the current query on the "access_grants" edge.
+func (_q *OrganizationQuery) QueryAccessGrants() *AccessGrantQuery {
+	query := (&AccessGrantClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(accessgrant.Table, accessgrant.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.AccessGrantsTable, organization.AccessGrantsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryMembers chains the current query on the "members" edge.
 func (_q *OrganizationQuery) QueryMembers() *OrgMembershipQuery {
 	query := (&OrgMembershipClient{config: _q.config}).Query()
@@ -4418,6 +4467,7 @@ func (_q *OrganizationQuery) Clone() *OrganizationQuery {
 		order:                                  append([]organization.OrderOption{}, _q.order...),
 		inters:                                 append([]Interceptor{}, _q.inters...),
 		predicates:                             append([]predicate.Organization{}, _q.predicates...),
+		withAccessGrantCreators:                _q.withAccessGrantCreators.Clone(),
 		withActionPlanCreators:                 _q.withActionPlanCreators.Clone(),
 		withAPITokenCreators:                   _q.withAPITokenCreators.Clone(),
 		withAssessmentCreators:                 _q.withAssessmentCreators.Clone(),
@@ -4587,12 +4637,24 @@ func (_q *OrganizationQuery) Clone() *OrganizationQuery {
 		withCheckResults:                       _q.withCheckResults.Clone(),
 		withShareLinks:                         _q.withShareLinks.Clone(),
 		withShareLinkAccessEvents:              _q.withShareLinkAccessEvents.Clone(),
+		withAccessGrants:                       _q.withAccessGrants.Clone(),
 		withMembers:                            _q.withMembers.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
 		modifiers: append([]func(*sql.Selector){}, _q.modifiers...),
 	}
+}
+
+// WithAccessGrantCreators tells the query-builder to eager-load the nodes that are connected to
+// the "access_grant_creators" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithAccessGrantCreators(opts ...func(*GroupQuery)) *OrganizationQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAccessGrantCreators = query
+	return _q
 }
 
 // WithActionPlanCreators tells the query-builder to eager-load the nodes that are connected to
@@ -6454,6 +6516,17 @@ func (_q *OrganizationQuery) WithShareLinkAccessEvents(opts ...func(*ShareLinkAc
 	return _q
 }
 
+// WithAccessGrants tells the query-builder to eager-load the nodes that are connected to
+// the "access_grants" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithAccessGrants(opts ...func(*AccessGrantQuery)) *OrganizationQuery {
+	query := (&AccessGrantClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAccessGrants = query
+	return _q
+}
+
 // WithMembers tells the query-builder to eager-load the nodes that are connected to
 // the "members" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *OrganizationQuery) WithMembers(opts ...func(*OrgMembershipQuery)) *OrganizationQuery {
@@ -6549,7 +6622,8 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	var (
 		nodes       = []*Organization{}
 		_spec       = _q.querySpec()
-		loadedTypes = [170]bool{
+		loadedTypes = [172]bool{
+			_q.withAccessGrantCreators != nil,
 			_q.withActionPlanCreators != nil,
 			_q.withAPITokenCreators != nil,
 			_q.withAssessmentCreators != nil,
@@ -6719,6 +6793,7 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			_q.withCheckResults != nil,
 			_q.withShareLinks != nil,
 			_q.withShareLinkAccessEvents != nil,
+			_q.withAccessGrants != nil,
 			_q.withMembers != nil,
 		}
 	)
@@ -6742,6 +6817,13 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	}
 	if len(nodes) == 0 {
 		return nodes, nil
+	}
+	if query := _q.withAccessGrantCreators; query != nil {
+		if err := _q.loadAccessGrantCreators(ctx, query, nodes,
+			func(n *Organization) { n.Edges.AccessGrantCreators = []*Group{} },
+			func(n *Organization, e *Group) { n.Edges.AccessGrantCreators = append(n.Edges.AccessGrantCreators, e) }); err != nil {
+			return nil, err
+		}
 	}
 	if query := _q.withActionPlanCreators; query != nil {
 		if err := _q.loadActionPlanCreators(ctx, query, nodes,
@@ -8042,10 +8124,24 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
+	if query := _q.withAccessGrants; query != nil {
+		if err := _q.loadAccessGrants(ctx, query, nodes,
+			func(n *Organization) { n.Edges.AccessGrants = []*AccessGrant{} },
+			func(n *Organization, e *AccessGrant) { n.Edges.AccessGrants = append(n.Edges.AccessGrants, e) }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withMembers; query != nil {
 		if err := _q.loadMembers(ctx, query, nodes,
 			func(n *Organization) { n.Edges.Members = []*OrgMembership{} },
 			func(n *Organization, e *OrgMembership) { n.Edges.Members = append(n.Edges.Members, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedAccessGrantCreators {
+		if err := _q.loadAccessGrantCreators(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedAccessGrantCreators(name) },
+			func(n *Organization, e *Group) { n.appendNamedAccessGrantCreators(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -9206,6 +9302,13 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
+	for name, query := range _q.withNamedAccessGrants {
+		if err := _q.loadAccessGrants(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedAccessGrants(name) },
+			func(n *Organization, e *AccessGrant) { n.appendNamedAccessGrants(name, e) }); err != nil {
+			return nil, err
+		}
+	}
 	for name, query := range _q.withNamedMembers {
 		if err := _q.loadMembers(ctx, query, nodes,
 			func(n *Organization) { n.appendNamedMembers(name) },
@@ -9221,6 +9324,37 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	return nodes, nil
 }
 
+func (_q *OrganizationQuery) loadAccessGrantCreators(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.Group(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.AccessGrantCreatorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.organization_access_grant_creators
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "organization_access_grant_creators" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "organization_access_grant_creators" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *OrganizationQuery) loadActionPlanCreators(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Organization)
@@ -14521,6 +14655,36 @@ func (_q *OrganizationQuery) loadShareLinkAccessEvents(ctx context.Context, quer
 	}
 	return nil
 }
+func (_q *OrganizationQuery) loadAccessGrants(ctx context.Context, query *AccessGrantQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *AccessGrant)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(accessgrant.FieldOwnerID)
+	}
+	query.Where(predicate.AccessGrant(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.AccessGrantsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.OwnerID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "owner_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *OrganizationQuery) loadMembers(ctx context.Context, query *OrgMembershipQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *OrgMembership)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Organization)
@@ -14650,6 +14814,20 @@ func (_q *OrganizationQuery) sqlQuery(ctx context.Context) *sql.Selector {
 func (_q *OrganizationQuery) Modify(modifiers ...func(s *sql.Selector)) *OrganizationSelect {
 	_q.modifiers = append(_q.modifiers, modifiers...)
 	return _q.Select()
+}
+
+// WithNamedAccessGrantCreators tells the query-builder to eager-load the nodes that are connected to the "access_grant_creators"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithNamedAccessGrantCreators(name string, opts ...func(*GroupQuery)) *OrganizationQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedAccessGrantCreators == nil {
+		_q.withNamedAccessGrantCreators = make(map[string]*GroupQuery)
+	}
+	_q.withNamedAccessGrantCreators[name] = query
+	return _q
 }
 
 // WithNamedActionPlanCreators tells the query-builder to eager-load the nodes that are connected to the "action_plan_creators"
@@ -16959,6 +17137,20 @@ func (_q *OrganizationQuery) WithNamedShareLinkAccessEvents(name string, opts ..
 		_q.withNamedShareLinkAccessEvents = make(map[string]*ShareLinkAccessEventQuery)
 	}
 	_q.withNamedShareLinkAccessEvents[name] = query
+	return _q
+}
+
+// WithNamedAccessGrants tells the query-builder to eager-load the nodes that are connected to the "access_grants"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithNamedAccessGrants(name string, opts ...func(*AccessGrantQuery)) *OrganizationQuery {
+	query := (&AccessGrantClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedAccessGrants == nil {
+		_q.withNamedAccessGrants = make(map[string]*AccessGrantQuery)
+	}
+	_q.withNamedAccessGrants[name] = query
 	return _q
 }
 

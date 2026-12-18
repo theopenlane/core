@@ -280,6 +280,20 @@ func (_c *TrustCenterDocHistoryCreate) SetNillableVisibility(v *enums.TrustCente
 	return _c
 }
 
+// SetAccessSetting sets the "access_setting" field.
+func (_c *TrustCenterDocHistoryCreate) SetAccessSetting(v enums.AccessSetting) *TrustCenterDocHistoryCreate {
+	_c.mutation.SetAccessSetting(v)
+	return _c
+}
+
+// SetNillableAccessSetting sets the "access_setting" field if the given value is not nil.
+func (_c *TrustCenterDocHistoryCreate) SetNillableAccessSetting(v *enums.AccessSetting) *TrustCenterDocHistoryCreate {
+	if v != nil {
+		_c.SetAccessSetting(*v)
+	}
+	return _c
+}
+
 // SetStandardID sets the "standard_id" field.
 func (_c *TrustCenterDocHistoryCreate) SetStandardID(v string) *TrustCenterDocHistoryCreate {
 	_c.mutation.SetStandardID(v)
@@ -378,6 +392,10 @@ func (_c *TrustCenterDocHistoryCreate) defaults() error {
 		v := trustcenterdochistory.DefaultVisibility
 		_c.mutation.SetVisibility(v)
 	}
+	if _, ok := _c.mutation.AccessSetting(); !ok {
+		v := trustcenterdochistory.DefaultAccessSetting
+		_c.mutation.SetAccessSetting(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		if trustcenterdochistory.DefaultID == nil {
 			return fmt.Errorf("historygenerated: uninitialized trustcenterdochistory.DefaultID (forgotten import historygenerated/runtime?)")
@@ -412,6 +430,14 @@ func (_c *TrustCenterDocHistoryCreate) check() error {
 	if v, ok := _c.mutation.Visibility(); ok {
 		if err := trustcenterdochistory.VisibilityValidator(v); err != nil {
 			return &ValidationError{Name: "visibility", err: fmt.Errorf(`historygenerated: validator failed for field "TrustCenterDocHistory.visibility": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.AccessSetting(); !ok {
+		return &ValidationError{Name: "access_setting", err: errors.New(`historygenerated: missing required field "TrustCenterDocHistory.access_setting"`)}
+	}
+	if v, ok := _c.mutation.AccessSetting(); ok {
+		if err := trustcenterdochistory.AccessSettingValidator(v); err != nil {
+			return &ValidationError{Name: "access_setting", err: fmt.Errorf(`historygenerated: validator failed for field "TrustCenterDocHistory.access_setting": %w`, err)}
 		}
 	}
 	return nil
@@ -528,6 +554,10 @@ func (_c *TrustCenterDocHistoryCreate) createSpec() (*TrustCenterDocHistory, *sq
 	if value, ok := _c.mutation.Visibility(); ok {
 		_spec.SetField(trustcenterdochistory.FieldVisibility, field.TypeEnum, value)
 		_node.Visibility = value
+	}
+	if value, ok := _c.mutation.AccessSetting(); ok {
+		_spec.SetField(trustcenterdochistory.FieldAccessSetting, field.TypeEnum, value)
+		_node.AccessSetting = value
 	}
 	if value, ok := _c.mutation.StandardID(); ok {
 		_spec.SetField(trustcenterdochistory.FieldStandardID, field.TypeString, value)
