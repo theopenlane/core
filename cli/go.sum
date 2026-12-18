@@ -209,8 +209,7 @@ github.com/theopenlane/core/common v1.2.5 h1:k8dOIWijFrJyld/tg2gqdJhwWOBN8Jgk6BB
 github.com/theopenlane/core/common v1.2.5/go.mod h1:YGbuSlnZeFbzgkq6GDwC23EfOrcs2Y0qBtotNGfyg5w=
 github.com/theopenlane/core/v2 v2.21.10 h1:umCp9mgyo/bhqIlh+IE0VpCFUYRbBZP6foZXu5acr94=
 github.com/theopenlane/core/v2 v2.21.10/go.mod h1:uJjUbOAUl8aWfCdNcyMm1DjYeqftqGE6VmkTODCSu0c=
-github.com/theopenlane/echox v0.3.0 h1:uwOKEw+r1utGQoOR6dZQqAVuY5j8TcasqnTwO5+rMsA=
-github.com/theopenlane/echox v0.3.0/go.mod h1:yTrXnj7s3VNIg0FCvB7Dut2Elr+LqJKU/nruxx1E1cM=
+github.com/theopenlane/echox v0.4.1 h1:CSzFRSp+gjnL9WslKuIAlRh18nRCSo4qVcBLD8dGMVk=
 github.com/theopenlane/go-client v0.17.5 h1:wQoNQ6OhLlYWZbaMBZ6YCRnNVMEvEaxZx1L9Uc+Ep04=
 github.com/theopenlane/go-client v0.17.5/go.mod h1:/NUO+9EFhe/1DK71F6XNBUIYfTGkPjtCinyqjnyNRtI=
 github.com/theopenlane/httpsling v0.3.0 h1:Bad0dGdqCqAB8UVDyVo+YCevzRvGHhmkK22F7T3pXtY=
