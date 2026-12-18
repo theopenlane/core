@@ -6,6 +6,7 @@ import (
 	"errors"
 	"strings"
 
+	"entgo.io/ent"
 	"entgo.io/ent/privacy"
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/rs/zerolog/log"
@@ -102,6 +103,56 @@ func IsSelfAccessType(objectType string) bool {
 	return selfAccessTypes[objectType]
 }
 
+// checkObjectIDsAccess verifies that the caller has access to all provided objects.
+func checkObjectIDsAccess(ctx context.Context, authz *fgax.Client, caller *auth.Caller, objectType fgax.Kind, relation string, objectIDs []string) error {
+	seen := make(map[string]struct{}, len(objectIDs))
+	uniqueIDs := make([]string, 0, len(objectIDs))
+
+	for _, id := range objectIDs {
+		if id == "" {
+			continue
+		}
+
+		if _, ok := seen[id]; ok {
+			continue
+		}
+
+		seen[id] = struct{}{}
+		uniqueIDs = append(uniqueIDs, id)
+	}
+
+	if len(uniqueIDs) == 0 {
+		log.Error().Str("object_type", string(objectType)).Str("relation", relation).Msg("no object ids found for access check, denying")
+
+		return ErrPermissionDenied
+	}
+
+	orgContext := newOrganizationContextKey(caller.SubjectEmail)
+	checks := make([]fgax.AccessCheck, 0, len(uniqueIDs))
+
+	for _, id := range uniqueIDs {
+		checks = append(checks, fgax.AccessCheck{
+			Relation:    relation,
+			ObjectType:  objectType,
+			ObjectID:    id,
+			SubjectType: caller.SubjectType(),
+			SubjectID:   caller.SubjectID,
+			Context:     orgContext,
+		})
+	}
+
+	log.Debug().Interface("access_checks", checks).Msg("checking relationship tuples")
+
+	allowedIDs, err := authz.BatchCheckObjectAccess(ctx, checks)
+	if err == nil && len(allowedIDs) == len(uniqueIDs) {
+		return privacy.Allow
+	}
+
+	log.Error().Err(err).Str("object_type", string(objectType)).Str("relation", relation).Int("requested", len(uniqueIDs)).Int("allowed", len(allowedIDs)).Msg("access denied")
+
+	return ErrPermissionDenied
+}
+
 func (q *ActionPlanQuery) CheckAccess(ctx context.Context) error {
 	// internal reads bypass the access check, which also stops the nested lookup below from recursing
 	if auth.IsInternalReadRequest(ctx) {
@@ -165,7 +216,7 @@ func (q *ActionPlanQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *ActionPlanMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -174,14 +225,36 @@ func (m *ActionPlanMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -190,26 +263,7 @@ func (m *ActionPlanMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "action_plan",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "action_plan", fgax.CanEdit, objectIDs)
 }
 
 func (m *ActionPlanMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -220,39 +274,49 @@ func (m *ActionPlanMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "action_plan",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "action_plan", fgax.CanDelete, objectIDs)
 }
 
 func (q *AssessmentQuery) CheckAccess(ctx context.Context) error {
@@ -318,7 +382,7 @@ func (q *AssessmentQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *AssessmentMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -327,14 +391,36 @@ func (m *AssessmentMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -343,26 +429,7 @@ func (m *AssessmentMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "assessment",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "assessment", fgax.CanEdit, objectIDs)
 }
 
 func (m *AssessmentMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -373,39 +440,49 @@ func (m *AssessmentMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "assessment",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "assessment", fgax.CanDelete, objectIDs)
 }
 
 func (q *AssessmentResponseQuery) CheckAccess(ctx context.Context) error {
@@ -471,7 +548,7 @@ func (q *AssessmentResponseQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *AssessmentResponseMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -480,14 +557,36 @@ func (m *AssessmentResponseMutation) CheckAccessForEdit(ctx context.Context) err
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -496,26 +595,7 @@ func (m *AssessmentResponseMutation) CheckAccessForEdit(ctx context.Context) err
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "assessment_response",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "assessment_response", fgax.CanEdit, objectIDs)
 }
 
 func (m *AssessmentResponseMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -526,39 +606,49 @@ func (m *AssessmentResponseMutation) CheckAccessForDelete(ctx context.Context) e
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "assessment_response",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "assessment_response", fgax.CanDelete, objectIDs)
 }
 
 func (q *AssetQuery) CheckAccess(ctx context.Context) error {
@@ -624,7 +714,7 @@ func (q *AssetQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *AssetMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -633,14 +723,36 @@ func (m *AssetMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -649,26 +761,7 @@ func (m *AssetMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "asset",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "asset", fgax.CanEdit, objectIDs)
 }
 
 func (m *AssetMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -679,39 +772,49 @@ func (m *AssetMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "asset",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "asset", fgax.CanDelete, objectIDs)
 }
 
 func (q *CampaignQuery) CheckAccess(ctx context.Context) error {
@@ -777,7 +880,7 @@ func (q *CampaignQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *CampaignMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -786,14 +889,36 @@ func (m *CampaignMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -802,26 +927,7 @@ func (m *CampaignMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "campaign",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "campaign", fgax.CanEdit, objectIDs)
 }
 
 func (m *CampaignMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -832,39 +938,49 @@ func (m *CampaignMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "campaign",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "campaign", fgax.CanDelete, objectIDs)
 }
 
 func (q *CampaignTargetQuery) CheckAccess(ctx context.Context) error {
@@ -930,7 +1046,7 @@ func (q *CampaignTargetQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *CampaignTargetMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -939,14 +1055,36 @@ func (m *CampaignTargetMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -955,26 +1093,7 @@ func (m *CampaignTargetMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "campaign_target",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "campaign_target", fgax.CanEdit, objectIDs)
 }
 
 func (m *CampaignTargetMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -985,39 +1104,49 @@ func (m *CampaignTargetMutation) CheckAccessForDelete(ctx context.Context) error
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "campaign_target",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "campaign_target", fgax.CanDelete, objectIDs)
 }
 
 func (q *CheckResultQuery) CheckAccess(ctx context.Context) error {
@@ -1083,7 +1212,7 @@ func (q *CheckResultQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *CheckResultMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -1092,14 +1221,36 @@ func (m *CheckResultMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -1108,26 +1259,7 @@ func (m *CheckResultMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "check_result",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "check_result", fgax.CanEdit, objectIDs)
 }
 
 func (m *CheckResultMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -1138,39 +1270,49 @@ func (m *CheckResultMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "check_result",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "check_result", fgax.CanDelete, objectIDs)
 }
 
 func (q *ControlQuery) CheckAccess(ctx context.Context) error {
@@ -1236,7 +1378,7 @@ func (q *ControlQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *ControlMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -1245,14 +1387,36 @@ func (m *ControlMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -1261,26 +1425,7 @@ func (m *ControlMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "control",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "control", fgax.CanEdit, objectIDs)
 }
 
 func (m *ControlMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -1291,39 +1436,49 @@ func (m *ControlMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "control",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "control", fgax.CanDelete, objectIDs)
 }
 
 func (q *ControlImplementationQuery) CheckAccess(ctx context.Context) error {
@@ -1389,7 +1544,7 @@ func (q *ControlImplementationQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *ControlImplementationMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -1398,14 +1553,36 @@ func (m *ControlImplementationMutation) CheckAccessForEdit(ctx context.Context) 
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -1414,26 +1591,7 @@ func (m *ControlImplementationMutation) CheckAccessForEdit(ctx context.Context) 
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "control_implementation",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "control_implementation", fgax.CanEdit, objectIDs)
 }
 
 func (m *ControlImplementationMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -1444,39 +1602,49 @@ func (m *ControlImplementationMutation) CheckAccessForDelete(ctx context.Context
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "control_implementation",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "control_implementation", fgax.CanDelete, objectIDs)
 }
 
 func (q *ControlObjectiveQuery) CheckAccess(ctx context.Context) error {
@@ -1542,7 +1710,7 @@ func (q *ControlObjectiveQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *ControlObjectiveMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -1551,14 +1719,36 @@ func (m *ControlObjectiveMutation) CheckAccessForEdit(ctx context.Context) error
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -1567,26 +1757,7 @@ func (m *ControlObjectiveMutation) CheckAccessForEdit(ctx context.Context) error
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "control_objective",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "control_objective", fgax.CanEdit, objectIDs)
 }
 
 func (m *ControlObjectiveMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -1597,39 +1768,49 @@ func (m *ControlObjectiveMutation) CheckAccessForDelete(ctx context.Context) err
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "control_objective",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "control_objective", fgax.CanDelete, objectIDs)
 }
 
 func (q *DiscussionQuery) CheckAccess(ctx context.Context) error {
@@ -1695,7 +1876,7 @@ func (q *DiscussionQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *DiscussionMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -1704,14 +1885,36 @@ func (m *DiscussionMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -1720,26 +1923,7 @@ func (m *DiscussionMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "discussion",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "discussion", fgax.CanEdit, objectIDs)
 }
 
 func (m *DiscussionMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -1750,39 +1934,49 @@ func (m *DiscussionMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "discussion",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "discussion", fgax.CanDelete, objectIDs)
 }
 
 func (q *DocumentDataQuery) CheckAccess(ctx context.Context) error {
@@ -1848,7 +2042,7 @@ func (q *DocumentDataQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *DocumentDataMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -1857,14 +2051,36 @@ func (m *DocumentDataMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -1873,26 +2089,7 @@ func (m *DocumentDataMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "document_data",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "document_data", fgax.CanEdit, objectIDs)
 }
 
 func (m *DocumentDataMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -1903,39 +2100,49 @@ func (m *DocumentDataMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "document_data",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "document_data", fgax.CanDelete, objectIDs)
 }
 
 func (q *EmailTemplateQuery) CheckAccess(ctx context.Context) error {
@@ -2001,7 +2208,7 @@ func (q *EmailTemplateQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *EmailTemplateMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -2010,14 +2217,36 @@ func (m *EmailTemplateMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -2026,26 +2255,7 @@ func (m *EmailTemplateMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "email_template",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "email_template", fgax.CanEdit, objectIDs)
 }
 
 func (m *EmailTemplateMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -2056,39 +2266,49 @@ func (m *EmailTemplateMutation) CheckAccessForDelete(ctx context.Context) error 
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "email_template",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "email_template", fgax.CanDelete, objectIDs)
 }
 
 func (q *EntityQuery) CheckAccess(ctx context.Context) error {
@@ -2154,7 +2374,7 @@ func (q *EntityQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *EntityMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -2163,14 +2383,36 @@ func (m *EntityMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -2179,26 +2421,7 @@ func (m *EntityMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "entity",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "entity", fgax.CanEdit, objectIDs)
 }
 
 func (m *EntityMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -2209,39 +2432,49 @@ func (m *EntityMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "entity",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "entity", fgax.CanDelete, objectIDs)
 }
 
 func (q *EvidenceQuery) CheckAccess(ctx context.Context) error {
@@ -2307,7 +2540,7 @@ func (q *EvidenceQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *EvidenceMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -2316,14 +2549,36 @@ func (m *EvidenceMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -2332,26 +2587,7 @@ func (m *EvidenceMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "evidence",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "evidence", fgax.CanEdit, objectIDs)
 }
 
 func (m *EvidenceMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -2362,39 +2598,49 @@ func (m *EvidenceMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "evidence",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "evidence", fgax.CanDelete, objectIDs)
 }
 
 func (q *FileQuery) CheckAccess(ctx context.Context) error {
@@ -2460,7 +2706,7 @@ func (q *FileQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *FileMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -2469,14 +2715,36 @@ func (m *FileMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -2485,26 +2753,7 @@ func (m *FileMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "file",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "file", fgax.CanEdit, objectIDs)
 }
 
 func (m *FileMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -2515,39 +2764,49 @@ func (m *FileMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "file",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "file", fgax.CanDelete, objectIDs)
 }
 
 func (q *FindingQuery) CheckAccess(ctx context.Context) error {
@@ -2613,7 +2872,7 @@ func (q *FindingQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *FindingMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -2622,14 +2881,36 @@ func (m *FindingMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -2638,26 +2919,7 @@ func (m *FindingMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "finding",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "finding", fgax.CanEdit, objectIDs)
 }
 
 func (m *FindingMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -2668,39 +2930,49 @@ func (m *FindingMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "finding",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "finding", fgax.CanDelete, objectIDs)
 }
 
 func (q *GroupQuery) CheckAccess(ctx context.Context) error {
@@ -2766,7 +3038,7 @@ func (q *GroupQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *GroupMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -2775,14 +3047,36 @@ func (m *GroupMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -2791,26 +3085,7 @@ func (m *GroupMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "group",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "group", fgax.CanEdit, objectIDs)
 }
 
 func (m *GroupMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -2821,39 +3096,49 @@ func (m *GroupMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "group",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "group", fgax.CanDelete, objectIDs)
 }
 
 func (q *GroupMembershipQuery) CheckAccess(ctx context.Context) error {
@@ -2935,7 +3220,7 @@ func (q *GroupMembershipQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *GroupMembershipMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -2944,38 +3229,91 @@ func (m *GroupMembershipMutation) CheckAccessForEdit(ctx context.Context) error 
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// get the input from the context
-	gInput := gCtx.Args["input"]
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		if id, ok := m.GroupID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
 
-	// check if the input is a CreateGroupMembershipInput
-	input, ok := gInput.(CreateGroupMembershipInput)
-	if ok {
-		objectID = input.GroupID
+		if len(objectIDs) == 0 {
+			switch gInput := gCtx.Args["input"].(type) {
+			case CreateGroupMembershipInput:
+				if gInput.GroupID != "" {
+					objectIDs = append(objectIDs, gInput.GroupID)
+				}
 
-	}
+			case []*CreateGroupMembershipInput:
+				for _, item := range gInput {
+					if item == nil {
+						continue
+					}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["groupid"].(string)
-	}
-	// if this is still empty, we need to query the object to get the object id
-	// this happens on join tables where we have the join ID (for updates and deletes)
-	if objectID == "" {
-		id, ok := gCtx.Args["id"].(string)
-		if ok {
-			// allow this query to run
+					if item.GroupID != "" {
+						objectIDs = append(objectIDs, item.GroupID)
+					}
+				}
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if id, ok := gCtx.Args["groupid"].(string); ok && id != "" {
+				objectIDs = append(objectIDs, id)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
 			reqCtx := auth.WithInternalReadContext(ctx)
+
 			ob, err := m.Client().GroupMembership.Query().Where(groupmembership.ID(id)).Only(reqCtx)
 			if err != nil {
 				return privacy.Skipf("nil request, skipping auth check")
 			}
-			objectID = ob.GroupID
-		}
-	}
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+			if ob.GroupID != "" {
+				objectIDs = append(objectIDs, ob.GroupID)
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if parentID, ok := gCtx.Args["groupid"].(string); ok && parentID != "" {
+				objectIDs = append(objectIDs, parentID)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().GroupMembership.Query().Where(groupmembership.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.GroupID != "" {
+				objectIDs = append(objectIDs, ob.GroupID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -2984,26 +3322,7 @@ func (m *GroupMembershipMutation) CheckAccessForEdit(ctx context.Context) error 
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "group",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "group", fgax.CanEdit, objectIDs)
 }
 
 func (m *GroupMembershipMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -3014,39 +3333,70 @@ func (m *GroupMembershipMutation) CheckAccessForDelete(ctx context.Context) erro
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
+			reqCtx := auth.WithInternalReadContext(ctx)
+
+			ob, err := m.Client().GroupMembership.Query().Where(groupmembership.ID(id)).Only(reqCtx)
+			if err != nil {
+				return privacy.Skipf("nil request, skipping auth check")
+			}
+
+			if ob.GroupID != "" {
+				objectIDs = append(objectIDs, ob.GroupID)
+			}
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().GroupMembership.Query().Where(groupmembership.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.GroupID != "" {
+				objectIDs = append(objectIDs, ob.GroupID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "group",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "group", fgax.CanDelete, objectIDs)
 }
 
 func (q *GroupSettingQuery) CheckAccess(ctx context.Context) error {
@@ -3128,7 +3478,7 @@ func (q *GroupSettingQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *GroupSettingMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -3137,38 +3487,91 @@ func (m *GroupSettingMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// get the input from the context
-	gInput := gCtx.Args["input"]
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		if id, ok := m.GroupID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
 
-	// check if the input is a CreateGroupSettingInput
-	input, ok := gInput.(CreateGroupSettingInput)
-	if ok {
-		objectID = *input.GroupID
+		if len(objectIDs) == 0 {
+			switch gInput := gCtx.Args["input"].(type) {
+			case CreateGroupSettingInput:
+				if gInput.GroupID != nil && *gInput.GroupID != "" {
+					objectIDs = append(objectIDs, *gInput.GroupID)
+				}
 
-	}
+			case []*CreateGroupSettingInput:
+				for _, item := range gInput {
+					if item == nil {
+						continue
+					}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["groupid"].(string)
-	}
-	// if this is still empty, we need to query the object to get the object id
-	// this happens on join tables where we have the join ID (for updates and deletes)
-	if objectID == "" {
-		id, ok := gCtx.Args["id"].(string)
-		if ok {
-			// allow this query to run
+					if item.GroupID != nil && *item.GroupID != "" {
+						objectIDs = append(objectIDs, *item.GroupID)
+					}
+				}
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if id, ok := gCtx.Args["groupid"].(string); ok && id != "" {
+				objectIDs = append(objectIDs, id)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
 			reqCtx := auth.WithInternalReadContext(ctx)
+
 			ob, err := m.Client().GroupSetting.Query().Where(groupsetting.ID(id)).Only(reqCtx)
 			if err != nil {
 				return privacy.Skipf("nil request, skipping auth check")
 			}
-			objectID = ob.GroupID
-		}
-	}
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+			if ob.GroupID != "" {
+				objectIDs = append(objectIDs, ob.GroupID)
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if parentID, ok := gCtx.Args["groupid"].(string); ok && parentID != "" {
+				objectIDs = append(objectIDs, parentID)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().GroupSetting.Query().Where(groupsetting.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.GroupID != "" {
+				objectIDs = append(objectIDs, ob.GroupID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -3177,26 +3580,7 @@ func (m *GroupSettingMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "group",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "group", fgax.CanEdit, objectIDs)
 }
 
 func (m *GroupSettingMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -3207,39 +3591,70 @@ func (m *GroupSettingMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
+			reqCtx := auth.WithInternalReadContext(ctx)
+
+			ob, err := m.Client().GroupSetting.Query().Where(groupsetting.ID(id)).Only(reqCtx)
+			if err != nil {
+				return privacy.Skipf("nil request, skipping auth check")
+			}
+
+			if ob.GroupID != "" {
+				objectIDs = append(objectIDs, ob.GroupID)
+			}
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().GroupSetting.Query().Where(groupsetting.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.GroupID != "" {
+				objectIDs = append(objectIDs, ob.GroupID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "group",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "group", fgax.CanDelete, objectIDs)
 }
 
 func (q *IdentityHolderQuery) CheckAccess(ctx context.Context) error {
@@ -3305,7 +3720,7 @@ func (q *IdentityHolderQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *IdentityHolderMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -3314,14 +3729,36 @@ func (m *IdentityHolderMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -3330,26 +3767,7 @@ func (m *IdentityHolderMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "identity_holder",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "identity_holder", fgax.CanEdit, objectIDs)
 }
 
 func (m *IdentityHolderMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -3360,39 +3778,49 @@ func (m *IdentityHolderMutation) CheckAccessForDelete(ctx context.Context) error
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "identity_holder",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "identity_holder", fgax.CanDelete, objectIDs)
 }
 
 func (q *InternalPolicyQuery) CheckAccess(ctx context.Context) error {
@@ -3458,7 +3886,7 @@ func (q *InternalPolicyQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *InternalPolicyMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -3467,14 +3895,36 @@ func (m *InternalPolicyMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -3483,26 +3933,7 @@ func (m *InternalPolicyMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "internal_policy",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "internal_policy", fgax.CanEdit, objectIDs)
 }
 
 func (m *InternalPolicyMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -3513,39 +3944,49 @@ func (m *InternalPolicyMutation) CheckAccessForDelete(ctx context.Context) error
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "internal_policy",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "internal_policy", fgax.CanDelete, objectIDs)
 }
 
 func (q *MappedControlQuery) CheckAccess(ctx context.Context) error {
@@ -3611,7 +4052,7 @@ func (q *MappedControlQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *MappedControlMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -3620,14 +4061,36 @@ func (m *MappedControlMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -3636,26 +4099,7 @@ func (m *MappedControlMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "mapped_control",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "mapped_control", fgax.CanEdit, objectIDs)
 }
 
 func (m *MappedControlMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -3666,39 +4110,49 @@ func (m *MappedControlMutation) CheckAccessForDelete(ctx context.Context) error 
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "mapped_control",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "mapped_control", fgax.CanDelete, objectIDs)
 }
 
 func (q *NarrativeQuery) CheckAccess(ctx context.Context) error {
@@ -3764,7 +4218,7 @@ func (q *NarrativeQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *NarrativeMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -3773,14 +4227,36 @@ func (m *NarrativeMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -3789,26 +4265,7 @@ func (m *NarrativeMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "narrative",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "narrative", fgax.CanEdit, objectIDs)
 }
 
 func (m *NarrativeMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -3819,39 +4276,49 @@ func (m *NarrativeMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "narrative",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "narrative", fgax.CanDelete, objectIDs)
 }
 
 func (q *NoteQuery) CheckAccess(ctx context.Context) error {
@@ -3917,7 +4384,7 @@ func (q *NoteQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *NoteMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -3926,14 +4393,36 @@ func (m *NoteMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -3942,26 +4431,7 @@ func (m *NoteMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "note",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "note", fgax.CanEdit, objectIDs)
 }
 
 func (m *NoteMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -3972,39 +4442,49 @@ func (m *NoteMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "note",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "note", fgax.CanDelete, objectIDs)
 }
 
 func (q *OrgMembershipQuery) CheckAccess(ctx context.Context) error {
@@ -4086,7 +4566,7 @@ func (q *OrgMembershipQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *OrgMembershipMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -4095,38 +4575,91 @@ func (m *OrgMembershipMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// get the input from the context
-	gInput := gCtx.Args["input"]
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		if id, ok := m.OrganizationID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
 
-	// check if the input is a CreateOrgMembershipInput
-	input, ok := gInput.(CreateOrgMembershipInput)
-	if ok {
-		objectID = input.OrganizationID
+		if len(objectIDs) == 0 {
+			switch gInput := gCtx.Args["input"].(type) {
+			case CreateOrgMembershipInput:
+				if gInput.OrganizationID != "" {
+					objectIDs = append(objectIDs, gInput.OrganizationID)
+				}
 
-	}
+			case []*CreateOrgMembershipInput:
+				for _, item := range gInput {
+					if item == nil {
+						continue
+					}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["organizationid"].(string)
-	}
-	// if this is still empty, we need to query the object to get the object id
-	// this happens on join tables where we have the join ID (for updates and deletes)
-	if objectID == "" {
-		id, ok := gCtx.Args["id"].(string)
-		if ok {
-			// allow this query to run
+					if item.OrganizationID != "" {
+						objectIDs = append(objectIDs, item.OrganizationID)
+					}
+				}
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if id, ok := gCtx.Args["organizationid"].(string); ok && id != "" {
+				objectIDs = append(objectIDs, id)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
 			reqCtx := auth.WithInternalReadContext(ctx)
+
 			ob, err := m.Client().OrgMembership.Query().Where(orgmembership.ID(id)).Only(reqCtx)
 			if err != nil {
 				return privacy.Skipf("nil request, skipping auth check")
 			}
-			objectID = ob.OrganizationID
-		}
-	}
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+			if ob.OrganizationID != "" {
+				objectIDs = append(objectIDs, ob.OrganizationID)
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if parentID, ok := gCtx.Args["organizationid"].(string); ok && parentID != "" {
+				objectIDs = append(objectIDs, parentID)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().OrgMembership.Query().Where(orgmembership.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.OrganizationID != "" {
+				objectIDs = append(objectIDs, ob.OrganizationID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -4135,26 +4668,7 @@ func (m *OrgMembershipMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "organization",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "organization", fgax.CanEdit, objectIDs)
 }
 
 func (m *OrgMembershipMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -4165,39 +4679,70 @@ func (m *OrgMembershipMutation) CheckAccessForDelete(ctx context.Context) error 
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
+			reqCtx := auth.WithInternalReadContext(ctx)
+
+			ob, err := m.Client().OrgMembership.Query().Where(orgmembership.ID(id)).Only(reqCtx)
+			if err != nil {
+				return privacy.Skipf("nil request, skipping auth check")
+			}
+
+			if ob.OrganizationID != "" {
+				objectIDs = append(objectIDs, ob.OrganizationID)
+			}
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().OrgMembership.Query().Where(orgmembership.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.OrganizationID != "" {
+				objectIDs = append(objectIDs, ob.OrganizationID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "organization",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "organization", fgax.CanDelete, objectIDs)
 }
 
 func (q *OrganizationQuery) CheckAccess(ctx context.Context) error {
@@ -4263,7 +4808,7 @@ func (q *OrganizationQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *OrganizationMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -4272,14 +4817,36 @@ func (m *OrganizationMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -4288,26 +4855,7 @@ func (m *OrganizationMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "organization",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "organization", fgax.CanEdit, objectIDs)
 }
 
 func (m *OrganizationMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -4318,39 +4866,49 @@ func (m *OrganizationMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "organization",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "organization", fgax.CanDelete, objectIDs)
 }
 
 func (q *OrganizationBrandingSettingQuery) CheckAccess(ctx context.Context) error {
@@ -4432,7 +4990,7 @@ func (q *OrganizationBrandingSettingQuery) CheckAccess(ctx context.Context) erro
 }
 
 func (m *OrganizationBrandingSettingMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -4441,38 +4999,91 @@ func (m *OrganizationBrandingSettingMutation) CheckAccessForEdit(ctx context.Con
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// get the input from the context
-	gInput := gCtx.Args["input"]
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		if id, ok := m.OrganizationID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
 
-	// check if the input is a CreateOrganizationBrandingSettingInput
-	input, ok := gInput.(CreateOrganizationBrandingSettingInput)
-	if ok {
-		objectID = *input.OrganizationID
+		if len(objectIDs) == 0 {
+			switch gInput := gCtx.Args["input"].(type) {
+			case CreateOrganizationBrandingSettingInput:
+				if gInput.OrganizationID != nil && *gInput.OrganizationID != "" {
+					objectIDs = append(objectIDs, *gInput.OrganizationID)
+				}
 
-	}
+			case []*CreateOrganizationBrandingSettingInput:
+				for _, item := range gInput {
+					if item == nil {
+						continue
+					}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["organizationid"].(string)
-	}
-	// if this is still empty, we need to query the object to get the object id
-	// this happens on join tables where we have the join ID (for updates and deletes)
-	if objectID == "" {
-		id, ok := gCtx.Args["id"].(string)
-		if ok {
-			// allow this query to run
+					if item.OrganizationID != nil && *item.OrganizationID != "" {
+						objectIDs = append(objectIDs, *item.OrganizationID)
+					}
+				}
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if id, ok := gCtx.Args["organizationid"].(string); ok && id != "" {
+				objectIDs = append(objectIDs, id)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
 			reqCtx := auth.WithInternalReadContext(ctx)
+
 			ob, err := m.Client().OrganizationBrandingSetting.Query().Where(organizationbrandingsetting.ID(id)).Only(reqCtx)
 			if err != nil {
 				return privacy.Skipf("nil request, skipping auth check")
 			}
-			objectID = ob.OrganizationID
-		}
-	}
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+			if ob.OrganizationID != "" {
+				objectIDs = append(objectIDs, ob.OrganizationID)
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if parentID, ok := gCtx.Args["organizationid"].(string); ok && parentID != "" {
+				objectIDs = append(objectIDs, parentID)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().OrganizationBrandingSetting.Query().Where(organizationbrandingsetting.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.OrganizationID != "" {
+				objectIDs = append(objectIDs, ob.OrganizationID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -4481,26 +5092,7 @@ func (m *OrganizationBrandingSettingMutation) CheckAccessForEdit(ctx context.Con
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "organization",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "organization", fgax.CanEdit, objectIDs)
 }
 
 func (m *OrganizationBrandingSettingMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -4511,39 +5103,70 @@ func (m *OrganizationBrandingSettingMutation) CheckAccessForDelete(ctx context.C
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
+			reqCtx := auth.WithInternalReadContext(ctx)
+
+			ob, err := m.Client().OrganizationBrandingSetting.Query().Where(organizationbrandingsetting.ID(id)).Only(reqCtx)
+			if err != nil {
+				return privacy.Skipf("nil request, skipping auth check")
+			}
+
+			if ob.OrganizationID != "" {
+				objectIDs = append(objectIDs, ob.OrganizationID)
+			}
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().OrganizationBrandingSetting.Query().Where(organizationbrandingsetting.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.OrganizationID != "" {
+				objectIDs = append(objectIDs, ob.OrganizationID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "organization",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "organization", fgax.CanDelete, objectIDs)
 }
 
 func (q *OrganizationSettingQuery) CheckAccess(ctx context.Context) error {
@@ -4625,7 +5248,7 @@ func (q *OrganizationSettingQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *OrganizationSettingMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -4634,38 +5257,91 @@ func (m *OrganizationSettingMutation) CheckAccessForEdit(ctx context.Context) er
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// get the input from the context
-	gInput := gCtx.Args["input"]
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		if id, ok := m.OrganizationID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
 
-	// check if the input is a CreateOrganizationSettingInput
-	input, ok := gInput.(CreateOrganizationSettingInput)
-	if ok {
-		objectID = *input.OrganizationID
+		if len(objectIDs) == 0 {
+			switch gInput := gCtx.Args["input"].(type) {
+			case CreateOrganizationSettingInput:
+				if gInput.OrganizationID != nil && *gInput.OrganizationID != "" {
+					objectIDs = append(objectIDs, *gInput.OrganizationID)
+				}
 
-	}
+			case []*CreateOrganizationSettingInput:
+				for _, item := range gInput {
+					if item == nil {
+						continue
+					}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["organizationid"].(string)
-	}
-	// if this is still empty, we need to query the object to get the object id
-	// this happens on join tables where we have the join ID (for updates and deletes)
-	if objectID == "" {
-		id, ok := gCtx.Args["id"].(string)
-		if ok {
-			// allow this query to run
+					if item.OrganizationID != nil && *item.OrganizationID != "" {
+						objectIDs = append(objectIDs, *item.OrganizationID)
+					}
+				}
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if id, ok := gCtx.Args["organizationid"].(string); ok && id != "" {
+				objectIDs = append(objectIDs, id)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
 			reqCtx := auth.WithInternalReadContext(ctx)
+
 			ob, err := m.Client().OrganizationSetting.Query().Where(organizationsetting.ID(id)).Only(reqCtx)
 			if err != nil {
 				return privacy.Skipf("nil request, skipping auth check")
 			}
-			objectID = ob.OrganizationID
-		}
-	}
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+			if ob.OrganizationID != "" {
+				objectIDs = append(objectIDs, ob.OrganizationID)
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if parentID, ok := gCtx.Args["organizationid"].(string); ok && parentID != "" {
+				objectIDs = append(objectIDs, parentID)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().OrganizationSetting.Query().Where(organizationsetting.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.OrganizationID != "" {
+				objectIDs = append(objectIDs, ob.OrganizationID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -4674,26 +5350,7 @@ func (m *OrganizationSettingMutation) CheckAccessForEdit(ctx context.Context) er
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "organization",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "organization", fgax.CanEdit, objectIDs)
 }
 
 func (m *OrganizationSettingMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -4704,39 +5361,70 @@ func (m *OrganizationSettingMutation) CheckAccessForDelete(ctx context.Context) 
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
+			reqCtx := auth.WithInternalReadContext(ctx)
+
+			ob, err := m.Client().OrganizationSetting.Query().Where(organizationsetting.ID(id)).Only(reqCtx)
+			if err != nil {
+				return privacy.Skipf("nil request, skipping auth check")
+			}
+
+			if ob.OrganizationID != "" {
+				objectIDs = append(objectIDs, ob.OrganizationID)
+			}
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().OrganizationSetting.Query().Where(organizationsetting.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.OrganizationID != "" {
+				objectIDs = append(objectIDs, ob.OrganizationID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "organization",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "organization", fgax.CanDelete, objectIDs)
 }
 
 func (q *PlatformQuery) CheckAccess(ctx context.Context) error {
@@ -4802,7 +5490,7 @@ func (q *PlatformQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *PlatformMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -4811,14 +5499,36 @@ func (m *PlatformMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -4827,26 +5537,7 @@ func (m *PlatformMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "platform",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "platform", fgax.CanEdit, objectIDs)
 }
 
 func (m *PlatformMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -4857,39 +5548,49 @@ func (m *PlatformMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "platform",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "platform", fgax.CanDelete, objectIDs)
 }
 
 func (q *ProcedureQuery) CheckAccess(ctx context.Context) error {
@@ -4955,7 +5656,7 @@ func (q *ProcedureQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *ProcedureMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -4964,14 +5665,36 @@ func (m *ProcedureMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -4980,26 +5703,7 @@ func (m *ProcedureMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "procedure",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "procedure", fgax.CanEdit, objectIDs)
 }
 
 func (m *ProcedureMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -5010,39 +5714,49 @@ func (m *ProcedureMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "procedure",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "procedure", fgax.CanDelete, objectIDs)
 }
 
 func (q *ProgramQuery) CheckAccess(ctx context.Context) error {
@@ -5108,7 +5822,7 @@ func (q *ProgramQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *ProgramMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -5117,14 +5831,36 @@ func (m *ProgramMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -5133,26 +5869,7 @@ func (m *ProgramMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "program",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "program", fgax.CanEdit, objectIDs)
 }
 
 func (m *ProgramMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -5163,39 +5880,49 @@ func (m *ProgramMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "program",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "program", fgax.CanDelete, objectIDs)
 }
 
 func (q *ProgramMembershipQuery) CheckAccess(ctx context.Context) error {
@@ -5277,7 +6004,7 @@ func (q *ProgramMembershipQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *ProgramMembershipMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -5286,38 +6013,91 @@ func (m *ProgramMembershipMutation) CheckAccessForEdit(ctx context.Context) erro
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// get the input from the context
-	gInput := gCtx.Args["input"]
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		if id, ok := m.ProgramID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
 
-	// check if the input is a CreateProgramMembershipInput
-	input, ok := gInput.(CreateProgramMembershipInput)
-	if ok {
-		objectID = input.ProgramID
+		if len(objectIDs) == 0 {
+			switch gInput := gCtx.Args["input"].(type) {
+			case CreateProgramMembershipInput:
+				if gInput.ProgramID != "" {
+					objectIDs = append(objectIDs, gInput.ProgramID)
+				}
 
-	}
+			case []*CreateProgramMembershipInput:
+				for _, item := range gInput {
+					if item == nil {
+						continue
+					}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["programid"].(string)
-	}
-	// if this is still empty, we need to query the object to get the object id
-	// this happens on join tables where we have the join ID (for updates and deletes)
-	if objectID == "" {
-		id, ok := gCtx.Args["id"].(string)
-		if ok {
-			// allow this query to run
+					if item.ProgramID != "" {
+						objectIDs = append(objectIDs, item.ProgramID)
+					}
+				}
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if id, ok := gCtx.Args["programid"].(string); ok && id != "" {
+				objectIDs = append(objectIDs, id)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
 			reqCtx := auth.WithInternalReadContext(ctx)
+
 			ob, err := m.Client().ProgramMembership.Query().Where(programmembership.ID(id)).Only(reqCtx)
 			if err != nil {
 				return privacy.Skipf("nil request, skipping auth check")
 			}
-			objectID = ob.ProgramID
-		}
-	}
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+			if ob.ProgramID != "" {
+				objectIDs = append(objectIDs, ob.ProgramID)
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if parentID, ok := gCtx.Args["programid"].(string); ok && parentID != "" {
+				objectIDs = append(objectIDs, parentID)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().ProgramMembership.Query().Where(programmembership.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.ProgramID != "" {
+				objectIDs = append(objectIDs, ob.ProgramID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -5326,26 +6106,7 @@ func (m *ProgramMembershipMutation) CheckAccessForEdit(ctx context.Context) erro
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "program",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "program", fgax.CanEdit, objectIDs)
 }
 
 func (m *ProgramMembershipMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -5356,39 +6117,70 @@ func (m *ProgramMembershipMutation) CheckAccessForDelete(ctx context.Context) er
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
+			reqCtx := auth.WithInternalReadContext(ctx)
+
+			ob, err := m.Client().ProgramMembership.Query().Where(programmembership.ID(id)).Only(reqCtx)
+			if err != nil {
+				return privacy.Skipf("nil request, skipping auth check")
+			}
+
+			if ob.ProgramID != "" {
+				objectIDs = append(objectIDs, ob.ProgramID)
+			}
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().ProgramMembership.Query().Where(programmembership.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.ProgramID != "" {
+				objectIDs = append(objectIDs, ob.ProgramID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "program",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "program", fgax.CanDelete, objectIDs)
 }
 
 func (q *RemediationQuery) CheckAccess(ctx context.Context) error {
@@ -5454,7 +6246,7 @@ func (q *RemediationQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *RemediationMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -5463,14 +6255,36 @@ func (m *RemediationMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -5479,26 +6293,7 @@ func (m *RemediationMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "remediation",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "remediation", fgax.CanEdit, objectIDs)
 }
 
 func (m *RemediationMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -5509,39 +6304,49 @@ func (m *RemediationMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "remediation",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "remediation", fgax.CanDelete, objectIDs)
 }
 
 func (q *ReportQuery) CheckAccess(ctx context.Context) error {
@@ -5607,7 +6412,7 @@ func (q *ReportQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *ReportMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -5616,14 +6421,36 @@ func (m *ReportMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -5632,26 +6459,7 @@ func (m *ReportMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "report",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "report", fgax.CanEdit, objectIDs)
 }
 
 func (m *ReportMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -5662,39 +6470,49 @@ func (m *ReportMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "report",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "report", fgax.CanDelete, objectIDs)
 }
 
 func (q *ReportMembershipQuery) CheckAccess(ctx context.Context) error {
@@ -5776,7 +6594,7 @@ func (q *ReportMembershipQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *ReportMembershipMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -5785,38 +6603,91 @@ func (m *ReportMembershipMutation) CheckAccessForEdit(ctx context.Context) error
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// get the input from the context
-	gInput := gCtx.Args["input"]
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		if id, ok := m.ReportID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
 
-	// check if the input is a CreateReportMembershipInput
-	input, ok := gInput.(CreateReportMembershipInput)
-	if ok {
-		objectID = input.ReportID
+		if len(objectIDs) == 0 {
+			switch gInput := gCtx.Args["input"].(type) {
+			case CreateReportMembershipInput:
+				if gInput.ReportID != "" {
+					objectIDs = append(objectIDs, gInput.ReportID)
+				}
 
-	}
+			case []*CreateReportMembershipInput:
+				for _, item := range gInput {
+					if item == nil {
+						continue
+					}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["reportid"].(string)
-	}
-	// if this is still empty, we need to query the object to get the object id
-	// this happens on join tables where we have the join ID (for updates and deletes)
-	if objectID == "" {
-		id, ok := gCtx.Args["id"].(string)
-		if ok {
-			// allow this query to run
+					if item.ReportID != "" {
+						objectIDs = append(objectIDs, item.ReportID)
+					}
+				}
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if id, ok := gCtx.Args["reportid"].(string); ok && id != "" {
+				objectIDs = append(objectIDs, id)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
 			reqCtx := auth.WithInternalReadContext(ctx)
+
 			ob, err := m.Client().ReportMembership.Query().Where(reportmembership.ID(id)).Only(reqCtx)
 			if err != nil {
 				return privacy.Skipf("nil request, skipping auth check")
 			}
-			objectID = ob.ReportID
-		}
-	}
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+			if ob.ReportID != "" {
+				objectIDs = append(objectIDs, ob.ReportID)
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if parentID, ok := gCtx.Args["reportid"].(string); ok && parentID != "" {
+				objectIDs = append(objectIDs, parentID)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().ReportMembership.Query().Where(reportmembership.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.ReportID != "" {
+				objectIDs = append(objectIDs, ob.ReportID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -5825,26 +6696,7 @@ func (m *ReportMembershipMutation) CheckAccessForEdit(ctx context.Context) error
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "report",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "report", fgax.CanEdit, objectIDs)
 }
 
 func (m *ReportMembershipMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -5855,39 +6707,70 @@ func (m *ReportMembershipMutation) CheckAccessForDelete(ctx context.Context) err
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
+			reqCtx := auth.WithInternalReadContext(ctx)
+
+			ob, err := m.Client().ReportMembership.Query().Where(reportmembership.ID(id)).Only(reqCtx)
+			if err != nil {
+				return privacy.Skipf("nil request, skipping auth check")
+			}
+
+			if ob.ReportID != "" {
+				objectIDs = append(objectIDs, ob.ReportID)
+			}
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().ReportMembership.Query().Where(reportmembership.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.ReportID != "" {
+				objectIDs = append(objectIDs, ob.ReportID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "report",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "report", fgax.CanDelete, objectIDs)
 }
 
 func (q *ReviewQuery) CheckAccess(ctx context.Context) error {
@@ -5953,7 +6836,7 @@ func (q *ReviewQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *ReviewMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -5962,14 +6845,36 @@ func (m *ReviewMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -5978,26 +6883,7 @@ func (m *ReviewMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "review",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "review", fgax.CanEdit, objectIDs)
 }
 
 func (m *ReviewMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -6008,39 +6894,49 @@ func (m *ReviewMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "review",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "review", fgax.CanDelete, objectIDs)
 }
 
 func (q *RiskQuery) CheckAccess(ctx context.Context) error {
@@ -6106,7 +7002,7 @@ func (q *RiskQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *RiskMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -6115,14 +7011,36 @@ func (m *RiskMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -6131,26 +7049,7 @@ func (m *RiskMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "risk",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "risk", fgax.CanEdit, objectIDs)
 }
 
 func (m *RiskMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -6161,39 +7060,49 @@ func (m *RiskMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "risk",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "risk", fgax.CanDelete, objectIDs)
 }
 
 func (q *ScanQuery) CheckAccess(ctx context.Context) error {
@@ -6259,7 +7168,7 @@ func (q *ScanQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *ScanMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -6268,14 +7177,36 @@ func (m *ScanMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -6284,26 +7215,7 @@ func (m *ScanMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "scan",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "scan", fgax.CanEdit, objectIDs)
 }
 
 func (m *ScanMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -6314,39 +7226,49 @@ func (m *ScanMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "scan",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "scan", fgax.CanDelete, objectIDs)
 }
 
 func (q *SubcontrolQuery) CheckAccess(ctx context.Context) error {
@@ -6412,7 +7334,7 @@ func (q *SubcontrolQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *SubcontrolMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -6421,14 +7343,36 @@ func (m *SubcontrolMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -6437,26 +7381,7 @@ func (m *SubcontrolMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "subcontrol",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "subcontrol", fgax.CanEdit, objectIDs)
 }
 
 func (m *SubcontrolMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -6467,39 +7392,49 @@ func (m *SubcontrolMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "subcontrol",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "subcontrol", fgax.CanDelete, objectIDs)
 }
 
 func (q *SubprocessorQuery) CheckAccess(ctx context.Context) error {
@@ -6565,7 +7500,7 @@ func (q *SubprocessorQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *SubprocessorMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -6574,14 +7509,36 @@ func (m *SubprocessorMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -6590,26 +7547,7 @@ func (m *SubprocessorMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "subprocessor",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "subprocessor", fgax.CanEdit, objectIDs)
 }
 
 func (m *SubprocessorMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -6620,39 +7558,49 @@ func (m *SubprocessorMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "subprocessor",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "subprocessor", fgax.CanDelete, objectIDs)
 }
 
 func (q *SystemDetailQuery) CheckAccess(ctx context.Context) error {
@@ -6718,7 +7666,7 @@ func (q *SystemDetailQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *SystemDetailMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -6727,14 +7675,36 @@ func (m *SystemDetailMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -6743,26 +7713,7 @@ func (m *SystemDetailMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "system_detail",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "system_detail", fgax.CanEdit, objectIDs)
 }
 
 func (m *SystemDetailMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -6773,39 +7724,49 @@ func (m *SystemDetailMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "system_detail",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "system_detail", fgax.CanDelete, objectIDs)
 }
 
 func (q *TaskQuery) CheckAccess(ctx context.Context) error {
@@ -6871,7 +7832,7 @@ func (q *TaskQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *TaskMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -6880,14 +7841,36 @@ func (m *TaskMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -6896,26 +7879,7 @@ func (m *TaskMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "task",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "task", fgax.CanEdit, objectIDs)
 }
 
 func (m *TaskMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -6926,39 +7890,49 @@ func (m *TaskMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "task",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "task", fgax.CanDelete, objectIDs)
 }
 
 func (q *TemplateQuery) CheckAccess(ctx context.Context) error {
@@ -7024,7 +7998,7 @@ func (q *TemplateQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *TemplateMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -7033,14 +8007,36 @@ func (m *TemplateMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -7049,26 +8045,7 @@ func (m *TemplateMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "template",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "template", fgax.CanEdit, objectIDs)
 }
 
 func (m *TemplateMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -7079,39 +8056,49 @@ func (m *TemplateMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "template",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "template", fgax.CanDelete, objectIDs)
 }
 
 func (q *TrustCenterQuery) CheckAccess(ctx context.Context) error {
@@ -7177,7 +8164,7 @@ func (q *TrustCenterQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *TrustCenterMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -7186,14 +8173,36 @@ func (m *TrustCenterMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -7202,26 +8211,7 @@ func (m *TrustCenterMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanEdit, objectIDs)
 }
 
 func (m *TrustCenterMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -7232,39 +8222,49 @@ func (m *TrustCenterMutation) CheckAccessForDelete(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanDelete, objectIDs)
 }
 
 func (q *TrustCenterComplianceQuery) CheckAccess(ctx context.Context) error {
@@ -7346,7 +8346,7 @@ func (q *TrustCenterComplianceQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *TrustCenterComplianceMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -7355,38 +8355,91 @@ func (m *TrustCenterComplianceMutation) CheckAccessForEdit(ctx context.Context) 
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// get the input from the context
-	gInput := gCtx.Args["input"]
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		if id, ok := m.TrustCenterID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
 
-	// check if the input is a CreateTrustCenterComplianceInput
-	input, ok := gInput.(CreateTrustCenterComplianceInput)
-	if ok {
-		objectID = *input.TrustCenterID
+		if len(objectIDs) == 0 {
+			switch gInput := gCtx.Args["input"].(type) {
+			case CreateTrustCenterComplianceInput:
+				if gInput.TrustCenterID != nil && *gInput.TrustCenterID != "" {
+					objectIDs = append(objectIDs, *gInput.TrustCenterID)
+				}
 
-	}
+			case []*CreateTrustCenterComplianceInput:
+				for _, item := range gInput {
+					if item == nil {
+						continue
+					}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["trustcenterid"].(string)
-	}
-	// if this is still empty, we need to query the object to get the object id
-	// this happens on join tables where we have the join ID (for updates and deletes)
-	if objectID == "" {
-		id, ok := gCtx.Args["id"].(string)
-		if ok {
-			// allow this query to run
+					if item.TrustCenterID != nil && *item.TrustCenterID != "" {
+						objectIDs = append(objectIDs, *item.TrustCenterID)
+					}
+				}
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if id, ok := gCtx.Args["trustcenterid"].(string); ok && id != "" {
+				objectIDs = append(objectIDs, id)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
 			reqCtx := auth.WithInternalReadContext(ctx)
+
 			ob, err := m.Client().TrustCenterCompliance.Query().Where(trustcentercompliance.ID(id)).Only(reqCtx)
 			if err != nil {
 				return privacy.Skipf("nil request, skipping auth check")
 			}
-			objectID = ob.TrustCenterID
-		}
-	}
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if parentID, ok := gCtx.Args["trustcenterid"].(string); ok && parentID != "" {
+				objectIDs = append(objectIDs, parentID)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().TrustCenterCompliance.Query().Where(trustcentercompliance.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -7395,26 +8448,7 @@ func (m *TrustCenterComplianceMutation) CheckAccessForEdit(ctx context.Context) 
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanEdit, objectIDs)
 }
 
 func (m *TrustCenterComplianceMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -7425,39 +8459,70 @@ func (m *TrustCenterComplianceMutation) CheckAccessForDelete(ctx context.Context
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
+			reqCtx := auth.WithInternalReadContext(ctx)
+
+			ob, err := m.Client().TrustCenterCompliance.Query().Where(trustcentercompliance.ID(id)).Only(reqCtx)
+			if err != nil {
+				return privacy.Skipf("nil request, skipping auth check")
+			}
+
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().TrustCenterCompliance.Query().Where(trustcentercompliance.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanDelete, objectIDs)
 }
 
 func (q *TrustCenterDocQuery) CheckAccess(ctx context.Context) error {
@@ -7539,7 +8604,7 @@ func (q *TrustCenterDocQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *TrustCenterDocMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -7548,38 +8613,91 @@ func (m *TrustCenterDocMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// get the input from the context
-	gInput := gCtx.Args["input"]
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		if id, ok := m.TrustCenterID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
 
-	// check if the input is a CreateTrustCenterDocInput
-	input, ok := gInput.(CreateTrustCenterDocInput)
-	if ok {
-		objectID = *input.TrustCenterID
+		if len(objectIDs) == 0 {
+			switch gInput := gCtx.Args["input"].(type) {
+			case CreateTrustCenterDocInput:
+				if gInput.TrustCenterID != nil && *gInput.TrustCenterID != "" {
+					objectIDs = append(objectIDs, *gInput.TrustCenterID)
+				}
 
-	}
+			case []*CreateTrustCenterDocInput:
+				for _, item := range gInput {
+					if item == nil {
+						continue
+					}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["trustcenterid"].(string)
-	}
-	// if this is still empty, we need to query the object to get the object id
-	// this happens on join tables where we have the join ID (for updates and deletes)
-	if objectID == "" {
-		id, ok := gCtx.Args["id"].(string)
-		if ok {
-			// allow this query to run
+					if item.TrustCenterID != nil && *item.TrustCenterID != "" {
+						objectIDs = append(objectIDs, *item.TrustCenterID)
+					}
+				}
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if id, ok := gCtx.Args["trustcenterid"].(string); ok && id != "" {
+				objectIDs = append(objectIDs, id)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
 			reqCtx := auth.WithInternalReadContext(ctx)
+
 			ob, err := m.Client().TrustCenterDoc.Query().Where(trustcenterdoc.ID(id)).Only(reqCtx)
 			if err != nil {
 				return privacy.Skipf("nil request, skipping auth check")
 			}
-			objectID = ob.TrustCenterID
-		}
-	}
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if parentID, ok := gCtx.Args["trustcenterid"].(string); ok && parentID != "" {
+				objectIDs = append(objectIDs, parentID)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().TrustCenterDoc.Query().Where(trustcenterdoc.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -7588,26 +8706,7 @@ func (m *TrustCenterDocMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanEdit, objectIDs)
 }
 
 func (m *TrustCenterDocMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -7618,39 +8717,70 @@ func (m *TrustCenterDocMutation) CheckAccessForDelete(ctx context.Context) error
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
+			reqCtx := auth.WithInternalReadContext(ctx)
+
+			ob, err := m.Client().TrustCenterDoc.Query().Where(trustcenterdoc.ID(id)).Only(reqCtx)
+			if err != nil {
+				return privacy.Skipf("nil request, skipping auth check")
+			}
+
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().TrustCenterDoc.Query().Where(trustcenterdoc.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanDelete, objectIDs)
 }
 
 func (q *TrustCenterEntityQuery) CheckAccess(ctx context.Context) error {
@@ -7732,7 +8862,7 @@ func (q *TrustCenterEntityQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *TrustCenterEntityMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -7741,38 +8871,91 @@ func (m *TrustCenterEntityMutation) CheckAccessForEdit(ctx context.Context) erro
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// get the input from the context
-	gInput := gCtx.Args["input"]
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		if id, ok := m.TrustCenterID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
 
-	// check if the input is a CreateTrustCenterEntityInput
-	input, ok := gInput.(CreateTrustCenterEntityInput)
-	if ok {
-		objectID = *input.TrustCenterID
+		if len(objectIDs) == 0 {
+			switch gInput := gCtx.Args["input"].(type) {
+			case CreateTrustCenterEntityInput:
+				if gInput.TrustCenterID != nil && *gInput.TrustCenterID != "" {
+					objectIDs = append(objectIDs, *gInput.TrustCenterID)
+				}
 
-	}
+			case []*CreateTrustCenterEntityInput:
+				for _, item := range gInput {
+					if item == nil {
+						continue
+					}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["trustcenterid"].(string)
-	}
-	// if this is still empty, we need to query the object to get the object id
-	// this happens on join tables where we have the join ID (for updates and deletes)
-	if objectID == "" {
-		id, ok := gCtx.Args["id"].(string)
-		if ok {
-			// allow this query to run
+					if item.TrustCenterID != nil && *item.TrustCenterID != "" {
+						objectIDs = append(objectIDs, *item.TrustCenterID)
+					}
+				}
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if id, ok := gCtx.Args["trustcenterid"].(string); ok && id != "" {
+				objectIDs = append(objectIDs, id)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
 			reqCtx := auth.WithInternalReadContext(ctx)
+
 			ob, err := m.Client().TrustCenterEntity.Query().Where(trustcenterentity.ID(id)).Only(reqCtx)
 			if err != nil {
 				return privacy.Skipf("nil request, skipping auth check")
 			}
-			objectID = ob.TrustCenterID
-		}
-	}
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if parentID, ok := gCtx.Args["trustcenterid"].(string); ok && parentID != "" {
+				objectIDs = append(objectIDs, parentID)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().TrustCenterEntity.Query().Where(trustcenterentity.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -7781,26 +8964,7 @@ func (m *TrustCenterEntityMutation) CheckAccessForEdit(ctx context.Context) erro
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanEdit, objectIDs)
 }
 
 func (m *TrustCenterEntityMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -7811,39 +8975,70 @@ func (m *TrustCenterEntityMutation) CheckAccessForDelete(ctx context.Context) er
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
+			reqCtx := auth.WithInternalReadContext(ctx)
+
+			ob, err := m.Client().TrustCenterEntity.Query().Where(trustcenterentity.ID(id)).Only(reqCtx)
+			if err != nil {
+				return privacy.Skipf("nil request, skipping auth check")
+			}
+
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().TrustCenterEntity.Query().Where(trustcenterentity.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanDelete, objectIDs)
 }
 
 func (q *TrustCenterFAQQuery) CheckAccess(ctx context.Context) error {
@@ -7925,7 +9120,7 @@ func (q *TrustCenterFAQQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *TrustCenterFAQMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -7934,38 +9129,91 @@ func (m *TrustCenterFAQMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// get the input from the context
-	gInput := gCtx.Args["input"]
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		if id, ok := m.TrustCenterID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
 
-	// check if the input is a CreateTrustCenterFAQInput
-	input, ok := gInput.(CreateTrustCenterFAQInput)
-	if ok {
-		objectID = *input.TrustCenterID
+		if len(objectIDs) == 0 {
+			switch gInput := gCtx.Args["input"].(type) {
+			case CreateTrustCenterFAQInput:
+				if gInput.TrustCenterID != nil && *gInput.TrustCenterID != "" {
+					objectIDs = append(objectIDs, *gInput.TrustCenterID)
+				}
 
-	}
+			case []*CreateTrustCenterFAQInput:
+				for _, item := range gInput {
+					if item == nil {
+						continue
+					}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["trustcenterid"].(string)
-	}
-	// if this is still empty, we need to query the object to get the object id
-	// this happens on join tables where we have the join ID (for updates and deletes)
-	if objectID == "" {
-		id, ok := gCtx.Args["id"].(string)
-		if ok {
-			// allow this query to run
+					if item.TrustCenterID != nil && *item.TrustCenterID != "" {
+						objectIDs = append(objectIDs, *item.TrustCenterID)
+					}
+				}
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if id, ok := gCtx.Args["trustcenterid"].(string); ok && id != "" {
+				objectIDs = append(objectIDs, id)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
 			reqCtx := auth.WithInternalReadContext(ctx)
+
 			ob, err := m.Client().TrustCenterFAQ.Query().Where(trustcenterfaq.ID(id)).Only(reqCtx)
 			if err != nil {
 				return privacy.Skipf("nil request, skipping auth check")
 			}
-			objectID = ob.TrustCenterID
-		}
-	}
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if parentID, ok := gCtx.Args["trustcenterid"].(string); ok && parentID != "" {
+				objectIDs = append(objectIDs, parentID)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().TrustCenterFAQ.Query().Where(trustcenterfaq.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -7974,26 +9222,7 @@ func (m *TrustCenterFAQMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanEdit, objectIDs)
 }
 
 func (m *TrustCenterFAQMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -8004,39 +9233,70 @@ func (m *TrustCenterFAQMutation) CheckAccessForDelete(ctx context.Context) error
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
+			reqCtx := auth.WithInternalReadContext(ctx)
+
+			ob, err := m.Client().TrustCenterFAQ.Query().Where(trustcenterfaq.ID(id)).Only(reqCtx)
+			if err != nil {
+				return privacy.Skipf("nil request, skipping auth check")
+			}
+
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().TrustCenterFAQ.Query().Where(trustcenterfaq.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanDelete, objectIDs)
 }
 
 func (q *TrustCenterNDARequestQuery) CheckAccess(ctx context.Context) error {
@@ -8102,7 +9362,7 @@ func (q *TrustCenterNDARequestQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *TrustCenterNDARequestMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -8111,14 +9371,36 @@ func (m *TrustCenterNDARequestMutation) CheckAccessForEdit(ctx context.Context) 
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -8127,26 +9409,7 @@ func (m *TrustCenterNDARequestMutation) CheckAccessForEdit(ctx context.Context) 
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "trust_center_nda_request",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center_nda_request", fgax.CanEdit, objectIDs)
 }
 
 func (m *TrustCenterNDARequestMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -8157,39 +9420,49 @@ func (m *TrustCenterNDARequestMutation) CheckAccessForDelete(ctx context.Context
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "trust_center_nda_request",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center_nda_request", fgax.CanDelete, objectIDs)
 }
 
 func (q *TrustCenterSettingQuery) CheckAccess(ctx context.Context) error {
@@ -8271,7 +9544,7 @@ func (q *TrustCenterSettingQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *TrustCenterSettingMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -8280,38 +9553,91 @@ func (m *TrustCenterSettingMutation) CheckAccessForEdit(ctx context.Context) err
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// get the input from the context
-	gInput := gCtx.Args["input"]
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		if id, ok := m.TrustCenterID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
 
-	// check if the input is a CreateTrustCenterSettingInput
-	input, ok := gInput.(CreateTrustCenterSettingInput)
-	if ok {
-		objectID = *input.TrustCenterID
+		if len(objectIDs) == 0 {
+			switch gInput := gCtx.Args["input"].(type) {
+			case CreateTrustCenterSettingInput:
+				if gInput.TrustCenterID != nil && *gInput.TrustCenterID != "" {
+					objectIDs = append(objectIDs, *gInput.TrustCenterID)
+				}
 
-	}
+			case []*CreateTrustCenterSettingInput:
+				for _, item := range gInput {
+					if item == nil {
+						continue
+					}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["trustcenterid"].(string)
-	}
-	// if this is still empty, we need to query the object to get the object id
-	// this happens on join tables where we have the join ID (for updates and deletes)
-	if objectID == "" {
-		id, ok := gCtx.Args["id"].(string)
-		if ok {
-			// allow this query to run
+					if item.TrustCenterID != nil && *item.TrustCenterID != "" {
+						objectIDs = append(objectIDs, *item.TrustCenterID)
+					}
+				}
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if id, ok := gCtx.Args["trustcenterid"].(string); ok && id != "" {
+				objectIDs = append(objectIDs, id)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
 			reqCtx := auth.WithInternalReadContext(ctx)
+
 			ob, err := m.Client().TrustCenterSetting.Query().Where(trustcentersetting.ID(id)).Only(reqCtx)
 			if err != nil {
 				return privacy.Skipf("nil request, skipping auth check")
 			}
-			objectID = ob.TrustCenterID
-		}
-	}
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if parentID, ok := gCtx.Args["trustcenterid"].(string); ok && parentID != "" {
+				objectIDs = append(objectIDs, parentID)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().TrustCenterSetting.Query().Where(trustcentersetting.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -8320,26 +9646,7 @@ func (m *TrustCenterSettingMutation) CheckAccessForEdit(ctx context.Context) err
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanEdit, objectIDs)
 }
 
 func (m *TrustCenterSettingMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -8350,39 +9657,70 @@ func (m *TrustCenterSettingMutation) CheckAccessForDelete(ctx context.Context) e
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
+			reqCtx := auth.WithInternalReadContext(ctx)
+
+			ob, err := m.Client().TrustCenterSetting.Query().Where(trustcentersetting.ID(id)).Only(reqCtx)
+			if err != nil {
+				return privacy.Skipf("nil request, skipping auth check")
+			}
+
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().TrustCenterSetting.Query().Where(trustcentersetting.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanDelete, objectIDs)
 }
 
 func (q *TrustCenterSubprocessorQuery) CheckAccess(ctx context.Context) error {
@@ -8464,7 +9802,7 @@ func (q *TrustCenterSubprocessorQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *TrustCenterSubprocessorMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -8473,38 +9811,91 @@ func (m *TrustCenterSubprocessorMutation) CheckAccessForEdit(ctx context.Context
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// get the input from the context
-	gInput := gCtx.Args["input"]
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		if id, ok := m.TrustCenterID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
 
-	// check if the input is a CreateTrustCenterSubprocessorInput
-	input, ok := gInput.(CreateTrustCenterSubprocessorInput)
-	if ok {
-		objectID = *input.TrustCenterID
+		if len(objectIDs) == 0 {
+			switch gInput := gCtx.Args["input"].(type) {
+			case CreateTrustCenterSubprocessorInput:
+				if gInput.TrustCenterID != nil && *gInput.TrustCenterID != "" {
+					objectIDs = append(objectIDs, *gInput.TrustCenterID)
+				}
 
-	}
+			case []*CreateTrustCenterSubprocessorInput:
+				for _, item := range gInput {
+					if item == nil {
+						continue
+					}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["trustcenterid"].(string)
-	}
-	// if this is still empty, we need to query the object to get the object id
-	// this happens on join tables where we have the join ID (for updates and deletes)
-	if objectID == "" {
-		id, ok := gCtx.Args["id"].(string)
-		if ok {
-			// allow this query to run
+					if item.TrustCenterID != nil && *item.TrustCenterID != "" {
+						objectIDs = append(objectIDs, *item.TrustCenterID)
+					}
+				}
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if id, ok := gCtx.Args["trustcenterid"].(string); ok && id != "" {
+				objectIDs = append(objectIDs, id)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
 			reqCtx := auth.WithInternalReadContext(ctx)
+
 			ob, err := m.Client().TrustCenterSubprocessor.Query().Where(trustcentersubprocessor.ID(id)).Only(reqCtx)
 			if err != nil {
 				return privacy.Skipf("nil request, skipping auth check")
 			}
-			objectID = ob.TrustCenterID
-		}
-	}
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if parentID, ok := gCtx.Args["trustcenterid"].(string); ok && parentID != "" {
+				objectIDs = append(objectIDs, parentID)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().TrustCenterSubprocessor.Query().Where(trustcentersubprocessor.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -8513,26 +9904,7 @@ func (m *TrustCenterSubprocessorMutation) CheckAccessForEdit(ctx context.Context
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanEdit, objectIDs)
 }
 
 func (m *TrustCenterSubprocessorMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -8543,39 +9915,70 @@ func (m *TrustCenterSubprocessorMutation) CheckAccessForDelete(ctx context.Conte
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
+			reqCtx := auth.WithInternalReadContext(ctx)
+
+			ob, err := m.Client().TrustCenterSubprocessor.Query().Where(trustcentersubprocessor.ID(id)).Only(reqCtx)
+			if err != nil {
+				return privacy.Skipf("nil request, skipping auth check")
+			}
+
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().TrustCenterSubprocessor.Query().Where(trustcentersubprocessor.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanDelete, objectIDs)
 }
 
 func (q *TrustCenterWatermarkConfigQuery) CheckAccess(ctx context.Context) error {
@@ -8657,7 +10060,7 @@ func (q *TrustCenterWatermarkConfigQuery) CheckAccess(ctx context.Context) error
 }
 
 func (m *TrustCenterWatermarkConfigMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -8666,38 +10069,91 @@ func (m *TrustCenterWatermarkConfigMutation) CheckAccessForEdit(ctx context.Cont
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// get the input from the context
-	gInput := gCtx.Args["input"]
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		if id, ok := m.TrustCenterID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
 
-	// check if the input is a CreateTrustCenterWatermarkConfigInput
-	input, ok := gInput.(CreateTrustCenterWatermarkConfigInput)
-	if ok {
-		objectID = *input.TrustCenterID
+		if len(objectIDs) == 0 {
+			switch gInput := gCtx.Args["input"].(type) {
+			case CreateTrustCenterWatermarkConfigInput:
+				if gInput.TrustCenterID != nil && *gInput.TrustCenterID != "" {
+					objectIDs = append(objectIDs, *gInput.TrustCenterID)
+				}
 
-	}
+			case []*CreateTrustCenterWatermarkConfigInput:
+				for _, item := range gInput {
+					if item == nil {
+						continue
+					}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["trustcenterid"].(string)
-	}
-	// if this is still empty, we need to query the object to get the object id
-	// this happens on join tables where we have the join ID (for updates and deletes)
-	if objectID == "" {
-		id, ok := gCtx.Args["id"].(string)
-		if ok {
-			// allow this query to run
+					if item.TrustCenterID != nil && *item.TrustCenterID != "" {
+						objectIDs = append(objectIDs, *item.TrustCenterID)
+					}
+				}
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if id, ok := gCtx.Args["trustcenterid"].(string); ok && id != "" {
+				objectIDs = append(objectIDs, id)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
 			reqCtx := auth.WithInternalReadContext(ctx)
+
 			ob, err := m.Client().TrustCenterWatermarkConfig.Query().Where(trustcenterwatermarkconfig.ID(id)).Only(reqCtx)
 			if err != nil {
 				return privacy.Skipf("nil request, skipping auth check")
 			}
-			objectID = ob.TrustCenterID
-		}
-	}
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
+
+		if len(objectIDs) == 0 {
+			if parentID, ok := gCtx.Args["trustcenterid"].(string); ok && parentID != "" {
+				objectIDs = append(objectIDs, parentID)
+			}
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().TrustCenterWatermarkConfig.Query().Where(trustcenterwatermarkconfig.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -8706,26 +10162,7 @@ func (m *TrustCenterWatermarkConfigMutation) CheckAccessForEdit(ctx context.Cont
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanEdit, objectIDs)
 }
 
 func (m *TrustCenterWatermarkConfigMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -8736,39 +10173,70 @@ func (m *TrustCenterWatermarkConfigMutation) CheckAccessForDelete(ctx context.Co
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		id, _ := m.ID()
+		if id == "" {
+			id, _ = gCtx.Args["id"].(string)
+		}
+
+		if id != "" {
+			reqCtx := auth.WithInternalReadContext(ctx)
+
+			ob, err := m.Client().TrustCenterWatermarkConfig.Query().Where(trustcenterwatermarkconfig.ID(id)).Only(reqCtx)
+			if err != nil {
+				return privacy.Skipf("nil request, skipping auth check")
+			}
+
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		obs, err := m.Client().TrustCenterWatermarkConfig.Query().Where(trustcenterwatermarkconfig.IDIn(rowIDs...)).All(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to load objects for auth check")
+		}
+
+		for _, ob := range obs {
+			if ob.TrustCenterID != "" {
+				objectIDs = append(objectIDs, ob.TrustCenterID)
+			}
+		}
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "trust_center",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "trust_center", fgax.CanDelete, objectIDs)
 }
 
 func (q *VendorRiskScoreQuery) CheckAccess(ctx context.Context) error {
@@ -8834,7 +10302,7 @@ func (q *VendorRiskScoreQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *VendorRiskScoreMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -8843,14 +10311,36 @@ func (m *VendorRiskScoreMutation) CheckAccessForEdit(ctx context.Context) error 
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -8859,26 +10349,7 @@ func (m *VendorRiskScoreMutation) CheckAccessForEdit(ctx context.Context) error 
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "vendor_risk_score",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "vendor_risk_score", fgax.CanEdit, objectIDs)
 }
 
 func (m *VendorRiskScoreMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -8889,39 +10360,49 @@ func (m *VendorRiskScoreMutation) CheckAccessForDelete(ctx context.Context) erro
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "vendor_risk_score",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "vendor_risk_score", fgax.CanDelete, objectIDs)
 }
 
 func (q *VulnerabilityQuery) CheckAccess(ctx context.Context) error {
@@ -8987,7 +10468,7 @@ func (q *VulnerabilityQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *VulnerabilityMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -8996,14 +10477,36 @@ func (m *VulnerabilityMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -9012,26 +10515,7 @@ func (m *VulnerabilityMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "vulnerability",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "vulnerability", fgax.CanEdit, objectIDs)
 }
 
 func (m *VulnerabilityMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -9042,39 +10526,49 @@ func (m *VulnerabilityMutation) CheckAccessForDelete(ctx context.Context) error 
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "vulnerability",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "vulnerability", fgax.CanDelete, objectIDs)
 }
 
 func (q *WorkflowAssignmentQuery) CheckAccess(ctx context.Context) error {
@@ -9140,7 +10634,7 @@ func (q *WorkflowAssignmentQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *WorkflowAssignmentMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -9149,14 +10643,36 @@ func (m *WorkflowAssignmentMutation) CheckAccessForEdit(ctx context.Context) err
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -9165,26 +10681,7 @@ func (m *WorkflowAssignmentMutation) CheckAccessForEdit(ctx context.Context) err
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "workflow_assignment",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "workflow_assignment", fgax.CanEdit, objectIDs)
 }
 
 func (m *WorkflowAssignmentMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -9195,39 +10692,49 @@ func (m *WorkflowAssignmentMutation) CheckAccessForDelete(ctx context.Context) e
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "workflow_assignment",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "workflow_assignment", fgax.CanDelete, objectIDs)
 }
 
 func (q *WorkflowDefinitionQuery) CheckAccess(ctx context.Context) error {
@@ -9293,7 +10800,7 @@ func (q *WorkflowDefinitionQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *WorkflowDefinitionMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -9302,14 +10809,36 @@ func (m *WorkflowDefinitionMutation) CheckAccessForEdit(ctx context.Context) err
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -9318,26 +10847,7 @@ func (m *WorkflowDefinitionMutation) CheckAccessForEdit(ctx context.Context) err
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "workflow_definition",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "workflow_definition", fgax.CanEdit, objectIDs)
 }
 
 func (m *WorkflowDefinitionMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -9348,39 +10858,49 @@ func (m *WorkflowDefinitionMutation) CheckAccessForDelete(ctx context.Context) e
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "workflow_definition",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "workflow_definition", fgax.CanDelete, objectIDs)
 }
 
 func (q *WorkflowEventQuery) CheckAccess(ctx context.Context) error {
@@ -9446,7 +10966,7 @@ func (q *WorkflowEventQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *WorkflowEventMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -9455,14 +10975,36 @@ func (m *WorkflowEventMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -9471,26 +11013,7 @@ func (m *WorkflowEventMutation) CheckAccessForEdit(ctx context.Context) error {
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "workflow_event",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "workflow_event", fgax.CanEdit, objectIDs)
 }
 
 func (m *WorkflowEventMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -9501,39 +11024,49 @@ func (m *WorkflowEventMutation) CheckAccessForDelete(ctx context.Context) error 
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "workflow_event",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "workflow_event", fgax.CanDelete, objectIDs)
 }
 
 func (q *WorkflowInstanceQuery) CheckAccess(ctx context.Context) error {
@@ -9599,7 +11132,7 @@ func (q *WorkflowInstanceQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *WorkflowInstanceMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -9608,14 +11141,36 @@ func (m *WorkflowInstanceMutation) CheckAccessForEdit(ctx context.Context) error
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -9624,26 +11179,7 @@ func (m *WorkflowInstanceMutation) CheckAccessForEdit(ctx context.Context) error
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "workflow_instance",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "workflow_instance", fgax.CanEdit, objectIDs)
 }
 
 func (m *WorkflowInstanceMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -9654,39 +11190,49 @@ func (m *WorkflowInstanceMutation) CheckAccessForDelete(ctx context.Context) err
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "workflow_instance",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "workflow_instance", fgax.CanDelete, objectIDs)
 }
 
 func (q *WorkflowObjectRefQuery) CheckAccess(ctx context.Context) error {
@@ -9752,7 +11298,7 @@ func (q *WorkflowObjectRefQuery) CheckAccess(ctx context.Context) error {
 }
 
 func (m *WorkflowObjectRefMutation) CheckAccessForEdit(ctx context.Context) error {
-	var objectID string
+	var objectIDs []string
 
 	gCtx := graphql.GetFieldContext(ctx)
 	if gCtx == nil {
@@ -9761,14 +11307,36 @@ func (m *WorkflowObjectRefMutation) CheckAccessForEdit(ctx context.Context) erro
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	// check the id from the args
-	if objectID == "" {
-		objectID, _ = gCtx.Args["id"].(string)
-	}
+	switch {
+	case m.Op().Is(ent.OpCreate):
+		return privacy.Skipf("create operation, skipping edit access check")
 
-	// request is for a list objects, will get filtered in interceptors
-	if objectID == "" {
-		return privacy.Allowf("nil request, bypassing auth check")
+	case m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpUpdate | ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
@@ -9777,26 +11345,7 @@ func (m *WorkflowObjectRefMutation) CheckAccessForEdit(ctx context.Context) erro
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanEdit,
-		ObjectType:  "workflow_object_ref",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "workflow_object_ref", fgax.CanEdit, objectIDs)
 }
 
 func (m *WorkflowObjectRefMutation) CheckAccessForDelete(ctx context.Context) error {
@@ -9807,37 +11356,47 @@ func (m *WorkflowObjectRefMutation) CheckAccessForDelete(ctx context.Context) er
 		return privacy.Skipf("not a graphql request, no context to check")
 	}
 
-	objectID, ok := gCtx.Args["id"].(string)
-	if !ok {
-		log.Info().Msg("no id found in args, skipping auth check, will be filtered in hooks")
+	if !m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		return privacy.Skipf("not a delete operation, skipping delete access check")
+	}
 
-		return privacy.Allowf("nil request, bypassing auth check")
+	var objectIDs []string
+
+	switch {
+	case m.Op().Is(ent.OpDeleteOne):
+		if id, ok := m.ID(); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		} else if id, ok := gCtx.Args["id"].(string); ok && id != "" {
+			objectIDs = append(objectIDs, id)
+		}
+
+	case m.Op().Is(ent.OpDelete):
+		reqCtx := auth.WithInternalReadContext(ctx)
+
+		rowIDs, err := m.IDs(reqCtx)
+		if err != nil {
+			return privacy.Skipf("unable to get mutation ids, skipping auth check")
+		}
+
+		if len(rowIDs) == 0 {
+			if argIDs, ok := gCtx.Args["ids"].([]string); ok && len(argIDs) > 0 {
+				rowIDs = argIDs
+			}
+		}
+
+		if len(rowIDs) == 0 {
+			return privacy.Allowf("no matching rows for mutation")
+		}
+
+		objectIDs = rowIDs
 	}
 
 	caller, ok := auth.CallerFromContext(ctx)
 	if !ok || caller == nil {
 		log.Error().Msg("unable to get caller from context")
+
 		return privacy.Skipf("unable to get caller from context")
 	}
 
-	ac := fgax.AccessCheck{
-		Relation:    fgax.CanDelete,
-		ObjectType:  "workflow_object_ref",
-		ObjectID:    objectID,
-		SubjectType: caller.SubjectType(),
-		SubjectID:   caller.SubjectID,
-		Context:     newOrganizationContextKey(caller.SubjectEmail),
-	}
-
-	log.Debug().Interface("access_check", ac).Msg("checking relationship tuples")
-
-	access, err := m.Authz.CheckAccess(ctx, ac)
-	if err == nil && access {
-		return privacy.Allow
-	}
-
-	log.Error().Interface("access_check", ac).Bool("access_result", access).Msg("access denied")
-
-	// return error if the action is not allowed
-	return ErrPermissionDenied
+	return checkObjectIDsAccess(ctx, &m.Authz, caller, "workflow_object_ref", fgax.CanDelete, objectIDs)
 }
