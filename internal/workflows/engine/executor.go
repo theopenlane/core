@@ -13,6 +13,7 @@ import (
 
 	"github.com/cenkalti/backoff/v7"
 	"github.com/samber/lo"
+	"github.com/theopenlane/celx"
 	"github.com/theopenlane/httpsling"
 	"github.com/theopenlane/httpsling/httpclient"
 	"github.com/theopenlane/iam/auth"
@@ -26,7 +27,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	wfworkflows "github.com/theopenlane/core/v2/internal/workflows"
 	"github.com/theopenlane/core/v2/internal/workflows/observability"
-	"github.com/theopenlane/celx"
 	"github.com/theopenlane/core/v2/pkg/urlx"
 )
 

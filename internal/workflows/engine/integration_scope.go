@@ -9,9 +9,9 @@ import (
 	"cel.dev/cel-go/cel"
 	"cel.dev/cel-go/common/decls"
 	celtypes "cel.dev/cel-go/common/types"
+	"github.com/theopenlane/celx"
 
 	"github.com/theopenlane/core/v2/internal/integrations/types"
-	"github.com/theopenlane/celx"
 )
 
 const (

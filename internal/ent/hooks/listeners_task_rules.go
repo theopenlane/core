@@ -11,6 +11,7 @@ import (
 
 	"cel.dev/cel-go/cel"
 	"github.com/samber/lo"
+	"github.com/theopenlane/celx"
 	"github.com/theopenlane/entx"
 	"github.com/theopenlane/iam/auth"
 
@@ -20,7 +21,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/task"
 	"github.com/theopenlane/core/v2/internal/ent/taskrules"
-	"github.com/theopenlane/celx"
 	"github.com/theopenlane/core/v2/pkg/gala"
 	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/jsonx"
