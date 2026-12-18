@@ -2347,7 +2347,6 @@ type ComplexityRoot struct {
 		OrgSubscriptions     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *generated.OrgSubscriptionOrder, where *generated.OrgSubscriptionWhereInput) int
 		Organizations        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.OrganizationOrder, where *generated.OrganizationWhereInput) int
 		PersonalAccessTokens func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.PersonalAccessTokenOrder, where *generated.PersonalAccessTokenWhereInput) int
-		Secrets              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.HushOrder, where *generated.HushWhereInput) int
 		Subscribers          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubscriberOrder, where *generated.SubscriberWhereInput) int
 		Tags                 func(childComplexity int) int
 		UpdatedAt            func(childComplexity int) int
@@ -2593,7 +2592,6 @@ type ComplexityRoot struct {
 		Scope                  func(childComplexity int) int
 		ScopeID                func(childComplexity int) int
 		ScopeName              func(childComplexity int) int
-		Secrets                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.HushOrder, where *generated.HushWhereInput) int
 		StoragePath            func(childComplexity int) int
 		StorageProvider        func(childComplexity int) int
 		StorageRegion          func(childComplexity int) int
@@ -3112,40 +3110,16 @@ type ComplexityRoot struct {
 		UpdatedByImpersonator func(childComplexity int) int
 	}
 
-	HushBulkDeletePayload struct {
-		DeletedIDs    func(childComplexity int) int
-		Error         func(childComplexity int) int
-		NotDeletedIDs func(childComplexity int) int
-	}
-
-	HushBulkUpdatePayload struct {
-		Error         func(childComplexity int) int
-		Hushes        func(childComplexity int) int
-		NotUpdatedIDs func(childComplexity int) int
-		UpdatedIDs    func(childComplexity int) int
-	}
-
-	HushConnection struct {
-		Edges      func(childComplexity int) int
-		PageInfo   func(childComplexity int) int
-		TotalCount func(childComplexity int) int
-	}
-
 	HushCreatePayload struct {
-		Hush func(childComplexity int) int
+		CreatedID func(childComplexity int) int
 	}
 
 	HushDeletePayload struct {
 		DeletedID func(childComplexity int) int
 	}
 
-	HushEdge struct {
-		Cursor func(childComplexity int) int
-		Node   func(childComplexity int) int
-	}
-
 	HushUpdatePayload struct {
-		Hush func(childComplexity int) int
+		UpdatedID func(childComplexity int) int
 	}
 
 	IdentityHolder struct {
@@ -3322,7 +3296,6 @@ type ComplexityRoot struct {
 		Scope                    func(childComplexity int) int
 		ScopeID                  func(childComplexity int) int
 		ScopeName                func(childComplexity int) int
-		Secrets                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.HushOrder, where *generated.HushWhereInput) int
 		Status                   func(childComplexity int) int
 		SystemInternalID         func(childComplexity int) int
 		SystemOwned              func(childComplexity int) int
@@ -3961,7 +3934,6 @@ type ComplexityRoot struct {
 		DeleteBulkFindingControl                 func(childComplexity int, ids []string) int
 		DeleteBulkGroup                          func(childComplexity int, ids []string) int
 		DeleteBulkGroupSetting                   func(childComplexity int, ids []string) int
-		DeleteBulkHush                           func(childComplexity int, ids []string) int
 		DeleteBulkIdentityHolder                 func(childComplexity int, ids []string) int
 		DeleteBulkInternalPolicy                 func(childComplexity int, ids []string) int
 		DeleteBulkInvite                         func(childComplexity int, ids []string) int
@@ -4160,7 +4132,6 @@ type ComplexityRoot struct {
 		UpdateBulkFinding                        func(childComplexity int, ids []string, input generated.UpdateFindingInput) int
 		UpdateBulkGroup                          func(childComplexity int, ids []string, input generated.UpdateGroupInput) int
 		UpdateBulkGroupSetting                   func(childComplexity int, ids []string, input generated.UpdateGroupSettingInput) int
-		UpdateBulkHush                           func(childComplexity int, ids []string, input generated.UpdateHushInput) int
 		UpdateBulkIdentityHolder                 func(childComplexity int, ids []string, input generated.UpdateIdentityHolderInput) int
 		UpdateBulkInternalPolicy                 func(childComplexity int, ids []string, input generated.UpdateInternalPolicyInput) int
 		UpdateBulkInvite                         func(childComplexity int, ids []string, input generated.UpdateInviteInput) int
@@ -5614,8 +5585,6 @@ type ComplexityRoot struct {
 		GroupSetting                    func(childComplexity int, id string) int
 		GroupSettings                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupSettingOrder, where *generated.GroupSettingWhereInput) int
 		Groups                          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
-		Hush                            func(childComplexity int, id string) int
-		Hushes                          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.HushOrder, where *generated.HushWhereInput) int
 		IdentityHolder                  func(childComplexity int, id string) int
 		IdentityHolderSearch            func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		IdentityHolders                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.IdentityHolderOrder, where *generated.IdentityHolderWhereInput) int
@@ -19383,17 +19352,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Event.PersonalAccessTokens(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.PersonalAccessTokenOrder), args["where"].(*generated.PersonalAccessTokenWhereInput)), true
-	case "Event.secrets":
-		if e.ComplexityRoot.Event.Secrets == nil {
-			break
-		}
-
-		args, err := ec.field_Event_secrets_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Event.Secrets(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.HushOrder), args["where"].(*generated.HushWhereInput)), true
 	case "Event.subscribers":
 		if e.ComplexityRoot.Event.Subscribers == nil {
 			break
@@ -20515,17 +20473,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.File.ScopeName(childComplexity), true
-	case "File.secrets":
-		if e.ComplexityRoot.File.Secrets == nil {
-			break
-		}
-
-		args, err := ec.field_File_secrets_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.File.Secrets(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.HushOrder), args["where"].(*generated.HushWhereInput)), true
 	case "File.storagePath":
 		if e.ComplexityRoot.File.StoragePath == nil {
 			break
@@ -23210,75 +23157,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Hush.UpdatedByImpersonator(childComplexity), true
 
-	case "HushBulkDeletePayload.deletedIDs":
-		if e.ComplexityRoot.HushBulkDeletePayload.DeletedIDs == nil {
+	case "HushCreatePayload.createdID":
+		if e.ComplexityRoot.HushCreatePayload.CreatedID == nil {
 			break
 		}
 
-		return e.ComplexityRoot.HushBulkDeletePayload.DeletedIDs(childComplexity), true
-	case "HushBulkDeletePayload.error":
-		if e.ComplexityRoot.HushBulkDeletePayload.Error == nil {
-			break
-		}
-
-		return e.ComplexityRoot.HushBulkDeletePayload.Error(childComplexity), true
-	case "HushBulkDeletePayload.notDeletedIDs":
-		if e.ComplexityRoot.HushBulkDeletePayload.NotDeletedIDs == nil {
-			break
-		}
-
-		return e.ComplexityRoot.HushBulkDeletePayload.NotDeletedIDs(childComplexity), true
-
-	case "HushBulkUpdatePayload.error":
-		if e.ComplexityRoot.HushBulkUpdatePayload.Error == nil {
-			break
-		}
-
-		return e.ComplexityRoot.HushBulkUpdatePayload.Error(childComplexity), true
-	case "HushBulkUpdatePayload.hushes":
-		if e.ComplexityRoot.HushBulkUpdatePayload.Hushes == nil {
-			break
-		}
-
-		return e.ComplexityRoot.HushBulkUpdatePayload.Hushes(childComplexity), true
-	case "HushBulkUpdatePayload.notUpdatedIDs":
-		if e.ComplexityRoot.HushBulkUpdatePayload.NotUpdatedIDs == nil {
-			break
-		}
-
-		return e.ComplexityRoot.HushBulkUpdatePayload.NotUpdatedIDs(childComplexity), true
-	case "HushBulkUpdatePayload.updatedIDs":
-		if e.ComplexityRoot.HushBulkUpdatePayload.UpdatedIDs == nil {
-			break
-		}
-
-		return e.ComplexityRoot.HushBulkUpdatePayload.UpdatedIDs(childComplexity), true
-
-	case "HushConnection.edges":
-		if e.ComplexityRoot.HushConnection.Edges == nil {
-			break
-		}
-
-		return e.ComplexityRoot.HushConnection.Edges(childComplexity), true
-	case "HushConnection.pageInfo":
-		if e.ComplexityRoot.HushConnection.PageInfo == nil {
-			break
-		}
-
-		return e.ComplexityRoot.HushConnection.PageInfo(childComplexity), true
-	case "HushConnection.totalCount":
-		if e.ComplexityRoot.HushConnection.TotalCount == nil {
-			break
-		}
-
-		return e.ComplexityRoot.HushConnection.TotalCount(childComplexity), true
-
-	case "HushCreatePayload.hush":
-		if e.ComplexityRoot.HushCreatePayload.Hush == nil {
-			break
-		}
-
-		return e.ComplexityRoot.HushCreatePayload.Hush(childComplexity), true
+		return e.ComplexityRoot.HushCreatePayload.CreatedID(childComplexity), true
 
 	case "HushDeletePayload.deletedID":
 		if e.ComplexityRoot.HushDeletePayload.DeletedID == nil {
@@ -23287,25 +23171,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.HushDeletePayload.DeletedID(childComplexity), true
 
-	case "HushEdge.cursor":
-		if e.ComplexityRoot.HushEdge.Cursor == nil {
+	case "HushUpdatePayload.updatedID":
+		if e.ComplexityRoot.HushUpdatePayload.UpdatedID == nil {
 			break
 		}
 
-		return e.ComplexityRoot.HushEdge.Cursor(childComplexity), true
-	case "HushEdge.node":
-		if e.ComplexityRoot.HushEdge.Node == nil {
-			break
-		}
-
-		return e.ComplexityRoot.HushEdge.Node(childComplexity), true
-
-	case "HushUpdatePayload.hush":
-		if e.ComplexityRoot.HushUpdatePayload.Hush == nil {
-			break
-		}
-
-		return e.ComplexityRoot.HushUpdatePayload.Hush(childComplexity), true
+		return e.ComplexityRoot.HushUpdatePayload.UpdatedID(childComplexity), true
 
 	case "IdentityHolder.accessPlatforms":
 		if e.ComplexityRoot.IdentityHolder.AccessPlatforms == nil {
@@ -24365,17 +24236,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Integration.ScopeName(childComplexity), true
-	case "Integration.secrets":
-		if e.ComplexityRoot.Integration.Secrets == nil {
-			break
-		}
-
-		args, err := ec.field_Integration_secrets_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Integration.Secrets(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.HushOrder), args["where"].(*generated.HushWhereInput)), true
 	case "Integration.status":
 		if e.ComplexityRoot.Integration.Status == nil {
 			break
@@ -29094,17 +28954,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.DeleteBulkGroupSetting(childComplexity, args["ids"].([]string)), true
-	case "Mutation.deleteBulkHush":
-		if e.ComplexityRoot.Mutation.DeleteBulkHush == nil {
-			break
-		}
-
-		args, err := ec.field_Mutation_deleteBulkHush_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Mutation.DeleteBulkHush(childComplexity, args["ids"].([]string)), true
 	case "Mutation.deleteBulkIdentityHolder":
 		if e.ComplexityRoot.Mutation.DeleteBulkIdentityHolder == nil {
 			break
@@ -31278,17 +31127,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.UpdateBulkGroupSetting(childComplexity, args["ids"].([]string), args["input"].(generated.UpdateGroupSettingInput)), true
-	case "Mutation.updateBulkHush":
-		if e.ComplexityRoot.Mutation.UpdateBulkHush == nil {
-			break
-		}
-
-		args, err := ec.field_Mutation_updateBulkHush_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Mutation.UpdateBulkHush(childComplexity, args["ids"].([]string), args["input"].(generated.UpdateHushInput)), true
 	case "Mutation.updateBulkIdentityHolder":
 		if e.ComplexityRoot.Mutation.UpdateBulkIdentityHolder == nil {
 			break
@@ -39917,28 +39755,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Groups(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.GroupOrder), args["where"].(*generated.GroupWhereInput)), true
-	case "Query.hush":
-		if e.ComplexityRoot.Query.Hush == nil {
-			break
-		}
-
-		args, err := ec.field_Query_hush_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Query.Hush(childComplexity, args["id"].(string)), true
-	case "Query.hushes":
-		if e.ComplexityRoot.Query.Hushes == nil {
-			break
-		}
-
-		args, err := ec.field_Query_hushes_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Query.Hushes(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.HushOrder), args["where"].(*generated.HushWhereInput)), true
 	case "Query.identityHolder":
 		if e.ComplexityRoot.Query.IdentityHolder == nil {
 			break
@@ -75249,7 +75065,6 @@ input CreateEventInput {
   organizationIDs: [ID!]
   inviteIDs: [ID!]
   personalAccessTokenIDs: [ID!]
-  secretIDs: [ID!]
   subscriberIDs: [ID!]
   fileIDs: [ID!]
   orgSubscriptionIDs: [ID!]
@@ -75486,7 +75301,6 @@ input CreateFileInput {
   scanIDs: [ID!]
   eventIDs: [ID!]
   integrationIDs: [ID!]
-  secretIDs: [ID!]
   trustCenterEntityIDs: [ID!]
   trustCenterDocIDs: [ID!]
   originalTrustCenterDocIDs: [ID!]
@@ -88109,37 +87923,6 @@ type Event implements Node {
     """
     where: PersonalAccessTokenWhereInput
   ): PersonalAccessTokenConnection!
-  secrets(
-    """
-    Returns the elements in the list that come after the specified cursor.
-    """
-    after: Cursor
-
-    """
-    Returns the first _n_ elements from the list.
-    """
-    first: Int
-
-    """
-    Returns the elements in the list that come before the specified cursor.
-    """
-    before: Cursor
-
-    """
-    Returns the last _n_ elements from the list.
-    """
-    last: Int
-
-    """
-    Ordering options for Hushes returned from the connection.
-    """
-    orderBy: [HushOrder!]
-
-    """
-    Filtering options for Hushes returned from the connection.
-    """
-    where: HushWhereInput
-  ): HushConnection!
   orgMemberships(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -88481,11 +88264,6 @@ input EventWhereInput {
   """
   hasPersonalAccessTokens: Boolean
   hasPersonalAccessTokensWith: [PersonalAccessTokenWhereInput!]
-  """
-  secrets edge predicates
-  """
-  hasSecrets: Boolean
-  hasSecretsWith: [HushWhereInput!]
   """
   org_memberships edge predicates
   """
@@ -90275,37 +90053,6 @@ type File implements Node @modules(names: ["any_module"]) {
     """
     where: IntegrationWhereInput
   ): IntegrationConnection!
-  secrets(
-    """
-    Returns the elements in the list that come after the specified cursor.
-    """
-    after: Cursor
-
-    """
-    Returns the first _n_ elements from the list.
-    """
-    first: Int
-
-    """
-    Returns the elements in the list that come before the specified cursor.
-    """
-    before: Cursor
-
-    """
-    Returns the last _n_ elements from the list.
-    """
-    last: Int
-
-    """
-    Ordering options for Hushes returned from the connection.
-    """
-    orderBy: [HushOrder!]
-
-    """
-    Filtering options for Hushes returned from the connection.
-    """
-    where: HushWhereInput
-  ): HushConnection!
   trustCenterEntities(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -90882,11 +90629,6 @@ input FileWhereInput {
   """
   hasIntegrations: Boolean
   hasIntegrationsWith: [IntegrationWhereInput!]
-  """
-  secrets edge predicates
-  """
-  hasSecrets: Boolean
-  hasSecretsWith: [HushWhereInput!]
   """
   trust_center_entities edge predicates
   """
@@ -96300,36 +96042,6 @@ type Hush implements Node @agentExcluded {
   ): EventConnection!
 }
 """
-A connection to a list of items.
-"""
-type HushConnection {
-  """
-  A list of edges.
-  """
-  edges: [HushEdge]
-  """
-  Information to aid in pagination.
-  """
-  pageInfo: PageInfo!
-  """
-  Identifies the total count of items in the connection.
-  """
-  totalCount: Int!
-}
-"""
-An edge in a connection.
-"""
-type HushEdge {
-  """
-  The item at the end of the edge.
-  """
-  node: Hush
-  """
-  A cursor for use in pagination.
-  """
-  cursor: Cursor!
-}
-"""
 Ordering options for Hush connections
 """
 input HushOrder {
@@ -98258,37 +97970,6 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
   owner: Organization
   environment: CustomTypeEnum
   scope: CustomTypeEnum
-  secrets(
-    """
-    Returns the elements in the list that come after the specified cursor.
-    """
-    after: Cursor
-
-    """
-    Returns the first _n_ elements from the list.
-    """
-    first: Int
-
-    """
-    Returns the elements in the list that come before the specified cursor.
-    """
-    before: Cursor
-
-    """
-    Returns the last _n_ elements from the list.
-    """
-    last: Int
-
-    """
-    Ordering options for Hushes returned from the connection.
-    """
-    orderBy: [HushOrder!]
-
-    """
-    Filtering options for Hushes returned from the connection.
-    """
-    where: HushWhereInput
-  ): HushConnection!
   files(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -100158,11 +99839,6 @@ input IntegrationWhereInput {
   """
   hasScope: Boolean
   hasScopeWith: [CustomTypeEnumWhereInput!]
-  """
-  secrets edge predicates
-  """
-  hasSecrets: Boolean
-  hasSecretsWith: [HushWhereInput!]
   """
   files edge predicates
   """
@@ -117840,37 +117516,6 @@ type Query {
     """
     where: GroupSettingWhereInput
   ): GroupSettingConnection!
-  hushes(
-    """
-    Returns the elements in the list that come after the specified cursor.
-    """
-    after: Cursor
-
-    """
-    Returns the first _n_ elements from the list.
-    """
-    first: Int
-
-    """
-    Returns the elements in the list that come before the specified cursor.
-    """
-    before: Cursor
-
-    """
-    Returns the last _n_ elements from the list.
-    """
-    last: Int
-
-    """
-    Ordering options for Hushes returned from the connection.
-    """
-    orderBy: [HushOrder!]
-
-    """
-    Filtering options for Hushes returned from the connection.
-    """
-    where: HushWhereInput
-  ): HushConnection!
   identityHolders(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -141332,9 +140977,6 @@ input UpdateEventInput {
   addPersonalAccessTokenIDs: [ID!]
   removePersonalAccessTokenIDs: [ID!]
   clearPersonalAccessTokens: Boolean
-  addSecretIDs: [ID!]
-  removeSecretIDs: [ID!]
-  clearSecrets: Boolean
   addSubscriberIDs: [ID!]
   removeSubscriberIDs: [ID!]
   clearSubscribers: Boolean
@@ -141669,9 +141311,6 @@ input UpdateFileInput {
   addIntegrationIDs: [ID!]
   removeIntegrationIDs: [ID!]
   clearIntegrations: Boolean
-  addSecretIDs: [ID!]
-  removeSecretIDs: [ID!]
-  clearSecrets: Boolean
   addTrustCenterEntityIDs: [ID!]
   removeTrustCenterEntityIDs: [ID!]
   clearTrustCenterEntities: Boolean
@@ -158387,21 +158026,7 @@ type GroupSettingBulkUpdatePayload {
     error: String
 }
 `, BuiltIn: false},
-	{Name: "../schema/hush.graphql", Input: `extend type Query {
-    """
-    Look up hush by ID
-    """
-     hush(
-        """
-        ID of the hush
-        """
-        id: ID!
-    ):  Hush!
-}
-
-
-
-extend type Mutation{
+	{Name: "../schema/hush.graphql", Input: `extend type Mutation{
     """
     Create a new hush
     """
@@ -158411,19 +158036,6 @@ extend type Mutation{
         """
         input: CreateHushInput!
     ): HushCreatePayload!
-    """
-    Update multiple existing hushs
-    """
-    updateBulkHush(
-        """
-        IDs of the hushs to update
-        """
-        ids: [ID!]!
-        """
-        values to update the hushs with
-        """
-        input: UpdateHushInput!
-    ): HushBulkUpdatePayload!
     """
     Update an existing hush
     """
@@ -158446,15 +158058,6 @@ extend type Mutation{
         """
         id: ID!
     ): HushDeletePayload!
-    """
-    Delete multiple hushs
-    """
-    deleteBulkHush(
-        """
-        IDs of the hushs to delete
-        """
-        ids: [ID!]!
-    ): HushBulkDeletePayload!
 }
 
 """
@@ -158462,9 +158065,9 @@ Return response for createHush mutation
 """
 type HushCreatePayload {
     """
-    Created hush
+    Created hush ID
     """
-    hush: Hush!
+    createdID: ID!
 }
 
 """
@@ -158472,9 +158075,9 @@ Return response for updateHush mutation
 """
 type HushUpdatePayload {
     """
-    Updated hush
+    Updated hush ID
     """
-    hush: Hush!
+    updatedID: ID!
 }
 
 """
@@ -158485,46 +158088,6 @@ type HushDeletePayload {
     Deleted hush ID
     """
     deletedID: ID!
-}
-
-"""
-Return response for updateBulkHush mutation
-"""
-type HushBulkUpdatePayload {
-    """
-    Updated hushs
-    """
-    hushes: [Hush!]
-    """
-    IDs of the updated hushs
-    """
-    updatedIDs: [ID!]
-    """
-    IDs that were not updated
-    """
-    notUpdatedIDs: [ID!]!
-    """
-    Error message when the bulk update did not apply to every requested ID
-    """
-    error: String
-}
-
-"""
-Return response for deleteBulkHush mutation
-"""
-type HushBulkDeletePayload {
-    """
-    Deleted hush IDs
-    """
-    deletedIDs: [ID!]!
-    """
-    IDs that were not deleted
-    """
-    notDeletedIDs: [ID!]!
-    """
-    Error message when the bulk delete did not apply to every requested ID
-    """
-    error: String
 }`, BuiltIn: false},
 	{Name: "../schema/identityholder.graphql", Input: `extend type IdentityHolder {
     """
@@ -173254,8 +172817,6 @@ func (ec *executionContext) childFields_Event(ctx context.Context, field graphql
 		return ec.fieldContext_Event_invites(ctx, field)
 	case "personalAccessTokens":
 		return ec.fieldContext_Event_personalAccessTokens(ctx, field)
-	case "secrets":
-		return ec.fieldContext_Event_secrets(ctx, field)
 	case "orgMemberships":
 		return ec.fieldContext_Event_orgMemberships(ctx, field)
 	case "groupMemberships":
@@ -173758,8 +173319,6 @@ func (ec *executionContext) childFields_File(ctx context.Context, field graphql.
 		return ec.fieldContext_File_events(ctx, field)
 	case "integrations":
 		return ec.fieldContext_File_integrations(ctx, field)
-	case "secrets":
-		return ec.fieldContext_File_secrets(ctx, field)
 	case "trustCenterEntities":
 		return ec.fieldContext_File_trustCenterEntities(ctx, field)
 	case "trustCenterDoc":
@@ -174728,96 +174287,10 @@ func (ec *executionContext) childFields_GroupUpdatePayload(ctx context.Context, 
 	return nil, fmt.Errorf("no field named %q was found under type GroupUpdatePayload", field.Name)
 }
 
-func (ec *executionContext) childFields_Hush(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "id":
-		return ec.fieldContext_Hush_id(ctx, field)
-	case "createdAt":
-		return ec.fieldContext_Hush_createdAt(ctx, field)
-	case "updatedAt":
-		return ec.fieldContext_Hush_updatedAt(ctx, field)
-	case "createdBy":
-		return ec.fieldContext_Hush_createdBy(ctx, field)
-	case "updatedBy":
-		return ec.fieldContext_Hush_updatedBy(ctx, field)
-	case "updatedByImpersonator":
-		return ec.fieldContext_Hush_updatedByImpersonator(ctx, field)
-	case "ownerID":
-		return ec.fieldContext_Hush_ownerID(ctx, field)
-	case "systemOwned":
-		return ec.fieldContext_Hush_systemOwned(ctx, field)
-	case "internalNotes":
-		return ec.fieldContext_Hush_internalNotes(ctx, field)
-	case "systemInternalID":
-		return ec.fieldContext_Hush_systemInternalID(ctx, field)
-	case "name":
-		return ec.fieldContext_Hush_name(ctx, field)
-	case "description":
-		return ec.fieldContext_Hush_description(ctx, field)
-	case "kind":
-		return ec.fieldContext_Hush_kind(ctx, field)
-	case "secretName":
-		return ec.fieldContext_Hush_secretName(ctx, field)
-	case "metadata":
-		return ec.fieldContext_Hush_metadata(ctx, field)
-	case "lastUsedAt":
-		return ec.fieldContext_Hush_lastUsedAt(ctx, field)
-	case "expiresAt":
-		return ec.fieldContext_Hush_expiresAt(ctx, field)
-	case "owner":
-		return ec.fieldContext_Hush_owner(ctx, field)
-	case "integrations":
-		return ec.fieldContext_Hush_integrations(ctx, field)
-	case "files":
-		return ec.fieldContext_Hush_files(ctx, field)
-	case "events":
-		return ec.fieldContext_Hush_events(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type Hush", field.Name)
-}
-
-func (ec *executionContext) childFields_HushBulkDeletePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "deletedIDs":
-		return ec.fieldContext_HushBulkDeletePayload_deletedIDs(ctx, field)
-	case "notDeletedIDs":
-		return ec.fieldContext_HushBulkDeletePayload_notDeletedIDs(ctx, field)
-	case "error":
-		return ec.fieldContext_HushBulkDeletePayload_error(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type HushBulkDeletePayload", field.Name)
-}
-
-func (ec *executionContext) childFields_HushBulkUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "hushes":
-		return ec.fieldContext_HushBulkUpdatePayload_hushes(ctx, field)
-	case "updatedIDs":
-		return ec.fieldContext_HushBulkUpdatePayload_updatedIDs(ctx, field)
-	case "notUpdatedIDs":
-		return ec.fieldContext_HushBulkUpdatePayload_notUpdatedIDs(ctx, field)
-	case "error":
-		return ec.fieldContext_HushBulkUpdatePayload_error(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type HushBulkUpdatePayload", field.Name)
-}
-
-func (ec *executionContext) childFields_HushConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "edges":
-		return ec.fieldContext_HushConnection_edges(ctx, field)
-	case "pageInfo":
-		return ec.fieldContext_HushConnection_pageInfo(ctx, field)
-	case "totalCount":
-		return ec.fieldContext_HushConnection_totalCount(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type HushConnection", field.Name)
-}
-
 func (ec *executionContext) childFields_HushCreatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
-	case "hush":
-		return ec.fieldContext_HushCreatePayload_hush(ctx, field)
+	case "createdID":
+		return ec.fieldContext_HushCreatePayload_createdID(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type HushCreatePayload", field.Name)
 }
@@ -174830,20 +174303,10 @@ func (ec *executionContext) childFields_HushDeletePayload(ctx context.Context, f
 	return nil, fmt.Errorf("no field named %q was found under type HushDeletePayload", field.Name)
 }
 
-func (ec *executionContext) childFields_HushEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "node":
-		return ec.fieldContext_HushEdge_node(ctx, field)
-	case "cursor":
-		return ec.fieldContext_HushEdge_cursor(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type HushEdge", field.Name)
-}
-
 func (ec *executionContext) childFields_HushUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
-	case "hush":
-		return ec.fieldContext_HushUpdatePayload_hush(ctx, field)
+	case "updatedID":
+		return ec.fieldContext_HushUpdatePayload_updatedID(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type HushUpdatePayload", field.Name)
 }
@@ -175168,8 +174631,6 @@ func (ec *executionContext) childFields_Integration(ctx context.Context, field g
 		return ec.fieldContext_Integration_environment(ctx, field)
 	case "scope":
 		return ec.fieldContext_Integration_scope(ctx, field)
-	case "secrets":
-		return ec.fieldContext_Integration_secrets(ctx, field)
 	case "files":
 		return ec.fieldContext_Integration_files(ctx, field)
 	case "events":

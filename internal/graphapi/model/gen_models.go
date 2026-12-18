@@ -1836,32 +1836,10 @@ type GroupUpdatePayload struct {
 	Group *generated.Group `json:"group"`
 }
 
-// Return response for deleteBulkHush mutation
-type HushBulkDeletePayload struct {
-	// Deleted hush IDs
-	DeletedIDs []string `json:"deletedIDs"`
-	// IDs that were not deleted
-	NotDeletedIDs []string `json:"notDeletedIDs"`
-	// Error message when the bulk delete did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
-// Return response for updateBulkHush mutation
-type HushBulkUpdatePayload struct {
-	// Updated hushs
-	Hushes []*generated.Hush `json:"hushes,omitempty"`
-	// IDs of the updated hushs
-	UpdatedIDs []string `json:"updatedIDs,omitempty"`
-	// IDs that were not updated
-	NotUpdatedIDs []string `json:"notUpdatedIDs"`
-	// Error message when the bulk update did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
 // Return response for createHush mutation
 type HushCreatePayload struct {
-	// Created hush
-	Hush *generated.Hush `json:"hush"`
+	// Created hush ID
+	CreatedID string `json:"createdID"`
 }
 
 // Return response for deleteHush mutation
@@ -1872,8 +1850,8 @@ type HushDeletePayload struct {
 
 // Return response for updateHush mutation
 type HushUpdatePayload struct {
-	// Updated hush
-	Hush *generated.Hush `json:"hush"`
+	// Updated hush ID
+	UpdatedID string `json:"updatedID"`
 }
 
 // Return response for createBulkIdentityHolder mutation
