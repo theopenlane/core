@@ -35537,7 +35537,6 @@ type ControlMutation struct {
 	implementation_description     *string
 	public_representation          *string
 	source                         *enums.ControlSource
-	source_name                    *string
 	reference_framework            *string
 	reference_framework_revision   *string
 	category                       *string
@@ -37247,55 +37246,6 @@ func (m *ControlMutation) SourceCleared() bool {
 func (m *ControlMutation) ResetSource() {
 	m.source = nil
 	delete(m.clearedFields, control.FieldSource)
-}
-
-// SetSourceName sets the "source_name" field.
-func (m *ControlMutation) SetSourceName(s string) {
-	m.source_name = &s
-}
-
-// SourceName returns the value of the "source_name" field in the mutation.
-func (m *ControlMutation) SourceName() (r string, exists bool) {
-	v := m.source_name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceName returns the old "source_name" field's value of the Control entity.
-// If the Control object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ControlMutation) OldSourceName(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceName: %w", err)
-	}
-	return oldValue.SourceName, nil
-}
-
-// ClearSourceName clears the value of the "source_name" field.
-func (m *ControlMutation) ClearSourceName() {
-	m.source_name = nil
-	m.clearedFields[control.FieldSourceName] = struct{}{}
-}
-
-// SourceNameCleared returns if the "source_name" field was cleared in this mutation.
-func (m *ControlMutation) SourceNameCleared() bool {
-	_, ok := m.clearedFields[control.FieldSourceName]
-	return ok
-}
-
-// ResetSourceName resets all changes to the "source_name" field.
-func (m *ControlMutation) ResetSourceName() {
-	m.source_name = nil
-	delete(m.clearedFields, control.FieldSourceName)
 }
 
 // SetReferenceFramework sets the "reference_framework" field.
@@ -40997,7 +40947,7 @@ func (m *ControlMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ControlMutation) Fields() []string {
-	fields := make([]string, 0, 63)
+	fields := make([]string, 0, 62)
 	if m.created_at != nil {
 		fields = append(fields, control.FieldCreatedAt)
 	}
@@ -41084,9 +41034,6 @@ func (m *ControlMutation) Fields() []string {
 	}
 	if m.source != nil {
 		fields = append(fields, control.FieldSource)
-	}
-	if m.source_name != nil {
-		fields = append(fields, control.FieldSourceName)
 	}
 	if m.reference_framework != nil {
 		fields = append(fields, control.FieldReferenceFramework)
@@ -41253,8 +41200,6 @@ func (m *ControlMutation) Field(name string) (ent.Value, bool) {
 		return m.PublicRepresentation()
 	case control.FieldSource:
 		return m.Source()
-	case control.FieldSourceName:
-		return m.SourceName()
 	case control.FieldReferenceFramework:
 		return m.ReferenceFramework()
 	case control.FieldReferenceFrameworkRevision:
@@ -41388,8 +41333,6 @@ func (m *ControlMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldPublicRepresentation(ctx)
 	case control.FieldSource:
 		return m.OldSource(ctx)
-	case control.FieldSourceName:
-		return m.OldSourceName(ctx)
 	case control.FieldReferenceFramework:
 		return m.OldReferenceFramework(ctx)
 	case control.FieldReferenceFrameworkRevision:
@@ -41667,13 +41610,6 @@ func (m *ControlMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSource(v)
-		return nil
-	case control.FieldSourceName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceName(v)
 		return nil
 	case control.FieldReferenceFramework:
 		v, ok := value.(string)
@@ -42020,9 +41956,6 @@ func (m *ControlMutation) ClearedFields() []string {
 	if m.FieldCleared(control.FieldSource) {
 		fields = append(fields, control.FieldSource)
 	}
-	if m.FieldCleared(control.FieldSourceName) {
-		fields = append(fields, control.FieldSourceName)
-	}
 	if m.FieldCleared(control.FieldReferenceFramework) {
 		fields = append(fields, control.FieldReferenceFramework)
 	}
@@ -42217,9 +42150,6 @@ func (m *ControlMutation) ClearField(name string) error {
 	case control.FieldSource:
 		m.ClearSource()
 		return nil
-	case control.FieldSourceName:
-		m.ClearSourceName()
-		return nil
 	case control.FieldReferenceFramework:
 		m.ClearReferenceFramework()
 		return nil
@@ -42410,9 +42340,6 @@ func (m *ControlMutation) ResetField(name string) error {
 		return nil
 	case control.FieldSource:
 		m.ResetSource()
-		return nil
-	case control.FieldSourceName:
-		m.ResetSourceName()
 		return nil
 	case control.FieldReferenceFramework:
 		m.ResetReferenceFramework()
@@ -122988,7 +122915,6 @@ type IdentityHolderMutation struct {
 	workflow_eligible_marker              *bool
 	full_name                             *string
 	email                                 *string
-	alternate_email                       *string
 	email_aliases                         *[]string
 	appendemail_aliases                   []string
 	phone_number                          *string
@@ -124539,55 +124465,6 @@ func (m *IdentityHolderMutation) OldEmail(ctx context.Context) (v string, err er
 // ResetEmail resets all changes to the "email" field.
 func (m *IdentityHolderMutation) ResetEmail() {
 	m.email = nil
-}
-
-// SetAlternateEmail sets the "alternate_email" field.
-func (m *IdentityHolderMutation) SetAlternateEmail(s string) {
-	m.alternate_email = &s
-}
-
-// AlternateEmail returns the value of the "alternate_email" field in the mutation.
-func (m *IdentityHolderMutation) AlternateEmail() (r string, exists bool) {
-	v := m.alternate_email
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAlternateEmail returns the old "alternate_email" field's value of the IdentityHolder entity.
-// If the IdentityHolder object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *IdentityHolderMutation) OldAlternateEmail(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAlternateEmail is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAlternateEmail requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAlternateEmail: %w", err)
-	}
-	return oldValue.AlternateEmail, nil
-}
-
-// ClearAlternateEmail clears the value of the "alternate_email" field.
-func (m *IdentityHolderMutation) ClearAlternateEmail() {
-	m.alternate_email = nil
-	m.clearedFields[identityholder.FieldAlternateEmail] = struct{}{}
-}
-
-// AlternateEmailCleared returns if the "alternate_email" field was cleared in this mutation.
-func (m *IdentityHolderMutation) AlternateEmailCleared() bool {
-	_, ok := m.clearedFields[identityholder.FieldAlternateEmail]
-	return ok
-}
-
-// ResetAlternateEmail resets all changes to the "alternate_email" field.
-func (m *IdentityHolderMutation) ResetAlternateEmail() {
-	m.alternate_email = nil
-	delete(m.clearedFields, identityholder.FieldAlternateEmail)
 }
 
 // SetEmailAliases sets the "email_aliases" field.
@@ -126792,7 +126669,7 @@ func (m *IdentityHolderMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *IdentityHolderMutation) Fields() []string {
-	fields := make([]string, 0, 47)
+	fields := make([]string, 0, 46)
 	if m.created_at != nil {
 		fields = append(fields, identityholder.FieldCreatedAt)
 	}
@@ -126876,9 +126753,6 @@ func (m *IdentityHolderMutation) Fields() []string {
 	}
 	if m.email != nil {
 		fields = append(fields, identityholder.FieldEmail)
-	}
-	if m.alternate_email != nil {
-		fields = append(fields, identityholder.FieldAlternateEmail)
 	}
 	if m.email_aliases != nil {
 		fields = append(fields, identityholder.FieldEmailAliases)
@@ -126998,8 +126872,6 @@ func (m *IdentityHolderMutation) Field(name string) (ent.Value, bool) {
 		return m.FullName()
 	case identityholder.FieldEmail:
 		return m.Email()
-	case identityholder.FieldAlternateEmail:
-		return m.AlternateEmail()
 	case identityholder.FieldEmailAliases:
 		return m.EmailAliases()
 	case identityholder.FieldPhoneNumber:
@@ -127101,8 +126973,6 @@ func (m *IdentityHolderMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldFullName(ctx)
 	case identityholder.FieldEmail:
 		return m.OldEmail(ctx)
-	case identityholder.FieldAlternateEmail:
-		return m.OldAlternateEmail(ctx)
 	case identityholder.FieldEmailAliases:
 		return m.OldEmailAliases(ctx)
 	case identityholder.FieldPhoneNumber:
@@ -127344,13 +127214,6 @@ func (m *IdentityHolderMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetEmail(v)
 		return nil
-	case identityholder.FieldAlternateEmail:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAlternateEmail(v)
-		return nil
 	case identityholder.FieldEmailAliases:
 		v, ok := value.([]string)
 		if !ok {
@@ -127582,9 +127445,6 @@ func (m *IdentityHolderMutation) ClearedFields() []string {
 	if m.FieldCleared(identityholder.FieldWorkflowEligibleMarker) {
 		fields = append(fields, identityholder.FieldWorkflowEligibleMarker)
 	}
-	if m.FieldCleared(identityholder.FieldAlternateEmail) {
-		fields = append(fields, identityholder.FieldAlternateEmail)
-	}
 	if m.FieldCleared(identityholder.FieldEmailAliases) {
 		fields = append(fields, identityholder.FieldEmailAliases)
 	}
@@ -127718,9 +127578,6 @@ func (m *IdentityHolderMutation) ClearField(name string) error {
 		return nil
 	case identityholder.FieldWorkflowEligibleMarker:
 		m.ClearWorkflowEligibleMarker()
-		return nil
-	case identityholder.FieldAlternateEmail:
-		m.ClearAlternateEmail()
 		return nil
 	case identityholder.FieldEmailAliases:
 		m.ClearEmailAliases()
@@ -127858,9 +127715,6 @@ func (m *IdentityHolderMutation) ResetField(name string) error {
 		return nil
 	case identityholder.FieldEmail:
 		m.ResetEmail()
-		return nil
-	case identityholder.FieldAlternateEmail:
-		m.ResetAlternateEmail()
 		return nil
 	case identityholder.FieldEmailAliases:
 		m.ResetEmailAliases()
@@ -229193,13 +229047,9 @@ type ReviewMutation struct {
 	scope_name                            *string
 	external_owner_id                     *string
 	title                                 *string
-	state                                 *string
 	status                                *enums.ReviewStatus
-	category                              *string
-	classification                        *string
 	summary                               *string
 	details                               *string
-	reporter                              *string
 	approved                              *bool
 	reviewed_at                           *models.DateTime
 	reported_at                           *models.DateTime
@@ -229284,8 +229134,6 @@ type ReviewMutation struct {
 	tasks                                 map[string]struct{}
 	removedtasks                          map[string]struct{}
 	clearedtasks                          bool
-	reviewer                              *string
-	clearedreviewer                       bool
 	comments                              map[string]struct{}
 	removedcomments                       map[string]struct{}
 	clearedcomments                       bool
@@ -231520,55 +231368,6 @@ func (m *ReviewMutation) ResetTitle() {
 	m.title = nil
 }
 
-// SetState sets the "state" field.
-func (m *ReviewMutation) SetState(s string) {
-	m.state = &s
-}
-
-// State returns the value of the "state" field in the mutation.
-func (m *ReviewMutation) State() (r string, exists bool) {
-	v := m.state
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldState returns the old "state" field's value of the Review entity.
-// If the Review object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ReviewMutation) OldState(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldState is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldState requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldState: %w", err)
-	}
-	return oldValue.State, nil
-}
-
-// ClearState clears the value of the "state" field.
-func (m *ReviewMutation) ClearState() {
-	m.state = nil
-	m.clearedFields[review.FieldState] = struct{}{}
-}
-
-// StateCleared returns if the "state" field was cleared in this mutation.
-func (m *ReviewMutation) StateCleared() bool {
-	_, ok := m.clearedFields[review.FieldState]
-	return ok
-}
-
-// ResetState resets all changes to the "state" field.
-func (m *ReviewMutation) ResetState() {
-	m.state = nil
-	delete(m.clearedFields, review.FieldState)
-}
-
 // SetStatus sets the "status" field.
 func (m *ReviewMutation) SetStatus(es enums.ReviewStatus) {
 	m.status = &es
@@ -231616,104 +231415,6 @@ func (m *ReviewMutation) StatusCleared() bool {
 func (m *ReviewMutation) ResetStatus() {
 	m.status = nil
 	delete(m.clearedFields, review.FieldStatus)
-}
-
-// SetCategory sets the "category" field.
-func (m *ReviewMutation) SetCategory(s string) {
-	m.category = &s
-}
-
-// Category returns the value of the "category" field in the mutation.
-func (m *ReviewMutation) Category() (r string, exists bool) {
-	v := m.category
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCategory returns the old "category" field's value of the Review entity.
-// If the Review object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ReviewMutation) OldCategory(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCategory is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCategory requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCategory: %w", err)
-	}
-	return oldValue.Category, nil
-}
-
-// ClearCategory clears the value of the "category" field.
-func (m *ReviewMutation) ClearCategory() {
-	m.category = nil
-	m.clearedFields[review.FieldCategory] = struct{}{}
-}
-
-// CategoryCleared returns if the "category" field was cleared in this mutation.
-func (m *ReviewMutation) CategoryCleared() bool {
-	_, ok := m.clearedFields[review.FieldCategory]
-	return ok
-}
-
-// ResetCategory resets all changes to the "category" field.
-func (m *ReviewMutation) ResetCategory() {
-	m.category = nil
-	delete(m.clearedFields, review.FieldCategory)
-}
-
-// SetClassification sets the "classification" field.
-func (m *ReviewMutation) SetClassification(s string) {
-	m.classification = &s
-}
-
-// Classification returns the value of the "classification" field in the mutation.
-func (m *ReviewMutation) Classification() (r string, exists bool) {
-	v := m.classification
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldClassification returns the old "classification" field's value of the Review entity.
-// If the Review object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ReviewMutation) OldClassification(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldClassification is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldClassification requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldClassification: %w", err)
-	}
-	return oldValue.Classification, nil
-}
-
-// ClearClassification clears the value of the "classification" field.
-func (m *ReviewMutation) ClearClassification() {
-	m.classification = nil
-	m.clearedFields[review.FieldClassification] = struct{}{}
-}
-
-// ClassificationCleared returns if the "classification" field was cleared in this mutation.
-func (m *ReviewMutation) ClassificationCleared() bool {
-	_, ok := m.clearedFields[review.FieldClassification]
-	return ok
-}
-
-// ResetClassification resets all changes to the "classification" field.
-func (m *ReviewMutation) ResetClassification() {
-	m.classification = nil
-	delete(m.clearedFields, review.FieldClassification)
 }
 
 // SetSummary sets the "summary" field.
@@ -231812,55 +231513,6 @@ func (m *ReviewMutation) DetailsCleared() bool {
 func (m *ReviewMutation) ResetDetails() {
 	m.details = nil
 	delete(m.clearedFields, review.FieldDetails)
-}
-
-// SetReporter sets the "reporter" field.
-func (m *ReviewMutation) SetReporter(s string) {
-	m.reporter = &s
-}
-
-// Reporter returns the value of the "reporter" field in the mutation.
-func (m *ReviewMutation) Reporter() (r string, exists bool) {
-	v := m.reporter
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReporter returns the old "reporter" field's value of the Review entity.
-// If the Review object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ReviewMutation) OldReporter(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReporter is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReporter requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReporter: %w", err)
-	}
-	return oldValue.Reporter, nil
-}
-
-// ClearReporter clears the value of the "reporter" field.
-func (m *ReviewMutation) ClearReporter() {
-	m.reporter = nil
-	m.clearedFields[review.FieldReporter] = struct{}{}
-}
-
-// ReporterCleared returns if the "reporter" field was cleared in this mutation.
-func (m *ReviewMutation) ReporterCleared() bool {
-	_, ok := m.clearedFields[review.FieldReporter]
-	return ok
-}
-
-// ResetReporter resets all changes to the "reporter" field.
-func (m *ReviewMutation) ResetReporter() {
-	m.reporter = nil
-	delete(m.clearedFields, review.FieldReporter)
 }
 
 // SetApproved sets the "approved" field.
@@ -232057,55 +231709,6 @@ func (m *ReviewMutation) ApprovedAtCleared() bool {
 func (m *ReviewMutation) ResetApprovedAt() {
 	m.approved_at = nil
 	delete(m.clearedFields, review.FieldApprovedAt)
-}
-
-// SetReviewerID sets the "reviewer_id" field.
-func (m *ReviewMutation) SetReviewerID(s string) {
-	m.reviewer = &s
-}
-
-// ReviewerID returns the value of the "reviewer_id" field in the mutation.
-func (m *ReviewMutation) ReviewerID() (r string, exists bool) {
-	v := m.reviewer
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReviewerID returns the old "reviewer_id" field's value of the Review entity.
-// If the Review object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ReviewMutation) OldReviewerID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReviewerID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReviewerID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReviewerID: %w", err)
-	}
-	return oldValue.ReviewerID, nil
-}
-
-// ClearReviewerID clears the value of the "reviewer_id" field.
-func (m *ReviewMutation) ClearReviewerID() {
-	m.reviewer = nil
-	m.clearedFields[review.FieldReviewerID] = struct{}{}
-}
-
-// ReviewerIDCleared returns if the "reviewer_id" field was cleared in this mutation.
-func (m *ReviewMutation) ReviewerIDCleared() bool {
-	_, ok := m.clearedFields[review.FieldReviewerID]
-	return ok
-}
-
-// ResetReviewerID resets all changes to the "reviewer_id" field.
-func (m *ReviewMutation) ResetReviewerID() {
-	m.reviewer = nil
-	delete(m.clearedFields, review.FieldReviewerID)
 }
 
 // SetSource sets the "source" field.
@@ -233519,33 +233122,6 @@ func (m *ReviewMutation) ResetTasks() {
 	m.removedtasks = nil
 }
 
-// ClearReviewer clears the "reviewer" edge to the User entity.
-func (m *ReviewMutation) ClearReviewer() {
-	m.clearedreviewer = true
-	m.clearedFields[review.FieldReviewerID] = struct{}{}
-}
-
-// ReviewerCleared reports if the "reviewer" edge to the User entity was cleared.
-func (m *ReviewMutation) ReviewerCleared() bool {
-	return m.ReviewerIDCleared() || m.clearedreviewer
-}
-
-// ReviewerIDs returns the "reviewer" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// ReviewerID instead. It exists only for internal usage by the builders.
-func (m *ReviewMutation) ReviewerIDs() (ids []string) {
-	if id := m.reviewer; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetReviewer resets all changes to the "reviewer" edge.
-func (m *ReviewMutation) ResetReviewer() {
-	m.reviewer = nil
-	m.clearedreviewer = false
-}
-
 // AddCommentIDs adds the "comments" edge to the Note entity by ids.
 func (m *ReviewMutation) AddCommentIDs(ids ...string) {
 	if m.comments == nil {
@@ -233850,7 +233426,7 @@ func (m *ReviewMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ReviewMutation) Fields() []string {
-	fields := make([]string, 0, 59)
+	fields := make([]string, 0, 54)
 	if m.created_at != nil {
 		fields = append(fields, review.FieldCreatedAt)
 	}
@@ -233980,26 +233556,14 @@ func (m *ReviewMutation) Fields() []string {
 	if m.title != nil {
 		fields = append(fields, review.FieldTitle)
 	}
-	if m.state != nil {
-		fields = append(fields, review.FieldState)
-	}
 	if m.status != nil {
 		fields = append(fields, review.FieldStatus)
-	}
-	if m.category != nil {
-		fields = append(fields, review.FieldCategory)
-	}
-	if m.classification != nil {
-		fields = append(fields, review.FieldClassification)
 	}
 	if m.summary != nil {
 		fields = append(fields, review.FieldSummary)
 	}
 	if m.details != nil {
 		fields = append(fields, review.FieldDetails)
-	}
-	if m.reporter != nil {
-		fields = append(fields, review.FieldReporter)
 	}
 	if m.approved != nil {
 		fields = append(fields, review.FieldApproved)
@@ -234012,9 +233576,6 @@ func (m *ReviewMutation) Fields() []string {
 	}
 	if m.approved_at != nil {
 		fields = append(fields, review.FieldApprovedAt)
-	}
-	if m.reviewer != nil {
-		fields = append(fields, review.FieldReviewerID)
 	}
 	if m.source != nil {
 		fields = append(fields, review.FieldSource)
@@ -234122,20 +233683,12 @@ func (m *ReviewMutation) Field(name string) (ent.Value, bool) {
 		return m.ExternalOwnerID()
 	case review.FieldTitle:
 		return m.Title()
-	case review.FieldState:
-		return m.State()
 	case review.FieldStatus:
 		return m.Status()
-	case review.FieldCategory:
-		return m.Category()
-	case review.FieldClassification:
-		return m.Classification()
 	case review.FieldSummary:
 		return m.Summary()
 	case review.FieldDetails:
 		return m.Details()
-	case review.FieldReporter:
-		return m.Reporter()
 	case review.FieldApproved:
 		return m.Approved()
 	case review.FieldReviewedAt:
@@ -234144,8 +233697,6 @@ func (m *ReviewMutation) Field(name string) (ent.Value, bool) {
 		return m.ReportedAt()
 	case review.FieldApprovedAt:
 		return m.ApprovedAt()
-	case review.FieldReviewerID:
-		return m.ReviewerID()
 	case review.FieldSource:
 		return m.Source()
 	case review.FieldExternalURI:
@@ -234249,20 +233800,12 @@ func (m *ReviewMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldExternalOwnerID(ctx)
 	case review.FieldTitle:
 		return m.OldTitle(ctx)
-	case review.FieldState:
-		return m.OldState(ctx)
 	case review.FieldStatus:
 		return m.OldStatus(ctx)
-	case review.FieldCategory:
-		return m.OldCategory(ctx)
-	case review.FieldClassification:
-		return m.OldClassification(ctx)
 	case review.FieldSummary:
 		return m.OldSummary(ctx)
 	case review.FieldDetails:
 		return m.OldDetails(ctx)
-	case review.FieldReporter:
-		return m.OldReporter(ctx)
 	case review.FieldApproved:
 		return m.OldApproved(ctx)
 	case review.FieldReviewedAt:
@@ -234271,8 +233814,6 @@ func (m *ReviewMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldReportedAt(ctx)
 	case review.FieldApprovedAt:
 		return m.OldApprovedAt(ctx)
-	case review.FieldReviewerID:
-		return m.OldReviewerID(ctx)
 	case review.FieldSource:
 		return m.OldSource(ctx)
 	case review.FieldExternalURI:
@@ -234591,33 +234132,12 @@ func (m *ReviewMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTitle(v)
 		return nil
-	case review.FieldState:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetState(v)
-		return nil
 	case review.FieldStatus:
 		v, ok := value.(enums.ReviewStatus)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetStatus(v)
-		return nil
-	case review.FieldCategory:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCategory(v)
-		return nil
-	case review.FieldClassification:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetClassification(v)
 		return nil
 	case review.FieldSummary:
 		v, ok := value.(string)
@@ -234632,13 +234152,6 @@ func (m *ReviewMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDetails(v)
-		return nil
-	case review.FieldReporter:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReporter(v)
 		return nil
 	case review.FieldApproved:
 		v, ok := value.(bool)
@@ -234667,13 +234180,6 @@ func (m *ReviewMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetApprovedAt(v)
-		return nil
-	case review.FieldReviewerID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReviewerID(v)
 		return nil
 	case review.FieldSource:
 		v, ok := value.(string)
@@ -234859,26 +234365,14 @@ func (m *ReviewMutation) ClearedFields() []string {
 	if m.FieldCleared(review.FieldExternalOwnerID) {
 		fields = append(fields, review.FieldExternalOwnerID)
 	}
-	if m.FieldCleared(review.FieldState) {
-		fields = append(fields, review.FieldState)
-	}
 	if m.FieldCleared(review.FieldStatus) {
 		fields = append(fields, review.FieldStatus)
-	}
-	if m.FieldCleared(review.FieldCategory) {
-		fields = append(fields, review.FieldCategory)
-	}
-	if m.FieldCleared(review.FieldClassification) {
-		fields = append(fields, review.FieldClassification)
 	}
 	if m.FieldCleared(review.FieldSummary) {
 		fields = append(fields, review.FieldSummary)
 	}
 	if m.FieldCleared(review.FieldDetails) {
 		fields = append(fields, review.FieldDetails)
-	}
-	if m.FieldCleared(review.FieldReporter) {
-		fields = append(fields, review.FieldReporter)
 	}
 	if m.FieldCleared(review.FieldApproved) {
 		fields = append(fields, review.FieldApproved)
@@ -234891,9 +234385,6 @@ func (m *ReviewMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(review.FieldApprovedAt) {
 		fields = append(fields, review.FieldApprovedAt)
-	}
-	if m.FieldCleared(review.FieldReviewerID) {
-		fields = append(fields, review.FieldReviewerID)
 	}
 	if m.FieldCleared(review.FieldSource) {
 		fields = append(fields, review.FieldSource)
@@ -235047,26 +234538,14 @@ func (m *ReviewMutation) ClearField(name string) error {
 	case review.FieldExternalOwnerID:
 		m.ClearExternalOwnerID()
 		return nil
-	case review.FieldState:
-		m.ClearState()
-		return nil
 	case review.FieldStatus:
 		m.ClearStatus()
-		return nil
-	case review.FieldCategory:
-		m.ClearCategory()
-		return nil
-	case review.FieldClassification:
-		m.ClearClassification()
 		return nil
 	case review.FieldSummary:
 		m.ClearSummary()
 		return nil
 	case review.FieldDetails:
 		m.ClearDetails()
-		return nil
-	case review.FieldReporter:
-		m.ClearReporter()
 		return nil
 	case review.FieldApproved:
 		m.ClearApproved()
@@ -235079,9 +234558,6 @@ func (m *ReviewMutation) ClearField(name string) error {
 		return nil
 	case review.FieldApprovedAt:
 		m.ClearApprovedAt()
-		return nil
-	case review.FieldReviewerID:
-		m.ClearReviewerID()
 		return nil
 	case review.FieldSource:
 		m.ClearSource()
@@ -235232,26 +234708,14 @@ func (m *ReviewMutation) ResetField(name string) error {
 	case review.FieldTitle:
 		m.ResetTitle()
 		return nil
-	case review.FieldState:
-		m.ResetState()
-		return nil
 	case review.FieldStatus:
 		m.ResetStatus()
-		return nil
-	case review.FieldCategory:
-		m.ResetCategory()
-		return nil
-	case review.FieldClassification:
-		m.ResetClassification()
 		return nil
 	case review.FieldSummary:
 		m.ResetSummary()
 		return nil
 	case review.FieldDetails:
 		m.ResetDetails()
-		return nil
-	case review.FieldReporter:
-		m.ResetReporter()
 		return nil
 	case review.FieldApproved:
 		m.ResetApproved()
@@ -235264,9 +234728,6 @@ func (m *ReviewMutation) ResetField(name string) error {
 		return nil
 	case review.FieldApprovedAt:
 		m.ResetApprovedAt()
-		return nil
-	case review.FieldReviewerID:
-		m.ResetReviewerID()
 		return nil
 	case review.FieldSource:
 		m.ResetSource()
@@ -235286,7 +234747,7 @@ func (m *ReviewMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *ReviewMutation) AddedEdges() []string {
-	edges := make([]string, 0, 36)
+	edges := make([]string, 0, 35)
 	if m.integration_runs != nil {
 		edges = append(edges, review.EdgeIntegrationRuns)
 	}
@@ -235376,9 +234837,6 @@ func (m *ReviewMutation) AddedEdges() []string {
 	}
 	if m.tasks != nil {
 		edges = append(edges, review.EdgeTasks)
-	}
-	if m.reviewer != nil {
-		edges = append(edges, review.EdgeReviewer)
 	}
 	if m.comments != nil {
 		edges = append(edges, review.EdgeComments)
@@ -235552,10 +235010,6 @@ func (m *ReviewMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case review.EdgeReviewer:
-		if id := m.reviewer; id != nil {
-			return []ent.Value{*id}
-		}
 	case review.EdgeComments:
 		ids := make([]ent.Value, 0, len(m.comments))
 		for id := range m.comments {
@@ -235592,7 +235046,7 @@ func (m *ReviewMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *ReviewMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 36)
+	edges := make([]string, 0, 35)
 	if m.removedintegration_runs != nil {
 		edges = append(edges, review.EdgeIntegrationRuns)
 	}
@@ -235786,7 +235240,7 @@ func (m *ReviewMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *ReviewMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 36)
+	edges := make([]string, 0, 35)
 	if m.clearedintegration_runs {
 		edges = append(edges, review.EdgeIntegrationRuns)
 	}
@@ -235877,9 +235331,6 @@ func (m *ReviewMutation) ClearedEdges() []string {
 	if m.clearedtasks {
 		edges = append(edges, review.EdgeTasks)
 	}
-	if m.clearedreviewer {
-		edges = append(edges, review.EdgeReviewer)
-	}
 	if m.clearedcomments {
 		edges = append(edges, review.EdgeComments)
 	}
@@ -235962,8 +235413,6 @@ func (m *ReviewMutation) EdgeCleared(name string) bool {
 		return m.clearedentities
 	case review.EdgeTasks:
 		return m.clearedtasks
-	case review.EdgeReviewer:
-		return m.clearedreviewer
 	case review.EdgeComments:
 		return m.clearedcomments
 	case review.EdgeFiles:
@@ -236026,9 +235475,6 @@ func (m *ReviewMutation) ClearEdge(name string) error {
 		return nil
 	case review.EdgeScope:
 		m.ClearScope()
-		return nil
-	case review.EdgeReviewer:
-		m.ClearReviewer()
 		return nil
 	}
 	return fmt.Errorf("unknown Review unique edge %s", name)
@@ -236127,9 +235573,6 @@ func (m *ReviewMutation) ResetEdge(name string) error {
 		return nil
 	case review.EdgeTasks:
 		m.ResetTasks()
-		return nil
-	case review.EdgeReviewer:
-		m.ResetReviewer()
 		return nil
 	case review.EdgeComments:
 		m.ResetComments()
@@ -236274,16 +235717,9 @@ type RiskMutation struct {
 	entities                           map[string]struct{}
 	removedentities                    map[string]struct{}
 	clearedentities                    bool
-	legacy_entities                    map[string]struct{}
-	removedlegacy_entities             map[string]struct{}
-	clearedlegacy_entities             bool
 	scans                              map[string]struct{}
 	removedscans                       map[string]struct{}
 	clearedscans                       bool
-	stakeholder                        *string
-	clearedstakeholder                 bool
-	delegate                           *string
-	cleareddelegate                    bool
 	comments                           map[string]struct{}
 	removedcomments                    map[string]struct{}
 	clearedcomments                    bool
@@ -238825,104 +238261,6 @@ func (m *RiskMutation) ResetBusinessCostsJSON() {
 	delete(m.clearedFields, risk.FieldBusinessCostsJSON)
 }
 
-// SetStakeholderID sets the "stakeholder_id" field.
-func (m *RiskMutation) SetStakeholderID(s string) {
-	m.stakeholder = &s
-}
-
-// StakeholderID returns the value of the "stakeholder_id" field in the mutation.
-func (m *RiskMutation) StakeholderID() (r string, exists bool) {
-	v := m.stakeholder
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStakeholderID returns the old "stakeholder_id" field's value of the Risk entity.
-// If the Risk object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RiskMutation) OldStakeholderID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStakeholderID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStakeholderID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStakeholderID: %w", err)
-	}
-	return oldValue.StakeholderID, nil
-}
-
-// ClearStakeholderID clears the value of the "stakeholder_id" field.
-func (m *RiskMutation) ClearStakeholderID() {
-	m.stakeholder = nil
-	m.clearedFields[risk.FieldStakeholderID] = struct{}{}
-}
-
-// StakeholderIDCleared returns if the "stakeholder_id" field was cleared in this mutation.
-func (m *RiskMutation) StakeholderIDCleared() bool {
-	_, ok := m.clearedFields[risk.FieldStakeholderID]
-	return ok
-}
-
-// ResetStakeholderID resets all changes to the "stakeholder_id" field.
-func (m *RiskMutation) ResetStakeholderID() {
-	m.stakeholder = nil
-	delete(m.clearedFields, risk.FieldStakeholderID)
-}
-
-// SetDelegateID sets the "delegate_id" field.
-func (m *RiskMutation) SetDelegateID(s string) {
-	m.delegate = &s
-}
-
-// DelegateID returns the value of the "delegate_id" field in the mutation.
-func (m *RiskMutation) DelegateID() (r string, exists bool) {
-	v := m.delegate
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDelegateID returns the old "delegate_id" field's value of the Risk entity.
-// If the Risk object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RiskMutation) OldDelegateID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDelegateID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDelegateID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDelegateID: %w", err)
-	}
-	return oldValue.DelegateID, nil
-}
-
-// ClearDelegateID clears the value of the "delegate_id" field.
-func (m *RiskMutation) ClearDelegateID() {
-	m.delegate = nil
-	m.clearedFields[risk.FieldDelegateID] = struct{}{}
-}
-
-// DelegateIDCleared returns if the "delegate_id" field was cleared in this mutation.
-func (m *RiskMutation) DelegateIDCleared() bool {
-	_, ok := m.clearedFields[risk.FieldDelegateID]
-	return ok
-}
-
-// ResetDelegateID resets all changes to the "delegate_id" field.
-func (m *RiskMutation) ResetDelegateID() {
-	m.delegate = nil
-	delete(m.clearedFields, risk.FieldDelegateID)
-}
-
 // SetMitigatedAt sets the "mitigated_at" field.
 func (m *RiskMutation) SetMitigatedAt(mt models.DateTime) {
 	m.mitigated_at = &mt
@@ -240487,60 +239825,6 @@ func (m *RiskMutation) ResetEntities() {
 	m.removedentities = nil
 }
 
-// AddLegacyEntityIDs adds the "legacy_entities" edge to the Entity entity by ids.
-func (m *RiskMutation) AddLegacyEntityIDs(ids ...string) {
-	if m.legacy_entities == nil {
-		m.legacy_entities = make(map[string]struct{})
-	}
-	for i := range ids {
-		m.legacy_entities[ids[i]] = struct{}{}
-	}
-}
-
-// ClearLegacyEntities clears the "legacy_entities" edge to the Entity entity.
-func (m *RiskMutation) ClearLegacyEntities() {
-	m.clearedlegacy_entities = true
-}
-
-// LegacyEntitiesCleared reports if the "legacy_entities" edge to the Entity entity was cleared.
-func (m *RiskMutation) LegacyEntitiesCleared() bool {
-	return m.clearedlegacy_entities
-}
-
-// RemoveLegacyEntityIDs removes the "legacy_entities" edge to the Entity entity by IDs.
-func (m *RiskMutation) RemoveLegacyEntityIDs(ids ...string) {
-	if m.removedlegacy_entities == nil {
-		m.removedlegacy_entities = make(map[string]struct{})
-	}
-	for i := range ids {
-		delete(m.legacy_entities, ids[i])
-		m.removedlegacy_entities[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedLegacyEntities returns the removed IDs of the "legacy_entities" edge to the Entity entity.
-func (m *RiskMutation) RemovedLegacyEntitiesIDs() (ids []string) {
-	for id := range m.removedlegacy_entities {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// LegacyEntitiesIDs returns the "legacy_entities" edge IDs in the mutation.
-func (m *RiskMutation) LegacyEntitiesIDs() (ids []string) {
-	for id := range m.legacy_entities {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetLegacyEntities resets all changes to the "legacy_entities" edge.
-func (m *RiskMutation) ResetLegacyEntities() {
-	m.legacy_entities = nil
-	m.clearedlegacy_entities = false
-	m.removedlegacy_entities = nil
-}
-
 // AddScanIDs adds the "scans" edge to the Scan entity by ids.
 func (m *RiskMutation) AddScanIDs(ids ...string) {
 	if m.scans == nil {
@@ -240593,60 +239877,6 @@ func (m *RiskMutation) ResetScans() {
 	m.scans = nil
 	m.clearedscans = false
 	m.removedscans = nil
-}
-
-// ClearStakeholder clears the "stakeholder" edge to the Group entity.
-func (m *RiskMutation) ClearStakeholder() {
-	m.clearedstakeholder = true
-	m.clearedFields[risk.FieldStakeholderID] = struct{}{}
-}
-
-// StakeholderCleared reports if the "stakeholder" edge to the Group entity was cleared.
-func (m *RiskMutation) StakeholderCleared() bool {
-	return m.StakeholderIDCleared() || m.clearedstakeholder
-}
-
-// StakeholderIDs returns the "stakeholder" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// StakeholderID instead. It exists only for internal usage by the builders.
-func (m *RiskMutation) StakeholderIDs() (ids []string) {
-	if id := m.stakeholder; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetStakeholder resets all changes to the "stakeholder" edge.
-func (m *RiskMutation) ResetStakeholder() {
-	m.stakeholder = nil
-	m.clearedstakeholder = false
-}
-
-// ClearDelegate clears the "delegate" edge to the Group entity.
-func (m *RiskMutation) ClearDelegate() {
-	m.cleareddelegate = true
-	m.clearedFields[risk.FieldDelegateID] = struct{}{}
-}
-
-// DelegateCleared reports if the "delegate" edge to the Group entity was cleared.
-func (m *RiskMutation) DelegateCleared() bool {
-	return m.DelegateIDCleared() || m.cleareddelegate
-}
-
-// DelegateIDs returns the "delegate" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// DelegateID instead. It exists only for internal usage by the builders.
-func (m *RiskMutation) DelegateIDs() (ids []string) {
-	if id := m.delegate; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetDelegate resets all changes to the "delegate" edge.
-func (m *RiskMutation) ResetDelegate() {
-	m.delegate = nil
-	m.cleareddelegate = false
 }
 
 // AddCommentIDs adds the "comments" edge to the Note entity by ids.
@@ -241061,7 +240291,7 @@ func (m *RiskMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RiskMutation) Fields() []string {
-	fields := make([]string, 0, 60)
+	fields := make([]string, 0, 58)
 	if m.created_at != nil {
 		fields = append(fields, risk.FieldCreatedAt)
 	}
@@ -241206,12 +240436,6 @@ func (m *RiskMutation) Fields() []string {
 	if m.business_costs_json != nil {
 		fields = append(fields, risk.FieldBusinessCostsJSON)
 	}
-	if m.stakeholder != nil {
-		fields = append(fields, risk.FieldStakeholderID)
-	}
-	if m.delegate != nil {
-		fields = append(fields, risk.FieldDelegateID)
-	}
 	if m.mitigated_at != nil {
 		fields = append(fields, risk.FieldMitigatedAt)
 	}
@@ -241346,10 +240570,6 @@ func (m *RiskMutation) Field(name string) (ent.Value, bool) {
 		return m.BusinessCosts()
 	case risk.FieldBusinessCostsJSON:
 		return m.BusinessCostsJSON()
-	case risk.FieldStakeholderID:
-		return m.StakeholderID()
-	case risk.FieldDelegateID:
-		return m.DelegateID()
 	case risk.FieldMitigatedAt:
 		return m.MitigatedAt()
 	case risk.FieldReviewRequired:
@@ -241475,10 +240695,6 @@ func (m *RiskMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldBusinessCosts(ctx)
 	case risk.FieldBusinessCostsJSON:
 		return m.OldBusinessCostsJSON(ctx)
-	case risk.FieldStakeholderID:
-		return m.OldStakeholderID(ctx)
-	case risk.FieldDelegateID:
-		return m.OldDelegateID(ctx)
 	case risk.FieldMitigatedAt:
 		return m.OldMitigatedAt(ctx)
 	case risk.FieldReviewRequired:
@@ -241844,20 +241060,6 @@ func (m *RiskMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetBusinessCostsJSON(v)
 		return nil
-	case risk.FieldStakeholderID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStakeholderID(v)
-		return nil
-	case risk.FieldDelegateID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDelegateID(v)
-		return nil
 	case risk.FieldMitigatedAt:
 		v, ok := value.(models.DateTime)
 		if !ok {
@@ -242123,12 +241325,6 @@ func (m *RiskMutation) ClearedFields() []string {
 	if m.FieldCleared(risk.FieldBusinessCostsJSON) {
 		fields = append(fields, risk.FieldBusinessCostsJSON)
 	}
-	if m.FieldCleared(risk.FieldStakeholderID) {
-		fields = append(fields, risk.FieldStakeholderID)
-	}
-	if m.FieldCleared(risk.FieldDelegateID) {
-		fields = append(fields, risk.FieldDelegateID)
-	}
 	if m.FieldCleared(risk.FieldMitigatedAt) {
 		fields = append(fields, risk.FieldMitigatedAt)
 	}
@@ -242310,12 +241506,6 @@ func (m *RiskMutation) ClearField(name string) error {
 		return nil
 	case risk.FieldBusinessCostsJSON:
 		m.ClearBusinessCostsJSON()
-		return nil
-	case risk.FieldStakeholderID:
-		m.ClearStakeholderID()
-		return nil
-	case risk.FieldDelegateID:
-		m.ClearDelegateID()
 		return nil
 	case risk.FieldMitigatedAt:
 		m.ClearMitigatedAt()
@@ -242499,12 +241689,6 @@ func (m *RiskMutation) ResetField(name string) error {
 	case risk.FieldBusinessCostsJSON:
 		m.ResetBusinessCostsJSON()
 		return nil
-	case risk.FieldStakeholderID:
-		m.ResetStakeholderID()
-		return nil
-	case risk.FieldDelegateID:
-		m.ResetDelegateID()
-		return nil
 	case risk.FieldMitigatedAt:
 		m.ResetMitigatedAt()
 		return nil
@@ -242541,7 +241725,7 @@ func (m *RiskMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *RiskMutation) AddedEdges() []string {
-	edges := make([]string, 0, 36)
+	edges := make([]string, 0, 33)
 	if m.integration_runs != nil {
 		edges = append(edges, risk.EdgeIntegrationRuns)
 	}
@@ -242617,17 +241801,8 @@ func (m *RiskMutation) AddedEdges() []string {
 	if m.entities != nil {
 		edges = append(edges, risk.EdgeEntities)
 	}
-	if m.legacy_entities != nil {
-		edges = append(edges, risk.EdgeLegacyEntities)
-	}
 	if m.scans != nil {
 		edges = append(edges, risk.EdgeScans)
-	}
-	if m.stakeholder != nil {
-		edges = append(edges, risk.EdgeStakeholder)
-	}
-	if m.delegate != nil {
-		edges = append(edges, risk.EdgeDelegate)
 	}
 	if m.comments != nil {
 		edges = append(edges, risk.EdgeComments)
@@ -242785,26 +241960,12 @@ func (m *RiskMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case risk.EdgeLegacyEntities:
-		ids := make([]ent.Value, 0, len(m.legacy_entities))
-		for id := range m.legacy_entities {
-			ids = append(ids, id)
-		}
-		return ids
 	case risk.EdgeScans:
 		ids := make([]ent.Value, 0, len(m.scans))
 		for id := range m.scans {
 			ids = append(ids, id)
 		}
 		return ids
-	case risk.EdgeStakeholder:
-		if id := m.stakeholder; id != nil {
-			return []ent.Value{*id}
-		}
-	case risk.EdgeDelegate:
-		if id := m.delegate; id != nil {
-			return []ent.Value{*id}
-		}
 	case risk.EdgeComments:
 		ids := make([]ent.Value, 0, len(m.comments))
 		for id := range m.comments {
@@ -242853,7 +242014,7 @@ func (m *RiskMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *RiskMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 36)
+	edges := make([]string, 0, 33)
 	if m.removedintegration_runs != nil {
 		edges = append(edges, risk.EdgeIntegrationRuns)
 	}
@@ -242895,9 +242056,6 @@ func (m *RiskMutation) RemovedEdges() []string {
 	}
 	if m.removedentities != nil {
 		edges = append(edges, risk.EdgeEntities)
-	}
-	if m.removedlegacy_entities != nil {
-		edges = append(edges, risk.EdgeLegacyEntities)
 	}
 	if m.removedscans != nil {
 		edges = append(edges, risk.EdgeScans)
@@ -243014,12 +242172,6 @@ func (m *RiskMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case risk.EdgeLegacyEntities:
-		ids := make([]ent.Value, 0, len(m.removedlegacy_entities))
-		for id := range m.removedlegacy_entities {
-			ids = append(ids, id)
-		}
-		return ids
 	case risk.EdgeScans:
 		ids := make([]ent.Value, 0, len(m.removedscans))
 		for id := range m.removedscans {
@@ -243074,7 +242226,7 @@ func (m *RiskMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *RiskMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 36)
+	edges := make([]string, 0, 33)
 	if m.clearedintegration_runs {
 		edges = append(edges, risk.EdgeIntegrationRuns)
 	}
@@ -243150,17 +242302,8 @@ func (m *RiskMutation) ClearedEdges() []string {
 	if m.clearedentities {
 		edges = append(edges, risk.EdgeEntities)
 	}
-	if m.clearedlegacy_entities {
-		edges = append(edges, risk.EdgeLegacyEntities)
-	}
 	if m.clearedscans {
 		edges = append(edges, risk.EdgeScans)
-	}
-	if m.clearedstakeholder {
-		edges = append(edges, risk.EdgeStakeholder)
-	}
-	if m.cleareddelegate {
-		edges = append(edges, risk.EdgeDelegate)
 	}
 	if m.clearedcomments {
 		edges = append(edges, risk.EdgeComments)
@@ -243240,14 +242383,8 @@ func (m *RiskMutation) EdgeCleared(name string) bool {
 		return m.clearedassets
 	case risk.EdgeEntities:
 		return m.clearedentities
-	case risk.EdgeLegacyEntities:
-		return m.clearedlegacy_entities
 	case risk.EdgeScans:
 		return m.clearedscans
-	case risk.EdgeStakeholder:
-		return m.clearedstakeholder
-	case risk.EdgeDelegate:
-		return m.cleareddelegate
 	case risk.EdgeComments:
 		return m.clearedcomments
 	case risk.EdgeDiscussions:
@@ -243302,12 +242439,6 @@ func (m *RiskMutation) ClearEdge(name string) error {
 		return nil
 	case risk.EdgeScope:
 		m.ClearScope()
-		return nil
-	case risk.EdgeStakeholder:
-		m.ClearStakeholder()
-		return nil
-	case risk.EdgeDelegate:
-		m.ClearDelegate()
 		return nil
 	}
 	return fmt.Errorf("unknown Risk unique edge %s", name)
@@ -243392,17 +242523,8 @@ func (m *RiskMutation) ResetEdge(name string) error {
 	case risk.EdgeEntities:
 		m.ResetEntities()
 		return nil
-	case risk.EdgeLegacyEntities:
-		m.ResetLegacyEntities()
-		return nil
 	case risk.EdgeScans:
 		m.ResetScans()
-		return nil
-	case risk.EdgeStakeholder:
-		m.ResetStakeholder()
-		return nil
-	case risk.EdgeDelegate:
-		m.ResetDelegate()
 		return nil
 	case risk.EdgeComments:
 		m.ResetComments()
@@ -256064,7 +255186,6 @@ type SubcontrolMutation struct {
 	implementation_description     *string
 	public_representation          *string
 	source                         *enums.ControlSource
-	source_name                    *string
 	reference_framework            *string
 	reference_framework_revision   *string
 	category                       *string
@@ -257742,55 +256863,6 @@ func (m *SubcontrolMutation) SourceCleared() bool {
 func (m *SubcontrolMutation) ResetSource() {
 	m.source = nil
 	delete(m.clearedFields, subcontrol.FieldSource)
-}
-
-// SetSourceName sets the "source_name" field.
-func (m *SubcontrolMutation) SetSourceName(s string) {
-	m.source_name = &s
-}
-
-// SourceName returns the value of the "source_name" field in the mutation.
-func (m *SubcontrolMutation) SourceName() (r string, exists bool) {
-	v := m.source_name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceName returns the old "source_name" field's value of the Subcontrol entity.
-// If the Subcontrol object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SubcontrolMutation) OldSourceName(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceName: %w", err)
-	}
-	return oldValue.SourceName, nil
-}
-
-// ClearSourceName clears the value of the "source_name" field.
-func (m *SubcontrolMutation) ClearSourceName() {
-	m.source_name = nil
-	m.clearedFields[subcontrol.FieldSourceName] = struct{}{}
-}
-
-// SourceNameCleared returns if the "source_name" field was cleared in this mutation.
-func (m *SubcontrolMutation) SourceNameCleared() bool {
-	_, ok := m.clearedFields[subcontrol.FieldSourceName]
-	return ok
-}
-
-// ResetSourceName resets all changes to the "source_name" field.
-func (m *SubcontrolMutation) ResetSourceName() {
-	m.source_name = nil
-	delete(m.clearedFields, subcontrol.FieldSourceName)
 }
 
 // SetReferenceFramework sets the "reference_framework" field.
@@ -260699,7 +259771,7 @@ func (m *SubcontrolMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SubcontrolMutation) Fields() []string {
-	fields := make([]string, 0, 57)
+	fields := make([]string, 0, 56)
 	if m.created_at != nil {
 		fields = append(fields, subcontrol.FieldCreatedAt)
 	}
@@ -260786,9 +259858,6 @@ func (m *SubcontrolMutation) Fields() []string {
 	}
 	if m.source != nil {
 		fields = append(fields, subcontrol.FieldSource)
-	}
-	if m.source_name != nil {
-		fields = append(fields, subcontrol.FieldSourceName)
 	}
 	if m.reference_framework != nil {
 		fields = append(fields, subcontrol.FieldReferenceFramework)
@@ -260937,8 +260006,6 @@ func (m *SubcontrolMutation) Field(name string) (ent.Value, bool) {
 		return m.PublicRepresentation()
 	case subcontrol.FieldSource:
 		return m.Source()
-	case subcontrol.FieldSourceName:
-		return m.SourceName()
 	case subcontrol.FieldReferenceFramework:
 		return m.ReferenceFramework()
 	case subcontrol.FieldReferenceFrameworkRevision:
@@ -261060,8 +260127,6 @@ func (m *SubcontrolMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldPublicRepresentation(ctx)
 	case subcontrol.FieldSource:
 		return m.OldSource(ctx)
-	case subcontrol.FieldSourceName:
-		return m.OldSourceName(ctx)
 	case subcontrol.FieldReferenceFramework:
 		return m.OldReferenceFramework(ctx)
 	case subcontrol.FieldReferenceFrameworkRevision:
@@ -261327,13 +260392,6 @@ func (m *SubcontrolMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSource(v)
-		return nil
-	case subcontrol.FieldSourceName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceName(v)
 		return nil
 	case subcontrol.FieldReferenceFramework:
 		v, ok := value.(string)
@@ -261638,9 +260696,6 @@ func (m *SubcontrolMutation) ClearedFields() []string {
 	if m.FieldCleared(subcontrol.FieldSource) {
 		fields = append(fields, subcontrol.FieldSource)
 	}
-	if m.FieldCleared(subcontrol.FieldSourceName) {
-		fields = append(fields, subcontrol.FieldSourceName)
-	}
 	if m.FieldCleared(subcontrol.FieldReferenceFramework) {
 		fields = append(fields, subcontrol.FieldReferenceFramework)
 	}
@@ -261814,9 +260869,6 @@ func (m *SubcontrolMutation) ClearField(name string) error {
 	case subcontrol.FieldSource:
 		m.ClearSource()
 		return nil
-	case subcontrol.FieldSourceName:
-		m.ClearSourceName()
-		return nil
 	case subcontrol.FieldReferenceFramework:
 		m.ClearReferenceFramework()
 		return nil
@@ -261986,9 +261038,6 @@ func (m *SubcontrolMutation) ResetField(name string) error {
 		return nil
 	case subcontrol.FieldSource:
 		m.ResetSource()
-		return nil
-	case subcontrol.FieldSourceName:
-		m.ResetSourceName()
 		return nil
 	case subcontrol.FieldReferenceFramework:
 		m.ResetReferenceFramework()

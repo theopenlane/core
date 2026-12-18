@@ -5107,11 +5107,6 @@ var EdgeAccessMap = map[string]map[string]EdgeAccess{"api_token": {"owner": {
 	SkipEditCheck:       false,
 	CheckViewAccess:     false,
 	HasSystemOwnedField: false,
-}, "reviewer": {
-	ObjectType:          "user",
-	SkipEditCheck:       true,
-	CheckViewAccess:     true,
-	HasSystemOwnedField: false,
 }, "comments": {
 	ObjectType:          "note",
 	SkipEditCheck:       false,
@@ -5263,26 +5258,11 @@ var EdgeAccessMap = map[string]map[string]EdgeAccess{"api_token": {"owner": {
 	SkipEditCheck:       true,
 	CheckViewAccess:     true,
 	HasSystemOwnedField: true,
-}, "legacy_entities": {
-	ObjectType:          "entity",
-	SkipEditCheck:       true,
-	CheckViewAccess:     true,
-	HasSystemOwnedField: true,
 }, "scans": {
 	ObjectType:          "scan",
 	SkipEditCheck:       false,
 	CheckViewAccess:     false,
 	HasSystemOwnedField: true,
-}, "stakeholder": {
-	ObjectType:          "group",
-	SkipEditCheck:       true,
-	CheckViewAccess:     true,
-	HasSystemOwnedField: false,
-}, "delegate": {
-	ObjectType:          "group",
-	SkipEditCheck:       true,
-	CheckViewAccess:     true,
-	HasSystemOwnedField: false,
 }, "comments": {
 	ObjectType:          "note",
 	SkipEditCheck:       false,

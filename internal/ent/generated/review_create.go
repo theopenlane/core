@@ -631,20 +631,6 @@ func (_c *ReviewCreate) SetTitle(v string) *ReviewCreate {
 	return _c
 }
 
-// SetState sets the "state" field.
-func (_c *ReviewCreate) SetState(v string) *ReviewCreate {
-	_c.mutation.SetState(v)
-	return _c
-}
-
-// SetNillableState sets the "state" field if the given value is not nil.
-func (_c *ReviewCreate) SetNillableState(v *string) *ReviewCreate {
-	if v != nil {
-		_c.SetState(*v)
-	}
-	return _c
-}
-
 // SetStatus sets the "status" field.
 func (_c *ReviewCreate) SetStatus(v enums.ReviewStatus) *ReviewCreate {
 	_c.mutation.SetStatus(v)
@@ -655,34 +641,6 @@ func (_c *ReviewCreate) SetStatus(v enums.ReviewStatus) *ReviewCreate {
 func (_c *ReviewCreate) SetNillableStatus(v *enums.ReviewStatus) *ReviewCreate {
 	if v != nil {
 		_c.SetStatus(*v)
-	}
-	return _c
-}
-
-// SetCategory sets the "category" field.
-func (_c *ReviewCreate) SetCategory(v string) *ReviewCreate {
-	_c.mutation.SetCategory(v)
-	return _c
-}
-
-// SetNillableCategory sets the "category" field if the given value is not nil.
-func (_c *ReviewCreate) SetNillableCategory(v *string) *ReviewCreate {
-	if v != nil {
-		_c.SetCategory(*v)
-	}
-	return _c
-}
-
-// SetClassification sets the "classification" field.
-func (_c *ReviewCreate) SetClassification(v string) *ReviewCreate {
-	_c.mutation.SetClassification(v)
-	return _c
-}
-
-// SetNillableClassification sets the "classification" field if the given value is not nil.
-func (_c *ReviewCreate) SetNillableClassification(v *string) *ReviewCreate {
-	if v != nil {
-		_c.SetClassification(*v)
 	}
 	return _c
 }
@@ -711,20 +669,6 @@ func (_c *ReviewCreate) SetDetails(v string) *ReviewCreate {
 func (_c *ReviewCreate) SetNillableDetails(v *string) *ReviewCreate {
 	if v != nil {
 		_c.SetDetails(*v)
-	}
-	return _c
-}
-
-// SetReporter sets the "reporter" field.
-func (_c *ReviewCreate) SetReporter(v string) *ReviewCreate {
-	_c.mutation.SetReporter(v)
-	return _c
-}
-
-// SetNillableReporter sets the "reporter" field if the given value is not nil.
-func (_c *ReviewCreate) SetNillableReporter(v *string) *ReviewCreate {
-	if v != nil {
-		_c.SetReporter(*v)
 	}
 	return _c
 }
@@ -781,20 +725,6 @@ func (_c *ReviewCreate) SetApprovedAt(v models.DateTime) *ReviewCreate {
 func (_c *ReviewCreate) SetNillableApprovedAt(v *models.DateTime) *ReviewCreate {
 	if v != nil {
 		_c.SetApprovedAt(*v)
-	}
-	return _c
-}
-
-// SetReviewerID sets the "reviewer_id" field.
-func (_c *ReviewCreate) SetReviewerID(v string) *ReviewCreate {
-	_c.mutation.SetReviewerID(v)
-	return _c
-}
-
-// SetNillableReviewerID sets the "reviewer_id" field if the given value is not nil.
-func (_c *ReviewCreate) SetNillableReviewerID(v *string) *ReviewCreate {
-	if v != nil {
-		_c.SetReviewerID(*v)
 	}
 	return _c
 }
@@ -1153,11 +1083,6 @@ func (_c *ReviewCreate) AddTasks(v ...*Task) *ReviewCreate {
 	return _c.AddTaskIDs(ids...)
 }
 
-// SetReviewer sets the "reviewer" edge to the User entity.
-func (_c *ReviewCreate) SetReviewer(v *User) *ReviewCreate {
-	return _c.SetReviewerID(v.ID)
-}
-
 // AddCommentIDs adds the "comments" edge to the Note entity by IDs.
 func (_c *ReviewCreate) AddCommentIDs(ids ...string) *ReviewCreate {
 	_c.mutation.AddCommentIDs(ids...)
@@ -1477,21 +1402,9 @@ func (_c *ReviewCreate) createSpec() (*Review, *sqlgraph.CreateSpec) {
 		_spec.SetField(review.FieldTitle, field.TypeString, value)
 		_node.Title = value
 	}
-	if value, ok := _c.mutation.State(); ok {
-		_spec.SetField(review.FieldState, field.TypeString, value)
-		_node.State = value
-	}
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(review.FieldStatus, field.TypeEnum, value)
 		_node.Status = value
-	}
-	if value, ok := _c.mutation.Category(); ok {
-		_spec.SetField(review.FieldCategory, field.TypeString, value)
-		_node.Category = value
-	}
-	if value, ok := _c.mutation.Classification(); ok {
-		_spec.SetField(review.FieldClassification, field.TypeString, value)
-		_node.Classification = value
 	}
 	if value, ok := _c.mutation.Summary(); ok {
 		_spec.SetField(review.FieldSummary, field.TypeString, value)
@@ -1500,10 +1413,6 @@ func (_c *ReviewCreate) createSpec() (*Review, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Details(); ok {
 		_spec.SetField(review.FieldDetails, field.TypeString, value)
 		_node.Details = value
-	}
-	if value, ok := _c.mutation.Reporter(); ok {
-		_spec.SetField(review.FieldReporter, field.TypeString, value)
-		_node.Reporter = value
 	}
 	if value, ok := _c.mutation.Approved(); ok {
 		_spec.SetField(review.FieldApproved, field.TypeBool, value)
@@ -2030,23 +1939,6 @@ func (_c *ReviewCreate) createSpec() (*Review, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.ReviewerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   review.ReviewerTable,
-			Columns: []string{review.ReviewerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.ReviewerID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.CommentsIDs(); len(nodes) > 0 {

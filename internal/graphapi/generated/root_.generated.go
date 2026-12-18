@@ -1054,7 +1054,6 @@ type ComplexityRoot struct {
 		SourceDefinitionVersion    func(childComplexity int) int
 		SourceInstanceID           func(childComplexity int) int
 		SourceKey                  func(childComplexity int) int
-		SourceName                 func(childComplexity int) int
 		Standard                   func(childComplexity int) int
 		StandardID                 func(childComplexity int) int
 		Status                     func(childComplexity int) int
@@ -1091,21 +1090,6 @@ type ComplexityRoot struct {
 		Error         func(childComplexity int) int
 		NotUpdatedIDs func(childComplexity int) int
 		UpdatedIDs    func(childComplexity int) int
-	}
-
-	ControlCategory struct {
-		Name               func(childComplexity int) int
-		ReferenceFramework func(childComplexity int) int
-	}
-
-	ControlCategoryConnection struct {
-		Edges      func(childComplexity int) int
-		PageInfo   func(childComplexity int) int
-		TotalCount func(childComplexity int) int
-	}
-
-	ControlCategoryEdge struct {
-		Node func(childComplexity int) int
 	}
 
 	ControlChange struct {
@@ -1155,11 +1139,6 @@ type ComplexityRoot struct {
 		OldValue func(childComplexity int) int
 	}
 
-	ControlGroup struct {
-		Category func(childComplexity int) int
-		Controls func(childComplexity int) int
-	}
-
 	ControlGroupByBucket struct {
 		Controls func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder) int
 		Count    func(childComplexity int) int
@@ -1175,15 +1154,6 @@ type ComplexityRoot struct {
 	ControlGroupByEdge struct {
 		Cursor func(childComplexity int) int
 		Node   func(childComplexity int) int
-	}
-
-	ControlGroupConnection struct {
-		Edges func(childComplexity int) int
-	}
-
-	ControlGroupEdge struct {
-		Node     func(childComplexity int) int
-		PageInfo func(childComplexity int) int
 	}
 
 	ControlImplementation struct {
@@ -3151,7 +3121,6 @@ type ComplexityRoot struct {
 	IdentityHolder struct {
 		AccessPlatforms               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.PlatformOrder, where *generated.PlatformWhereInput) int
 		ActiveWorkflowInstances       func(childComplexity int) int
-		AlternateEmail                func(childComplexity int) int
 		AssessmentResponses           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssessmentResponseOrder, where *generated.AssessmentResponseWhereInput) int
 		Assessments                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssessmentOrder, where *generated.AssessmentWhereInput) int
 		Assets                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssetOrder, where *generated.AssetWhereInput) int
@@ -5518,264 +5487,258 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
-		APIToken                        func(childComplexity int, id string) int
-		APITokens                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.APITokenOrder, where *generated.APITokenWhereInput) int
-		ActionPlan                      func(childComplexity int, id string) int
-		ActionPlanSearch                func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		ActionPlans                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ActionPlanOrder, where *generated.ActionPlanWhereInput) int
-		Assessment                      func(childComplexity int, id string) int
-		AssessmentPolicies              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssessmentPolicyOrder, where *generated.AssessmentPolicyWhereInput) int
-		AssessmentPolicy                func(childComplexity int, id string) int
-		AssessmentResponse              func(childComplexity int, id string) int
-		AssessmentResponseSearch        func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		AssessmentResponses             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssessmentResponseOrder, where *generated.AssessmentResponseWhereInput) int
-		AssessmentSearch                func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Assessments                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssessmentOrder, where *generated.AssessmentWhereInput) int
-		Asset                           func(childComplexity int, id string) int
-		AssetSearch                     func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Assets                          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssetOrder, where *generated.AssetWhereInput) int
-		Campaign                        func(childComplexity int, id string) int
-		CampaignSearch                  func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		CampaignTarget                  func(childComplexity int, id string) int
-		CampaignTargetSearch            func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		CampaignTargets                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CampaignTargetOrder, where *generated.CampaignTargetWhereInput) int
-		Campaigns                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CampaignOrder, where *generated.CampaignWhereInput) int
-		CheckResult                     func(childComplexity int, id string) int
-		CheckResults                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CheckResultOrder, where *generated.CheckResultWhereInput) int
-		Contact                         func(childComplexity int, id string) int
-		ContactSearch                   func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Contacts                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ContactOrder, where *generated.ContactWhereInput) int
-		Control                         func(childComplexity int, id string) int
-		ControlCategories               func(childComplexity int) int
-		ControlCategoriesByFramework    func(childComplexity int, orderBy []*model.ControlCategoryOrder, where *generated.ControlWhereInput) int
-		ControlDiff                     func(childComplexity int, input model.ControlDiffInput) int
-		ControlImplementation           func(childComplexity int, id string) int
-		ControlImplementationSearch     func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		ControlImplementations          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlImplementationOrder, where *generated.ControlImplementationWhereInput) int
-		ControlObjective                func(childComplexity int, id string) int
-		ControlObjectiveSearch          func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		ControlObjectives               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlObjectiveOrder, where *generated.ControlObjectiveWhereInput) int
-		ControlReports                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*model.ControlReportOrder, where *generated.ControlWhereInput) int
-		ControlReportsByCategory        func(childComplexity int, where *generated.ControlWhereInput) int
-		ControlSearch                   func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		ControlSubcategories            func(childComplexity int) int
-		ControlSubcategoriesByFramework func(childComplexity int, orderBy []*model.ControlCategoryOrder, where *generated.ControlWhereInput) int
-		Controls                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput) int
-		ControlsGroupBy                 func(childComplexity int, field model.ControlGroupByField, where *generated.ControlWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		ControlsGroupByCategory         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput, category *string) int
-		CustomDomain                    func(childComplexity int, id string) int
-		CustomDomains                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CustomDomainOrder, where *generated.CustomDomainWhereInput) int
-		CustomTypeEnum                  func(childComplexity int, id string) int
-		CustomTypeEnumSearch            func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		CustomTypeEnums                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CustomTypeEnumOrder, where *generated.CustomTypeEnumWhereInput) int
-		CustomTypeEnumsGroupBy          func(childComplexity int, field model.CustomTypeEnumGroupByField, where *generated.CustomTypeEnumWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		DNSVerification                 func(childComplexity int, id string) int
-		DNSVerifications                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DNSVerificationOrder, where *generated.DNSVerificationWhereInput) int
-		DirectoryAccount                func(childComplexity int, id string) int
-		DirectoryAccounts               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryAccountOrder, where *generated.DirectoryAccountWhereInput) int
-		DirectoryAccountsGroupBy        func(childComplexity int, field model.DirectoryAccountGroupByField, where *generated.DirectoryAccountWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		DirectoryGroup                  func(childComplexity int, id string) int
-		DirectoryGroups                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryGroupOrder, where *generated.DirectoryGroupWhereInput) int
-		DirectoryGroupsGroupBy          func(childComplexity int, field model.DirectoryGroupGroupByField, where *generated.DirectoryGroupWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		DirectoryMembership             func(childComplexity int, id string) int
-		DirectoryMemberships            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryMembershipOrder, where *generated.DirectoryMembershipWhereInput) int
-		Discussion                      func(childComplexity int, id string) int
-		Discussions                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DiscussionOrder, where *generated.DiscussionWhereInput) int
-		DocumentData                    func(childComplexity int, id string) int
-		DocumentDataSlice               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DocumentDataOrder, where *generated.DocumentDataWhereInput) int
-		EmailTemplate                   func(childComplexity int, id string) int
-		EmailTemplateCatalog            func(childComplexity int) int
-		EmailTemplateSearch             func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		EmailTemplates                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EmailTemplateOrder, where *generated.EmailTemplateWhereInput) int
-		Entities                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EntityOrder, where *generated.EntityWhereInput) int
-		EntitiesCatalog                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EntityOrder, where *generated.EntityWhereInput) int
-		Entity                          func(childComplexity int, id string) int
-		EntitySearch                    func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		EntityType                      func(childComplexity int, id string) int
-		EntityTypes                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EntityTypeOrder, where *generated.EntityTypeWhereInput) int
-		Event                           func(childComplexity int, id string) int
-		Events                          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EventOrder, where *generated.EventWhereInput) int
-		Evidence                        func(childComplexity int, id string) int
-		EvidenceSearch                  func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Evidences                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EvidenceOrder, where *generated.EvidenceWhereInput) int
-		Export                          func(childComplexity int, id string) int
-		Exports                         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ExportOrder, where *generated.ExportWhereInput) int
-		File                            func(childComplexity int, id string) int
-		Files                           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.FileOrder, where *generated.FileWhereInput) int
-		Finding                         func(childComplexity int, id string) int
-		FindingControl                  func(childComplexity int, id string) int
-		FindingControls                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.FindingControlOrder, where *generated.FindingControlWhereInput) int
-		FindingSearch                   func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Findings                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.FindingOrder, where *generated.FindingWhereInput) int
-		Group                           func(childComplexity int, id string) int
-		GroupMembership                 func(childComplexity int, id string) int
-		GroupMemberships                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupMembershipOrder, where *generated.GroupMembershipWhereInput) int
-		GroupSearch                     func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		GroupSetting                    func(childComplexity int, id string) int
-		GroupSettings                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupSettingOrder, where *generated.GroupSettingWhereInput) int
-		Groups                          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
-		Hush                            func(childComplexity int, id string) int
-		Hushes                          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.HushOrder, where *generated.HushWhereInput) int
-		IdentityHolder                  func(childComplexity int, id string) int
-		IdentityHolderSearch            func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		IdentityHolders                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.IdentityHolderOrder, where *generated.IdentityHolderWhereInput) int
-		Integration                     func(childComplexity int, id string) int
-		IntegrationRuns                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *generated.IntegrationRunOrder, where *generated.IntegrationRunWhereInput) int
-		IntegrationSearch               func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Integrations                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.IntegrationOrder, where *generated.IntegrationWhereInput) int
-		InternalPolicies                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.InternalPolicyOrder, where *generated.InternalPolicyWhereInput) int
-		InternalPolicy                  func(childComplexity int, id string) int
-		InternalPolicySearch            func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Invite                          func(childComplexity int, id string) int
-		Invites                         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.InviteOrder, where *generated.InviteWhereInput) int
-		MappableDomain                  func(childComplexity int, id string) int
-		MappableDomains                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.MappableDomainOrder, where *generated.MappableDomainWhereInput) int
-		MappedControl                   func(childComplexity int, id string) int
-		MappedControls                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.MappedControlOrder, where *generated.MappedControlWhereInput) int
-		MyWorkflowAssignments           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowAssignmentOrder, where *generated.WorkflowAssignmentWhereInput) int
-		Narrative                       func(childComplexity int, id string) int
-		NarrativeSearch                 func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Narratives                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NarrativeOrder, where *generated.NarrativeWhereInput) int
-		Node                            func(childComplexity int, id string) int
-		Nodes                           func(childComplexity int, ids []string) int
-		Note                            func(childComplexity int, id string) int
-		Notes                           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NoteOrder, where *generated.NoteWhereInput) int
-		NotificationPreference          func(childComplexity int, id string) int
-		NotificationPreferences         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NotificationPreferenceOrder, where *generated.NotificationPreferenceWhereInput) int
-		NotificationTemplate            func(childComplexity int, id string) int
-		NotificationTemplateSearch      func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		NotificationTemplates           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NotificationTemplateOrder, where *generated.NotificationTemplateWhereInput) int
-		OauthGrant                      func(childComplexity int, id string) int
-		OauthGrants                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.OauthGrantOrder, where *generated.OauthGrantWhereInput) int
-		OrgMembership                   func(childComplexity int, id string) int
-		OrgMemberships                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.OrgMembershipOrder, where *generated.OrgMembershipWhereInput) int
-		OrgSubscription                 func(childComplexity int, id string) int
-		OrgSubscriptions                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *generated.OrgSubscriptionOrder, where *generated.OrgSubscriptionWhereInput) int
-		Organization                    func(childComplexity int, id string) int
-		OrganizationBrandingSetting     func(childComplexity int, id string) int
-		OrganizationBrandingSettings    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.OrganizationBrandingSettingOrder, where *generated.OrganizationBrandingSettingWhereInput) int
-		OrganizationSearch              func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		OrganizationSetting             func(childComplexity int, id string) int
-		OrganizationSettings            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.OrganizationSettingOrder, where *generated.OrganizationSettingWhereInput) int
-		Organizations                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.OrganizationOrder, where *generated.OrganizationWhereInput) int
-		PersonalAccessToken             func(childComplexity int, id string) int
-		PersonalAccessTokens            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.PersonalAccessTokenOrder, where *generated.PersonalAccessTokenWhereInput) int
-		Platform                        func(childComplexity int, id string) int
-		PlatformSearch                  func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Platforms                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.PlatformOrder, where *generated.PlatformWhereInput) int
-		PreviewEmailTemplate            func(childComplexity int, key string, defaults map[string]any) int
-		Procedure                       func(childComplexity int, id string) int
-		ProcedureSearch                 func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Procedures                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ProcedureOrder, where *generated.ProcedureWhereInput) int
-		Program                         func(childComplexity int, id string) int
-		ProgramMembership               func(childComplexity int, id string) int
-		ProgramMemberships              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ProgramMembershipOrder, where *generated.ProgramMembershipWhereInput) int
-		ProgramSearch                   func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Programs                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ProgramOrder, where *generated.ProgramWhereInput) int
-		Remediation                     func(childComplexity int, id string) int
-		RemediationSearch               func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Remediations                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RemediationOrder, where *generated.RemediationWhereInput) int
-		Report                          func(childComplexity int, id string) int
-		ReportMembership                func(childComplexity int, id string) int
-		ReportMemberships               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReportMembershipOrder, where *generated.ReportMembershipWhereInput) int
-		ReportSearch                    func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Reports                         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReportOrder, where *generated.ReportWhereInput) int
-		Review                          func(childComplexity int, id string) int
-		ReviewSearch                    func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Reviews                         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReviewOrder, where *generated.ReviewWhereInput) int
-		ReviewsGroupBy                  func(childComplexity int, field model.ReviewGroupByField, where *generated.ReviewWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Risk                            func(childComplexity int, id string) int
-		RiskScoringMatrix               func(childComplexity int) int
-		RiskSearch                      func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Risks                           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RiskOrder, where *generated.RiskWhereInput) int
-		RisksGroupBy                    func(childComplexity int, field model.RiskGroupByField, where *generated.RiskWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		SLADefinition                   func(childComplexity int, id string) int
-		SLADefinitions                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SLADefinitionOrder, where *generated.SLADefinitionWhereInput) int
-		Scan                            func(childComplexity int, id string) int
-		ScanSearch                      func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Scans                           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ScanOrder, where *generated.ScanWhereInput) int
-		Search                          func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Self                            func(childComplexity int) int
-		ShareLink                       func(childComplexity int, id string) int
-		ShareLinkAccessEvents           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ShareLinkAccessEventOrder, where *generated.ShareLinkAccessEventWhereInput) int
-		ShareLinks                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ShareLinkOrder, where *generated.ShareLinkWhereInput) int
-		Standard                        func(childComplexity int, id string) int
-		StandardSearch                  func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Standards                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.StandardOrder, where *generated.StandardWhereInput) int
-		Subcontrol                      func(childComplexity int, id string) int
-		SubcontrolSearch                func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Subcontrols                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubcontrolOrder, where *generated.SubcontrolWhereInput) int
-		SubcontrolsGroupBy              func(childComplexity int, field model.SubcontrolGroupByField, where *generated.SubcontrolWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Subprocessor                    func(childComplexity int, id string) int
-		SubprocessorSearch              func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Subprocessors                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubprocessorOrder, where *generated.SubprocessorWhereInput) int
-		Subscriber                      func(childComplexity int, email string) int
-		SubscriberSearch                func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Subscribers                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubscriberOrder, where *generated.SubscriberWhereInput) int
-		SystemDetail                    func(childComplexity int, id string) int
-		SystemDetailSearch              func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		SystemDetails                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SystemDetailOrder, where *generated.SystemDetailWhereInput) int
-		TagDefinition                   func(childComplexity int, id string) int
-		TagDefinitionSearch             func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		TagDefinitions                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TagDefinitionOrder, where *generated.TagDefinitionWhereInput) int
-		Task                            func(childComplexity int, id string) int
-		TaskSearch                      func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Tasks                           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TaskOrder, where *generated.TaskWhereInput) int
-		Template                        func(childComplexity int, id string) int
-		TemplateContexts                func(childComplexity int) int
-		TemplateSearch                  func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Templates                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TemplateOrder, where *generated.TemplateWhereInput) int
-		TfaSetting                      func(childComplexity int, id *string) int
-		TfaSettings                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TFASettingOrder, where *generated.TFASettingWhereInput) int
-		TrustCenter                     func(childComplexity int, id string) int
-		TrustCenterCompliance           func(childComplexity int, id string) int
-		TrustCenterCompliances          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterComplianceOrder, where *generated.TrustCenterComplianceWhereInput) int
-		TrustCenterDoc                  func(childComplexity int, id string) int
-		TrustCenterDocs                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterDocOrder, where *generated.TrustCenterDocWhereInput) int
-		TrustCenterEntities             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterEntityOrder, where *generated.TrustCenterEntityWhereInput) int
-		TrustCenterEntity               func(childComplexity int, id string) int
-		TrustCenterEntitySearch         func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		TrustCenterFAQs                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterFAQOrder, where *generated.TrustCenterFAQWhereInput) int
-		TrustCenterFaq                  func(childComplexity int, id string) int
-		TrustCenterNDARequest           func(childComplexity int, id string) int
-		TrustCenterNdaRequests          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterNDARequestOrder, where *generated.TrustCenterNDARequestWhereInput) int
-		TrustCenterSetting              func(childComplexity int, id string) int
-		TrustCenterSettings             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterSettingOrder, where *generated.TrustCenterSettingWhereInput) int
-		TrustCenterSubprocessor         func(childComplexity int, id string) int
-		TrustCenterSubprocessors        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterSubprocessorOrder, where *generated.TrustCenterSubprocessorWhereInput) int
-		TrustCenterWatermarkConfig      func(childComplexity int, id string) int
-		TrustCenterWatermarkConfigs     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterWatermarkConfigOrder, where *generated.TrustCenterWatermarkConfigWhereInput) int
-		TrustCenters                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterOrder, where *generated.TrustCenterWhereInput) int
-		User                            func(childComplexity int, id string) int
-		UserSetting                     func(childComplexity int, id string) int
-		UserSettings                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.UserSettingOrder, where *generated.UserSettingWhereInput) int
-		Users                           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.UserOrder, where *generated.UserWhereInput) int
-		VendorRiskScore                 func(childComplexity int, id string) int
-		VendorRiskScores                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VendorRiskScoreOrder, where *generated.VendorRiskScoreWhereInput) int
-		VendorScoringConfig             func(childComplexity int, id string) int
-		VendorScoringConfigs            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VendorScoringConfigOrder, where *generated.VendorScoringConfigWhereInput) int
-		Vulnerabilities                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VulnerabilityOrder, where *generated.VulnerabilityWhereInput) int
-		VulnerabilitiesGroupBy          func(childComplexity int, field model.VulnerabilityGroupByField, where *generated.VulnerabilityWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		Vulnerability                   func(childComplexity int, id string) int
-		VulnerabilitySearch             func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
-		VulnerabilitySummary            func(childComplexity int, where *generated.VulnerabilityWhereInput) int
-		Webauthns                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *generated.WebauthnOrder, where *generated.WebauthnWhereInput) int
-		WorkflowAssignment              func(childComplexity int, id string) int
-		WorkflowAssignmentTarget        func(childComplexity int, id string) int
-		WorkflowAssignmentTargets       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowAssignmentTargetOrder, where *generated.WorkflowAssignmentTargetWhereInput) int
-		WorkflowAssignments             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowAssignmentOrder, where *generated.WorkflowAssignmentWhereInput) int
-		WorkflowDefinition              func(childComplexity int, id string) int
-		WorkflowDefinitions             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowDefinitionOrder, where *generated.WorkflowDefinitionWhereInput) int
-		WorkflowEvent                   func(childComplexity int, id string) int
-		WorkflowEventTimeline           func(childComplexity int, workflowInstanceID string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowEventOrder, where *generated.WorkflowEventWhereInput, includeEmitFailures *bool) int
-		WorkflowEvents                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowEventOrder, where *generated.WorkflowEventWhereInput) int
-		WorkflowInstance                func(childComplexity int, id string) int
-		WorkflowInstances               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowInstanceOrder, where *generated.WorkflowInstanceWhereInput) int
-		WorkflowMetadata                func(childComplexity int) int
-		WorkflowObjectRef               func(childComplexity int, id string) int
-		WorkflowObjectRefs              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowObjectRefOrder, where *generated.WorkflowObjectRefWhereInput) int
-		WorkflowProposal                func(childComplexity int, id string) int
-		WorkflowProposalsForObject      func(childComplexity int, objectType string, objectID string, includeStates []enums.WorkflowProposalState) int
+		APIToken                     func(childComplexity int, id string) int
+		APITokens                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.APITokenOrder, where *generated.APITokenWhereInput) int
+		ActionPlan                   func(childComplexity int, id string) int
+		ActionPlanSearch             func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		ActionPlans                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ActionPlanOrder, where *generated.ActionPlanWhereInput) int
+		Assessment                   func(childComplexity int, id string) int
+		AssessmentPolicies           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssessmentPolicyOrder, where *generated.AssessmentPolicyWhereInput) int
+		AssessmentPolicy             func(childComplexity int, id string) int
+		AssessmentResponse           func(childComplexity int, id string) int
+		AssessmentResponseSearch     func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		AssessmentResponses          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssessmentResponseOrder, where *generated.AssessmentResponseWhereInput) int
+		AssessmentSearch             func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Assessments                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssessmentOrder, where *generated.AssessmentWhereInput) int
+		Asset                        func(childComplexity int, id string) int
+		AssetSearch                  func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Assets                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssetOrder, where *generated.AssetWhereInput) int
+		Campaign                     func(childComplexity int, id string) int
+		CampaignSearch               func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		CampaignTarget               func(childComplexity int, id string) int
+		CampaignTargetSearch         func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		CampaignTargets              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CampaignTargetOrder, where *generated.CampaignTargetWhereInput) int
+		Campaigns                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CampaignOrder, where *generated.CampaignWhereInput) int
+		CheckResult                  func(childComplexity int, id string) int
+		CheckResults                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CheckResultOrder, where *generated.CheckResultWhereInput) int
+		Contact                      func(childComplexity int, id string) int
+		ContactSearch                func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Contacts                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ContactOrder, where *generated.ContactWhereInput) int
+		Control                      func(childComplexity int, id string) int
+		ControlDiff                  func(childComplexity int, input model.ControlDiffInput) int
+		ControlImplementation        func(childComplexity int, id string) int
+		ControlImplementationSearch  func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		ControlImplementations       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlImplementationOrder, where *generated.ControlImplementationWhereInput) int
+		ControlObjective             func(childComplexity int, id string) int
+		ControlObjectiveSearch       func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		ControlObjectives            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlObjectiveOrder, where *generated.ControlObjectiveWhereInput) int
+		ControlReports               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*model.ControlReportOrder, where *generated.ControlWhereInput) int
+		ControlReportsByCategory     func(childComplexity int, where *generated.ControlWhereInput) int
+		ControlSearch                func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Controls                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput) int
+		ControlsGroupBy              func(childComplexity int, field model.ControlGroupByField, where *generated.ControlWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		CustomDomain                 func(childComplexity int, id string) int
+		CustomDomains                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CustomDomainOrder, where *generated.CustomDomainWhereInput) int
+		CustomTypeEnum               func(childComplexity int, id string) int
+		CustomTypeEnumSearch         func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		CustomTypeEnums              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CustomTypeEnumOrder, where *generated.CustomTypeEnumWhereInput) int
+		CustomTypeEnumsGroupBy       func(childComplexity int, field model.CustomTypeEnumGroupByField, where *generated.CustomTypeEnumWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		DNSVerification              func(childComplexity int, id string) int
+		DNSVerifications             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DNSVerificationOrder, where *generated.DNSVerificationWhereInput) int
+		DirectoryAccount             func(childComplexity int, id string) int
+		DirectoryAccounts            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryAccountOrder, where *generated.DirectoryAccountWhereInput) int
+		DirectoryAccountsGroupBy     func(childComplexity int, field model.DirectoryAccountGroupByField, where *generated.DirectoryAccountWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		DirectoryGroup               func(childComplexity int, id string) int
+		DirectoryGroups              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryGroupOrder, where *generated.DirectoryGroupWhereInput) int
+		DirectoryGroupsGroupBy       func(childComplexity int, field model.DirectoryGroupGroupByField, where *generated.DirectoryGroupWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		DirectoryMembership          func(childComplexity int, id string) int
+		DirectoryMemberships         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DirectoryMembershipOrder, where *generated.DirectoryMembershipWhereInput) int
+		Discussion                   func(childComplexity int, id string) int
+		Discussions                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DiscussionOrder, where *generated.DiscussionWhereInput) int
+		DocumentData                 func(childComplexity int, id string) int
+		DocumentDataSlice            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.DocumentDataOrder, where *generated.DocumentDataWhereInput) int
+		EmailTemplate                func(childComplexity int, id string) int
+		EmailTemplateCatalog         func(childComplexity int) int
+		EmailTemplateSearch          func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		EmailTemplates               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EmailTemplateOrder, where *generated.EmailTemplateWhereInput) int
+		Entities                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EntityOrder, where *generated.EntityWhereInput) int
+		EntitiesCatalog              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EntityOrder, where *generated.EntityWhereInput) int
+		Entity                       func(childComplexity int, id string) int
+		EntitySearch                 func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		EntityType                   func(childComplexity int, id string) int
+		EntityTypes                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EntityTypeOrder, where *generated.EntityTypeWhereInput) int
+		Event                        func(childComplexity int, id string) int
+		Events                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EventOrder, where *generated.EventWhereInput) int
+		Evidence                     func(childComplexity int, id string) int
+		EvidenceSearch               func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Evidences                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EvidenceOrder, where *generated.EvidenceWhereInput) int
+		Export                       func(childComplexity int, id string) int
+		Exports                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ExportOrder, where *generated.ExportWhereInput) int
+		File                         func(childComplexity int, id string) int
+		Files                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.FileOrder, where *generated.FileWhereInput) int
+		Finding                      func(childComplexity int, id string) int
+		FindingControl               func(childComplexity int, id string) int
+		FindingControls              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.FindingControlOrder, where *generated.FindingControlWhereInput) int
+		FindingSearch                func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Findings                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.FindingOrder, where *generated.FindingWhereInput) int
+		Group                        func(childComplexity int, id string) int
+		GroupMembership              func(childComplexity int, id string) int
+		GroupMemberships             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupMembershipOrder, where *generated.GroupMembershipWhereInput) int
+		GroupSearch                  func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		GroupSetting                 func(childComplexity int, id string) int
+		GroupSettings                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupSettingOrder, where *generated.GroupSettingWhereInput) int
+		Groups                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
+		Hush                         func(childComplexity int, id string) int
+		Hushes                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.HushOrder, where *generated.HushWhereInput) int
+		IdentityHolder               func(childComplexity int, id string) int
+		IdentityHolderSearch         func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		IdentityHolders              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.IdentityHolderOrder, where *generated.IdentityHolderWhereInput) int
+		Integration                  func(childComplexity int, id string) int
+		IntegrationRuns              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *generated.IntegrationRunOrder, where *generated.IntegrationRunWhereInput) int
+		IntegrationSearch            func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Integrations                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.IntegrationOrder, where *generated.IntegrationWhereInput) int
+		InternalPolicies             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.InternalPolicyOrder, where *generated.InternalPolicyWhereInput) int
+		InternalPolicy               func(childComplexity int, id string) int
+		InternalPolicySearch         func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Invite                       func(childComplexity int, id string) int
+		Invites                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.InviteOrder, where *generated.InviteWhereInput) int
+		MappableDomain               func(childComplexity int, id string) int
+		MappableDomains              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.MappableDomainOrder, where *generated.MappableDomainWhereInput) int
+		MappedControl                func(childComplexity int, id string) int
+		MappedControls               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.MappedControlOrder, where *generated.MappedControlWhereInput) int
+		MyWorkflowAssignments        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowAssignmentOrder, where *generated.WorkflowAssignmentWhereInput) int
+		Narrative                    func(childComplexity int, id string) int
+		NarrativeSearch              func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Narratives                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NarrativeOrder, where *generated.NarrativeWhereInput) int
+		Node                         func(childComplexity int, id string) int
+		Nodes                        func(childComplexity int, ids []string) int
+		Note                         func(childComplexity int, id string) int
+		Notes                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NoteOrder, where *generated.NoteWhereInput) int
+		NotificationPreference       func(childComplexity int, id string) int
+		NotificationPreferences      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NotificationPreferenceOrder, where *generated.NotificationPreferenceWhereInput) int
+		NotificationTemplate         func(childComplexity int, id string) int
+		NotificationTemplateSearch   func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		NotificationTemplates        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NotificationTemplateOrder, where *generated.NotificationTemplateWhereInput) int
+		OauthGrant                   func(childComplexity int, id string) int
+		OauthGrants                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.OauthGrantOrder, where *generated.OauthGrantWhereInput) int
+		OrgMembership                func(childComplexity int, id string) int
+		OrgMemberships               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.OrgMembershipOrder, where *generated.OrgMembershipWhereInput) int
+		OrgSubscription              func(childComplexity int, id string) int
+		OrgSubscriptions             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *generated.OrgSubscriptionOrder, where *generated.OrgSubscriptionWhereInput) int
+		Organization                 func(childComplexity int, id string) int
+		OrganizationBrandingSetting  func(childComplexity int, id string) int
+		OrganizationBrandingSettings func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.OrganizationBrandingSettingOrder, where *generated.OrganizationBrandingSettingWhereInput) int
+		OrganizationSearch           func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		OrganizationSetting          func(childComplexity int, id string) int
+		OrganizationSettings         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.OrganizationSettingOrder, where *generated.OrganizationSettingWhereInput) int
+		Organizations                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.OrganizationOrder, where *generated.OrganizationWhereInput) int
+		PersonalAccessToken          func(childComplexity int, id string) int
+		PersonalAccessTokens         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.PersonalAccessTokenOrder, where *generated.PersonalAccessTokenWhereInput) int
+		Platform                     func(childComplexity int, id string) int
+		PlatformSearch               func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Platforms                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.PlatformOrder, where *generated.PlatformWhereInput) int
+		PreviewEmailTemplate         func(childComplexity int, key string, defaults map[string]any) int
+		Procedure                    func(childComplexity int, id string) int
+		ProcedureSearch              func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Procedures                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ProcedureOrder, where *generated.ProcedureWhereInput) int
+		Program                      func(childComplexity int, id string) int
+		ProgramMembership            func(childComplexity int, id string) int
+		ProgramMemberships           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ProgramMembershipOrder, where *generated.ProgramMembershipWhereInput) int
+		ProgramSearch                func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Programs                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ProgramOrder, where *generated.ProgramWhereInput) int
+		Remediation                  func(childComplexity int, id string) int
+		RemediationSearch            func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Remediations                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RemediationOrder, where *generated.RemediationWhereInput) int
+		Report                       func(childComplexity int, id string) int
+		ReportMembership             func(childComplexity int, id string) int
+		ReportMemberships            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReportMembershipOrder, where *generated.ReportMembershipWhereInput) int
+		ReportSearch                 func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Reports                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReportOrder, where *generated.ReportWhereInput) int
+		Review                       func(childComplexity int, id string) int
+		ReviewSearch                 func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Reviews                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReviewOrder, where *generated.ReviewWhereInput) int
+		ReviewsGroupBy               func(childComplexity int, field model.ReviewGroupByField, where *generated.ReviewWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Risk                         func(childComplexity int, id string) int
+		RiskScoringMatrix            func(childComplexity int) int
+		RiskSearch                   func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Risks                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RiskOrder, where *generated.RiskWhereInput) int
+		RisksGroupBy                 func(childComplexity int, field model.RiskGroupByField, where *generated.RiskWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		SLADefinition                func(childComplexity int, id string) int
+		SLADefinitions               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SLADefinitionOrder, where *generated.SLADefinitionWhereInput) int
+		Scan                         func(childComplexity int, id string) int
+		ScanSearch                   func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Scans                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ScanOrder, where *generated.ScanWhereInput) int
+		Search                       func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Self                         func(childComplexity int) int
+		ShareLink                    func(childComplexity int, id string) int
+		ShareLinkAccessEvents        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ShareLinkAccessEventOrder, where *generated.ShareLinkAccessEventWhereInput) int
+		ShareLinks                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ShareLinkOrder, where *generated.ShareLinkWhereInput) int
+		Standard                     func(childComplexity int, id string) int
+		StandardSearch               func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Standards                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.StandardOrder, where *generated.StandardWhereInput) int
+		Subcontrol                   func(childComplexity int, id string) int
+		SubcontrolSearch             func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Subcontrols                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubcontrolOrder, where *generated.SubcontrolWhereInput) int
+		SubcontrolsGroupBy           func(childComplexity int, field model.SubcontrolGroupByField, where *generated.SubcontrolWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Subprocessor                 func(childComplexity int, id string) int
+		SubprocessorSearch           func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Subprocessors                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubprocessorOrder, where *generated.SubprocessorWhereInput) int
+		Subscriber                   func(childComplexity int, email string) int
+		SubscriberSearch             func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Subscribers                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubscriberOrder, where *generated.SubscriberWhereInput) int
+		SystemDetail                 func(childComplexity int, id string) int
+		SystemDetailSearch           func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		SystemDetails                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SystemDetailOrder, where *generated.SystemDetailWhereInput) int
+		TagDefinition                func(childComplexity int, id string) int
+		TagDefinitionSearch          func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		TagDefinitions               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TagDefinitionOrder, where *generated.TagDefinitionWhereInput) int
+		Task                         func(childComplexity int, id string) int
+		TaskSearch                   func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Tasks                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TaskOrder, where *generated.TaskWhereInput) int
+		Template                     func(childComplexity int, id string) int
+		TemplateContexts             func(childComplexity int) int
+		TemplateSearch               func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Templates                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TemplateOrder, where *generated.TemplateWhereInput) int
+		TfaSetting                   func(childComplexity int, id *string) int
+		TfaSettings                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TFASettingOrder, where *generated.TFASettingWhereInput) int
+		TrustCenter                  func(childComplexity int, id string) int
+		TrustCenterCompliance        func(childComplexity int, id string) int
+		TrustCenterCompliances       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterComplianceOrder, where *generated.TrustCenterComplianceWhereInput) int
+		TrustCenterDoc               func(childComplexity int, id string) int
+		TrustCenterDocs              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterDocOrder, where *generated.TrustCenterDocWhereInput) int
+		TrustCenterEntities          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterEntityOrder, where *generated.TrustCenterEntityWhereInput) int
+		TrustCenterEntity            func(childComplexity int, id string) int
+		TrustCenterEntitySearch      func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		TrustCenterFAQs              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterFAQOrder, where *generated.TrustCenterFAQWhereInput) int
+		TrustCenterFaq               func(childComplexity int, id string) int
+		TrustCenterNDARequest        func(childComplexity int, id string) int
+		TrustCenterNdaRequests       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterNDARequestOrder, where *generated.TrustCenterNDARequestWhereInput) int
+		TrustCenterSetting           func(childComplexity int, id string) int
+		TrustCenterSettings          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterSettingOrder, where *generated.TrustCenterSettingWhereInput) int
+		TrustCenterSubprocessor      func(childComplexity int, id string) int
+		TrustCenterSubprocessors     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterSubprocessorOrder, where *generated.TrustCenterSubprocessorWhereInput) int
+		TrustCenterWatermarkConfig   func(childComplexity int, id string) int
+		TrustCenterWatermarkConfigs  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterWatermarkConfigOrder, where *generated.TrustCenterWatermarkConfigWhereInput) int
+		TrustCenters                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterOrder, where *generated.TrustCenterWhereInput) int
+		User                         func(childComplexity int, id string) int
+		UserSetting                  func(childComplexity int, id string) int
+		UserSettings                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.UserSettingOrder, where *generated.UserSettingWhereInput) int
+		Users                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.UserOrder, where *generated.UserWhereInput) int
+		VendorRiskScore              func(childComplexity int, id string) int
+		VendorRiskScores             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VendorRiskScoreOrder, where *generated.VendorRiskScoreWhereInput) int
+		VendorScoringConfig          func(childComplexity int, id string) int
+		VendorScoringConfigs         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VendorScoringConfigOrder, where *generated.VendorScoringConfigWhereInput) int
+		Vulnerabilities              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.VulnerabilityOrder, where *generated.VulnerabilityWhereInput) int
+		VulnerabilitiesGroupBy       func(childComplexity int, field model.VulnerabilityGroupByField, where *generated.VulnerabilityWhereInput, orderBy *groupby.Order, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Vulnerability                func(childComplexity int, id string) int
+		VulnerabilitySearch          func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
+		Webauthns                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *generated.WebauthnOrder, where *generated.WebauthnWhereInput) int
+		WorkflowAssignment           func(childComplexity int, id string) int
+		WorkflowAssignmentTarget     func(childComplexity int, id string) int
+		WorkflowAssignmentTargets    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowAssignmentTargetOrder, where *generated.WorkflowAssignmentTargetWhereInput) int
+		WorkflowAssignments          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowAssignmentOrder, where *generated.WorkflowAssignmentWhereInput) int
+		WorkflowDefinition           func(childComplexity int, id string) int
+		WorkflowDefinitions          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowDefinitionOrder, where *generated.WorkflowDefinitionWhereInput) int
+		WorkflowEvent                func(childComplexity int, id string) int
+		WorkflowEventTimeline        func(childComplexity int, workflowInstanceID string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowEventOrder, where *generated.WorkflowEventWhereInput, includeEmitFailures *bool) int
+		WorkflowEvents               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowEventOrder, where *generated.WorkflowEventWhereInput) int
+		WorkflowInstance             func(childComplexity int, id string) int
+		WorkflowInstances            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowInstanceOrder, where *generated.WorkflowInstanceWhereInput) int
+		WorkflowMetadata             func(childComplexity int) int
+		WorkflowObjectRef            func(childComplexity int, id string) int
+		WorkflowObjectRefs           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowObjectRefOrder, where *generated.WorkflowObjectRefWhereInput) int
+		WorkflowProposal             func(childComplexity int, id string) int
+		WorkflowProposalsForObject   func(childComplexity int, objectType string, objectID string, includeStates []enums.WorkflowProposalState) int
 	}
 
 	RelatedControlConnection struct {
@@ -6007,8 +5970,6 @@ type ComplexityRoot struct {
 		ApprovedAt                    func(childComplexity int) int
 		Assets                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssetOrder, where *generated.AssetWhereInput) int
 		BlockedGroups                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
-		Category                      func(childComplexity int) int
-		Classification                func(childComplexity int) int
 		Comments                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NoteOrder, where *generated.NoteWhereInput) int
 		Controls                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput) int
 		CreatedAt                     func(childComplexity int) int
@@ -6053,7 +6014,6 @@ type ComplexityRoot struct {
 		RawPayload                    func(childComplexity int) int
 		Remediations                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RemediationOrder, where *generated.RemediationWhereInput) int
 		ReportedAt                    func(childComplexity int) int
-		Reporter                      func(childComplexity int) int
 		ReviewClassification          func(childComplexity int) int
 		ReviewClassificationID        func(childComplexity int) int
 		ReviewClassificationName      func(childComplexity int) int
@@ -6071,8 +6031,6 @@ type ComplexityRoot struct {
 		ReviewedByIdentityHolderID    func(childComplexity int) int
 		ReviewedByUser                func(childComplexity int) int
 		ReviewedByUserID              func(childComplexity int) int
-		Reviewer                      func(childComplexity int) int
-		ReviewerID                    func(childComplexity int) int
 		Risks                         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RiskOrder, where *generated.RiskWhereInput) int
 		Scope                         func(childComplexity int) int
 		ScopeID                       func(childComplexity int) int
@@ -6082,7 +6040,6 @@ type ComplexityRoot struct {
 		SourceDefinitionVersion       func(childComplexity int) int
 		SourceInstanceID              func(childComplexity int) int
 		SourceKey                     func(childComplexity int) int
-		State                         func(childComplexity int) int
 		Status                        func(childComplexity int) int
 		Subcontrols                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubcontrolOrder, where *generated.SubcontrolWhereInput) int
 		Summary                       func(childComplexity int) int
@@ -6166,10 +6123,8 @@ type ComplexityRoot struct {
 		Controls                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput) int
 		CreatedAt                   func(childComplexity int) int
 		CreatedBy                   func(childComplexity int) int
-		Delegate                    func(childComplexity int) int
 		DelegateGroup               func(childComplexity int) int
 		DelegateGroupID             func(childComplexity int) int
-		DelegateID                  func(childComplexity int) int
 		DelegateIdentityHolder      func(childComplexity int) int
 		DelegateIdentityHolderID    func(childComplexity int) int
 		DelegateName                func(childComplexity int) int
@@ -6197,7 +6152,6 @@ type ComplexityRoot struct {
 		IntegrationRuns             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *generated.IntegrationRunOrder, where *generated.IntegrationRunWhereInput) int
 		InternalPolicies            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.InternalPolicyOrder, where *generated.InternalPolicyWhereInput) int
 		LastReviewedAt              func(childComplexity int) int
-		LegacyEntities              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EntityOrder, where *generated.EntityWhereInput) int
 		Likelihood                  func(childComplexity int) int
 		ManagedBy                   func(childComplexity int) int
 		MitigatedAt                 func(childComplexity int) int
@@ -6234,10 +6188,8 @@ type ComplexityRoot struct {
 		SourceDefinitionVersion     func(childComplexity int) int
 		SourceInstanceID            func(childComplexity int) int
 		SourceKey                   func(childComplexity int) int
-		Stakeholder                 func(childComplexity int) int
 		StakeholderGroup            func(childComplexity int) int
 		StakeholderGroupID          func(childComplexity int) int
-		StakeholderID               func(childComplexity int) int
 		StakeholderIdentityHolder   func(childComplexity int) int
 		StakeholderIdentityHolderID func(childComplexity int) int
 		StakeholderName             func(childComplexity int) int
@@ -6750,7 +6702,6 @@ type ComplexityRoot struct {
 		SourceDefinitionVersion    func(childComplexity int) int
 		SourceInstanceID           func(childComplexity int) int
 		SourceKey                  func(childComplexity int) int
-		SourceName                 func(childComplexity int) int
 		Status                     func(childComplexity int) int
 		Subcategory                func(childComplexity int) int
 		SubcontrolKind             func(childComplexity int) int
@@ -8323,18 +8274,6 @@ type ComplexityRoot struct {
 	VulnerabilityResolvePayload struct {
 		Review        func(childComplexity int) int
 		Vulnerability func(childComplexity int) int
-	}
-
-	VulnerabilitySummary struct {
-		BySeverity func(childComplexity int) int
-		BySource   func(childComplexity int) int
-		ByStatus   func(childComplexity int) int
-		Total      func(childComplexity int) int
-	}
-
-	VulnerabilitySummaryBucket struct {
-		Count func(childComplexity int) int
-		Key   func(childComplexity int) int
 	}
 
 	VulnerabilityUpdatePayload struct {
@@ -13555,12 +13494,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Control.SourceKey(childComplexity), true
-	case "Control.sourceName":
-		if e.ComplexityRoot.Control.SourceName == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Control.SourceName(childComplexity), true
 	case "Control.standard":
 		if e.ComplexityRoot.Control.Standard == nil {
 			break
@@ -13752,45 +13685,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.ControlBulkUpdatePayload.UpdatedIDs(childComplexity), true
 
-	case "ControlCategory.name":
-		if e.ComplexityRoot.ControlCategory.Name == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ControlCategory.Name(childComplexity), true
-	case "ControlCategory.referenceFramework":
-		if e.ComplexityRoot.ControlCategory.ReferenceFramework == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ControlCategory.ReferenceFramework(childComplexity), true
-
-	case "ControlCategoryConnection.edges":
-		if e.ComplexityRoot.ControlCategoryConnection.Edges == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ControlCategoryConnection.Edges(childComplexity), true
-	case "ControlCategoryConnection.pageInfo":
-		if e.ComplexityRoot.ControlCategoryConnection.PageInfo == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ControlCategoryConnection.PageInfo(childComplexity), true
-	case "ControlCategoryConnection.totalCount":
-		if e.ComplexityRoot.ControlCategoryConnection.TotalCount == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ControlCategoryConnection.TotalCount(childComplexity), true
-
-	case "ControlCategoryEdge.node":
-		if e.ComplexityRoot.ControlCategoryEdge.Node == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ControlCategoryEdge.Node(childComplexity), true
-
 	case "ControlChange.diffs":
 		if e.ComplexityRoot.ControlChange.Diffs == nil {
 			break
@@ -13937,19 +13831,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.ControlFieldDiff.OldValue(childComplexity), true
 
-	case "ControlGroup.category":
-		if e.ComplexityRoot.ControlGroup.Category == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ControlGroup.Category(childComplexity), true
-	case "ControlGroup.controls":
-		if e.ComplexityRoot.ControlGroup.Controls == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ControlGroup.Controls(childComplexity), true
-
 	case "ControlGroupByBucket.controls":
 		if e.ComplexityRoot.ControlGroupByBucket.Controls == nil {
 			break
@@ -14005,26 +13886,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlGroupByEdge.Node(childComplexity), true
-
-	case "ControlGroupConnection.edges":
-		if e.ComplexityRoot.ControlGroupConnection.Edges == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ControlGroupConnection.Edges(childComplexity), true
-
-	case "ControlGroupEdge.node":
-		if e.ComplexityRoot.ControlGroupEdge.Node == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ControlGroupEdge.Node(childComplexity), true
-	case "ControlGroupEdge.pageInfo":
-		if e.ComplexityRoot.ControlGroupEdge.PageInfo == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ControlGroupEdge.PageInfo(childComplexity), true
 
 	case "ControlImplementation.blockedGroups":
 		if e.ComplexityRoot.ControlImplementation.BlockedGroups == nil {
@@ -23324,12 +23185,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.IdentityHolder.ActiveWorkflowInstances(childComplexity), true
-	case "IdentityHolder.alternateEmail":
-		if e.ComplexityRoot.IdentityHolder.AlternateEmail == nil {
-			break
-		}
-
-		return e.ComplexityRoot.IdentityHolder.AlternateEmail(childComplexity), true
 	case "IdentityHolder.assessmentResponses":
 		if e.ComplexityRoot.IdentityHolder.AssessmentResponses == nil {
 			break
@@ -39184,23 +39039,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Control(childComplexity, args["id"].(string)), true
-	case "Query.controlCategories":
-		if e.ComplexityRoot.Query.ControlCategories == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Query.ControlCategories(childComplexity), true
-	case "Query.controlCategoriesByFramework":
-		if e.ComplexityRoot.Query.ControlCategoriesByFramework == nil {
-			break
-		}
-
-		args, err := ec.field_Query_controlCategoriesByFramework_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Query.ControlCategoriesByFramework(childComplexity, args["orderBy"].([]*model.ControlCategoryOrder), args["where"].(*generated.ControlWhereInput)), true
 	case "Query.controlDiff":
 		if e.ComplexityRoot.Query.ControlDiff == nil {
 			break
@@ -39311,23 +39149,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.ControlSearch(childComplexity, args["query"].(string), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
-	case "Query.controlSubcategories":
-		if e.ComplexityRoot.Query.ControlSubcategories == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Query.ControlSubcategories(childComplexity), true
-	case "Query.controlSubcategoriesByFramework":
-		if e.ComplexityRoot.Query.ControlSubcategoriesByFramework == nil {
-			break
-		}
-
-		args, err := ec.field_Query_controlSubcategoriesByFramework_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Query.ControlSubcategoriesByFramework(childComplexity, args["orderBy"].([]*model.ControlCategoryOrder), args["where"].(*generated.ControlWhereInput)), true
 	case "Query.controls":
 		if e.ComplexityRoot.Query.Controls == nil {
 			break
@@ -39350,17 +39171,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.ControlsGroupBy(childComplexity, args["field"].(model.ControlGroupByField), args["where"].(*generated.ControlWhereInput), args["orderBy"].(*groupby.Order), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
-	case "Query.controlsGroupByCategory":
-		if e.ComplexityRoot.Query.ControlsGroupByCategory == nil {
-			break
-		}
-
-		args, err := ec.field_Query_controlsGroupByCategory_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Query.ControlsGroupByCategory(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.ControlOrder), args["where"].(*generated.ControlWhereInput), args["category"].(*string)), true
 	case "Query.customDomain":
 		if e.ComplexityRoot.Query.CustomDomain == nil {
 			break
@@ -41487,17 +41297,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.VulnerabilitySearch(childComplexity, args["query"].(string), args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int)), true
-	case "Query.vulnerabilitySummary":
-		if e.ComplexityRoot.Query.VulnerabilitySummary == nil {
-			break
-		}
-
-		args, err := ec.field_Query_vulnerabilitySummary_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Query.VulnerabilitySummary(childComplexity, args["where"].(*generated.VulnerabilityWhereInput)), true
 	case "Query.webauthns":
 		if e.ComplexityRoot.Query.Webauthns == nil {
 			break
@@ -42747,18 +42546,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Review.BlockedGroups(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.GroupOrder), args["where"].(*generated.GroupWhereInput)), true
-	case "Review.category":
-		if e.ComplexityRoot.Review.Category == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Review.Category(childComplexity), true
-	case "Review.classification":
-		if e.ComplexityRoot.Review.Classification == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Review.Classification(childComplexity), true
 	case "Review.comments":
 		if e.ComplexityRoot.Review.Comments == nil {
 			break
@@ -43083,12 +42870,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Review.ReportedAt(childComplexity), true
-	case "Review.reporter":
-		if e.ComplexityRoot.Review.Reporter == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Review.Reporter(childComplexity), true
 	case "Review.reviewClassification":
 		if e.ComplexityRoot.Review.ReviewClassification == nil {
 			break
@@ -43191,18 +42972,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Review.ReviewedByUserID(childComplexity), true
-	case "Review.reviewer":
-		if e.ComplexityRoot.Review.Reviewer == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Review.Reviewer(childComplexity), true
-	case "Review.reviewerID":
-		if e.ComplexityRoot.Review.ReviewerID == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Review.ReviewerID(childComplexity), true
 	case "Review.risks":
 		if e.ComplexityRoot.Review.Risks == nil {
 			break
@@ -43262,12 +43031,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Review.SourceKey(childComplexity), true
-	case "Review.state":
-		if e.ComplexityRoot.Review.State == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Review.State(childComplexity), true
 	case "Review.status":
 		if e.ComplexityRoot.Review.Status == nil {
 			break
@@ -43612,12 +43375,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Risk.CreatedBy(childComplexity), true
-	case "Risk.delegate":
-		if e.ComplexityRoot.Risk.Delegate == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Risk.Delegate(childComplexity), true
 	case "Risk.delegateGroup":
 		if e.ComplexityRoot.Risk.DelegateGroup == nil {
 			break
@@ -43630,12 +43387,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Risk.DelegateGroupID(childComplexity), true
-	case "Risk.delegateID":
-		if e.ComplexityRoot.Risk.DelegateID == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Risk.DelegateID(childComplexity), true
 	case "Risk.delegateIdentityHolder":
 		if e.ComplexityRoot.Risk.DelegateIdentityHolder == nil {
 			break
@@ -43828,17 +43579,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Risk.LastReviewedAt(childComplexity), true
-	case "Risk.legacyEntities":
-		if e.ComplexityRoot.Risk.LegacyEntities == nil {
-			break
-		}
-
-		args, err := ec.field_Risk_legacyEntities_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Risk.LegacyEntities(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.EntityOrder), args["where"].(*generated.EntityWhereInput)), true
 	case "Risk.likelihood":
 		if e.ComplexityRoot.Risk.Likelihood == nil {
 			break
@@ -44085,12 +43825,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Risk.SourceKey(childComplexity), true
-	case "Risk.stakeholder":
-		if e.ComplexityRoot.Risk.Stakeholder == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Risk.Stakeholder(childComplexity), true
 	case "Risk.stakeholderGroup":
 		if e.ComplexityRoot.Risk.StakeholderGroup == nil {
 			break
@@ -44103,12 +43837,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Risk.StakeholderGroupID(childComplexity), true
-	case "Risk.stakeholderID":
-		if e.ComplexityRoot.Risk.StakeholderID == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Risk.StakeholderID(childComplexity), true
 	case "Risk.stakeholderIdentityHolder":
 		if e.ComplexityRoot.Risk.StakeholderIdentityHolder == nil {
 			break
@@ -46571,12 +46299,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Subcontrol.SourceKey(childComplexity), true
-	case "Subcontrol.sourceName":
-		if e.ComplexityRoot.Subcontrol.SourceName == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Subcontrol.SourceName(childComplexity), true
 	case "Subcontrol.status":
 		if e.ComplexityRoot.Subcontrol.Status == nil {
 			break
@@ -53380,44 +53102,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.VulnerabilityResolvePayload.Vulnerability(childComplexity), true
 
-	case "VulnerabilitySummary.bySeverity":
-		if e.ComplexityRoot.VulnerabilitySummary.BySeverity == nil {
-			break
-		}
-
-		return e.ComplexityRoot.VulnerabilitySummary.BySeverity(childComplexity), true
-	case "VulnerabilitySummary.bySource":
-		if e.ComplexityRoot.VulnerabilitySummary.BySource == nil {
-			break
-		}
-
-		return e.ComplexityRoot.VulnerabilitySummary.BySource(childComplexity), true
-	case "VulnerabilitySummary.byStatus":
-		if e.ComplexityRoot.VulnerabilitySummary.ByStatus == nil {
-			break
-		}
-
-		return e.ComplexityRoot.VulnerabilitySummary.ByStatus(childComplexity), true
-	case "VulnerabilitySummary.total":
-		if e.ComplexityRoot.VulnerabilitySummary.Total == nil {
-			break
-		}
-
-		return e.ComplexityRoot.VulnerabilitySummary.Total(childComplexity), true
-
-	case "VulnerabilitySummaryBucket.count":
-		if e.ComplexityRoot.VulnerabilitySummaryBucket.Count == nil {
-			break
-		}
-
-		return e.ComplexityRoot.VulnerabilitySummaryBucket.Count(childComplexity), true
-	case "VulnerabilitySummaryBucket.key":
-		if e.ComplexityRoot.VulnerabilitySummaryBucket.Key == nil {
-			break
-		}
-
-		return e.ComplexityRoot.VulnerabilitySummaryBucket.Key(childComplexity), true
-
 	case "VulnerabilityUpdatePayload.vulnerability":
 		if e.ComplexityRoot.VulnerabilityUpdatePayload.Vulnerability == nil {
 			break
@@ -55407,7 +55091,6 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("CloneControlUploadInput", ec.unmarshalInputCloneControlUploadInput),
 			graphql.NewInputUnmarshaler("ContactOrder", ec.unmarshalInputContactOrder),
 			graphql.NewInputUnmarshaler("ContactWhereInput", ec.unmarshalInputContactWhereInput),
-			graphql.NewInputUnmarshaler("ControlCategoryOrder", ec.unmarshalInputControlCategoryOrder),
 			graphql.NewInputUnmarshaler("ControlDiffInput", ec.unmarshalInputControlDiffInput),
 			graphql.NewInputUnmarshaler("ControlImplementationOrder", ec.unmarshalInputControlImplementationOrder),
 			graphql.NewInputUnmarshaler("ControlImplementationWhereInput", ec.unmarshalInputControlImplementationWhereInput),
@@ -57318,10 +57001,6 @@ input SendCampaignTestEmailInput {
     """
     campaignID: ID!
     """
-    List of recipient emails to send the test to
-    """
-    emails: [String!] @deprecated(reason: "Use recipients")
-    """
     Recipients to send the test to with optional name overrides, when a name is
     omitted the matching organization member's name is used
     """
@@ -58339,146 +58018,6 @@ extend type Query {
     controlDiff(
         input: ControlDiffInput!
     ): ControlDiffPayload!
-    """
-    All existing categories or domains used in the organization @deprecated
-    """
-    controlCategories: [String!] @deprecated(reason: "use controlsGroupBy and subcontrolsGroupBy with field: CATEGORY")
-    """
-    All existing subcategories or domains used in the organization @deprecated
-    """
-    controlSubcategories: [String!] @deprecated(reason: "use controlsGroupBy and subcontrolsGroupBy with field: SUBCATEGORY")
-    """
-    Existing categories or domains for controls used in the organization
-    """
-    controlCategoriesByFramework(
-        """
-        Ordering options for APITokens returned from the connection.
-        """
-        orderBy: [ControlCategoryOrder!]
-
-        """
-        Filtering options for APITokens returned from the connection.
-        """
-        where: ControlWhereInput
-    ): [ControlCategoryEdge!] @deprecated(reason: "use controlsGroupBy with field: CATEGORY")
-    """
-    Existing subcategories or subdomains for controls used in the organization
-    """
-    controlSubcategoriesByFramework(
-        """
-        Ordering options for APITokens returned from the connection.
-        """
-        orderBy: [ControlCategoryOrder!]
-        """
-        Filtering options for APITokens returned from the connection.
-        """
-        where: ControlWhereInput
-    ): [ControlCategoryEdge!] @deprecated(reason: "use controlsGroupBy with field: SUBCATEGORY")
-
-    """
-    Get controls grouped by category
-    """
-    controlsGroupByCategory(
-    """
-    Returns the elements in the list that come after the specified cursor.
-    """
-    after: Cursor
-
-    """
-    Returns the first _n_ elements from the list.
-    """
-    first: Int
-
-    """
-    Returns the elements in the list that come before the specified cursor.
-    """
-    before: Cursor
-
-    """
-    Returns the last _n_ elements from the list.
-    """
-    last: Int
-
-    """
-    Ordering options for Control returned from the connection.
-    """
-    orderBy: [ControlOrder!]
-
-    """
-    Filtering options for Controls returned from the connection.
-    """
-    where: ControlWhereInput
-    """
-    Filter by category, used for paginated requests to pull more data per category
-    """
-    category: String
-  ): ControlGroupConnection! @deprecated(reason: "use controlsGroupBy with field: CATEGORY")
-}
-
-type ControlCategory {
-  name: String!
-  referenceFramework: String
-}
-
-type ControlGroupConnection {
-  edges: [ControlGroupEdge!]!
-}
-
-type ControlGroupEdge {
-  pageInfo: PageInfo!
-  node: ControlGroup!
-}
-
-type ControlGroup {
-  category: String!
-  controls: ControlConnection!
-}
-
-"""
-A connection to a list of items.
-"""
-type ControlCategoryConnection {
-  """
-  A list of edges.
-  """
-  edges: [ControlCategoryEdge]
-  """
-  Information to aid in pagination.
-  """
-  pageInfo: PageInfo!
-  """
-  Identifies the total count of items in the connection.
-  """
-  totalCount: Int!
-}
-"""
-An edge in a connection.
-"""
-type ControlCategoryEdge {
-  """
-  The item at the end of the edge.
-  """
-  node: ControlCategory!
-}
-"""
-Ordering options for ControlCategory connections
-"""
-input ControlCategoryOrder {
-  """
-  The ordering direction.
-  """
-  direction: OrderDirection! = ASC
-  """
-  The field by which to order ControlCategories.
-  """
-  field: ControlCategoryOrderField!
-}
-"""
-Properties by which ControlCategory connections can be ordered.
-"""
-enum ControlCategoryOrderField {
-  category
-  referenceFramework
 }
 
 """
@@ -69261,10 +68800,6 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
   """
   source: ControlControlSource @externalSource(source: FRAMEWORK)
   """
-  name of the source of the controls if not directly from a standard
-  """
-  sourceName: String @deprecated(reason: "use control_origin_name instead")
-  """
   the reference framework for the control if it came from a standard, empty if not associated with a standard
   """
   referenceFramework: String @externalSource(source: FRAMEWORK)
@@ -72767,20 +72302,6 @@ input ControlWhereInput {
   sourceIsNil: Boolean
   sourceNotNil: Boolean
   """
-  source_name field predicates
-  """
-  sourceName: String
-  sourceNameNEQ: String
-  sourceNameIn: [String!]
-  sourceNameNotIn: [String!]
-  sourceNameContains: String
-  sourceNameHasPrefix: String
-  sourceNameHasSuffix: String
-  sourceNameIsNil: Boolean
-  sourceNameNotNil: Boolean
-  sourceNameEqualFold: String
-  sourceNameContainsFold: String
-  """
   reference_framework field predicates
   """
   referenceFramework: String
@@ -74204,10 +73725,6 @@ input CreateControlInput {
   source of the control, e.g. framework, template, custom, etc.
   """
   source: ControlControlSource @externalReadOnly(source: FRAMEWORK)
-  """
-  name of the source of the controls if not directly from a standard
-  """
-  sourceName: String
   """
   the reference framework for the control if it came from a standard, empty if not associated with a standard
   """
@@ -75980,10 +75497,6 @@ input CreateIdentityHolderInput {
   """
   email: String!
   """
-  alternate email address for the identity holder
-  """
-  alternateEmail: String
-  """
   alternate email address for the identity holder in an array
   """
   emailAliases: [String!]
@@ -75991,10 +75504,6 @@ input CreateIdentityHolderInput {
   phone number for the identity holder
   """
   phoneNumber: String
-  """
-  whether the identity holder record is linked to an Openlane user account
-  """
-  isOpenlaneUser: Boolean
   """
   the classification of identity holders, such as employee or contractor
   """
@@ -77688,21 +77197,9 @@ input CreateReviewInput {
   """
   title: String!
   """
-  state of the review
-  """
-  state: String
-  """
   status of the review
   """
   status: ReviewReviewStatus
-  """
-  category for the review record
-  """
-  category: String
-  """
-  classification or sensitivity of the review record
-  """
-  classification: String
   """
   summary text for the review
   """
@@ -77711,10 +77208,6 @@ input CreateReviewInput {
   detailed notes captured during the review
   """
   details: String
-  """
-  person or system that created the review
-  """
-  reporter: String
   """
   true when the review has been approved
   """
@@ -77777,7 +77270,6 @@ input CreateReviewInput {
   assetIDs: [ID!]
   entityIDs: [ID!]
   taskIDs: [ID!]
-  reviewerID: ID
   commentIDs: [ID!]
   fileIDs: [ID!]
   platformIDs: [ID!]
@@ -77943,10 +77435,7 @@ input CreateRiskInput {
   taskIDs: [ID!]
   assetIDs: [ID!]
   entityIDs: [ID!]
-  legacyEntityIDs: [ID!]
   scanIDs: [ID!]
-  stakeholderID: ID
-  delegateID: ID
   commentIDs: [ID!]
   discussionIDs: [ID!]
   reviewIDs: [ID!]
@@ -78246,10 +77735,6 @@ input CreateSubcontrolInput {
   source of the control, e.g. framework, template, custom, etc.
   """
   source: SubcontrolControlSource @externalReadOnly(source: FRAMEWORK)
-  """
-  name of the source of the controls if not directly from a standard
-  """
-  sourceName: String
   """
   the reference framework for the control if it came from a standard, empty if not associated with a standard
   """
@@ -96657,10 +96142,6 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
   """
   email: String!
   """
-  alternate email address for the identity holder
-  """
-  alternateEmail: String @deprecated(reason: "use email_aliases instead")
-  """
   alternate email address for the identity holder in an array
   """
   emailAliases: [String!]
@@ -96671,7 +96152,7 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
   """
   whether the identity holder record is linked to an Openlane user account
   """
-  isOpenlaneUser: Boolean @deprecated(reason: "is_openlane_user will be automatically set if it matches an existing user in the org")
+  isOpenlaneUser: Boolean
   """
   the user id associated with the identity holder record
   """
@@ -97425,7 +96906,6 @@ enum IdentityHolderOrderField {
   internal_owner
   full_name
   email
-  alternate_email
   is_openlane_user
   IDENTITY_HOLDER_TYPE
   STATUS
@@ -97796,20 +97276,6 @@ input IdentityHolderWhereInput {
   emailHasSuffix: String
   emailEqualFold: String
   emailContainsFold: String
-  """
-  alternate_email field predicates
-  """
-  alternateEmail: String
-  alternateEmailNEQ: String
-  alternateEmailIn: [String!]
-  alternateEmailNotIn: [String!]
-  alternateEmailContains: String
-  alternateEmailHasPrefix: String
-  alternateEmailHasSuffix: String
-  alternateEmailIsNil: Boolean
-  alternateEmailNotNil: Boolean
-  alternateEmailEqualFold: String
-  alternateEmailContainsFold: String
   """
   phone_number field predicates
   """
@@ -122072,21 +121538,9 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   """
   title: String!
   """
-  state of the review
-  """
-  state: String @deprecated(reason: "use review_state_name instead")
-  """
   status of the review
   """
   status: ReviewReviewStatus
-  """
-  category for the review record
-  """
-  category: String @deprecated(reason: "use review_kind_name instead")
-  """
-  classification or sensitivity of the review record
-  """
-  classification: String @deprecated(reason: "use review_classification_name instead")
   """
   summary text for the review
   """
@@ -122095,10 +121549,6 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   detailed notes captured during the review
   """
   details: String
-  """
-  person or system that created the review
-  """
-  reporter: String @deprecated(reason: "use created_by or responsibility fields instead")
   """
   true when the review has been approved
   """
@@ -122115,10 +121565,6 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
   timestamp when the review was approved
   """
   approvedAt: DateTime
-  """
-  identifier for the user primarily responsible for the review
-  """
-  reviewerID: ID @deprecated(reason: "use reviewed_by_user_id instead")
   """
   system that produced the review record
   """
@@ -122615,10 +122061,6 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     """
     where: TaskWhereInput
   ): TaskConnection!
-  """
-  primary reviewer responsible for the record
-  """
-  reviewer: User @deprecated(reason: "use reviewed_by_user instead")
   comments(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -122829,7 +122271,6 @@ enum ReviewOrderField {
   delegate_name
   external_owner_id
   title
-  state
 }
 """
 ReviewReviewStatus is enum for the field status
@@ -123402,20 +122843,6 @@ input ReviewWhereInput {
   titleEqualFold: String
   titleContainsFold: String
   """
-  state field predicates
-  """
-  state: String
-  stateNEQ: String
-  stateIn: [String!]
-  stateNotIn: [String!]
-  stateContains: String
-  stateHasPrefix: String
-  stateHasSuffix: String
-  stateIsNil: Boolean
-  stateNotNil: Boolean
-  stateEqualFold: String
-  stateContainsFold: String
-  """
   status field predicates
   """
   status: ReviewReviewStatus
@@ -123424,34 +122851,6 @@ input ReviewWhereInput {
   statusNotIn: [ReviewReviewStatus!]
   statusIsNil: Boolean
   statusNotNil: Boolean
-  """
-  category field predicates
-  """
-  category: String
-  categoryNEQ: String
-  categoryIn: [String!]
-  categoryNotIn: [String!]
-  categoryContains: String
-  categoryHasPrefix: String
-  categoryHasSuffix: String
-  categoryIsNil: Boolean
-  categoryNotNil: Boolean
-  categoryEqualFold: String
-  categoryContainsFold: String
-  """
-  classification field predicates
-  """
-  classification: String
-  classificationNEQ: String
-  classificationIn: [String!]
-  classificationNotIn: [String!]
-  classificationContains: String
-  classificationHasPrefix: String
-  classificationHasSuffix: String
-  classificationIsNil: Boolean
-  classificationNotNil: Boolean
-  classificationEqualFold: String
-  classificationContainsFold: String
   """
   summary field predicates
   """
@@ -123480,20 +122879,6 @@ input ReviewWhereInput {
   detailsNotNil: Boolean
   detailsEqualFold: String
   detailsContainsFold: String
-  """
-  reporter field predicates
-  """
-  reporter: String
-  reporterNEQ: String
-  reporterIn: [String!]
-  reporterNotIn: [String!]
-  reporterContains: String
-  reporterHasPrefix: String
-  reporterHasSuffix: String
-  reporterIsNil: Boolean
-  reporterNotNil: Boolean
-  reporterEqualFold: String
-  reporterContainsFold: String
   """
   approved field predicates
   """
@@ -123531,20 +122916,6 @@ input ReviewWhereInput {
   approvedAtLTE: DateTime
   approvedAtIsNil: Boolean
   approvedAtNotNil: Boolean
-  """
-  reviewer_id field predicates
-  """
-  reviewerID: ID
-  reviewerIDNEQ: ID
-  reviewerIDIn: [ID!]
-  reviewerIDNotIn: [ID!]
-  reviewerIDContains: ID
-  reviewerIDHasPrefix: ID
-  reviewerIDHasSuffix: ID
-  reviewerIDIsNil: Boolean
-  reviewerIDNotNil: Boolean
-  reviewerIDEqualFold: ID
-  reviewerIDContainsFold: ID
   """
   source field predicates
   """
@@ -123723,11 +123094,6 @@ input ReviewWhereInput {
   """
   hasTasks: Boolean
   hasTasksWith: [TaskWhereInput!]
-  """
-  reviewer edge predicates
-  """
-  hasReviewer: Boolean
-  hasReviewerWith: [UserWhereInput!]
   """
   comments edge predicates
   """
@@ -123932,14 +123298,6 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
   structured details of the business costs in JSON format
   """
   businessCostsJSON: [Any!]
-  """
-  the id of the group responsible for risk oversight
-  """
-  stakeholderID: ID @deprecated(reason: "use stakeholder_group_id instead")
-  """
-  the id of the group responsible for risk oversight on behalf of the stakeholder
-  """
-  delegateID: ID @deprecated(reason: "use delegate_group_id instead")
   """
   the time when the risk was mitigated
   """
@@ -124422,37 +123780,6 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     """
     where: EntityWhereInput
   ): EntityConnection!
-  legacyEntities(
-    """
-    Returns the elements in the list that come after the specified cursor.
-    """
-    after: Cursor
-
-    """
-    Returns the first _n_ elements from the list.
-    """
-    first: Int
-
-    """
-    Returns the elements in the list that come before the specified cursor.
-    """
-    before: Cursor
-
-    """
-    Returns the last _n_ elements from the list.
-    """
-    last: Int
-
-    """
-    Ordering options for Entities returned from the connection.
-    """
-    orderBy: [EntityOrder!]
-
-    """
-    Filtering options for Entities returned from the connection.
-    """
-    where: EntityWhereInput
-  ): EntityConnection! @deprecated(reason: "use entities instead")
   scans(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -124484,14 +123811,6 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     """
     where: ScanWhereInput
   ): ScanConnection!
-  """
-  the group of users who are responsible for risk oversight
-  """
-  stakeholder: Group @deprecated(reason: "use stakeholder_group instead")
-  """
-  temporary delegates for the risk, used for temporary ownership
-  """
-  delegate: Group @deprecated(reason: "use delegate_group instead")
   comments(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -125402,34 +124721,6 @@ input RiskWhereInput {
   businessCostsEqualFold: String
   businessCostsContainsFold: String
   """
-  stakeholder_id field predicates
-  """
-  stakeholderID: ID
-  stakeholderIDNEQ: ID
-  stakeholderIDIn: [ID!]
-  stakeholderIDNotIn: [ID!]
-  stakeholderIDContains: ID
-  stakeholderIDHasPrefix: ID
-  stakeholderIDHasSuffix: ID
-  stakeholderIDIsNil: Boolean
-  stakeholderIDNotNil: Boolean
-  stakeholderIDEqualFold: ID
-  stakeholderIDContainsFold: ID
-  """
-  delegate_id field predicates
-  """
-  delegateID: ID
-  delegateIDNEQ: ID
-  delegateIDIn: [ID!]
-  delegateIDNotIn: [ID!]
-  delegateIDContains: ID
-  delegateIDHasPrefix: ID
-  delegateIDHasSuffix: ID
-  delegateIDIsNil: Boolean
-  delegateIDNotNil: Boolean
-  delegateIDEqualFold: ID
-  delegateIDContainsFold: ID
-  """
   mitigated_at field predicates
   """
   mitigatedAt: DateTime
@@ -125651,25 +124942,10 @@ input RiskWhereInput {
   hasEntities: Boolean
   hasEntitiesWith: [EntityWhereInput!]
   """
-  legacy_entities edge predicates
-  """
-  hasLegacyEntities: Boolean
-  hasLegacyEntitiesWith: [EntityWhereInput!]
-  """
   scans edge predicates
   """
   hasScans: Boolean
   hasScansWith: [ScanWhereInput!]
-  """
-  stakeholder edge predicates
-  """
-  hasStakeholder: Boolean
-  hasStakeholderWith: [GroupWhereInput!]
-  """
-  delegate edge predicates
-  """
-  hasDelegate: Boolean
-  hasDelegateWith: [GroupWhereInput!]
   """
   comments edge predicates
   """
@@ -128660,10 +127936,6 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
   """
   source: SubcontrolControlSource @externalSource(source: FRAMEWORK)
   """
-  name of the source of the controls if not directly from a standard
-  """
-  sourceName: String @deprecated(reason: "use control_origin_name instead")
-  """
   the reference framework for the control if it came from a standard, empty if not associated with a standard
   """
   referenceFramework: String @externalSource(source: FRAMEWORK)
@@ -129860,20 +129132,6 @@ input SubcontrolWhereInput {
   sourceNotIn: [SubcontrolControlSource!]
   sourceIsNil: Boolean
   sourceNotNil: Boolean
-  """
-  source_name field predicates
-  """
-  sourceName: String
-  sourceNameNEQ: String
-  sourceNameIn: [String!]
-  sourceNameNotIn: [String!]
-  sourceNameContains: String
-  sourceNameHasPrefix: String
-  sourceNameHasSuffix: String
-  sourceNameIsNil: Boolean
-  sourceNameNotNil: Boolean
-  sourceNameEqualFold: String
-  sourceNameContainsFold: String
   """
   reference_framework field predicates
   """
@@ -139892,11 +139150,6 @@ input UpdateControlInput {
   source: ControlControlSource @externalReadOnly(source: FRAMEWORK)
   clearSource: Boolean @externalReadOnly(source: FRAMEWORK)
   """
-  name of the source of the controls if not directly from a standard
-  """
-  sourceName: String
-  clearSourceName: Boolean
-  """
   the reference framework revision for the control if it came from a standard, empty if not associated with a standard, allows for pulling in updates when the standard is updated
   """
   referenceFrameworkRevision: String @externalReadOnly(source: FRAMEWORK)
@@ -142415,11 +141668,6 @@ input UpdateIdentityHolderInput {
   """
   email: String
   """
-  alternate email address for the identity holder
-  """
-  alternateEmail: String
-  clearAlternateEmail: Boolean
-  """
   alternate email address for the identity holder in an array
   """
   emailAliases: [String!]
@@ -142430,11 +141678,6 @@ input UpdateIdentityHolderInput {
   """
   phoneNumber: String
   clearPhoneNumber: Boolean
-  """
-  whether the identity holder record is linked to an Openlane user account
-  """
-  isOpenlaneUser: Boolean
-  clearIsOpenlaneUser: Boolean
   """
   the classification of identity holders, such as employee or contractor
   """
@@ -144871,25 +144114,10 @@ input UpdateReviewInput {
   """
   title: String
   """
-  state of the review
-  """
-  state: String
-  clearState: Boolean
-  """
   status of the review
   """
   status: ReviewReviewStatus
   clearStatus: Boolean
-  """
-  category for the review record
-  """
-  category: String
-  clearCategory: Boolean
-  """
-  classification or sensitivity of the review record
-  """
-  classification: String
-  clearClassification: Boolean
   """
   summary text for the review
   """
@@ -144900,11 +144128,6 @@ input UpdateReviewInput {
   """
   details: String
   clearDetails: Boolean
-  """
-  person or system that created the review
-  """
-  reporter: String
-  clearReporter: Boolean
   """
   true when the review has been approved
   """
@@ -145018,8 +144241,6 @@ input UpdateReviewInput {
   addTaskIDs: [ID!]
   removeTaskIDs: [ID!]
   clearTasks: Boolean
-  reviewerID: ID
-  clearReviewer: Boolean
   addCommentIDs: [ID!]
   removeCommentIDs: [ID!]
   clearComments: Boolean
@@ -145268,16 +144489,9 @@ input UpdateRiskInput {
   addEntityIDs: [ID!]
   removeEntityIDs: [ID!]
   clearEntities: Boolean
-  addLegacyEntityIDs: [ID!]
-  removeLegacyEntityIDs: [ID!]
-  clearLegacyEntities: Boolean
   addScanIDs: [ID!]
   removeScanIDs: [ID!]
   clearScans: Boolean
-  stakeholderID: ID
-  clearStakeholder: Boolean
-  delegateID: ID
-  clearDelegate: Boolean
   addCommentIDs: [ID!]
   removeCommentIDs: [ID!]
   clearComments: Boolean
@@ -145690,11 +144904,6 @@ input UpdateSubcontrolInput {
   """
   source: SubcontrolControlSource @externalReadOnly(source: FRAMEWORK)
   clearSource: Boolean @externalReadOnly(source: FRAMEWORK)
-  """
-  name of the source of the controls if not directly from a standard
-  """
-  sourceName: String
-  clearSourceName: Boolean
   """
   the reference framework revision for the control if it came from a standard, empty if not associated with a standard, allows for pulling in updates when the standard is updated
   """
@@ -167999,54 +167208,6 @@ type VulnerabilityResolvePayload {
     review: Review
 }
 `, BuiltIn: false},
-	{Name: "../schema/vulnerability_summary.graphql", Input: `"""
-Summary bucket for vulnerability groupings.
-"""
-type VulnerabilitySummaryBucket {
-  """
-  Bucket label such as severity or source.
-  """
-  key: String!
-  """
-  Count of vulnerabilities in this bucket.
-  """
-  count: Int!
-}
-
-"""
-Aggregated vulnerability summary for dashboards.
-"""
-type VulnerabilitySummary {
-  """
-  Total vulnerabilities matching the filter.
-  """
-  total: Int!
-  """
-  Counts grouped by severity.
-  """
-  bySeverity: [VulnerabilitySummaryBucket!]!
-  """
-  Counts grouped by source.
-  """
-  bySource: [VulnerabilitySummaryBucket!]!
-  """
-  Counts grouped by status.
-  """
-  byStatus: [VulnerabilitySummaryBucket!]!
-}
-
-extend type Query {
-  """
-  Aggregate vulnerability counts for dashboards.
-  """
-  vulnerabilitySummary(
-    """
-    Filtering options for vulnerabilities included in the summary.
-    """
-    where: VulnerabilityWhereInput
-  ): VulnerabilitySummary! @deprecated(reason: "use vulnerabilitiesGroupBy with field: SEVERITY, SOURCE, or VULNERABILITY_STATUS_NAME")
-}
-`, BuiltIn: false},
 	{Name: "../schema/webauthn.graphql", Input: `extend type Mutation{
     """
     Delete an existing webauthn
@@ -170566,8 +169727,6 @@ func (ec *executionContext) childFields_Control(ctx context.Context, field graph
 		return ec.fieldContext_Control_publicRepresentation(ctx, field)
 	case "source":
 		return ec.fieldContext_Control_source(ctx, field)
-	case "sourceName":
-		return ec.fieldContext_Control_sourceName(ctx, field)
 	case "referenceFramework":
 		return ec.fieldContext_Control_referenceFramework(ctx, field)
 	case "referenceFrameworkRevision":
@@ -170758,24 +169917,6 @@ func (ec *executionContext) childFields_ControlBulkUpdatePayload(ctx context.Con
 	return nil, fmt.Errorf("no field named %q was found under type ControlBulkUpdatePayload", field.Name)
 }
 
-func (ec *executionContext) childFields_ControlCategory(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "name":
-		return ec.fieldContext_ControlCategory_name(ctx, field)
-	case "referenceFramework":
-		return ec.fieldContext_ControlCategory_referenceFramework(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type ControlCategory", field.Name)
-}
-
-func (ec *executionContext) childFields_ControlCategoryEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "node":
-		return ec.fieldContext_ControlCategoryEdge_node(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type ControlCategoryEdge", field.Name)
-}
-
 func (ec *executionContext) childFields_ControlChange(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "refCode":
@@ -170870,16 +170011,6 @@ func (ec *executionContext) childFields_ControlFieldDiff(ctx context.Context, fi
 	return nil, fmt.Errorf("no field named %q was found under type ControlFieldDiff", field.Name)
 }
 
-func (ec *executionContext) childFields_ControlGroup(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "category":
-		return ec.fieldContext_ControlGroup_category(ctx, field)
-	case "controls":
-		return ec.fieldContext_ControlGroup_controls(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type ControlGroup", field.Name)
-}
-
 func (ec *executionContext) childFields_ControlGroupByBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "key":
@@ -170912,24 +170043,6 @@ func (ec *executionContext) childFields_ControlGroupByEdge(ctx context.Context, 
 		return ec.fieldContext_ControlGroupByEdge_cursor(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type ControlGroupByEdge", field.Name)
-}
-
-func (ec *executionContext) childFields_ControlGroupConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "edges":
-		return ec.fieldContext_ControlGroupConnection_edges(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type ControlGroupConnection", field.Name)
-}
-
-func (ec *executionContext) childFields_ControlGroupEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "pageInfo":
-		return ec.fieldContext_ControlGroupEdge_pageInfo(ctx, field)
-	case "node":
-		return ec.fieldContext_ControlGroupEdge_node(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type ControlGroupEdge", field.Name)
 }
 
 func (ec *executionContext) childFields_ControlImplementation(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -174904,8 +174017,6 @@ func (ec *executionContext) childFields_IdentityHolder(ctx context.Context, fiel
 		return ec.fieldContext_IdentityHolder_fullName(ctx, field)
 	case "email":
 		return ec.fieldContext_IdentityHolder_email(ctx, field)
-	case "alternateEmail":
-		return ec.fieldContext_IdentityHolder_alternateEmail(ctx, field)
 	case "emailAliases":
 		return ec.fieldContext_IdentityHolder_emailAliases(ctx, field)
 	case "phoneNumber":
@@ -178898,20 +178009,12 @@ func (ec *executionContext) childFields_Review(ctx context.Context, field graphq
 		return ec.fieldContext_Review_externalOwnerID(ctx, field)
 	case "title":
 		return ec.fieldContext_Review_title(ctx, field)
-	case "state":
-		return ec.fieldContext_Review_state(ctx, field)
 	case "status":
 		return ec.fieldContext_Review_status(ctx, field)
-	case "category":
-		return ec.fieldContext_Review_category(ctx, field)
-	case "classification":
-		return ec.fieldContext_Review_classification(ctx, field)
 	case "summary":
 		return ec.fieldContext_Review_summary(ctx, field)
 	case "details":
 		return ec.fieldContext_Review_details(ctx, field)
-	case "reporter":
-		return ec.fieldContext_Review_reporter(ctx, field)
 	case "approved":
 		return ec.fieldContext_Review_approved(ctx, field)
 	case "reviewedAt":
@@ -178920,8 +178023,6 @@ func (ec *executionContext) childFields_Review(ctx context.Context, field graphq
 		return ec.fieldContext_Review_reportedAt(ctx, field)
 	case "approvedAt":
 		return ec.fieldContext_Review_approvedAt(ctx, field)
-	case "reviewerID":
-		return ec.fieldContext_Review_reviewerID(ctx, field)
 	case "source":
 		return ec.fieldContext_Review_source(ctx, field)
 	case "externalURI":
@@ -178990,8 +178091,6 @@ func (ec *executionContext) childFields_Review(ctx context.Context, field graphq
 		return ec.fieldContext_Review_entities(ctx, field)
 	case "tasks":
 		return ec.fieldContext_Review_tasks(ctx, field)
-	case "reviewer":
-		return ec.fieldContext_Review_reviewer(ctx, field)
 	case "comments":
 		return ec.fieldContext_Review_comments(ctx, field)
 	case "files":
@@ -179216,10 +178315,6 @@ func (ec *executionContext) childFields_Risk(ctx context.Context, field graphql.
 		return ec.fieldContext_Risk_businessCosts(ctx, field)
 	case "businessCostsJSON":
 		return ec.fieldContext_Risk_businessCostsJSON(ctx, field)
-	case "stakeholderID":
-		return ec.fieldContext_Risk_stakeholderID(ctx, field)
-	case "delegateID":
-		return ec.fieldContext_Risk_delegateID(ctx, field)
 	case "mitigatedAt":
 		return ec.fieldContext_Risk_mitigatedAt(ctx, field)
 	case "reviewRequired":
@@ -179290,14 +178385,8 @@ func (ec *executionContext) childFields_Risk(ctx context.Context, field graphql.
 		return ec.fieldContext_Risk_assets(ctx, field)
 	case "entities":
 		return ec.fieldContext_Risk_entities(ctx, field)
-	case "legacyEntities":
-		return ec.fieldContext_Risk_legacyEntities(ctx, field)
 	case "scans":
 		return ec.fieldContext_Risk_scans(ctx, field)
-	case "stakeholder":
-		return ec.fieldContext_Risk_stakeholder(ctx, field)
-	case "delegate":
-		return ec.fieldContext_Risk_delegate(ctx, field)
 	case "comments":
 		return ec.fieldContext_Risk_comments(ctx, field)
 	case "discussions":
@@ -180218,8 +179307,6 @@ func (ec *executionContext) childFields_Subcontrol(ctx context.Context, field gr
 		return ec.fieldContext_Subcontrol_publicRepresentation(ctx, field)
 	case "source":
 		return ec.fieldContext_Subcontrol_source(ctx, field)
-	case "sourceName":
-		return ec.fieldContext_Subcontrol_sourceName(ctx, field)
 	case "referenceFramework":
 		return ec.fieldContext_Subcontrol_referenceFramework(ctx, field)
 	case "referenceFrameworkRevision":
@@ -183418,30 +182505,6 @@ func (ec *executionContext) childFields_VulnerabilityResolvePayload(ctx context.
 		return ec.fieldContext_VulnerabilityResolvePayload_review(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type VulnerabilityResolvePayload", field.Name)
-}
-
-func (ec *executionContext) childFields_VulnerabilitySummary(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "total":
-		return ec.fieldContext_VulnerabilitySummary_total(ctx, field)
-	case "bySeverity":
-		return ec.fieldContext_VulnerabilitySummary_bySeverity(ctx, field)
-	case "bySource":
-		return ec.fieldContext_VulnerabilitySummary_bySource(ctx, field)
-	case "byStatus":
-		return ec.fieldContext_VulnerabilitySummary_byStatus(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type VulnerabilitySummary", field.Name)
-}
-
-func (ec *executionContext) childFields_VulnerabilitySummaryBucket(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "key":
-		return ec.fieldContext_VulnerabilitySummaryBucket_key(ctx, field)
-	case "count":
-		return ec.fieldContext_VulnerabilitySummaryBucket_count(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type VulnerabilitySummaryBucket", field.Name)
 }
 
 func (ec *executionContext) childFields_VulnerabilityUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {

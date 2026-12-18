@@ -754,16 +754,6 @@ func (c *Client) resolveRiskNotificationTargets(ctx context.Context, objectID st
 			return c.resolveGroupMemberIDs(ctx, obj.DelegateGroupID)
 		}
 		return nil, nil
-	case NotificationTargetType("STAKEHOLDER"):
-		if obj.StakeholderID != "" {
-			return c.resolveGroupMemberIDs(ctx, obj.StakeholderID)
-		}
-		return nil, nil
-	case NotificationTargetType("DELEGATE"):
-		if obj.DelegateID != "" {
-			return c.resolveGroupMemberIDs(ctx, obj.DelegateID)
-		}
-		return nil, nil
 	default:
 		return nil, nil
 	}

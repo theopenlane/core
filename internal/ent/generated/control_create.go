@@ -428,20 +428,6 @@ func (_c *ControlCreate) SetNillableSource(v *enums.ControlSource) *ControlCreat
 	return _c
 }
 
-// SetSourceName sets the "source_name" field.
-func (_c *ControlCreate) SetSourceName(v string) *ControlCreate {
-	_c.mutation.SetSourceName(v)
-	return _c
-}
-
-// SetNillableSourceName sets the "source_name" field if the given value is not nil.
-func (_c *ControlCreate) SetNillableSourceName(v *string) *ControlCreate {
-	if v != nil {
-		_c.SetSourceName(*v)
-	}
-	return _c
-}
-
 // SetReferenceFramework sets the "reference_framework" field.
 func (_c *ControlCreate) SetReferenceFramework(v string) *ControlCreate {
 	_c.mutation.SetReferenceFramework(v)
@@ -1635,10 +1621,6 @@ func (_c *ControlCreate) createSpec() (*Control, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Source(); ok {
 		_spec.SetField(control.FieldSource, field.TypeEnum, value)
 		_node.Source = value
-	}
-	if value, ok := _c.mutation.SourceName(); ok {
-		_spec.SetField(control.FieldSourceName, field.TypeString, value)
-		_node.SourceName = &value
 	}
 	if value, ok := _c.mutation.ReferenceFramework(); ok {
 		_spec.SetField(control.FieldReferenceFramework, field.TypeString, value)

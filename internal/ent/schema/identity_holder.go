@@ -108,7 +108,7 @@ func (IdentityHolder) Fields() []ent.Field {
 			Optional().
 			Annotations(
 				entgql.OrderField("is_openlane_user"),
-				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
+				entgql.Skip(entgql.SkipMutationCreateInput|entgql.SkipMutationUpdateInput),
 			),
 		field.String("user_id").
 			Comment("the user id associated with the identity holder record").

@@ -199,26 +199,14 @@ func (_u *ReviewHistoryUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if _u.mutation.ExternalOwnerIDCleared() {
 		_spec.ClearField(reviewhistory.FieldExternalOwnerID, field.TypeString)
 	}
-	if _u.mutation.StateCleared() {
-		_spec.ClearField(reviewhistory.FieldState, field.TypeString)
-	}
 	if _u.mutation.StatusCleared() {
 		_spec.ClearField(reviewhistory.FieldStatus, field.TypeEnum)
-	}
-	if _u.mutation.CategoryCleared() {
-		_spec.ClearField(reviewhistory.FieldCategory, field.TypeString)
-	}
-	if _u.mutation.ClassificationCleared() {
-		_spec.ClearField(reviewhistory.FieldClassification, field.TypeString)
 	}
 	if _u.mutation.SummaryCleared() {
 		_spec.ClearField(reviewhistory.FieldSummary, field.TypeString)
 	}
 	if _u.mutation.DetailsCleared() {
 		_spec.ClearField(reviewhistory.FieldDetails, field.TypeString)
-	}
-	if _u.mutation.ReporterCleared() {
-		_spec.ClearField(reviewhistory.FieldReporter, field.TypeString)
 	}
 	if _u.mutation.ApprovedCleared() {
 		_spec.ClearField(reviewhistory.FieldApproved, field.TypeBool)
@@ -231,9 +219,6 @@ func (_u *ReviewHistoryUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	}
 	if _u.mutation.ApprovedAtCleared() {
 		_spec.ClearField(reviewhistory.FieldApprovedAt, field.TypeTime)
-	}
-	if _u.mutation.ReviewerIDCleared() {
-		_spec.ClearField(reviewhistory.FieldReviewerID, field.TypeString)
 	}
 	if _u.mutation.SourceCleared() {
 		_spec.ClearField(reviewhistory.FieldSource, field.TypeString)
@@ -467,26 +452,14 @@ func (_u *ReviewHistoryUpdateOne) sqlSave(ctx context.Context) (_node *ReviewHis
 	if _u.mutation.ExternalOwnerIDCleared() {
 		_spec.ClearField(reviewhistory.FieldExternalOwnerID, field.TypeString)
 	}
-	if _u.mutation.StateCleared() {
-		_spec.ClearField(reviewhistory.FieldState, field.TypeString)
-	}
 	if _u.mutation.StatusCleared() {
 		_spec.ClearField(reviewhistory.FieldStatus, field.TypeEnum)
-	}
-	if _u.mutation.CategoryCleared() {
-		_spec.ClearField(reviewhistory.FieldCategory, field.TypeString)
-	}
-	if _u.mutation.ClassificationCleared() {
-		_spec.ClearField(reviewhistory.FieldClassification, field.TypeString)
 	}
 	if _u.mutation.SummaryCleared() {
 		_spec.ClearField(reviewhistory.FieldSummary, field.TypeString)
 	}
 	if _u.mutation.DetailsCleared() {
 		_spec.ClearField(reviewhistory.FieldDetails, field.TypeString)
-	}
-	if _u.mutation.ReporterCleared() {
-		_spec.ClearField(reviewhistory.FieldReporter, field.TypeString)
 	}
 	if _u.mutation.ApprovedCleared() {
 		_spec.ClearField(reviewhistory.FieldApproved, field.TypeBool)
@@ -499,9 +472,6 @@ func (_u *ReviewHistoryUpdateOne) sqlSave(ctx context.Context) (_node *ReviewHis
 	}
 	if _u.mutation.ApprovedAtCleared() {
 		_spec.ClearField(reviewhistory.FieldApprovedAt, field.TypeTime)
-	}
-	if _u.mutation.ReviewerIDCleared() {
-		_spec.ClearField(reviewhistory.FieldReviewerID, field.TypeString)
 	}
 	if _u.mutation.SourceCleared() {
 		_spec.ClearField(reviewhistory.FieldSource, field.TypeString)

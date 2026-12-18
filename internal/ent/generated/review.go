@@ -111,20 +111,12 @@ type Review struct {
 	ExternalOwnerID string `json:"external_owner_id,omitempty"`
 	// title of the review
 	Title string `json:"title,omitempty"`
-	// state of the review
-	State string `json:"state,omitempty"`
 	// status of the review
 	Status enums.ReviewStatus `json:"status,omitempty"`
-	// category for the review record
-	Category string `json:"category,omitempty"`
-	// classification or sensitivity of the review record
-	Classification string `json:"classification,omitempty"`
 	// summary text for the review
 	Summary string `json:"summary,omitempty"`
 	// detailed notes captured during the review
 	Details string `json:"details,omitempty"`
-	// person or system that created the review
-	Reporter string `json:"reporter,omitempty"`
 	// true when the review has been approved
 	Approved bool `json:"approved,omitempty"`
 	// timestamp when the review was completed
@@ -133,8 +125,6 @@ type Review struct {
 	ReportedAt *models.DateTime `json:"reported_at,omitempty"`
 	// timestamp when the review was approved
 	ApprovedAt *models.DateTime `json:"approved_at,omitempty"`
-	// identifier for the user primarily responsible for the review
-	ReviewerID string `json:"reviewer_id,omitempty"`
 	// system that produced the review record
 	Source string `json:"source,omitempty"`
 	// link to the review in the source system
@@ -211,8 +201,6 @@ type ReviewEdges struct {
 	Entities []*Entity `json:"entities,omitempty"`
 	// Tasks holds the value of the tasks edge.
 	Tasks []*Task `json:"tasks,omitempty"`
-	// primary reviewer responsible for the record
-	Reviewer *User `json:"reviewer,omitempty"`
 	// discussion threads captured during the review
 	Comments []*Note `json:"comments,omitempty"`
 	// supporting files or evidence for the review
@@ -225,9 +213,9 @@ type ReviewEdges struct {
 	InternalPolicies []*InternalPolicy `json:"internal_policies,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [36]bool
+	loadedTypes [35]bool
 	// totalCount holds the count of the edges above.
-	totalCount [36]map[string]int
+	totalCount [35]map[string]int
 
 	namedIntegrationRuns  map[string][]*IntegrationRun
 	namedBlockedGroups    map[string][]*Group
@@ -551,21 +539,10 @@ func (e ReviewEdges) TasksOrErr() ([]*Task, error) {
 	return nil, &NotLoadedError{edge: "tasks"}
 }
 
-// ReviewerOrErr returns the Reviewer value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e ReviewEdges) ReviewerOrErr() (*User, error) {
-	if e.Reviewer != nil {
-		return e.Reviewer, nil
-	} else if e.loadedTypes[30] {
-		return nil, &NotFoundError{label: user.Label}
-	}
-	return nil, &NotLoadedError{edge: "reviewer"}
-}
-
 // CommentsOrErr returns the Comments value or an error if the edge
 // was not loaded in eager-loading.
 func (e ReviewEdges) CommentsOrErr() ([]*Note, error) {
-	if e.loadedTypes[31] {
+	if e.loadedTypes[30] {
 		return e.Comments, nil
 	}
 	return nil, &NotLoadedError{edge: "comments"}
@@ -574,7 +551,7 @@ func (e ReviewEdges) CommentsOrErr() ([]*Note, error) {
 // FilesOrErr returns the Files value or an error if the edge
 // was not loaded in eager-loading.
 func (e ReviewEdges) FilesOrErr() ([]*File, error) {
-	if e.loadedTypes[32] {
+	if e.loadedTypes[31] {
 		return e.Files, nil
 	}
 	return nil, &NotLoadedError{edge: "files"}
@@ -583,7 +560,7 @@ func (e ReviewEdges) FilesOrErr() ([]*File, error) {
 // PlatformsOrErr returns the Platforms value or an error if the edge
 // was not loaded in eager-loading.
 func (e ReviewEdges) PlatformsOrErr() ([]*Platform, error) {
-	if e.loadedTypes[33] {
+	if e.loadedTypes[32] {
 		return e.Platforms, nil
 	}
 	return nil, &NotLoadedError{edge: "platforms"}
@@ -592,7 +569,7 @@ func (e ReviewEdges) PlatformsOrErr() ([]*Platform, error) {
 // SystemDetailsOrErr returns the SystemDetails value or an error if the edge
 // was not loaded in eager-loading.
 func (e ReviewEdges) SystemDetailsOrErr() ([]*SystemDetail, error) {
-	if e.loadedTypes[34] {
+	if e.loadedTypes[33] {
 		return e.SystemDetails, nil
 	}
 	return nil, &NotLoadedError{edge: "system_details"}
@@ -601,7 +578,7 @@ func (e ReviewEdges) SystemDetailsOrErr() ([]*SystemDetail, error) {
 // InternalPoliciesOrErr returns the InternalPolicies value or an error if the edge
 // was not loaded in eager-loading.
 func (e ReviewEdges) InternalPoliciesOrErr() ([]*InternalPolicy, error) {
-	if e.loadedTypes[35] {
+	if e.loadedTypes[34] {
 		return e.InternalPolicies, nil
 	}
 	return nil, &NotLoadedError{edge: "internal_policies"}
@@ -618,7 +595,7 @@ func (*Review) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case review.FieldSystemOwned, review.FieldApproved:
 			values[i] = new(sql.NullBool)
-		case review.FieldID, review.FieldCreatedBy, review.FieldUpdatedBy, review.FieldUpdatedByImpersonator, review.FieldDeletedBy, review.FieldSourceDefinitionID, review.FieldSourceDefinitionVersion, review.FieldSourceInstanceID, review.FieldManagedBy, review.FieldIntegrationRunID, review.FieldSourceKey, review.FieldExternalID, review.FieldOwnerID, review.FieldInternalOwner, review.FieldInternalOwnerUserID, review.FieldInternalOwnerGroupID, review.FieldInternalOwnerIdentityHolderID, review.FieldReviewedBy, review.FieldReviewedByUserID, review.FieldReviewedByGroupID, review.FieldReviewedByIdentityHolderID, review.FieldDelegateName, review.FieldDelegateUserID, review.FieldDelegateGroupID, review.FieldDelegateIdentityHolderID, review.FieldInternalNotes, review.FieldSystemInternalID, review.FieldReviewKindName, review.FieldReviewKindID, review.FieldReviewClassificationName, review.FieldReviewClassificationID, review.FieldReviewStateName, review.FieldReviewStateID, review.FieldEnvironmentName, review.FieldEnvironmentID, review.FieldScopeName, review.FieldScopeID, review.FieldExternalOwnerID, review.FieldTitle, review.FieldState, review.FieldStatus, review.FieldCategory, review.FieldClassification, review.FieldSummary, review.FieldDetails, review.FieldReporter, review.FieldReviewerID, review.FieldSource, review.FieldExternalURI:
+		case review.FieldID, review.FieldCreatedBy, review.FieldUpdatedBy, review.FieldUpdatedByImpersonator, review.FieldDeletedBy, review.FieldSourceDefinitionID, review.FieldSourceDefinitionVersion, review.FieldSourceInstanceID, review.FieldManagedBy, review.FieldIntegrationRunID, review.FieldSourceKey, review.FieldExternalID, review.FieldOwnerID, review.FieldInternalOwner, review.FieldInternalOwnerUserID, review.FieldInternalOwnerGroupID, review.FieldInternalOwnerIdentityHolderID, review.FieldReviewedBy, review.FieldReviewedByUserID, review.FieldReviewedByGroupID, review.FieldReviewedByIdentityHolderID, review.FieldDelegateName, review.FieldDelegateUserID, review.FieldDelegateGroupID, review.FieldDelegateIdentityHolderID, review.FieldInternalNotes, review.FieldSystemInternalID, review.FieldReviewKindName, review.FieldReviewKindID, review.FieldReviewClassificationName, review.FieldReviewClassificationID, review.FieldReviewStateName, review.FieldReviewStateID, review.FieldEnvironmentName, review.FieldEnvironmentID, review.FieldScopeName, review.FieldScopeID, review.FieldExternalOwnerID, review.FieldTitle, review.FieldStatus, review.FieldSummary, review.FieldDetails, review.FieldSource, review.FieldExternalURI:
 			values[i] = new(sql.NullString)
 		case review.FieldCreatedAt, review.FieldUpdatedAt, review.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -906,29 +883,11 @@ func (_m *Review) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Title = value.String
 			}
-		case review.FieldState:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field state", values[i])
-			} else if value.Valid {
-				_m.State = value.String
-			}
 		case review.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = enums.ReviewStatus(value.String)
-			}
-		case review.FieldCategory:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field category", values[i])
-			} else if value.Valid {
-				_m.Category = value.String
-			}
-		case review.FieldClassification:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field classification", values[i])
-			} else if value.Valid {
-				_m.Classification = value.String
 			}
 		case review.FieldSummary:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -941,12 +900,6 @@ func (_m *Review) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field details", values[i])
 			} else if value.Valid {
 				_m.Details = value.String
-			}
-		case review.FieldReporter:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field reporter", values[i])
-			} else if value.Valid {
-				_m.Reporter = value.String
 			}
 		case review.FieldApproved:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -974,12 +927,6 @@ func (_m *Review) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ApprovedAt = new(models.DateTime)
 				*_m.ApprovedAt = *value.S.(*models.DateTime)
-			}
-		case review.FieldReviewerID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field reviewer_id", values[i])
-			} else if value.Valid {
-				_m.ReviewerID = value.String
 			}
 		case review.FieldSource:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -1172,11 +1119,6 @@ func (_m *Review) QueryTasks() *TaskQuery {
 	return NewReviewClient(_m.config).QueryTasks(_m)
 }
 
-// QueryReviewer queries the "reviewer" edge of the Review entity.
-func (_m *Review) QueryReviewer() *UserQuery {
-	return NewReviewClient(_m.config).QueryReviewer(_m)
-}
-
 // QueryComments queries the "comments" edge of the Review entity.
 func (_m *Review) QueryComments() *NoteQuery {
 	return NewReviewClient(_m.config).QueryComments(_m)
@@ -1360,26 +1302,14 @@ func (_m *Review) String() string {
 	builder.WriteString("title=")
 	builder.WriteString(_m.Title)
 	builder.WriteString(", ")
-	builder.WriteString("state=")
-	builder.WriteString(_m.State)
-	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))
-	builder.WriteString(", ")
-	builder.WriteString("category=")
-	builder.WriteString(_m.Category)
-	builder.WriteString(", ")
-	builder.WriteString("classification=")
-	builder.WriteString(_m.Classification)
 	builder.WriteString(", ")
 	builder.WriteString("summary=")
 	builder.WriteString(_m.Summary)
 	builder.WriteString(", ")
 	builder.WriteString("details=")
 	builder.WriteString(_m.Details)
-	builder.WriteString(", ")
-	builder.WriteString("reporter=")
-	builder.WriteString(_m.Reporter)
 	builder.WriteString(", ")
 	builder.WriteString("approved=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Approved))
@@ -1398,9 +1328,6 @@ func (_m *Review) String() string {
 		builder.WriteString("approved_at=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
-	builder.WriteString(", ")
-	builder.WriteString("reviewer_id=")
-	builder.WriteString(_m.ReviewerID)
 	builder.WriteString(", ")
 	builder.WriteString("source=")
 	builder.WriteString(_m.Source)

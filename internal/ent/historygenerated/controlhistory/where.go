@@ -193,11 +193,6 @@ func PublicRepresentation(v string) predicate.ControlHistory {
 	return predicate.ControlHistory(sql.FieldEQ(FieldPublicRepresentation, v))
 }
 
-// SourceName applies equality check predicate on the "source_name" field. It's identical to SourceNameEQ.
-func SourceName(v string) predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldEQ(FieldSourceName, v))
-}
-
 // ReferenceFramework applies equality check predicate on the "reference_framework" field. It's identical to ReferenceFrameworkEQ.
 func ReferenceFramework(v string) predicate.ControlHistory {
 	return predicate.ControlHistory(sql.FieldEQ(FieldReferenceFramework, v))
@@ -2236,81 +2231,6 @@ func SourceIsNil() predicate.ControlHistory {
 // SourceNotNil applies the NotNil predicate on the "source" field.
 func SourceNotNil() predicate.ControlHistory {
 	return predicate.ControlHistory(sql.FieldNotNull(FieldSource))
-}
-
-// SourceNameEQ applies the EQ predicate on the "source_name" field.
-func SourceNameEQ(v string) predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldEQ(FieldSourceName, v))
-}
-
-// SourceNameNEQ applies the NEQ predicate on the "source_name" field.
-func SourceNameNEQ(v string) predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldNEQ(FieldSourceName, v))
-}
-
-// SourceNameIn applies the In predicate on the "source_name" field.
-func SourceNameIn(vs ...string) predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldIn(FieldSourceName, vs...))
-}
-
-// SourceNameNotIn applies the NotIn predicate on the "source_name" field.
-func SourceNameNotIn(vs ...string) predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldNotIn(FieldSourceName, vs...))
-}
-
-// SourceNameGT applies the GT predicate on the "source_name" field.
-func SourceNameGT(v string) predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldGT(FieldSourceName, v))
-}
-
-// SourceNameGTE applies the GTE predicate on the "source_name" field.
-func SourceNameGTE(v string) predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldGTE(FieldSourceName, v))
-}
-
-// SourceNameLT applies the LT predicate on the "source_name" field.
-func SourceNameLT(v string) predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldLT(FieldSourceName, v))
-}
-
-// SourceNameLTE applies the LTE predicate on the "source_name" field.
-func SourceNameLTE(v string) predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldLTE(FieldSourceName, v))
-}
-
-// SourceNameContains applies the Contains predicate on the "source_name" field.
-func SourceNameContains(v string) predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldContains(FieldSourceName, v))
-}
-
-// SourceNameHasPrefix applies the HasPrefix predicate on the "source_name" field.
-func SourceNameHasPrefix(v string) predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldHasPrefix(FieldSourceName, v))
-}
-
-// SourceNameHasSuffix applies the HasSuffix predicate on the "source_name" field.
-func SourceNameHasSuffix(v string) predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldHasSuffix(FieldSourceName, v))
-}
-
-// SourceNameIsNil applies the IsNil predicate on the "source_name" field.
-func SourceNameIsNil() predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldIsNull(FieldSourceName))
-}
-
-// SourceNameNotNil applies the NotNil predicate on the "source_name" field.
-func SourceNameNotNil() predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldNotNull(FieldSourceName))
-}
-
-// SourceNameEqualFold applies the EqualFold predicate on the "source_name" field.
-func SourceNameEqualFold(v string) predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldEqualFold(FieldSourceName, v))
-}
-
-// SourceNameContainsFold applies the ContainsFold predicate on the "source_name" field.
-func SourceNameContainsFold(v string) predicate.ControlHistory {
-	return predicate.ControlHistory(sql.FieldContainsFold(FieldSourceName, v))
 }
 
 // ReferenceFrameworkEQ applies the EQ predicate on the "reference_framework" field.

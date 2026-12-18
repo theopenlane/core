@@ -2807,10 +2807,6 @@ type ControlHistory implements Node {
   """
   source: ControlHistoryControlSource @externalSource(source: FRAMEWORK)
   """
-  name of the source of the controls if not directly from a standard
-  """
-  sourceName: String @deprecated(reason: "use control_origin_name instead")
-  """
   the reference framework for the control if it came from a standard, empty if not associated with a standard
   """
   referenceFramework: String @externalSource(source: FRAMEWORK)
@@ -8026,10 +8022,6 @@ type IdentityHolderHistory implements Node {
   """
   email: String!
   """
-  alternate email address for the identity holder
-  """
-  alternateEmail: String @deprecated(reason: "use email_aliases instead")
-  """
   alternate email address for the identity holder in an array
   """
   emailAliases: [String!]
@@ -8040,7 +8032,7 @@ type IdentityHolderHistory implements Node {
   """
   whether the identity holder record is linked to an Openlane user account
   """
-  isOpenlaneUser: Boolean @deprecated(reason: "is_openlane_user will be automatically set if it matches an existing user in the org")
+  isOpenlaneUser: Boolean
   """
   the user id associated with the identity holder record
   """
@@ -8175,7 +8167,6 @@ enum IdentityHolderHistoryOrderField {
   internal_owner
   full_name
   email
-  alternate_email
   is_openlane_user
   IDENTITY_HOLDER_TYPE
   STATUS
@@ -16014,21 +16005,9 @@ type ReviewHistory implements Node {
   """
   title: String!
   """
-  state of the review
-  """
-  state: String @deprecated(reason: "use review_state_name instead")
-  """
   status of the review
   """
   status: ReviewHistoryReviewStatus
-  """
-  category for the review record
-  """
-  category: String @deprecated(reason: "use review_kind_name instead")
-  """
-  classification or sensitivity of the review record
-  """
-  classification: String @deprecated(reason: "use review_classification_name instead")
   """
   summary text for the review
   """
@@ -16037,10 +16016,6 @@ type ReviewHistory implements Node {
   detailed notes captured during the review
   """
   details: String
-  """
-  person or system that created the review
-  """
-  reporter: String @deprecated(reason: "use created_by or responsibility fields instead")
   """
   true when the review has been approved
   """
@@ -16057,10 +16032,6 @@ type ReviewHistory implements Node {
   timestamp when the review was approved
   """
   approvedAt: DateTime
-  """
-  identifier for the user primarily responsible for the review
-  """
-  reviewerID: String @deprecated(reason: "use reviewed_by_user_id instead")
   """
   system that produced the review record
   """
@@ -16141,7 +16112,6 @@ enum ReviewHistoryOrderField {
   delegate_name
   external_owner_id
   title
-  state
 }
 """
 ReviewHistoryReviewStatus is enum for the field status
@@ -16453,14 +16423,6 @@ type RiskHistory implements Node {
   structured details of the business costs in JSON format
   """
   businessCostsJSON: [Any!]
-  """
-  the id of the group responsible for risk oversight
-  """
-  stakeholderID: String @deprecated(reason: "use stakeholder_group_id instead")
-  """
-  the id of the group responsible for risk oversight on behalf of the stakeholder
-  """
-  delegateID: String @deprecated(reason: "use delegate_group_id instead")
   """
   the time when the risk was mitigated
   """
@@ -17390,10 +17352,6 @@ type SubcontrolHistory implements Node {
   source of the control, e.g. framework, template, custom, etc.
   """
   source: SubcontrolHistoryControlSource @externalSource(source: FRAMEWORK)
-  """
-  name of the source of the controls if not directly from a standard
-  """
-  sourceName: String @deprecated(reason: "use control_origin_name instead")
   """
   the reference framework for the control if it came from a standard, empty if not associated with a standard
   """

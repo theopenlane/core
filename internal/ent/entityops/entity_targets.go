@@ -6855,17 +6855,6 @@ func init() {
 			},
 		},
 		{
-			key:   "REVIEWER",
-			label: "Reviewer",
-			edge:  "reviewer",
-			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
-				return client.Review.Query().Where(review.IDEQ(id)).QueryReviewer().IDs(ctx)
-			},
-			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
-				return client.Review.Query().Where(review.HasReviewerWith(user.IDEQ(userID))).IDs(ctx)
-			},
-		},
-		{
 			key:   "CREATED_BY",
 			label: "CreatedBy",
 			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
@@ -6997,18 +6986,6 @@ func init() {
 	}
 	SchemaRisk.targets = []objectTarget{
 		{
-			key:      "DELEGATE",
-			label:    "Delegate",
-			edge:     "delegate",
-			viaGroup: true,
-			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
-				return client.Risk.Query().Where(risk.IDEQ(id)).QueryDelegate().IDs(ctx)
-			},
-			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
-				return client.Risk.Query().Where(risk.HasDelegateWith(group.HasUsersWith(user.IDEQ(userID)))).IDs(ctx)
-			},
-		},
-		{
 			key:      "DELEGATE_GROUP",
 			label:    "DelegateGroup",
 			edge:     "delegate_group",
@@ -7041,18 +7018,6 @@ func init() {
 			},
 			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
 				return client.Risk.Query().Where(risk.HasEditorsWith(group.HasUsersWith(user.IDEQ(userID)))).IDs(ctx)
-			},
-		},
-		{
-			key:      "STAKEHOLDER",
-			label:    "Stakeholder",
-			edge:     "stakeholder",
-			viaGroup: true,
-			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
-				return client.Risk.Query().Where(risk.IDEQ(id)).QueryStakeholder().IDs(ctx)
-			},
-			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
-				return client.Risk.Query().Where(risk.HasStakeholderWith(group.HasUsersWith(user.IDEQ(userID)))).IDs(ctx)
 			},
 		},
 		{
@@ -7133,25 +7098,6 @@ func init() {
 			},
 			people: func(ctx context.Context, client *generated.Client, id string) ([]Person, error) {
 				rows, err := client.Risk.Query().Where(risk.IDEQ(id)).QueryEntities().QueryContacts().All(ctx)
-				if err != nil {
-					return nil, err
-				}
-
-				return rowPeople(rows, "email", "")
-			},
-			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
-				return nil, nil
-			},
-		},
-		{
-			key:   "LEGACY_ENTITIES",
-			label: "LegacyEntities",
-			edge:  "legacy_entities",
-			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
-				return client.Risk.Query().Where(risk.IDEQ(id)).QueryLegacyEntities().IDs(ctx)
-			},
-			people: func(ctx context.Context, client *generated.Client, id string) ([]Person, error) {
-				rows, err := client.Risk.Query().Where(risk.IDEQ(id)).QueryLegacyEntities().QueryContacts().All(ctx)
 				if err != nil {
 					return nil, err
 				}

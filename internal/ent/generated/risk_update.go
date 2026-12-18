@@ -920,46 +920,6 @@ func (_u *RiskUpdate) ClearBusinessCostsJSON() *RiskUpdate {
 	return _u
 }
 
-// SetStakeholderID sets the "stakeholder_id" field.
-func (_u *RiskUpdate) SetStakeholderID(v string) *RiskUpdate {
-	_u.mutation.SetStakeholderID(v)
-	return _u
-}
-
-// SetNillableStakeholderID sets the "stakeholder_id" field if the given value is not nil.
-func (_u *RiskUpdate) SetNillableStakeholderID(v *string) *RiskUpdate {
-	if v != nil {
-		_u.SetStakeholderID(*v)
-	}
-	return _u
-}
-
-// ClearStakeholderID clears the value of the "stakeholder_id" field.
-func (_u *RiskUpdate) ClearStakeholderID() *RiskUpdate {
-	_u.mutation.ClearStakeholderID()
-	return _u
-}
-
-// SetDelegateID sets the "delegate_id" field.
-func (_u *RiskUpdate) SetDelegateID(v string) *RiskUpdate {
-	_u.mutation.SetDelegateID(v)
-	return _u
-}
-
-// SetNillableDelegateID sets the "delegate_id" field if the given value is not nil.
-func (_u *RiskUpdate) SetNillableDelegateID(v *string) *RiskUpdate {
-	if v != nil {
-		_u.SetDelegateID(*v)
-	}
-	return _u
-}
-
-// ClearDelegateID clears the value of the "delegate_id" field.
-func (_u *RiskUpdate) ClearDelegateID() *RiskUpdate {
-	_u.mutation.ClearDelegateID()
-	return _u
-}
-
 // SetMitigatedAt sets the "mitigated_at" field.
 func (_u *RiskUpdate) SetMitigatedAt(v models.DateTime) *RiskUpdate {
 	_u.mutation.SetMitigatedAt(v)
@@ -1427,21 +1387,6 @@ func (_u *RiskUpdate) AddEntities(v ...*Entity) *RiskUpdate {
 	return _u.AddEntityIDs(ids...)
 }
 
-// AddLegacyEntityIDs adds the "legacy_entities" edge to the Entity entity by IDs.
-func (_u *RiskUpdate) AddLegacyEntityIDs(ids ...string) *RiskUpdate {
-	_u.mutation.AddLegacyEntityIDs(ids...)
-	return _u
-}
-
-// AddLegacyEntities adds the "legacy_entities" edges to the Entity entity.
-func (_u *RiskUpdate) AddLegacyEntities(v ...*Entity) *RiskUpdate {
-	ids := make([]string, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddLegacyEntityIDs(ids...)
-}
-
 // AddScanIDs adds the "scans" edge to the Scan entity by IDs.
 func (_u *RiskUpdate) AddScanIDs(ids ...string) *RiskUpdate {
 	_u.mutation.AddScanIDs(ids...)
@@ -1455,16 +1400,6 @@ func (_u *RiskUpdate) AddScans(v ...*Scan) *RiskUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddScanIDs(ids...)
-}
-
-// SetStakeholder sets the "stakeholder" edge to the Group entity.
-func (_u *RiskUpdate) SetStakeholder(v *Group) *RiskUpdate {
-	return _u.SetStakeholderID(v.ID)
-}
-
-// SetDelegate sets the "delegate" edge to the Group entity.
-func (_u *RiskUpdate) SetDelegate(v *Group) *RiskUpdate {
-	return _u.SetDelegateID(v.ID)
 }
 
 // AddCommentIDs adds the "comments" edge to the Note entity by IDs.
@@ -1931,27 +1866,6 @@ func (_u *RiskUpdate) RemoveEntities(v ...*Entity) *RiskUpdate {
 	return _u.RemoveEntityIDs(ids...)
 }
 
-// ClearLegacyEntities clears all "legacy_entities" edges to the Entity entity.
-func (_u *RiskUpdate) ClearLegacyEntities() *RiskUpdate {
-	_u.mutation.ClearLegacyEntities()
-	return _u
-}
-
-// RemoveLegacyEntityIDs removes the "legacy_entities" edge to Entity entities by IDs.
-func (_u *RiskUpdate) RemoveLegacyEntityIDs(ids ...string) *RiskUpdate {
-	_u.mutation.RemoveLegacyEntityIDs(ids...)
-	return _u
-}
-
-// RemoveLegacyEntities removes "legacy_entities" edges to Entity entities.
-func (_u *RiskUpdate) RemoveLegacyEntities(v ...*Entity) *RiskUpdate {
-	ids := make([]string, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveLegacyEntityIDs(ids...)
-}
-
 // ClearScans clears all "scans" edges to the Scan entity.
 func (_u *RiskUpdate) ClearScans() *RiskUpdate {
 	_u.mutation.ClearScans()
@@ -1971,18 +1885,6 @@ func (_u *RiskUpdate) RemoveScans(v ...*Scan) *RiskUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveScanIDs(ids...)
-}
-
-// ClearStakeholder clears the "stakeholder" edge to the Group entity.
-func (_u *RiskUpdate) ClearStakeholder() *RiskUpdate {
-	_u.mutation.ClearStakeholder()
-	return _u
-}
-
-// ClearDelegate clears the "delegate" edge to the Group entity.
-func (_u *RiskUpdate) ClearDelegate() *RiskUpdate {
-	_u.mutation.ClearDelegate()
-	return _u
 }
 
 // ClearComments clears all "comments" edges to the Note entity.
@@ -3450,51 +3352,6 @@ func (_u *RiskUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.LegacyEntitiesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   risk.LegacyEntitiesTable,
-			Columns: []string{risk.LegacyEntitiesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedLegacyEntitiesIDs(); len(nodes) > 0 && !_u.mutation.LegacyEntitiesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   risk.LegacyEntitiesTable,
-			Columns: []string{risk.LegacyEntitiesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.LegacyEntitiesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   risk.LegacyEntitiesTable,
-			Columns: []string{risk.LegacyEntitiesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.ScansCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -3533,64 +3390,6 @@ func (_u *RiskUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.StakeholderCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   risk.StakeholderTable,
-			Columns: []string{risk.StakeholderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.StakeholderIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   risk.StakeholderTable,
-			Columns: []string{risk.StakeholderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.DelegateCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   risk.DelegateTable,
-			Columns: []string{risk.DelegateColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.DelegateIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   risk.DelegateTable,
-			Columns: []string{risk.DelegateColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -4800,46 +4599,6 @@ func (_u *RiskUpdateOne) ClearBusinessCostsJSON() *RiskUpdateOne {
 	return _u
 }
 
-// SetStakeholderID sets the "stakeholder_id" field.
-func (_u *RiskUpdateOne) SetStakeholderID(v string) *RiskUpdateOne {
-	_u.mutation.SetStakeholderID(v)
-	return _u
-}
-
-// SetNillableStakeholderID sets the "stakeholder_id" field if the given value is not nil.
-func (_u *RiskUpdateOne) SetNillableStakeholderID(v *string) *RiskUpdateOne {
-	if v != nil {
-		_u.SetStakeholderID(*v)
-	}
-	return _u
-}
-
-// ClearStakeholderID clears the value of the "stakeholder_id" field.
-func (_u *RiskUpdateOne) ClearStakeholderID() *RiskUpdateOne {
-	_u.mutation.ClearStakeholderID()
-	return _u
-}
-
-// SetDelegateID sets the "delegate_id" field.
-func (_u *RiskUpdateOne) SetDelegateID(v string) *RiskUpdateOne {
-	_u.mutation.SetDelegateID(v)
-	return _u
-}
-
-// SetNillableDelegateID sets the "delegate_id" field if the given value is not nil.
-func (_u *RiskUpdateOne) SetNillableDelegateID(v *string) *RiskUpdateOne {
-	if v != nil {
-		_u.SetDelegateID(*v)
-	}
-	return _u
-}
-
-// ClearDelegateID clears the value of the "delegate_id" field.
-func (_u *RiskUpdateOne) ClearDelegateID() *RiskUpdateOne {
-	_u.mutation.ClearDelegateID()
-	return _u
-}
-
 // SetMitigatedAt sets the "mitigated_at" field.
 func (_u *RiskUpdateOne) SetMitigatedAt(v models.DateTime) *RiskUpdateOne {
 	_u.mutation.SetMitigatedAt(v)
@@ -5307,21 +5066,6 @@ func (_u *RiskUpdateOne) AddEntities(v ...*Entity) *RiskUpdateOne {
 	return _u.AddEntityIDs(ids...)
 }
 
-// AddLegacyEntityIDs adds the "legacy_entities" edge to the Entity entity by IDs.
-func (_u *RiskUpdateOne) AddLegacyEntityIDs(ids ...string) *RiskUpdateOne {
-	_u.mutation.AddLegacyEntityIDs(ids...)
-	return _u
-}
-
-// AddLegacyEntities adds the "legacy_entities" edges to the Entity entity.
-func (_u *RiskUpdateOne) AddLegacyEntities(v ...*Entity) *RiskUpdateOne {
-	ids := make([]string, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddLegacyEntityIDs(ids...)
-}
-
 // AddScanIDs adds the "scans" edge to the Scan entity by IDs.
 func (_u *RiskUpdateOne) AddScanIDs(ids ...string) *RiskUpdateOne {
 	_u.mutation.AddScanIDs(ids...)
@@ -5335,16 +5079,6 @@ func (_u *RiskUpdateOne) AddScans(v ...*Scan) *RiskUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.AddScanIDs(ids...)
-}
-
-// SetStakeholder sets the "stakeholder" edge to the Group entity.
-func (_u *RiskUpdateOne) SetStakeholder(v *Group) *RiskUpdateOne {
-	return _u.SetStakeholderID(v.ID)
-}
-
-// SetDelegate sets the "delegate" edge to the Group entity.
-func (_u *RiskUpdateOne) SetDelegate(v *Group) *RiskUpdateOne {
-	return _u.SetDelegateID(v.ID)
 }
 
 // AddCommentIDs adds the "comments" edge to the Note entity by IDs.
@@ -5811,27 +5545,6 @@ func (_u *RiskUpdateOne) RemoveEntities(v ...*Entity) *RiskUpdateOne {
 	return _u.RemoveEntityIDs(ids...)
 }
 
-// ClearLegacyEntities clears all "legacy_entities" edges to the Entity entity.
-func (_u *RiskUpdateOne) ClearLegacyEntities() *RiskUpdateOne {
-	_u.mutation.ClearLegacyEntities()
-	return _u
-}
-
-// RemoveLegacyEntityIDs removes the "legacy_entities" edge to Entity entities by IDs.
-func (_u *RiskUpdateOne) RemoveLegacyEntityIDs(ids ...string) *RiskUpdateOne {
-	_u.mutation.RemoveLegacyEntityIDs(ids...)
-	return _u
-}
-
-// RemoveLegacyEntities removes "legacy_entities" edges to Entity entities.
-func (_u *RiskUpdateOne) RemoveLegacyEntities(v ...*Entity) *RiskUpdateOne {
-	ids := make([]string, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveLegacyEntityIDs(ids...)
-}
-
 // ClearScans clears all "scans" edges to the Scan entity.
 func (_u *RiskUpdateOne) ClearScans() *RiskUpdateOne {
 	_u.mutation.ClearScans()
@@ -5851,18 +5564,6 @@ func (_u *RiskUpdateOne) RemoveScans(v ...*Scan) *RiskUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveScanIDs(ids...)
-}
-
-// ClearStakeholder clears the "stakeholder" edge to the Group entity.
-func (_u *RiskUpdateOne) ClearStakeholder() *RiskUpdateOne {
-	_u.mutation.ClearStakeholder()
-	return _u
-}
-
-// ClearDelegate clears the "delegate" edge to the Group entity.
-func (_u *RiskUpdateOne) ClearDelegate() *RiskUpdateOne {
-	_u.mutation.ClearDelegate()
-	return _u
 }
 
 // ClearComments clears all "comments" edges to the Note entity.
@@ -7360,51 +7061,6 @@ func (_u *RiskUpdateOne) sqlSave(ctx context.Context) (_node *Risk, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.LegacyEntitiesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   risk.LegacyEntitiesTable,
-			Columns: []string{risk.LegacyEntitiesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedLegacyEntitiesIDs(); len(nodes) > 0 && !_u.mutation.LegacyEntitiesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   risk.LegacyEntitiesTable,
-			Columns: []string{risk.LegacyEntitiesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.LegacyEntitiesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   risk.LegacyEntitiesTable,
-			Columns: []string{risk.LegacyEntitiesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.ScansCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -7443,64 +7099,6 @@ func (_u *RiskUpdateOne) sqlSave(ctx context.Context) (_node *Risk, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(scan.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.StakeholderCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   risk.StakeholderTable,
-			Columns: []string{risk.StakeholderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.StakeholderIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   risk.StakeholderTable,
-			Columns: []string{risk.StakeholderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.DelegateCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   risk.DelegateTable,
-			Columns: []string{risk.DelegateColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.DelegateIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   risk.DelegateTable,
-			Columns: []string{risk.DelegateColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

@@ -683,34 +683,6 @@ func (_c *RiskHistoryCreate) SetBusinessCostsJSON(v []interface{}) *RiskHistoryC
 	return _c
 }
 
-// SetStakeholderID sets the "stakeholder_id" field.
-func (_c *RiskHistoryCreate) SetStakeholderID(v string) *RiskHistoryCreate {
-	_c.mutation.SetStakeholderID(v)
-	return _c
-}
-
-// SetNillableStakeholderID sets the "stakeholder_id" field if the given value is not nil.
-func (_c *RiskHistoryCreate) SetNillableStakeholderID(v *string) *RiskHistoryCreate {
-	if v != nil {
-		_c.SetStakeholderID(*v)
-	}
-	return _c
-}
-
-// SetDelegateID sets the "delegate_id" field.
-func (_c *RiskHistoryCreate) SetDelegateID(v string) *RiskHistoryCreate {
-	_c.mutation.SetDelegateID(v)
-	return _c
-}
-
-// SetNillableDelegateID sets the "delegate_id" field if the given value is not nil.
-func (_c *RiskHistoryCreate) SetNillableDelegateID(v *string) *RiskHistoryCreate {
-	if v != nil {
-		_c.SetDelegateID(*v)
-	}
-	return _c
-}
-
 // SetMitigatedAt sets the "mitigated_at" field.
 func (_c *RiskHistoryCreate) SetMitigatedAt(v models.DateTime) *RiskHistoryCreate {
 	_c.mutation.SetMitigatedAt(v)
@@ -1249,14 +1221,6 @@ func (_c *RiskHistoryCreate) createSpec() (*RiskHistory, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.BusinessCostsJSON(); ok {
 		_spec.SetField(riskhistory.FieldBusinessCostsJSON, field.TypeJSON, value)
 		_node.BusinessCostsJSON = value
-	}
-	if value, ok := _c.mutation.StakeholderID(); ok {
-		_spec.SetField(riskhistory.FieldStakeholderID, field.TypeString, value)
-		_node.StakeholderID = value
-	}
-	if value, ok := _c.mutation.DelegateID(); ok {
-		_spec.SetField(riskhistory.FieldDelegateID, field.TypeString, value)
-		_node.DelegateID = value
 	}
 	if value, ok := _c.mutation.MitigatedAt(); ok {
 		_spec.SetField(riskhistory.FieldMitigatedAt, field.TypeTime, value)
