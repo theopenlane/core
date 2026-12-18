@@ -60,7 +60,11 @@ func createBrandedTestCampaign(t *testing.T, name string) *generated.Campaign {
 func sendTestEmail(campaignID string, emails []string) (*testclient.SendCampaignTestEmail, error) {
 	return suite.Client.API.SendCampaignTestEmail(th.SharedTestUser1.UserCtx, testclient.SendCampaignTestEmailInput{
 		CampaignID: campaignID,
-		Emails:     emails,
+		Recipients: lo.Map(emails, func(email string, _ int) *testclient.CampaignTestRecipientInput {
+			return &testclient.CampaignTestRecipientInput{
+				Email: email,
+			}
+		}),
 	})
 }
 

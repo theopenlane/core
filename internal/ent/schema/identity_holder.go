@@ -74,22 +74,6 @@ func (IdentityHolder) Fields() []ent.Field {
 				_, err := mail.ParseAddress(email)
 				return err
 			}),
-		field.String("alternate_email").
-			Comment("alternate email address for the identity holder").
-			Optional().
-			Annotations(
-				entgql.OrderField("alternate_email"),
-				entgql.Directives(
-					entgql.Deprecated("use email_aliases instead"),
-				),
-			).
-			Validate(func(email string) error {
-				if email == "" {
-					return nil
-				}
-				_, err := mail.ParseAddress(email)
-				return err
-			}),
 		field.Strings("email_aliases").
 			Comment("alternate email address for the identity holder in an array").
 			Optional().
@@ -124,7 +108,7 @@ func (IdentityHolder) Fields() []ent.Field {
 			Optional().
 			Annotations(
 				entgql.OrderField("is_openlane_user"),
-				entgql.Directives(entgql.Deprecated("is_openlane_user will be automatically set if it matches an existing user in the org")),
+				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
 			),
 		field.String("user_id").
 			Comment("the user id associated with the identity holder record").
