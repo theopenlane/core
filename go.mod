@@ -123,13 +123,7 @@ require (
 	github.com/theopenlane/go-client v0.17.5
 	github.com/theopenlane/gqlgen-plugins v0.19.4
 	github.com/theopenlane/httpsling v0.3.0
-<<<<<<< HEAD
 	github.com/theopenlane/iam v0.43.4-0.20261217133724-fd49569b6dfe
-||||||| dcab1b4cc
-	github.com/theopenlane/iam v0.43.2
-=======
-	github.com/theopenlane/iam v0.43.3
->>>>>>> origin/main
 	github.com/theopenlane/logx v0.1.1
 	github.com/theopenlane/newman v0.7.0
 	github.com/theopenlane/riverboat v0.14.8
