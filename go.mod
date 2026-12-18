@@ -117,7 +117,7 @@ require (
 	github.com/theopenlane/celx v0.0.1
 	github.com/theopenlane/core/common v1.2.5
 	github.com/theopenlane/echo-prometheus v0.1.0
-	github.com/theopenlane/echox v0.3.0
+	github.com/theopenlane/echox v0.4.1
 	github.com/theopenlane/eddy v0.1.0
 	github.com/theopenlane/entx v0.39.1
 	github.com/theopenlane/go-client v0.17.5
