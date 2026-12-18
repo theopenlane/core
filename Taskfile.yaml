@@ -232,6 +232,7 @@ tasks:
     sources:
       - internal/httpserve/**/*.go
       - common/openapi/*.go
+      - common/fgascopes/*.go
       - exclude: internal/httpserve/**/*_test.go
     generates:
       - internal/httpserve/specs/openlane.openapi.json
