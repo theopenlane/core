@@ -17,6 +17,7 @@ import (
 	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
@@ -170,6 +171,95 @@ func TestAccessGrantTokenAuthentication(t *testing.T) {
 
 	t.Run("an anonymous trust center token that names no grant is not checked", func(t *testing.T) {
 		assert.NilError(t, authenticate(t, authmanager.AnonTrustCenterJWTPrefix+ulids.New().String(), trustCenter.OwnerID, trustCenter.ID))
+	})
+
+	t.Run("a link issued to a signed request before access grants existed", func(t *testing.T) {
+		signed, err := suite.Client.API.CreateTrustCenterNDARequest(tcOrg.Owner.UserCtx, testclient.CreateTrustCenterNDARequestInput{
+			FirstName:     gofakeit.FirstName(),
+			LastName:      gofakeit.LastName(),
+			Email:         strings.ToLower(gofakeit.Email()),
+			TrustCenterID: &trustCenter.ID,
+			Status:        new(enums.TrustCenterNDARequestStatusSigned),
+		})
+		assert.NilError(t, err)
+
+		requestID := signed.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID
+		requestSubject := authmanager.AnonTrustCenterJWTPrefix + requestID
+
+		request, err := suite.Client.DB.TrustCenterNDARequest.Get(dbCtx, requestID)
+		assert.NilError(t, err)
+		assert.Assert(t, request.AccessGrantID != nil)
+
+		linkedSubject := hooks.AccessGrantSubject(*request.AccessGrantID)
+
+		setSignedAt := func(t *testing.T, signedAt time.Time) {
+			t.Helper()
+
+			assert.NilError(t, suite.Client.DB.TrustCenterNDARequest.UpdateOneID(requestID).SetSignedAt(models.DateTime(signedAt)).Exec(dbCtx))
+		}
+
+		subjectOf := func(t *testing.T, orgID, trustCenterID string) string {
+			t.Helper()
+
+			ctx, err := authenticateWith(t, &conf, requestSubject, orgID, trustCenterID)
+			assert.NilError(t, err)
+
+			caller, ok := auth.CallerFromContext(ctx)
+			assert.Assert(t, ok)
+
+			return caller.SubjectID
+		}
+
+		setSignedAt(t, time.Now().Add(-time.Minute))
+
+		t.Run("acts as the access grant when issued after signing", func(t *testing.T) {
+			assert.Check(t, is.Equal(linkedSubject, subjectOf(t, trustCenter.OwnerID, trustCenter.ID)))
+		})
+
+		t.Run("stays the request when it names another trust center or organization", func(t *testing.T) {
+			assert.Check(t, is.Equal(requestSubject, subjectOf(t, trustCenter.OwnerID, otherOrg.TrustCenter.ID)))
+			assert.Check(t, is.Equal(requestSubject, subjectOf(t, otherOrg.TrustCenter.OwnerID, trustCenter.ID)))
+			assert.Check(t, is.Equal(requestSubject, subjectOf(t, otherOrg.TrustCenter.OwnerID, otherOrg.TrustCenter.ID)))
+		})
+
+		t.Run("stays the request when the token carries no email, as a browsing session does", func(t *testing.T) {
+			token, _, err := suite.Client.DB.TokenManager.CreateTokenPair(&tokens.Claims{
+				UserID:        requestSubject,
+				OrgID:         trustCenter.OwnerID,
+				TrustCenterID: trustCenter.ID,
+			})
+			assert.NilError(t, err)
+
+			req := httptest.NewRequest(http.MethodGet, "/", nil)
+			req.Header.Set("Authorization", "Bearer "+token)
+
+			ec := echo.New().NewContext(req, httptest.NewRecorder())
+			assert.NilError(t, authmw.AuthenticateRequest(ec, &conf, validator))
+
+			caller, ok := auth.CallerFromContext(ec.Request().Context())
+			assert.Assert(t, ok)
+			assert.Check(t, is.Equal(requestSubject, caller.SubjectID))
+		})
+
+		t.Run("stays the request when issued before signing", func(t *testing.T) {
+			setSignedAt(t, time.Now().Add(time.Minute))
+			assert.Check(t, is.Equal(requestSubject, subjectOf(t, trustCenter.OwnerID, trustCenter.ID)))
+
+			setSignedAt(t, time.Now().Add(-time.Minute))
+		})
+
+		t.Run("stays the request when the access grant has expired", func(t *testing.T) {
+			assert.NilError(t, suite.Client.DB.AccessGrant.UpdateOneID(*request.AccessGrantID).SetExpiresAt(time.Now().Add(-time.Minute)).Exec(dbCtx))
+			assert.Check(t, is.Equal(requestSubject, subjectOf(t, trustCenter.OwnerID, trustCenter.ID)))
+
+			assert.NilError(t, suite.Client.DB.AccessGrant.UpdateOneID(*request.AccessGrantID).ClearExpiresAt().Exec(dbCtx))
+		})
+
+		t.Run("stays the request when the access grant is revoked", func(t *testing.T) {
+			_, err := suite.Client.API.RevokeAccessGrant(tcOrg.Owner.UserCtx, *request.AccessGrantID)
+			assert.NilError(t, err)
+			assert.Check(t, is.Equal(requestSubject, subjectOf(t, trustCenter.OwnerID, trustCenter.ID)))
+		})
 	})
 
 	t.Run("an expired grant is rejected", func(t *testing.T) {

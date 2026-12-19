@@ -438,8 +438,7 @@ func mapEdgeToObjectType(ctx context.Context, schema string, edge string) authzg
 	return edgeAccess
 }
 
-// allowTrustCenterEdgeForAnon reports whether an anonymous trust center caller may set the edges:
-// the trust_center edge, and on a new nda request the documents it asks for
+// allowTrustCenterEdgeForAnon reports whether an anonymous trust center caller may set the edges
 func allowTrustCenterEdgeForAnon(ctx context.Context, m ent.Mutation, edges []string) bool {
 	if !auth.IsTrustCenterFromContext(ctx) {
 		return false
