@@ -2,6 +2,7 @@ package hooks
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"sync/atomic"
@@ -10,6 +11,10 @@ import (
 
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
+
+	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/v2/internal/ent/entityops"
+	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 )
 
 func TestBuildTrustCenterURL(t *testing.T) {
@@ -182,4 +187,91 @@ func TestTriggerCacheRefresh(t *testing.T) {
 		assert.Check(t, err)
 		assert.Check(t, is.Equal(int32(2), requestCount.Load()))
 	})
+}
+
+func TestTrustCenterControlCacheListenerAccepts(t *testing.T) {
+	listener := trustCenterControlCacheListener()
+	assert.NilError(t, listener.Validate())
+
+	tests := []struct {
+		name    string
+		payload entityops.MutationPayload
+		want    bool
+	}{
+		{
+			name:    "create passes the field gate",
+			payload: entityops.MutationPayload{Operation: entityops.OpCreate},
+			want:    true,
+		},
+		{
+			name:    "soft delete passes the field gate",
+			payload: entityops.MutationPayload{Operation: entityops.OpSoftDelete},
+			want:    true,
+		},
+		{
+			name: "visibility change on update",
+			payload: entityops.MutationPayload{
+				Operation: entityops.OpUpdateOne,
+				ChangeSet: entityops.ChangeSet{ChangedFields: []string{control.FieldTrustCenterVisibility}},
+			},
+			want: true,
+		},
+		{
+			name: "title change on update",
+			payload: entityops.MutationPayload{
+				Operation: entityops.OpUpdateOne,
+				ChangeSet: entityops.ChangeSet{ChangedFields: []string{control.FieldTitle}},
+			},
+			want: true,
+		},
+		{
+			name: "unrelated field change on update",
+			payload: entityops.MutationPayload{
+				Operation: entityops.OpUpdateOne,
+				ChangeSet: entityops.ChangeSet{ChangedFields: []string{control.FieldStatus}},
+			},
+			want: false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Check(t, is.Equal(tt.want, listener.Accepts(tt.payload)))
+		})
+	}
+}
+
+func TestHandleControlMutationGalaSkips(t *testing.T) {
+	tests := []struct {
+		name    string
+		row     json.RawMessage
+		payload entityops.MutationPayload
+	}{
+		{
+			name: "create that is not publicly visible",
+			payload: entityops.MutationPayload{
+				Operation: entityops.OpCreate,
+				ChangeSet: entityops.ChangeSet{ProposedChanges: map[string]any{
+					control.FieldTrustCenterVisibility: enums.TrustCenterControlVisibilityNotVisible.String(),
+				}},
+			},
+		},
+		{
+			name:    "create without a visibility",
+			payload: entityops.MutationPayload{Operation: entityops.OpCreate},
+		},
+		{
+			name:    "update on a control without an owner",
+			row:     json.RawMessage(`{"is_trust_center_control":true}`),
+			payload: entityops.MutationPayload{Operation: entityops.OpUpdateOne},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			inv := entityops.Invocation{Context: context.Background(), Row: tt.row}
+
+			assert.NilError(t, handleControlMutationGala(inv, tt.payload))
+		})
+	}
 }
