@@ -81,8 +81,6 @@ type IdentityHolder struct {
 	FullName string `json:"full_name,omitempty"`
 	// the email address of the identity holder
 	Email string `json:"email,omitempty"`
-	// alternate email address for the identity holder
-	AlternateEmail string `json:"alternate_email,omitempty"`
 	// alternate email address for the identity holder in an array
 	EmailAliases []string `json:"email_aliases,omitempty"`
 	// phone number for the identity holder
@@ -490,7 +488,7 @@ func (*IdentityHolder) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case identityholder.FieldWorkflowEligibleMarker, identityholder.FieldIsOpenlaneUser, identityholder.FieldIsActive:
 			values[i] = new(sql.NullBool)
-		case identityholder.FieldID, identityholder.FieldCreatedBy, identityholder.FieldUpdatedBy, identityholder.FieldUpdatedByImpersonator, identityholder.FieldDeletedBy, identityholder.FieldDisplayID, identityholder.FieldSourceDefinitionID, identityholder.FieldSourceDefinitionVersion, identityholder.FieldSourceInstanceID, identityholder.FieldManagedBy, identityholder.FieldIntegrationRunID, identityholder.FieldSourceKey, identityholder.FieldExternalID, identityholder.FieldOwnerID, identityholder.FieldInternalOwner, identityholder.FieldInternalOwnerUserID, identityholder.FieldInternalOwnerGroupID, identityholder.FieldInternalOwnerIdentityHolderID, identityholder.FieldEnvironmentName, identityholder.FieldEnvironmentID, identityholder.FieldScopeName, identityholder.FieldScopeID, identityholder.FieldFullName, identityholder.FieldEmail, identityholder.FieldAlternateEmail, identityholder.FieldPhoneNumber, identityholder.FieldUserID, identityholder.FieldIdentityHolderType, identityholder.FieldStatus, identityholder.FieldTitle, identityholder.FieldDepartment, identityholder.FieldTeam, identityholder.FieldLocation, identityholder.FieldEmployerEntityID, identityholder.FieldExternalUserID, identityholder.FieldExternalReferenceID, identityholder.FieldAvatarRemoteURL:
+		case identityholder.FieldID, identityholder.FieldCreatedBy, identityholder.FieldUpdatedBy, identityholder.FieldUpdatedByImpersonator, identityholder.FieldDeletedBy, identityholder.FieldDisplayID, identityholder.FieldSourceDefinitionID, identityholder.FieldSourceDefinitionVersion, identityholder.FieldSourceInstanceID, identityholder.FieldManagedBy, identityholder.FieldIntegrationRunID, identityholder.FieldSourceKey, identityholder.FieldExternalID, identityholder.FieldOwnerID, identityholder.FieldInternalOwner, identityholder.FieldInternalOwnerUserID, identityholder.FieldInternalOwnerGroupID, identityholder.FieldInternalOwnerIdentityHolderID, identityholder.FieldEnvironmentName, identityholder.FieldEnvironmentID, identityholder.FieldScopeName, identityholder.FieldScopeID, identityholder.FieldFullName, identityholder.FieldEmail, identityholder.FieldPhoneNumber, identityholder.FieldUserID, identityholder.FieldIdentityHolderType, identityholder.FieldStatus, identityholder.FieldTitle, identityholder.FieldDepartment, identityholder.FieldTeam, identityholder.FieldLocation, identityholder.FieldEmployerEntityID, identityholder.FieldExternalUserID, identityholder.FieldExternalReferenceID, identityholder.FieldAvatarRemoteURL:
 			values[i] = new(sql.NullString)
 		case identityholder.FieldCreatedAt, identityholder.FieldUpdatedAt, identityholder.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -685,12 +683,6 @@ func (_m *IdentityHolder) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field email", values[i])
 			} else if value.Valid {
 				_m.Email = value.String
-			}
-		case identityholder.FieldAlternateEmail:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field alternate_email", values[i])
-			} else if value.Valid {
-				_m.AlternateEmail = value.String
 			}
 		case identityholder.FieldEmailAliases:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -1068,9 +1060,6 @@ func (_m *IdentityHolder) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("email=")
 	builder.WriteString(_m.Email)
-	builder.WriteString(", ")
-	builder.WriteString("alternate_email=")
-	builder.WriteString(_m.AlternateEmail)
 	builder.WriteString(", ")
 	builder.WriteString("email_aliases=")
 	builder.WriteString(fmt.Sprintf("%v", _m.EmailAliases))

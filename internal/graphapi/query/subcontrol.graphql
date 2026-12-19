@@ -43,7 +43,6 @@ mutation CreateBulkCSVSubcontrol ($input: Upload!) {
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
-			sourceName
 			status
 			subcategory
 			subcontrolKindID
@@ -113,7 +112,6 @@ mutation CreateBulkSubcontrol ($input: [CreateSubcontrolInput!]) {
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
-			sourceName
 			status
 			subcategory
 			subcontrolKindID
@@ -183,7 +181,6 @@ mutation CreateSubcontrol ($input: CreateSubcontrolInput!) {
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
-			sourceName
 			status
 			subcategory
 			subcontrolKindID
@@ -304,7 +301,6 @@ query GetSubcontrolByID ($subcontrolId: ID!) {
 		sourceDefinitionVersion
 		sourceInstanceID
 		sourceKey
-		sourceName
 		status
 		subcategory
 		subcontrolKindID
@@ -426,7 +422,6 @@ mutation UpdateSubcontrol ($updateSubcontrolId: ID!, $input: UpdateSubcontrolInp
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
-			sourceName
 			status
 			subcategory
 			subcontrolKindID

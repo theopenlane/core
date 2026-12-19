@@ -1256,7 +1256,7 @@ func init() {
 	// control.DefaultTags holds the default value on creation for the tags field.
 	control.DefaultTags = controlDescTags.Default.([]string)
 	// controlDescReferenceFrameworkRevision is the schema descriptor for reference_framework_revision field.
-	controlDescReferenceFrameworkRevision := controlMixinFields8[15].Descriptor()
+	controlDescReferenceFrameworkRevision := controlMixinFields8[14].Descriptor()
 	// control.ReferenceFrameworkRevisionValidator is a validator for the "reference_framework_revision" field. It is called by the builders before save.
 	control.ReferenceFrameworkRevisionValidator = controlDescReferenceFrameworkRevision.Validators[0].(func(string) error)
 	// controlDescOwnerID is the schema descriptor for owner_id field.
@@ -3629,30 +3629,26 @@ func init() {
 			return nil
 		}
 	}()
-	// identityholderDescAlternateEmail is the schema descriptor for alternate_email field.
-	identityholderDescAlternateEmail := identityholderFields[2].Descriptor()
-	// identityholder.AlternateEmailValidator is a validator for the "alternate_email" field. It is called by the builders before save.
-	identityholder.AlternateEmailValidator = identityholderDescAlternateEmail.Validators[0].(func(string) error)
 	// identityholderDescEmailAliases is the schema descriptor for email_aliases field.
-	identityholderDescEmailAliases := identityholderFields[3].Descriptor()
+	identityholderDescEmailAliases := identityholderFields[2].Descriptor()
 	// identityholder.DefaultEmailAliases holds the default value on creation for the email_aliases field.
 	identityholder.DefaultEmailAliases = identityholderDescEmailAliases.Default.([]string)
 	// identityholder.EmailAliasesValidator is a validator for the "email_aliases" field. It is called by the builders before save.
 	identityholder.EmailAliasesValidator = identityholderDescEmailAliases.Validators[0].(func([]string) error)
 	// identityholderDescPhoneNumber is the schema descriptor for phone_number field.
-	identityholderDescPhoneNumber := identityholderFields[4].Descriptor()
+	identityholderDescPhoneNumber := identityholderFields[3].Descriptor()
 	// identityholder.PhoneNumberValidator is a validator for the "phone_number" field. It is called by the builders before save.
 	identityholder.PhoneNumberValidator = identityholderDescPhoneNumber.Validators[0].(func(string) error)
 	// identityholderDescIsOpenlaneUser is the schema descriptor for is_openlane_user field.
-	identityholderDescIsOpenlaneUser := identityholderFields[5].Descriptor()
+	identityholderDescIsOpenlaneUser := identityholderFields[4].Descriptor()
 	// identityholder.DefaultIsOpenlaneUser holds the default value on creation for the is_openlane_user field.
 	identityholder.DefaultIsOpenlaneUser = identityholderDescIsOpenlaneUser.Default.(bool)
 	// identityholderDescIsActive is the schema descriptor for is_active field.
-	identityholderDescIsActive := identityholderFields[9].Descriptor()
+	identityholderDescIsActive := identityholderFields[8].Descriptor()
 	// identityholder.DefaultIsActive holds the default value on creation for the is_active field.
 	identityholder.DefaultIsActive = identityholderDescIsActive.Default.(bool)
 	// identityholderDescAvatarRemoteURL is the schema descriptor for avatar_remote_url field.
-	identityholderDescAvatarRemoteURL := identityholderFields[20].Descriptor()
+	identityholderDescAvatarRemoteURL := identityholderFields[19].Descriptor()
 	// identityholder.AvatarRemoteURLValidator is a validator for the "avatar_remote_url" field. It is called by the builders before save.
 	identityholder.AvatarRemoteURLValidator = func() func(string) error {
 		validators := identityholderDescAvatarRemoteURL.Validators
@@ -6653,7 +6649,7 @@ func init() {
 	// review.TitleValidator is a validator for the "title" field. It is called by the builders before save.
 	review.TitleValidator = reviewDescTitle.Validators[0].(func(string) error)
 	// reviewDescApproved is the schema descriptor for approved field.
-	reviewDescApproved := reviewFields[9].Descriptor()
+	reviewDescApproved := reviewFields[5].Descriptor()
 	// review.DefaultApproved holds the default value on creation for the approved field.
 	review.DefaultApproved = reviewDescApproved.Default.(bool)
 	// reviewDescID is the schema descriptor for id field.
@@ -6770,7 +6766,7 @@ func init() {
 	// risk.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	risk.NameValidator = riskDescName.Validators[0].(func(string) error)
 	// riskDescReviewRequired is the schema descriptor for review_required field.
-	riskDescReviewRequired := riskFields[17].Descriptor()
+	riskDescReviewRequired := riskFields[15].Descriptor()
 	// risk.DefaultReviewRequired holds the default value on creation for the review_required field.
 	risk.DefaultReviewRequired = riskDescReviewRequired.Default.(bool)
 	// riskDescID is the schema descriptor for id field.
@@ -7340,7 +7336,7 @@ func init() {
 	// subcontrol.DefaultTags holds the default value on creation for the tags field.
 	subcontrol.DefaultTags = subcontrolDescTags.Default.([]string)
 	// subcontrolDescReferenceFrameworkRevision is the schema descriptor for reference_framework_revision field.
-	subcontrolDescReferenceFrameworkRevision := subcontrolMixinFields8[15].Descriptor()
+	subcontrolDescReferenceFrameworkRevision := subcontrolMixinFields8[14].Descriptor()
 	// subcontrol.ReferenceFrameworkRevisionValidator is a validator for the "reference_framework_revision" field. It is called by the builders before save.
 	subcontrol.ReferenceFrameworkRevisionValidator = subcontrolDescReferenceFrameworkRevision.Validators[0].(func(string) error)
 	// subcontrolDescOwnerID is the schema descriptor for owner_id field.

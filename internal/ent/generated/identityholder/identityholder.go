@@ -74,8 +74,6 @@ const (
 	FieldFullName = "full_name"
 	// FieldEmail holds the string denoting the email field in the database.
 	FieldEmail = "email"
-	// FieldAlternateEmail holds the string denoting the alternate_email field in the database.
-	FieldAlternateEmail = "alternate_email"
 	// FieldEmailAliases holds the string denoting the email_aliases field in the database.
 	FieldEmailAliases = "email_aliases"
 	// FieldPhoneNumber holds the string denoting the phone_number field in the database.
@@ -372,7 +370,6 @@ var Columns = []string{
 	FieldWorkflowEligibleMarker,
 	FieldFullName,
 	FieldEmail,
-	FieldAlternateEmail,
 	FieldEmailAliases,
 	FieldPhoneNumber,
 	FieldIsOpenlaneUser,
@@ -469,8 +466,6 @@ var (
 	FullNameValidator func(string) error
 	// EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	EmailValidator func(string) error
-	// AlternateEmailValidator is a validator for the "alternate_email" field. It is called by the builders before save.
-	AlternateEmailValidator func(string) error
 	// DefaultEmailAliases holds the default value on creation for the "email_aliases" field.
 	DefaultEmailAliases []string
 	// EmailAliasesValidator is a validator for the "email_aliases" field. It is called by the builders before save.
@@ -652,11 +647,6 @@ func ByFullName(opts ...sql.OrderTermOption) OrderOption {
 // ByEmail orders the results by the email field.
 func ByEmail(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEmail, opts...).ToFunc()
-}
-
-// ByAlternateEmail orders the results by the alternate_email field.
-func ByAlternateEmail(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAlternateEmail, opts...).ToFunc()
 }
 
 // ByPhoneNumber orders the results by the phone_number field.

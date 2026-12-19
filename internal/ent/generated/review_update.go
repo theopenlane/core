@@ -818,26 +818,6 @@ func (_u *ReviewUpdate) SetNillableTitle(v *string) *ReviewUpdate {
 	return _u
 }
 
-// SetState sets the "state" field.
-func (_u *ReviewUpdate) SetState(v string) *ReviewUpdate {
-	_u.mutation.SetState(v)
-	return _u
-}
-
-// SetNillableState sets the "state" field if the given value is not nil.
-func (_u *ReviewUpdate) SetNillableState(v *string) *ReviewUpdate {
-	if v != nil {
-		_u.SetState(*v)
-	}
-	return _u
-}
-
-// ClearState clears the value of the "state" field.
-func (_u *ReviewUpdate) ClearState() *ReviewUpdate {
-	_u.mutation.ClearState()
-	return _u
-}
-
 // SetStatus sets the "status" field.
 func (_u *ReviewUpdate) SetStatus(v enums.ReviewStatus) *ReviewUpdate {
 	_u.mutation.SetStatus(v)
@@ -855,46 +835,6 @@ func (_u *ReviewUpdate) SetNillableStatus(v *enums.ReviewStatus) *ReviewUpdate {
 // ClearStatus clears the value of the "status" field.
 func (_u *ReviewUpdate) ClearStatus() *ReviewUpdate {
 	_u.mutation.ClearStatus()
-	return _u
-}
-
-// SetCategory sets the "category" field.
-func (_u *ReviewUpdate) SetCategory(v string) *ReviewUpdate {
-	_u.mutation.SetCategory(v)
-	return _u
-}
-
-// SetNillableCategory sets the "category" field if the given value is not nil.
-func (_u *ReviewUpdate) SetNillableCategory(v *string) *ReviewUpdate {
-	if v != nil {
-		_u.SetCategory(*v)
-	}
-	return _u
-}
-
-// ClearCategory clears the value of the "category" field.
-func (_u *ReviewUpdate) ClearCategory() *ReviewUpdate {
-	_u.mutation.ClearCategory()
-	return _u
-}
-
-// SetClassification sets the "classification" field.
-func (_u *ReviewUpdate) SetClassification(v string) *ReviewUpdate {
-	_u.mutation.SetClassification(v)
-	return _u
-}
-
-// SetNillableClassification sets the "classification" field if the given value is not nil.
-func (_u *ReviewUpdate) SetNillableClassification(v *string) *ReviewUpdate {
-	if v != nil {
-		_u.SetClassification(*v)
-	}
-	return _u
-}
-
-// ClearClassification clears the value of the "classification" field.
-func (_u *ReviewUpdate) ClearClassification() *ReviewUpdate {
-	_u.mutation.ClearClassification()
 	return _u
 }
 
@@ -935,26 +875,6 @@ func (_u *ReviewUpdate) SetNillableDetails(v *string) *ReviewUpdate {
 // ClearDetails clears the value of the "details" field.
 func (_u *ReviewUpdate) ClearDetails() *ReviewUpdate {
 	_u.mutation.ClearDetails()
-	return _u
-}
-
-// SetReporter sets the "reporter" field.
-func (_u *ReviewUpdate) SetReporter(v string) *ReviewUpdate {
-	_u.mutation.SetReporter(v)
-	return _u
-}
-
-// SetNillableReporter sets the "reporter" field if the given value is not nil.
-func (_u *ReviewUpdate) SetNillableReporter(v *string) *ReviewUpdate {
-	if v != nil {
-		_u.SetReporter(*v)
-	}
-	return _u
-}
-
-// ClearReporter clears the value of the "reporter" field.
-func (_u *ReviewUpdate) ClearReporter() *ReviewUpdate {
-	_u.mutation.ClearReporter()
 	return _u
 }
 
@@ -1035,26 +955,6 @@ func (_u *ReviewUpdate) SetNillableApprovedAt(v *models.DateTime) *ReviewUpdate 
 // ClearApprovedAt clears the value of the "approved_at" field.
 func (_u *ReviewUpdate) ClearApprovedAt() *ReviewUpdate {
 	_u.mutation.ClearApprovedAt()
-	return _u
-}
-
-// SetReviewerID sets the "reviewer_id" field.
-func (_u *ReviewUpdate) SetReviewerID(v string) *ReviewUpdate {
-	_u.mutation.SetReviewerID(v)
-	return _u
-}
-
-// SetNillableReviewerID sets the "reviewer_id" field if the given value is not nil.
-func (_u *ReviewUpdate) SetNillableReviewerID(v *string) *ReviewUpdate {
-	if v != nil {
-		_u.SetReviewerID(*v)
-	}
-	return _u
-}
-
-// ClearReviewerID clears the value of the "reviewer_id" field.
-func (_u *ReviewUpdate) ClearReviewerID() *ReviewUpdate {
-	_u.mutation.ClearReviewerID()
 	return _u
 }
 
@@ -1415,11 +1315,6 @@ func (_u *ReviewUpdate) AddTasks(v ...*Task) *ReviewUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddTaskIDs(ids...)
-}
-
-// SetReviewer sets the "reviewer" edge to the User entity.
-func (_u *ReviewUpdate) SetReviewer(v *User) *ReviewUpdate {
-	return _u.SetReviewerID(v.ID)
 }
 
 // AddCommentIDs adds the "comments" edge to the Note entity by IDs.
@@ -1901,12 +1796,6 @@ func (_u *ReviewUpdate) RemoveTasks(v ...*Task) *ReviewUpdate {
 	return _u.RemoveTaskIDs(ids...)
 }
 
-// ClearReviewer clears the "reviewer" edge to the User entity.
-func (_u *ReviewUpdate) ClearReviewer() *ReviewUpdate {
-	_u.mutation.ClearReviewer()
-	return _u
-}
-
 // ClearComments clears all "comments" edges to the Note entity.
 func (_u *ReviewUpdate) ClearComments() *ReviewUpdate {
 	_u.mutation.ClearComments()
@@ -2248,29 +2137,11 @@ func (_u *ReviewUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Title(); ok {
 		_spec.SetField(review.FieldTitle, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(review.FieldState, field.TypeString, value)
-	}
-	if _u.mutation.StateCleared() {
-		_spec.ClearField(review.FieldState, field.TypeString)
-	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(review.FieldStatus, field.TypeEnum, value)
 	}
 	if _u.mutation.StatusCleared() {
 		_spec.ClearField(review.FieldStatus, field.TypeEnum)
-	}
-	if value, ok := _u.mutation.Category(); ok {
-		_spec.SetField(review.FieldCategory, field.TypeString, value)
-	}
-	if _u.mutation.CategoryCleared() {
-		_spec.ClearField(review.FieldCategory, field.TypeString)
-	}
-	if value, ok := _u.mutation.Classification(); ok {
-		_spec.SetField(review.FieldClassification, field.TypeString, value)
-	}
-	if _u.mutation.ClassificationCleared() {
-		_spec.ClearField(review.FieldClassification, field.TypeString)
 	}
 	if value, ok := _u.mutation.Summary(); ok {
 		_spec.SetField(review.FieldSummary, field.TypeString, value)
@@ -2283,12 +2154,6 @@ func (_u *ReviewUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.DetailsCleared() {
 		_spec.ClearField(review.FieldDetails, field.TypeString)
-	}
-	if value, ok := _u.mutation.Reporter(); ok {
-		_spec.SetField(review.FieldReporter, field.TypeString, value)
-	}
-	if _u.mutation.ReporterCleared() {
-		_spec.ClearField(review.FieldReporter, field.TypeString)
 	}
 	if value, ok := _u.mutation.Approved(); ok {
 		_spec.SetField(review.FieldApproved, field.TypeBool, value)
@@ -3412,35 +3277,6 @@ func (_u *ReviewUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(task.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.ReviewerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   review.ReviewerTable,
-			Columns: []string{review.ReviewerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ReviewerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   review.ReviewerTable,
-			Columns: []string{review.ReviewerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -4459,26 +4295,6 @@ func (_u *ReviewUpdateOne) SetNillableTitle(v *string) *ReviewUpdateOne {
 	return _u
 }
 
-// SetState sets the "state" field.
-func (_u *ReviewUpdateOne) SetState(v string) *ReviewUpdateOne {
-	_u.mutation.SetState(v)
-	return _u
-}
-
-// SetNillableState sets the "state" field if the given value is not nil.
-func (_u *ReviewUpdateOne) SetNillableState(v *string) *ReviewUpdateOne {
-	if v != nil {
-		_u.SetState(*v)
-	}
-	return _u
-}
-
-// ClearState clears the value of the "state" field.
-func (_u *ReviewUpdateOne) ClearState() *ReviewUpdateOne {
-	_u.mutation.ClearState()
-	return _u
-}
-
 // SetStatus sets the "status" field.
 func (_u *ReviewUpdateOne) SetStatus(v enums.ReviewStatus) *ReviewUpdateOne {
 	_u.mutation.SetStatus(v)
@@ -4496,46 +4312,6 @@ func (_u *ReviewUpdateOne) SetNillableStatus(v *enums.ReviewStatus) *ReviewUpdat
 // ClearStatus clears the value of the "status" field.
 func (_u *ReviewUpdateOne) ClearStatus() *ReviewUpdateOne {
 	_u.mutation.ClearStatus()
-	return _u
-}
-
-// SetCategory sets the "category" field.
-func (_u *ReviewUpdateOne) SetCategory(v string) *ReviewUpdateOne {
-	_u.mutation.SetCategory(v)
-	return _u
-}
-
-// SetNillableCategory sets the "category" field if the given value is not nil.
-func (_u *ReviewUpdateOne) SetNillableCategory(v *string) *ReviewUpdateOne {
-	if v != nil {
-		_u.SetCategory(*v)
-	}
-	return _u
-}
-
-// ClearCategory clears the value of the "category" field.
-func (_u *ReviewUpdateOne) ClearCategory() *ReviewUpdateOne {
-	_u.mutation.ClearCategory()
-	return _u
-}
-
-// SetClassification sets the "classification" field.
-func (_u *ReviewUpdateOne) SetClassification(v string) *ReviewUpdateOne {
-	_u.mutation.SetClassification(v)
-	return _u
-}
-
-// SetNillableClassification sets the "classification" field if the given value is not nil.
-func (_u *ReviewUpdateOne) SetNillableClassification(v *string) *ReviewUpdateOne {
-	if v != nil {
-		_u.SetClassification(*v)
-	}
-	return _u
-}
-
-// ClearClassification clears the value of the "classification" field.
-func (_u *ReviewUpdateOne) ClearClassification() *ReviewUpdateOne {
-	_u.mutation.ClearClassification()
 	return _u
 }
 
@@ -4576,26 +4352,6 @@ func (_u *ReviewUpdateOne) SetNillableDetails(v *string) *ReviewUpdateOne {
 // ClearDetails clears the value of the "details" field.
 func (_u *ReviewUpdateOne) ClearDetails() *ReviewUpdateOne {
 	_u.mutation.ClearDetails()
-	return _u
-}
-
-// SetReporter sets the "reporter" field.
-func (_u *ReviewUpdateOne) SetReporter(v string) *ReviewUpdateOne {
-	_u.mutation.SetReporter(v)
-	return _u
-}
-
-// SetNillableReporter sets the "reporter" field if the given value is not nil.
-func (_u *ReviewUpdateOne) SetNillableReporter(v *string) *ReviewUpdateOne {
-	if v != nil {
-		_u.SetReporter(*v)
-	}
-	return _u
-}
-
-// ClearReporter clears the value of the "reporter" field.
-func (_u *ReviewUpdateOne) ClearReporter() *ReviewUpdateOne {
-	_u.mutation.ClearReporter()
 	return _u
 }
 
@@ -4676,26 +4432,6 @@ func (_u *ReviewUpdateOne) SetNillableApprovedAt(v *models.DateTime) *ReviewUpda
 // ClearApprovedAt clears the value of the "approved_at" field.
 func (_u *ReviewUpdateOne) ClearApprovedAt() *ReviewUpdateOne {
 	_u.mutation.ClearApprovedAt()
-	return _u
-}
-
-// SetReviewerID sets the "reviewer_id" field.
-func (_u *ReviewUpdateOne) SetReviewerID(v string) *ReviewUpdateOne {
-	_u.mutation.SetReviewerID(v)
-	return _u
-}
-
-// SetNillableReviewerID sets the "reviewer_id" field if the given value is not nil.
-func (_u *ReviewUpdateOne) SetNillableReviewerID(v *string) *ReviewUpdateOne {
-	if v != nil {
-		_u.SetReviewerID(*v)
-	}
-	return _u
-}
-
-// ClearReviewerID clears the value of the "reviewer_id" field.
-func (_u *ReviewUpdateOne) ClearReviewerID() *ReviewUpdateOne {
-	_u.mutation.ClearReviewerID()
 	return _u
 }
 
@@ -5056,11 +4792,6 @@ func (_u *ReviewUpdateOne) AddTasks(v ...*Task) *ReviewUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.AddTaskIDs(ids...)
-}
-
-// SetReviewer sets the "reviewer" edge to the User entity.
-func (_u *ReviewUpdateOne) SetReviewer(v *User) *ReviewUpdateOne {
-	return _u.SetReviewerID(v.ID)
 }
 
 // AddCommentIDs adds the "comments" edge to the Note entity by IDs.
@@ -5542,12 +5273,6 @@ func (_u *ReviewUpdateOne) RemoveTasks(v ...*Task) *ReviewUpdateOne {
 	return _u.RemoveTaskIDs(ids...)
 }
 
-// ClearReviewer clears the "reviewer" edge to the User entity.
-func (_u *ReviewUpdateOne) ClearReviewer() *ReviewUpdateOne {
-	_u.mutation.ClearReviewer()
-	return _u
-}
-
 // ClearComments clears all "comments" edges to the Note entity.
 func (_u *ReviewUpdateOne) ClearComments() *ReviewUpdateOne {
 	_u.mutation.ClearComments()
@@ -5919,29 +5644,11 @@ func (_u *ReviewUpdateOne) sqlSave(ctx context.Context) (_node *Review, err erro
 	if value, ok := _u.mutation.Title(); ok {
 		_spec.SetField(review.FieldTitle, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(review.FieldState, field.TypeString, value)
-	}
-	if _u.mutation.StateCleared() {
-		_spec.ClearField(review.FieldState, field.TypeString)
-	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(review.FieldStatus, field.TypeEnum, value)
 	}
 	if _u.mutation.StatusCleared() {
 		_spec.ClearField(review.FieldStatus, field.TypeEnum)
-	}
-	if value, ok := _u.mutation.Category(); ok {
-		_spec.SetField(review.FieldCategory, field.TypeString, value)
-	}
-	if _u.mutation.CategoryCleared() {
-		_spec.ClearField(review.FieldCategory, field.TypeString)
-	}
-	if value, ok := _u.mutation.Classification(); ok {
-		_spec.SetField(review.FieldClassification, field.TypeString, value)
-	}
-	if _u.mutation.ClassificationCleared() {
-		_spec.ClearField(review.FieldClassification, field.TypeString)
 	}
 	if value, ok := _u.mutation.Summary(); ok {
 		_spec.SetField(review.FieldSummary, field.TypeString, value)
@@ -5954,12 +5661,6 @@ func (_u *ReviewUpdateOne) sqlSave(ctx context.Context) (_node *Review, err erro
 	}
 	if _u.mutation.DetailsCleared() {
 		_spec.ClearField(review.FieldDetails, field.TypeString)
-	}
-	if value, ok := _u.mutation.Reporter(); ok {
-		_spec.SetField(review.FieldReporter, field.TypeString, value)
-	}
-	if _u.mutation.ReporterCleared() {
-		_spec.ClearField(review.FieldReporter, field.TypeString)
 	}
 	if value, ok := _u.mutation.Approved(); ok {
 		_spec.SetField(review.FieldApproved, field.TypeBool, value)
@@ -7083,35 +6784,6 @@ func (_u *ReviewUpdateOne) sqlSave(ctx context.Context) (_node *Review, err erro
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(task.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.ReviewerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   review.ReviewerTable,
-			Columns: []string{review.ReviewerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ReviewerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   review.ReviewerTable,
-			Columns: []string{review.ReviewerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

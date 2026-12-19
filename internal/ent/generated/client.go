@@ -26956,22 +26956,6 @@ func (c *ReviewClient) QueryTasks(_m *Review) *TaskQuery {
 	return query
 }
 
-// QueryReviewer queries the reviewer edge of a Review.
-func (c *ReviewClient) QueryReviewer(_m *Review) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(review.Table, review.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, review.ReviewerTable, review.ReviewerColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryComments queries the comments edge of a Review.
 func (c *ReviewClient) QueryComments(_m *Review) *NoteQuery {
 	query := (&NoteClient{config: c.config}).Query()
@@ -27587,22 +27571,6 @@ func (c *RiskClient) QueryEntities(_m *Risk) *EntityQuery {
 	return query
 }
 
-// QueryLegacyEntities queries the legacy_entities edge of a Risk.
-func (c *RiskClient) QueryLegacyEntities(_m *Risk) *EntityQuery {
-	query := (&EntityClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(risk.Table, risk.FieldID, id),
-			sqlgraph.To(entity.Table, entity.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, risk.LegacyEntitiesTable, risk.LegacyEntitiesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryScans queries the scans edge of a Risk.
 func (c *RiskClient) QueryScans(_m *Risk) *ScanQuery {
 	query := (&ScanClient{config: c.config}).Query()
@@ -27612,38 +27580,6 @@ func (c *RiskClient) QueryScans(_m *Risk) *ScanQuery {
 			sqlgraph.From(risk.Table, risk.FieldID, id),
 			sqlgraph.To(scan.Table, scan.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, risk.ScansTable, risk.ScansColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryStakeholder queries the stakeholder edge of a Risk.
-func (c *RiskClient) QueryStakeholder(_m *Risk) *GroupQuery {
-	query := (&GroupClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(risk.Table, risk.FieldID, id),
-			sqlgraph.To(group.Table, group.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, risk.StakeholderTable, risk.StakeholderColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryDelegate queries the delegate edge of a Risk.
-func (c *RiskClient) QueryDelegate(_m *Risk) *GroupQuery {
-	query := (&GroupClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(risk.Table, risk.FieldID, id),
-			sqlgraph.To(group.Table, group.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, risk.DelegateTable, risk.DelegateColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

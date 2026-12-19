@@ -202,11 +202,6 @@ func Email(v string) predicate.IdentityHolder {
 	return predicate.IdentityHolder(sql.FieldEQ(FieldEmail, v))
 }
 
-// AlternateEmail applies equality check predicate on the "alternate_email" field. It's identical to AlternateEmailEQ.
-func AlternateEmail(v string) predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldEQ(FieldAlternateEmail, v))
-}
-
 // PhoneNumber applies equality check predicate on the "phone_number" field. It's identical to PhoneNumberEQ.
 func PhoneNumber(v string) predicate.IdentityHolder {
 	return predicate.IdentityHolder(sql.FieldEQ(FieldPhoneNumber, v))
@@ -2150,81 +2145,6 @@ func EmailEqualFold(v string) predicate.IdentityHolder {
 // EmailContainsFold applies the ContainsFold predicate on the "email" field.
 func EmailContainsFold(v string) predicate.IdentityHolder {
 	return predicate.IdentityHolder(sql.FieldContainsFold(FieldEmail, v))
-}
-
-// AlternateEmailEQ applies the EQ predicate on the "alternate_email" field.
-func AlternateEmailEQ(v string) predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldEQ(FieldAlternateEmail, v))
-}
-
-// AlternateEmailNEQ applies the NEQ predicate on the "alternate_email" field.
-func AlternateEmailNEQ(v string) predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldNEQ(FieldAlternateEmail, v))
-}
-
-// AlternateEmailIn applies the In predicate on the "alternate_email" field.
-func AlternateEmailIn(vs ...string) predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldIn(FieldAlternateEmail, vs...))
-}
-
-// AlternateEmailNotIn applies the NotIn predicate on the "alternate_email" field.
-func AlternateEmailNotIn(vs ...string) predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldNotIn(FieldAlternateEmail, vs...))
-}
-
-// AlternateEmailGT applies the GT predicate on the "alternate_email" field.
-func AlternateEmailGT(v string) predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldGT(FieldAlternateEmail, v))
-}
-
-// AlternateEmailGTE applies the GTE predicate on the "alternate_email" field.
-func AlternateEmailGTE(v string) predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldGTE(FieldAlternateEmail, v))
-}
-
-// AlternateEmailLT applies the LT predicate on the "alternate_email" field.
-func AlternateEmailLT(v string) predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldLT(FieldAlternateEmail, v))
-}
-
-// AlternateEmailLTE applies the LTE predicate on the "alternate_email" field.
-func AlternateEmailLTE(v string) predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldLTE(FieldAlternateEmail, v))
-}
-
-// AlternateEmailContains applies the Contains predicate on the "alternate_email" field.
-func AlternateEmailContains(v string) predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldContains(FieldAlternateEmail, v))
-}
-
-// AlternateEmailHasPrefix applies the HasPrefix predicate on the "alternate_email" field.
-func AlternateEmailHasPrefix(v string) predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldHasPrefix(FieldAlternateEmail, v))
-}
-
-// AlternateEmailHasSuffix applies the HasSuffix predicate on the "alternate_email" field.
-func AlternateEmailHasSuffix(v string) predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldHasSuffix(FieldAlternateEmail, v))
-}
-
-// AlternateEmailIsNil applies the IsNil predicate on the "alternate_email" field.
-func AlternateEmailIsNil() predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldIsNull(FieldAlternateEmail))
-}
-
-// AlternateEmailNotNil applies the NotNil predicate on the "alternate_email" field.
-func AlternateEmailNotNil() predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldNotNull(FieldAlternateEmail))
-}
-
-// AlternateEmailEqualFold applies the EqualFold predicate on the "alternate_email" field.
-func AlternateEmailEqualFold(v string) predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldEqualFold(FieldAlternateEmail, v))
-}
-
-// AlternateEmailContainsFold applies the ContainsFold predicate on the "alternate_email" field.
-func AlternateEmailContainsFold(v string) predicate.IdentityHolder {
-	return predicate.IdentityHolder(sql.FieldContainsFold(FieldAlternateEmail, v))
 }
 
 // EmailAliasesIsNil applies the IsNil predicate on the "email_aliases" field.

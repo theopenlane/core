@@ -42,12 +42,12 @@ func createValidation() (input graphclient.CreateReviewInput, err error) {
 
 	state := cmd.Config.String("state")
 	if state != "" {
-		input.State = &state
+		input.ReviewStateName = &state
 	}
 
 	category := cmd.Config.String("category")
 	if category != "" {
-		input.Category = &category
+		input.ReviewKindName = &category
 	}
 
 	summary := cmd.Config.String("summary")

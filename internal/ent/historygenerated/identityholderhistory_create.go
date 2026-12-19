@@ -419,20 +419,6 @@ func (_c *IdentityHolderHistoryCreate) SetEmail(v string) *IdentityHolderHistory
 	return _c
 }
 
-// SetAlternateEmail sets the "alternate_email" field.
-func (_c *IdentityHolderHistoryCreate) SetAlternateEmail(v string) *IdentityHolderHistoryCreate {
-	_c.mutation.SetAlternateEmail(v)
-	return _c
-}
-
-// SetNillableAlternateEmail sets the "alternate_email" field if the given value is not nil.
-func (_c *IdentityHolderHistoryCreate) SetNillableAlternateEmail(v *string) *IdentityHolderHistoryCreate {
-	if v != nil {
-		_c.SetAlternateEmail(*v)
-	}
-	return _c
-}
-
 // SetEmailAliases sets the "email_aliases" field.
 func (_c *IdentityHolderHistoryCreate) SetEmailAliases(v []string) *IdentityHolderHistoryCreate {
 	_c.mutation.SetEmailAliases(v)
@@ -978,10 +964,6 @@ func (_c *IdentityHolderHistoryCreate) createSpec() (*IdentityHolderHistory, *sq
 	if value, ok := _c.mutation.Email(); ok {
 		_spec.SetField(identityholderhistory.FieldEmail, field.TypeString, value)
 		_node.Email = value
-	}
-	if value, ok := _c.mutation.AlternateEmail(); ok {
-		_spec.SetField(identityholderhistory.FieldAlternateEmail, field.TypeString, value)
-		_node.AlternateEmail = value
 	}
 	if value, ok := _c.mutation.EmailAliases(); ok {
 		_spec.SetField(identityholderhistory.FieldEmailAliases, field.TypeJSON, value)

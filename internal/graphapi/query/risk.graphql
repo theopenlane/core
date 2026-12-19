@@ -6,7 +6,6 @@ mutation CreateBulkCSVRisk ($input: Upload!) {
 			createdAt
 			createdBy
 			delegateGroupID
-			delegateID
 			delegateIdentityHolderID
 			delegateName
 			delegateUserID
@@ -50,7 +49,6 @@ mutation CreateBulkCSVRisk ($input: Upload!) {
 			sourceInstanceID
 			sourceKey
 			stakeholderGroupID
-			stakeholderID
 			stakeholderIdentityHolderID
 			stakeholderName
 			stakeholderUserID
@@ -60,11 +58,11 @@ mutation CreateBulkCSVRisk ($input: Upload!) {
 			updatedBy
 			updatedByImpersonator
 			workflowEligibleMarker
-			stakeholder {
+			stakeholderGroup {
 				id
 				name
 			}
-			delegate {
+			delegateGroup {
 				id
 				name
 			}
@@ -79,7 +77,6 @@ mutation CreateBulkRisk ($input: [CreateRiskInput!]) {
 			createdAt
 			createdBy
 			delegateGroupID
-			delegateID
 			delegateIdentityHolderID
 			delegateName
 			delegateUserID
@@ -123,7 +120,6 @@ mutation CreateBulkRisk ($input: [CreateRiskInput!]) {
 			sourceInstanceID
 			sourceKey
 			stakeholderGroupID
-			stakeholderID
 			stakeholderIdentityHolderID
 			stakeholderName
 			stakeholderUserID
@@ -133,11 +129,11 @@ mutation CreateBulkRisk ($input: [CreateRiskInput!]) {
 			updatedBy
 			updatedByImpersonator
 			workflowEligibleMarker
-			stakeholder {
+			stakeholderGroup {
 				id
 				name
 			}
-			delegate {
+			delegateGroup {
 				id
 				name
 			}
@@ -152,7 +148,6 @@ mutation CreateRisk ($input: CreateRiskInput!) {
 			createdAt
 			createdBy
 			delegateGroupID
-			delegateID
 			delegateIdentityHolderID
 			delegateName
 			delegateUserID
@@ -196,7 +191,6 @@ mutation CreateRisk ($input: CreateRiskInput!) {
 			sourceInstanceID
 			sourceKey
 			stakeholderGroupID
-			stakeholderID
 			stakeholderIdentityHolderID
 			stakeholderName
 			stakeholderUserID
@@ -238,11 +232,11 @@ mutation CreateRisk ($input: CreateRiskInput!) {
 					}
 				}
 			}
-			stakeholder {
+			stakeholderGroup {
 				id
 				name
 			}
-			delegate {
+			delegateGroup {
 				id
 				name
 			}
@@ -270,7 +264,6 @@ query GetAllRisks ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $or
 				createdAt
 				createdBy
 				delegateGroupID
-				delegateID
 				delegateIdentityHolderID
 				delegateName
 				delegateUserID
@@ -314,7 +307,6 @@ query GetAllRisks ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $or
 				sourceInstanceID
 				sourceKey
 				stakeholderGroupID
-				stakeholderID
 				stakeholderIdentityHolderID
 				stakeholderName
 				stakeholderUserID
@@ -356,11 +348,11 @@ query GetAllRisks ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $or
 						}
 					}
 				}
-				stakeholder {
+				stakeholderGroup {
 					id
 					name
 				}
-				delegate {
+				delegateGroup {
 					id
 					name
 				}
@@ -375,7 +367,6 @@ query GetRiskByID ($riskId: ID!) {
 		createdAt
 		createdBy
 		delegateGroupID
-		delegateID
 		delegateIdentityHolderID
 		delegateName
 		delegateUserID
@@ -419,7 +410,6 @@ query GetRiskByID ($riskId: ID!) {
 		sourceInstanceID
 		sourceKey
 		stakeholderGroupID
-		stakeholderID
 		stakeholderIdentityHolderID
 		stakeholderName
 		stakeholderUserID
@@ -461,11 +451,11 @@ query GetRiskByID ($riskId: ID!) {
 				}
 			}
 		}
-		stakeholder {
+		stakeholderGroup {
 			id
 			name
 		}
-		delegate {
+		delegateGroup {
 			id
 			name
 		}
@@ -487,7 +477,6 @@ query GetRisks ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $order
 				createdAt
 				createdBy
 				delegateGroupID
-				delegateID
 				delegateIdentityHolderID
 				delegateName
 				delegateUserID
@@ -531,7 +520,6 @@ query GetRisks ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $order
 				sourceInstanceID
 				sourceKey
 				stakeholderGroupID
-				stakeholderID
 				stakeholderIdentityHolderID
 				stakeholderName
 				stakeholderUserID
@@ -573,11 +561,11 @@ query GetRisks ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $order
 						}
 					}
 				}
-				stakeholder {
+				stakeholderGroup {
 					id
 					name
 				}
-				delegate {
+				delegateGroup {
 					id
 					name
 				}
@@ -593,7 +581,6 @@ mutation UpdateBulkRisk ($ids: [ID!]!, $input: UpdateRiskInput!) {
 			createdAt
 			createdBy
 			delegateGroupID
-			delegateID
 			delegateIdentityHolderID
 			delegateName
 			delegateUserID
@@ -637,7 +624,6 @@ mutation UpdateBulkRisk ($ids: [ID!]!, $input: UpdateRiskInput!) {
 			sourceInstanceID
 			sourceKey
 			stakeholderGroupID
-			stakeholderID
 			stakeholderIdentityHolderID
 			stakeholderName
 			stakeholderUserID
@@ -647,11 +633,11 @@ mutation UpdateBulkRisk ($ids: [ID!]!, $input: UpdateRiskInput!) {
 			updatedBy
 			updatedByImpersonator
 			workflowEligibleMarker
-			stakeholder {
+			stakeholderGroup {
 				id
 				name
 			}
-			delegate {
+			delegateGroup {
 				id
 				name
 			}
@@ -669,7 +655,6 @@ mutation UpdateRisk ($updateRiskId: ID!, $input: UpdateRiskInput!) {
 			createdAt
 			createdBy
 			delegateGroupID
-			delegateID
 			delegateIdentityHolderID
 			delegateName
 			delegateUserID
@@ -713,7 +698,6 @@ mutation UpdateRisk ($updateRiskId: ID!, $input: UpdateRiskInput!) {
 			sourceInstanceID
 			sourceKey
 			stakeholderGroupID
-			stakeholderID
 			stakeholderIdentityHolderID
 			stakeholderName
 			stakeholderUserID
@@ -755,11 +739,11 @@ mutation UpdateRisk ($updateRiskId: ID!, $input: UpdateRiskInput!) {
 					}
 				}
 			}
-			stakeholder {
+			stakeholderGroup {
 				id
 				name
 			}
-			delegate {
+			delegateGroup {
 				id
 				name
 			}

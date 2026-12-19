@@ -670,34 +670,6 @@ func (_c *RiskCreate) SetBusinessCostsJSON(v []interface{}) *RiskCreate {
 	return _c
 }
 
-// SetStakeholderID sets the "stakeholder_id" field.
-func (_c *RiskCreate) SetStakeholderID(v string) *RiskCreate {
-	_c.mutation.SetStakeholderID(v)
-	return _c
-}
-
-// SetNillableStakeholderID sets the "stakeholder_id" field if the given value is not nil.
-func (_c *RiskCreate) SetNillableStakeholderID(v *string) *RiskCreate {
-	if v != nil {
-		_c.SetStakeholderID(*v)
-	}
-	return _c
-}
-
-// SetDelegateID sets the "delegate_id" field.
-func (_c *RiskCreate) SetDelegateID(v string) *RiskCreate {
-	_c.mutation.SetDelegateID(v)
-	return _c
-}
-
-// SetNillableDelegateID sets the "delegate_id" field if the given value is not nil.
-func (_c *RiskCreate) SetNillableDelegateID(v *string) *RiskCreate {
-	if v != nil {
-		_c.SetDelegateID(*v)
-	}
-	return _c
-}
-
 // SetMitigatedAt sets the "mitigated_at" field.
 func (_c *RiskCreate) SetMitigatedAt(v models.DateTime) *RiskCreate {
 	_c.mutation.SetMitigatedAt(v)
@@ -1117,21 +1089,6 @@ func (_c *RiskCreate) AddEntities(v ...*Entity) *RiskCreate {
 	return _c.AddEntityIDs(ids...)
 }
 
-// AddLegacyEntityIDs adds the "legacy_entities" edge to the Entity entity by IDs.
-func (_c *RiskCreate) AddLegacyEntityIDs(ids ...string) *RiskCreate {
-	_c.mutation.AddLegacyEntityIDs(ids...)
-	return _c
-}
-
-// AddLegacyEntities adds the "legacy_entities" edges to the Entity entity.
-func (_c *RiskCreate) AddLegacyEntities(v ...*Entity) *RiskCreate {
-	ids := make([]string, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddLegacyEntityIDs(ids...)
-}
-
 // AddScanIDs adds the "scans" edge to the Scan entity by IDs.
 func (_c *RiskCreate) AddScanIDs(ids ...string) *RiskCreate {
 	_c.mutation.AddScanIDs(ids...)
@@ -1145,16 +1102,6 @@ func (_c *RiskCreate) AddScans(v ...*Scan) *RiskCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddScanIDs(ids...)
-}
-
-// SetStakeholder sets the "stakeholder" edge to the Group entity.
-func (_c *RiskCreate) SetStakeholder(v *Group) *RiskCreate {
-	return _c.SetStakeholderID(v.ID)
-}
-
-// SetDelegate sets the "delegate" edge to the Group entity.
-func (_c *RiskCreate) SetDelegate(v *Group) *RiskCreate {
-	return _c.SetDelegateID(v.ID)
 }
 
 // AddCommentIDs adds the "comments" edge to the Note entity by IDs.
@@ -2039,22 +1986,6 @@ func (_c *RiskCreate) createSpec() (*Risk, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.LegacyEntitiesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   risk.LegacyEntitiesTable,
-			Columns: []string{risk.LegacyEntitiesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entity.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
 	if nodes := _c.mutation.ScansIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -2069,40 +2000,6 @@ func (_c *RiskCreate) createSpec() (*Risk, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.StakeholderIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   risk.StakeholderTable,
-			Columns: []string{risk.StakeholderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.StakeholderID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.DelegateIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   risk.DelegateTable,
-			Columns: []string{risk.DelegateColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.DelegateID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.CommentsIDs(); len(nodes) > 0 {

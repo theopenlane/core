@@ -277,21 +277,6 @@ func Title(v string) predicate.Review {
 	return predicate.Review(sql.FieldEQ(FieldTitle, v))
 }
 
-// State applies equality check predicate on the "state" field. It's identical to StateEQ.
-func State(v string) predicate.Review {
-	return predicate.Review(sql.FieldEQ(FieldState, v))
-}
-
-// Category applies equality check predicate on the "category" field. It's identical to CategoryEQ.
-func Category(v string) predicate.Review {
-	return predicate.Review(sql.FieldEQ(FieldCategory, v))
-}
-
-// Classification applies equality check predicate on the "classification" field. It's identical to ClassificationEQ.
-func Classification(v string) predicate.Review {
-	return predicate.Review(sql.FieldEQ(FieldClassification, v))
-}
-
 // Summary applies equality check predicate on the "summary" field. It's identical to SummaryEQ.
 func Summary(v string) predicate.Review {
 	return predicate.Review(sql.FieldEQ(FieldSummary, v))
@@ -300,11 +285,6 @@ func Summary(v string) predicate.Review {
 // Details applies equality check predicate on the "details" field. It's identical to DetailsEQ.
 func Details(v string) predicate.Review {
 	return predicate.Review(sql.FieldEQ(FieldDetails, v))
-}
-
-// Reporter applies equality check predicate on the "reporter" field. It's identical to ReporterEQ.
-func Reporter(v string) predicate.Review {
-	return predicate.Review(sql.FieldEQ(FieldReporter, v))
 }
 
 // Approved applies equality check predicate on the "approved" field. It's identical to ApprovedEQ.
@@ -325,11 +305,6 @@ func ReportedAt(v models.DateTime) predicate.Review {
 // ApprovedAt applies equality check predicate on the "approved_at" field. It's identical to ApprovedAtEQ.
 func ApprovedAt(v models.DateTime) predicate.Review {
 	return predicate.Review(sql.FieldEQ(FieldApprovedAt, v))
-}
-
-// ReviewerID applies equality check predicate on the "reviewer_id" field. It's identical to ReviewerIDEQ.
-func ReviewerID(v string) predicate.Review {
-	return predicate.Review(sql.FieldEQ(FieldReviewerID, v))
 }
 
 // Source applies equality check predicate on the "source" field. It's identical to SourceEQ.
@@ -3362,81 +3337,6 @@ func TitleContainsFold(v string) predicate.Review {
 	return predicate.Review(sql.FieldContainsFold(FieldTitle, v))
 }
 
-// StateEQ applies the EQ predicate on the "state" field.
-func StateEQ(v string) predicate.Review {
-	return predicate.Review(sql.FieldEQ(FieldState, v))
-}
-
-// StateNEQ applies the NEQ predicate on the "state" field.
-func StateNEQ(v string) predicate.Review {
-	return predicate.Review(sql.FieldNEQ(FieldState, v))
-}
-
-// StateIn applies the In predicate on the "state" field.
-func StateIn(vs ...string) predicate.Review {
-	return predicate.Review(sql.FieldIn(FieldState, vs...))
-}
-
-// StateNotIn applies the NotIn predicate on the "state" field.
-func StateNotIn(vs ...string) predicate.Review {
-	return predicate.Review(sql.FieldNotIn(FieldState, vs...))
-}
-
-// StateGT applies the GT predicate on the "state" field.
-func StateGT(v string) predicate.Review {
-	return predicate.Review(sql.FieldGT(FieldState, v))
-}
-
-// StateGTE applies the GTE predicate on the "state" field.
-func StateGTE(v string) predicate.Review {
-	return predicate.Review(sql.FieldGTE(FieldState, v))
-}
-
-// StateLT applies the LT predicate on the "state" field.
-func StateLT(v string) predicate.Review {
-	return predicate.Review(sql.FieldLT(FieldState, v))
-}
-
-// StateLTE applies the LTE predicate on the "state" field.
-func StateLTE(v string) predicate.Review {
-	return predicate.Review(sql.FieldLTE(FieldState, v))
-}
-
-// StateContains applies the Contains predicate on the "state" field.
-func StateContains(v string) predicate.Review {
-	return predicate.Review(sql.FieldContains(FieldState, v))
-}
-
-// StateHasPrefix applies the HasPrefix predicate on the "state" field.
-func StateHasPrefix(v string) predicate.Review {
-	return predicate.Review(sql.FieldHasPrefix(FieldState, v))
-}
-
-// StateHasSuffix applies the HasSuffix predicate on the "state" field.
-func StateHasSuffix(v string) predicate.Review {
-	return predicate.Review(sql.FieldHasSuffix(FieldState, v))
-}
-
-// StateIsNil applies the IsNil predicate on the "state" field.
-func StateIsNil() predicate.Review {
-	return predicate.Review(sql.FieldIsNull(FieldState))
-}
-
-// StateNotNil applies the NotNil predicate on the "state" field.
-func StateNotNil() predicate.Review {
-	return predicate.Review(sql.FieldNotNull(FieldState))
-}
-
-// StateEqualFold applies the EqualFold predicate on the "state" field.
-func StateEqualFold(v string) predicate.Review {
-	return predicate.Review(sql.FieldEqualFold(FieldState, v))
-}
-
-// StateContainsFold applies the ContainsFold predicate on the "state" field.
-func StateContainsFold(v string) predicate.Review {
-	return predicate.Review(sql.FieldContainsFold(FieldState, v))
-}
-
 // StatusEQ applies the EQ predicate on the "status" field.
 func StatusEQ(v enums.ReviewStatus) predicate.Review {
 	vc := v
@@ -3475,156 +3375,6 @@ func StatusIsNil() predicate.Review {
 // StatusNotNil applies the NotNil predicate on the "status" field.
 func StatusNotNil() predicate.Review {
 	return predicate.Review(sql.FieldNotNull(FieldStatus))
-}
-
-// CategoryEQ applies the EQ predicate on the "category" field.
-func CategoryEQ(v string) predicate.Review {
-	return predicate.Review(sql.FieldEQ(FieldCategory, v))
-}
-
-// CategoryNEQ applies the NEQ predicate on the "category" field.
-func CategoryNEQ(v string) predicate.Review {
-	return predicate.Review(sql.FieldNEQ(FieldCategory, v))
-}
-
-// CategoryIn applies the In predicate on the "category" field.
-func CategoryIn(vs ...string) predicate.Review {
-	return predicate.Review(sql.FieldIn(FieldCategory, vs...))
-}
-
-// CategoryNotIn applies the NotIn predicate on the "category" field.
-func CategoryNotIn(vs ...string) predicate.Review {
-	return predicate.Review(sql.FieldNotIn(FieldCategory, vs...))
-}
-
-// CategoryGT applies the GT predicate on the "category" field.
-func CategoryGT(v string) predicate.Review {
-	return predicate.Review(sql.FieldGT(FieldCategory, v))
-}
-
-// CategoryGTE applies the GTE predicate on the "category" field.
-func CategoryGTE(v string) predicate.Review {
-	return predicate.Review(sql.FieldGTE(FieldCategory, v))
-}
-
-// CategoryLT applies the LT predicate on the "category" field.
-func CategoryLT(v string) predicate.Review {
-	return predicate.Review(sql.FieldLT(FieldCategory, v))
-}
-
-// CategoryLTE applies the LTE predicate on the "category" field.
-func CategoryLTE(v string) predicate.Review {
-	return predicate.Review(sql.FieldLTE(FieldCategory, v))
-}
-
-// CategoryContains applies the Contains predicate on the "category" field.
-func CategoryContains(v string) predicate.Review {
-	return predicate.Review(sql.FieldContains(FieldCategory, v))
-}
-
-// CategoryHasPrefix applies the HasPrefix predicate on the "category" field.
-func CategoryHasPrefix(v string) predicate.Review {
-	return predicate.Review(sql.FieldHasPrefix(FieldCategory, v))
-}
-
-// CategoryHasSuffix applies the HasSuffix predicate on the "category" field.
-func CategoryHasSuffix(v string) predicate.Review {
-	return predicate.Review(sql.FieldHasSuffix(FieldCategory, v))
-}
-
-// CategoryIsNil applies the IsNil predicate on the "category" field.
-func CategoryIsNil() predicate.Review {
-	return predicate.Review(sql.FieldIsNull(FieldCategory))
-}
-
-// CategoryNotNil applies the NotNil predicate on the "category" field.
-func CategoryNotNil() predicate.Review {
-	return predicate.Review(sql.FieldNotNull(FieldCategory))
-}
-
-// CategoryEqualFold applies the EqualFold predicate on the "category" field.
-func CategoryEqualFold(v string) predicate.Review {
-	return predicate.Review(sql.FieldEqualFold(FieldCategory, v))
-}
-
-// CategoryContainsFold applies the ContainsFold predicate on the "category" field.
-func CategoryContainsFold(v string) predicate.Review {
-	return predicate.Review(sql.FieldContainsFold(FieldCategory, v))
-}
-
-// ClassificationEQ applies the EQ predicate on the "classification" field.
-func ClassificationEQ(v string) predicate.Review {
-	return predicate.Review(sql.FieldEQ(FieldClassification, v))
-}
-
-// ClassificationNEQ applies the NEQ predicate on the "classification" field.
-func ClassificationNEQ(v string) predicate.Review {
-	return predicate.Review(sql.FieldNEQ(FieldClassification, v))
-}
-
-// ClassificationIn applies the In predicate on the "classification" field.
-func ClassificationIn(vs ...string) predicate.Review {
-	return predicate.Review(sql.FieldIn(FieldClassification, vs...))
-}
-
-// ClassificationNotIn applies the NotIn predicate on the "classification" field.
-func ClassificationNotIn(vs ...string) predicate.Review {
-	return predicate.Review(sql.FieldNotIn(FieldClassification, vs...))
-}
-
-// ClassificationGT applies the GT predicate on the "classification" field.
-func ClassificationGT(v string) predicate.Review {
-	return predicate.Review(sql.FieldGT(FieldClassification, v))
-}
-
-// ClassificationGTE applies the GTE predicate on the "classification" field.
-func ClassificationGTE(v string) predicate.Review {
-	return predicate.Review(sql.FieldGTE(FieldClassification, v))
-}
-
-// ClassificationLT applies the LT predicate on the "classification" field.
-func ClassificationLT(v string) predicate.Review {
-	return predicate.Review(sql.FieldLT(FieldClassification, v))
-}
-
-// ClassificationLTE applies the LTE predicate on the "classification" field.
-func ClassificationLTE(v string) predicate.Review {
-	return predicate.Review(sql.FieldLTE(FieldClassification, v))
-}
-
-// ClassificationContains applies the Contains predicate on the "classification" field.
-func ClassificationContains(v string) predicate.Review {
-	return predicate.Review(sql.FieldContains(FieldClassification, v))
-}
-
-// ClassificationHasPrefix applies the HasPrefix predicate on the "classification" field.
-func ClassificationHasPrefix(v string) predicate.Review {
-	return predicate.Review(sql.FieldHasPrefix(FieldClassification, v))
-}
-
-// ClassificationHasSuffix applies the HasSuffix predicate on the "classification" field.
-func ClassificationHasSuffix(v string) predicate.Review {
-	return predicate.Review(sql.FieldHasSuffix(FieldClassification, v))
-}
-
-// ClassificationIsNil applies the IsNil predicate on the "classification" field.
-func ClassificationIsNil() predicate.Review {
-	return predicate.Review(sql.FieldIsNull(FieldClassification))
-}
-
-// ClassificationNotNil applies the NotNil predicate on the "classification" field.
-func ClassificationNotNil() predicate.Review {
-	return predicate.Review(sql.FieldNotNull(FieldClassification))
-}
-
-// ClassificationEqualFold applies the EqualFold predicate on the "classification" field.
-func ClassificationEqualFold(v string) predicate.Review {
-	return predicate.Review(sql.FieldEqualFold(FieldClassification, v))
-}
-
-// ClassificationContainsFold applies the ContainsFold predicate on the "classification" field.
-func ClassificationContainsFold(v string) predicate.Review {
-	return predicate.Review(sql.FieldContainsFold(FieldClassification, v))
 }
 
 // SummaryEQ applies the EQ predicate on the "summary" field.
@@ -3775,81 +3525,6 @@ func DetailsEqualFold(v string) predicate.Review {
 // DetailsContainsFold applies the ContainsFold predicate on the "details" field.
 func DetailsContainsFold(v string) predicate.Review {
 	return predicate.Review(sql.FieldContainsFold(FieldDetails, v))
-}
-
-// ReporterEQ applies the EQ predicate on the "reporter" field.
-func ReporterEQ(v string) predicate.Review {
-	return predicate.Review(sql.FieldEQ(FieldReporter, v))
-}
-
-// ReporterNEQ applies the NEQ predicate on the "reporter" field.
-func ReporterNEQ(v string) predicate.Review {
-	return predicate.Review(sql.FieldNEQ(FieldReporter, v))
-}
-
-// ReporterIn applies the In predicate on the "reporter" field.
-func ReporterIn(vs ...string) predicate.Review {
-	return predicate.Review(sql.FieldIn(FieldReporter, vs...))
-}
-
-// ReporterNotIn applies the NotIn predicate on the "reporter" field.
-func ReporterNotIn(vs ...string) predicate.Review {
-	return predicate.Review(sql.FieldNotIn(FieldReporter, vs...))
-}
-
-// ReporterGT applies the GT predicate on the "reporter" field.
-func ReporterGT(v string) predicate.Review {
-	return predicate.Review(sql.FieldGT(FieldReporter, v))
-}
-
-// ReporterGTE applies the GTE predicate on the "reporter" field.
-func ReporterGTE(v string) predicate.Review {
-	return predicate.Review(sql.FieldGTE(FieldReporter, v))
-}
-
-// ReporterLT applies the LT predicate on the "reporter" field.
-func ReporterLT(v string) predicate.Review {
-	return predicate.Review(sql.FieldLT(FieldReporter, v))
-}
-
-// ReporterLTE applies the LTE predicate on the "reporter" field.
-func ReporterLTE(v string) predicate.Review {
-	return predicate.Review(sql.FieldLTE(FieldReporter, v))
-}
-
-// ReporterContains applies the Contains predicate on the "reporter" field.
-func ReporterContains(v string) predicate.Review {
-	return predicate.Review(sql.FieldContains(FieldReporter, v))
-}
-
-// ReporterHasPrefix applies the HasPrefix predicate on the "reporter" field.
-func ReporterHasPrefix(v string) predicate.Review {
-	return predicate.Review(sql.FieldHasPrefix(FieldReporter, v))
-}
-
-// ReporterHasSuffix applies the HasSuffix predicate on the "reporter" field.
-func ReporterHasSuffix(v string) predicate.Review {
-	return predicate.Review(sql.FieldHasSuffix(FieldReporter, v))
-}
-
-// ReporterIsNil applies the IsNil predicate on the "reporter" field.
-func ReporterIsNil() predicate.Review {
-	return predicate.Review(sql.FieldIsNull(FieldReporter))
-}
-
-// ReporterNotNil applies the NotNil predicate on the "reporter" field.
-func ReporterNotNil() predicate.Review {
-	return predicate.Review(sql.FieldNotNull(FieldReporter))
-}
-
-// ReporterEqualFold applies the EqualFold predicate on the "reporter" field.
-func ReporterEqualFold(v string) predicate.Review {
-	return predicate.Review(sql.FieldEqualFold(FieldReporter, v))
-}
-
-// ReporterContainsFold applies the ContainsFold predicate on the "reporter" field.
-func ReporterContainsFold(v string) predicate.Review {
-	return predicate.Review(sql.FieldContainsFold(FieldReporter, v))
 }
 
 // ApprovedEQ applies the EQ predicate on the "approved" field.
@@ -4020,81 +3695,6 @@ func ApprovedAtIsNil() predicate.Review {
 // ApprovedAtNotNil applies the NotNil predicate on the "approved_at" field.
 func ApprovedAtNotNil() predicate.Review {
 	return predicate.Review(sql.FieldNotNull(FieldApprovedAt))
-}
-
-// ReviewerIDEQ applies the EQ predicate on the "reviewer_id" field.
-func ReviewerIDEQ(v string) predicate.Review {
-	return predicate.Review(sql.FieldEQ(FieldReviewerID, v))
-}
-
-// ReviewerIDNEQ applies the NEQ predicate on the "reviewer_id" field.
-func ReviewerIDNEQ(v string) predicate.Review {
-	return predicate.Review(sql.FieldNEQ(FieldReviewerID, v))
-}
-
-// ReviewerIDIn applies the In predicate on the "reviewer_id" field.
-func ReviewerIDIn(vs ...string) predicate.Review {
-	return predicate.Review(sql.FieldIn(FieldReviewerID, vs...))
-}
-
-// ReviewerIDNotIn applies the NotIn predicate on the "reviewer_id" field.
-func ReviewerIDNotIn(vs ...string) predicate.Review {
-	return predicate.Review(sql.FieldNotIn(FieldReviewerID, vs...))
-}
-
-// ReviewerIDGT applies the GT predicate on the "reviewer_id" field.
-func ReviewerIDGT(v string) predicate.Review {
-	return predicate.Review(sql.FieldGT(FieldReviewerID, v))
-}
-
-// ReviewerIDGTE applies the GTE predicate on the "reviewer_id" field.
-func ReviewerIDGTE(v string) predicate.Review {
-	return predicate.Review(sql.FieldGTE(FieldReviewerID, v))
-}
-
-// ReviewerIDLT applies the LT predicate on the "reviewer_id" field.
-func ReviewerIDLT(v string) predicate.Review {
-	return predicate.Review(sql.FieldLT(FieldReviewerID, v))
-}
-
-// ReviewerIDLTE applies the LTE predicate on the "reviewer_id" field.
-func ReviewerIDLTE(v string) predicate.Review {
-	return predicate.Review(sql.FieldLTE(FieldReviewerID, v))
-}
-
-// ReviewerIDContains applies the Contains predicate on the "reviewer_id" field.
-func ReviewerIDContains(v string) predicate.Review {
-	return predicate.Review(sql.FieldContains(FieldReviewerID, v))
-}
-
-// ReviewerIDHasPrefix applies the HasPrefix predicate on the "reviewer_id" field.
-func ReviewerIDHasPrefix(v string) predicate.Review {
-	return predicate.Review(sql.FieldHasPrefix(FieldReviewerID, v))
-}
-
-// ReviewerIDHasSuffix applies the HasSuffix predicate on the "reviewer_id" field.
-func ReviewerIDHasSuffix(v string) predicate.Review {
-	return predicate.Review(sql.FieldHasSuffix(FieldReviewerID, v))
-}
-
-// ReviewerIDIsNil applies the IsNil predicate on the "reviewer_id" field.
-func ReviewerIDIsNil() predicate.Review {
-	return predicate.Review(sql.FieldIsNull(FieldReviewerID))
-}
-
-// ReviewerIDNotNil applies the NotNil predicate on the "reviewer_id" field.
-func ReviewerIDNotNil() predicate.Review {
-	return predicate.Review(sql.FieldNotNull(FieldReviewerID))
-}
-
-// ReviewerIDEqualFold applies the EqualFold predicate on the "reviewer_id" field.
-func ReviewerIDEqualFold(v string) predicate.Review {
-	return predicate.Review(sql.FieldEqualFold(FieldReviewerID, v))
-}
-
-// ReviewerIDContainsFold applies the ContainsFold predicate on the "reviewer_id" field.
-func ReviewerIDContainsFold(v string) predicate.Review {
-	return predicate.Review(sql.FieldContainsFold(FieldReviewerID, v))
 }
 
 // SourceEQ applies the EQ predicate on the "source" field.
@@ -4949,29 +4549,6 @@ func HasTasks() predicate.Review {
 func HasTasksWith(preds ...predicate.Task) predicate.Review {
 	return predicate.Review(func(s *sql.Selector) {
 		step := newTasksStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasReviewer applies the HasEdge predicate on the "reviewer" edge.
-func HasReviewer() predicate.Review {
-	return predicate.Review(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, ReviewerTable, ReviewerColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasReviewerWith applies the HasEdge predicate on the "reviewer" edge with a given conditions (other predicates).
-func HasReviewerWith(preds ...predicate.User) predicate.Review {
-	return predicate.Review(func(s *sql.Selector) {
-		step := newReviewerStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -1,4 +1,4 @@
-h1:CCP40ViPm1ITYgezMPFYbpyFm3/EEOb+v/NUYggskqI=
+h1:PaC5/fOETb1ks2Yh5cUFSVkfE+dNuJtPa+H4iWnvI6w=
 20260809191420_init.sql h1:ObM5szvl8p6UZgYQ950JUsGmmDrA6j3EN3HAeEXJc4w=
 20260809191425_init_history.sql h1:MqbWdqJijxlm1/ZFPqqkTgDz71pC6D4+fCSUCteBwKc=
 20260824131122_drop_scheduledjob_scheduledjobrun_jobresult_jobrunnerregistrationtoken_jobrunnertoken_jobrunner_jobtemplate.sql h1:CVj3t5qSt3lvOvUKqL8Hwxa3Vq/3SJ44BrGrLz85Jk4=
@@ -69,3 +69,5 @@ h1:CCP40ViPm1ITYgezMPFYbpyFm3/EEOb+v/NUYggskqI=
 20261213182513_usagelimitsandworkflows_history.sql h1:eCRwbdGg3tpv8Gfs+DJjotmDK9Nhm9Yd7LG2C1t6c5A=
 20261215082558_oauthuserfields.sql h1:sfGTR4oMtjCtlxCqsn01milSm1Jj5xTambcSSANkPvQ=
 20261215082605_oauthuserfields_history.sql h1:p+QtPIJGHUjKGcK7T+bg7mBBDAq6Gw3HXqiu2G0caxw=
+20261218212605_remove_deprecations.sql h1:Jk2Qv+gwCAS6jhN3dzbOzDhmJksaxHYJ2Q8aAt6iS/0=
+20261218212630_remove_deprecations_history.sql h1:ZyPs4F2MvtlIId6msSozHB5vZGZq5qpgsjKE7x9G3mA=

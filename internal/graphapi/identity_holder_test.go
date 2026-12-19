@@ -330,7 +330,7 @@ func TestMutationCreateIdentityHolder(t *testing.T) {
 			request: testclient.CreateIdentityHolderInput{
 				FullName:           gofakeit.Name(),
 				Email:              gofakeit.Email(),
-				AlternateEmail:     new(gofakeit.Email()),
+				EmailAliases:       []string{gofakeit.Email()},
 				PhoneNumber:        new(gofakeit.Phone()),
 				Title:              new(gofakeit.JobTitle()),
 				Department:         new(gofakeit.JobDescriptor()),
@@ -448,8 +448,8 @@ func TestMutationCreateIdentityHolder(t *testing.T) {
 				assert.Check(t, is.Equal(*tc.request.PhoneNumber, *ih.PhoneNumber))
 			}
 
-			if tc.request.AlternateEmail != nil {
-				assert.Check(t, is.Equal(*tc.request.AlternateEmail, *ih.AlternateEmail))
+			if tc.request.EmailAliases != nil {
+				assert.DeepEqual(t, tc.request.EmailAliases, ih.EmailAliases)
 			}
 
 			// defaults

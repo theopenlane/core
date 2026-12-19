@@ -82,8 +82,6 @@ const (
 	FieldFullName = "full_name"
 	// FieldEmail holds the string denoting the email field in the database.
 	FieldEmail = "email"
-	// FieldAlternateEmail holds the string denoting the alternate_email field in the database.
-	FieldAlternateEmail = "alternate_email"
 	// FieldEmailAliases holds the string denoting the email_aliases field in the database.
 	FieldEmailAliases = "email_aliases"
 	// FieldPhoneNumber holds the string denoting the phone_number field in the database.
@@ -158,7 +156,6 @@ var Columns = []string{
 	FieldWorkflowEligibleMarker,
 	FieldFullName,
 	FieldEmail,
-	FieldAlternateEmail,
 	FieldEmailAliases,
 	FieldPhoneNumber,
 	FieldIsOpenlaneUser,
@@ -408,11 +405,6 @@ func ByFullName(opts ...sql.OrderTermOption) OrderOption {
 // ByEmail orders the results by the email field.
 func ByEmail(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEmail, opts...).ToFunc()
-}
-
-// ByAlternateEmail orders the results by the alternate_email field.
-func ByAlternateEmail(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAlternateEmail, opts...).ToFunc()
 }
 
 // ByPhoneNumber orders the results by the phone_number field.

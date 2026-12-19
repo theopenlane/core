@@ -509,26 +509,6 @@ func (_u *IdentityHolderUpdate) SetNillableEmail(v *string) *IdentityHolderUpdat
 	return _u
 }
 
-// SetAlternateEmail sets the "alternate_email" field.
-func (_u *IdentityHolderUpdate) SetAlternateEmail(v string) *IdentityHolderUpdate {
-	_u.mutation.SetAlternateEmail(v)
-	return _u
-}
-
-// SetNillableAlternateEmail sets the "alternate_email" field if the given value is not nil.
-func (_u *IdentityHolderUpdate) SetNillableAlternateEmail(v *string) *IdentityHolderUpdate {
-	if v != nil {
-		_u.SetAlternateEmail(*v)
-	}
-	return _u
-}
-
-// ClearAlternateEmail clears the value of the "alternate_email" field.
-func (_u *IdentityHolderUpdate) ClearAlternateEmail() *IdentityHolderUpdate {
-	_u.mutation.ClearAlternateEmail()
-	return _u
-}
-
 // SetEmailAliases sets the "email_aliases" field.
 func (_u *IdentityHolderUpdate) SetEmailAliases(v []string) *IdentityHolderUpdate {
 	_u.mutation.SetEmailAliases(v)
@@ -1731,11 +1711,6 @@ func (_u *IdentityHolderUpdate) check() error {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`generated: validator failed for field "IdentityHolder.email": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.AlternateEmail(); ok {
-		if err := identityholder.AlternateEmailValidator(v); err != nil {
-			return &ValidationError{Name: "alternate_email", err: fmt.Errorf(`generated: validator failed for field "IdentityHolder.alternate_email": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.EmailAliases(); ok {
 		if err := identityholder.EmailAliasesValidator(v); err != nil {
 			return &ValidationError{Name: "email_aliases", err: fmt.Errorf(`generated: validator failed for field "IdentityHolder.email_aliases": %w`, err)}
@@ -1900,12 +1875,6 @@ func (_u *IdentityHolderUpdate) sqlSave(ctx context.Context) (_node int, err err
 	}
 	if value, ok := _u.mutation.Email(); ok {
 		_spec.SetField(identityholder.FieldEmail, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.AlternateEmail(); ok {
-		_spec.SetField(identityholder.FieldAlternateEmail, field.TypeString, value)
-	}
-	if _u.mutation.AlternateEmailCleared() {
-		_spec.ClearField(identityholder.FieldAlternateEmail, field.TypeString)
 	}
 	if value, ok := _u.mutation.EmailAliases(); ok {
 		_spec.SetField(identityholder.FieldEmailAliases, field.TypeJSON, value)
@@ -3582,26 +3551,6 @@ func (_u *IdentityHolderUpdateOne) SetNillableEmail(v *string) *IdentityHolderUp
 	return _u
 }
 
-// SetAlternateEmail sets the "alternate_email" field.
-func (_u *IdentityHolderUpdateOne) SetAlternateEmail(v string) *IdentityHolderUpdateOne {
-	_u.mutation.SetAlternateEmail(v)
-	return _u
-}
-
-// SetNillableAlternateEmail sets the "alternate_email" field if the given value is not nil.
-func (_u *IdentityHolderUpdateOne) SetNillableAlternateEmail(v *string) *IdentityHolderUpdateOne {
-	if v != nil {
-		_u.SetAlternateEmail(*v)
-	}
-	return _u
-}
-
-// ClearAlternateEmail clears the value of the "alternate_email" field.
-func (_u *IdentityHolderUpdateOne) ClearAlternateEmail() *IdentityHolderUpdateOne {
-	_u.mutation.ClearAlternateEmail()
-	return _u
-}
-
 // SetEmailAliases sets the "email_aliases" field.
 func (_u *IdentityHolderUpdateOne) SetEmailAliases(v []string) *IdentityHolderUpdateOne {
 	_u.mutation.SetEmailAliases(v)
@@ -4817,11 +4766,6 @@ func (_u *IdentityHolderUpdateOne) check() error {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`generated: validator failed for field "IdentityHolder.email": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.AlternateEmail(); ok {
-		if err := identityholder.AlternateEmailValidator(v); err != nil {
-			return &ValidationError{Name: "alternate_email", err: fmt.Errorf(`generated: validator failed for field "IdentityHolder.alternate_email": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.EmailAliases(); ok {
 		if err := identityholder.EmailAliasesValidator(v); err != nil {
 			return &ValidationError{Name: "email_aliases", err: fmt.Errorf(`generated: validator failed for field "IdentityHolder.email_aliases": %w`, err)}
@@ -5003,12 +4947,6 @@ func (_u *IdentityHolderUpdateOne) sqlSave(ctx context.Context) (_node *Identity
 	}
 	if value, ok := _u.mutation.Email(); ok {
 		_spec.SetField(identityholder.FieldEmail, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.AlternateEmail(); ok {
-		_spec.SetField(identityholder.FieldAlternateEmail, field.TypeString, value)
-	}
-	if _u.mutation.AlternateEmailCleared() {
-		_spec.ClearField(identityholder.FieldAlternateEmail, field.TypeString)
 	}
 	if value, ok := _u.mutation.EmailAliases(); ok {
 		_spec.SetField(identityholder.FieldEmailAliases, field.TypeJSON, value)

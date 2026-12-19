@@ -46,7 +46,7 @@ func (r *mutationResolver) initTestEmailState(ctx context.Context, input model.S
 		return nil, rout.NewMissingRequiredFieldError("campaignID")
 	}
 
-	if len(input.Emails) == 0 && len(input.Recipients) == 0 {
+	if len(input.Recipients) == 0 {
 		return nil, rout.NewMissingRequiredFieldError("recipients")
 	}
 
@@ -103,16 +103,11 @@ func (r *mutationResolver) initTestEmailState(ctx context.Context, input model.S
 	}, nil
 }
 
-// dedupeTestRecipients merges the deprecated emails list with recipients, trims whitespace, drops blanks,
-// and case-insensitively dedupes by email, returning the send list and the count removed
+// dedupeTestRecipients ignores blank addresses and compares trimmed emails case-insensitively.
 func dedupeTestRecipients(input model.SendCampaignTestEmailInput) ([]emaildef.CampaignTestRecipient, int) {
-	requested := lo.Map(input.Emails, func(email string, _ int) emaildef.CampaignTestRecipient {
-		return emaildef.CampaignTestRecipient{TestEmail: email}
-	})
-
-	requested = append(requested, lo.Map(input.Recipients, func(r *model.CampaignTestRecipientInput, _ int) emaildef.CampaignTestRecipient {
+	requested := lo.Map(input.Recipients, func(r *model.CampaignTestRecipientInput, _ int) emaildef.CampaignTestRecipient {
 		return emaildef.CampaignTestRecipient{TestEmail: r.Email, TestFirstName: lo.FromPtr(r.FirstName), TestLastName: lo.FromPtr(r.LastName)}
-	})...)
+	})
 
 	trimmed := lo.FilterMap(requested, func(r emaildef.CampaignTestRecipient, _ int) (emaildef.CampaignTestRecipient, bool) {
 		r.TestEmail = strings.TrimSpace(r.TestEmail)
