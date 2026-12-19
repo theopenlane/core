@@ -2771,7 +2771,7 @@ func TestQueryControlsGroupBy(t *testing.T) {
 	ids := []string{controls[0].ID, controls[1].ID}
 	t.Cleanup(func() {
 		(&th.Cleanup[*generated.ControlDeleteOne]{
-			Client: suite.Client.DB,
+			Client: suite.Client.DB.Control,
 			IDs:    ids,
 		}).MustDelete(ctx, t)
 	})
