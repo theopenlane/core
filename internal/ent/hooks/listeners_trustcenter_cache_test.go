@@ -260,11 +260,6 @@ func TestHandleControlMutationGalaSkips(t *testing.T) {
 			name:    "create without a visibility",
 			payload: entityops.MutationPayload{Operation: entityops.OpCreate},
 		},
-		{
-			name:    "update on a control without an owner",
-			row:     json.RawMessage(`{"is_trust_center_control":true}`),
-			payload: entityops.MutationPayload{Operation: entityops.OpUpdateOne},
-		},
 	}
 
 	for _, tt := range tests {

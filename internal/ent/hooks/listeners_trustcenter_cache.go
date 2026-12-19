@@ -297,7 +297,10 @@ func trustCenterControlCacheListener() entityops.MutationListener {
 			control.FieldCategory,
 			control.FieldRefCode,
 		},
-		RowMatch:    []entityops.FieldMatch{{Field: control.FieldIsTrustCenterControl, In: []string{"true"}}},
+		RowMatch: []entityops.FieldMatch{
+			{Field: control.FieldIsTrustCenterControl, In: []string{"true"}},
+			{Field: control.FieldOwnerID, In: []string{""}, Negate: true},
+		},
 		ContextKeys: trustCenterSoftDeleteKeys,
 		Handle:      handleControlMutationGala,
 	}
@@ -327,9 +330,6 @@ func handleControlMutationGala(inv entityops.Invocation, payload entityops.Mutat
 	}
 
 	ownerID, _ := fields[control.FieldOwnerID].(string)
-	if ownerID == "" {
-		return nil
-	}
 
 	trustCenterIDs, err := inv.Client.TrustCenter.Query().
 		Where(trustcenter.OwnerID(ownerID)).
