@@ -9,7 +9,7 @@ import (
 	"github.com/theopenlane/iam/fgax"
 
 	"github.com/theopenlane/core/common/enums"
-	fgamodel "github.com/theopenlane/core/v2/fga/model"
+	"github.com/theopenlane/core/common/fgascopes"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/intercept"
 	"github.com/theopenlane/core/v2/internal/ent/generated/privacy"
@@ -74,12 +74,7 @@ func DenyIfOAuthAppMissingReadScope() privacy.QueryRule {
 // checkOAuthAppScope denies unless the grant's service subject holds relation on the organization
 // a relation outside the scope model can't be granted, so it always denies
 func checkOAuthAppScope(ctx context.Context, g oauthserver.CallerGrant, relation string) error {
-	scopeSet, err := fgamodel.DefaultServiceScopeSet()
-	if err != nil {
-		return err
-	}
-
-	if _, ok := scopeSet[relation]; !ok {
+	if !fgascopes.IsServiceScope(relation) {
 		return privacy.Denyf("%w: %s", ErrOAuthAppScopeMissing, relation)
 	}
 

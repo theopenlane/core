@@ -7,10 +7,10 @@ import (
 	"testing"
 
 	echo "github.com/theopenlane/echox"
+	"github.com/theopenlane/echox/middleware/clientip"
 
 	coreconfig "github.com/theopenlane/core/v2/config"
 	serverconfig "github.com/theopenlane/core/v2/internal/httpserve/config"
-	"github.com/theopenlane/core/v2/pkg/middleware/clientip"
 	"github.com/theopenlane/core/v2/pkg/middleware/ratelimit"
 )
 

@@ -384,6 +384,8 @@ func TestOAuthAppRemovedFromConfig(t *testing.T) {
 	assert.Check(t, out.Active)
 	assert.Check(t, is.Equal(testMCPResource, out.Aud))
 	assert.Check(t, is.Equal(client.ID, out.ClientID))
+	assert.Check(t, is.Equal(user.ID, out.Sub))
+	assert.Check(t, is.Equal(user.OrganizationID, out.OrganizationID))
 
 	removed := &handlers.Handler{
 		DBClient:    suite.db,

@@ -145,6 +145,8 @@ tasks:
     env:
       GOFLAGS: "{{.GO_INLINE_FLAG}}"
     cmds:
+      # roles.fga feeds the ent schema through fgascopes, so refresh it first
+      - task: fga:generate:scopes
       - task: generate:ent:smart
       - task: generate:graphql:smart
 
@@ -159,6 +161,7 @@ tasks:
       - internal/ent/generate/templates/**/*
       - internal/ent/taskrules/**/*.go
       - common/enums/**/*.go
+      - common/fgascopes/**/*.go
       - fga/generate/schemaparse/**/*.go
       - exclude: '**/*_test.go'
     generates:
@@ -231,6 +234,7 @@ tasks:
     sources:
       - internal/httpserve/**/*.go
       - common/openapi/*.go
+      - common/fgascopes/*.go
       - exclude: internal/httpserve/**/*_test.go
     generates:
       - internal/httpserve/specs/openlane.openapi.json

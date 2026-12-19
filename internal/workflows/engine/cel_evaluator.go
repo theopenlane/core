@@ -6,9 +6,9 @@ import (
 	"fmt"
 
 	"cel.dev/cel-go/cel"
+	"github.com/theopenlane/celx"
 
 	"github.com/theopenlane/core/v2/internal/workflows"
-	"github.com/theopenlane/core/v2/pkg/celx"
 )
 
 // CELEvaluator handles CEL expression compilation and evaluation with caching

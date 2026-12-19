@@ -7,8 +7,8 @@ import (
 	"time"
 
 	echo "github.com/theopenlane/echox"
+	"github.com/theopenlane/echox/middleware/clientip"
 
-	"github.com/theopenlane/core/v2/pkg/middleware/clientip"
 	"github.com/theopenlane/core/v2/pkg/middleware/ratelimit"
 )
 

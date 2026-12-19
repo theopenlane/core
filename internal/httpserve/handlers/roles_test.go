@@ -13,6 +13,7 @@ import (
 	"github.com/theopenlane/iam/fgax"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/fgascopes"
 	models "github.com/theopenlane/core/common/openapi"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"gotest.tools/v3/assert"
@@ -38,12 +39,12 @@ func TestOrganizationRolesHandler(t *testing.T) {
 	assert.Check(t, is.Equal(http.StatusOK, recorder.Code))
 	assert.Check(t, out.Success)
 
-	assert.Check(t, is.Contains(out.Roles, models.OrganizationRole{
+	assert.Check(t, is.Contains(out.Roles, fgascopes.OrganizationRole{
 		ID:          "policy_manager",
 		Name:        "Policy Manager",
 		Description: "Manage all policies and procedures",
 	}))
-	assert.Check(t, is.Contains(out.Roles, models.OrganizationRole{
+	assert.Check(t, is.Contains(out.Roles, fgascopes.OrganizationRole{
 		ID:          "risk_manager",
 		Name:        "Risk Manager",
 		Description: "Manage risks, vulnerabilities, findings, and remediation",
@@ -300,7 +301,7 @@ func TestAccountRolesMeHandler(t *testing.T) {
 	assert.Check(t, is.Equal(http.StatusOK, recorder.Code))
 	assert.Check(t, out.Success)
 	assert.Check(t, is.DeepEqual(suite.testUser1.OrganizationID, out.OrganizationID))
-	expectedRoles := []models.OrganizationRole{
+	expectedRoles := []fgascopes.OrganizationRole{
 		{
 			ID:          "policy_manager",
 			Name:        "Policy Manager",
