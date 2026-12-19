@@ -16,6 +16,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	access "github.com/theopenlane/core/v2/internal/ent/privacy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
@@ -255,6 +256,11 @@ func EnsureObjectInOrganization(ctx context.Context, m ent.Mutation, objectType,
 	}
 
 	query := "SELECT EXISTS (SELECT 1 FROM " + tableName + " WHERE id = $1 and (owner_id = $2))"
+
+	// trust center documents have no owner of their own, their organization is the owner of their trust center
+	if tableName == trustcenterdoc.Table {
+		query = "SELECT EXISTS (SELECT 1 FROM " + trustcenterdoc.Table + " d JOIN " + trustcenter.Table + " t ON t.id = d." + trustcenterdoc.FieldTrustCenterID + " WHERE d.id = $1 and (t." + trustcenter.FieldOwnerID + " = $2))"
+	}
 
 	var rows sql.Rows
 	if err := mut.Client().Driver().Query(ctx, query, []any{objectID, orgID}, &rows); err != nil {

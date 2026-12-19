@@ -15,6 +15,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgrantdocumenthistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgranthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/actionplanhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmentpolicyhistory"
@@ -98,6 +100,8 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
+	TypeAccessGrantDocumentHistory         = "AccessGrantDocumentHistory"
+	TypeAccessGrantHistory                 = "AccessGrantHistory"
 	TypeActionPlanHistory                  = "ActionPlanHistory"
 	TypeAssessmentHistory                  = "AssessmentHistory"
 	TypeAssessmentPolicyHistory            = "AssessmentPolicyHistory"
@@ -169,6 +173,3498 @@ const (
 	TypeWorkflowAssignmentTargetHistory    = "WorkflowAssignmentTargetHistory"
 	TypeWorkflowDefinitionHistory          = "WorkflowDefinitionHistory"
 )
+
+// AccessGrantDocumentHistoryMutation represents an operation that mutates the AccessGrantDocumentHistory nodes in the graph.
+type AccessGrantDocumentHistoryMutation struct {
+	config
+	op                      Op
+	typ                     string
+	id                      *string
+	history_time            *time.Time
+	ref                     *string
+	operation               *history.OpType
+	created_at              *time.Time
+	updated_at              *time.Time
+	created_by              *string
+	updated_by              *string
+	updated_by_impersonator *string
+	access_grant_id         *string
+	trust_center_doc_id     *string
+	status                  *enums.AccessGrantStatus
+	requested_at            *time.Time
+	approved_at             *time.Time
+	approval_method         *enums.AccessGrantApprovalMethod
+	granted_by_user_id      *string
+	granted_at              *time.Time
+	revoked_at              *time.Time
+	revoked_by_user_id      *string
+	clearedFields           map[string]struct{}
+	done                    bool
+	oldValue                func(context.Context) (*AccessGrantDocumentHistory, error)
+	predicates              []predicate.AccessGrantDocumentHistory
+}
+
+var _ ent.Mutation = (*AccessGrantDocumentHistoryMutation)(nil)
+
+// accessgrantdocumenthistoryOption allows management of the mutation configuration using functional options.
+type accessgrantdocumenthistoryOption func(*AccessGrantDocumentHistoryMutation)
+
+// newAccessGrantDocumentHistoryMutation creates new mutation for the AccessGrantDocumentHistory entity.
+func newAccessGrantDocumentHistoryMutation(c config, op Op, opts ...accessgrantdocumenthistoryOption) *AccessGrantDocumentHistoryMutation {
+	m := &AccessGrantDocumentHistoryMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAccessGrantDocumentHistory,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAccessGrantDocumentHistoryID sets the ID field of the mutation.
+func withAccessGrantDocumentHistoryID(id string) accessgrantdocumenthistoryOption {
+	return func(m *AccessGrantDocumentHistoryMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AccessGrantDocumentHistory
+		)
+		m.oldValue = func(ctx context.Context) (*AccessGrantDocumentHistory, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AccessGrantDocumentHistory.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAccessGrantDocumentHistory sets the old AccessGrantDocumentHistory of the mutation.
+func withAccessGrantDocumentHistory(node *AccessGrantDocumentHistory) accessgrantdocumenthistoryOption {
+	return func(m *AccessGrantDocumentHistoryMutation) {
+		m.oldValue = func(context.Context) (*AccessGrantDocumentHistory, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AccessGrantDocumentHistoryMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AccessGrantDocumentHistoryMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("historygenerated: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AccessGrantDocumentHistory entities.
+func (m *AccessGrantDocumentHistoryMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AccessGrantDocumentHistoryMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AccessGrantDocumentHistoryMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AccessGrantDocumentHistory.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetHistoryTime sets the "history_time" field.
+func (m *AccessGrantDocumentHistoryMutation) SetHistoryTime(t time.Time) {
+	m.history_time = &t
+}
+
+// HistoryTime returns the value of the "history_time" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) HistoryTime() (r time.Time, exists bool) {
+	v := m.history_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHistoryTime returns the old "history_time" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldHistoryTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHistoryTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHistoryTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHistoryTime: %w", err)
+	}
+	return oldValue.HistoryTime, nil
+}
+
+// ResetHistoryTime resets all changes to the "history_time" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetHistoryTime() {
+	m.history_time = nil
+}
+
+// SetRef sets the "ref" field.
+func (m *AccessGrantDocumentHistoryMutation) SetRef(s string) {
+	m.ref = &s
+}
+
+// Ref returns the value of the "ref" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) Ref() (r string, exists bool) {
+	v := m.ref
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRef returns the old "ref" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldRef(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRef is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRef requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRef: %w", err)
+	}
+	return oldValue.Ref, nil
+}
+
+// ClearRef clears the value of the "ref" field.
+func (m *AccessGrantDocumentHistoryMutation) ClearRef() {
+	m.ref = nil
+	m.clearedFields[accessgrantdocumenthistory.FieldRef] = struct{}{}
+}
+
+// RefCleared returns if the "ref" field was cleared in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) RefCleared() bool {
+	_, ok := m.clearedFields[accessgrantdocumenthistory.FieldRef]
+	return ok
+}
+
+// ResetRef resets all changes to the "ref" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetRef() {
+	m.ref = nil
+	delete(m.clearedFields, accessgrantdocumenthistory.FieldRef)
+}
+
+// SetOperation sets the "operation" field.
+func (m *AccessGrantDocumentHistoryMutation) SetOperation(ht history.OpType) {
+	m.operation = &ht
+}
+
+// Operation returns the value of the "operation" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) Operation() (r history.OpType, exists bool) {
+	v := m.operation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperation returns the old "operation" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldOperation(ctx context.Context) (v history.OpType, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperation is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperation requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperation: %w", err)
+	}
+	return oldValue.Operation, nil
+}
+
+// ResetOperation resets all changes to the "operation" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetOperation() {
+	m.operation = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AccessGrantDocumentHistoryMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *AccessGrantDocumentHistoryMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[accessgrantdocumenthistory.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[accessgrantdocumenthistory.FieldCreatedAt]
+	return ok
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetCreatedAt() {
+	m.created_at = nil
+	delete(m.clearedFields, accessgrantdocumenthistory.FieldCreatedAt)
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AccessGrantDocumentHistoryMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *AccessGrantDocumentHistoryMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[accessgrantdocumenthistory.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[accessgrantdocumenthistory.FieldUpdatedAt]
+	return ok
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+	delete(m.clearedFields, accessgrantdocumenthistory.FieldUpdatedAt)
+}
+
+// SetCreatedBy sets the "created_by" field.
+func (m *AccessGrantDocumentHistoryMutation) SetCreatedBy(s string) {
+	m.created_by = &s
+}
+
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) CreatedBy() (r string, exists bool) {
+	v := m.created_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldCreatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// ClearCreatedBy clears the value of the "created_by" field.
+func (m *AccessGrantDocumentHistoryMutation) ClearCreatedBy() {
+	m.created_by = nil
+	m.clearedFields[accessgrantdocumenthistory.FieldCreatedBy] = struct{}{}
+}
+
+// CreatedByCleared returns if the "created_by" field was cleared in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) CreatedByCleared() bool {
+	_, ok := m.clearedFields[accessgrantdocumenthistory.FieldCreatedBy]
+	return ok
+}
+
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetCreatedBy() {
+	m.created_by = nil
+	delete(m.clearedFields, accessgrantdocumenthistory.FieldCreatedBy)
+}
+
+// SetUpdatedBy sets the "updated_by" field.
+func (m *AccessGrantDocumentHistoryMutation) SetUpdatedBy(s string) {
+	m.updated_by = &s
+}
+
+// UpdatedBy returns the value of the "updated_by" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) UpdatedBy() (r string, exists bool) {
+	v := m.updated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedBy returns the old "updated_by" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldUpdatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedBy: %w", err)
+	}
+	return oldValue.UpdatedBy, nil
+}
+
+// ClearUpdatedBy clears the value of the "updated_by" field.
+func (m *AccessGrantDocumentHistoryMutation) ClearUpdatedBy() {
+	m.updated_by = nil
+	m.clearedFields[accessgrantdocumenthistory.FieldUpdatedBy] = struct{}{}
+}
+
+// UpdatedByCleared returns if the "updated_by" field was cleared in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) UpdatedByCleared() bool {
+	_, ok := m.clearedFields[accessgrantdocumenthistory.FieldUpdatedBy]
+	return ok
+}
+
+// ResetUpdatedBy resets all changes to the "updated_by" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetUpdatedBy() {
+	m.updated_by = nil
+	delete(m.clearedFields, accessgrantdocumenthistory.FieldUpdatedBy)
+}
+
+// SetUpdatedByImpersonator sets the "updated_by_impersonator" field.
+func (m *AccessGrantDocumentHistoryMutation) SetUpdatedByImpersonator(s string) {
+	m.updated_by_impersonator = &s
+}
+
+// UpdatedByImpersonator returns the value of the "updated_by_impersonator" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) UpdatedByImpersonator() (r string, exists bool) {
+	v := m.updated_by_impersonator
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedByImpersonator returns the old "updated_by_impersonator" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldUpdatedByImpersonator(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedByImpersonator is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedByImpersonator requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedByImpersonator: %w", err)
+	}
+	return oldValue.UpdatedByImpersonator, nil
+}
+
+// ClearUpdatedByImpersonator clears the value of the "updated_by_impersonator" field.
+func (m *AccessGrantDocumentHistoryMutation) ClearUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	m.clearedFields[accessgrantdocumenthistory.FieldUpdatedByImpersonator] = struct{}{}
+}
+
+// UpdatedByImpersonatorCleared returns if the "updated_by_impersonator" field was cleared in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) UpdatedByImpersonatorCleared() bool {
+	_, ok := m.clearedFields[accessgrantdocumenthistory.FieldUpdatedByImpersonator]
+	return ok
+}
+
+// ResetUpdatedByImpersonator resets all changes to the "updated_by_impersonator" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	delete(m.clearedFields, accessgrantdocumenthistory.FieldUpdatedByImpersonator)
+}
+
+// SetAccessGrantID sets the "access_grant_id" field.
+func (m *AccessGrantDocumentHistoryMutation) SetAccessGrantID(s string) {
+	m.access_grant_id = &s
+}
+
+// AccessGrantID returns the value of the "access_grant_id" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) AccessGrantID() (r string, exists bool) {
+	v := m.access_grant_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccessGrantID returns the old "access_grant_id" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldAccessGrantID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccessGrantID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccessGrantID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccessGrantID: %w", err)
+	}
+	return oldValue.AccessGrantID, nil
+}
+
+// ResetAccessGrantID resets all changes to the "access_grant_id" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetAccessGrantID() {
+	m.access_grant_id = nil
+}
+
+// SetTrustCenterDocID sets the "trust_center_doc_id" field.
+func (m *AccessGrantDocumentHistoryMutation) SetTrustCenterDocID(s string) {
+	m.trust_center_doc_id = &s
+}
+
+// TrustCenterDocID returns the value of the "trust_center_doc_id" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) TrustCenterDocID() (r string, exists bool) {
+	v := m.trust_center_doc_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTrustCenterDocID returns the old "trust_center_doc_id" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldTrustCenterDocID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTrustCenterDocID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTrustCenterDocID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTrustCenterDocID: %w", err)
+	}
+	return oldValue.TrustCenterDocID, nil
+}
+
+// ResetTrustCenterDocID resets all changes to the "trust_center_doc_id" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetTrustCenterDocID() {
+	m.trust_center_doc_id = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *AccessGrantDocumentHistoryMutation) SetStatus(egs enums.AccessGrantStatus) {
+	m.status = &egs
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) Status() (r enums.AccessGrantStatus, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldStatus(ctx context.Context) (v enums.AccessGrantStatus, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetRequestedAt sets the "requested_at" field.
+func (m *AccessGrantDocumentHistoryMutation) SetRequestedAt(t time.Time) {
+	m.requested_at = &t
+}
+
+// RequestedAt returns the value of the "requested_at" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) RequestedAt() (r time.Time, exists bool) {
+	v := m.requested_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequestedAt returns the old "requested_at" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldRequestedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequestedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequestedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequestedAt: %w", err)
+	}
+	return oldValue.RequestedAt, nil
+}
+
+// ResetRequestedAt resets all changes to the "requested_at" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetRequestedAt() {
+	m.requested_at = nil
+}
+
+// SetApprovedAt sets the "approved_at" field.
+func (m *AccessGrantDocumentHistoryMutation) SetApprovedAt(t time.Time) {
+	m.approved_at = &t
+}
+
+// ApprovedAt returns the value of the "approved_at" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) ApprovedAt() (r time.Time, exists bool) {
+	v := m.approved_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovedAt returns the old "approved_at" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldApprovedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovedAt: %w", err)
+	}
+	return oldValue.ApprovedAt, nil
+}
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (m *AccessGrantDocumentHistoryMutation) ClearApprovedAt() {
+	m.approved_at = nil
+	m.clearedFields[accessgrantdocumenthistory.FieldApprovedAt] = struct{}{}
+}
+
+// ApprovedAtCleared returns if the "approved_at" field was cleared in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) ApprovedAtCleared() bool {
+	_, ok := m.clearedFields[accessgrantdocumenthistory.FieldApprovedAt]
+	return ok
+}
+
+// ResetApprovedAt resets all changes to the "approved_at" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetApprovedAt() {
+	m.approved_at = nil
+	delete(m.clearedFields, accessgrantdocumenthistory.FieldApprovedAt)
+}
+
+// SetApprovalMethod sets the "approval_method" field.
+func (m *AccessGrantDocumentHistoryMutation) SetApprovalMethod(egam enums.AccessGrantApprovalMethod) {
+	m.approval_method = &egam
+}
+
+// ApprovalMethod returns the value of the "approval_method" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) ApprovalMethod() (r enums.AccessGrantApprovalMethod, exists bool) {
+	v := m.approval_method
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovalMethod returns the old "approval_method" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldApprovalMethod(ctx context.Context) (v *enums.AccessGrantApprovalMethod, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovalMethod is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovalMethod requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovalMethod: %w", err)
+	}
+	return oldValue.ApprovalMethod, nil
+}
+
+// ClearApprovalMethod clears the value of the "approval_method" field.
+func (m *AccessGrantDocumentHistoryMutation) ClearApprovalMethod() {
+	m.approval_method = nil
+	m.clearedFields[accessgrantdocumenthistory.FieldApprovalMethod] = struct{}{}
+}
+
+// ApprovalMethodCleared returns if the "approval_method" field was cleared in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) ApprovalMethodCleared() bool {
+	_, ok := m.clearedFields[accessgrantdocumenthistory.FieldApprovalMethod]
+	return ok
+}
+
+// ResetApprovalMethod resets all changes to the "approval_method" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetApprovalMethod() {
+	m.approval_method = nil
+	delete(m.clearedFields, accessgrantdocumenthistory.FieldApprovalMethod)
+}
+
+// SetGrantedByUserID sets the "granted_by_user_id" field.
+func (m *AccessGrantDocumentHistoryMutation) SetGrantedByUserID(s string) {
+	m.granted_by_user_id = &s
+}
+
+// GrantedByUserID returns the value of the "granted_by_user_id" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) GrantedByUserID() (r string, exists bool) {
+	v := m.granted_by_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGrantedByUserID returns the old "granted_by_user_id" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldGrantedByUserID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGrantedByUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGrantedByUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGrantedByUserID: %w", err)
+	}
+	return oldValue.GrantedByUserID, nil
+}
+
+// ClearGrantedByUserID clears the value of the "granted_by_user_id" field.
+func (m *AccessGrantDocumentHistoryMutation) ClearGrantedByUserID() {
+	m.granted_by_user_id = nil
+	m.clearedFields[accessgrantdocumenthistory.FieldGrantedByUserID] = struct{}{}
+}
+
+// GrantedByUserIDCleared returns if the "granted_by_user_id" field was cleared in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) GrantedByUserIDCleared() bool {
+	_, ok := m.clearedFields[accessgrantdocumenthistory.FieldGrantedByUserID]
+	return ok
+}
+
+// ResetGrantedByUserID resets all changes to the "granted_by_user_id" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetGrantedByUserID() {
+	m.granted_by_user_id = nil
+	delete(m.clearedFields, accessgrantdocumenthistory.FieldGrantedByUserID)
+}
+
+// SetGrantedAt sets the "granted_at" field.
+func (m *AccessGrantDocumentHistoryMutation) SetGrantedAt(t time.Time) {
+	m.granted_at = &t
+}
+
+// GrantedAt returns the value of the "granted_at" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) GrantedAt() (r time.Time, exists bool) {
+	v := m.granted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGrantedAt returns the old "granted_at" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldGrantedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGrantedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGrantedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGrantedAt: %w", err)
+	}
+	return oldValue.GrantedAt, nil
+}
+
+// ClearGrantedAt clears the value of the "granted_at" field.
+func (m *AccessGrantDocumentHistoryMutation) ClearGrantedAt() {
+	m.granted_at = nil
+	m.clearedFields[accessgrantdocumenthistory.FieldGrantedAt] = struct{}{}
+}
+
+// GrantedAtCleared returns if the "granted_at" field was cleared in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) GrantedAtCleared() bool {
+	_, ok := m.clearedFields[accessgrantdocumenthistory.FieldGrantedAt]
+	return ok
+}
+
+// ResetGrantedAt resets all changes to the "granted_at" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetGrantedAt() {
+	m.granted_at = nil
+	delete(m.clearedFields, accessgrantdocumenthistory.FieldGrantedAt)
+}
+
+// SetRevokedAt sets the "revoked_at" field.
+func (m *AccessGrantDocumentHistoryMutation) SetRevokedAt(t time.Time) {
+	m.revoked_at = &t
+}
+
+// RevokedAt returns the value of the "revoked_at" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) RevokedAt() (r time.Time, exists bool) {
+	v := m.revoked_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevokedAt returns the old "revoked_at" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldRevokedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevokedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevokedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevokedAt: %w", err)
+	}
+	return oldValue.RevokedAt, nil
+}
+
+// ClearRevokedAt clears the value of the "revoked_at" field.
+func (m *AccessGrantDocumentHistoryMutation) ClearRevokedAt() {
+	m.revoked_at = nil
+	m.clearedFields[accessgrantdocumenthistory.FieldRevokedAt] = struct{}{}
+}
+
+// RevokedAtCleared returns if the "revoked_at" field was cleared in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) RevokedAtCleared() bool {
+	_, ok := m.clearedFields[accessgrantdocumenthistory.FieldRevokedAt]
+	return ok
+}
+
+// ResetRevokedAt resets all changes to the "revoked_at" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetRevokedAt() {
+	m.revoked_at = nil
+	delete(m.clearedFields, accessgrantdocumenthistory.FieldRevokedAt)
+}
+
+// SetRevokedByUserID sets the "revoked_by_user_id" field.
+func (m *AccessGrantDocumentHistoryMutation) SetRevokedByUserID(s string) {
+	m.revoked_by_user_id = &s
+}
+
+// RevokedByUserID returns the value of the "revoked_by_user_id" field in the mutation.
+func (m *AccessGrantDocumentHistoryMutation) RevokedByUserID() (r string, exists bool) {
+	v := m.revoked_by_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevokedByUserID returns the old "revoked_by_user_id" field's value of the AccessGrantDocumentHistory entity.
+// If the AccessGrantDocumentHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantDocumentHistoryMutation) OldRevokedByUserID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevokedByUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevokedByUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevokedByUserID: %w", err)
+	}
+	return oldValue.RevokedByUserID, nil
+}
+
+// ClearRevokedByUserID clears the value of the "revoked_by_user_id" field.
+func (m *AccessGrantDocumentHistoryMutation) ClearRevokedByUserID() {
+	m.revoked_by_user_id = nil
+	m.clearedFields[accessgrantdocumenthistory.FieldRevokedByUserID] = struct{}{}
+}
+
+// RevokedByUserIDCleared returns if the "revoked_by_user_id" field was cleared in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) RevokedByUserIDCleared() bool {
+	_, ok := m.clearedFields[accessgrantdocumenthistory.FieldRevokedByUserID]
+	return ok
+}
+
+// ResetRevokedByUserID resets all changes to the "revoked_by_user_id" field.
+func (m *AccessGrantDocumentHistoryMutation) ResetRevokedByUserID() {
+	m.revoked_by_user_id = nil
+	delete(m.clearedFields, accessgrantdocumenthistory.FieldRevokedByUserID)
+}
+
+// Where appends a list predicates to the AccessGrantDocumentHistoryMutation builder.
+func (m *AccessGrantDocumentHistoryMutation) Where(ps ...predicate.AccessGrantDocumentHistory) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AccessGrantDocumentHistoryMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AccessGrantDocumentHistoryMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AccessGrantDocumentHistory, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AccessGrantDocumentHistoryMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AccessGrantDocumentHistoryMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AccessGrantDocumentHistory).
+func (m *AccessGrantDocumentHistoryMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AccessGrantDocumentHistoryMutation) Fields() []string {
+	fields := make([]string, 0, 18)
+	if m.history_time != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldHistoryTime)
+	}
+	if m.ref != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldRef)
+	}
+	if m.operation != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldOperation)
+	}
+	if m.created_at != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldUpdatedAt)
+	}
+	if m.created_by != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldCreatedBy)
+	}
+	if m.updated_by != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldUpdatedBy)
+	}
+	if m.updated_by_impersonator != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldUpdatedByImpersonator)
+	}
+	if m.access_grant_id != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldAccessGrantID)
+	}
+	if m.trust_center_doc_id != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldTrustCenterDocID)
+	}
+	if m.status != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldStatus)
+	}
+	if m.requested_at != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldRequestedAt)
+	}
+	if m.approved_at != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldApprovedAt)
+	}
+	if m.approval_method != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldApprovalMethod)
+	}
+	if m.granted_by_user_id != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldGrantedByUserID)
+	}
+	if m.granted_at != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldGrantedAt)
+	}
+	if m.revoked_at != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldRevokedAt)
+	}
+	if m.revoked_by_user_id != nil {
+		fields = append(fields, accessgrantdocumenthistory.FieldRevokedByUserID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AccessGrantDocumentHistoryMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case accessgrantdocumenthistory.FieldHistoryTime:
+		return m.HistoryTime()
+	case accessgrantdocumenthistory.FieldRef:
+		return m.Ref()
+	case accessgrantdocumenthistory.FieldOperation:
+		return m.Operation()
+	case accessgrantdocumenthistory.FieldCreatedAt:
+		return m.CreatedAt()
+	case accessgrantdocumenthistory.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case accessgrantdocumenthistory.FieldCreatedBy:
+		return m.CreatedBy()
+	case accessgrantdocumenthistory.FieldUpdatedBy:
+		return m.UpdatedBy()
+	case accessgrantdocumenthistory.FieldUpdatedByImpersonator:
+		return m.UpdatedByImpersonator()
+	case accessgrantdocumenthistory.FieldAccessGrantID:
+		return m.AccessGrantID()
+	case accessgrantdocumenthistory.FieldTrustCenterDocID:
+		return m.TrustCenterDocID()
+	case accessgrantdocumenthistory.FieldStatus:
+		return m.Status()
+	case accessgrantdocumenthistory.FieldRequestedAt:
+		return m.RequestedAt()
+	case accessgrantdocumenthistory.FieldApprovedAt:
+		return m.ApprovedAt()
+	case accessgrantdocumenthistory.FieldApprovalMethod:
+		return m.ApprovalMethod()
+	case accessgrantdocumenthistory.FieldGrantedByUserID:
+		return m.GrantedByUserID()
+	case accessgrantdocumenthistory.FieldGrantedAt:
+		return m.GrantedAt()
+	case accessgrantdocumenthistory.FieldRevokedAt:
+		return m.RevokedAt()
+	case accessgrantdocumenthistory.FieldRevokedByUserID:
+		return m.RevokedByUserID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AccessGrantDocumentHistoryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case accessgrantdocumenthistory.FieldHistoryTime:
+		return m.OldHistoryTime(ctx)
+	case accessgrantdocumenthistory.FieldRef:
+		return m.OldRef(ctx)
+	case accessgrantdocumenthistory.FieldOperation:
+		return m.OldOperation(ctx)
+	case accessgrantdocumenthistory.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case accessgrantdocumenthistory.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case accessgrantdocumenthistory.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case accessgrantdocumenthistory.FieldUpdatedBy:
+		return m.OldUpdatedBy(ctx)
+	case accessgrantdocumenthistory.FieldUpdatedByImpersonator:
+		return m.OldUpdatedByImpersonator(ctx)
+	case accessgrantdocumenthistory.FieldAccessGrantID:
+		return m.OldAccessGrantID(ctx)
+	case accessgrantdocumenthistory.FieldTrustCenterDocID:
+		return m.OldTrustCenterDocID(ctx)
+	case accessgrantdocumenthistory.FieldStatus:
+		return m.OldStatus(ctx)
+	case accessgrantdocumenthistory.FieldRequestedAt:
+		return m.OldRequestedAt(ctx)
+	case accessgrantdocumenthistory.FieldApprovedAt:
+		return m.OldApprovedAt(ctx)
+	case accessgrantdocumenthistory.FieldApprovalMethod:
+		return m.OldApprovalMethod(ctx)
+	case accessgrantdocumenthistory.FieldGrantedByUserID:
+		return m.OldGrantedByUserID(ctx)
+	case accessgrantdocumenthistory.FieldGrantedAt:
+		return m.OldGrantedAt(ctx)
+	case accessgrantdocumenthistory.FieldRevokedAt:
+		return m.OldRevokedAt(ctx)
+	case accessgrantdocumenthistory.FieldRevokedByUserID:
+		return m.OldRevokedByUserID(ctx)
+	}
+	return nil, fmt.Errorf("unknown AccessGrantDocumentHistory field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AccessGrantDocumentHistoryMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case accessgrantdocumenthistory.FieldHistoryTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHistoryTime(v)
+		return nil
+	case accessgrantdocumenthistory.FieldRef:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRef(v)
+		return nil
+	case accessgrantdocumenthistory.FieldOperation:
+		v, ok := value.(history.OpType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperation(v)
+		return nil
+	case accessgrantdocumenthistory.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case accessgrantdocumenthistory.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case accessgrantdocumenthistory.FieldCreatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedBy(v)
+		return nil
+	case accessgrantdocumenthistory.FieldUpdatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedBy(v)
+		return nil
+	case accessgrantdocumenthistory.FieldUpdatedByImpersonator:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedByImpersonator(v)
+		return nil
+	case accessgrantdocumenthistory.FieldAccessGrantID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccessGrantID(v)
+		return nil
+	case accessgrantdocumenthistory.FieldTrustCenterDocID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTrustCenterDocID(v)
+		return nil
+	case accessgrantdocumenthistory.FieldStatus:
+		v, ok := value.(enums.AccessGrantStatus)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case accessgrantdocumenthistory.FieldRequestedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequestedAt(v)
+		return nil
+	case accessgrantdocumenthistory.FieldApprovedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovedAt(v)
+		return nil
+	case accessgrantdocumenthistory.FieldApprovalMethod:
+		v, ok := value.(enums.AccessGrantApprovalMethod)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovalMethod(v)
+		return nil
+	case accessgrantdocumenthistory.FieldGrantedByUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGrantedByUserID(v)
+		return nil
+	case accessgrantdocumenthistory.FieldGrantedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGrantedAt(v)
+		return nil
+	case accessgrantdocumenthistory.FieldRevokedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevokedAt(v)
+		return nil
+	case accessgrantdocumenthistory.FieldRevokedByUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevokedByUserID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AccessGrantDocumentHistory field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AccessGrantDocumentHistoryMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AccessGrantDocumentHistoryMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AccessGrantDocumentHistoryMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown AccessGrantDocumentHistory numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AccessGrantDocumentHistoryMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(accessgrantdocumenthistory.FieldRef) {
+		fields = append(fields, accessgrantdocumenthistory.FieldRef)
+	}
+	if m.FieldCleared(accessgrantdocumenthistory.FieldCreatedAt) {
+		fields = append(fields, accessgrantdocumenthistory.FieldCreatedAt)
+	}
+	if m.FieldCleared(accessgrantdocumenthistory.FieldUpdatedAt) {
+		fields = append(fields, accessgrantdocumenthistory.FieldUpdatedAt)
+	}
+	if m.FieldCleared(accessgrantdocumenthistory.FieldCreatedBy) {
+		fields = append(fields, accessgrantdocumenthistory.FieldCreatedBy)
+	}
+	if m.FieldCleared(accessgrantdocumenthistory.FieldUpdatedBy) {
+		fields = append(fields, accessgrantdocumenthistory.FieldUpdatedBy)
+	}
+	if m.FieldCleared(accessgrantdocumenthistory.FieldUpdatedByImpersonator) {
+		fields = append(fields, accessgrantdocumenthistory.FieldUpdatedByImpersonator)
+	}
+	if m.FieldCleared(accessgrantdocumenthistory.FieldApprovedAt) {
+		fields = append(fields, accessgrantdocumenthistory.FieldApprovedAt)
+	}
+	if m.FieldCleared(accessgrantdocumenthistory.FieldApprovalMethod) {
+		fields = append(fields, accessgrantdocumenthistory.FieldApprovalMethod)
+	}
+	if m.FieldCleared(accessgrantdocumenthistory.FieldGrantedByUserID) {
+		fields = append(fields, accessgrantdocumenthistory.FieldGrantedByUserID)
+	}
+	if m.FieldCleared(accessgrantdocumenthistory.FieldGrantedAt) {
+		fields = append(fields, accessgrantdocumenthistory.FieldGrantedAt)
+	}
+	if m.FieldCleared(accessgrantdocumenthistory.FieldRevokedAt) {
+		fields = append(fields, accessgrantdocumenthistory.FieldRevokedAt)
+	}
+	if m.FieldCleared(accessgrantdocumenthistory.FieldRevokedByUserID) {
+		fields = append(fields, accessgrantdocumenthistory.FieldRevokedByUserID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AccessGrantDocumentHistoryMutation) ClearField(name string) error {
+	switch name {
+	case accessgrantdocumenthistory.FieldRef:
+		m.ClearRef()
+		return nil
+	case accessgrantdocumenthistory.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case accessgrantdocumenthistory.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	case accessgrantdocumenthistory.FieldCreatedBy:
+		m.ClearCreatedBy()
+		return nil
+	case accessgrantdocumenthistory.FieldUpdatedBy:
+		m.ClearUpdatedBy()
+		return nil
+	case accessgrantdocumenthistory.FieldUpdatedByImpersonator:
+		m.ClearUpdatedByImpersonator()
+		return nil
+	case accessgrantdocumenthistory.FieldApprovedAt:
+		m.ClearApprovedAt()
+		return nil
+	case accessgrantdocumenthistory.FieldApprovalMethod:
+		m.ClearApprovalMethod()
+		return nil
+	case accessgrantdocumenthistory.FieldGrantedByUserID:
+		m.ClearGrantedByUserID()
+		return nil
+	case accessgrantdocumenthistory.FieldGrantedAt:
+		m.ClearGrantedAt()
+		return nil
+	case accessgrantdocumenthistory.FieldRevokedAt:
+		m.ClearRevokedAt()
+		return nil
+	case accessgrantdocumenthistory.FieldRevokedByUserID:
+		m.ClearRevokedByUserID()
+		return nil
+	}
+	return fmt.Errorf("unknown AccessGrantDocumentHistory nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AccessGrantDocumentHistoryMutation) ResetField(name string) error {
+	switch name {
+	case accessgrantdocumenthistory.FieldHistoryTime:
+		m.ResetHistoryTime()
+		return nil
+	case accessgrantdocumenthistory.FieldRef:
+		m.ResetRef()
+		return nil
+	case accessgrantdocumenthistory.FieldOperation:
+		m.ResetOperation()
+		return nil
+	case accessgrantdocumenthistory.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case accessgrantdocumenthistory.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case accessgrantdocumenthistory.FieldCreatedBy:
+		m.ResetCreatedBy()
+		return nil
+	case accessgrantdocumenthistory.FieldUpdatedBy:
+		m.ResetUpdatedBy()
+		return nil
+	case accessgrantdocumenthistory.FieldUpdatedByImpersonator:
+		m.ResetUpdatedByImpersonator()
+		return nil
+	case accessgrantdocumenthistory.FieldAccessGrantID:
+		m.ResetAccessGrantID()
+		return nil
+	case accessgrantdocumenthistory.FieldTrustCenterDocID:
+		m.ResetTrustCenterDocID()
+		return nil
+	case accessgrantdocumenthistory.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case accessgrantdocumenthistory.FieldRequestedAt:
+		m.ResetRequestedAt()
+		return nil
+	case accessgrantdocumenthistory.FieldApprovedAt:
+		m.ResetApprovedAt()
+		return nil
+	case accessgrantdocumenthistory.FieldApprovalMethod:
+		m.ResetApprovalMethod()
+		return nil
+	case accessgrantdocumenthistory.FieldGrantedByUserID:
+		m.ResetGrantedByUserID()
+		return nil
+	case accessgrantdocumenthistory.FieldGrantedAt:
+		m.ResetGrantedAt()
+		return nil
+	case accessgrantdocumenthistory.FieldRevokedAt:
+		m.ResetRevokedAt()
+		return nil
+	case accessgrantdocumenthistory.FieldRevokedByUserID:
+		m.ResetRevokedByUserID()
+		return nil
+	}
+	return fmt.Errorf("unknown AccessGrantDocumentHistory field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AccessGrantDocumentHistoryMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AccessGrantDocumentHistoryMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AccessGrantDocumentHistory unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AccessGrantDocumentHistoryMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AccessGrantDocumentHistory edge %s", name)
+}
+
+// AccessGrantHistoryMutation represents an operation that mutates the AccessGrantHistory nodes in the graph.
+type AccessGrantHistoryMutation struct {
+	config
+	op                      Op
+	typ                     string
+	id                      *string
+	history_time            *time.Time
+	ref                     *string
+	operation               *history.OpType
+	created_at              *time.Time
+	updated_at              *time.Time
+	created_by              *string
+	updated_by              *string
+	updated_by_impersonator *string
+	deleted_at              *time.Time
+	deleted_by              *string
+	owner_id                *string
+	trust_center_id         *string
+	email                   *string
+	name                    *string
+	company_name            *string
+	status                  *enums.AccessGrantStatus
+	scope                   *enums.AccessGrantScope
+	approval_method         *enums.AccessGrantApprovalMethod
+	granted_at              *time.Time
+	granted_by_user_id      *string
+	email_verified_at       *time.Time
+	agreement_signed_at     *time.Time
+	revoked_at              *time.Time
+	revoked_by_user_id      *string
+	expires_at              *time.Time
+	clearedFields           map[string]struct{}
+	done                    bool
+	oldValue                func(context.Context) (*AccessGrantHistory, error)
+	predicates              []predicate.AccessGrantHistory
+}
+
+var _ ent.Mutation = (*AccessGrantHistoryMutation)(nil)
+
+// accessgranthistoryOption allows management of the mutation configuration using functional options.
+type accessgranthistoryOption func(*AccessGrantHistoryMutation)
+
+// newAccessGrantHistoryMutation creates new mutation for the AccessGrantHistory entity.
+func newAccessGrantHistoryMutation(c config, op Op, opts ...accessgranthistoryOption) *AccessGrantHistoryMutation {
+	m := &AccessGrantHistoryMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAccessGrantHistory,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAccessGrantHistoryID sets the ID field of the mutation.
+func withAccessGrantHistoryID(id string) accessgranthistoryOption {
+	return func(m *AccessGrantHistoryMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AccessGrantHistory
+		)
+		m.oldValue = func(ctx context.Context) (*AccessGrantHistory, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AccessGrantHistory.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAccessGrantHistory sets the old AccessGrantHistory of the mutation.
+func withAccessGrantHistory(node *AccessGrantHistory) accessgranthistoryOption {
+	return func(m *AccessGrantHistoryMutation) {
+		m.oldValue = func(context.Context) (*AccessGrantHistory, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AccessGrantHistoryMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AccessGrantHistoryMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("historygenerated: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AccessGrantHistory entities.
+func (m *AccessGrantHistoryMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AccessGrantHistoryMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AccessGrantHistoryMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AccessGrantHistory.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetHistoryTime sets the "history_time" field.
+func (m *AccessGrantHistoryMutation) SetHistoryTime(t time.Time) {
+	m.history_time = &t
+}
+
+// HistoryTime returns the value of the "history_time" field in the mutation.
+func (m *AccessGrantHistoryMutation) HistoryTime() (r time.Time, exists bool) {
+	v := m.history_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHistoryTime returns the old "history_time" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldHistoryTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHistoryTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHistoryTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHistoryTime: %w", err)
+	}
+	return oldValue.HistoryTime, nil
+}
+
+// ResetHistoryTime resets all changes to the "history_time" field.
+func (m *AccessGrantHistoryMutation) ResetHistoryTime() {
+	m.history_time = nil
+}
+
+// SetRef sets the "ref" field.
+func (m *AccessGrantHistoryMutation) SetRef(s string) {
+	m.ref = &s
+}
+
+// Ref returns the value of the "ref" field in the mutation.
+func (m *AccessGrantHistoryMutation) Ref() (r string, exists bool) {
+	v := m.ref
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRef returns the old "ref" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldRef(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRef is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRef requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRef: %w", err)
+	}
+	return oldValue.Ref, nil
+}
+
+// ClearRef clears the value of the "ref" field.
+func (m *AccessGrantHistoryMutation) ClearRef() {
+	m.ref = nil
+	m.clearedFields[accessgranthistory.FieldRef] = struct{}{}
+}
+
+// RefCleared returns if the "ref" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) RefCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldRef]
+	return ok
+}
+
+// ResetRef resets all changes to the "ref" field.
+func (m *AccessGrantHistoryMutation) ResetRef() {
+	m.ref = nil
+	delete(m.clearedFields, accessgranthistory.FieldRef)
+}
+
+// SetOperation sets the "operation" field.
+func (m *AccessGrantHistoryMutation) SetOperation(ht history.OpType) {
+	m.operation = &ht
+}
+
+// Operation returns the value of the "operation" field in the mutation.
+func (m *AccessGrantHistoryMutation) Operation() (r history.OpType, exists bool) {
+	v := m.operation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperation returns the old "operation" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldOperation(ctx context.Context) (v history.OpType, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperation is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperation requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperation: %w", err)
+	}
+	return oldValue.Operation, nil
+}
+
+// ResetOperation resets all changes to the "operation" field.
+func (m *AccessGrantHistoryMutation) ResetOperation() {
+	m.operation = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AccessGrantHistoryMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AccessGrantHistoryMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *AccessGrantHistoryMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[accessgranthistory.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldCreatedAt]
+	return ok
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AccessGrantHistoryMutation) ResetCreatedAt() {
+	m.created_at = nil
+	delete(m.clearedFields, accessgranthistory.FieldCreatedAt)
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AccessGrantHistoryMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AccessGrantHistoryMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *AccessGrantHistoryMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[accessgranthistory.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldUpdatedAt]
+	return ok
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AccessGrantHistoryMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+	delete(m.clearedFields, accessgranthistory.FieldUpdatedAt)
+}
+
+// SetCreatedBy sets the "created_by" field.
+func (m *AccessGrantHistoryMutation) SetCreatedBy(s string) {
+	m.created_by = &s
+}
+
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *AccessGrantHistoryMutation) CreatedBy() (r string, exists bool) {
+	v := m.created_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldCreatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// ClearCreatedBy clears the value of the "created_by" field.
+func (m *AccessGrantHistoryMutation) ClearCreatedBy() {
+	m.created_by = nil
+	m.clearedFields[accessgranthistory.FieldCreatedBy] = struct{}{}
+}
+
+// CreatedByCleared returns if the "created_by" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) CreatedByCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldCreatedBy]
+	return ok
+}
+
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *AccessGrantHistoryMutation) ResetCreatedBy() {
+	m.created_by = nil
+	delete(m.clearedFields, accessgranthistory.FieldCreatedBy)
+}
+
+// SetUpdatedBy sets the "updated_by" field.
+func (m *AccessGrantHistoryMutation) SetUpdatedBy(s string) {
+	m.updated_by = &s
+}
+
+// UpdatedBy returns the value of the "updated_by" field in the mutation.
+func (m *AccessGrantHistoryMutation) UpdatedBy() (r string, exists bool) {
+	v := m.updated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedBy returns the old "updated_by" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldUpdatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedBy: %w", err)
+	}
+	return oldValue.UpdatedBy, nil
+}
+
+// ClearUpdatedBy clears the value of the "updated_by" field.
+func (m *AccessGrantHistoryMutation) ClearUpdatedBy() {
+	m.updated_by = nil
+	m.clearedFields[accessgranthistory.FieldUpdatedBy] = struct{}{}
+}
+
+// UpdatedByCleared returns if the "updated_by" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) UpdatedByCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldUpdatedBy]
+	return ok
+}
+
+// ResetUpdatedBy resets all changes to the "updated_by" field.
+func (m *AccessGrantHistoryMutation) ResetUpdatedBy() {
+	m.updated_by = nil
+	delete(m.clearedFields, accessgranthistory.FieldUpdatedBy)
+}
+
+// SetUpdatedByImpersonator sets the "updated_by_impersonator" field.
+func (m *AccessGrantHistoryMutation) SetUpdatedByImpersonator(s string) {
+	m.updated_by_impersonator = &s
+}
+
+// UpdatedByImpersonator returns the value of the "updated_by_impersonator" field in the mutation.
+func (m *AccessGrantHistoryMutation) UpdatedByImpersonator() (r string, exists bool) {
+	v := m.updated_by_impersonator
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedByImpersonator returns the old "updated_by_impersonator" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldUpdatedByImpersonator(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedByImpersonator is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedByImpersonator requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedByImpersonator: %w", err)
+	}
+	return oldValue.UpdatedByImpersonator, nil
+}
+
+// ClearUpdatedByImpersonator clears the value of the "updated_by_impersonator" field.
+func (m *AccessGrantHistoryMutation) ClearUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	m.clearedFields[accessgranthistory.FieldUpdatedByImpersonator] = struct{}{}
+}
+
+// UpdatedByImpersonatorCleared returns if the "updated_by_impersonator" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) UpdatedByImpersonatorCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldUpdatedByImpersonator]
+	return ok
+}
+
+// ResetUpdatedByImpersonator resets all changes to the "updated_by_impersonator" field.
+func (m *AccessGrantHistoryMutation) ResetUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	delete(m.clearedFields, accessgranthistory.FieldUpdatedByImpersonator)
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *AccessGrantHistoryMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *AccessGrantHistoryMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldDeletedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *AccessGrantHistoryMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[accessgranthistory.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *AccessGrantHistoryMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, accessgranthistory.FieldDeletedAt)
+}
+
+// SetDeletedBy sets the "deleted_by" field.
+func (m *AccessGrantHistoryMutation) SetDeletedBy(s string) {
+	m.deleted_by = &s
+}
+
+// DeletedBy returns the value of the "deleted_by" field in the mutation.
+func (m *AccessGrantHistoryMutation) DeletedBy() (r string, exists bool) {
+	v := m.deleted_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedBy returns the old "deleted_by" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldDeletedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedBy: %w", err)
+	}
+	return oldValue.DeletedBy, nil
+}
+
+// ClearDeletedBy clears the value of the "deleted_by" field.
+func (m *AccessGrantHistoryMutation) ClearDeletedBy() {
+	m.deleted_by = nil
+	m.clearedFields[accessgranthistory.FieldDeletedBy] = struct{}{}
+}
+
+// DeletedByCleared returns if the "deleted_by" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) DeletedByCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldDeletedBy]
+	return ok
+}
+
+// ResetDeletedBy resets all changes to the "deleted_by" field.
+func (m *AccessGrantHistoryMutation) ResetDeletedBy() {
+	m.deleted_by = nil
+	delete(m.clearedFields, accessgranthistory.FieldDeletedBy)
+}
+
+// SetOwnerID sets the "owner_id" field.
+func (m *AccessGrantHistoryMutation) SetOwnerID(s string) {
+	m.owner_id = &s
+}
+
+// OwnerID returns the value of the "owner_id" field in the mutation.
+func (m *AccessGrantHistoryMutation) OwnerID() (r string, exists bool) {
+	v := m.owner_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerID returns the old "owner_id" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldOwnerID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+	}
+	return oldValue.OwnerID, nil
+}
+
+// ClearOwnerID clears the value of the "owner_id" field.
+func (m *AccessGrantHistoryMutation) ClearOwnerID() {
+	m.owner_id = nil
+	m.clearedFields[accessgranthistory.FieldOwnerID] = struct{}{}
+}
+
+// OwnerIDCleared returns if the "owner_id" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) OwnerIDCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldOwnerID]
+	return ok
+}
+
+// ResetOwnerID resets all changes to the "owner_id" field.
+func (m *AccessGrantHistoryMutation) ResetOwnerID() {
+	m.owner_id = nil
+	delete(m.clearedFields, accessgranthistory.FieldOwnerID)
+}
+
+// SetTrustCenterID sets the "trust_center_id" field.
+func (m *AccessGrantHistoryMutation) SetTrustCenterID(s string) {
+	m.trust_center_id = &s
+}
+
+// TrustCenterID returns the value of the "trust_center_id" field in the mutation.
+func (m *AccessGrantHistoryMutation) TrustCenterID() (r string, exists bool) {
+	v := m.trust_center_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTrustCenterID returns the old "trust_center_id" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldTrustCenterID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTrustCenterID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTrustCenterID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTrustCenterID: %w", err)
+	}
+	return oldValue.TrustCenterID, nil
+}
+
+// ClearTrustCenterID clears the value of the "trust_center_id" field.
+func (m *AccessGrantHistoryMutation) ClearTrustCenterID() {
+	m.trust_center_id = nil
+	m.clearedFields[accessgranthistory.FieldTrustCenterID] = struct{}{}
+}
+
+// TrustCenterIDCleared returns if the "trust_center_id" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) TrustCenterIDCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldTrustCenterID]
+	return ok
+}
+
+// ResetTrustCenterID resets all changes to the "trust_center_id" field.
+func (m *AccessGrantHistoryMutation) ResetTrustCenterID() {
+	m.trust_center_id = nil
+	delete(m.clearedFields, accessgranthistory.FieldTrustCenterID)
+}
+
+// SetEmail sets the "email" field.
+func (m *AccessGrantHistoryMutation) SetEmail(s string) {
+	m.email = &s
+}
+
+// Email returns the value of the "email" field in the mutation.
+func (m *AccessGrantHistoryMutation) Email() (r string, exists bool) {
+	v := m.email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmail returns the old "email" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldEmail(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmail is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmail: %w", err)
+	}
+	return oldValue.Email, nil
+}
+
+// ResetEmail resets all changes to the "email" field.
+func (m *AccessGrantHistoryMutation) ResetEmail() {
+	m.email = nil
+}
+
+// SetName sets the "name" field.
+func (m *AccessGrantHistoryMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *AccessGrantHistoryMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ClearName clears the value of the "name" field.
+func (m *AccessGrantHistoryMutation) ClearName() {
+	m.name = nil
+	m.clearedFields[accessgranthistory.FieldName] = struct{}{}
+}
+
+// NameCleared returns if the "name" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) NameCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldName]
+	return ok
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *AccessGrantHistoryMutation) ResetName() {
+	m.name = nil
+	delete(m.clearedFields, accessgranthistory.FieldName)
+}
+
+// SetCompanyName sets the "company_name" field.
+func (m *AccessGrantHistoryMutation) SetCompanyName(s string) {
+	m.company_name = &s
+}
+
+// CompanyName returns the value of the "company_name" field in the mutation.
+func (m *AccessGrantHistoryMutation) CompanyName() (r string, exists bool) {
+	v := m.company_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCompanyName returns the old "company_name" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldCompanyName(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCompanyName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCompanyName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCompanyName: %w", err)
+	}
+	return oldValue.CompanyName, nil
+}
+
+// ClearCompanyName clears the value of the "company_name" field.
+func (m *AccessGrantHistoryMutation) ClearCompanyName() {
+	m.company_name = nil
+	m.clearedFields[accessgranthistory.FieldCompanyName] = struct{}{}
+}
+
+// CompanyNameCleared returns if the "company_name" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) CompanyNameCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldCompanyName]
+	return ok
+}
+
+// ResetCompanyName resets all changes to the "company_name" field.
+func (m *AccessGrantHistoryMutation) ResetCompanyName() {
+	m.company_name = nil
+	delete(m.clearedFields, accessgranthistory.FieldCompanyName)
+}
+
+// SetStatus sets the "status" field.
+func (m *AccessGrantHistoryMutation) SetStatus(egs enums.AccessGrantStatus) {
+	m.status = &egs
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *AccessGrantHistoryMutation) Status() (r enums.AccessGrantStatus, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldStatus(ctx context.Context) (v enums.AccessGrantStatus, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *AccessGrantHistoryMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetScope sets the "scope" field.
+func (m *AccessGrantHistoryMutation) SetScope(egs enums.AccessGrantScope) {
+	m.scope = &egs
+}
+
+// Scope returns the value of the "scope" field in the mutation.
+func (m *AccessGrantHistoryMutation) Scope() (r enums.AccessGrantScope, exists bool) {
+	v := m.scope
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldScope returns the old "scope" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldScope(ctx context.Context) (v enums.AccessGrantScope, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldScope is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldScope requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldScope: %w", err)
+	}
+	return oldValue.Scope, nil
+}
+
+// ResetScope resets all changes to the "scope" field.
+func (m *AccessGrantHistoryMutation) ResetScope() {
+	m.scope = nil
+}
+
+// SetApprovalMethod sets the "approval_method" field.
+func (m *AccessGrantHistoryMutation) SetApprovalMethod(egam enums.AccessGrantApprovalMethod) {
+	m.approval_method = &egam
+}
+
+// ApprovalMethod returns the value of the "approval_method" field in the mutation.
+func (m *AccessGrantHistoryMutation) ApprovalMethod() (r enums.AccessGrantApprovalMethod, exists bool) {
+	v := m.approval_method
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovalMethod returns the old "approval_method" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldApprovalMethod(ctx context.Context) (v *enums.AccessGrantApprovalMethod, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovalMethod is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovalMethod requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovalMethod: %w", err)
+	}
+	return oldValue.ApprovalMethod, nil
+}
+
+// ClearApprovalMethod clears the value of the "approval_method" field.
+func (m *AccessGrantHistoryMutation) ClearApprovalMethod() {
+	m.approval_method = nil
+	m.clearedFields[accessgranthistory.FieldApprovalMethod] = struct{}{}
+}
+
+// ApprovalMethodCleared returns if the "approval_method" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) ApprovalMethodCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldApprovalMethod]
+	return ok
+}
+
+// ResetApprovalMethod resets all changes to the "approval_method" field.
+func (m *AccessGrantHistoryMutation) ResetApprovalMethod() {
+	m.approval_method = nil
+	delete(m.clearedFields, accessgranthistory.FieldApprovalMethod)
+}
+
+// SetGrantedAt sets the "granted_at" field.
+func (m *AccessGrantHistoryMutation) SetGrantedAt(t time.Time) {
+	m.granted_at = &t
+}
+
+// GrantedAt returns the value of the "granted_at" field in the mutation.
+func (m *AccessGrantHistoryMutation) GrantedAt() (r time.Time, exists bool) {
+	v := m.granted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGrantedAt returns the old "granted_at" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldGrantedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGrantedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGrantedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGrantedAt: %w", err)
+	}
+	return oldValue.GrantedAt, nil
+}
+
+// ClearGrantedAt clears the value of the "granted_at" field.
+func (m *AccessGrantHistoryMutation) ClearGrantedAt() {
+	m.granted_at = nil
+	m.clearedFields[accessgranthistory.FieldGrantedAt] = struct{}{}
+}
+
+// GrantedAtCleared returns if the "granted_at" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) GrantedAtCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldGrantedAt]
+	return ok
+}
+
+// ResetGrantedAt resets all changes to the "granted_at" field.
+func (m *AccessGrantHistoryMutation) ResetGrantedAt() {
+	m.granted_at = nil
+	delete(m.clearedFields, accessgranthistory.FieldGrantedAt)
+}
+
+// SetGrantedByUserID sets the "granted_by_user_id" field.
+func (m *AccessGrantHistoryMutation) SetGrantedByUserID(s string) {
+	m.granted_by_user_id = &s
+}
+
+// GrantedByUserID returns the value of the "granted_by_user_id" field in the mutation.
+func (m *AccessGrantHistoryMutation) GrantedByUserID() (r string, exists bool) {
+	v := m.granted_by_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGrantedByUserID returns the old "granted_by_user_id" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldGrantedByUserID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGrantedByUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGrantedByUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGrantedByUserID: %w", err)
+	}
+	return oldValue.GrantedByUserID, nil
+}
+
+// ClearGrantedByUserID clears the value of the "granted_by_user_id" field.
+func (m *AccessGrantHistoryMutation) ClearGrantedByUserID() {
+	m.granted_by_user_id = nil
+	m.clearedFields[accessgranthistory.FieldGrantedByUserID] = struct{}{}
+}
+
+// GrantedByUserIDCleared returns if the "granted_by_user_id" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) GrantedByUserIDCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldGrantedByUserID]
+	return ok
+}
+
+// ResetGrantedByUserID resets all changes to the "granted_by_user_id" field.
+func (m *AccessGrantHistoryMutation) ResetGrantedByUserID() {
+	m.granted_by_user_id = nil
+	delete(m.clearedFields, accessgranthistory.FieldGrantedByUserID)
+}
+
+// SetEmailVerifiedAt sets the "email_verified_at" field.
+func (m *AccessGrantHistoryMutation) SetEmailVerifiedAt(t time.Time) {
+	m.email_verified_at = &t
+}
+
+// EmailVerifiedAt returns the value of the "email_verified_at" field in the mutation.
+func (m *AccessGrantHistoryMutation) EmailVerifiedAt() (r time.Time, exists bool) {
+	v := m.email_verified_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmailVerifiedAt returns the old "email_verified_at" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldEmailVerifiedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmailVerifiedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmailVerifiedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmailVerifiedAt: %w", err)
+	}
+	return oldValue.EmailVerifiedAt, nil
+}
+
+// ClearEmailVerifiedAt clears the value of the "email_verified_at" field.
+func (m *AccessGrantHistoryMutation) ClearEmailVerifiedAt() {
+	m.email_verified_at = nil
+	m.clearedFields[accessgranthistory.FieldEmailVerifiedAt] = struct{}{}
+}
+
+// EmailVerifiedAtCleared returns if the "email_verified_at" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) EmailVerifiedAtCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldEmailVerifiedAt]
+	return ok
+}
+
+// ResetEmailVerifiedAt resets all changes to the "email_verified_at" field.
+func (m *AccessGrantHistoryMutation) ResetEmailVerifiedAt() {
+	m.email_verified_at = nil
+	delete(m.clearedFields, accessgranthistory.FieldEmailVerifiedAt)
+}
+
+// SetAgreementSignedAt sets the "agreement_signed_at" field.
+func (m *AccessGrantHistoryMutation) SetAgreementSignedAt(t time.Time) {
+	m.agreement_signed_at = &t
+}
+
+// AgreementSignedAt returns the value of the "agreement_signed_at" field in the mutation.
+func (m *AccessGrantHistoryMutation) AgreementSignedAt() (r time.Time, exists bool) {
+	v := m.agreement_signed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAgreementSignedAt returns the old "agreement_signed_at" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldAgreementSignedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAgreementSignedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAgreementSignedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAgreementSignedAt: %w", err)
+	}
+	return oldValue.AgreementSignedAt, nil
+}
+
+// ClearAgreementSignedAt clears the value of the "agreement_signed_at" field.
+func (m *AccessGrantHistoryMutation) ClearAgreementSignedAt() {
+	m.agreement_signed_at = nil
+	m.clearedFields[accessgranthistory.FieldAgreementSignedAt] = struct{}{}
+}
+
+// AgreementSignedAtCleared returns if the "agreement_signed_at" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) AgreementSignedAtCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldAgreementSignedAt]
+	return ok
+}
+
+// ResetAgreementSignedAt resets all changes to the "agreement_signed_at" field.
+func (m *AccessGrantHistoryMutation) ResetAgreementSignedAt() {
+	m.agreement_signed_at = nil
+	delete(m.clearedFields, accessgranthistory.FieldAgreementSignedAt)
+}
+
+// SetRevokedAt sets the "revoked_at" field.
+func (m *AccessGrantHistoryMutation) SetRevokedAt(t time.Time) {
+	m.revoked_at = &t
+}
+
+// RevokedAt returns the value of the "revoked_at" field in the mutation.
+func (m *AccessGrantHistoryMutation) RevokedAt() (r time.Time, exists bool) {
+	v := m.revoked_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevokedAt returns the old "revoked_at" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldRevokedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevokedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevokedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevokedAt: %w", err)
+	}
+	return oldValue.RevokedAt, nil
+}
+
+// ClearRevokedAt clears the value of the "revoked_at" field.
+func (m *AccessGrantHistoryMutation) ClearRevokedAt() {
+	m.revoked_at = nil
+	m.clearedFields[accessgranthistory.FieldRevokedAt] = struct{}{}
+}
+
+// RevokedAtCleared returns if the "revoked_at" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) RevokedAtCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldRevokedAt]
+	return ok
+}
+
+// ResetRevokedAt resets all changes to the "revoked_at" field.
+func (m *AccessGrantHistoryMutation) ResetRevokedAt() {
+	m.revoked_at = nil
+	delete(m.clearedFields, accessgranthistory.FieldRevokedAt)
+}
+
+// SetRevokedByUserID sets the "revoked_by_user_id" field.
+func (m *AccessGrantHistoryMutation) SetRevokedByUserID(s string) {
+	m.revoked_by_user_id = &s
+}
+
+// RevokedByUserID returns the value of the "revoked_by_user_id" field in the mutation.
+func (m *AccessGrantHistoryMutation) RevokedByUserID() (r string, exists bool) {
+	v := m.revoked_by_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevokedByUserID returns the old "revoked_by_user_id" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldRevokedByUserID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevokedByUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevokedByUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevokedByUserID: %w", err)
+	}
+	return oldValue.RevokedByUserID, nil
+}
+
+// ClearRevokedByUserID clears the value of the "revoked_by_user_id" field.
+func (m *AccessGrantHistoryMutation) ClearRevokedByUserID() {
+	m.revoked_by_user_id = nil
+	m.clearedFields[accessgranthistory.FieldRevokedByUserID] = struct{}{}
+}
+
+// RevokedByUserIDCleared returns if the "revoked_by_user_id" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) RevokedByUserIDCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldRevokedByUserID]
+	return ok
+}
+
+// ResetRevokedByUserID resets all changes to the "revoked_by_user_id" field.
+func (m *AccessGrantHistoryMutation) ResetRevokedByUserID() {
+	m.revoked_by_user_id = nil
+	delete(m.clearedFields, accessgranthistory.FieldRevokedByUserID)
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (m *AccessGrantHistoryMutation) SetExpiresAt(t time.Time) {
+	m.expires_at = &t
+}
+
+// ExpiresAt returns the value of the "expires_at" field in the mutation.
+func (m *AccessGrantHistoryMutation) ExpiresAt() (r time.Time, exists bool) {
+	v := m.expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the AccessGrantHistory entity.
+// If the AccessGrantHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessGrantHistoryMutation) OldExpiresAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// ClearExpiresAt clears the value of the "expires_at" field.
+func (m *AccessGrantHistoryMutation) ClearExpiresAt() {
+	m.expires_at = nil
+	m.clearedFields[accessgranthistory.FieldExpiresAt] = struct{}{}
+}
+
+// ExpiresAtCleared returns if the "expires_at" field was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) ExpiresAtCleared() bool {
+	_, ok := m.clearedFields[accessgranthistory.FieldExpiresAt]
+	return ok
+}
+
+// ResetExpiresAt resets all changes to the "expires_at" field.
+func (m *AccessGrantHistoryMutation) ResetExpiresAt() {
+	m.expires_at = nil
+	delete(m.clearedFields, accessgranthistory.FieldExpiresAt)
+}
+
+// Where appends a list predicates to the AccessGrantHistoryMutation builder.
+func (m *AccessGrantHistoryMutation) Where(ps ...predicate.AccessGrantHistory) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AccessGrantHistoryMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AccessGrantHistoryMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AccessGrantHistory, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AccessGrantHistoryMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AccessGrantHistoryMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AccessGrantHistory).
+func (m *AccessGrantHistoryMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AccessGrantHistoryMutation) Fields() []string {
+	fields := make([]string, 0, 25)
+	if m.history_time != nil {
+		fields = append(fields, accessgranthistory.FieldHistoryTime)
+	}
+	if m.ref != nil {
+		fields = append(fields, accessgranthistory.FieldRef)
+	}
+	if m.operation != nil {
+		fields = append(fields, accessgranthistory.FieldOperation)
+	}
+	if m.created_at != nil {
+		fields = append(fields, accessgranthistory.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, accessgranthistory.FieldUpdatedAt)
+	}
+	if m.created_by != nil {
+		fields = append(fields, accessgranthistory.FieldCreatedBy)
+	}
+	if m.updated_by != nil {
+		fields = append(fields, accessgranthistory.FieldUpdatedBy)
+	}
+	if m.updated_by_impersonator != nil {
+		fields = append(fields, accessgranthistory.FieldUpdatedByImpersonator)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, accessgranthistory.FieldDeletedAt)
+	}
+	if m.deleted_by != nil {
+		fields = append(fields, accessgranthistory.FieldDeletedBy)
+	}
+	if m.owner_id != nil {
+		fields = append(fields, accessgranthistory.FieldOwnerID)
+	}
+	if m.trust_center_id != nil {
+		fields = append(fields, accessgranthistory.FieldTrustCenterID)
+	}
+	if m.email != nil {
+		fields = append(fields, accessgranthistory.FieldEmail)
+	}
+	if m.name != nil {
+		fields = append(fields, accessgranthistory.FieldName)
+	}
+	if m.company_name != nil {
+		fields = append(fields, accessgranthistory.FieldCompanyName)
+	}
+	if m.status != nil {
+		fields = append(fields, accessgranthistory.FieldStatus)
+	}
+	if m.scope != nil {
+		fields = append(fields, accessgranthistory.FieldScope)
+	}
+	if m.approval_method != nil {
+		fields = append(fields, accessgranthistory.FieldApprovalMethod)
+	}
+	if m.granted_at != nil {
+		fields = append(fields, accessgranthistory.FieldGrantedAt)
+	}
+	if m.granted_by_user_id != nil {
+		fields = append(fields, accessgranthistory.FieldGrantedByUserID)
+	}
+	if m.email_verified_at != nil {
+		fields = append(fields, accessgranthistory.FieldEmailVerifiedAt)
+	}
+	if m.agreement_signed_at != nil {
+		fields = append(fields, accessgranthistory.FieldAgreementSignedAt)
+	}
+	if m.revoked_at != nil {
+		fields = append(fields, accessgranthistory.FieldRevokedAt)
+	}
+	if m.revoked_by_user_id != nil {
+		fields = append(fields, accessgranthistory.FieldRevokedByUserID)
+	}
+	if m.expires_at != nil {
+		fields = append(fields, accessgranthistory.FieldExpiresAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AccessGrantHistoryMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case accessgranthistory.FieldHistoryTime:
+		return m.HistoryTime()
+	case accessgranthistory.FieldRef:
+		return m.Ref()
+	case accessgranthistory.FieldOperation:
+		return m.Operation()
+	case accessgranthistory.FieldCreatedAt:
+		return m.CreatedAt()
+	case accessgranthistory.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case accessgranthistory.FieldCreatedBy:
+		return m.CreatedBy()
+	case accessgranthistory.FieldUpdatedBy:
+		return m.UpdatedBy()
+	case accessgranthistory.FieldUpdatedByImpersonator:
+		return m.UpdatedByImpersonator()
+	case accessgranthistory.FieldDeletedAt:
+		return m.DeletedAt()
+	case accessgranthistory.FieldDeletedBy:
+		return m.DeletedBy()
+	case accessgranthistory.FieldOwnerID:
+		return m.OwnerID()
+	case accessgranthistory.FieldTrustCenterID:
+		return m.TrustCenterID()
+	case accessgranthistory.FieldEmail:
+		return m.Email()
+	case accessgranthistory.FieldName:
+		return m.Name()
+	case accessgranthistory.FieldCompanyName:
+		return m.CompanyName()
+	case accessgranthistory.FieldStatus:
+		return m.Status()
+	case accessgranthistory.FieldScope:
+		return m.Scope()
+	case accessgranthistory.FieldApprovalMethod:
+		return m.ApprovalMethod()
+	case accessgranthistory.FieldGrantedAt:
+		return m.GrantedAt()
+	case accessgranthistory.FieldGrantedByUserID:
+		return m.GrantedByUserID()
+	case accessgranthistory.FieldEmailVerifiedAt:
+		return m.EmailVerifiedAt()
+	case accessgranthistory.FieldAgreementSignedAt:
+		return m.AgreementSignedAt()
+	case accessgranthistory.FieldRevokedAt:
+		return m.RevokedAt()
+	case accessgranthistory.FieldRevokedByUserID:
+		return m.RevokedByUserID()
+	case accessgranthistory.FieldExpiresAt:
+		return m.ExpiresAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AccessGrantHistoryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case accessgranthistory.FieldHistoryTime:
+		return m.OldHistoryTime(ctx)
+	case accessgranthistory.FieldRef:
+		return m.OldRef(ctx)
+	case accessgranthistory.FieldOperation:
+		return m.OldOperation(ctx)
+	case accessgranthistory.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case accessgranthistory.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case accessgranthistory.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case accessgranthistory.FieldUpdatedBy:
+		return m.OldUpdatedBy(ctx)
+	case accessgranthistory.FieldUpdatedByImpersonator:
+		return m.OldUpdatedByImpersonator(ctx)
+	case accessgranthistory.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	case accessgranthistory.FieldDeletedBy:
+		return m.OldDeletedBy(ctx)
+	case accessgranthistory.FieldOwnerID:
+		return m.OldOwnerID(ctx)
+	case accessgranthistory.FieldTrustCenterID:
+		return m.OldTrustCenterID(ctx)
+	case accessgranthistory.FieldEmail:
+		return m.OldEmail(ctx)
+	case accessgranthistory.FieldName:
+		return m.OldName(ctx)
+	case accessgranthistory.FieldCompanyName:
+		return m.OldCompanyName(ctx)
+	case accessgranthistory.FieldStatus:
+		return m.OldStatus(ctx)
+	case accessgranthistory.FieldScope:
+		return m.OldScope(ctx)
+	case accessgranthistory.FieldApprovalMethod:
+		return m.OldApprovalMethod(ctx)
+	case accessgranthistory.FieldGrantedAt:
+		return m.OldGrantedAt(ctx)
+	case accessgranthistory.FieldGrantedByUserID:
+		return m.OldGrantedByUserID(ctx)
+	case accessgranthistory.FieldEmailVerifiedAt:
+		return m.OldEmailVerifiedAt(ctx)
+	case accessgranthistory.FieldAgreementSignedAt:
+		return m.OldAgreementSignedAt(ctx)
+	case accessgranthistory.FieldRevokedAt:
+		return m.OldRevokedAt(ctx)
+	case accessgranthistory.FieldRevokedByUserID:
+		return m.OldRevokedByUserID(ctx)
+	case accessgranthistory.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown AccessGrantHistory field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AccessGrantHistoryMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case accessgranthistory.FieldHistoryTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHistoryTime(v)
+		return nil
+	case accessgranthistory.FieldRef:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRef(v)
+		return nil
+	case accessgranthistory.FieldOperation:
+		v, ok := value.(history.OpType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperation(v)
+		return nil
+	case accessgranthistory.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case accessgranthistory.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case accessgranthistory.FieldCreatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedBy(v)
+		return nil
+	case accessgranthistory.FieldUpdatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedBy(v)
+		return nil
+	case accessgranthistory.FieldUpdatedByImpersonator:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedByImpersonator(v)
+		return nil
+	case accessgranthistory.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	case accessgranthistory.FieldDeletedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedBy(v)
+		return nil
+	case accessgranthistory.FieldOwnerID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerID(v)
+		return nil
+	case accessgranthistory.FieldTrustCenterID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTrustCenterID(v)
+		return nil
+	case accessgranthistory.FieldEmail:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmail(v)
+		return nil
+	case accessgranthistory.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case accessgranthistory.FieldCompanyName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCompanyName(v)
+		return nil
+	case accessgranthistory.FieldStatus:
+		v, ok := value.(enums.AccessGrantStatus)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case accessgranthistory.FieldScope:
+		v, ok := value.(enums.AccessGrantScope)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetScope(v)
+		return nil
+	case accessgranthistory.FieldApprovalMethod:
+		v, ok := value.(enums.AccessGrantApprovalMethod)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovalMethod(v)
+		return nil
+	case accessgranthistory.FieldGrantedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGrantedAt(v)
+		return nil
+	case accessgranthistory.FieldGrantedByUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGrantedByUserID(v)
+		return nil
+	case accessgranthistory.FieldEmailVerifiedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmailVerifiedAt(v)
+		return nil
+	case accessgranthistory.FieldAgreementSignedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAgreementSignedAt(v)
+		return nil
+	case accessgranthistory.FieldRevokedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevokedAt(v)
+		return nil
+	case accessgranthistory.FieldRevokedByUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevokedByUserID(v)
+		return nil
+	case accessgranthistory.FieldExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiresAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AccessGrantHistory field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AccessGrantHistoryMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AccessGrantHistoryMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AccessGrantHistoryMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown AccessGrantHistory numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AccessGrantHistoryMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(accessgranthistory.FieldRef) {
+		fields = append(fields, accessgranthistory.FieldRef)
+	}
+	if m.FieldCleared(accessgranthistory.FieldCreatedAt) {
+		fields = append(fields, accessgranthistory.FieldCreatedAt)
+	}
+	if m.FieldCleared(accessgranthistory.FieldUpdatedAt) {
+		fields = append(fields, accessgranthistory.FieldUpdatedAt)
+	}
+	if m.FieldCleared(accessgranthistory.FieldCreatedBy) {
+		fields = append(fields, accessgranthistory.FieldCreatedBy)
+	}
+	if m.FieldCleared(accessgranthistory.FieldUpdatedBy) {
+		fields = append(fields, accessgranthistory.FieldUpdatedBy)
+	}
+	if m.FieldCleared(accessgranthistory.FieldUpdatedByImpersonator) {
+		fields = append(fields, accessgranthistory.FieldUpdatedByImpersonator)
+	}
+	if m.FieldCleared(accessgranthistory.FieldDeletedAt) {
+		fields = append(fields, accessgranthistory.FieldDeletedAt)
+	}
+	if m.FieldCleared(accessgranthistory.FieldDeletedBy) {
+		fields = append(fields, accessgranthistory.FieldDeletedBy)
+	}
+	if m.FieldCleared(accessgranthistory.FieldOwnerID) {
+		fields = append(fields, accessgranthistory.FieldOwnerID)
+	}
+	if m.FieldCleared(accessgranthistory.FieldTrustCenterID) {
+		fields = append(fields, accessgranthistory.FieldTrustCenterID)
+	}
+	if m.FieldCleared(accessgranthistory.FieldName) {
+		fields = append(fields, accessgranthistory.FieldName)
+	}
+	if m.FieldCleared(accessgranthistory.FieldCompanyName) {
+		fields = append(fields, accessgranthistory.FieldCompanyName)
+	}
+	if m.FieldCleared(accessgranthistory.FieldApprovalMethod) {
+		fields = append(fields, accessgranthistory.FieldApprovalMethod)
+	}
+	if m.FieldCleared(accessgranthistory.FieldGrantedAt) {
+		fields = append(fields, accessgranthistory.FieldGrantedAt)
+	}
+	if m.FieldCleared(accessgranthistory.FieldGrantedByUserID) {
+		fields = append(fields, accessgranthistory.FieldGrantedByUserID)
+	}
+	if m.FieldCleared(accessgranthistory.FieldEmailVerifiedAt) {
+		fields = append(fields, accessgranthistory.FieldEmailVerifiedAt)
+	}
+	if m.FieldCleared(accessgranthistory.FieldAgreementSignedAt) {
+		fields = append(fields, accessgranthistory.FieldAgreementSignedAt)
+	}
+	if m.FieldCleared(accessgranthistory.FieldRevokedAt) {
+		fields = append(fields, accessgranthistory.FieldRevokedAt)
+	}
+	if m.FieldCleared(accessgranthistory.FieldRevokedByUserID) {
+		fields = append(fields, accessgranthistory.FieldRevokedByUserID)
+	}
+	if m.FieldCleared(accessgranthistory.FieldExpiresAt) {
+		fields = append(fields, accessgranthistory.FieldExpiresAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AccessGrantHistoryMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AccessGrantHistoryMutation) ClearField(name string) error {
+	switch name {
+	case accessgranthistory.FieldRef:
+		m.ClearRef()
+		return nil
+	case accessgranthistory.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case accessgranthistory.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	case accessgranthistory.FieldCreatedBy:
+		m.ClearCreatedBy()
+		return nil
+	case accessgranthistory.FieldUpdatedBy:
+		m.ClearUpdatedBy()
+		return nil
+	case accessgranthistory.FieldUpdatedByImpersonator:
+		m.ClearUpdatedByImpersonator()
+		return nil
+	case accessgranthistory.FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	case accessgranthistory.FieldDeletedBy:
+		m.ClearDeletedBy()
+		return nil
+	case accessgranthistory.FieldOwnerID:
+		m.ClearOwnerID()
+		return nil
+	case accessgranthistory.FieldTrustCenterID:
+		m.ClearTrustCenterID()
+		return nil
+	case accessgranthistory.FieldName:
+		m.ClearName()
+		return nil
+	case accessgranthistory.FieldCompanyName:
+		m.ClearCompanyName()
+		return nil
+	case accessgranthistory.FieldApprovalMethod:
+		m.ClearApprovalMethod()
+		return nil
+	case accessgranthistory.FieldGrantedAt:
+		m.ClearGrantedAt()
+		return nil
+	case accessgranthistory.FieldGrantedByUserID:
+		m.ClearGrantedByUserID()
+		return nil
+	case accessgranthistory.FieldEmailVerifiedAt:
+		m.ClearEmailVerifiedAt()
+		return nil
+	case accessgranthistory.FieldAgreementSignedAt:
+		m.ClearAgreementSignedAt()
+		return nil
+	case accessgranthistory.FieldRevokedAt:
+		m.ClearRevokedAt()
+		return nil
+	case accessgranthistory.FieldRevokedByUserID:
+		m.ClearRevokedByUserID()
+		return nil
+	case accessgranthistory.FieldExpiresAt:
+		m.ClearExpiresAt()
+		return nil
+	}
+	return fmt.Errorf("unknown AccessGrantHistory nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AccessGrantHistoryMutation) ResetField(name string) error {
+	switch name {
+	case accessgranthistory.FieldHistoryTime:
+		m.ResetHistoryTime()
+		return nil
+	case accessgranthistory.FieldRef:
+		m.ResetRef()
+		return nil
+	case accessgranthistory.FieldOperation:
+		m.ResetOperation()
+		return nil
+	case accessgranthistory.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case accessgranthistory.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case accessgranthistory.FieldCreatedBy:
+		m.ResetCreatedBy()
+		return nil
+	case accessgranthistory.FieldUpdatedBy:
+		m.ResetUpdatedBy()
+		return nil
+	case accessgranthistory.FieldUpdatedByImpersonator:
+		m.ResetUpdatedByImpersonator()
+		return nil
+	case accessgranthistory.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	case accessgranthistory.FieldDeletedBy:
+		m.ResetDeletedBy()
+		return nil
+	case accessgranthistory.FieldOwnerID:
+		m.ResetOwnerID()
+		return nil
+	case accessgranthistory.FieldTrustCenterID:
+		m.ResetTrustCenterID()
+		return nil
+	case accessgranthistory.FieldEmail:
+		m.ResetEmail()
+		return nil
+	case accessgranthistory.FieldName:
+		m.ResetName()
+		return nil
+	case accessgranthistory.FieldCompanyName:
+		m.ResetCompanyName()
+		return nil
+	case accessgranthistory.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case accessgranthistory.FieldScope:
+		m.ResetScope()
+		return nil
+	case accessgranthistory.FieldApprovalMethod:
+		m.ResetApprovalMethod()
+		return nil
+	case accessgranthistory.FieldGrantedAt:
+		m.ResetGrantedAt()
+		return nil
+	case accessgranthistory.FieldGrantedByUserID:
+		m.ResetGrantedByUserID()
+		return nil
+	case accessgranthistory.FieldEmailVerifiedAt:
+		m.ResetEmailVerifiedAt()
+		return nil
+	case accessgranthistory.FieldAgreementSignedAt:
+		m.ResetAgreementSignedAt()
+		return nil
+	case accessgranthistory.FieldRevokedAt:
+		m.ResetRevokedAt()
+		return nil
+	case accessgranthistory.FieldRevokedByUserID:
+		m.ResetRevokedByUserID()
+		return nil
+	case accessgranthistory.FieldExpiresAt:
+		m.ResetExpiresAt()
+		return nil
+	}
+	return fmt.Errorf("unknown AccessGrantHistory field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AccessGrantHistoryMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AccessGrantHistoryMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AccessGrantHistoryMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AccessGrantHistoryMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AccessGrantHistoryMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AccessGrantHistoryMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AccessGrantHistoryMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AccessGrantHistory unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AccessGrantHistoryMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AccessGrantHistory edge %s", name)
+}
 
 // ActionPlanHistoryMutation represents an operation that mutates the ActionPlanHistory nodes in the graph.
 type ActionPlanHistoryMutation struct {
@@ -149515,6 +153011,8 @@ type TrustCenterDocHistoryMutation struct {
 	watermarking_enabled       *bool
 	watermark_status           *enums.WatermarkStatus
 	visibility                 *enums.TrustCenterDocumentVisibility
+	agreement_required         *bool
+	approval_method            *enums.AccessGrantApprovalMethod
 	standard_id                *string
 	clearedFields              map[string]struct{}
 	done                       bool
@@ -150583,6 +154081,78 @@ func (m *TrustCenterDocHistoryMutation) ResetVisibility() {
 	delete(m.clearedFields, trustcenterdochistory.FieldVisibility)
 }
 
+// SetAgreementRequired sets the "agreement_required" field.
+func (m *TrustCenterDocHistoryMutation) SetAgreementRequired(b bool) {
+	m.agreement_required = &b
+}
+
+// AgreementRequired returns the value of the "agreement_required" field in the mutation.
+func (m *TrustCenterDocHistoryMutation) AgreementRequired() (r bool, exists bool) {
+	v := m.agreement_required
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAgreementRequired returns the old "agreement_required" field's value of the TrustCenterDocHistory entity.
+// If the TrustCenterDocHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterDocHistoryMutation) OldAgreementRequired(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAgreementRequired is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAgreementRequired requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAgreementRequired: %w", err)
+	}
+	return oldValue.AgreementRequired, nil
+}
+
+// ResetAgreementRequired resets all changes to the "agreement_required" field.
+func (m *TrustCenterDocHistoryMutation) ResetAgreementRequired() {
+	m.agreement_required = nil
+}
+
+// SetApprovalMethod sets the "approval_method" field.
+func (m *TrustCenterDocHistoryMutation) SetApprovalMethod(egam enums.AccessGrantApprovalMethod) {
+	m.approval_method = &egam
+}
+
+// ApprovalMethod returns the value of the "approval_method" field in the mutation.
+func (m *TrustCenterDocHistoryMutation) ApprovalMethod() (r enums.AccessGrantApprovalMethod, exists bool) {
+	v := m.approval_method
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovalMethod returns the old "approval_method" field's value of the TrustCenterDocHistory entity.
+// If the TrustCenterDocHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterDocHistoryMutation) OldApprovalMethod(ctx context.Context) (v enums.AccessGrantApprovalMethod, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovalMethod is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovalMethod requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovalMethod: %w", err)
+	}
+	return oldValue.ApprovalMethod, nil
+}
+
+// ResetApprovalMethod resets all changes to the "approval_method" field.
+func (m *TrustCenterDocHistoryMutation) ResetApprovalMethod() {
+	m.approval_method = nil
+}
+
 // SetStandardID sets the "standard_id" field.
 func (m *TrustCenterDocHistoryMutation) SetStandardID(s string) {
 	m.standard_id = &s
@@ -150666,7 +154236,7 @@ func (m *TrustCenterDocHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TrustCenterDocHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 21)
+	fields := make([]string, 0, 23)
 	if m.history_time != nil {
 		fields = append(fields, trustcenterdochistory.FieldHistoryTime)
 	}
@@ -150727,6 +154297,12 @@ func (m *TrustCenterDocHistoryMutation) Fields() []string {
 	if m.visibility != nil {
 		fields = append(fields, trustcenterdochistory.FieldVisibility)
 	}
+	if m.agreement_required != nil {
+		fields = append(fields, trustcenterdochistory.FieldAgreementRequired)
+	}
+	if m.approval_method != nil {
+		fields = append(fields, trustcenterdochistory.FieldApprovalMethod)
+	}
 	if m.standard_id != nil {
 		fields = append(fields, trustcenterdochistory.FieldStandardID)
 	}
@@ -150778,6 +154354,10 @@ func (m *TrustCenterDocHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.WatermarkStatus()
 	case trustcenterdochistory.FieldVisibility:
 		return m.Visibility()
+	case trustcenterdochistory.FieldAgreementRequired:
+		return m.AgreementRequired()
+	case trustcenterdochistory.FieldApprovalMethod:
+		return m.ApprovalMethod()
 	case trustcenterdochistory.FieldStandardID:
 		return m.StandardID()
 	}
@@ -150829,6 +154409,10 @@ func (m *TrustCenterDocHistoryMutation) OldField(ctx context.Context, name strin
 		return m.OldWatermarkStatus(ctx)
 	case trustcenterdochistory.FieldVisibility:
 		return m.OldVisibility(ctx)
+	case trustcenterdochistory.FieldAgreementRequired:
+		return m.OldAgreementRequired(ctx)
+	case trustcenterdochistory.FieldApprovalMethod:
+		return m.OldApprovalMethod(ctx)
 	case trustcenterdochistory.FieldStandardID:
 		return m.OldStandardID(ctx)
 	}
@@ -150979,6 +154563,20 @@ func (m *TrustCenterDocHistoryMutation) SetField(name string, value ent.Value) e
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetVisibility(v)
+		return nil
+	case trustcenterdochistory.FieldAgreementRequired:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAgreementRequired(v)
+		return nil
+	case trustcenterdochistory.FieldApprovalMethod:
+		v, ok := value.(enums.AccessGrantApprovalMethod)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovalMethod(v)
 		return nil
 	case trustcenterdochistory.FieldStandardID:
 		v, ok := value.(string)
@@ -151206,6 +154804,12 @@ func (m *TrustCenterDocHistoryMutation) ResetField(name string) error {
 		return nil
 	case trustcenterdochistory.FieldVisibility:
 		m.ResetVisibility()
+		return nil
+	case trustcenterdochistory.FieldAgreementRequired:
+		m.ResetAgreementRequired()
+		return nil
+	case trustcenterdochistory.FieldApprovalMethod:
+		m.ResetApprovalMethod()
 		return nil
 	case trustcenterdochistory.FieldStandardID:
 		m.ResetStandardID()
@@ -155762,6 +159366,7 @@ type TrustCenterNDARequestHistoryMutation struct {
 	signed_at               *models.DateTime
 	document_data_id        *string
 	file_id                 *string
+	access_grant_id         *string
 	clearedFields           map[string]struct{}
 	done                    bool
 	oldValue                func(context.Context) (*TrustCenterNDARequestHistory, error)
@@ -157048,6 +160653,55 @@ func (m *TrustCenterNDARequestHistoryMutation) ResetFileID() {
 	delete(m.clearedFields, trustcenterndarequesthistory.FieldFileID)
 }
 
+// SetAccessGrantID sets the "access_grant_id" field.
+func (m *TrustCenterNDARequestHistoryMutation) SetAccessGrantID(s string) {
+	m.access_grant_id = &s
+}
+
+// AccessGrantID returns the value of the "access_grant_id" field in the mutation.
+func (m *TrustCenterNDARequestHistoryMutation) AccessGrantID() (r string, exists bool) {
+	v := m.access_grant_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccessGrantID returns the old "access_grant_id" field's value of the TrustCenterNDARequestHistory entity.
+// If the TrustCenterNDARequestHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterNDARequestHistoryMutation) OldAccessGrantID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccessGrantID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccessGrantID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccessGrantID: %w", err)
+	}
+	return oldValue.AccessGrantID, nil
+}
+
+// ClearAccessGrantID clears the value of the "access_grant_id" field.
+func (m *TrustCenterNDARequestHistoryMutation) ClearAccessGrantID() {
+	m.access_grant_id = nil
+	m.clearedFields[trustcenterndarequesthistory.FieldAccessGrantID] = struct{}{}
+}
+
+// AccessGrantIDCleared returns if the "access_grant_id" field was cleared in this mutation.
+func (m *TrustCenterNDARequestHistoryMutation) AccessGrantIDCleared() bool {
+	_, ok := m.clearedFields[trustcenterndarequesthistory.FieldAccessGrantID]
+	return ok
+}
+
+// ResetAccessGrantID resets all changes to the "access_grant_id" field.
+func (m *TrustCenterNDARequestHistoryMutation) ResetAccessGrantID() {
+	m.access_grant_id = nil
+	delete(m.clearedFields, trustcenterndarequesthistory.FieldAccessGrantID)
+}
+
 // Where appends a list predicates to the TrustCenterNDARequestHistoryMutation builder.
 func (m *TrustCenterNDARequestHistoryMutation) Where(ps ...predicate.TrustCenterNDARequestHistory) {
 	m.predicates = append(m.predicates, ps...)
@@ -157082,7 +160736,7 @@ func (m *TrustCenterNDARequestHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TrustCenterNDARequestHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 25)
+	fields := make([]string, 0, 26)
 	if m.history_time != nil {
 		fields = append(fields, trustcenterndarequesthistory.FieldHistoryTime)
 	}
@@ -157158,6 +160812,9 @@ func (m *TrustCenterNDARequestHistoryMutation) Fields() []string {
 	if m.file_id != nil {
 		fields = append(fields, trustcenterndarequesthistory.FieldFileID)
 	}
+	if m.access_grant_id != nil {
+		fields = append(fields, trustcenterndarequesthistory.FieldAccessGrantID)
+	}
 	return fields
 }
 
@@ -157216,6 +160873,8 @@ func (m *TrustCenterNDARequestHistoryMutation) Field(name string) (ent.Value, bo
 		return m.DocumentDataID()
 	case trustcenterndarequesthistory.FieldFileID:
 		return m.FileID()
+	case trustcenterndarequesthistory.FieldAccessGrantID:
+		return m.AccessGrantID()
 	}
 	return nil, false
 }
@@ -157275,6 +160934,8 @@ func (m *TrustCenterNDARequestHistoryMutation) OldField(ctx context.Context, nam
 		return m.OldDocumentDataID(ctx)
 	case trustcenterndarequesthistory.FieldFileID:
 		return m.OldFileID(ctx)
+	case trustcenterndarequesthistory.FieldAccessGrantID:
+		return m.OldAccessGrantID(ctx)
 	}
 	return nil, fmt.Errorf("unknown TrustCenterNDARequestHistory field %s", name)
 }
@@ -157459,6 +161120,13 @@ func (m *TrustCenterNDARequestHistoryMutation) SetField(name string, value ent.V
 		}
 		m.SetFileID(v)
 		return nil
+	case trustcenterndarequesthistory.FieldAccessGrantID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccessGrantID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown TrustCenterNDARequestHistory field %s", name)
 }
@@ -157549,6 +161217,9 @@ func (m *TrustCenterNDARequestHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(trustcenterndarequesthistory.FieldFileID) {
 		fields = append(fields, trustcenterndarequesthistory.FieldFileID)
 	}
+	if m.FieldCleared(trustcenterndarequesthistory.FieldAccessGrantID) {
+		fields = append(fields, trustcenterndarequesthistory.FieldAccessGrantID)
+	}
 	return fields
 }
 
@@ -157622,6 +161293,9 @@ func (m *TrustCenterNDARequestHistoryMutation) ClearField(name string) error {
 		return nil
 	case trustcenterndarequesthistory.FieldFileID:
 		m.ClearFileID()
+		return nil
+	case trustcenterndarequesthistory.FieldAccessGrantID:
+		m.ClearAccessGrantID()
 		return nil
 	}
 	return fmt.Errorf("unknown TrustCenterNDARequestHistory nullable field %s", name)
@@ -157705,6 +161379,9 @@ func (m *TrustCenterNDARequestHistoryMutation) ResetField(name string) error {
 		return nil
 	case trustcenterndarequesthistory.FieldFileID:
 		m.ResetFileID()
+		return nil
+	case trustcenterndarequesthistory.FieldAccessGrantID:
+		m.ResetAccessGrantID()
 		return nil
 	}
 	return fmt.Errorf("unknown TrustCenterNDARequestHistory field %s", name)
@@ -157801,6 +161478,8 @@ type TrustCenterSettingHistoryMutation struct {
 	notify_subscribers_on_subprocessor_change *bool
 	subprocessors_notified_at                 *time.Time
 	nda_approver_group_id                     *string
+	access_approver_group_id                  *string
+	access_approval_rules                     *models.TrustCenterNDARequestSetting
 	status_page_url                           *string
 	noindex_default_domain                    *bool
 	enable_auto_approval                      *bool
@@ -159703,6 +163382,104 @@ func (m *TrustCenterSettingHistoryMutation) ResetNdaApproverGroupID() {
 	delete(m.clearedFields, trustcentersettinghistory.FieldNdaApproverGroupID)
 }
 
+// SetAccessApproverGroupID sets the "access_approver_group_id" field.
+func (m *TrustCenterSettingHistoryMutation) SetAccessApproverGroupID(s string) {
+	m.access_approver_group_id = &s
+}
+
+// AccessApproverGroupID returns the value of the "access_approver_group_id" field in the mutation.
+func (m *TrustCenterSettingHistoryMutation) AccessApproverGroupID() (r string, exists bool) {
+	v := m.access_approver_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccessApproverGroupID returns the old "access_approver_group_id" field's value of the TrustCenterSettingHistory entity.
+// If the TrustCenterSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingHistoryMutation) OldAccessApproverGroupID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccessApproverGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccessApproverGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccessApproverGroupID: %w", err)
+	}
+	return oldValue.AccessApproverGroupID, nil
+}
+
+// ClearAccessApproverGroupID clears the value of the "access_approver_group_id" field.
+func (m *TrustCenterSettingHistoryMutation) ClearAccessApproverGroupID() {
+	m.access_approver_group_id = nil
+	m.clearedFields[trustcentersettinghistory.FieldAccessApproverGroupID] = struct{}{}
+}
+
+// AccessApproverGroupIDCleared returns if the "access_approver_group_id" field was cleared in this mutation.
+func (m *TrustCenterSettingHistoryMutation) AccessApproverGroupIDCleared() bool {
+	_, ok := m.clearedFields[trustcentersettinghistory.FieldAccessApproverGroupID]
+	return ok
+}
+
+// ResetAccessApproverGroupID resets all changes to the "access_approver_group_id" field.
+func (m *TrustCenterSettingHistoryMutation) ResetAccessApproverGroupID() {
+	m.access_approver_group_id = nil
+	delete(m.clearedFields, trustcentersettinghistory.FieldAccessApproverGroupID)
+}
+
+// SetAccessApprovalRules sets the "access_approval_rules" field.
+func (m *TrustCenterSettingHistoryMutation) SetAccessApprovalRules(mcnrs models.TrustCenterNDARequestSetting) {
+	m.access_approval_rules = &mcnrs
+}
+
+// AccessApprovalRules returns the value of the "access_approval_rules" field in the mutation.
+func (m *TrustCenterSettingHistoryMutation) AccessApprovalRules() (r models.TrustCenterNDARequestSetting, exists bool) {
+	v := m.access_approval_rules
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccessApprovalRules returns the old "access_approval_rules" field's value of the TrustCenterSettingHistory entity.
+// If the TrustCenterSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingHistoryMutation) OldAccessApprovalRules(ctx context.Context) (v models.TrustCenterNDARequestSetting, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccessApprovalRules is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccessApprovalRules requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccessApprovalRules: %w", err)
+	}
+	return oldValue.AccessApprovalRules, nil
+}
+
+// ClearAccessApprovalRules clears the value of the "access_approval_rules" field.
+func (m *TrustCenterSettingHistoryMutation) ClearAccessApprovalRules() {
+	m.access_approval_rules = nil
+	m.clearedFields[trustcentersettinghistory.FieldAccessApprovalRules] = struct{}{}
+}
+
+// AccessApprovalRulesCleared returns if the "access_approval_rules" field was cleared in this mutation.
+func (m *TrustCenterSettingHistoryMutation) AccessApprovalRulesCleared() bool {
+	_, ok := m.clearedFields[trustcentersettinghistory.FieldAccessApprovalRules]
+	return ok
+}
+
+// ResetAccessApprovalRules resets all changes to the "access_approval_rules" field.
+func (m *TrustCenterSettingHistoryMutation) ResetAccessApprovalRules() {
+	m.access_approval_rules = nil
+	delete(m.clearedFields, trustcentersettinghistory.FieldAccessApprovalRules)
+}
+
 // SetStatusPageURL sets the "status_page_url" field.
 func (m *TrustCenterSettingHistoryMutation) SetStatusPageURL(s string) {
 	m.status_page_url = &s
@@ -159982,7 +163759,7 @@ func (m *TrustCenterSettingHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TrustCenterSettingHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 42)
+	fields := make([]string, 0, 44)
 	if m.history_time != nil {
 		fields = append(fields, trustcentersettinghistory.FieldHistoryTime)
 	}
@@ -160094,6 +163871,12 @@ func (m *TrustCenterSettingHistoryMutation) Fields() []string {
 	if m.nda_approver_group_id != nil {
 		fields = append(fields, trustcentersettinghistory.FieldNdaApproverGroupID)
 	}
+	if m.access_approver_group_id != nil {
+		fields = append(fields, trustcentersettinghistory.FieldAccessApproverGroupID)
+	}
+	if m.access_approval_rules != nil {
+		fields = append(fields, trustcentersettinghistory.FieldAccessApprovalRules)
+	}
 	if m.status_page_url != nil {
 		fields = append(fields, trustcentersettinghistory.FieldStatusPageURL)
 	}
@@ -160191,6 +163974,10 @@ func (m *TrustCenterSettingHistoryMutation) Field(name string) (ent.Value, bool)
 		return m.SubprocessorsNotifiedAt()
 	case trustcentersettinghistory.FieldNdaApproverGroupID:
 		return m.NdaApproverGroupID()
+	case trustcentersettinghistory.FieldAccessApproverGroupID:
+		return m.AccessApproverGroupID()
+	case trustcentersettinghistory.FieldAccessApprovalRules:
+		return m.AccessApprovalRules()
 	case trustcentersettinghistory.FieldStatusPageURL:
 		return m.StatusPageURL()
 	case trustcentersettinghistory.FieldNoindexDefaultDomain:
@@ -160284,6 +164071,10 @@ func (m *TrustCenterSettingHistoryMutation) OldField(ctx context.Context, name s
 		return m.OldSubprocessorsNotifiedAt(ctx)
 	case trustcentersettinghistory.FieldNdaApproverGroupID:
 		return m.OldNdaApproverGroupID(ctx)
+	case trustcentersettinghistory.FieldAccessApproverGroupID:
+		return m.OldAccessApproverGroupID(ctx)
+	case trustcentersettinghistory.FieldAccessApprovalRules:
+		return m.OldAccessApprovalRules(ctx)
 	case trustcentersettinghistory.FieldStatusPageURL:
 		return m.OldStatusPageURL(ctx)
 	case trustcentersettinghistory.FieldNoindexDefaultDomain:
@@ -160562,6 +164353,20 @@ func (m *TrustCenterSettingHistoryMutation) SetField(name string, value ent.Valu
 		}
 		m.SetNdaApproverGroupID(v)
 		return nil
+	case trustcentersettinghistory.FieldAccessApproverGroupID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccessApproverGroupID(v)
+		return nil
+	case trustcentersettinghistory.FieldAccessApprovalRules:
+		v, ok := value.(models.TrustCenterNDARequestSetting)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccessApprovalRules(v)
+		return nil
 	case trustcentersettinghistory.FieldStatusPageURL:
 		v, ok := value.(string)
 		if !ok {
@@ -160732,6 +164537,12 @@ func (m *TrustCenterSettingHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(trustcentersettinghistory.FieldNdaApproverGroupID) {
 		fields = append(fields, trustcentersettinghistory.FieldNdaApproverGroupID)
 	}
+	if m.FieldCleared(trustcentersettinghistory.FieldAccessApproverGroupID) {
+		fields = append(fields, trustcentersettinghistory.FieldAccessApproverGroupID)
+	}
+	if m.FieldCleared(trustcentersettinghistory.FieldAccessApprovalRules) {
+		fields = append(fields, trustcentersettinghistory.FieldAccessApprovalRules)
+	}
 	if m.FieldCleared(trustcentersettinghistory.FieldStatusPageURL) {
 		fields = append(fields, trustcentersettinghistory.FieldStatusPageURL)
 	}
@@ -160866,6 +164677,12 @@ func (m *TrustCenterSettingHistoryMutation) ClearField(name string) error {
 	case trustcentersettinghistory.FieldNdaApproverGroupID:
 		m.ClearNdaApproverGroupID()
 		return nil
+	case trustcentersettinghistory.FieldAccessApproverGroupID:
+		m.ClearAccessApproverGroupID()
+		return nil
+	case trustcentersettinghistory.FieldAccessApprovalRules:
+		m.ClearAccessApprovalRules()
+		return nil
 	case trustcentersettinghistory.FieldStatusPageURL:
 		m.ClearStatusPageURL()
 		return nil
@@ -160999,6 +164816,12 @@ func (m *TrustCenterSettingHistoryMutation) ResetField(name string) error {
 		return nil
 	case trustcentersettinghistory.FieldNdaApproverGroupID:
 		m.ResetNdaApproverGroupID()
+		return nil
+	case trustcentersettinghistory.FieldAccessApproverGroupID:
+		m.ResetAccessApproverGroupID()
+		return nil
+	case trustcentersettinghistory.FieldAccessApprovalRules:
+		m.ResetAccessApprovalRules()
 		return nil
 	case trustcentersettinghistory.FieldStatusPageURL:
 		m.ResetStatusPageURL()

@@ -123,6 +123,16 @@ var (
 	// ErrNDATemplateRequired is returned when nda requests mutation runs but there is no file for the
 	// user to sign
 	ErrNDATemplateRequired = errors.New("you need a nda template before a request can be made")
+	// ErrDocumentNotGrantable is returned when a document cannot be named by an access grant or an access request
+	ErrDocumentNotGrantable = errors.New("one or more documents cannot be granted individually")
+	// ErrDocumentsRequired is returned when limited access is requested without naming any documents
+	ErrDocumentsRequired = errors.New("limited access requires at least one document")
+	// ErrNDARequestNotApproved is returned when signing a request that is not approved
+	ErrNDARequestNotApproved = errors.New("nda request has not been approved")
+	// ErrNDASigningLinkRequired is returned when an nda is signed with anything other than the signing link sent for its request
+	ErrNDASigningLinkRequired = errors.New("nda can only be signed with the signing link sent for the request")
+	// ErrAccessGrantBulkStatus is returned when the status of more than one access grant is changed in one mutation
+	ErrAccessGrantBulkStatus = errors.New("access grant status must be changed one grant at a time")
 	// ErrNDARequestStatusNotAllowed is returned when an anonymous trust center requester tries to set
 	// the status on an nda request
 	ErrNDARequestStatusNotAllowed = errors.New("status not allowed to be set")

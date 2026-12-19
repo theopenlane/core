@@ -1,0 +1,156 @@
+mutation CreateAccessGrant ($input: CreateAccessGrantInput!) {
+	createAccessGrant(input: $input) {
+		accessGrant {
+			agreementSignedAt
+			approvalMethod
+			companyName
+			createdAt
+			createdBy
+			email
+			emailVerifiedAt
+			expiresAt
+			grantedAt
+			grantedByUserID
+			id
+			name
+			ownerID
+			revokedAt
+			revokedByUserID
+			scope
+			status
+			trustCenterID
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
+	}
+}
+mutation DeleteAccessGrant ($deleteAccessGrantId: ID!) {
+	deleteAccessGrant(id: $deleteAccessGrantId) {
+		deletedID
+	}
+}
+query GetAccessGrantByID ($accessGrantId: ID!) {
+	accessGrant(id: $accessGrantId) {
+		agreementSignedAt
+		approvalMethod
+		companyName
+		createdAt
+		createdBy
+		email
+		emailVerifiedAt
+		expiresAt
+		grantedAt
+		grantedByUserID
+		id
+		name
+		ownerID
+		revokedAt
+		revokedByUserID
+		scope
+		status
+		trustCenterID
+		updatedAt
+		updatedBy
+		updatedByImpersonator
+	}
+}
+query GetAccessGrants ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $orderBy: [AccessGrantOrder!], $where: AccessGrantWhereInput) {
+	accessGrants(first: $first, last: $last, after: $after, before: $before, orderBy: $orderBy, where: $where) {
+		totalCount
+		pageInfo {
+			startCursor
+			endCursor
+			hasPreviousPage
+			hasNextPage
+		}
+		edges {
+			node {
+				agreementSignedAt
+				approvalMethod
+				companyName
+				createdAt
+				createdBy
+				email
+				emailVerifiedAt
+				expiresAt
+				grantedAt
+				grantedByUserID
+				id
+				name
+				ownerID
+				revokedAt
+				revokedByUserID
+				scope
+				status
+				trustCenterID
+				updatedAt
+				updatedBy
+				updatedByImpersonator
+			}
+		}
+	}
+}
+query GetAllAccessGrants ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $orderBy: [AccessGrantOrder!]) {
+	accessGrants(first: $first, last: $last, after: $after, before: $before, orderBy: $orderBy) {
+		totalCount
+		pageInfo {
+			startCursor
+			endCursor
+			hasPreviousPage
+			hasNextPage
+		}
+		edges {
+			node {
+				agreementSignedAt
+				approvalMethod
+				companyName
+				createdAt
+				createdBy
+				email
+				emailVerifiedAt
+				expiresAt
+				grantedAt
+				grantedByUserID
+				id
+				name
+				ownerID
+				revokedAt
+				revokedByUserID
+				scope
+				status
+				trustCenterID
+				updatedAt
+				updatedBy
+				updatedByImpersonator
+			}
+		}
+	}
+}
+mutation UpdateAccessGrant ($updateAccessGrantId: ID!, $input: UpdateAccessGrantInput!) {
+	updateAccessGrant(id: $updateAccessGrantId, input: $input) {
+		accessGrant {
+			agreementSignedAt
+			approvalMethod
+			companyName
+			createdAt
+			createdBy
+			email
+			emailVerifiedAt
+			expiresAt
+			grantedAt
+			grantedByUserID
+			id
+			name
+			ownerID
+			revokedAt
+			revokedByUserID
+			scope
+			status
+			trustCenterID
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
+	}
+}

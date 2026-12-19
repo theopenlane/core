@@ -1,0 +1,2 @@
+Email,Name,CompanyName,Scope,AgreementRequired,ExpiresAt,OwnerId,TrustCenterId,TrustCenterDocIDs
+example_email,example_name,example_companyname,example_scope,example_agreementrequired,example_expiresat,example_ownerid,example_trustcenterid,example_trustcenterdocids

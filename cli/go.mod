@@ -18,7 +18,7 @@ require (
 	github.com/rs/zerolog v1.35.1
 	github.com/samber/lo v1.53.0
 	github.com/spf13/cobra v1.10.2
-	github.com/theopenlane/core/common v1.2.5
+	github.com/theopenlane/core/common v1.2.7
 	github.com/theopenlane/core/v2 v2.21.10
 	github.com/theopenlane/go-client v0.17.5
 	github.com/theopenlane/httpsling v0.3.0
@@ -154,6 +154,3 @@ require (
 	gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
-
-// TODO: remove once core/common is released with fgascopes
-replace github.com/theopenlane/core/common => ../common

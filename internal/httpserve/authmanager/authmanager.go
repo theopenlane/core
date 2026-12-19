@@ -25,6 +25,8 @@ const (
 
 	AnonTrustCenterJWTPrefix   = "anon_trustcenter_"
 	AnonQuestionnaireJWTPrefix = "anon_questionnaire_"
+	// AnonAccessGrantJWTPrefix prefixes the access grant ID in the subject of a credential issued for the grant
+	AnonAccessGrantJWTPrefix = "anon_access_grant_"
 )
 
 // Client holds the necessary clients and configuration for the auth manager

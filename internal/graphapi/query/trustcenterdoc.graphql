@@ -78,6 +78,8 @@ query GetAllTrustCenterDocs {
 }
 query GetTrustCenterDocByID ($trustCenterDocId: ID!) {
 	trustCenterDoc(id: $trustCenterDocId) {
+		agreementRequired
+		approvalMethod
 		createdAt
 		createdBy
 		fileID

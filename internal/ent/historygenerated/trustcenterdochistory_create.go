@@ -280,6 +280,34 @@ func (_c *TrustCenterDocHistoryCreate) SetNillableVisibility(v *enums.TrustCente
 	return _c
 }
 
+// SetAgreementRequired sets the "agreement_required" field.
+func (_c *TrustCenterDocHistoryCreate) SetAgreementRequired(v bool) *TrustCenterDocHistoryCreate {
+	_c.mutation.SetAgreementRequired(v)
+	return _c
+}
+
+// SetNillableAgreementRequired sets the "agreement_required" field if the given value is not nil.
+func (_c *TrustCenterDocHistoryCreate) SetNillableAgreementRequired(v *bool) *TrustCenterDocHistoryCreate {
+	if v != nil {
+		_c.SetAgreementRequired(*v)
+	}
+	return _c
+}
+
+// SetApprovalMethod sets the "approval_method" field.
+func (_c *TrustCenterDocHistoryCreate) SetApprovalMethod(v enums.AccessGrantApprovalMethod) *TrustCenterDocHistoryCreate {
+	_c.mutation.SetApprovalMethod(v)
+	return _c
+}
+
+// SetNillableApprovalMethod sets the "approval_method" field if the given value is not nil.
+func (_c *TrustCenterDocHistoryCreate) SetNillableApprovalMethod(v *enums.AccessGrantApprovalMethod) *TrustCenterDocHistoryCreate {
+	if v != nil {
+		_c.SetApprovalMethod(*v)
+	}
+	return _c
+}
+
 // SetStandardID sets the "standard_id" field.
 func (_c *TrustCenterDocHistoryCreate) SetStandardID(v string) *TrustCenterDocHistoryCreate {
 	_c.mutation.SetStandardID(v)
@@ -378,6 +406,14 @@ func (_c *TrustCenterDocHistoryCreate) defaults() error {
 		v := trustcenterdochistory.DefaultVisibility
 		_c.mutation.SetVisibility(v)
 	}
+	if _, ok := _c.mutation.AgreementRequired(); !ok {
+		v := trustcenterdochistory.DefaultAgreementRequired
+		_c.mutation.SetAgreementRequired(v)
+	}
+	if _, ok := _c.mutation.ApprovalMethod(); !ok {
+		v := trustcenterdochistory.DefaultApprovalMethod
+		_c.mutation.SetApprovalMethod(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		if trustcenterdochistory.DefaultID == nil {
 			return fmt.Errorf("historygenerated: uninitialized trustcenterdochistory.DefaultID (forgotten import historygenerated/runtime?)")
@@ -412,6 +448,17 @@ func (_c *TrustCenterDocHistoryCreate) check() error {
 	if v, ok := _c.mutation.Visibility(); ok {
 		if err := trustcenterdochistory.VisibilityValidator(v); err != nil {
 			return &ValidationError{Name: "visibility", err: fmt.Errorf(`historygenerated: validator failed for field "TrustCenterDocHistory.visibility": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.AgreementRequired(); !ok {
+		return &ValidationError{Name: "agreement_required", err: errors.New(`historygenerated: missing required field "TrustCenterDocHistory.agreement_required"`)}
+	}
+	if _, ok := _c.mutation.ApprovalMethod(); !ok {
+		return &ValidationError{Name: "approval_method", err: errors.New(`historygenerated: missing required field "TrustCenterDocHistory.approval_method"`)}
+	}
+	if v, ok := _c.mutation.ApprovalMethod(); ok {
+		if err := trustcenterdochistory.ApprovalMethodValidator(v); err != nil {
+			return &ValidationError{Name: "approval_method", err: fmt.Errorf(`historygenerated: validator failed for field "TrustCenterDocHistory.approval_method": %w`, err)}
 		}
 	}
 	return nil
@@ -528,6 +575,14 @@ func (_c *TrustCenterDocHistoryCreate) createSpec() (*TrustCenterDocHistory, *sq
 	if value, ok := _c.mutation.Visibility(); ok {
 		_spec.SetField(trustcenterdochistory.FieldVisibility, field.TypeEnum, value)
 		_node.Visibility = value
+	}
+	if value, ok := _c.mutation.AgreementRequired(); ok {
+		_spec.SetField(trustcenterdochistory.FieldAgreementRequired, field.TypeBool, value)
+		_node.AgreementRequired = value
+	}
+	if value, ok := _c.mutation.ApprovalMethod(); ok {
+		_spec.SetField(trustcenterdochistory.FieldApprovalMethod, field.TypeEnum, value)
+		_node.ApprovalMethod = value
 	}
 	if value, ok := _c.mutation.StandardID(); ok {
 		_spec.SetField(trustcenterdochistory.FieldStandardID, field.TypeString, value)

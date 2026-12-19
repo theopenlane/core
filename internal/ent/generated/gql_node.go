@@ -9,6 +9,8 @@ import (
 	"entgo.io/contrib/entgql"
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/hashicorp/go-multierror"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -118,6 +120,16 @@ var apitokenImplementors = []string{"APIToken", "Node"}
 
 // IsNode implements the Node interface check for GQLGen.
 func (*APIToken) IsNode() {}
+
+var accessgrantImplementors = []string{"AccessGrant", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*AccessGrant) IsNode() {}
+
+var accessgrantdocumentImplementors = []string{"AccessGrantDocument", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*AccessGrantDocument) IsNode() {}
 
 var actionplanImplementors = []string{"ActionPlan", "Node"}
 
@@ -667,6 +679,24 @@ func (c *Client) noder(ctx context.Context, table string, id string) (Noder, err
 			Where(apitoken.ID(id))
 		if fc := graphql.GetFieldContext(ctx); fc != nil {
 			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, apitokenImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
+	case accessgrant.Table:
+		query := c.AccessGrant.Query().
+			Where(accessgrant.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, accessgrantImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
+	case accessgrantdocument.Table:
+		query := c.AccessGrantDocument.Query().
+			Where(accessgrantdocument.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, accessgrantdocumentImplementors...); err != nil {
 				return nil, err
 			}
 		}
@@ -1621,6 +1651,38 @@ func (c *Client) noders(ctx context.Context, table string, ids []string) ([]Node
 		query := c.APIToken.Query().
 			Where(apitoken.IDIn(ids...))
 		query, err := query.CollectFields(ctx, apitokenImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
+	case accessgrant.Table:
+		query := c.AccessGrant.Query().
+			Where(accessgrant.IDIn(ids...))
+		query, err := query.CollectFields(ctx, accessgrantImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
+	case accessgrantdocument.Table:
+		query := c.AccessGrantDocument.Query().
+			Where(accessgrantdocument.IDIn(ids...))
+		query, err := query.CollectFields(ctx, accessgrantdocumentImplementors...)
 		if err != nil {
 			return nil, err
 		}

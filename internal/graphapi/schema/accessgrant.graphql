@@ -1,0 +1,75 @@
+extend type Query {
+    """
+    Look up accessGrant by ID
+    """
+     accessGrant(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+    ):  AccessGrant!
+}
+
+extend type Mutation{
+    """
+    Create a new accessGrant
+    """
+    createAccessGrant(
+        """
+        values of the accessGrant
+        """
+        input: CreateAccessGrantInput!
+    ): AccessGrantCreatePayload!
+    """
+    Update an existing accessGrant
+    """
+    updateAccessGrant(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+        """
+        New values for the accessGrant
+        """
+        input: UpdateAccessGrantInput!
+    ): AccessGrantUpdatePayload!
+    """
+    Delete an existing accessGrant
+    """
+    deleteAccessGrant(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+    ): AccessGrantDeletePayload!
+}
+
+"""
+Return response for createAccessGrant mutation
+"""
+type AccessGrantCreatePayload {
+    """
+    Created accessGrant
+    """
+    accessGrant: AccessGrant!
+}
+
+"""
+Return response for updateAccessGrant mutation
+"""
+type AccessGrantUpdatePayload {
+    """
+    Updated accessGrant
+    """
+    accessGrant: AccessGrant!
+}
+
+"""
+Return response for deleteAccessGrant mutation
+"""
+type AccessGrantDeletePayload {
+    """
+    Deleted accessGrant ID
+    """
+    deletedID: ID!
+}

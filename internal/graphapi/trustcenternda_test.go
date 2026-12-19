@@ -2,7 +2,6 @@ package graphapi_test
 
 import (
 	"context"
-	"fmt"
 	"testing"
 
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
@@ -13,8 +12,8 @@ import (
 	"gotest.tools/v3/assert"
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
-	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 	"github.com/theopenlane/core/v2/pkg/objects/storage"
 )
 
@@ -176,23 +175,52 @@ func TestSubmitTrustCenterNDAResponse(t *testing.T) {
 	assert.NilError(t, err)
 	assert.Assert(t, trustCenterNDA != nil)
 
-	anonUserID := fmt.Sprintf("%s%s", authmanager.AnonTrustCenterJWTPrefix, ulids.New().String())
-	anonUserID2 := fmt.Sprintf("%s%s", authmanager.AnonTrustCenterJWTPrefix, ulids.New().String())
+	signerEmail := "test@example.com"
 
-	anonUser := auth.NewTrustCenterCaller(trustCenter.OwnerID, anonUserID, "Anonymous User", "test@example.com")
-	anonUser2 := auth.NewTrustCenterCaller(trustCenter2.OwnerID, anonUserID2, "Anonymous User", "testother@example.com")
+	requesterCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, signerEmail)
+	anonCtx2, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter2.ID, trustCenter2.OwnerID, "testother@example.com")
 
-	anonCtx := th.NewAnonTrustCenterCtxFromCaller(anonUser, trustCenter.ID)
-	anonCtx2 := th.NewAnonTrustCenterCtxFromCaller(anonUser2, trustCenter2.ID)
-
-	_, err = suite.Client.API.CreateTrustCenterNDARequest(anonCtx, testclient.CreateTrustCenterNDARequestInput{
+	_, err = suite.Client.API.CreateTrustCenterNDARequest(requesterCtx, testclient.CreateTrustCenterNDARequestInput{
 		FirstName:     "Test",
 		LastName:      "User",
 		CompanyName:   new("Test Company"),
-		Email:         "test@example.com",
+		Email:         signerEmail,
 		TrustCenterID: &trustCenter.ID,
 	})
 	assert.NilError(t, err)
+
+	// the signing link is minted for the request id, not the browsing session that made the request
+	requestID := th.NDARequestID(tcOrg.Owner.UserCtx, t, trustCenter.ID, signerEmail)
+	anonCtx, signer := th.CreateAnonymousTrustCenterContextForSubject(trustCenter.ID, trustCenter.OwnerID, requestID, signerEmail)
+	anonUserID := signer.SubjectID
+
+	// a link for another request and a credential for an access grant both carry the signer's email
+	otherLinkCtx, otherLink := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, signerEmail)
+	grantCredential := auth.NewTrustCenterCaller(trustCenter.OwnerID, hooks.AccessGrantSubject(ulids.New().String()), "Anonymous User", signerEmail)
+	grantCtx := th.NewAnonTrustCenterCtxFromCaller(grantCredential, trustCenter.ID)
+
+	// signedResponse is a complete response that only differs by the identity that signs it
+	signedResponse := func(subjectID string) map[string]any {
+		return map[string]any{
+			"signatory_info": map[string]any{
+				"email": signerEmail,
+			},
+			"acknowledgment": map[string]any{
+				"acknowledged": true,
+				"fullName":     "Jane Doe",
+				"signature":    "data:image/svg+xml;charset=utf-8",
+				"signedAt":     "2026-11-16T14:30:00Z",
+			},
+			"signature_metadata": map[string]any{
+				"ip_address": "192.168.1.100",
+				"timestamp":  "2025-09-22T19:37:59.988Z",
+				"pdf_hash":   pdfHash,
+				"user_id":    subjectID,
+			},
+			"pdf_file_id":     trustCenterNDA.CreateTrustCenterNda.Template.Files.Edges[0].Node.ID,
+			"trust_center_id": trustCenter.ID,
+		}
+	}
 
 	testCases := []struct {
 		name     string
@@ -374,6 +402,24 @@ func TestSubmitTrustCenterNDAResponse(t *testing.T) {
 				},
 			},
 			errorMsg: "NDA PDF hash does not match template",
+		},
+		{
+			name: "a signing link for another request cannot sign",
+			ctx:  otherLinkCtx,
+			input: testclient.SubmitTrustCenterNDAResponseInput{
+				TemplateID: trustCenterNDA.CreateTrustCenterNda.Template.ID,
+				Response:   signedResponse(otherLink.SubjectID),
+			},
+			errorMsg: hooks.ErrNDASigningLinkRequired.Error(),
+		},
+		{
+			name: "an access grant credential cannot sign",
+			ctx:  grantCtx,
+			input: testclient.SubmitTrustCenterNDAResponseInput{
+				TemplateID: trustCenterNDA.CreateTrustCenterNda.Template.ID,
+				Response:   signedResponse(grantCredential.SubjectID),
+			},
+			errorMsg: hooks.ErrNDASigningLinkRequired.Error(),
 		},
 		{
 			name: "happy path",

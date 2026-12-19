@@ -11,6 +11,83 @@ import (
 )
 
 var (
+	// AccessGrantDocumentHistoryColumns holds the columns for the "access_grant_document_history" table.
+	AccessGrantDocumentHistoryColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "history_time", Type: field.TypeTime},
+		{Name: "ref", Type: field.TypeString, Nullable: true},
+		{Name: "operation", Type: field.TypeEnum, Enums: []string{"INSERT", "UPDATE", "DELETE"}},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "access_grant_id", Type: field.TypeString},
+		{Name: "trust_center_doc_id", Type: field.TypeString},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "ACTIVE", "REVOKED"}, Default: "PENDING"},
+		{Name: "requested_at", Type: field.TypeTime},
+		{Name: "approved_at", Type: field.TypeTime, Nullable: true},
+		{Name: "approval_method", Type: field.TypeEnum, Nullable: true, Enums: []string{"MANUAL", "AUTOMATIC"}},
+		{Name: "granted_by_user_id", Type: field.TypeString, Nullable: true},
+		{Name: "granted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "revoked_at", Type: field.TypeTime, Nullable: true},
+		{Name: "revoked_by_user_id", Type: field.TypeString, Nullable: true},
+	}
+	// AccessGrantDocumentHistoryTable holds the schema information for the "access_grant_document_history" table.
+	AccessGrantDocumentHistoryTable = &schema.Table{
+		Name:       "access_grant_document_history",
+		Columns:    AccessGrantDocumentHistoryColumns,
+		PrimaryKey: []*schema.Column{AccessGrantDocumentHistoryColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "accessgrantdocumenthistory_history_time",
+				Unique:  false,
+				Columns: []*schema.Column{AccessGrantDocumentHistoryColumns[1]},
+			},
+		},
+	}
+	// AccessGrantHistoryColumns holds the columns for the "access_grant_history" table.
+	AccessGrantHistoryColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "history_time", Type: field.TypeTime},
+		{Name: "ref", Type: field.TypeString, Nullable: true},
+		{Name: "operation", Type: field.TypeEnum, Enums: []string{"INSERT", "UPDATE", "DELETE"}},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
+		{Name: "owner_id", Type: field.TypeString, Nullable: true},
+		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
+		{Name: "email", Type: field.TypeString},
+		{Name: "name", Type: field.TypeString, Nullable: true},
+		{Name: "company_name", Type: field.TypeString, Nullable: true},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "ACTIVE", "REVOKED"}, Default: "PENDING"},
+		{Name: "scope", Type: field.TypeEnum, Enums: []string{"ALL", "SELECTED"}, Default: "ALL"},
+		{Name: "approval_method", Type: field.TypeEnum, Nullable: true, Enums: []string{"MANUAL", "AUTOMATIC"}},
+		{Name: "granted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "granted_by_user_id", Type: field.TypeString, Nullable: true},
+		{Name: "email_verified_at", Type: field.TypeTime, Nullable: true},
+		{Name: "agreement_signed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "revoked_at", Type: field.TypeTime, Nullable: true},
+		{Name: "revoked_by_user_id", Type: field.TypeString, Nullable: true},
+		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
+	}
+	// AccessGrantHistoryTable holds the schema information for the "access_grant_history" table.
+	AccessGrantHistoryTable = &schema.Table{
+		Name:       "access_grant_history",
+		Columns:    AccessGrantHistoryColumns,
+		PrimaryKey: []*schema.Column{AccessGrantHistoryColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "accessgranthistory_history_time",
+				Unique:  false,
+				Columns: []*schema.Column{AccessGrantHistoryColumns[1]},
+			},
+		},
+	}
 	// ActionPlanHistoryColumns holds the columns for the "action_plan_history" table.
 	ActionPlanHistoryColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString},
@@ -2817,6 +2894,8 @@ var (
 		{Name: "watermarking_enabled", Type: field.TypeBool, Nullable: true},
 		{Name: "watermark_status", Type: field.TypeEnum, Nullable: true, Enums: []string{"PENDING", "IN_PROGRESS", "SUCCESS", "FAILED", "DISABLED"}, Default: "PENDING"},
 		{Name: "visibility", Type: field.TypeEnum, Nullable: true, Enums: []string{"PUBLICLY_VISIBLE", "PROTECTED", "NOT_VISIBLE"}, Default: "NOT_VISIBLE"},
+		{Name: "agreement_required", Type: field.TypeBool, Default: true},
+		{Name: "approval_method", Type: field.TypeEnum, Enums: []string{"MANUAL", "AUTOMATIC"}, Default: "AUTOMATIC"},
 		{Name: "standard_id", Type: field.TypeString, Nullable: true},
 	}
 	// TrustCenterDocHistoryTable holds the schema information for the "trust_center_doc_history" table.
@@ -2962,6 +3041,7 @@ var (
 		{Name: "signed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "document_data_id", Type: field.TypeString, Nullable: true},
 		{Name: "file_id", Type: field.TypeString, Nullable: true},
+		{Name: "access_grant_id", Type: field.TypeString, Nullable: true},
 	}
 	// TrustCenterNdaRequestHistoryTable holds the schema information for the "trust_center_nda_request_history" table.
 	TrustCenterNdaRequestHistoryTable = &schema.Table{
@@ -3016,6 +3096,8 @@ var (
 		{Name: "notify_subscribers_on_subprocessor_change", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "subprocessors_notified_at", Type: field.TypeTime, Nullable: true},
 		{Name: "nda_approver_group_id", Type: field.TypeString, Nullable: true},
+		{Name: "access_approver_group_id", Type: field.TypeString, Nullable: true},
+		{Name: "access_approval_rules", Type: field.TypeJSON, Nullable: true},
 		{Name: "status_page_url", Type: field.TypeString, Nullable: true, Size: 2048},
 		{Name: "noindex_default_domain", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "enable_auto_approval", Type: field.TypeBool, Nullable: true},
@@ -3507,6 +3589,8 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		AccessGrantDocumentHistoryTable,
+		AccessGrantHistoryTable,
 		ActionPlanHistoryTable,
 		AssessmentHistoryTable,
 		AssessmentPolicyHistoryTable,
@@ -3581,6 +3665,12 @@ var (
 )
 
 func init() {
+	AccessGrantDocumentHistoryTable.Annotation = &entsql.Annotation{
+		Table: "access_grant_document_history",
+	}
+	AccessGrantHistoryTable.Annotation = &entsql.Annotation{
+		Table: "access_grant_history",
+	}
 	ActionPlanHistoryTable.Annotation = &entsql.Annotation{
 		Table: "action_plan_history",
 	}

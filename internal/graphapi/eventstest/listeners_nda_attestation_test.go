@@ -51,7 +51,7 @@ func TestNDAAttestationListener(t *testing.T) {
 			Visibility:    enums.TrustCenterDocumentVisibilityProtected,
 		}).MustNew(tcOrg.Owner.UserCtx, t)
 
-		signerCtx, signerCaller := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, signerEmail)
+		signerCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, signerEmail)
 		bystanderCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, bystanderEmail)
 
 		_, err = suite.Client.API.CreateTrustCenterNDARequest(signerCtx, testclient.CreateTrustCenterNDARequestInput{
@@ -75,6 +75,9 @@ func TestNDAAttestationListener(t *testing.T) {
 		waitForEvents()
 		mockEmailSender().Reset()
 		th.ExpectAttestedUpload(t, suite.Client.MockProvider)
+
+		// the signing link is minted for the request id, not the browsing session that made the request
+		signerCtx, signerCaller := th.CreateAnonymousTrustCenterContextForSubject(trustCenter.ID, trustCenter.OwnerID, th.NDARequestID(tcOrg.Owner.UserCtx, t, trustCenter.ID, signerEmail), signerEmail)
 
 		resp, err := suite.Client.API.SubmitTrustCenterNDAResponse(signerCtx, testclient.SubmitTrustCenterNDAResponseInput{
 			TemplateID: *tcOrg.NDATemplateID,
@@ -113,7 +116,10 @@ func TestNDAAttestationListener(t *testing.T) {
 		assert.Assert(t, signed.FileID != nil)
 		assert.Check(t, is.Equal(*tcOrg.NDAFileID, *signed.FileID))
 
-		signedDocCtx, _ := th.CreateAnonymousTrustCenterContextForSubject(trustCenter.ID, trustCenter.OwnerID, signed.ID, "")
+		// the signed request produced an access grant, the grant is what gives access
+		assert.Assert(t, signed.AccessGrantID != nil)
+
+		signedDocCtx := th.CreateAccessGrantContext(trustCenter.ID, trustCenter.OwnerID, *signed.AccessGrantID)
 
 		signerDocResp, err := suite.Client.API.GetTrustCenterDocByID(signedDocCtx, protectedDoc.ID)
 		assert.NilError(t, err)

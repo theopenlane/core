@@ -43,6 +43,8 @@ var (
 	ErrWebhookAuthMissing = errors.New("email: webhook basic auth missing")
 	// ErrWebhookAuthInvalid indicates the inbound webhook basic auth password does not match the configured secret
 	ErrWebhookAuthInvalid = errors.New("email: webhook basic auth invalid")
+	// ErrAccessGrantNotActive is returned when an access link is requested for an access grant that is not active
+	ErrAccessGrantNotActive = errors.New("access grant is not active")
 	// ErrMissingURLResolutionFields indicates a PreHook cannot resolve a URL because required fields are empty
 	ErrMissingURLResolutionFields = errors.New("email: missing required fields for URL resolution")
 	// ErrResultEncode indicates an operation result payload could not be encoded

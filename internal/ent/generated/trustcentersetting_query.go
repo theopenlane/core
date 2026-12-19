@@ -24,20 +24,21 @@ import (
 // TrustCenterSettingQuery is the builder for querying TrustCenterSetting entities.
 type TrustCenterSettingQuery struct {
 	config
-	ctx                    *QueryContext
-	order                  []trustcentersetting.OrderOption
-	inters                 []Interceptor
-	predicates             []predicate.TrustCenterSetting
-	withBlockedGroups      *GroupQuery
-	withEditors            *GroupQuery
-	withLogoFile           *FileQuery
-	withFaviconFile        *FileQuery
-	withHeroImageFile      *FileQuery
-	withNdaApproverGroup   *GroupQuery
-	loadTotal              []func(context.Context, []*TrustCenterSetting) error
-	modifiers              []func(*sql.Selector)
-	withNamedBlockedGroups map[string]*GroupQuery
-	withNamedEditors       map[string]*GroupQuery
+	ctx                     *QueryContext
+	order                   []trustcentersetting.OrderOption
+	inters                  []Interceptor
+	predicates              []predicate.TrustCenterSetting
+	withBlockedGroups       *GroupQuery
+	withEditors             *GroupQuery
+	withLogoFile            *FileQuery
+	withFaviconFile         *FileQuery
+	withHeroImageFile       *FileQuery
+	withNdaApproverGroup    *GroupQuery
+	withAccessApproverGroup *GroupQuery
+	loadTotal               []func(context.Context, []*TrustCenterSetting) error
+	modifiers               []func(*sql.Selector)
+	withNamedBlockedGroups  map[string]*GroupQuery
+	withNamedEditors        map[string]*GroupQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -199,6 +200,28 @@ func (_q *TrustCenterSettingQuery) QueryNdaApproverGroup() *GroupQuery {
 			sqlgraph.From(trustcentersetting.Table, trustcentersetting.FieldID, selector),
 			sqlgraph.To(group.Table, group.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, trustcentersetting.NdaApproverGroupTable, trustcentersetting.NdaApproverGroupColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAccessApproverGroup chains the current query on the "access_approver_group" edge.
+func (_q *TrustCenterSettingQuery) QueryAccessApproverGroup() *GroupQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trustcentersetting.Table, trustcentersetting.FieldID, selector),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, trustcentersetting.AccessApproverGroupTable, trustcentersetting.AccessApproverGroupColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -393,17 +416,18 @@ func (_q *TrustCenterSettingQuery) Clone() *TrustCenterSettingQuery {
 		return nil
 	}
 	return &TrustCenterSettingQuery{
-		config:               _q.config,
-		ctx:                  _q.ctx.Clone(),
-		order:                append([]trustcentersetting.OrderOption{}, _q.order...),
-		inters:               append([]Interceptor{}, _q.inters...),
-		predicates:           append([]predicate.TrustCenterSetting{}, _q.predicates...),
-		withBlockedGroups:    _q.withBlockedGroups.Clone(),
-		withEditors:          _q.withEditors.Clone(),
-		withLogoFile:         _q.withLogoFile.Clone(),
-		withFaviconFile:      _q.withFaviconFile.Clone(),
-		withHeroImageFile:    _q.withHeroImageFile.Clone(),
-		withNdaApproverGroup: _q.withNdaApproverGroup.Clone(),
+		config:                  _q.config,
+		ctx:                     _q.ctx.Clone(),
+		order:                   append([]trustcentersetting.OrderOption{}, _q.order...),
+		inters:                  append([]Interceptor{}, _q.inters...),
+		predicates:              append([]predicate.TrustCenterSetting{}, _q.predicates...),
+		withBlockedGroups:       _q.withBlockedGroups.Clone(),
+		withEditors:             _q.withEditors.Clone(),
+		withLogoFile:            _q.withLogoFile.Clone(),
+		withFaviconFile:         _q.withFaviconFile.Clone(),
+		withHeroImageFile:       _q.withHeroImageFile.Clone(),
+		withNdaApproverGroup:    _q.withNdaApproverGroup.Clone(),
+		withAccessApproverGroup: _q.withAccessApproverGroup.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -474,6 +498,17 @@ func (_q *TrustCenterSettingQuery) WithNdaApproverGroup(opts ...func(*GroupQuery
 		opt(query)
 	}
 	_q.withNdaApproverGroup = query
+	return _q
+}
+
+// WithAccessApproverGroup tells the query-builder to eager-load the nodes that are connected to
+// the "access_approver_group" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *TrustCenterSettingQuery) WithAccessApproverGroup(opts ...func(*GroupQuery)) *TrustCenterSettingQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAccessApproverGroup = query
 	return _q
 }
 
@@ -561,13 +596,14 @@ func (_q *TrustCenterSettingQuery) sqlAll(ctx context.Context, hooks ...queryHoo
 	var (
 		nodes       = []*TrustCenterSetting{}
 		_spec       = _q.querySpec()
-		loadedTypes = [6]bool{
+		loadedTypes = [7]bool{
 			_q.withBlockedGroups != nil,
 			_q.withEditors != nil,
 			_q.withLogoFile != nil,
 			_q.withFaviconFile != nil,
 			_q.withHeroImageFile != nil,
 			_q.withNdaApproverGroup != nil,
+			_q.withAccessApproverGroup != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -626,6 +662,12 @@ func (_q *TrustCenterSettingQuery) sqlAll(ctx context.Context, hooks ...queryHoo
 	if query := _q.withNdaApproverGroup; query != nil {
 		if err := _q.loadNdaApproverGroup(ctx, query, nodes, nil,
 			func(n *TrustCenterSetting, e *Group) { n.Edges.NdaApproverGroup = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAccessApproverGroup; query != nil {
+		if err := _q.loadAccessApproverGroup(ctx, query, nodes, nil,
+			func(n *TrustCenterSetting, e *Group) { n.Edges.AccessApproverGroup = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -841,6 +883,38 @@ func (_q *TrustCenterSettingQuery) loadNdaApproverGroup(ctx context.Context, que
 	}
 	return nil
 }
+func (_q *TrustCenterSettingQuery) loadAccessApproverGroup(ctx context.Context, query *GroupQuery, nodes []*TrustCenterSetting, init func(*TrustCenterSetting), assign func(*TrustCenterSetting, *Group)) error {
+	ids := make([]string, 0, len(nodes))
+	nodeids := make(map[string][]*TrustCenterSetting)
+	for i := range nodes {
+		if nodes[i].AccessApproverGroupID == nil {
+			continue
+		}
+		fk := *nodes[i].AccessApproverGroupID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(group.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "access_approver_group_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *TrustCenterSettingQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -881,6 +955,9 @@ func (_q *TrustCenterSettingQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withNdaApproverGroup != nil {
 			_spec.Node.AddColumnOnce(trustcentersetting.FieldNdaApproverGroupID)
+		}
+		if _q.withAccessApproverGroup != nil {
+			_spec.Node.AddColumnOnce(trustcentersetting.FieldAccessApproverGroupID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

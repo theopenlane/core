@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -358,6 +359,21 @@ func (_u *OrganizationUpdate) SetNillableSlugName(v *string) *OrganizationUpdate
 func (_u *OrganizationUpdate) ClearSlugName() *OrganizationUpdate {
 	_u.mutation.ClearSlugName()
 	return _u
+}
+
+// AddAccessGrantCreatorIDs adds the "access_grant_creators" edge to the Group entity by IDs.
+func (_u *OrganizationUpdate) AddAccessGrantCreatorIDs(ids ...string) *OrganizationUpdate {
+	_u.mutation.AddAccessGrantCreatorIDs(ids...)
+	return _u
+}
+
+// AddAccessGrantCreators adds the "access_grant_creators" edges to the Group entity.
+func (_u *OrganizationUpdate) AddAccessGrantCreators(v ...*Group) *OrganizationUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessGrantCreatorIDs(ids...)
 }
 
 // AddActionPlanCreatorIDs adds the "action_plan_creators" edge to the Group entity by IDs.
@@ -2892,6 +2908,21 @@ func (_u *OrganizationUpdate) AddShareLinkAccessEvents(v ...*ShareLinkAccessEven
 	return _u.AddShareLinkAccessEventIDs(ids...)
 }
 
+// AddAccessGrantIDs adds the "access_grants" edge to the AccessGrant entity by IDs.
+func (_u *OrganizationUpdate) AddAccessGrantIDs(ids ...string) *OrganizationUpdate {
+	_u.mutation.AddAccessGrantIDs(ids...)
+	return _u
+}
+
+// AddAccessGrants adds the "access_grants" edges to the AccessGrant entity.
+func (_u *OrganizationUpdate) AddAccessGrants(v ...*AccessGrant) *OrganizationUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessGrantIDs(ids...)
+}
+
 // AddMemberIDs adds the "members" edge to the OrgMembership entity by IDs.
 func (_u *OrganizationUpdate) AddMemberIDs(ids ...string) *OrganizationUpdate {
 	_u.mutation.AddMemberIDs(ids...)
@@ -2910,6 +2941,27 @@ func (_u *OrganizationUpdate) AddMembers(v ...*OrgMembership) *OrganizationUpdat
 // Mutation returns the OrganizationMutation object of the builder.
 func (_u *OrganizationUpdate) Mutation() *OrganizationMutation {
 	return _u.mutation
+}
+
+// ClearAccessGrantCreators clears all "access_grant_creators" edges to the Group entity.
+func (_u *OrganizationUpdate) ClearAccessGrantCreators() *OrganizationUpdate {
+	_u.mutation.ClearAccessGrantCreators()
+	return _u
+}
+
+// RemoveAccessGrantCreatorIDs removes the "access_grant_creators" edge to Group entities by IDs.
+func (_u *OrganizationUpdate) RemoveAccessGrantCreatorIDs(ids ...string) *OrganizationUpdate {
+	_u.mutation.RemoveAccessGrantCreatorIDs(ids...)
+	return _u
+}
+
+// RemoveAccessGrantCreators removes "access_grant_creators" edges to Group entities.
+func (_u *OrganizationUpdate) RemoveAccessGrantCreators(v ...*Group) *OrganizationUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessGrantCreatorIDs(ids...)
 }
 
 // ClearActionPlanCreators clears all "action_plan_creators" edges to the Group entity.
@@ -6395,6 +6447,27 @@ func (_u *OrganizationUpdate) RemoveShareLinkAccessEvents(v ...*ShareLinkAccessE
 	return _u.RemoveShareLinkAccessEventIDs(ids...)
 }
 
+// ClearAccessGrants clears all "access_grants" edges to the AccessGrant entity.
+func (_u *OrganizationUpdate) ClearAccessGrants() *OrganizationUpdate {
+	_u.mutation.ClearAccessGrants()
+	return _u
+}
+
+// RemoveAccessGrantIDs removes the "access_grants" edge to AccessGrant entities by IDs.
+func (_u *OrganizationUpdate) RemoveAccessGrantIDs(ids ...string) *OrganizationUpdate {
+	_u.mutation.RemoveAccessGrantIDs(ids...)
+	return _u
+}
+
+// RemoveAccessGrants removes "access_grants" edges to AccessGrant entities.
+func (_u *OrganizationUpdate) RemoveAccessGrants(v ...*AccessGrant) *OrganizationUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessGrantIDs(ids...)
+}
+
 // ClearMembers clears all "members" edges to the OrgMembership entity.
 func (_u *OrganizationUpdate) ClearMembers() *OrganizationUpdate {
 	_u.mutation.ClearMembers()
@@ -6578,6 +6651,51 @@ func (_u *OrganizationUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if _u.mutation.SlugNameCleared() {
 		_spec.ClearField(organization.FieldSlugName, field.TypeString)
+	}
+	if _u.mutation.AccessGrantCreatorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessGrantCreatorsTable,
+			Columns: []string{organization.AccessGrantCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessGrantCreatorsIDs(); len(nodes) > 0 && !_u.mutation.AccessGrantCreatorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessGrantCreatorsTable,
+			Columns: []string{organization.AccessGrantCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessGrantCreatorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessGrantCreatorsTable,
+			Columns: []string{organization.AccessGrantCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ActionPlanCreatorsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -14112,6 +14230,51 @@ func (_u *OrganizationUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.AccessGrantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessGrantsTable,
+			Columns: []string{organization.AccessGrantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessGrantsIDs(); len(nodes) > 0 && !_u.mutation.AccessGrantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessGrantsTable,
+			Columns: []string{organization.AccessGrantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessGrantsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessGrantsTable,
+			Columns: []string{organization.AccessGrantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.MembersCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -14421,6 +14584,21 @@ func (_u *OrganizationUpdateOne) SetNillableSlugName(v *string) *OrganizationUpd
 func (_u *OrganizationUpdateOne) ClearSlugName() *OrganizationUpdateOne {
 	_u.mutation.ClearSlugName()
 	return _u
+}
+
+// AddAccessGrantCreatorIDs adds the "access_grant_creators" edge to the Group entity by IDs.
+func (_u *OrganizationUpdateOne) AddAccessGrantCreatorIDs(ids ...string) *OrganizationUpdateOne {
+	_u.mutation.AddAccessGrantCreatorIDs(ids...)
+	return _u
+}
+
+// AddAccessGrantCreators adds the "access_grant_creators" edges to the Group entity.
+func (_u *OrganizationUpdateOne) AddAccessGrantCreators(v ...*Group) *OrganizationUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessGrantCreatorIDs(ids...)
 }
 
 // AddActionPlanCreatorIDs adds the "action_plan_creators" edge to the Group entity by IDs.
@@ -16955,6 +17133,21 @@ func (_u *OrganizationUpdateOne) AddShareLinkAccessEvents(v ...*ShareLinkAccessE
 	return _u.AddShareLinkAccessEventIDs(ids...)
 }
 
+// AddAccessGrantIDs adds the "access_grants" edge to the AccessGrant entity by IDs.
+func (_u *OrganizationUpdateOne) AddAccessGrantIDs(ids ...string) *OrganizationUpdateOne {
+	_u.mutation.AddAccessGrantIDs(ids...)
+	return _u
+}
+
+// AddAccessGrants adds the "access_grants" edges to the AccessGrant entity.
+func (_u *OrganizationUpdateOne) AddAccessGrants(v ...*AccessGrant) *OrganizationUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessGrantIDs(ids...)
+}
+
 // AddMemberIDs adds the "members" edge to the OrgMembership entity by IDs.
 func (_u *OrganizationUpdateOne) AddMemberIDs(ids ...string) *OrganizationUpdateOne {
 	_u.mutation.AddMemberIDs(ids...)
@@ -16973,6 +17166,27 @@ func (_u *OrganizationUpdateOne) AddMembers(v ...*OrgMembership) *OrganizationUp
 // Mutation returns the OrganizationMutation object of the builder.
 func (_u *OrganizationUpdateOne) Mutation() *OrganizationMutation {
 	return _u.mutation
+}
+
+// ClearAccessGrantCreators clears all "access_grant_creators" edges to the Group entity.
+func (_u *OrganizationUpdateOne) ClearAccessGrantCreators() *OrganizationUpdateOne {
+	_u.mutation.ClearAccessGrantCreators()
+	return _u
+}
+
+// RemoveAccessGrantCreatorIDs removes the "access_grant_creators" edge to Group entities by IDs.
+func (_u *OrganizationUpdateOne) RemoveAccessGrantCreatorIDs(ids ...string) *OrganizationUpdateOne {
+	_u.mutation.RemoveAccessGrantCreatorIDs(ids...)
+	return _u
+}
+
+// RemoveAccessGrantCreators removes "access_grant_creators" edges to Group entities.
+func (_u *OrganizationUpdateOne) RemoveAccessGrantCreators(v ...*Group) *OrganizationUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessGrantCreatorIDs(ids...)
 }
 
 // ClearActionPlanCreators clears all "action_plan_creators" edges to the Group entity.
@@ -20458,6 +20672,27 @@ func (_u *OrganizationUpdateOne) RemoveShareLinkAccessEvents(v ...*ShareLinkAcce
 	return _u.RemoveShareLinkAccessEventIDs(ids...)
 }
 
+// ClearAccessGrants clears all "access_grants" edges to the AccessGrant entity.
+func (_u *OrganizationUpdateOne) ClearAccessGrants() *OrganizationUpdateOne {
+	_u.mutation.ClearAccessGrants()
+	return _u
+}
+
+// RemoveAccessGrantIDs removes the "access_grants" edge to AccessGrant entities by IDs.
+func (_u *OrganizationUpdateOne) RemoveAccessGrantIDs(ids ...string) *OrganizationUpdateOne {
+	_u.mutation.RemoveAccessGrantIDs(ids...)
+	return _u
+}
+
+// RemoveAccessGrants removes "access_grants" edges to AccessGrant entities.
+func (_u *OrganizationUpdateOne) RemoveAccessGrants(v ...*AccessGrant) *OrganizationUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessGrantIDs(ids...)
+}
+
 // ClearMembers clears all "members" edges to the OrgMembership entity.
 func (_u *OrganizationUpdateOne) ClearMembers() *OrganizationUpdateOne {
 	_u.mutation.ClearMembers()
@@ -20671,6 +20906,51 @@ func (_u *OrganizationUpdateOne) sqlSave(ctx context.Context) (_node *Organizati
 	}
 	if _u.mutation.SlugNameCleared() {
 		_spec.ClearField(organization.FieldSlugName, field.TypeString)
+	}
+	if _u.mutation.AccessGrantCreatorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessGrantCreatorsTable,
+			Columns: []string{organization.AccessGrantCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessGrantCreatorsIDs(); len(nodes) > 0 && !_u.mutation.AccessGrantCreatorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessGrantCreatorsTable,
+			Columns: []string{organization.AccessGrantCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessGrantCreatorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessGrantCreatorsTable,
+			Columns: []string{organization.AccessGrantCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ActionPlanCreatorsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -28198,6 +28478,51 @@ func (_u *OrganizationUpdateOne) sqlSave(ctx context.Context) (_node *Organizati
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(sharelinkaccessevent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessGrantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessGrantsTable,
+			Columns: []string{organization.AccessGrantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessGrantsIDs(); len(nodes) > 0 && !_u.mutation.AccessGrantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessGrantsTable,
+			Columns: []string{organization.AccessGrantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessGrantsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessGrantsTable,
+			Columns: []string{organization.AccessGrantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

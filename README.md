@@ -39,6 +39,14 @@ On the roadmap:
 - Vendor Risk Scoring + TPRM modules
 - Additional OSCAL support
 
+## Use Openlane from Claude [![Openlane MCP connector score on Glama](https://glama.ai/mcp/connectors/io.github.theopenlane/openlane/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.theopenlane/openlane)
+
+Openlane runs a hosted Model Context Protocol (MCP) server, so Claude and other MCP clients can work with your Openlane organization. Ask where your program has gaps or what is waiting on your approval, and the answer comes from your own records. Every request runs with your account's permissions, so the client sees only what you can see in Openlane.
+
+Connecting requires an Openlane account (see [Getting Started](#getting-started)). [Connect your assistant](https://docs.theopenlane.io/docs/api/mcp-server/connect) covers setup for Claude and other clients.
+
+[![Add to Claude](https://img.shields.io/badge/Add_to-Claude-D97757?logo=claude&logoColor=white)](https://claude.ai/directory/openlane-compliance-mcp)
+
 ## Getting Started
 
 The fastest way to use Openlane is [signing up for the cloud service](https://console.theopenlane.io/signup); free for the first 30 days, no credit card required. We built our product on the idea you should only pay for what you use, so no "tier" pricing - [you can buy just the modules your team needs](https://www.theopenlane.io/pricing), and we have multiple partner, referral, and startup programs. Reach out if you aren't sure: `info@theopenlane.io`

@@ -115,11 +115,11 @@ require (
 	github.com/tailscale/tailscale-client-go/v2 v2.0.0-20250129222324-74c8fc3cb4d7
 	github.com/testcontainers/testcontainers-go v0.45.0
 	github.com/theopenlane/celx v0.0.1
-	github.com/theopenlane/core/common v1.2.5
+	github.com/theopenlane/core/common v1.2.7
 	github.com/theopenlane/echo-prometheus v0.1.0
 	github.com/theopenlane/echox v0.4.1
 	github.com/theopenlane/eddy v0.1.0
-	github.com/theopenlane/entx v0.39.1
+	github.com/theopenlane/entx v0.39.2
 	github.com/theopenlane/go-client v0.17.5
 	github.com/theopenlane/gqlgen-plugins v0.19.4
 	github.com/theopenlane/httpsling v0.3.0
@@ -129,7 +129,7 @@ require (
 	github.com/theopenlane/riverboat v0.14.8
 	github.com/theopenlane/utils v0.7.6
 	github.com/tmc/langchaingo v0.1.16
-	github.com/urfave/cli/v3 v3.14.0
+	github.com/urfave/cli/v3 v3.15.0
 	github.com/vektah/gqlparser/v2 v2.5.64
 	github.com/vmihailenco/msgpack/v5 v5.4.1
 	github.com/yuin/goldmark/v2 v2.1.17
@@ -460,6 +460,3 @@ require (
 	gotest.tools/gotestsum v1.13.0 // indirect
 	mvdan.cc/sh/v3 v3.15.0 // indirect
 )
-
-// TODO: remove once core/common is released with fgascopes
-replace github.com/theopenlane/core/common => ./common

@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"slices"
 
 	"entgo.io/ent"
+	"github.com/samber/lo"
 	"github.com/stoewer/go-strcase"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
@@ -307,7 +307,7 @@ func checkEdgesEditAccess(ctx context.Context, m ent.Mutation, edges []string, a
 
 	if actor.IsAnonymous() {
 		// allow for anon creation setting on the trust center edge
-		if allowTrustCenterEdgeForAnon(ctx, edges) {
+		if allowTrustCenterEdgeForAnon(ctx, m, edges) {
 			return nil
 		}
 
@@ -438,23 +438,16 @@ func mapEdgeToObjectType(ctx context.Context, schema string, edge string) authzg
 	return edgeAccess
 }
 
-// allowTrustCenterEdgeForAnon allows returns trust if the request is
-// for an anon trust center request and the only edge to check is for the
-// trust_center edge. This allows the setting of the edge on a trust center child when creating things like an nda request
-func allowTrustCenterEdgeForAnon(ctx context.Context, edges []string) bool {
+// allowTrustCenterEdgeForAnon reports whether an anonymous trust center caller may set the edges
+func allowTrustCenterEdgeForAnon(ctx context.Context, m ent.Mutation, edges []string) bool {
 	if !auth.IsTrustCenterFromContext(ctx) {
 		return false
 	}
 
-	if len(edges) == 0 {
-		return true
+	allowed := []string{trustcenterndarequest.EdgeTrustCenter}
+	if m.Type() == generated.TypeTrustCenterNDARequest && m.Op().Is(ent.OpCreate) {
+		allowed = append(allowed, trustcenterndarequest.EdgeTrustCenterDocs)
 	}
 
-	if len(edges) == 1 {
-		if slices.Contains(edges, trustcenterndarequest.EdgeTrustCenter) {
-			return true
-		}
-	}
-
-	return false
+	return lo.Every(allowed, edges)
 }

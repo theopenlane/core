@@ -42,6 +42,13 @@ No flags = report only.
 go run ./internal/ent/generate/entdrop ScheduledJob
 ```
 
+With `--field` and no `--phase` it lists the schema file and the generated files
+that mention the field, and changes nothing.
+
+```bash
+go run ./internal/ent/generate/entdrop --field Control.ref_code
+```
+
 | bucket | action |
 |---|---|
 | `BLOCKING` | fix first, or codegen can't run |

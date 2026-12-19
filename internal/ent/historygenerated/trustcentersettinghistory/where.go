@@ -238,6 +238,11 @@ func NdaApproverGroupID(v string) predicate.TrustCenterSettingHistory {
 	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldNdaApproverGroupID, v))
 }
 
+// AccessApproverGroupID applies equality check predicate on the "access_approver_group_id" field. It's identical to AccessApproverGroupIDEQ.
+func AccessApproverGroupID(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldAccessApproverGroupID, v))
+}
+
 // StatusPageURL applies equality check predicate on the "status_page_url" field. It's identical to StatusPageURLEQ.
 func StatusPageURL(v string) predicate.TrustCenterSettingHistory {
 	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldStatusPageURL, v))
@@ -2551,6 +2556,91 @@ func NdaApproverGroupIDEqualFold(v string) predicate.TrustCenterSettingHistory {
 // NdaApproverGroupIDContainsFold applies the ContainsFold predicate on the "nda_approver_group_id" field.
 func NdaApproverGroupIDContainsFold(v string) predicate.TrustCenterSettingHistory {
 	return predicate.TrustCenterSettingHistory(sql.FieldContainsFold(FieldNdaApproverGroupID, v))
+}
+
+// AccessApproverGroupIDEQ applies the EQ predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDEQ(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDNEQ applies the NEQ predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDNEQ(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNEQ(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDIn applies the In predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDIn(vs ...string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIn(FieldAccessApproverGroupID, vs...))
+}
+
+// AccessApproverGroupIDNotIn applies the NotIn predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDNotIn(vs ...string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotIn(FieldAccessApproverGroupID, vs...))
+}
+
+// AccessApproverGroupIDGT applies the GT predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDGT(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldGT(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDGTE applies the GTE predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDGTE(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldGTE(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDLT applies the LT predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDLT(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldLT(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDLTE applies the LTE predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDLTE(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldLTE(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDContains applies the Contains predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDContains(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldContains(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDHasPrefix applies the HasPrefix predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDHasPrefix(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldHasPrefix(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDHasSuffix applies the HasSuffix predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDHasSuffix(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldHasSuffix(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDIsNil applies the IsNil predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldAccessApproverGroupID))
+}
+
+// AccessApproverGroupIDNotNil applies the NotNil predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldAccessApproverGroupID))
+}
+
+// AccessApproverGroupIDEqualFold applies the EqualFold predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDEqualFold(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEqualFold(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDContainsFold applies the ContainsFold predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDContainsFold(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldContainsFold(FieldAccessApproverGroupID, v))
+}
+
+// AccessApprovalRulesIsNil applies the IsNil predicate on the "access_approval_rules" field.
+func AccessApprovalRulesIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldAccessApprovalRules))
+}
+
+// AccessApprovalRulesNotNil applies the NotNil predicate on the "access_approval_rules" field.
+func AccessApprovalRulesNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldAccessApprovalRules))
 }
 
 // StatusPageURLEQ applies the EQ predicate on the "status_page_url" field.

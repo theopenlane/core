@@ -219,3 +219,11 @@ func CheckCallerOrgMembership(ctx context.Context, authz fgax.Client, orgID stri
 		Relation:    fgax.CanViewOrg,
 	})
 }
+
+// WithOrgInternalReadCaller replaces the current caller with a read only internal caller limited to the organization
+func WithOrgInternalReadCaller(ctx context.Context, orgID string) context.Context {
+	return auth.WithCaller(ctx, &auth.Caller{
+		OrganizationID: orgID,
+		Capabilities:   auth.CapInternalRead,
+	})
+}

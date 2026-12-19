@@ -52,6 +52,10 @@ const (
 	FieldWatermarkStatus = "watermark_status"
 	// FieldVisibility holds the string denoting the visibility field in the database.
 	FieldVisibility = "visibility"
+	// FieldAgreementRequired holds the string denoting the agreement_required field in the database.
+	FieldAgreementRequired = "agreement_required"
+	// FieldApprovalMethod holds the string denoting the approval_method field in the database.
+	FieldApprovalMethod = "approval_method"
 	// FieldStandardID holds the string denoting the standard_id field in the database.
 	FieldStandardID = "standard_id"
 	// EdgeTrustCenterDocKind holds the string denoting the trust_center_doc_kind edge name in mutations.
@@ -68,6 +72,12 @@ const (
 	EdgeFile = "file"
 	// EdgeOriginalFile holds the string denoting the original_file edge name in mutations.
 	EdgeOriginalFile = "original_file"
+	// EdgeAccessGrants holds the string denoting the access_grants edge name in mutations.
+	EdgeAccessGrants = "access_grants"
+	// EdgeTrustCenterNdaRequests holds the string denoting the trust_center_nda_requests edge name in mutations.
+	EdgeTrustCenterNdaRequests = "trust_center_nda_requests"
+	// EdgeAccessGrantDocuments holds the string denoting the access_grant_documents edge name in mutations.
+	EdgeAccessGrantDocuments = "access_grant_documents"
 	// Table holds the table name of the trustcenterdoc in the database.
 	Table = "trust_center_docs"
 	// TrustCenterDocKindTable is the table that holds the trust_center_doc_kind relation/edge.
@@ -119,6 +129,23 @@ const (
 	OriginalFileInverseTable = "files"
 	// OriginalFileColumn is the table column denoting the original_file relation/edge.
 	OriginalFileColumn = "original_file_id"
+	// AccessGrantsTable is the table that holds the access_grants relation/edge. The primary key declared below.
+	AccessGrantsTable = "access_grant_documents"
+	// AccessGrantsInverseTable is the table name for the AccessGrant entity.
+	// It exists in this package in order to avoid circular dependency with the "accessgrant" package.
+	AccessGrantsInverseTable = "access_grants"
+	// TrustCenterNdaRequestsTable is the table that holds the trust_center_nda_requests relation/edge. The primary key declared below.
+	TrustCenterNdaRequestsTable = "trust_center_nda_request_trust_center_docs"
+	// TrustCenterNdaRequestsInverseTable is the table name for the TrustCenterNDARequest entity.
+	// It exists in this package in order to avoid circular dependency with the "trustcenterndarequest" package.
+	TrustCenterNdaRequestsInverseTable = "trust_center_nda_requests"
+	// AccessGrantDocumentsTable is the table that holds the access_grant_documents relation/edge.
+	AccessGrantDocumentsTable = "access_grant_documents"
+	// AccessGrantDocumentsInverseTable is the table name for the AccessGrantDocument entity.
+	// It exists in this package in order to avoid circular dependency with the "accessgrantdocument" package.
+	AccessGrantDocumentsInverseTable = "access_grant_documents"
+	// AccessGrantDocumentsColumn is the table column denoting the access_grant_documents relation/edge.
+	AccessGrantDocumentsColumn = "trust_center_doc_id"
 )
 
 // Columns holds all SQL columns for trustcenterdoc fields.
@@ -141,24 +168,24 @@ var Columns = []string{
 	FieldWatermarkingEnabled,
 	FieldWatermarkStatus,
 	FieldVisibility,
+	FieldAgreementRequired,
+	FieldApprovalMethod,
 	FieldStandardID,
 }
 
-// ForeignKeys holds the SQL foreign-keys that are owned by the "trust_center_docs"
-// table and are not defined as standalone fields in the schema.
-var ForeignKeys = []string{
-	"trust_center_nda_request_trust_center_docs",
-}
+var (
+	// AccessGrantsPrimaryKey and AccessGrantsColumn2 are the table columns denoting the
+	// primary key for the access_grants relation (M2M).
+	AccessGrantsPrimaryKey = []string{"access_grant_id", "trust_center_doc_id"}
+	// TrustCenterNdaRequestsPrimaryKey and TrustCenterNdaRequestsColumn2 are the table columns denoting the
+	// primary key for the trust_center_nda_requests relation (M2M).
+	TrustCenterNdaRequestsPrimaryKey = []string{"trust_center_nda_request_id", "trust_center_doc_id"}
+)
 
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
-			return true
-		}
-	}
-	for i := range ForeignKeys {
-		if column == ForeignKeys[i] {
 			return true
 		}
 	}
@@ -171,7 +198,7 @@ func ValidColumn(column string) bool {
 //
 //	import _ "github.com/theopenlane/core/v2/internal/ent/generated/runtime"
 var (
-	Hooks        [11]ent.Hook
+	Hooks        [12]ent.Hook
 	Interceptors [4]ent.Interceptor
 	Policy       ent.Policy
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -186,6 +213,8 @@ var (
 	TrustCenterIDValidator func(string) error
 	// TitleValidator is a validator for the "title" field. It is called by the builders before save.
 	TitleValidator func(string) error
+	// DefaultAgreementRequired holds the default value on creation for the "agreement_required" field.
+	DefaultAgreementRequired bool
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() string
 )
@@ -211,6 +240,18 @@ func VisibilityValidator(v enums.TrustCenterDocumentVisibility) error {
 		return nil
 	default:
 		return fmt.Errorf("trustcenterdoc: invalid enum value for visibility field: %q", v)
+	}
+}
+
+const DefaultApprovalMethod enums.AccessGrantApprovalMethod = "AUTOMATIC"
+
+// ApprovalMethodValidator is a validator for the "approval_method" field enum values. It is called by the builders before save.
+func ApprovalMethodValidator(am enums.AccessGrantApprovalMethod) error {
+	switch am.String() {
+	case "MANUAL", "AUTOMATIC":
+		return nil
+	default:
+		return fmt.Errorf("trustcenterdoc: invalid enum value for approval_method field: %q", am)
 	}
 }
 
@@ -302,6 +343,16 @@ func ByVisibility(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVisibility, opts...).ToFunc()
 }
 
+// ByAgreementRequired orders the results by the agreement_required field.
+func ByAgreementRequired(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAgreementRequired, opts...).ToFunc()
+}
+
+// ByApprovalMethod orders the results by the approval_method field.
+func ByApprovalMethod(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldApprovalMethod, opts...).ToFunc()
+}
+
 // ByStandardID orders the results by the standard_id field.
 func ByStandardID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStandardID, opts...).ToFunc()
@@ -369,6 +420,48 @@ func ByOriginalFileField(field string, opts ...sql.OrderTermOption) OrderOption 
 		sqlgraph.OrderByNeighborTerms(s, newOriginalFileStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByAccessGrantsCount orders the results by access_grants count.
+func ByAccessGrantsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAccessGrantsStep(), opts...)
+	}
+}
+
+// ByAccessGrants orders the results by access_grants terms.
+func ByAccessGrants(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAccessGrantsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByTrustCenterNdaRequestsCount orders the results by trust_center_nda_requests count.
+func ByTrustCenterNdaRequestsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTrustCenterNdaRequestsStep(), opts...)
+	}
+}
+
+// ByTrustCenterNdaRequests orders the results by trust_center_nda_requests terms.
+func ByTrustCenterNdaRequests(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTrustCenterNdaRequestsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByAccessGrantDocumentsCount orders the results by access_grant_documents count.
+func ByAccessGrantDocumentsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAccessGrantDocumentsStep(), opts...)
+	}
+}
+
+// ByAccessGrantDocuments orders the results by access_grant_documents terms.
+func ByAccessGrantDocuments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAccessGrantDocumentsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newTrustCenterDocKindStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -418,6 +511,27 @@ func newOriginalFileStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, OriginalFileTable, OriginalFileColumn),
 	)
 }
+func newAccessGrantsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AccessGrantsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2M, true, AccessGrantsTable, AccessGrantsPrimaryKey...),
+	)
+}
+func newTrustCenterNdaRequestsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TrustCenterNdaRequestsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2M, true, TrustCenterNdaRequestsTable, TrustCenterNdaRequestsPrimaryKey...),
+	)
+}
+func newAccessGrantDocumentsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AccessGrantDocumentsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, true, AccessGrantDocumentsTable, AccessGrantDocumentsColumn),
+	)
+}
 
 var (
 	// enums.WatermarkStatus must implement graphql.Marshaler.
@@ -431,4 +545,11 @@ var (
 	_ graphql.Marshaler = (*enums.TrustCenterDocumentVisibility)(nil)
 	// enums.TrustCenterDocumentVisibility must implement graphql.Unmarshaler.
 	_ graphql.Unmarshaler = (*enums.TrustCenterDocumentVisibility)(nil)
+)
+
+var (
+	// enums.AccessGrantApprovalMethod must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.AccessGrantApprovalMethod)(nil)
+	// enums.AccessGrantApprovalMethod must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.AccessGrantApprovalMethod)(nil)
 )

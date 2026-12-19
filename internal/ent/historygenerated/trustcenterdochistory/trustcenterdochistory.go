@@ -60,6 +60,10 @@ const (
 	FieldWatermarkStatus = "watermark_status"
 	// FieldVisibility holds the string denoting the visibility field in the database.
 	FieldVisibility = "visibility"
+	// FieldAgreementRequired holds the string denoting the agreement_required field in the database.
+	FieldAgreementRequired = "agreement_required"
+	// FieldApprovalMethod holds the string denoting the approval_method field in the database.
+	FieldApprovalMethod = "approval_method"
 	// FieldStandardID holds the string denoting the standard_id field in the database.
 	FieldStandardID = "standard_id"
 	// Table holds the table name of the trustcenterdochistory in the database.
@@ -89,6 +93,8 @@ var Columns = []string{
 	FieldWatermarkingEnabled,
 	FieldWatermarkStatus,
 	FieldVisibility,
+	FieldAgreementRequired,
+	FieldApprovalMethod,
 	FieldStandardID,
 }
 
@@ -119,6 +125,8 @@ var (
 	DefaultUpdatedAt func() time.Time
 	// DefaultTags holds the default value on creation for the "tags" field.
 	DefaultTags []string
+	// DefaultAgreementRequired holds the default value on creation for the "agreement_required" field.
+	DefaultAgreementRequired bool
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() string
 )
@@ -154,6 +162,18 @@ func VisibilityValidator(v enums.TrustCenterDocumentVisibility) error {
 		return nil
 	default:
 		return fmt.Errorf("trustcenterdochistory: invalid enum value for visibility field: %q", v)
+	}
+}
+
+const DefaultApprovalMethod enums.AccessGrantApprovalMethod = "AUTOMATIC"
+
+// ApprovalMethodValidator is a validator for the "approval_method" field enum values. It is called by the builders before save.
+func ApprovalMethodValidator(am enums.AccessGrantApprovalMethod) error {
+	switch am.String() {
+	case "MANUAL", "AUTOMATIC":
+		return nil
+	default:
+		return fmt.Errorf("trustcenterdochistory: invalid enum value for approval_method field: %q", am)
 	}
 }
 
@@ -260,6 +280,16 @@ func ByVisibility(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVisibility, opts...).ToFunc()
 }
 
+// ByAgreementRequired orders the results by the agreement_required field.
+func ByAgreementRequired(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAgreementRequired, opts...).ToFunc()
+}
+
+// ByApprovalMethod orders the results by the approval_method field.
+func ByApprovalMethod(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldApprovalMethod, opts...).ToFunc()
+}
+
 // ByStandardID orders the results by the standard_id field.
 func ByStandardID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStandardID, opts...).ToFunc()
@@ -284,4 +314,11 @@ var (
 	_ graphql.Marshaler = (*enums.TrustCenterDocumentVisibility)(nil)
 	// enums.TrustCenterDocumentVisibility must implement graphql.Unmarshaler.
 	_ graphql.Unmarshaler = (*enums.TrustCenterDocumentVisibility)(nil)
+)
+
+var (
+	// enums.AccessGrantApprovalMethod must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.AccessGrantApprovalMethod)(nil)
+	// enums.AccessGrantApprovalMethod must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.AccessGrantApprovalMethod)(nil)
 )
