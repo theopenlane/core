@@ -11,7 +11,7 @@ require (
 	github.com/rs/zerolog v1.35.1
 	github.com/stoewer/go-strcase v1.4.0
 	github.com/theopenlane/echox v0.4.1
-	github.com/theopenlane/entx v0.39.1
+	github.com/theopenlane/entx v0.39.2
 	github.com/theopenlane/utils v0.7.6
 	github.com/zitadel/oidc/v3 v3.55.1
 	golang.org/x/oauth2 v0.38.0
