@@ -17,7 +17,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
-	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
 	"github.com/theopenlane/iam/auth"
@@ -65,7 +64,7 @@ func (r *mutationResolver) CreateTrustCenterNDARequest(ctx context.Context, inpu
 				trustcenterndarequest.TrustCenterIDEQ(*input.TrustCenterID),
 				trustcenterndarequest.EmailEqualFold(input.Email),
 			).
-			Exist(utils.WithOrgInternalReadCaller(ctx, caller.OrganizationID))
+			Exist(auth.WithOrgInternalReadCaller(ctx, caller.OrganizationID))
 		if err != nil {
 			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "trustcenterndarequest"})
 		}
@@ -213,7 +212,7 @@ func (r *mutationResolver) RequestNewTrustCenterToken(ctx context.Context, email
 		accessgrant.EmailEQ(strings.ToLower(email)),
 		accessgrant.TrustCenterID(tcID),
 		accessgrant.StatusEQ(enums.AccessGrantStatusActive),
-	).Only(utils.WithOrgInternalReadCaller(ctx, orgID))
+	).Only(auth.WithOrgInternalReadCaller(ctx, orgID))
 	if err == nil {
 		if err := hooks.SendAccessGrantLink(ctx, grant); err != nil {
 			logx.FromContext(ctx).Error().Err(err).Msg("failed to send access grant link")

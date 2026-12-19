@@ -17,17 +17,18 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 )
 
 const (
 	// accessGrantObjectType is the fga object type of an access grant
-	accessGrantObjectType = "access_grant"
+	accessGrantObjectType = accessgrant.Label
 	// trustCenterObjectType is the fga object type of a trust center
-	trustCenterObjectType = "trust_center"
+	trustCenterObjectType = trustcenter.Label
 	// trustCenterDocObjectType is the fga object type of a trust center document
-	trustCenterDocObjectType = "trust_center_doc"
+	trustCenterDocObjectType = trustcenterdoc.Label
 	// granteeRelation relates the grantee to an active grant
 	granteeRelation = "grantee"
 	// grantRelation relates a grant to the trust center it belongs to
@@ -298,7 +299,7 @@ func applyAccessGrantStatus(ctx context.Context, m *generated.AccessGrantMutatio
 // approvingUserID returns the user making the request, anonymous and service callers are not users
 func approvingUserID(ctx context.Context) (string, bool) {
 	caller, ok := auth.CallerFromContext(ctx)
-	if !ok || caller.IsAnonymous() || caller.SubjectID == "" || caller.SubjectType() != auth.UserSubjectType {
+	if !ok || caller.SubjectID == "" || caller.IsAnonymous() || auth.IsUserlessContext(ctx) {
 		return "", false
 	}
 

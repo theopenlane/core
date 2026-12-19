@@ -1,11 +1,13 @@
 package hooks
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/samber/lo"
-	"github.com/stretchr/testify/assert"
 	"github.com/theopenlane/iam/fgax"
+	"gotest.tools/v3/assert"
+	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
@@ -62,7 +64,7 @@ func TestAccessGrantTuples(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			assert.Equal(t, tt.want, tupleStrings(accessGrantTuples(tt.grant)))
+			assert.Check(t, is.DeepEqual(tt.want, tupleStrings(accessGrantTuples(tt.grant))))
 		})
 	}
 }
@@ -109,8 +111,8 @@ func TestTrustCenterDocGrantTuples(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			writes, deletes := TrustCenterDocGrantTuples(&generated.TrustCenterDoc{ID: "doc1", Visibility: tt.visibility, ApprovalMethod: tt.approval})
 
-			assert.ElementsMatch(t, tt.wantWrites, tupleStrings(writes))
-			assert.ElementsMatch(t, tt.wantDeletes, tupleStrings(deletes))
+			assert.Check(t, is.DeepEqual(slices.Sorted(slices.Values(tt.wantWrites)), slices.Sorted(slices.Values(tupleStrings(writes)))))
+			assert.Check(t, is.DeepEqual(slices.Sorted(slices.Values(tt.wantDeletes)), slices.Sorted(slices.Values(tupleStrings(deletes)))))
 		})
 	}
 }

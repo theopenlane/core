@@ -5,6 +5,7 @@ import (
 
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/jsonx"
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
@@ -46,7 +47,10 @@ func AccessGrantListeners() []gala.Registration {
 			Schema:     entityops.SchemaAccessGrant,
 			Operations: []string{entityops.OpCreate, entityops.OpUpdateOne},
 			Fields:     []string{accessgrant.FieldStatus},
-			Handle:     handleAccessGrantActivated,
+			RowMatch: []entityops.FieldMatch{
+				{Field: accessgrant.FieldStatus, In: []string{enums.AccessGrantStatusActive.String()}},
+			},
+			Handle: handleAccessGrantActivated,
 			Caller: func(restored *auth.Caller, _ entityops.MutationPayload) *auth.Caller {
 				return auth.NewOrgInternalCaller(restored.OrganizationID)
 			},
@@ -67,16 +71,14 @@ func handleAccessGrantActivated(inv entityops.Invocation, payload entityops.Muta
 		return nil
 	}
 
-	grant, ok, err := entityops.LoadEntity(inv.Context, inv.EntityID, inv.Client.AccessGrant.Get)
-	if err != nil || !ok {
+	grant, err := jsonx.Decode[generated.AccessGrant](inv.Row)
+	if err != nil {
+		logx.FromContext(inv.Context).Error().Err(err).Msg("failed to decode access grant row")
+
 		return err
 	}
 
-	if grant.Status != enums.AccessGrantStatusActive {
-		return nil
-	}
-
-	return SendAccessGrantLink(inv.Context, grant)
+	return SendAccessGrantLink(inv.Context, &grant)
 }
 
 // SendAccessGrantLink emails the grantee a link carrying a credential for the grant, at most once per cooldown
