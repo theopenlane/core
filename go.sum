@@ -892,6 +892,8 @@ github.com/testcontainers/testcontainers-go/modules/openfga v0.45.0 h1:X1sLctw+2
 github.com/testcontainers/testcontainers-go/modules/openfga v0.45.0/go.mod h1:Rj52vWFF9chfJCWqbsfmZz3yxnHLs27eFZqa8lK2PPw=
 github.com/theopenlane/celx v0.0.1 h1:5c3m53PWF/FnLgK8cRRSbdN9WbM4zMYFt2KIl4eVQd8=
 github.com/theopenlane/celx v0.0.1/go.mod h1:BXttOASQO7kkos4dkReYb0RADCL7rp9wAfHWfK67aFs=
+github.com/theopenlane/core/common v1.2.7 h1:ugPExMBuvH7R/yKGdIq9dPk8KM0sTbdZaR+FQt9n9YA=
+github.com/theopenlane/core/common v1.2.7/go.mod h1:T9Yvkt0e5MIq73wDdqz9lwyAd7Zq2CpN1VDwzrFwMys=
 github.com/theopenlane/echo-prometheus v0.1.0 h1:1zMejBVHe5w4zLHS+k5FV9S/46QBiwO6ggTSKi6r/7E=
 github.com/theopenlane/echo-prometheus v0.1.0/go.mod h1:Eiiv1ZLXKMsteQ3T+H1tFfSSZuXSvQfZp95qr5hmGkA=
 github.com/theopenlane/echox v0.4.1 h1:CSzFRSp+gjnL9WslKuIAlRh18nRCSo4qVcBLD8dGMVk=
