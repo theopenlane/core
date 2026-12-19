@@ -257,6 +257,7 @@ github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUm
 github.com/subosito/gotenv v1.6.0 h1:9NlTDc1FTs4qu0DDq7AEtTPNw6SVm7uBMsUCUjABIf8=
 github.com/testcontainers/testcontainers-go v0.45.0 h1:ss9Stm9KDX6JLgGL4jr2fC5dwpabTbCBsRcGadBPR9k=
 github.com/testcontainers/testcontainers-go/modules/openfga v0.45.0 h1:X1sLctw+2y2JZQZeTMcxCHHzzX0K5iOSoHg6nbYEZOU=
+github.com/theopenlane/core/common v1.2.7 h1:ugPExMBuvH7R/yKGdIq9dPk8KM0sTbdZaR+FQt9n9YA=
 github.com/theopenlane/core/v2 v2.21.10 h1:umCp9mgyo/bhqIlh+IE0VpCFUYRbBZP6foZXu5acr94=
 github.com/theopenlane/core/v2 v2.21.10/go.mod h1:uJjUbOAUl8aWfCdNcyMm1DjYeqftqGE6VmkTODCSu0c=
 github.com/theopenlane/echox v0.4.1 h1:CSzFRSp+gjnL9WslKuIAlRh18nRCSo4qVcBLD8dGMVk=
