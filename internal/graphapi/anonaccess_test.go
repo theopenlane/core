@@ -12,9 +12,11 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	"github.com/theopenlane/utils/ulids"
 	"gotest.tools/v3/assert"
+	is "gotest.tools/v3/assert/cmp"
 )
 
 func TestTemplateAnonymousTrustCenterAccess(t *testing.T) {
@@ -259,22 +261,113 @@ func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
 	tcOrg := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())
 	trustCenter := tcOrg.TrustCenter
 
+	protectedDoc := (&th.TrustCenterDocBuilder{
+		Client:        suite.Client,
+		TrustCenterID: trustCenter.ID,
+		Visibility:    enums.TrustCenterDocumentVisibilityProtected,
+	}).MustNew(tcOrg.Owner.UserCtx, t)
+
+	publicDoc := (&th.TrustCenterDocBuilder{
+		Client:        suite.Client,
+		TrustCenterID: trustCenter.ID,
+		Visibility:    enums.TrustCenterDocumentVisibilityPubliclyVisible,
+	}).MustNew(tcOrg.Owner.UserCtx, t)
+
 	anonEmail := gofakeit.Email()
 	anonCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, anonEmail)
 
 	resp, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtx, testclient.CreateTrustCenterNDARequestInput{
-		FirstName:     gofakeit.FirstName(),
-		LastName:      gofakeit.LastName(),
-		Email:         anonEmail,
-		CompanyName:   new(gofakeit.Company()),
-		Reason:        new("audit"),
-		TrustCenterID: &trustCenter.ID,
-		AccessLevel:   new(enums.TrustCenterNDARequestAccessLevelLimited),
+		FirstName:         gofakeit.FirstName(),
+		LastName:          gofakeit.LastName(),
+		Email:             anonEmail,
+		CompanyName:       new(gofakeit.Company()),
+		Reason:            new("audit"),
+		TrustCenterID:     &trustCenter.ID,
+		AccessLevel:       new(enums.TrustCenterNDARequestAccessLevelLimited),
+		TrustCenterDocIDs: []string{protectedDoc.ID},
 	})
 	assert.NilError(t, err)
 
 	req := resp.CreateTrustCenterNDARequest.TrustCenterNDARequest
 	assert.Check(t, req.AccessLevel != nil && *req.AccessLevel == enums.TrustCenterNDARequestAccessLevelLimited)
+
+	// an anonymous create does not return the request id
+	requestID := th.NDARequestID(tcOrg.Owner.UserCtx, t, trustCenter.ID, anonEmail)
+
+	t.Run("a repeat for an email that has a request shows nothing of that request", func(t *testing.T) {
+		otherCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, gofakeit.Email())
+		submittedFirstName := gofakeit.FirstName()
+
+		repeat, err := suite.Client.API.CreateTrustCenterNDARequest(otherCtx, testclient.CreateTrustCenterNDARequestInput{
+			FirstName:     submittedFirstName,
+			LastName:      gofakeit.LastName(),
+			Email:         anonEmail,
+			TrustCenterID: &trustCenter.ID,
+		})
+		assert.NilError(t, err)
+
+		got := repeat.CreateTrustCenterNDARequest.TrustCenterNDARequest
+		// neither reply carries an id, so a repeat cannot be told apart from a first request
+		assert.Check(t, req.ID == "")
+		assert.Check(t, got.ID == "")
+		assert.Check(t, req.CreatedAt == nil)
+		assert.Check(t, got.CreatedAt == nil)
+		assert.Check(t, is.Equal(submittedFirstName, got.FirstName))
+		assert.Check(t, got.CompanyName == nil)
+		assert.Check(t, got.Reason == nil)
+		assert.Check(t, got.AccessGrantID == nil)
+		assert.Check(t, got.SignedAt == nil)
+		assert.Check(t, got.Status != nil && *got.Status == enums.TrustCenterNDARequestStatusRequested)
+
+		count, err := suite.Client.DB.TrustCenterNDARequest.Query().
+			Where(trustcenterndarequest.TrustCenterID(trustCenter.ID), trustcenterndarequest.EmailEqualFold(anonEmail)).
+			Count(th.SetInternalContext(tcOrg.Owner.UserCtx, suite.Client.DB))
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(1, count))
+	})
+
+	t.Run("limited access without a document is rejected", func(t *testing.T) {
+		_, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtx, testclient.CreateTrustCenterNDARequestInput{
+			FirstName:     gofakeit.FirstName(),
+			LastName:      gofakeit.LastName(),
+			Email:         gofakeit.Email(),
+			TrustCenterID: &trustCenter.ID,
+			AccessLevel:   new(enums.TrustCenterNDARequestAccessLevelLimited),
+		})
+		assert.ErrorContains(t, err, "limited access requires at least one document")
+	})
+
+	t.Run("a document that is not protected cannot be requested", func(t *testing.T) {
+		_, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtx, testclient.CreateTrustCenterNDARequestInput{
+			FirstName:         gofakeit.FirstName(),
+			LastName:          gofakeit.LastName(),
+			Email:             gofakeit.Email(),
+			TrustCenterID:     &trustCenter.ID,
+			TrustCenterDocIDs: []string{publicDoc.ID},
+		})
+		assert.ErrorContains(t, err, "cannot be granted individually")
+	})
+
+	t.Run("a document of another trust center cannot be requested", func(t *testing.T) {
+		otherOrg := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())
+
+		otherDoc := (&th.TrustCenterDocBuilder{
+			Client:        suite.Client,
+			TrustCenterID: otherOrg.TrustCenter.ID,
+			Visibility:    enums.TrustCenterDocumentVisibilityProtected,
+		}).MustNew(otherOrg.Owner.UserCtx, t)
+
+		_, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtx, testclient.CreateTrustCenterNDARequestInput{
+			FirstName:         gofakeit.FirstName(),
+			LastName:          gofakeit.LastName(),
+			Email:             gofakeit.Email(),
+			TrustCenterID:     &trustCenter.ID,
+			TrustCenterDocIDs: []string{otherDoc.ID},
+		})
+		assert.Assert(t, err != nil)
+
+		th.CleanupOrganizationDataWithContext(otherOrg.Owner.UserCtx, t)
+	})
 
 	t.Run("anon TC user gets the trust center from the JWT when omitted", func(t *testing.T) {
 		omittedEmail := gofakeit.Email()
@@ -337,18 +430,18 @@ func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
 	})
 
 	t.Run("anon TC user cannot bulk delete NDA requests", func(t *testing.T) {
-		_, err := suite.Client.API.DeleteBulkTrustCenterNDARequest(anonCtx, []string{req.ID})
+		_, err := suite.Client.API.DeleteBulkTrustCenterNDARequest(anonCtx, []string{requestID})
 		assert.ErrorContains(t, err, "not authorized")
 
-		_, err = suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, req.ID)
+		_, err = suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, requestID)
 		assert.NilError(t, err)
 	})
 
 	t.Run("anon TC user cannot delete NDA requests", func(t *testing.T) {
-		_, err := suite.Client.API.DeleteTrustCenterNDARequest(anonCtx, req.ID)
+		_, err := suite.Client.API.DeleteTrustCenterNDARequest(anonCtx, requestID)
 		assert.ErrorContains(t, err, "not authorized")
 
-		_, err = suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, req.ID)
+		_, err = suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, requestID)
 		assert.NilError(t, err)
 	})
 
@@ -369,7 +462,7 @@ func TestTrustCenterNDARequestAnonymousDataIsolation(t *testing.T) {
 	anonCtxOrg1, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter1.ID, trustCenter1.OwnerID, anonEmail1)
 	anonCtxOrg2, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter2.ID, trustCenter2.OwnerID, anonEmail2)
 
-	req1, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtxOrg1, testclient.CreateTrustCenterNDARequestInput{
+	_, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtxOrg1, testclient.CreateTrustCenterNDARequestInput{
 		FirstName:     gofakeit.FirstName(),
 		LastName:      gofakeit.LastName(),
 		Email:         anonEmail1,
@@ -377,7 +470,7 @@ func TestTrustCenterNDARequestAnonymousDataIsolation(t *testing.T) {
 	})
 	assert.NilError(t, err)
 
-	req2, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtxOrg2, testclient.CreateTrustCenterNDARequestInput{
+	_, err = suite.Client.API.CreateTrustCenterNDARequest(anonCtxOrg2, testclient.CreateTrustCenterNDARequestInput{
 		FirstName:     gofakeit.FirstName(),
 		LastName:      gofakeit.LastName(),
 		Email:         anonEmail2,
@@ -385,8 +478,9 @@ func TestTrustCenterNDARequestAnonymousDataIsolation(t *testing.T) {
 	})
 	assert.NilError(t, err)
 
-	ndaID1 := req1.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID
-	ndaID2 := req2.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID
+	// an anonymous create does not return the request id
+	ndaID1 := th.NDARequestID(tcOrg1.Owner.UserCtx, t, trustCenter1.ID, anonEmail1)
+	ndaID2 := th.NDARequestID(tcOrg2.Owner.UserCtx, t, trustCenter2.ID, anonEmail2)
 
 	t.Run("anon TC user from org1 cannot retrieve own NDA request by ID", func(t *testing.T) {
 		_, err := suite.Client.API.GetTrustCenterNDARequestByID(anonCtxOrg1, ndaID1)

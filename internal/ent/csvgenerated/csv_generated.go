@@ -852,6 +852,10 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 		SchemaName: "APIToken",
 		Rules:      []CSVReferenceRule{},
 	},
+	"AccessGrant": {
+		SchemaName: "AccessGrant",
+		Rules:      []CSVReferenceRule{},
+	},
 	"ActionPlan": {
 		SchemaName: "ActionPlan",
 		Rules: []CSVReferenceRule{
@@ -2366,6 +2370,24 @@ type APITokenCSVUpdateInput struct {
 
 // CSVInputWrapper marks APITokenCSVUpdateInput for CSV header preprocessing.
 func (APITokenCSVUpdateInput) CSVInputWrapper() {}
+
+// AccessGrantCSVInput wraps CreateAccessGrantInput with CSV reference columns.
+type AccessGrantCSVInput struct {
+	Input generated.CreateAccessGrantInput
+}
+
+// CSVInputWrapper marks AccessGrantCSVInput for CSV header preprocessing.
+func (AccessGrantCSVInput) CSVInputWrapper() {}
+
+// AccessGrantCSVUpdateInput wraps UpdateAccessGrantInput with CSV reference columns for bulk updates.
+type AccessGrantCSVUpdateInput struct {
+	// ID is the entity ID to update
+	ID    string `csv:"ID"`
+	Input generated.UpdateAccessGrantInput
+}
+
+// CSVInputWrapper marks AccessGrantCSVUpdateInput for CSV header preprocessing.
+func (AccessGrantCSVUpdateInput) CSVInputWrapper() {}
 
 // ActionPlanCSVInput wraps CreateActionPlanInput with CSV reference columns.
 type ActionPlanCSVInput struct {

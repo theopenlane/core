@@ -12,6 +12,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -181,6 +183,8 @@ func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			apitoken.Table:                    apitoken.ValidColumn,
+			accessgrant.Table:                 accessgrant.ValidColumn,
+			accessgrantdocument.Table:         accessgrantdocument.ValidColumn,
 			actionplan.Table:                  actionplan.ValidColumn,
 			assessment.Table:                  assessment.ValidColumn,
 			assessmentpolicy.Table:            assessmentpolicy.ValidColumn,

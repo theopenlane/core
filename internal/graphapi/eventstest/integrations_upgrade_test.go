@@ -401,7 +401,9 @@ func TestInstallationUpgrade(t *testing.T) {
 		reloaded := reloadIntegration(t, subCtx, installation.ID)
 		assert.Equal(t, previous, reloaded.DefinitionVersion)
 		assert.Equal(t, enums.IntegrationStatusErrored, reloaded.Status)
-		assert.Equal(t, 1, integrationNotificationCount(t, subCtx, installation.OwnerID, integrationReconfigurationRequiredObjectType))
+		waitForCondition(t, func() bool {
+			return integrationNotificationCount(t, subCtx, installation.OwnerID, integrationReconfigurationRequiredObjectType) == 1
+		}, "reconfiguration notification was not created")
 
 		rows, err := store.LoadAllCredentials(subCtx, installation)
 		assert.NilError(t, err)
@@ -438,7 +440,9 @@ func TestInstallationUpgrade(t *testing.T) {
 
 		reloaded := reloadIntegration(t, subCtx, installation.ID)
 		assert.Equal(t, enums.IntegrationStatusErrored, reloaded.Status)
-		assert.Equal(t, 1, integrationNotificationCount(t, subCtx, installation.OwnerID, integrationReconfigurationRequiredObjectType))
+		waitForCondition(t, func() bool {
+			return integrationNotificationCount(t, subCtx, installation.OwnerID, integrationReconfigurationRequiredObjectType) == 1
+		}, "reconfiguration notification was not created")
 
 		cred := testint.TokenCredentialSet("fresh")
 		assert.NilError(t, suite.IntegrationsRT.ReconcileCredential(subCtx, reloaded, testint.Token.Connection().Credential.Name, cred))

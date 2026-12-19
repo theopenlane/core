@@ -51,6 +51,8 @@ const (
 	FieldStripeCustomerID = "stripe_customer_id"
 	// FieldSlugName holds the string denoting the slug_name field in the database.
 	FieldSlugName = "slug_name"
+	// EdgeAccessGrantCreators holds the string denoting the access_grant_creators edge name in mutations.
+	EdgeAccessGrantCreators = "access_grant_creators"
 	// EdgeActionPlanCreators holds the string denoting the action_plan_creators edge name in mutations.
 	EdgeActionPlanCreators = "action_plan_creators"
 	// EdgeAPITokenCreators holds the string denoting the api_token_creators edge name in mutations.
@@ -389,10 +391,19 @@ const (
 	EdgeShareLinks = "share_links"
 	// EdgeShareLinkAccessEvents holds the string denoting the share_link_access_events edge name in mutations.
 	EdgeShareLinkAccessEvents = "share_link_access_events"
+	// EdgeAccessGrants holds the string denoting the access_grants edge name in mutations.
+	EdgeAccessGrants = "access_grants"
 	// EdgeMembers holds the string denoting the members edge name in mutations.
 	EdgeMembers = "members"
 	// Table holds the table name of the organization in the database.
 	Table = "organizations"
+	// AccessGrantCreatorsTable is the table that holds the access_grant_creators relation/edge.
+	AccessGrantCreatorsTable = "groups"
+	// AccessGrantCreatorsInverseTable is the table name for the Group entity.
+	// It exists in this package in order to avoid circular dependency with the "group" package.
+	AccessGrantCreatorsInverseTable = "groups"
+	// AccessGrantCreatorsColumn is the table column denoting the access_grant_creators relation/edge.
+	AccessGrantCreatorsColumn = "organization_access_grant_creators"
 	// ActionPlanCreatorsTable is the table that holds the action_plan_creators relation/edge.
 	ActionPlanCreatorsTable = "groups"
 	// ActionPlanCreatorsInverseTable is the table name for the Group entity.
@@ -1562,6 +1573,13 @@ const (
 	ShareLinkAccessEventsInverseTable = "share_link_access_events"
 	// ShareLinkAccessEventsColumn is the table column denoting the share_link_access_events relation/edge.
 	ShareLinkAccessEventsColumn = "owner_id"
+	// AccessGrantsTable is the table that holds the access_grants relation/edge.
+	AccessGrantsTable = "access_grants"
+	// AccessGrantsInverseTable is the table name for the AccessGrant entity.
+	// It exists in this package in order to avoid circular dependency with the "accessgrant" package.
+	AccessGrantsInverseTable = "access_grants"
+	// AccessGrantsColumn is the table column denoting the access_grants relation/edge.
+	AccessGrantsColumn = "owner_id"
 	// MembersTable is the table that holds the members relation/edge.
 	MembersTable = "org_memberships"
 	// MembersInverseTable is the table name for the OrgMembership entity.
@@ -1625,7 +1643,7 @@ func ValidColumn(column string) bool {
 //
 //	import _ "github.com/theopenlane/core/v2/internal/ent/generated/runtime"
 var (
-	Hooks        [89]ent.Hook
+	Hooks        [90]ent.Hook
 	Interceptors [2]ent.Interceptor
 	Policy       ent.Policy
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -1745,6 +1763,20 @@ func ByStripeCustomerID(opts ...sql.OrderTermOption) OrderOption {
 // BySlugName orders the results by the slug_name field.
 func BySlugName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSlugName, opts...).ToFunc()
+}
+
+// ByAccessGrantCreatorsCount orders the results by access_grant_creators count.
+func ByAccessGrantCreatorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAccessGrantCreatorsStep(), opts...)
+	}
+}
+
+// ByAccessGrantCreators orders the results by access_grant_creators terms.
+func ByAccessGrantCreators(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAccessGrantCreatorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
 }
 
 // ByActionPlanCreatorsCount orders the results by action_plan_creators count.
@@ -4085,6 +4117,20 @@ func ByShareLinkAccessEvents(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOp
 	}
 }
 
+// ByAccessGrantsCount orders the results by access_grants count.
+func ByAccessGrantsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAccessGrantsStep(), opts...)
+	}
+}
+
+// ByAccessGrants orders the results by access_grants terms.
+func ByAccessGrants(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAccessGrantsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByMembersCount orders the results by members count.
 func ByMembersCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -4097,6 +4143,13 @@ func ByMembers(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newMembersStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
+}
+func newAccessGrantCreatorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AccessGrantCreatorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AccessGrantCreatorsTable, AccessGrantCreatorsColumn),
+	)
 }
 func newActionPlanCreatorsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
@@ -5279,6 +5332,13 @@ func newShareLinkAccessEventsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ShareLinkAccessEventsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, ShareLinkAccessEventsTable, ShareLinkAccessEventsColumn),
+	)
+}
+func newAccessGrantsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AccessGrantsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AccessGrantsTable, AccessGrantsColumn),
 	)
 }
 func newMembersStep() *sqlgraph.Step {

@@ -147,3 +147,27 @@ func TestEmailVerificationConfig_VerifyEmailAddress(t *testing.T) {
 		})
 	}
 }
+
+func TestValidateNormalizedEmail(t *testing.T) {
+	tests := []struct {
+		name    string
+		email   string
+		wantErr bool
+	}{
+		{name: "bare lower case address", email: "mitb@example.com"},
+		{name: "upper case local part", email: "MITB@example.com", wantErr: true},
+		{name: "upper case domain", email: "mitb@Example.com", wantErr: true},
+		{name: "display name", email: "Matt <mitb@example.com>", wantErr: true},
+		{name: "angle brackets", email: "<mitb@example.com>", wantErr: true},
+		{name: "surrounding space", email: " mitb@example.com", wantErr: true},
+		{name: "not an address", email: "mitb", wantErr: true},
+		{name: "empty", email: "", wantErr: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := ValidateNormalizedEmail()(tt.email)
+			assert.Check(t, is.Equal(tt.wantErr, err != nil))
+		})
+	}
+}

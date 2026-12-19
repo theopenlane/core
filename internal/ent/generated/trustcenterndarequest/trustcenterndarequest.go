@@ -62,6 +62,8 @@ const (
 	FieldDocumentDataID = "document_data_id"
 	// FieldFileID holds the string denoting the file_id field in the database.
 	FieldFileID = "file_id"
+	// FieldAccessGrantID holds the string denoting the access_grant_id field in the database.
+	FieldAccessGrantID = "access_grant_id"
 	// EdgeBlockedGroups holds the string denoting the blocked_groups edge name in mutations.
 	EdgeBlockedGroups = "blocked_groups"
 	// EdgeEditors holds the string denoting the editors edge name in mutations.
@@ -76,6 +78,8 @@ const (
 	EdgeFile = "file"
 	// EdgeApprovedByUser holds the string denoting the approved_by_user edge name in mutations.
 	EdgeApprovedByUser = "approved_by_user"
+	// EdgeAccessGrant holds the string denoting the access_grant edge name in mutations.
+	EdgeAccessGrant = "access_grant"
 	// Table holds the table name of the trustcenterndarequest in the database.
 	Table = "trust_center_nda_requests"
 	// BlockedGroupsTable is the table that holds the blocked_groups relation/edge.
@@ -99,13 +103,11 @@ const (
 	TrustCenterInverseTable = "trust_centers"
 	// TrustCenterColumn is the table column denoting the trust_center relation/edge.
 	TrustCenterColumn = "trust_center_id"
-	// TrustCenterDocsTable is the table that holds the trust_center_docs relation/edge.
-	TrustCenterDocsTable = "trust_center_docs"
+	// TrustCenterDocsTable is the table that holds the trust_center_docs relation/edge. The primary key declared below.
+	TrustCenterDocsTable = "trust_center_nda_request_trust_center_docs"
 	// TrustCenterDocsInverseTable is the table name for the TrustCenterDoc entity.
 	// It exists in this package in order to avoid circular dependency with the "trustcenterdoc" package.
 	TrustCenterDocsInverseTable = "trust_center_docs"
-	// TrustCenterDocsColumn is the table column denoting the trust_center_docs relation/edge.
-	TrustCenterDocsColumn = "trust_center_nda_request_trust_center_docs"
 	// DocumentTable is the table that holds the document relation/edge.
 	DocumentTable = "trust_center_nda_requests"
 	// DocumentInverseTable is the table name for the DocumentData entity.
@@ -127,6 +129,13 @@ const (
 	ApprovedByUserInverseTable = "users"
 	// ApprovedByUserColumn is the table column denoting the approved_by_user relation/edge.
 	ApprovedByUserColumn = "approved_by_user_id"
+	// AccessGrantTable is the table that holds the access_grant relation/edge.
+	AccessGrantTable = "trust_center_nda_requests"
+	// AccessGrantInverseTable is the table name for the AccessGrant entity.
+	// It exists in this package in order to avoid circular dependency with the "accessgrant" package.
+	AccessGrantInverseTable = "access_grants"
+	// AccessGrantColumn is the table column denoting the access_grant relation/edge.
+	AccessGrantColumn = "access_grant_id"
 )
 
 // Columns holds all SQL columns for trustcenterndarequest fields.
@@ -154,7 +163,14 @@ var Columns = []string{
 	FieldSignedAt,
 	FieldDocumentDataID,
 	FieldFileID,
+	FieldAccessGrantID,
 }
+
+var (
+	// TrustCenterDocsPrimaryKey and TrustCenterDocsColumn2 are the table columns denoting the
+	// primary key for the trust_center_docs relation (M2M).
+	TrustCenterDocsPrimaryKey = []string{"trust_center_nda_request_id", "trust_center_doc_id"}
+)
 
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
@@ -334,6 +350,11 @@ func ByFileID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFileID, opts...).ToFunc()
 }
 
+// ByAccessGrantID orders the results by the access_grant_id field.
+func ByAccessGrantID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAccessGrantID, opts...).ToFunc()
+}
+
 // ByBlockedGroupsCount orders the results by blocked_groups count.
 func ByBlockedGroupsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -403,6 +424,13 @@ func ByApprovedByUserField(field string, opts ...sql.OrderTermOption) OrderOptio
 		sqlgraph.OrderByNeighborTerms(s, newApprovedByUserStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByAccessGrantField orders the results by access_grant field.
+func ByAccessGrantField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAccessGrantStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newBlockedGroupsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -428,7 +456,7 @@ func newTrustCenterDocsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(TrustCenterDocsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, TrustCenterDocsTable, TrustCenterDocsColumn),
+		sqlgraph.Edge(sqlgraph.M2M, false, TrustCenterDocsTable, TrustCenterDocsPrimaryKey...),
 	)
 }
 func newDocumentStep() *sqlgraph.Step {
@@ -450,6 +478,13 @@ func newApprovedByUserStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ApprovedByUserInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, false, ApprovedByUserTable, ApprovedByUserColumn),
+	)
+}
+func newAccessGrantStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AccessGrantInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, AccessGrantTable, AccessGrantColumn),
 	)
 }
 

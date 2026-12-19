@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaign"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customdomain"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
@@ -544,6 +545,21 @@ func (_u *TrustCenterUpdate) AddTrustCenterNdaRequests(v ...*TrustCenterNDAReque
 	return _u.AddTrustCenterNdaRequestIDs(ids...)
 }
 
+// AddAccessGrantIDs adds the "access_grants" edge to the AccessGrant entity by IDs.
+func (_u *TrustCenterUpdate) AddAccessGrantIDs(ids ...string) *TrustCenterUpdate {
+	_u.mutation.AddAccessGrantIDs(ids...)
+	return _u
+}
+
+// AddAccessGrants adds the "access_grants" edges to the AccessGrant entity.
+func (_u *TrustCenterUpdate) AddAccessGrants(v ...*AccessGrant) *TrustCenterUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessGrantIDs(ids...)
+}
+
 // AddTrustCenterFaqIDs adds the "trust_center_faqs" edge to the TrustCenterFAQ entity by IDs.
 func (_u *TrustCenterUpdate) AddTrustCenterFaqIDs(ids ...string) *TrustCenterUpdate {
 	_u.mutation.AddTrustCenterFaqIDs(ids...)
@@ -832,6 +848,27 @@ func (_u *TrustCenterUpdate) RemoveTrustCenterNdaRequests(v ...*TrustCenterNDARe
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTrustCenterNdaRequestIDs(ids...)
+}
+
+// ClearAccessGrants clears all "access_grants" edges to the AccessGrant entity.
+func (_u *TrustCenterUpdate) ClearAccessGrants() *TrustCenterUpdate {
+	_u.mutation.ClearAccessGrants()
+	return _u
+}
+
+// RemoveAccessGrantIDs removes the "access_grants" edge to AccessGrant entities by IDs.
+func (_u *TrustCenterUpdate) RemoveAccessGrantIDs(ids ...string) *TrustCenterUpdate {
+	_u.mutation.RemoveAccessGrantIDs(ids...)
+	return _u
+}
+
+// RemoveAccessGrants removes "access_grants" edges to AccessGrant entities.
+func (_u *TrustCenterUpdate) RemoveAccessGrants(v ...*AccessGrant) *TrustCenterUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessGrantIDs(ids...)
 }
 
 // ClearTrustCenterFaqs clears all "trust_center_faqs" edges to the TrustCenterFAQ entity.
@@ -1665,6 +1702,51 @@ func (_u *TrustCenterUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.AccessGrantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   trustcenter.AccessGrantsTable,
+			Columns: []string{trustcenter.AccessGrantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessGrantsIDs(); len(nodes) > 0 && !_u.mutation.AccessGrantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   trustcenter.AccessGrantsTable,
+			Columns: []string{trustcenter.AccessGrantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessGrantsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   trustcenter.AccessGrantsTable,
+			Columns: []string{trustcenter.AccessGrantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.TrustCenterFaqsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -2364,6 +2446,21 @@ func (_u *TrustCenterUpdateOne) AddTrustCenterNdaRequests(v ...*TrustCenterNDARe
 	return _u.AddTrustCenterNdaRequestIDs(ids...)
 }
 
+// AddAccessGrantIDs adds the "access_grants" edge to the AccessGrant entity by IDs.
+func (_u *TrustCenterUpdateOne) AddAccessGrantIDs(ids ...string) *TrustCenterUpdateOne {
+	_u.mutation.AddAccessGrantIDs(ids...)
+	return _u
+}
+
+// AddAccessGrants adds the "access_grants" edges to the AccessGrant entity.
+func (_u *TrustCenterUpdateOne) AddAccessGrants(v ...*AccessGrant) *TrustCenterUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessGrantIDs(ids...)
+}
+
 // AddTrustCenterFaqIDs adds the "trust_center_faqs" edge to the TrustCenterFAQ entity by IDs.
 func (_u *TrustCenterUpdateOne) AddTrustCenterFaqIDs(ids ...string) *TrustCenterUpdateOne {
 	_u.mutation.AddTrustCenterFaqIDs(ids...)
@@ -2652,6 +2749,27 @@ func (_u *TrustCenterUpdateOne) RemoveTrustCenterNdaRequests(v ...*TrustCenterND
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTrustCenterNdaRequestIDs(ids...)
+}
+
+// ClearAccessGrants clears all "access_grants" edges to the AccessGrant entity.
+func (_u *TrustCenterUpdateOne) ClearAccessGrants() *TrustCenterUpdateOne {
+	_u.mutation.ClearAccessGrants()
+	return _u
+}
+
+// RemoveAccessGrantIDs removes the "access_grants" edge to AccessGrant entities by IDs.
+func (_u *TrustCenterUpdateOne) RemoveAccessGrantIDs(ids ...string) *TrustCenterUpdateOne {
+	_u.mutation.RemoveAccessGrantIDs(ids...)
+	return _u
+}
+
+// RemoveAccessGrants removes "access_grants" edges to AccessGrant entities.
+func (_u *TrustCenterUpdateOne) RemoveAccessGrants(v ...*AccessGrant) *TrustCenterUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessGrantIDs(ids...)
 }
 
 // ClearTrustCenterFaqs clears all "trust_center_faqs" edges to the TrustCenterFAQ entity.
@@ -3508,6 +3626,51 @@ func (_u *TrustCenterUpdateOne) sqlSave(ctx context.Context) (_node *TrustCenter
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trustcenterndarequest.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessGrantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   trustcenter.AccessGrantsTable,
+			Columns: []string{trustcenter.AccessGrantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessGrantsIDs(); len(nodes) > 0 && !_u.mutation.AccessGrantsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   trustcenter.AccessGrantsTable,
+			Columns: []string{trustcenter.AccessGrantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessGrantsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   trustcenter.AccessGrantsTable,
+			Columns: []string{trustcenter.AccessGrantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

@@ -5,6 +5,17 @@
     "hasUpdate": true
   },
   {
+    "name": "AccessGrant",
+    "hasCreate": true,
+    "hasUpdate": true
+  },
+  {
+    "name": "AccessGrantDocument",
+    "excludeFromGeneration": true,
+    "hasCreate": true,
+    "hasUpdate": true
+  },
+  {
     "name": "ActionPlan",
     "hasCreate": true,
     "hasUpdate": true,

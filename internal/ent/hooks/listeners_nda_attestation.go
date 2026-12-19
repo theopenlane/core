@@ -87,11 +87,12 @@ func handleNDAAttestationCreated(inv entityops.Invocation, payload entityops.Mut
 		return err
 	}
 
-	requestID, err := inv.Client.TrustCenterNDARequest.Query().Where(
+	request, err := inv.Client.TrustCenterNDARequest.Query().Where(
 		trustcenterndarequest.EmailEqualFold(inv.Caller.SubjectEmail),
 		trustcenterndarequest.TrustCenterID(tcID),
 		trustcenterndarequest.StatusEQ(enums.TrustCenterNDARequestStatusSigned),
-	).FirstID(inv.Context)
+		trustcenterndarequest.AccessGrantIDNotNil(),
+	).First(inv.Context)
 	if err != nil {
 		logx.FromContext(logCtx).Error().Err(err).Msg("nda attestation listener: failed to resolve nda request id for email")
 
@@ -99,7 +100,7 @@ func handleNDAAttestationCreated(inv entityops.Invocation, payload entityops.Mut
 	}
 
 	// anonymous signers cannot update their own request, so the signed file is recorded as an internal operation
-	if err := inv.Client.TrustCenterNDARequest.UpdateOneID(requestID).
+	if err := inv.Client.TrustCenterNDARequest.UpdateOneID(request.ID).
 		SetFileID(result.TemplateFileID).
 		Exec(auth.WithInternalOperationContext(inv.Context)); err != nil {
 		logx.FromContext(logCtx).Error().Err(err).Msg("nda attestation listener: failed to set file ID on nda request")
@@ -110,7 +111,7 @@ func handleNDAAttestationCreated(inv entityops.Invocation, payload entityops.Mut
 	if err := sendSystemEmail(inv.Context, emaildef.TCNDASignedOp.Name(), emaildef.TrustCenterNDASignedEmail{
 		Email:              inv.Caller.SubjectEmail,
 		OrgName:            result.OrgName,
-		RequestID:          requestID,
+		AccessGrantID:      *request.AccessGrantID,
 		TrustCenterID:      tcID,
 		AttachmentFilename: "signed_nda_file.pdf",
 		AttachmentData:     result.AttestedPDF,

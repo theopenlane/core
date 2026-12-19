@@ -70,6 +70,8 @@ const (
 	FieldDocumentDataID = "document_data_id"
 	// FieldFileID holds the string denoting the file_id field in the database.
 	FieldFileID = "file_id"
+	// FieldAccessGrantID holds the string denoting the access_grant_id field in the database.
+	FieldAccessGrantID = "access_grant_id"
 	// Table holds the table name of the trustcenterndarequesthistory in the database.
 	Table = "trust_center_nda_request_history"
 )
@@ -102,6 +104,7 @@ var Columns = []string{
 	FieldSignedAt,
 	FieldDocumentDataID,
 	FieldFileID,
+	FieldAccessGrantID,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -297,6 +300,11 @@ func ByDocumentDataID(opts ...sql.OrderTermOption) OrderOption {
 // ByFileID orders the results by the file_id field.
 func ByFileID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFileID, opts...).ToFunc()
+}
+
+// ByAccessGrantID orders the results by the access_grant_id field.
+func ByAccessGrantID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAccessGrantID, opts...).ToFunc()
 }
 
 var (

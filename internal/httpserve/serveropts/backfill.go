@@ -19,7 +19,7 @@ import (
 const backfillBypassCaps = auth.CapBypassOrgFilter | auth.CapSystemSweep | auth.CapInternalOperation | auth.CapBypassManagedGroup
 
 // backfillBatchSize is the size for each backfill operation
-const backfillBatchSize = 50 //nolint:unused
+const backfillBatchSize = 50
 
 // BackfillCaller is the capability-only caller every backfill routine runs as
 func BackfillCaller() *auth.Caller {
@@ -65,7 +65,16 @@ type backfillRoutine struct {
 }
 
 // backfillRoutines are the registered backfill routines
-var backfillRoutines = []backfillRoutine{}
+var backfillRoutines = []backfillRoutine{
+	{
+		Name:    accessGrantBackfillName,
+		Version: accessGrantBackfillVersion,
+		Enabled: true,
+		Run: func(ctx context.Context, deps backfillDeps) error {
+			return BackfillAccessGrants(ctx, deps.Client)
+		},
+	},
+}
 
 // WithBackfill submits the config-gated backfill scheduling run
 func WithBackfill(ctx context.Context, galaApp *gala.Gala) ServerOption {

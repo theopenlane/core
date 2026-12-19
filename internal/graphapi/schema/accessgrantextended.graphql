@@ -1,0 +1,20 @@
+extend type Mutation{
+    """
+    Approve an accessGrant. The grant becomes active once approved and, when it requires an agreement, the agreement is signed
+    """
+    approveAccessGrant(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+    ): AccessGrantUpdatePayload!
+    """
+    Revoke an accessGrant, access is removed immediately
+    """
+    revokeAccessGrant(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+    ): AccessGrantUpdatePayload!
+}

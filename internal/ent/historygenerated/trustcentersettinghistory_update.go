@@ -175,6 +175,12 @@ func (_u *TrustCenterSettingHistoryUpdate) sqlSave(ctx context.Context) (_node i
 	if _u.mutation.NdaApproverGroupIDCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldNdaApproverGroupID, field.TypeString)
 	}
+	if _u.mutation.AccessApproverGroupIDCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldAccessApproverGroupID, field.TypeString)
+	}
+	if _u.mutation.AccessApprovalRulesCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldAccessApprovalRules, field.TypeJSON)
+	}
 	if _u.mutation.StatusPageURLCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldStatusPageURL, field.TypeString)
 	}
@@ -385,6 +391,12 @@ func (_u *TrustCenterSettingHistoryUpdateOne) sqlSave(ctx context.Context) (_nod
 	}
 	if _u.mutation.NdaApproverGroupIDCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldNdaApproverGroupID, field.TypeString)
+	}
+	if _u.mutation.AccessApproverGroupIDCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldAccessApproverGroupID, field.TypeString)
+	}
+	if _u.mutation.AccessApprovalRulesCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldAccessApprovalRules, field.TypeJSON)
 	}
 	if _u.mutation.StatusPageURLCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldStatusPageURL, field.TypeString)

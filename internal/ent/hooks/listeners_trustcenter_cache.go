@@ -208,7 +208,8 @@ func handleTrustCenterDocMutationGala(inv entityops.Invocation, payload entityop
 			}
 		}
 	case entityops.OpUpdate, entityops.OpUpdateOne:
-		if payload.FieldChanged(trustcenterdoc.FieldVisibility) {
+		// the site shows what a document requires
+		if payload.FieldChanged(trustcenterdoc.FieldVisibility) || payload.FieldChanged(trustcenterdoc.FieldAgreementRequired) || payload.FieldChanged(trustcenterdoc.FieldApprovalMethod) {
 			shouldClearCache = true
 		}
 	}

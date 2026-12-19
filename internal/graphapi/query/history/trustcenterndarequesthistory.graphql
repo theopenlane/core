@@ -9,6 +9,7 @@ query GetAllTrustCenterNDARequestHistories ($first: Int, $last: Int, $after: Cur
 		}
 		edges {
 			node {
+				accessGrantID
 				accessLevel
 				approvedAt
 				approvedByUserID
@@ -48,6 +49,7 @@ query GetTrustCenterNDARequestHistories ($first: Int, $last: Int, $after: Cursor
 		}
 		edges {
 			node {
+				accessGrantID
 				accessLevel
 				approvedAt
 				approvedByUserID

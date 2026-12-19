@@ -2576,6 +2576,80 @@ tests:
           can_view: false
           can_edit: false
           can_delete: false
+      # a grant for all documents covers documents included in full access grants only
+      - user: user:anon_grant-all
+        object: file:file-3
+        assertions:
+          can_view: true
+          can_edit: false
+          can_delete: false
+      - user: user:anon_grant-all
+        object: file:file-4
+        assertions:
+          can_view: false
+      # a grant naming documents covers only those documents
+      - user: user:anon_grant-selected
+        object: file:file-4
+        assertions:
+          can_view: true
+          can_edit: false
+          can_delete: false
+      - user: user:anon_grant-selected
+        object: file:file-3
+        assertions:
+          can_view: false
+      # a document limited to full access grants is not covered by a grant that names it
+      - user: user:anon_grant-selected
+        object: file:file-5
+        assertions:
+          can_view: false
+      - user: user:anon_grant-all
+        object: file:file-5
+        assertions:
+          can_view: true
+      # without the grantee tuple a grant gives nothing
+      - user: user:anon_grant-revoked
+        object: file:file-3
+        assertions:
+          can_view: false
+      # a grant of another trust center gives nothing, even when a tuple links it to the document
+      - user: user:anon_grant-mislinked
+        object: file:file-4
+        assertions:
+          can_view: false
+      - user: user:anon_grant-mislinked
+        object: file:file-3
+        assertions:
+          can_view: false
+      # a grant on one trust center gives nothing on another
+      - user: user:anon_grant-all
+        object: trust_center_doc:tcdoc-2
+        assertions:
+          can_view: false
+      # grantees cannot read or change the grant
+      - user: user:anon_grant-all
+        object: access_grant:grant-all
+        assertions:
+          can_view: false
+          can_edit: false
+          can_delete: false
+      # trust center editors manage grants, other organization members cannot see them
+      - user: user:tc-owner-1
+        object: access_grant:grant-all
+        assertions:
+          can_view: true
+          can_edit: true
+          can_delete: true
+      - user: user:tc-viewer-1
+        object: access_grant:grant-all
+        assertions:
+          can_view: false
+          can_edit: false
+      - user: user:tc-owner-2
+        object: access_grant:grant-all
+        assertions:
+          can_view: false
+          can_edit: false
   - name: "trust_center_subprocessors"
     description: "test trust center subprocessors and their relationships"
     tuple_file: tests/tuples/trust_center_subprocessor.yaml

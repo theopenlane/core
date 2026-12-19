@@ -14,6 +14,10 @@ type Tx struct {
 	config
 	// APIToken is the client for interacting with the APIToken builders.
 	APIToken *APITokenClient
+	// AccessGrant is the client for interacting with the AccessGrant builders.
+	AccessGrant *AccessGrantClient
+	// AccessGrantDocument is the client for interacting with the AccessGrantDocument builders.
+	AccessGrantDocument *AccessGrantDocumentClient
 	// ActionPlan is the client for interacting with the ActionPlan builders.
 	ActionPlan *ActionPlanClient
 	// Assessment is the client for interacting with the Assessment builders.
@@ -360,6 +364,8 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.APIToken = NewAPITokenClient(tx.config)
+	tx.AccessGrant = NewAccessGrantClient(tx.config)
+	tx.AccessGrantDocument = NewAccessGrantDocumentClient(tx.config)
 	tx.ActionPlan = NewActionPlanClient(tx.config)
 	tx.Assessment = NewAssessmentClient(tx.config)
 	tx.AssessmentPolicy = NewAssessmentPolicyClient(tx.config)
