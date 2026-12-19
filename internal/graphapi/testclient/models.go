@@ -11159,7 +11159,6 @@ type CreateTrustCenterInput struct {
 	PostIDs                    []string `json:"postIDs,omitempty"`
 	TrustCenterEntityIDs       []string `json:"trustCenterEntityIDs,omitempty"`
 	TrustCenterNdaRequestIDs   []string `json:"trustCenterNdaRequestIDs,omitempty"`
-	AccessGrantIDs             []string `json:"accessGrantIDs,omitempty"`
 	TrustCenterFaqIDs          []string `json:"trustCenterFaqIDs,omitempty"`
 	SubscriberIDs              []string `json:"subscriberIDs,omitempty"`
 	EmailTemplateIDs           []string `json:"emailTemplateIDs,omitempty"`
@@ -47402,9 +47401,6 @@ type UpdateTrustCenterInput struct {
 	AddTrustCenterNdaRequestIDs      []string `json:"addTrustCenterNdaRequestIDs,omitempty"`
 	RemoveTrustCenterNdaRequestIDs   []string `json:"removeTrustCenterNdaRequestIDs,omitempty"`
 	ClearTrustCenterNdaRequests      *bool    `json:"clearTrustCenterNdaRequests,omitempty"`
-	AddAccessGrantIDs                []string `json:"addAccessGrantIDs,omitempty"`
-	RemoveAccessGrantIDs             []string `json:"removeAccessGrantIDs,omitempty"`
-	ClearAccessGrants                *bool    `json:"clearAccessGrants,omitempty"`
 	AddTrustCenterFaqIDs             []string `json:"addTrustCenterFaqIDs,omitempty"`
 	RemoveTrustCenterFaqIDs          []string `json:"removeTrustCenterFaqIDs,omitempty"`
 	ClearTrustCenterFaqs             *bool    `json:"clearTrustCenterFaqs,omitempty"`

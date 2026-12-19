@@ -623,7 +623,7 @@ func TestMutationCreateTrustCenterNDARequestAsAnonymousUser(t *testing.T) {
 	otherTrustCenter := tcOrg2.TrustCenter
 
 	anonEmail := gofakeit.LetterN(12) + ndaRequestEmailDomain
-	anonCtx, anonUser := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, anonEmail)
+	anonCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, anonEmail)
 	wrongTrustCenterAnonCtx := th.CreateAnonymousTrustCenterContext(otherTrustCenter.ID, otherTrustCenter.OwnerID)
 
 	companyName := gofakeit.Company()
@@ -707,7 +707,10 @@ func TestMutationCreateTrustCenterNDARequestAsAnonymousUser(t *testing.T) {
 			// Verify the email was or was not sent based on expectation
 			waitForEvents()
 
-			request, err := suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, resp.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID)
+			// an anonymous create does not return the request id
+			requestID := th.NDARequestID(tcOrg.Owner.UserCtx, t, trustCenter.ID, tc.input.Email)
+
+			request, err := suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, requestID)
 			assert.NilError(t, err)
 
 			assert.Equal(t, tc.expectedStatus, *request.TrustCenterNDARequest.Status)
@@ -723,12 +726,14 @@ func TestMutationCreateTrustCenterNDARequestAsAnonymousUser(t *testing.T) {
 			if tc.testResponse {
 				th.ExpectAttestedUpload(t, suite.Client.MockProvider)
 
-				// now sign the nda to ensure status is set correctly
-				_, err = suite.Client.API.SubmitTrustCenterNDAResponse(anonCtx, testclient.SubmitTrustCenterNDAResponseInput{
+				// now sign the nda with the link minted for the request to ensure status is set correctly
+				signerCtx, signer := th.CreateAnonymousTrustCenterContextForSubject(trustCenter.ID, trustCenter.OwnerID, requestID, anonEmail)
+
+				_, err = suite.Client.API.SubmitTrustCenterNDAResponse(signerCtx, testclient.SubmitTrustCenterNDAResponseInput{
 					TemplateID: *tcOrg.NDATemplateID,
 					Response: map[string]any{
 						"signatory_info": map[string]any{
-							"email": anonUser.SubjectEmail,
+							"email": signer.SubjectEmail,
 						},
 						"acknowledgment": map[string]any{
 							"acknowledged": true,
@@ -740,7 +745,7 @@ func TestMutationCreateTrustCenterNDARequestAsAnonymousUser(t *testing.T) {
 							"ip_address": "192.168.1.100",
 							"timestamp":  "2025-09-22T19:37:59.988Z",
 							"pdf_hash":   pdfHash,
-							"user_id":    anonUser.SubjectID,
+							"user_id":    signer.SubjectID,
 						},
 						"pdf_file_id":     *tcOrg.NDAFileID,
 						"trust_center_id": trustCenter.ID,
@@ -749,7 +754,7 @@ func TestMutationCreateTrustCenterNDARequestAsAnonymousUser(t *testing.T) {
 				assert.NilError(t, err)
 
 				// Fetch the updated request as org owner to verify status — anon TC users cannot read NDA requests
-				updatedReq, err := suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, resp.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID)
+				updatedReq, err := suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, requestID)
 				assert.NilError(t, err)
 				assert.Equal(t, enums.TrustCenterNDARequestStatusSigned, *updatedReq.TrustCenterNDARequest.Status)
 			}

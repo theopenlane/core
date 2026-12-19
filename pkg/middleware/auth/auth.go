@@ -33,6 +33,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/personalaccesstoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 	"github.com/theopenlane/core/v2/internal/oauthserver"
 	"github.com/theopenlane/core/v2/internal/ssoenforcement"
@@ -816,7 +817,7 @@ func signedRequestGrantSubject(ctx context.Context, conf *Options, claims *token
 			trustcenterndarequest.HasAccessGrantWith(activeAccessGrant(claims)),
 		).
 		Select(trustcenterndarequest.FieldAccessGrantID).
-		Only(auth.WithOrgInternalReadCaller(ctx, claims.OrgID))
+		Only(utils.WithOrgInternalReadCaller(ctx, claims.OrgID))
 
 	if err != nil {
 		if !ent.IsNotFound(err) {
@@ -842,7 +843,7 @@ func verifyAccessGrant(ctx context.Context, conf *Options, claims *tokens.Claims
 			activeAccessGrant(claims),
 		).
 		// choosing this to scope to the org but limit to read operations vs. using CapInternalOperation which carries mutation ability
-		Exist(auth.WithOrgInternalReadCaller(ctx, claims.OrgID))
+		Exist(utils.WithOrgInternalReadCaller(ctx, claims.OrgID))
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to query for active access grant")
 

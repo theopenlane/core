@@ -28110,7 +28110,6 @@ type CreateTrustCenterInput struct {
 	PostIDs                    []string                        `json:"post_ids,omitempty"`
 	TrustCenterEntityIDs       []string                        `json:"trust_center_entity_ids,omitempty"`
 	TrustCenterNdaRequestIDs   []string                        `json:"trust_center_nda_request_ids,omitempty"`
-	AccessGrantIDs             []string                        `json:"access_grant_ids,omitempty"`
 	TrustCenterFaqIDs          []string                        `json:"trust_center_faq_ids,omitempty"`
 	SubscriberIDs              []string                        `json:"subscriber_ids,omitempty"`
 	EmailTemplateIDs           []string                        `json:"email_template_ids,omitempty"`
@@ -28175,9 +28174,6 @@ func (i *CreateTrustCenterInput) Mutate(m *TrustCenterMutation) {
 	}
 	if v := i.TrustCenterNdaRequestIDs; len(v) > 0 {
 		m.AddTrustCenterNdaRequestIDs(v...)
-	}
-	if v := i.AccessGrantIDs; len(v) > 0 {
-		m.AddAccessGrantIDs(v...)
 	}
 	if v := i.TrustCenterFaqIDs; len(v) > 0 {
 		m.AddTrustCenterFaqIDs(v...)
@@ -28249,9 +28245,6 @@ type UpdateTrustCenterInput struct {
 	ClearTrustCenterNdaRequests      bool
 	AddTrustCenterNdaRequestIDs      []string `json:"add_trust_center_nda_request_ids,omitempty"`
 	RemoveTrustCenterNdaRequestIDs   []string `json:"remove_trust_center_nda_request_ids,omitempty"`
-	ClearAccessGrants                bool
-	AddAccessGrantIDs                []string `json:"add_access_grant_ids,omitempty"`
-	RemoveAccessGrantIDs             []string `json:"remove_access_grant_ids,omitempty"`
 	ClearTrustCenterFaqs             bool
 	AddTrustCenterFaqIDs             []string `json:"add_trust_center_faq_ids,omitempty"`
 	RemoveTrustCenterFaqIDs          []string `json:"remove_trust_center_faq_ids,omitempty"`
@@ -28411,15 +28404,6 @@ func (i *UpdateTrustCenterInput) Mutate(m *TrustCenterMutation) {
 	}
 	if v := i.RemoveTrustCenterNdaRequestIDs; len(v) > 0 {
 		m.RemoveTrustCenterNdaRequestIDs(v...)
-	}
-	if i.ClearAccessGrants {
-		m.ClearAccessGrants()
-	}
-	if v := i.AddAccessGrantIDs; len(v) > 0 {
-		m.AddAccessGrantIDs(v...)
-	}
-	if v := i.RemoveAccessGrantIDs; len(v) > 0 {
-		m.RemoveAccessGrantIDs(v...)
 	}
 	if i.ClearTrustCenterFaqs {
 		m.ClearTrustCenterFaqs()

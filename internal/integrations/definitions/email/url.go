@@ -15,6 +15,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
 	"github.com/theopenlane/core/v2/pkg/shortlinks"
@@ -145,7 +146,7 @@ func resolveAccessGrantURL(ctx context.Context, req types.OperationRequest, gran
 			accessgrant.StatusEQ(enums.AccessGrantStatusActive),
 			accessgrant.Or(accessgrant.ExpiresAtIsNil(), accessgrant.ExpiresAtGT(time.Now())),
 		).
-		Only(auth.WithOrgInternalReadCaller(ctx, ownerID))
+		Only(utils.WithOrgInternalReadCaller(ctx, ownerID))
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed loading active access grant for email")
 

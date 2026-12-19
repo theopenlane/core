@@ -17,6 +17,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
 	"github.com/theopenlane/iam/auth"
@@ -53,29 +54,14 @@ func (r *mutationResolver) CreateTrustCenterNDARequest(ctx context.Context, inpu
 		gCtx.Args["input"] = input
 	}
 
-	// an anonymous requester whose email already has a request is given back only what they submitted
-	held := false
-
-	if caller, ok := auth.CallerFromContext(ctx); ok && caller.IsAnonymous() {
-		var err error
-
-		held, err = withTransactionalMutation(ctx).TrustCenterNDARequest.Query().
-			Where(
-				trustcenterndarequest.TrustCenterIDEQ(*input.TrustCenterID),
-				trustcenterndarequest.EmailEqualFold(input.Email),
-			).
-			Exist(auth.WithOrgInternalReadCaller(ctx, caller.OrganizationID))
-		if err != nil {
-			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "trustcenterndarequest"})
-		}
-	}
-
 	res, err := withTransactionalMutation(ctx).TrustCenterNDARequest.Create().SetInput(input).Save(ctx)
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "trustcenterndarequest"})
 	}
 
-	if held {
+	// an anonymous requester is given back only what they submitted, so the reply is the same
+	// whether or not the email already has a request
+	if auth.IsAnonymousFromContext(ctx) {
 		res = &generated.TrustCenterNDARequest{
 			TrustCenterID: *input.TrustCenterID,
 			Email:         input.Email,
@@ -212,7 +198,7 @@ func (r *mutationResolver) RequestNewTrustCenterToken(ctx context.Context, email
 		accessgrant.EmailEQ(strings.ToLower(email)),
 		accessgrant.TrustCenterID(tcID),
 		accessgrant.StatusEQ(enums.AccessGrantStatusActive),
-	).Only(auth.WithOrgInternalReadCaller(ctx, orgID))
+	).Only(utils.WithOrgInternalReadCaller(ctx, orgID))
 	if err == nil {
 		if err := hooks.SendAccessGrantLink(ctx, grant); err != nil {
 			logx.FromContext(ctx).Error().Err(err).Msg("failed to send access grant link")

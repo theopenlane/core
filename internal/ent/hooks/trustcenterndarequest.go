@@ -22,6 +22,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/ent/tx"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 	emaildef "github.com/theopenlane/core/v2/internal/integrations/definitions/email"
@@ -530,7 +531,7 @@ func reopenRevokedNDARequest(ctx, queryCtx context.Context, m *generated.TrustCe
 	// the requester is anonymous and cannot read grants
 	held, err := m.Client().AccessGrant.Query().
 		Where(accessgrant.ID(*existing.AccessGrantID), accessgrant.StatusNEQ(enums.AccessGrantStatusRevoked)).
-		Exist(auth.WithOrgInternalReadCaller(ctx, ownerID))
+		Exist(utils.WithOrgInternalReadCaller(ctx, ownerID))
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to check access grant of repeat nda request")
 

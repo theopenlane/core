@@ -21,6 +21,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
 	"github.com/theopenlane/core/v2/pkg/gala"
 	"github.com/theopenlane/core/v2/pkg/ssoutils"
@@ -214,7 +215,7 @@ func processApproval(ctx context.Context, client *generated.Client, request *gen
 		return nil, err
 	}
 
-	readCtx := auth.WithOrgInternalReadCaller(ctx, ownerID)
+	readCtx := utils.WithOrgInternalReadCaller(ctx, ownerID)
 
 	// a document a user must approve is never released by a rule
 	restricted, err := client.TrustCenterDoc.Query().

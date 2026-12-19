@@ -71,8 +71,9 @@ func TestMutationSubmitTrustCenterNDADocAccess(t *testing.T) {
 	assert.Assert(t, ndaCreateResp != nil)
 	assert.Check(t, *ndaCreateResp.CreateTrustCenterNDARequest.TrustCenterNDARequest.Status == enums.TrustCenterNDARequestStatusRequested)
 
-	// the access email mints the signing identity from the request id, not the browsing session
-	ndaRequestID := ndaCreateResp.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID
+	// the access email mints the signing identity from the request id, not the browsing session;
+	// an anonymous create does not return the id
+	ndaRequestID := th.NDARequestID(tcOrg.Owner.UserCtx, t, trustCenter.ID, email)
 
 	waitForEvents()
 

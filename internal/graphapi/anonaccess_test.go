@@ -291,6 +291,9 @@ func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
 	req := resp.CreateTrustCenterNDARequest.TrustCenterNDARequest
 	assert.Check(t, req.AccessLevel != nil && *req.AccessLevel == enums.TrustCenterNDARequestAccessLevelLimited)
 
+	// an anonymous create does not return the request id
+	requestID := th.NDARequestID(tcOrg.Owner.UserCtx, t, trustCenter.ID, anonEmail)
+
 	t.Run("a repeat for an email that has a request shows nothing of that request", func(t *testing.T) {
 		otherCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, gofakeit.Email())
 		submittedFirstName := gofakeit.FirstName()
@@ -304,8 +307,11 @@ func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
 		assert.NilError(t, err)
 
 		got := repeat.CreateTrustCenterNDARequest.TrustCenterNDARequest
-		assert.Check(t, req.ID != "")
+		// neither reply carries an id, so a repeat cannot be told apart from a first request
+		assert.Check(t, req.ID == "")
 		assert.Check(t, got.ID == "")
+		assert.Check(t, req.CreatedAt == nil)
+		assert.Check(t, got.CreatedAt == nil)
 		assert.Check(t, is.Equal(submittedFirstName, got.FirstName))
 		assert.Check(t, got.CompanyName == nil)
 		assert.Check(t, got.Reason == nil)
@@ -424,18 +430,18 @@ func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
 	})
 
 	t.Run("anon TC user cannot bulk delete NDA requests", func(t *testing.T) {
-		_, err := suite.Client.API.DeleteBulkTrustCenterNDARequest(anonCtx, []string{req.ID})
+		_, err := suite.Client.API.DeleteBulkTrustCenterNDARequest(anonCtx, []string{requestID})
 		assert.ErrorContains(t, err, "not authorized")
 
-		_, err = suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, req.ID)
+		_, err = suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, requestID)
 		assert.NilError(t, err)
 	})
 
 	t.Run("anon TC user cannot delete NDA requests", func(t *testing.T) {
-		_, err := suite.Client.API.DeleteTrustCenterNDARequest(anonCtx, req.ID)
+		_, err := suite.Client.API.DeleteTrustCenterNDARequest(anonCtx, requestID)
 		assert.ErrorContains(t, err, "not authorized")
 
-		_, err = suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, req.ID)
+		_, err = suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, requestID)
 		assert.NilError(t, err)
 	})
 
@@ -456,7 +462,7 @@ func TestTrustCenterNDARequestAnonymousDataIsolation(t *testing.T) {
 	anonCtxOrg1, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter1.ID, trustCenter1.OwnerID, anonEmail1)
 	anonCtxOrg2, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter2.ID, trustCenter2.OwnerID, anonEmail2)
 
-	req1, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtxOrg1, testclient.CreateTrustCenterNDARequestInput{
+	_, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtxOrg1, testclient.CreateTrustCenterNDARequestInput{
 		FirstName:     gofakeit.FirstName(),
 		LastName:      gofakeit.LastName(),
 		Email:         anonEmail1,
@@ -464,7 +470,7 @@ func TestTrustCenterNDARequestAnonymousDataIsolation(t *testing.T) {
 	})
 	assert.NilError(t, err)
 
-	req2, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtxOrg2, testclient.CreateTrustCenterNDARequestInput{
+	_, err = suite.Client.API.CreateTrustCenterNDARequest(anonCtxOrg2, testclient.CreateTrustCenterNDARequestInput{
 		FirstName:     gofakeit.FirstName(),
 		LastName:      gofakeit.LastName(),
 		Email:         anonEmail2,
@@ -472,8 +478,9 @@ func TestTrustCenterNDARequestAnonymousDataIsolation(t *testing.T) {
 	})
 	assert.NilError(t, err)
 
-	ndaID1 := req1.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID
-	ndaID2 := req2.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID
+	// an anonymous create does not return the request id
+	ndaID1 := th.NDARequestID(tcOrg1.Owner.UserCtx, t, trustCenter1.ID, anonEmail1)
+	ndaID2 := th.NDARequestID(tcOrg2.Owner.UserCtx, t, trustCenter2.ID, anonEmail2)
 
 	t.Run("anon TC user from org1 cannot retrieve own NDA request by ID", func(t *testing.T) {
 		_, err := suite.Client.API.GetTrustCenterNDARequestByID(anonCtxOrg1, ndaID1)

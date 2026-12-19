@@ -129,6 +129,8 @@ var (
 	ErrDocumentsRequired = errors.New("limited access requires at least one document")
 	// ErrNDARequestNotApproved is returned when signing a request that is not approved
 	ErrNDARequestNotApproved = errors.New("nda request has not been approved")
+	// ErrNDASigningLinkRequired is returned when an nda is signed with anything other than the signing link sent for its request
+	ErrNDASigningLinkRequired = errors.New("nda can only be signed with the signing link sent for the request")
 	// ErrAccessGrantBulkStatus is returned when the status of more than one access grant is changed in one mutation
 	ErrAccessGrantBulkStatus = errors.New("access grant status must be changed one grant at a time")
 	// ErrNDARequestStatusNotAllowed is returned when an anonymous trust center requester tries to set

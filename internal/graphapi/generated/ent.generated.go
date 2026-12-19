@@ -245893,7 +245893,7 @@ func (ec *executionContext) unmarshalInputCreateTrustCenterInput(ctx context.Con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "pirschDomainID", "pirschIdentificationCode", "pirschAccessLink", "previewStatus", "subprocessorURL", "ownerID", "blockedGroupIDs", "editorIDs", "customDomainID", "previewDomainID", "watermarkConfigID", "trustCenterSubprocessorIDs", "trustCenterDocIDs", "trustCenterComplianceIDs", "templateIDs", "postIDs", "trustCenterEntityIDs", "trustCenterNdaRequestIDs", "accessGrantIDs", "trustCenterFaqIDs", "subscriberIDs", "emailTemplateIDs", "campaignIDs"}
+	fieldsInOrder := [...]string{"tags", "pirschDomainID", "pirschIdentificationCode", "pirschAccessLink", "previewStatus", "subprocessorURL", "ownerID", "blockedGroupIDs", "editorIDs", "customDomainID", "previewDomainID", "watermarkConfigID", "trustCenterSubprocessorIDs", "trustCenterDocIDs", "trustCenterComplianceIDs", "templateIDs", "postIDs", "trustCenterEntityIDs", "trustCenterNdaRequestIDs", "trustCenterFaqIDs", "subscriberIDs", "emailTemplateIDs", "campaignIDs"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -246084,13 +246084,6 @@ func (ec *executionContext) unmarshalInputCreateTrustCenterInput(ctx context.Con
 				return it, err
 			}
 			it.TrustCenterNdaRequestIDs = data
-		case "accessGrantIDs":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("accessGrantIDs"))
-			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AccessGrantIDs = data
 		case "trustCenterFaqIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("trustCenterFaqIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -412796,7 +412789,7 @@ func (ec *executionContext) unmarshalInputUpdateTrustCenterInput(ctx context.Con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "pirschDomainID", "clearPirschDomainID", "pirschIdentificationCode", "clearPirschIdentificationCode", "pirschAccessLink", "clearPirschAccessLink", "previewStatus", "clearPreviewStatus", "subprocessorURL", "clearSubprocessorURL", "ownerID", "clearOwner", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors", "customDomainID", "clearCustomDomain", "previewDomainID", "clearPreviewDomain", "watermarkConfigID", "clearWatermarkConfig", "addTrustCenterSubprocessorIDs", "removeTrustCenterSubprocessorIDs", "clearTrustCenterSubprocessors", "addTrustCenterDocIDs", "removeTrustCenterDocIDs", "clearTrustCenterDocs", "addTrustCenterComplianceIDs", "removeTrustCenterComplianceIDs", "clearTrustCenterCompliances", "addTemplateIDs", "removeTemplateIDs", "clearTemplates", "addPostIDs", "removePostIDs", "clearPosts", "addTrustCenterEntityIDs", "removeTrustCenterEntityIDs", "clearTrustCenterEntities", "addTrustCenterNdaRequestIDs", "removeTrustCenterNdaRequestIDs", "clearTrustCenterNdaRequests", "addAccessGrantIDs", "removeAccessGrantIDs", "clearAccessGrants", "addTrustCenterFaqIDs", "removeTrustCenterFaqIDs", "clearTrustCenterFaqs", "addSubscriberIDs", "removeSubscriberIDs", "clearSubscribers", "addEmailTemplateIDs", "removeEmailTemplateIDs", "clearEmailTemplates", "addCampaignIDs", "removeCampaignIDs", "clearCampaigns", "addPost", "deletePost", "updateTrustCenterSetting"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "pirschDomainID", "clearPirschDomainID", "pirschIdentificationCode", "clearPirschIdentificationCode", "pirschAccessLink", "clearPirschAccessLink", "previewStatus", "clearPreviewStatus", "subprocessorURL", "clearSubprocessorURL", "ownerID", "clearOwner", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors", "customDomainID", "clearCustomDomain", "previewDomainID", "clearPreviewDomain", "watermarkConfigID", "clearWatermarkConfig", "addTrustCenterSubprocessorIDs", "removeTrustCenterSubprocessorIDs", "clearTrustCenterSubprocessors", "addTrustCenterDocIDs", "removeTrustCenterDocIDs", "clearTrustCenterDocs", "addTrustCenterComplianceIDs", "removeTrustCenterComplianceIDs", "clearTrustCenterCompliances", "addTemplateIDs", "removeTemplateIDs", "clearTemplates", "addPostIDs", "removePostIDs", "clearPosts", "addTrustCenterEntityIDs", "removeTrustCenterEntityIDs", "clearTrustCenterEntities", "addTrustCenterNdaRequestIDs", "removeTrustCenterNdaRequestIDs", "clearTrustCenterNdaRequests", "addTrustCenterFaqIDs", "removeTrustCenterFaqIDs", "clearTrustCenterFaqs", "addSubscriberIDs", "removeSubscriberIDs", "clearSubscribers", "addEmailTemplateIDs", "removeEmailTemplateIDs", "clearEmailTemplates", "addCampaignIDs", "removeCampaignIDs", "clearCampaigns", "addPost", "deletePost", "updateTrustCenterSetting"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -413235,27 +413228,6 @@ func (ec *executionContext) unmarshalInputUpdateTrustCenterInput(ctx context.Con
 				return it, err
 			}
 			it.ClearTrustCenterNdaRequests = data
-		case "addAccessGrantIDs":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addAccessGrantIDs"))
-			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AddAccessGrantIDs = data
-		case "removeAccessGrantIDs":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("removeAccessGrantIDs"))
-			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.RemoveAccessGrantIDs = data
-		case "clearAccessGrants":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearAccessGrants"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearAccessGrants = data
 		case "addTrustCenterFaqIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addTrustCenterFaqIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)

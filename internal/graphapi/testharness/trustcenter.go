@@ -14,6 +14,7 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 )
@@ -184,6 +185,19 @@ func CreateAnonymousTrustCenterContext(trustCenterID, organizationID string) con
 // a known subject id, such as the nda request id the access email mints its token for
 func CreateAnonymousTrustCenterContextForSubject(trustCenterID, organizationID, subjectID, email string) (context.Context, *auth.Caller) {
 	return anonTrustCenterContext(trustCenterID, organizationID, subjectID, email)
+}
+
+// NDARequestID returns the id of the nda request an email holds on a trust center, the anonymous
+// create does not return it and the signing link is minted for it
+func NDARequestID(ctx context.Context, t *testing.T, trustCenterID, email string) string {
+	t.Helper()
+
+	id, err := Suite.Client.DB.TrustCenterNDARequest.Query().
+		Where(trustcenterndarequest.TrustCenterID(trustCenterID), trustcenterndarequest.EmailEqualFold(email)).
+		OnlyID(SetInternalContext(ctx, Suite.Client.DB))
+	RequireNoError(t, err)
+
+	return id
 }
 
 // CreateAccessGrantContext creates a context for the anonymous trust center user of an access grant credential

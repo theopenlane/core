@@ -80364,7 +80364,6 @@ input CreateTrustCenterInput {
   postIDs: [ID!]
   trustCenterEntityIDs: [ID!]
   trustCenterNdaRequestIDs: [ID!]
-  accessGrantIDs: [ID!]
   trustCenterFaqIDs: [ID!]
   subscriberIDs: [ID!]
   emailTemplateIDs: [ID!]
@@ -148329,9 +148328,6 @@ input UpdateTrustCenterInput {
   addTrustCenterNdaRequestIDs: [ID!]
   removeTrustCenterNdaRequestIDs: [ID!]
   clearTrustCenterNdaRequests: Boolean
-  addAccessGrantIDs: [ID!]
-  removeAccessGrantIDs: [ID!]
-  clearAccessGrants: Boolean
   addTrustCenterFaqIDs: [ID!]
   removeTrustCenterFaqIDs: [ID!]
   clearTrustCenterFaqs: Boolean

@@ -452,7 +452,8 @@ func TestNDAAutoApprovalRules(t *testing.T) {
 			assert.Equal(t, *req.Status, initialStatus)
 			assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))
 
-			result, err := suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, req.ID)
+			// an anonymous create does not return the request id
+			result, err := suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, th.NDARequestID(tcOrg.Owner.UserCtx, t, tcOrg.TrustCenter.ID, tt.email))
 			assert.NilError(t, err)
 
 			assert.Equal(t, *result.TrustCenterNDARequest.Status, tt.status)

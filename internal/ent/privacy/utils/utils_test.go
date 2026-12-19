@@ -28,7 +28,7 @@ func TestResolveOwnerID(t *testing.T) {
 
 func TestWithOrgInternalReadCaller(t *testing.T) {
 	orgID := ulids.New().String()
-	ctx := auth.WithOrgInternalReadCaller(auth.NewTestContextWithOrgID(ulids.New().String(), ulids.New().String()), orgID)
+	ctx := WithOrgInternalReadCaller(auth.NewTestContextWithOrgID(ulids.New().String(), ulids.New().String()), orgID)
 
 	caller, ok := auth.CallerFromContext(ctx)
 	assert.Assert(t, ok)
