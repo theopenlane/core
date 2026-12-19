@@ -10,6 +10,7 @@ import (
 	"github.com/rs/zerolog/log"
 	echo "github.com/theopenlane/echox"
 	"github.com/theopenlane/echox/middleware"
+	"github.com/theopenlane/logx"
 
 	"github.com/theopenlane/core/v2/pkg/objects"
 )
@@ -26,7 +27,7 @@ func BodyDump() echo.MiddlewareFunc {
 
 		// Add context fields for the request
 		logger.UpdateContext(func(l zerolog.Context) zerolog.Context {
-			return l.Str("request-id", w.Header().Get(echo.HeaderXRequestID))
+			return l.Str(logx.FieldRequestID, w.Header().Get(echo.HeaderXRequestID))
 		})
 
 		// Log the request body if it is not empty and the content type is not multipart/form-data
