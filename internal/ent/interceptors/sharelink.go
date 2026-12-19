@@ -2,18 +2,28 @@ package interceptors
 
 import (
 	"context"
+	"net/url"
 
 	"entgo.io/ent"
 	"github.com/theopenlane/gqlgen-plugins/graphutils"
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/logx"
 
+	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/v2/internal/domains"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/customdomain"
 	"github.com/theopenlane/core/v2/internal/ent/generated/intercept"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/pkg/objects/storage/proxy"
 )
 
-// shareLinkURLField is the computed share link field holding the share URL
-const shareLinkURLField = "url"
+const (
+	// shareLinkURLField is the computed share link field holding the share URL
+	shareLinkURLField = "url"
+	// shareLinkDomainScheme is the scheme share URLs on an organization's custom domain are served over
+	shareLinkDomainScheme = "https"
+)
 
 // InterceptorShareLinkURL sets the url field on share link query results when it is requested, for the links the
 // caller created; the URL carries the share token, so it is never handed to another member of the organization
@@ -39,9 +49,17 @@ func InterceptorShareLinkURL() ent.Interceptor {
 				return v, nil
 			}
 
-			baseURL := q.ObjectManager.Links().BaseURL
+			client := utils.EntClientFromContext(ctx)
+			defaultBaseURL := q.ObjectManager.Links().BaseURL
+			baseURLs := map[string]string{}
 
 			for _, link := range links {
+				baseURL, ok := baseURLs[link.OwnerID]
+				if !ok {
+					baseURL = ShareLinkBaseURL(ctx, client, link.OwnerID, defaultBaseURL)
+					baseURLs[link.OwnerID] = baseURL
+				}
+
 				setShareLinkURL(link, caller, baseURL)
 			}
 
@@ -57,4 +75,34 @@ func setShareLinkURL(link *generated.ShareLink, caller *auth.Caller, baseURL str
 	}
 
 	link.URL = proxy.ComposeShareURL(baseURL, link.ID, link.Token)
+}
+
+// ShareLinkBaseURL returns the base URL the organization's share URLs are composed on
+func ShareLinkBaseURL(ctx context.Context, client *generated.Client, orgID, defaultBaseURL string) string {
+	hostname, err := domains.VerifiedHostname(ctx, client,
+		customdomain.OwnerID(orgID),
+		customdomain.PurposeEQ(enums.DomainPurposeSharelink),
+		customdomain.DomainTypeEQ(enums.CustomDomainTypeExternal),
+	)
+	if err != nil {
+		logx.FromContext(ctx).Warn().Err(err).Msg("error resolving share link custom domain, using the default share URL")
+
+		return defaultBaseURL
+	}
+
+	if hostname == "" {
+		return defaultBaseURL
+	}
+
+	baseURL, err := url.Parse(defaultBaseURL)
+	if err != nil {
+		logx.FromContext(ctx).Warn().Err(err).Msg("error parsing share link base URL, using the default share URL")
+
+		return defaultBaseURL
+	}
+
+	baseURL.Scheme = shareLinkDomainScheme
+	baseURL.Host = hostname
+
+	return baseURL.String()
 }

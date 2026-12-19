@@ -54,11 +54,11 @@ var (
 	// ErrResourceNotAccessibleWithToken is returned when a resource is not accessible with a personal access token or api token
 	ErrResourceNotAccessibleWithToken = errors.New("resource is not accessible with token authentication")
 
-	// ErrMissingTrustCenterCnameTarget is returned when the trust center cname target is missing
-	ErrMissingTrustCenterCnameTarget = errors.New("missing trust center cname target")
+	// ErrMissingDomainCnameTarget is returned when no cname target is configured for the purpose of a custom domain
+	ErrMissingDomainCnameTarget = errors.New("missing cname target for the domain purpose")
 
-	// ErrMissingAssessmentCnameTarget is returned  when the assessment cname target is missing
-	ErrMissingAssessmentCnameTarget = errors.New("missing assessment cname target")
+	// ErrDomainPurposeNeedsTrustCenter is returned when a trust center domain is created without its trust center
+	ErrDomainPurposeNeedsTrustCenter = errors.New("trust center domains are created with createTrustCenterDomain")
 
 	// ErrTrustCenterDomainAlreadyExists is returned when the domain already exists for the trust center
 	ErrTrustCenterDomainAlreadyExists = errors.New("domain already exists for this trust center")

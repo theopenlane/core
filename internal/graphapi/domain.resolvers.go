@@ -17,11 +17,18 @@ import (
 	"github.com/theopenlane/utils/rout"
 )
 
-// CreateAssessmentDomain is the resolver for the createAssessmentDomain field.
-func (r *mutationResolver) CreateAssessmentDomain(ctx context.Context, input model.CreateAssessmentDomainInput) (*model.AssessmentDomainCreatePayload, error) {
-	action := common.Action{Action: common.ActionCreate, Object: "assessmentdomain"}
-	if r.assessmentCnameTarget == "" {
-		return nil, parseRequestError(ctx, common.ErrMissingAssessmentCnameTarget, action)
+// CreateDomain is the resolver for the createDomain field.
+func (r *mutationResolver) CreateDomain(ctx context.Context, input model.CreateDomainInput) (*model.DomainCreatePayload, error) {
+	action := common.Action{Action: common.ActionCreate, Object: "customdomain"}
+
+	// a trust center domain is attached to its trust center, which only createTrustCenterDomain does
+	if input.Purpose == enums.DomainPurposeTrustcenter {
+		return nil, parseRequestError(ctx, common.ErrDomainPurposeNeedsTrustCenter, action)
+	}
+
+	cnameTarget := r.domainTargets[input.Purpose]
+	if cnameTarget == "" {
+		return nil, parseRequestError(ctx, common.ErrMissingDomainCnameTarget, action)
 	}
 
 	normalizedCname, err := urlx.NormalizeHostname(input.CnameRecord)
@@ -29,7 +36,7 @@ func (r *mutationResolver) CreateAssessmentDomain(ctx context.Context, input mod
 		return nil, rout.InvalidField("cname_record")
 	}
 
-	target, err := urlx.NormalizeHostname(r.assessmentCnameTarget)
+	target, err := urlx.NormalizeHostname(cnameTarget)
 	if err != nil {
 		return nil, parseRequestError(ctx, err, action)
 	}
@@ -43,21 +50,19 @@ func (r *mutationResolver) CreateAssessmentDomain(ctx context.Context, input mod
 		return nil, parseRequestError(ctx, err, action)
 	}
 
-	createInput := generated.CreateCustomDomainInput{
-		CnameRecord:      normalizedCname,
-		MappableDomainID: mappableDomainID,
-		DomainType:       new(enums.CustomDomainTypeExternal),
-		Purpose:          new(enums.DomainPurposeAssessment),
-	}
-
 	customDomain, err := transactionCtx.CustomDomain.Create().
-		SetInput(createInput).
+		SetInput(generated.CreateCustomDomainInput{
+			CnameRecord:      normalizedCname,
+			MappableDomainID: mappableDomainID,
+			DomainType:       new(enums.CustomDomainTypeExternal),
+			Purpose:          new(input.Purpose),
+		}).
 		Save(ctx)
 	if err != nil {
-		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "customdomain"})
+		return nil, parseRequestError(ctx, err, action)
 	}
 
-	return &model.AssessmentDomainCreatePayload{
+	return &model.DomainCreatePayload{
 		CustomDomain: customDomain,
 	}, nil
 }

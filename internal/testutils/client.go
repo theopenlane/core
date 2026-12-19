@@ -4,6 +4,8 @@ package testutils
 
 import (
 	"context"
+	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/v2/internal/domains"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -39,6 +41,7 @@ var (
 	MaxResultLimit           = 10
 	TrustCenterCnameTarget   = "cname.test.net"
 	AssessmentCnameTarget    = "assessment-cname.test.net"
+	ShareLinkCnameTarget     = "sharelink-cname.test.net"
 	TrustCenterDefaultDomain = "trust.test.net"
 	TrustCenterPreviewZoneID = "mappable-domain-zone-id"
 	// MockStorageLinksBaseURL is the base URL the mock storage service mints download and share URLs under
@@ -181,9 +184,12 @@ func createAuthConfig(c *ent.Client) *auth.Options {
 func testGraphServer(c *ent.Client, u *objects.Service) *handler.Server {
 	r := graphapi.NewResolver(c, u).
 		WithMaxResultLimit(MaxResultLimit).
-		WithTrustCenterCnameTarget(TrustCenterCnameTarget).
+		WithDomainTargets(domains.Targets{
+			enums.DomainPurposeTrustcenter: TrustCenterCnameTarget,
+			enums.DomainPurposeAssessment:  AssessmentCnameTarget,
+			enums.DomainPurposeSharelink:   ShareLinkCnameTarget,
+		}).
 		WithTrustCenterPreviewZoneID(TrustCenterPreviewZoneID).
-		WithAssessmentCnameTarget(AssessmentCnameTarget).
 		WithTrustCenterDefaultDomain(TrustCenterDefaultDomain).
 		WithSubscriptions(true, nil).
 		WithIntegrationsRuntime(runtime.Default())

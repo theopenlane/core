@@ -199,6 +199,9 @@ data:
       {{- if .Values.openlane.coreConfiguration.server.assessmentcnametarget }}
       assessmentcnametarget: {{ .Values.openlane.coreConfiguration.server.assessmentcnametarget | quote }}
       {{- end }}
+      {{- if .Values.openlane.coreConfiguration.server.sharelinkcnametarget }}
+      sharelinkcnametarget: {{ .Values.openlane.coreConfiguration.server.sharelinkcnametarget | quote }}
+      {{- end }}
       {{- if .Values.openlane.coreConfiguration.server.notificationlookbackdays }}
       notificationlookbackdays: {{ .Values.openlane.coreConfiguration.server.notificationlookbackdays }}
       {{- end }}

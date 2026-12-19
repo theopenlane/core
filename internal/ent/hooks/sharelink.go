@@ -18,6 +18,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/hooks/contextx"
+	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 	"github.com/theopenlane/core/v2/internal/ent/tx"
 	emaildef "github.com/theopenlane/core/v2/internal/integrations/definitions/email"
 	"github.com/theopenlane/core/v2/pkg/objects/storage/proxy"
@@ -98,7 +99,7 @@ func HookShareLinkCreate() ent.Hook {
 				return v, nil
 			}
 
-			link.URL = proxy.ComposeShareURL(m.Client().ObjectManager.Links().BaseURL, id, token)
+			link.URL = proxy.ComposeShareURL(interceptors.ShareLinkBaseURL(ctx, m.Client(), orgID, m.Client().ObjectManager.Links().BaseURL), id, token)
 
 			if contextx.ShareLinkNotifyRequested(ctx) {
 				sendShareLinkEmails(ctx, m.Client(), orgID, link)
@@ -122,7 +123,8 @@ func sendShareLinkEmails(ctx context.Context, client *generated.Client, orgID st
 
 	tx.AfterCommit(ctx, func() {
 		for _, recipient := range link.RecipientEmails {
-			if err := sendSystemEmail(ctx, emaildef.ShareLinkOp.Name(), emaildef.ShareLinkEmail{
+			if err := sendSystemEmail(ctx, emaildef.SendShareLinkOp.Name(), emaildef.SendShareLinkRequest{
+				OwnerID:   orgID,
 				Email:     recipient,
 				OrgName:   orgName,
 				ShareName: link.Name,

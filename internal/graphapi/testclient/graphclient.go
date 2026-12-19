@@ -46,7 +46,6 @@ type TestGraphClient interface {
 	GetAssessmentByID(ctx context.Context, assessmentID string, interceptors ...clientv2.RequestInterceptor) (*GetAssessmentByID, error)
 	GetAssessments(ctx context.Context, first *int64, last *int64, where *AssessmentWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetAssessments, error)
 	UpdateAssessment(ctx context.Context, updateAssessmentID string, input UpdateAssessmentInput, interceptors ...clientv2.RequestInterceptor) (*UpdateAssessment, error)
-	CreateAssessmentDomain(ctx context.Context, input CreateAssessmentDomainInput, interceptors ...clientv2.RequestInterceptor) (*CreateAssessmentDomain, error)
 	CreateAssessmentPolicy(ctx context.Context, input CreateAssessmentPolicyInput, interceptors ...clientv2.RequestInterceptor) (*CreateAssessmentPolicy, error)
 	CreateBulkAssessmentPolicy(ctx context.Context, input []*CreateAssessmentPolicyInput, interceptors ...clientv2.RequestInterceptor) (*CreateBulkAssessmentPolicy, error)
 	CreateBulkCSVAssessmentPolicy(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*CreateBulkCSVAssessmentPolicy, error)
@@ -190840,39 +190839,6 @@ func (c *Client) UpdateAssessment(ctx context.Context, updateAssessmentID string
 	return &res, nil
 }
 
-const CreateAssessmentDomainDocument = `mutation CreateAssessmentDomain ($input: CreateAssessmentDomainInput!) {
-	createAssessmentDomain(input: $input) {
-		customDomain {
-			id
-			cnameRecord
-			mappableDomainID
-			dnsVerification {
-				dnsVerificationStatus
-				dnsTxtRecord
-				dnsTxtValue
-			}
-		}
-	}
-}
-`
-
-func (c *Client) CreateAssessmentDomain(ctx context.Context, input CreateAssessmentDomainInput, interceptors ...clientv2.RequestInterceptor) (*CreateAssessmentDomain, error) {
-	vars := map[string]any{
-		"input": input,
-	}
-
-	var res CreateAssessmentDomain
-	if err := c.Client.Post(ctx, "CreateAssessmentDomain", CreateAssessmentDomainDocument, &res, vars, interceptors...); err != nil {
-		if c.Client.ParseDataWhenErrors {
-			return &res, err
-		}
-
-		return nil, err
-	}
-
-	return &res, nil
-}
-
 const CreateAssessmentPolicyDocument = `mutation CreateAssessmentPolicy ($input: CreateAssessmentPolicyInput!) {
 	createAssessmentPolicy(input: $input) {
 		assessmentPolicy {
@@ -234608,7 +234574,6 @@ var DocumentOperationNames = map[string]string{
 	GetAssessmentByIDDocument:                           "GetAssessmentByID",
 	GetAssessmentsDocument:                              "GetAssessments",
 	UpdateAssessmentDocument:                            "UpdateAssessment",
-	CreateAssessmentDomainDocument:                      "CreateAssessmentDomain",
 	CreateAssessmentPolicyDocument:                      "CreateAssessmentPolicy",
 	CreateBulkAssessmentPolicyDocument:                  "CreateBulkAssessmentPolicy",
 	CreateBulkCSVAssessmentPolicyDocument:               "CreateBulkCSVAssessmentPolicy",

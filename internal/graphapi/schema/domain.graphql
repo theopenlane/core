@@ -1,0 +1,29 @@
+extend type Mutation{
+    """
+    Create the organization's custom domain for a purpose
+    """
+    createDomain(
+        """
+        values of the domain
+        """
+        input: CreateDomainInput!
+    ): DomainCreatePayload!
+}
+
+"""
+Return response for createDomain mutation
+"""
+type DomainCreatePayload {
+    customDomain: CustomDomain!
+}
+
+input CreateDomainInput {
+    """
+    what the domain is used for
+    """
+    purpose: CustomDomainDomainPurpose!
+    """
+    the hostname the organization points at the platform
+    """
+    cnameRecord: String!
+}

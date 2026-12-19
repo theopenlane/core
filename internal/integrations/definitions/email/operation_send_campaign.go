@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -352,11 +353,12 @@ func formatCampaignDueDate(d *models.DateTime) string {
 }
 
 // ValidateCampaignTemplateKey reports whether an email template key may be linked to a campaign of the given type
-// questionnaire campaigns only accept the questionnaire access template, and other campaigns never accept it
+// questionnaire campaigns only accept the questionnaire access template, other campaigns never accept it, and no
+// campaign accepts a share link template because its link and code are only known when a share link is sent
 func ValidateCampaignTemplateKey(campaignType enums.CampaignType, key string) error {
 	isQuestionnaireKey := key == QuestionnaireAccessOp.Name()
 
-	if (campaignType == enums.CampaignTypeQuestionnaire) != isQuestionnaireKey {
+	if slices.Contains(shareLinkTemplateKeys, key) || (campaignType == enums.CampaignTypeQuestionnaire) != isQuestionnaireKey {
 		return fmt.Errorf("%w: %s template cannot be used for a %s campaign", ErrCampaignTemplateKeyMismatch, key, campaignType)
 	}
 

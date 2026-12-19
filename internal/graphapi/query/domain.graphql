@@ -1,5 +1,5 @@
-mutation CreateAssessmentDomain ($input: CreateAssessmentDomainInput!) {
-	createAssessmentDomain(input: $input) {
+mutation CreateDomain ($input: CreateDomainInput!) {
+	createDomain(input: $input) {
 		customDomain {
 			id
 			cnameRecord

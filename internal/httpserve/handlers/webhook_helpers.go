@@ -226,6 +226,8 @@ func reconcileModules(ctx context.Context, orgSub *ent.OrgSubscription, currentM
 	return reconcileBrandingForAssessment(allowCtx, orgSub.OwnerID)
 }
 
+// TODO: reconcile remove_share_link_branding from a share link branding addon once it is in the catalog; until then
+// nothing sets the flag and share pages always show the Openlane footer
 func reconcileBrandingForAssessment(ctx context.Context, organizationID string) error {
 	tx := transaction.FromContext(ctx)
 

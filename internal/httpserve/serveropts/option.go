@@ -8,6 +8,8 @@ import (
 	"encoding/pem"
 	"errors"
 	"fmt"
+	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/v2/internal/domains"
 	"maps"
 	"net"
 	"net/http"
@@ -294,9 +296,12 @@ func WithGraphRoute(srv *server.Server, c *ent.Client) ServerOption {
 			WithComplexityLimitConfig(s.Config.Settings.Server.ComplexityLimit).
 			WithMaxResultLimit(s.Config.Settings.Server.MaxResultLimit).
 			WithWorkflowsConfig(s.Config.Settings.Workflows).
-			WithTrustCenterCnameTarget(s.Config.Settings.Server.TrustCenterCnameTarget).
+			WithDomainTargets(domains.Targets{
+				enums.DomainPurposeTrustcenter: s.Config.Settings.Server.TrustCenterCnameTarget,
+				enums.DomainPurposeAssessment:  s.Config.Settings.Server.AssessmentCnameTarget,
+				enums.DomainPurposeSharelink:   s.Config.Settings.Server.ShareLinkCnameTarget,
+			}).
 			WithTrustCenterPreviewZoneID(s.Config.Settings.Server.TrustCenterPreviewZoneID).
-			WithAssessmentCnameTarget(s.Config.Settings.Server.AssessmentCnameTarget).
 			WithTrustCenterDefaultDomain(s.Config.Settings.Server.DefaultTrustCenterDomain).
 			WithSubscriptions(s.Config.Settings.Server.EnableGraphSubscriptions, subscriptionRedisClient).
 			WithAllowedOrigins(s.Config.Settings.Server.CORS.AllowOrigins).

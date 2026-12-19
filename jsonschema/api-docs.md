@@ -259,6 +259,7 @@ Server settings for the echo server
 |**defaulttrustcenterdomain**|`string`|DefaultTrustCenterDomain is the default domain to use for the trust center if no custom domain is set<br/>|no|
 |**trustcentercnametarget**|`string`|TrustCenterCnameTarget is the cname target for the trust center<br/>Used for mapping the vanity domains to the trust centers<br/>|no|
 |**assessmentcnametarget**|`string`|AssessmentCnameTarget is the cname target for the assessment domains.<br/>Used for mapping vanity domains for questionnaires<br/>|no|
+|**sharelinkcnametarget**|`string`|ShareLinkCnameTarget is the cname target for the share link domains.<br/>Used for mapping vanity domains for share link pages; it shares the trust center zone, where the file worker<br/>takes the share paths<br/>|no|
 |**trustcenterpreviewzoneid**|`string`|TrustCenterPreviewZoneID is the cloudflare zone id that holds trust center preview domain records<br/>|no|
 |**trustcentercacherefreshsecret**|`string`|TrustCenterCacheRefreshSecret is the shared secret sent in the X-Openlane-Cache-Refresh header on trust center<br/>cache refresh requests so the trust center frontend can authenticate forced-fresh renders; no header is sent when empty<br/>|no|
 |**notificationlookbackdays**|`integer`|NotificationLookbackDays is the number of days of read notifications to pull when starting a notification subscription<br/>Unread notifications are always pulled regardless of this setting<br/>|no|

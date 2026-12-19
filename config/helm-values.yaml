@@ -127,6 +127,10 @@ coreConfiguration:
     # -- AssessmentCnameTarget is the cname target for the assessment domains.
     # Used for mapping vanity domains for questionnaires
     assessmentcnametarget: ""  # @schema type:string
+    # -- ShareLinkCnameTarget is the cname target for the share link domains.
+    # Used for mapping vanity domains for share link pages; it shares the trust center zone, where the file worker
+    # takes the share paths
+    sharelinkcnametarget: "cname.openlane-dns.com"  # @schema type:string; default:cname.openlane-dns.com
     # -- NotificationLookbackDays is the number of days of read notifications to pull when starting a notification subscription
     # Unread notifications are always pulled regardless of this setting
     notificationlookbackdays: 30  # @schema type:integer; default:30

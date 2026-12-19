@@ -7,6 +7,8 @@ const (
 	QueueCompliance = "compliance"
 	// QueueTrustcenter is the queue for trust center jobs.
 	QueueTrustcenter = "trustcenter"
+	// QueueDomains is the queue for the custom domain jobs
+	QueueDomains = "domains"
 	// QueueNotification is the queue for notification jobs.
 	QueueNotification = "notifications"
 )
