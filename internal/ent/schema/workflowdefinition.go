@@ -203,7 +203,7 @@ func (WorkflowDefinition) Policy() ent.Policy {
 		policy.WithMutationRules(
 			rule.RequirePaymentMethod(),
 			policy.CheckCreateAccess(),
-			entfga.CheckEditAccess[*generated.WorkflowDefinitionMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

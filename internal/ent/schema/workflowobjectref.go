@@ -15,6 +15,7 @@ import (
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // WorkflowObjectRef is a through table linking workflow instances to workflow-addressable objects.
@@ -394,8 +395,7 @@ func (WorkflowObjectRef) Policy() ent.Policy {
 	return policy.NewPolicy(
 		policy.WithMutationRules(
 			policy.CheckServiceCreateAccess(),
-			entfga.CheckEditAccess[*generated.WorkflowObjectRefMutation](),
-			entfga.CheckDeleteAccess[*generated.WorkflowObjectRefMutation](),
+			rule.CheckObjectEditAndDeleteAccess(),
 		),
 	)
 }

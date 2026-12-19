@@ -1,0 +1,20 @@
+{{ define "authz_checks" }}
+{{ template "header" $ }}
+
+import "errors"
+
+var ErrPermissionDenied = errors.New("you are not authorized to perform this action")
+
+// IsSelfAccessType reports whether bulk resolvers can check permissions on the object itself.
+func IsSelfAccessType(objectType string) bool {
+	switch objectType {
+	{{- range $node := $.Nodes }}
+		{{- if and $node.Annotations.Authz (not $node.Annotations.Authz.ObjectType) }}
+		case "{{ snake $node.Name }}":
+			return true
+		{{- end }}
+	{{- end }}
+	}
+	return false
+}
+{{ end }}

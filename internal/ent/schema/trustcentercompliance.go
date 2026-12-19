@@ -13,6 +13,7 @@ import (
 	"github.com/gertd/go-pluralize"
 
 	"github.com/theopenlane/core/common/models"
+	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/interceptors"
@@ -120,7 +121,7 @@ func (TrustCenterCompliance) Policy() ent.Policy {
 			policy.CanCreateObjectsUnderParents([]string{
 				TrustCenter{}.Name(),
 			}),
-			entfga.CheckEditAccess[*generated.TrustCenterComplianceMutation](),
+			rule.CheckParentAccess(entityops.SchemaTrustCenter),
 		),
 	)
 }

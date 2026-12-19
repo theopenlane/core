@@ -141,7 +141,7 @@ func main() {
 
 	if hasChanges {
 		capturedGraph = schemaGenerate(
-			getEntfgaExtension(hasChanges),
+			entfga.New(entfga.WithSoftDeletes()),
 			getEntGqlExtension(),
 			getHistoryExtension(hasChanges),
 			getOSCALExtension(),
@@ -199,26 +199,6 @@ func WithGqlWithTemplates() entgql.ExtensionOption {
 	paginationTmpl := gen.MustParse(gen.NewTemplate("node").
 		Funcs(entgql.TemplateFuncs).Funcs(template.FuncMap{"isHistoryWhereField": genhelpers.IsHistoryWhereField}).ParseFS(_entqlTemplates, "templates/entgql/gql_where.tmpl", "templates/entgql/pagination.tmpl", "templates/entgql/collection.tmpl", "templates/entgql/gql_mutation_input.tmpl"))
 	return entgql.WithTemplates(append(entgql.AllTemplates, paginationTmpl)...)
-}
-
-func getEntfgaExtension(hasChanges bool) *entfga.AuthzExtension {
-	entfgaExt := entfga.New(
-		entfga.WithSoftDeletes(),
-		entfga.WithSchemaPath(schemaPath),
-		entfga.WithBuildFlags(buildFlags),
-	)
-
-	if hasChanges {
-		// generate authz checks, this needs to happen before we regenerate the schema
-		// because the authz checks are generated based on the schema
-		if err := entfgaExt.GenerateAuthzChecks(); err != nil {
-			log.Fatal().Err(err).Msg("generating authz checks")
-		}
-	} else {
-		log.Info().Msg("no schema changes detected, skipping authz check generation")
-	}
-
-	return entfgaExt
 }
 
 func getEntGqlExtension() *entgql.Extension {

@@ -104,7 +104,7 @@ func (d DocumentData) Policy() ent.Policy {
 		policy.WithMutationRules(
 			// TODO: this should ensure the correct access for creation
 			// it currently only checks edit access
-			entfga.CheckEditAccess[*generated.DocumentDataMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

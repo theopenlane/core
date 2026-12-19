@@ -11,6 +11,7 @@ import (
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/entx"
 	"github.com/theopenlane/entx/accessmap"
 	"github.com/theopenlane/entx/history"
@@ -169,7 +170,7 @@ func (CheckResult) Policy() ent.Policy {
 			policy.CanCreateObjectsUnderParents([]string{
 				Control{}.PluralName(),
 			}),
-			entfga.CheckEditAccess[*generated.CheckResultMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

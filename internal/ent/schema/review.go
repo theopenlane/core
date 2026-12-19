@@ -330,7 +330,7 @@ func (r Review) Policy() ent.Policy {
 			policy.CheckCreateAccess(),
 			rule.CheckIfCommentOnly(),
 			policy.CheckOrgWriteAccess(),
-			entfga.CheckEditAccess[*generated.ReviewMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

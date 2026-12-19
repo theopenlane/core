@@ -200,7 +200,7 @@ func (c ControlImplementation) Policy() ent.Policy {
 			}),
 			policy.CheckCreateAccess(),
 			rule.CheckIfCommentOnly(),
-			entfga.CheckEditAccess[*generated.ControlImplementationMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

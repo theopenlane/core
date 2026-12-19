@@ -11,10 +11,11 @@ import (
 	"github.com/theopenlane/iam/entfga"
 
 	"github.com/theopenlane/core/common/enums"
-	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // GroupSetting holds the schema definition for the GroupSetting entity
@@ -115,7 +116,7 @@ func (GroupSetting) Policy() ent.Policy {
 	return policy.NewPolicy(
 		policy.WithDenyAppMutations(),
 		policy.WithMutationRules(
-			entfga.CheckEditAccess[*generated.GroupSettingMutation](),
+			rule.CheckParentAccess(entityops.SchemaGroup),
 		),
 	)
 }

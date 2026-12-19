@@ -16,6 +16,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/mixin"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // ActionPlan defines the action plan schema.
@@ -197,7 +198,7 @@ func (a ActionPlan) Policy() ent.Policy {
 		policy.WithMutationRules(
 			policy.CheckCreateAccess(),
 			policy.CanCreateObjectsUnderParents([]string{Control{}.PluralName(), Program{}.PluralName(), Review{}.PluralName()}),
-			entfga.CheckEditAccess[*generated.ActionPlanMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

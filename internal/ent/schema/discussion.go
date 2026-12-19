@@ -160,7 +160,7 @@ func (Discussion) Policy() ent.Policy {
 		policy.WithMutationRules(
 			policy.AllowCreate(),
 			rule.CheckIfCommentOnly(),
-			entfga.CheckEditAccess[*generated.DiscussionMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

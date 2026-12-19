@@ -19,7 +19,6 @@ import (
 	"github.com/theopenlane/entx/accessmap"
 	"github.com/theopenlane/entx/oscalgen"
 	"github.com/theopenlane/iam/auth"
-	"github.com/theopenlane/iam/entfga"
 	"github.com/theopenlane/logx"
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
@@ -230,7 +229,7 @@ func (s Subcontrol) Policy() ent.Policy {
 			}),
 			policy.CheckCreateAccess(),
 			rule.CheckIfCommentOnly(),
-			entfga.CheckEditAccess[*generated.SubcontrolMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

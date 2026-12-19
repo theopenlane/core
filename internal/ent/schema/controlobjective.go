@@ -14,6 +14,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/mixin"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // ControlObjective defines the controlobjective schema.
@@ -160,7 +161,7 @@ func (c ControlObjective) Policy() ent.Policy {
 				Subcontrol{}.PluralName(),
 			}),
 			policy.CheckCreateAccess(),
-			entfga.CheckEditAccess[*generated.ControlObjectiveMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

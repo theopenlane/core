@@ -216,7 +216,7 @@ func (TrustCenterNDARequest) Policy() ent.Policy {
 			policy.CanCreateObjectsUnderParents([]string{
 				TrustCenter{}.Name(),
 			}),
-			entfga.CheckEditAndDeleteAccess[*generated.TrustCenterNDARequestMutation](),
+			rule.CheckObjectEditAndDeleteAccess(),
 		),
 	)
 }
