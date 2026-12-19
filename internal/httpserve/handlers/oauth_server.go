@@ -768,12 +768,22 @@ const OAuthIntrospectPath = "/oauth2/introspect"
 
 // OAuthIntrospection is an RFC 7662 introspection response, an inactive token carries only active false
 type OAuthIntrospection struct {
-	Active    bool   `json:"active"`
-	Scope     string `json:"scope,omitempty"`
-	ClientID  string `json:"client_id,omitempty"`
+	// Active reports whether the token is valid for the calling app
+	Active bool `json:"active"`
+	// Scope is the space-separated list of scopes granted to the token
+	Scope string `json:"scope,omitempty"`
+	// ClientID is the OAuth client the token was issued to
+	ClientID string `json:"client_id,omitempty"`
+	// TokenType is the token type, always Bearer
 	TokenType string `json:"token_type,omitempty"`
-	Exp       int64  `json:"exp,omitempty"`
-	Aud       string `json:"aud,omitempty"`
+	// Exp is the token expiry as a unix timestamp
+	Exp int64 `json:"exp,omitempty"`
+	// Aud is the resource the token was issued for
+	Aud string `json:"aud,omitempty"`
+	// Sub is the user who consented to the token
+	Sub string `json:"sub,omitempty"`
+	// OrganizationID is the organization the token's grant belongs to
+	OrganizationID string `json:"organization_id,omitempty"`
 }
 
 const (
@@ -932,12 +942,14 @@ func (h *Handler) OAuthIntrospectHandler(ctx echo.Context) error {
 	}
 
 	return ctx.JSON(http.StatusOK, OAuthIntrospection{
-		Active:    true,
-		Scope:     iamoauth.FormatScope(grant.Scopes),
-		ClientID:  token.ClientID,
-		TokenType: iamoauth.TokenTypeBearer,
-		Exp:       token.ExpiresAt.Unix(),
-		Aud:       token.Resource,
+		Active:         true,
+		Scope:          iamoauth.FormatScope(grant.Scopes),
+		ClientID:       token.ClientID,
+		TokenType:      iamoauth.TokenTypeBearer,
+		Exp:            token.ExpiresAt.Unix(),
+		Aud:            token.Resource,
+		Sub:            token.UserID,
+		OrganizationID: grant.OwnerID,
 	})
 }
 
