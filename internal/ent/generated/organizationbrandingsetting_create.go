@@ -152,6 +152,20 @@ func (_c *OrganizationBrandingSettingCreate) SetNillableRemoveAssessmentBranding
 	return _c
 }
 
+// SetRemoveShareLinkBranding sets the "remove_share_link_branding" field.
+func (_c *OrganizationBrandingSettingCreate) SetRemoveShareLinkBranding(v bool) *OrganizationBrandingSettingCreate {
+	_c.mutation.SetRemoveShareLinkBranding(v)
+	return _c
+}
+
+// SetNillableRemoveShareLinkBranding sets the "remove_share_link_branding" field if the given value is not nil.
+func (_c *OrganizationBrandingSettingCreate) SetNillableRemoveShareLinkBranding(v *bool) *OrganizationBrandingSettingCreate {
+	if v != nil {
+		_c.SetRemoveShareLinkBranding(*v)
+	}
+	return _c
+}
+
 // SetPrimaryColor sets the "primary_color" field.
 func (_c *OrganizationBrandingSettingCreate) SetPrimaryColor(v string) *OrganizationBrandingSettingCreate {
 	_c.mutation.SetPrimaryColor(v)
@@ -300,6 +314,10 @@ func (_c *OrganizationBrandingSettingCreate) defaults() error {
 		v := organizationbrandingsetting.DefaultRemoveAssessmentBranding
 		_c.mutation.SetRemoveAssessmentBranding(v)
 	}
+	if _, ok := _c.mutation.RemoveShareLinkBranding(); !ok {
+		v := organizationbrandingsetting.DefaultRemoveShareLinkBranding
+		_c.mutation.SetRemoveShareLinkBranding(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		if organizationbrandingsetting.DefaultID == nil {
 			return fmt.Errorf("generated: uninitialized organizationbrandingsetting.DefaultID (forgotten import generated/runtime?)")
@@ -402,6 +420,10 @@ func (_c *OrganizationBrandingSettingCreate) createSpec() (*OrganizationBranding
 	if value, ok := _c.mutation.RemoveAssessmentBranding(); ok {
 		_spec.SetField(organizationbrandingsetting.FieldRemoveAssessmentBranding, field.TypeBool, value)
 		_node.RemoveAssessmentBranding = value
+	}
+	if value, ok := _c.mutation.RemoveShareLinkBranding(); ok {
+		_spec.SetField(organizationbrandingsetting.FieldRemoveShareLinkBranding, field.TypeBool, value)
+		_node.RemoveShareLinkBranding = value
 	}
 	if value, ok := _c.mutation.PrimaryColor(); ok {
 		_spec.SetField(organizationbrandingsetting.FieldPrimaryColor, field.TypeString, value)

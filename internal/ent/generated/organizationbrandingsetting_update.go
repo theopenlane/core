@@ -181,6 +181,26 @@ func (_u *OrganizationBrandingSettingUpdate) ClearRemoveAssessmentBranding() *Or
 	return _u
 }
 
+// SetRemoveShareLinkBranding sets the "remove_share_link_branding" field.
+func (_u *OrganizationBrandingSettingUpdate) SetRemoveShareLinkBranding(v bool) *OrganizationBrandingSettingUpdate {
+	_u.mutation.SetRemoveShareLinkBranding(v)
+	return _u
+}
+
+// SetNillableRemoveShareLinkBranding sets the "remove_share_link_branding" field if the given value is not nil.
+func (_u *OrganizationBrandingSettingUpdate) SetNillableRemoveShareLinkBranding(v *bool) *OrganizationBrandingSettingUpdate {
+	if v != nil {
+		_u.SetRemoveShareLinkBranding(*v)
+	}
+	return _u
+}
+
+// ClearRemoveShareLinkBranding clears the value of the "remove_share_link_branding" field.
+func (_u *OrganizationBrandingSettingUpdate) ClearRemoveShareLinkBranding() *OrganizationBrandingSettingUpdate {
+	_u.mutation.ClearRemoveShareLinkBranding()
+	return _u
+}
+
 // SetPrimaryColor sets the "primary_color" field.
 func (_u *OrganizationBrandingSettingUpdate) SetPrimaryColor(v string) *OrganizationBrandingSettingUpdate {
 	_u.mutation.SetPrimaryColor(v)
@@ -435,6 +455,12 @@ func (_u *OrganizationBrandingSettingUpdate) sqlSave(ctx context.Context) (_node
 	if _u.mutation.RemoveAssessmentBrandingCleared() {
 		_spec.ClearField(organizationbrandingsetting.FieldRemoveAssessmentBranding, field.TypeBool)
 	}
+	if value, ok := _u.mutation.RemoveShareLinkBranding(); ok {
+		_spec.SetField(organizationbrandingsetting.FieldRemoveShareLinkBranding, field.TypeBool, value)
+	}
+	if _u.mutation.RemoveShareLinkBrandingCleared() {
+		_spec.ClearField(organizationbrandingsetting.FieldRemoveShareLinkBranding, field.TypeBool)
+	}
 	if value, ok := _u.mutation.PrimaryColor(); ok {
 		_spec.SetField(organizationbrandingsetting.FieldPrimaryColor, field.TypeString, value)
 	}
@@ -663,6 +689,26 @@ func (_u *OrganizationBrandingSettingUpdateOne) SetNillableRemoveAssessmentBrand
 // ClearRemoveAssessmentBranding clears the value of the "remove_assessment_branding" field.
 func (_u *OrganizationBrandingSettingUpdateOne) ClearRemoveAssessmentBranding() *OrganizationBrandingSettingUpdateOne {
 	_u.mutation.ClearRemoveAssessmentBranding()
+	return _u
+}
+
+// SetRemoveShareLinkBranding sets the "remove_share_link_branding" field.
+func (_u *OrganizationBrandingSettingUpdateOne) SetRemoveShareLinkBranding(v bool) *OrganizationBrandingSettingUpdateOne {
+	_u.mutation.SetRemoveShareLinkBranding(v)
+	return _u
+}
+
+// SetNillableRemoveShareLinkBranding sets the "remove_share_link_branding" field if the given value is not nil.
+func (_u *OrganizationBrandingSettingUpdateOne) SetNillableRemoveShareLinkBranding(v *bool) *OrganizationBrandingSettingUpdateOne {
+	if v != nil {
+		_u.SetRemoveShareLinkBranding(*v)
+	}
+	return _u
+}
+
+// ClearRemoveShareLinkBranding clears the value of the "remove_share_link_branding" field.
+func (_u *OrganizationBrandingSettingUpdateOne) ClearRemoveShareLinkBranding() *OrganizationBrandingSettingUpdateOne {
+	_u.mutation.ClearRemoveShareLinkBranding()
 	return _u
 }
 
@@ -949,6 +995,12 @@ func (_u *OrganizationBrandingSettingUpdateOne) sqlSave(ctx context.Context) (_n
 	}
 	if _u.mutation.RemoveAssessmentBrandingCleared() {
 		_spec.ClearField(organizationbrandingsetting.FieldRemoveAssessmentBranding, field.TypeBool)
+	}
+	if value, ok := _u.mutation.RemoveShareLinkBranding(); ok {
+		_spec.SetField(organizationbrandingsetting.FieldRemoveShareLinkBranding, field.TypeBool, value)
+	}
+	if _u.mutation.RemoveShareLinkBrandingCleared() {
+		_spec.ClearField(organizationbrandingsetting.FieldRemoveShareLinkBranding, field.TypeBool)
 	}
 	if value, ok := _u.mutation.PrimaryColor(); ok {
 		_spec.SetField(organizationbrandingsetting.FieldPrimaryColor, field.TypeString, value)

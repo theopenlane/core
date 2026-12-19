@@ -2555,6 +2555,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			organizationbrandingsetting.FieldTags:                     {Type: field.TypeJSON, Column: organizationbrandingsetting.FieldTags},
 			organizationbrandingsetting.FieldOrganizationID:           {Type: field.TypeString, Column: organizationbrandingsetting.FieldOrganizationID},
 			organizationbrandingsetting.FieldRemoveAssessmentBranding: {Type: field.TypeBool, Column: organizationbrandingsetting.FieldRemoveAssessmentBranding},
+			organizationbrandingsetting.FieldRemoveShareLinkBranding:  {Type: field.TypeBool, Column: organizationbrandingsetting.FieldRemoveShareLinkBranding},
 			organizationbrandingsetting.FieldPrimaryColor:             {Type: field.TypeString, Column: organizationbrandingsetting.FieldPrimaryColor},
 			organizationbrandingsetting.FieldSecondaryColor:           {Type: field.TypeString, Column: organizationbrandingsetting.FieldSecondaryColor},
 			organizationbrandingsetting.FieldBackgroundColor:          {Type: field.TypeString, Column: organizationbrandingsetting.FieldBackgroundColor},
@@ -3234,6 +3235,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			sharelink.FieldDeletedBy:             {Type: field.TypeString, Column: sharelink.FieldDeletedBy},
 			sharelink.FieldOwnerID:               {Type: field.TypeString, Column: sharelink.FieldOwnerID},
 			sharelink.FieldName:                  {Type: field.TypeString, Column: sharelink.FieldName},
+			sharelink.FieldMessage:               {Type: field.TypeString, Column: sharelink.FieldMessage},
 			sharelink.FieldExpiresAt:             {Type: field.TypeTime, Column: sharelink.FieldExpiresAt},
 			sharelink.FieldMaxUses:               {Type: field.TypeInt, Column: sharelink.FieldMaxUses},
 			sharelink.FieldUseCount:              {Type: field.TypeInt, Column: sharelink.FieldUseCount},
@@ -43706,6 +43708,11 @@ func (f *OrganizationBrandingSettingFilter) WhereRemoveAssessmentBranding(p entq
 	f.Where(p.Field(organizationbrandingsetting.FieldRemoveAssessmentBranding))
 }
 
+// WhereRemoveShareLinkBranding applies the entql bool predicate on the remove_share_link_branding field.
+func (f *OrganizationBrandingSettingFilter) WhereRemoveShareLinkBranding(p entql.BoolP) {
+	f.Where(p.Field(organizationbrandingsetting.FieldRemoveShareLinkBranding))
+}
+
 // WherePrimaryColor applies the entql string predicate on the primary_color field.
 func (f *OrganizationBrandingSettingFilter) WherePrimaryColor(p entql.StringP) {
 	f.Where(p.Field(organizationbrandingsetting.FieldPrimaryColor))
@@ -50084,6 +50091,11 @@ func (f *ShareLinkFilter) WhereOwnerID(p entql.StringP) {
 // WhereName applies the entql string predicate on the name field.
 func (f *ShareLinkFilter) WhereName(p entql.StringP) {
 	f.Where(p.Field(sharelink.FieldName))
+}
+
+// WhereMessage applies the entql string predicate on the message field.
+func (f *ShareLinkFilter) WhereMessage(p entql.StringP) {
+	f.Where(p.Field(sharelink.FieldMessage))
 }
 
 // WhereExpiresAt applies the entql time.Time predicate on the expires_at field.

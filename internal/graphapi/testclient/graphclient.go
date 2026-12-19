@@ -212,6 +212,7 @@ type TestGraphClient interface {
 	DeleteDocumentData(ctx context.Context, deleteDocumentDataID string, interceptors ...clientv2.RequestInterceptor) (*DeleteDocumentData, error)
 	GetDocumentDataByID(ctx context.Context, documentDataID string, interceptors ...clientv2.RequestInterceptor) (*GetDocumentDataByID, error)
 	UpdateDocumentData(ctx context.Context, updateDocumentDataID string, input UpdateDocumentDataInput, documentDataFile *graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*UpdateDocumentData, error)
+	CreateDomain(ctx context.Context, input CreateDomainInput, interceptors ...clientv2.RequestInterceptor) (*CreateDomain, error)
 	ImportDomainScanReview(ctx context.Context, input ImportDomainScanReviewInput, interceptors ...clientv2.RequestInterceptor) (*ImportDomainScanReview, error)
 	CreateBulkCSVEmailTemplate(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*CreateBulkCSVEmailTemplate, error)
 	CreateBulkEmailTemplate(ctx context.Context, input []*CreateEmailTemplateInput, interceptors ...clientv2.RequestInterceptor) (*CreateBulkEmailTemplate, error)
@@ -6710,74 +6711,6 @@ func (t *UpdateAssessment_UpdateAssessment) GetAssessment() *UpdateAssessment_Up
 		t = &UpdateAssessment_UpdateAssessment{}
 	}
 	return &t.Assessment
-}
-
-type CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain_DNSVerification struct {
-	DNSTxtRecord          string                      `json:"dnsTxtRecord" graphql:"dnsTxtRecord"`
-	DNSTxtValue           string                      `json:"dnsTxtValue" graphql:"dnsTxtValue"`
-	DNSVerificationStatus enums.DNSVerificationStatus `json:"dnsVerificationStatus" graphql:"dnsVerificationStatus"`
-}
-
-func (t *CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain_DNSVerification) GetDNSTxtRecord() string {
-	if t == nil {
-		t = &CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain_DNSVerification{}
-	}
-	return t.DNSTxtRecord
-}
-func (t *CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain_DNSVerification) GetDNSTxtValue() string {
-	if t == nil {
-		t = &CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain_DNSVerification{}
-	}
-	return t.DNSTxtValue
-}
-func (t *CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain_DNSVerification) GetDNSVerificationStatus() *enums.DNSVerificationStatus {
-	if t == nil {
-		t = &CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain_DNSVerification{}
-	}
-	return &t.DNSVerificationStatus
-}
-
-type CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain struct {
-	CnameRecord      string                                                                      `json:"cnameRecord" graphql:"cnameRecord"`
-	DNSVerification  *CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain_DNSVerification `json:"dnsVerification,omitempty" graphql:"dnsVerification"`
-	ID               string                                                                      `json:"id" graphql:"id"`
-	MappableDomainID string                                                                      `json:"mappableDomainID" graphql:"mappableDomainID"`
-}
-
-func (t *CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain) GetCnameRecord() string {
-	if t == nil {
-		t = &CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain{}
-	}
-	return t.CnameRecord
-}
-func (t *CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain) GetDNSVerification() *CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain_DNSVerification {
-	if t == nil {
-		t = &CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain{}
-	}
-	return t.DNSVerification
-}
-func (t *CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain) GetID() string {
-	if t == nil {
-		t = &CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain{}
-	}
-	return t.ID
-}
-func (t *CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain) GetMappableDomainID() string {
-	if t == nil {
-		t = &CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain{}
-	}
-	return t.MappableDomainID
-}
-
-type CreateAssessmentDomain_CreateAssessmentDomain struct {
-	CustomDomain CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain `json:"customDomain" graphql:"customDomain"`
-}
-
-func (t *CreateAssessmentDomain_CreateAssessmentDomain) GetCustomDomain() *CreateAssessmentDomain_CreateAssessmentDomain_CustomDomain {
-	if t == nil {
-		t = &CreateAssessmentDomain_CreateAssessmentDomain{}
-	}
-	return &t.CustomDomain
 }
 
 type CreateAssessmentPolicy_CreateAssessmentPolicy_AssessmentPolicy struct {
@@ -44776,6 +44709,74 @@ func (t *UpdateDocumentData_UpdateDocumentData) GetDocumentData() *UpdateDocumen
 		t = &UpdateDocumentData_UpdateDocumentData{}
 	}
 	return &t.DocumentData
+}
+
+type CreateDomain_CreateDomain_CustomDomain_DNSVerification struct {
+	DNSTxtRecord          string                      `json:"dnsTxtRecord" graphql:"dnsTxtRecord"`
+	DNSTxtValue           string                      `json:"dnsTxtValue" graphql:"dnsTxtValue"`
+	DNSVerificationStatus enums.DNSVerificationStatus `json:"dnsVerificationStatus" graphql:"dnsVerificationStatus"`
+}
+
+func (t *CreateDomain_CreateDomain_CustomDomain_DNSVerification) GetDNSTxtRecord() string {
+	if t == nil {
+		t = &CreateDomain_CreateDomain_CustomDomain_DNSVerification{}
+	}
+	return t.DNSTxtRecord
+}
+func (t *CreateDomain_CreateDomain_CustomDomain_DNSVerification) GetDNSTxtValue() string {
+	if t == nil {
+		t = &CreateDomain_CreateDomain_CustomDomain_DNSVerification{}
+	}
+	return t.DNSTxtValue
+}
+func (t *CreateDomain_CreateDomain_CustomDomain_DNSVerification) GetDNSVerificationStatus() *enums.DNSVerificationStatus {
+	if t == nil {
+		t = &CreateDomain_CreateDomain_CustomDomain_DNSVerification{}
+	}
+	return &t.DNSVerificationStatus
+}
+
+type CreateDomain_CreateDomain_CustomDomain struct {
+	CnameRecord      string                                                  `json:"cnameRecord" graphql:"cnameRecord"`
+	DNSVerification  *CreateDomain_CreateDomain_CustomDomain_DNSVerification `json:"dnsVerification,omitempty" graphql:"dnsVerification"`
+	ID               string                                                  `json:"id" graphql:"id"`
+	MappableDomainID string                                                  `json:"mappableDomainID" graphql:"mappableDomainID"`
+}
+
+func (t *CreateDomain_CreateDomain_CustomDomain) GetCnameRecord() string {
+	if t == nil {
+		t = &CreateDomain_CreateDomain_CustomDomain{}
+	}
+	return t.CnameRecord
+}
+func (t *CreateDomain_CreateDomain_CustomDomain) GetDNSVerification() *CreateDomain_CreateDomain_CustomDomain_DNSVerification {
+	if t == nil {
+		t = &CreateDomain_CreateDomain_CustomDomain{}
+	}
+	return t.DNSVerification
+}
+func (t *CreateDomain_CreateDomain_CustomDomain) GetID() string {
+	if t == nil {
+		t = &CreateDomain_CreateDomain_CustomDomain{}
+	}
+	return t.ID
+}
+func (t *CreateDomain_CreateDomain_CustomDomain) GetMappableDomainID() string {
+	if t == nil {
+		t = &CreateDomain_CreateDomain_CustomDomain{}
+	}
+	return t.MappableDomainID
+}
+
+type CreateDomain_CreateDomain struct {
+	CustomDomain CreateDomain_CreateDomain_CustomDomain `json:"customDomain" graphql:"customDomain"`
+}
+
+func (t *CreateDomain_CreateDomain) GetCustomDomain() *CreateDomain_CreateDomain_CustomDomain {
+	if t == nil {
+		t = &CreateDomain_CreateDomain{}
+	}
+	return &t.CustomDomain
 }
 
 type ImportDomainScanReview_ImportDomainScanReview struct {
@@ -89350,6 +89351,7 @@ type GetOrganizationBrandingSettingByID_OrganizationBrandingSetting struct {
 	OrganizationID           *string                                                                      `json:"organizationID,omitempty" graphql:"organizationID"`
 	PrimaryColor             *string                                                                      `json:"primaryColor,omitempty" graphql:"primaryColor"`
 	RemoveAssessmentBranding *bool                                                                        `json:"removeAssessmentBranding,omitempty" graphql:"removeAssessmentBranding"`
+	RemoveShareLinkBranding  *bool                                                                        `json:"removeShareLinkBranding,omitempty" graphql:"removeShareLinkBranding"`
 	SecondaryColor           *string                                                                      `json:"secondaryColor,omitempty" graphql:"secondaryColor"`
 	Tags                     []string                                                                     `json:"tags,omitempty" graphql:"tags"`
 	TextColor                *string                                                                      `json:"textColor,omitempty" graphql:"textColor"`
@@ -89411,6 +89413,12 @@ func (t *GetOrganizationBrandingSettingByID_OrganizationBrandingSetting) GetRemo
 		t = &GetOrganizationBrandingSettingByID_OrganizationBrandingSetting{}
 	}
 	return t.RemoveAssessmentBranding
+}
+func (t *GetOrganizationBrandingSettingByID_OrganizationBrandingSetting) GetRemoveShareLinkBranding() *bool {
+	if t == nil {
+		t = &GetOrganizationBrandingSettingByID_OrganizationBrandingSetting{}
+	}
+	return t.RemoveShareLinkBranding
 }
 func (t *GetOrganizationBrandingSettingByID_OrganizationBrandingSetting) GetSecondaryColor() *string {
 	if t == nil {
@@ -89626,6 +89634,7 @@ type UpdateOrganizationBrandingSetting_UpdateOrganizationBrandingSetting_Organiz
 	OrganizationID           *string                                                                                                       `json:"organizationID,omitempty" graphql:"organizationID"`
 	PrimaryColor             *string                                                                                                       `json:"primaryColor,omitempty" graphql:"primaryColor"`
 	RemoveAssessmentBranding *bool                                                                                                         `json:"removeAssessmentBranding,omitempty" graphql:"removeAssessmentBranding"`
+	RemoveShareLinkBranding  *bool                                                                                                         `json:"removeShareLinkBranding,omitempty" graphql:"removeShareLinkBranding"`
 	SecondaryColor           *string                                                                                                       `json:"secondaryColor,omitempty" graphql:"secondaryColor"`
 	Tags                     []string                                                                                                      `json:"tags,omitempty" graphql:"tags"`
 	TextColor                *string                                                                                                       `json:"textColor,omitempty" graphql:"textColor"`
@@ -89687,6 +89696,12 @@ func (t *UpdateOrganizationBrandingSetting_UpdateOrganizationBrandingSetting_Org
 		t = &UpdateOrganizationBrandingSetting_UpdateOrganizationBrandingSetting_OrganizationBrandingSetting{}
 	}
 	return t.RemoveAssessmentBranding
+}
+func (t *UpdateOrganizationBrandingSetting_UpdateOrganizationBrandingSetting_OrganizationBrandingSetting) GetRemoveShareLinkBranding() *bool {
+	if t == nil {
+		t = &UpdateOrganizationBrandingSetting_UpdateOrganizationBrandingSetting_OrganizationBrandingSetting{}
+	}
+	return t.RemoveShareLinkBranding
 }
 func (t *UpdateOrganizationBrandingSetting_UpdateOrganizationBrandingSetting_OrganizationBrandingSetting) GetSecondaryColor() *string {
 	if t == nil {
@@ -126184,6 +126199,7 @@ type CreateShareLink_CreateShareLink_ShareLink struct {
 	ID                    string                                          `json:"id" graphql:"id"`
 	LandingPage           *bool                                           `json:"landingPage,omitempty" graphql:"landingPage"`
 	MaxUses               *int64                                          `json:"maxUses,omitempty" graphql:"maxUses"`
+	Message               *string                                         `json:"message,omitempty" graphql:"message"`
 	Name                  *string                                         `json:"name,omitempty" graphql:"name"`
 	OwnerID               *string                                         `json:"ownerID,omitempty" graphql:"ownerID"`
 	RecipientEmails       []string                                        `json:"recipientEmails,omitempty" graphql:"recipientEmails"`
@@ -126236,6 +126252,12 @@ func (t *CreateShareLink_CreateShareLink_ShareLink) GetMaxUses() *int64 {
 		t = &CreateShareLink_CreateShareLink_ShareLink{}
 	}
 	return t.MaxUses
+}
+func (t *CreateShareLink_CreateShareLink_ShareLink) GetMessage() *string {
+	if t == nil {
+		t = &CreateShareLink_CreateShareLink_ShareLink{}
+	}
+	return t.Message
 }
 func (t *CreateShareLink_CreateShareLink_ShareLink) GetName() *string {
 	if t == nil {
@@ -126353,6 +126375,7 @@ type GetAllShareLinks_ShareLinks_Edges_Node struct {
 	ID                    string     `json:"id" graphql:"id"`
 	LandingPage           *bool      `json:"landingPage,omitempty" graphql:"landingPage"`
 	MaxUses               *int64     `json:"maxUses,omitempty" graphql:"maxUses"`
+	Message               *string    `json:"message,omitempty" graphql:"message"`
 	Name                  *string    `json:"name,omitempty" graphql:"name"`
 	OwnerID               *string    `json:"ownerID,omitempty" graphql:"ownerID"`
 	RecipientEmails       []string   `json:"recipientEmails,omitempty" graphql:"recipientEmails"`
@@ -126399,6 +126422,12 @@ func (t *GetAllShareLinks_ShareLinks_Edges_Node) GetMaxUses() *int64 {
 		t = &GetAllShareLinks_ShareLinks_Edges_Node{}
 	}
 	return t.MaxUses
+}
+func (t *GetAllShareLinks_ShareLinks_Edges_Node) GetMessage() *string {
+	if t == nil {
+		t = &GetAllShareLinks_ShareLinks_Edges_Node{}
+	}
+	return t.Message
 }
 func (t *GetAllShareLinks_ShareLinks_Edges_Node) GetName() *string {
 	if t == nil {
@@ -126607,6 +126636,7 @@ type GetShareLinkByID_ShareLink struct {
 	ID                    string                                           `json:"id" graphql:"id"`
 	LandingPage           *bool                                            `json:"landingPage,omitempty" graphql:"landingPage"`
 	MaxUses               *int64                                           `json:"maxUses,omitempty" graphql:"maxUses"`
+	Message               *string                                          `json:"message,omitempty" graphql:"message"`
 	Name                  *string                                          `json:"name,omitempty" graphql:"name"`
 	OwnerID               *string                                          `json:"ownerID,omitempty" graphql:"ownerID"`
 	RecipientEmails       []string                                         `json:"recipientEmails,omitempty" graphql:"recipientEmails"`
@@ -126660,6 +126690,12 @@ func (t *GetShareLinkByID_ShareLink) GetMaxUses() *int64 {
 		t = &GetShareLinkByID_ShareLink{}
 	}
 	return t.MaxUses
+}
+func (t *GetShareLinkByID_ShareLink) GetMessage() *string {
+	if t == nil {
+		t = &GetShareLinkByID_ShareLink{}
+	}
+	return t.Message
 }
 func (t *GetShareLinkByID_ShareLink) GetName() *string {
 	if t == nil {
@@ -126761,6 +126797,7 @@ type GetShareLinks_ShareLinks_Edges_Node struct {
 	ID                    string     `json:"id" graphql:"id"`
 	LandingPage           *bool      `json:"landingPage,omitempty" graphql:"landingPage"`
 	MaxUses               *int64     `json:"maxUses,omitempty" graphql:"maxUses"`
+	Message               *string    `json:"message,omitempty" graphql:"message"`
 	Name                  *string    `json:"name,omitempty" graphql:"name"`
 	OwnerID               *string    `json:"ownerID,omitempty" graphql:"ownerID"`
 	RecipientEmails       []string   `json:"recipientEmails,omitempty" graphql:"recipientEmails"`
@@ -126807,6 +126844,12 @@ func (t *GetShareLinks_ShareLinks_Edges_Node) GetMaxUses() *int64 {
 		t = &GetShareLinks_ShareLinks_Edges_Node{}
 	}
 	return t.MaxUses
+}
+func (t *GetShareLinks_ShareLinks_Edges_Node) GetMessage() *string {
+	if t == nil {
+		t = &GetShareLinks_ShareLinks_Edges_Node{}
+	}
+	return t.Message
 }
 func (t *GetShareLinks_ShareLinks_Edges_Node) GetName() *string {
 	if t == nil {
@@ -126906,6 +126949,7 @@ type UpdateShareLink_UpdateShareLink_ShareLink struct {
 	ID                    string     `json:"id" graphql:"id"`
 	LandingPage           *bool      `json:"landingPage,omitempty" graphql:"landingPage"`
 	MaxUses               *int64     `json:"maxUses,omitempty" graphql:"maxUses"`
+	Message               *string    `json:"message,omitempty" graphql:"message"`
 	Name                  *string    `json:"name,omitempty" graphql:"name"`
 	OwnerID               *string    `json:"ownerID,omitempty" graphql:"ownerID"`
 	RecipientEmails       []string   `json:"recipientEmails,omitempty" graphql:"recipientEmails"`
@@ -126952,6 +126996,12 @@ func (t *UpdateShareLink_UpdateShareLink_ShareLink) GetMaxUses() *int64 {
 		t = &UpdateShareLink_UpdateShareLink_ShareLink{}
 	}
 	return t.MaxUses
+}
+func (t *UpdateShareLink_UpdateShareLink_ShareLink) GetMessage() *string {
+	if t == nil {
+		t = &UpdateShareLink_UpdateShareLink_ShareLink{}
+	}
+	return t.Message
 }
 func (t *UpdateShareLink_UpdateShareLink_ShareLink) GetName() *string {
 	if t == nil {
@@ -180803,17 +180853,6 @@ func (t *UpdateAssessment) GetUpdateAssessment() *UpdateAssessment_UpdateAssessm
 	return &t.UpdateAssessment
 }
 
-type CreateAssessmentDomain struct {
-	CreateAssessmentDomain CreateAssessmentDomain_CreateAssessmentDomain `json:"createAssessmentDomain" graphql:"createAssessmentDomain"`
-}
-
-func (t *CreateAssessmentDomain) GetCreateAssessmentDomain() *CreateAssessmentDomain_CreateAssessmentDomain {
-	if t == nil {
-		t = &CreateAssessmentDomain{}
-	}
-	return &t.CreateAssessmentDomain
-}
-
 type CreateAssessmentPolicy struct {
 	CreateAssessmentPolicy CreateAssessmentPolicy_CreateAssessmentPolicy `json:"createAssessmentPolicy" graphql:"createAssessmentPolicy"`
 }
@@ -182638,6 +182677,17 @@ func (t *UpdateDocumentData) GetUpdateDocumentData() *UpdateDocumentData_UpdateD
 		t = &UpdateDocumentData{}
 	}
 	return &t.UpdateDocumentData
+}
+
+type CreateDomain struct {
+	CreateDomain CreateDomain_CreateDomain `json:"createDomain" graphql:"createDomain"`
+}
+
+func (t *CreateDomain) GetCreateDomain() *CreateDomain_CreateDomain {
+	if t == nil {
+		t = &CreateDomain{}
+	}
+	return &t.CreateDomain
 }
 
 type ImportDomainScanReview struct {
@@ -200284,6 +200334,39 @@ func (c *Client) UpdateDocumentData(ctx context.Context, updateDocumentDataID st
 	return &res, nil
 }
 
+const CreateDomainDocument = `mutation CreateDomain ($input: CreateDomainInput!) {
+	createDomain(input: $input) {
+		customDomain {
+			id
+			cnameRecord
+			mappableDomainID
+			dnsVerification {
+				dnsVerificationStatus
+				dnsTxtRecord
+				dnsTxtValue
+			}
+		}
+	}
+}
+`
+
+func (c *Client) CreateDomain(ctx context.Context, input CreateDomainInput, interceptors ...clientv2.RequestInterceptor) (*CreateDomain, error) {
+	vars := map[string]any{
+		"input": input,
+	}
+
+	var res CreateDomain
+	if err := c.Client.Post(ctx, "CreateDomain", CreateDomainDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
 const ImportDomainScanReviewDocument = `mutation ImportDomainScanReview ($input: ImportDomainScanReviewInput!) {
 	importDomainScanReview(input: $input) {
 		accepted
@@ -211528,6 +211611,7 @@ const GetOrganizationBrandingSettingByIDDocument = `query GetOrganizationBrandin
 		organizationID
 		primaryColor
 		removeAssessmentBranding
+		removeShareLinkBranding
 		secondaryColor
 		tags
 		textColor
@@ -211615,6 +211699,7 @@ const UpdateOrganizationBrandingSettingDocument = `mutation UpdateOrganizationBr
 			organizationID
 			primaryColor
 			removeAssessmentBranding
+			removeShareLinkBranding
 			secondaryColor
 			tags
 			textColor
@@ -220022,6 +220107,7 @@ const CreateShareLinkDocument = `mutation CreateShareLink ($input: CreateShareLi
 			id
 			landingPage
 			maxUses
+			message
 			name
 			ownerID
 			recipientEmails
@@ -220102,6 +220188,7 @@ const GetAllShareLinksDocument = `query GetAllShareLinks ($first: Int, $last: In
 				id
 				landingPage
 				maxUses
+				message
 				name
 				ownerID
 				recipientEmails
@@ -220146,6 +220233,7 @@ const GetShareLinkByIDDocument = `query GetShareLinkByID ($shareLinkId: ID!) {
 		id
 		landingPage
 		maxUses
+		message
 		name
 		ownerID
 		recipientEmails
@@ -220213,6 +220301,7 @@ const GetShareLinksDocument = `query GetShareLinks ($first: Int, $last: Int, $af
 				id
 				landingPage
 				maxUses
+				message
 				name
 				ownerID
 				recipientEmails
@@ -220259,6 +220348,7 @@ const UpdateShareLinkDocument = `mutation UpdateShareLink ($updateShareLinkId: I
 			id
 			landingPage
 			maxUses
+			message
 			name
 			ownerID
 			recipientEmails
@@ -234740,6 +234830,7 @@ var DocumentOperationNames = map[string]string{
 	DeleteDocumentDataDocument:                          "DeleteDocumentData",
 	GetDocumentDataByIDDocument:                         "GetDocumentDataByID",
 	UpdateDocumentDataDocument:                          "UpdateDocumentData",
+	CreateDomainDocument:                                "CreateDomain",
 	ImportDomainScanReviewDocument:                      "ImportDomainScanReview",
 	CreateBulkCSVEmailTemplateDocument:                  "CreateBulkCSVEmailTemplate",
 	CreateBulkEmailTemplateDocument:                     "CreateBulkEmailTemplate",

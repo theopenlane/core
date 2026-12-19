@@ -37352,6 +37352,29 @@ func (ec *executionContext) fieldContext_OrganizationBrandingSettingHistory_remo
 	return graphql.NewScalarFieldContext("OrganizationBrandingSettingHistory", field, false, false, "Boolean")
 }
 
+func (ec *executionContext) _OrganizationBrandingSettingHistory_removeShareLinkBranding(ctx context.Context, field graphql.CollectedField, obj *historygenerated.OrganizationBrandingSettingHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_OrganizationBrandingSettingHistory_removeShareLinkBranding(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.RemoveShareLinkBranding, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalOBoolean2bool(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_OrganizationBrandingSettingHistory_removeShareLinkBranding(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("OrganizationBrandingSettingHistory", field, false, false, "Boolean")
+}
+
 func (ec *executionContext) _OrganizationBrandingSettingHistory_primaryColor(ctx context.Context, field graphql.CollectedField, obj *historygenerated.OrganizationBrandingSettingHistory) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -130842,6 +130865,11 @@ func (ec *executionContext) _OrganizationBrandingSettingHistory(ctx context.Cont
 			}
 		case "removeAssessmentBranding":
 			out.Values[i] = ec._OrganizationBrandingSettingHistory_removeAssessmentBranding(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "removeShareLinkBranding":
+			out.Values[i] = ec._OrganizationBrandingSettingHistory_removeShareLinkBranding(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}

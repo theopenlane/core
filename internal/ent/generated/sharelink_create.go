@@ -149,6 +149,20 @@ func (_c *ShareLinkCreate) SetNillableName(v *string) *ShareLinkCreate {
 	return _c
 }
 
+// SetMessage sets the "message" field.
+func (_c *ShareLinkCreate) SetMessage(v string) *ShareLinkCreate {
+	_c.mutation.SetMessage(v)
+	return _c
+}
+
+// SetNillableMessage sets the "message" field if the given value is not nil.
+func (_c *ShareLinkCreate) SetNillableMessage(v *string) *ShareLinkCreate {
+	if v != nil {
+		_c.SetMessage(*v)
+	}
+	return _c
+}
+
 // SetExpiresAt sets the "expires_at" field.
 func (_c *ShareLinkCreate) SetExpiresAt(v time.Time) *ShareLinkCreate {
 	_c.mutation.SetExpiresAt(v)
@@ -429,6 +443,11 @@ func (_c *ShareLinkCreate) check() error {
 			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "ShareLink.owner_id": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.Message(); ok {
+		if err := sharelink.MessageValidator(v); err != nil {
+			return &ValidationError{Name: "message", err: fmt.Errorf(`generated: validator failed for field "ShareLink.message": %w`, err)}
+		}
+	}
 	if v, ok := _c.mutation.MaxUses(); ok {
 		if err := sharelink.MaxUsesValidator(v); err != nil {
 			return &ValidationError{Name: "max_uses", err: fmt.Errorf(`generated: validator failed for field "ShareLink.max_uses": %w`, err)}
@@ -512,6 +531,10 @@ func (_c *ShareLinkCreate) createSpec() (*ShareLink, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(sharelink.FieldName, field.TypeString, value)
 		_node.Name = value
+	}
+	if value, ok := _c.mutation.Message(); ok {
+		_spec.SetField(sharelink.FieldMessage, field.TypeString, value)
+		_node.Message = value
 	}
 	if value, ok := _c.mutation.ExpiresAt(); ok {
 		_spec.SetField(sharelink.FieldExpiresAt, field.TypeTime, value)

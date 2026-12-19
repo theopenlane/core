@@ -71932,6 +71932,12 @@ type OrganizationBrandingSettingWhereInput struct {
 	RemoveAssessmentBrandingIsNil  bool  `json:"removeAssessmentBrandingIsNil,omitempty"`
 	RemoveAssessmentBrandingNotNil bool  `json:"removeAssessmentBrandingNotNil,omitempty"`
 
+	// "remove_share_link_branding" field predicates.
+	RemoveShareLinkBranding       *bool `json:"removeShareLinkBranding,omitempty"`
+	RemoveShareLinkBrandingNEQ    *bool `json:"removeShareLinkBrandingNEQ,omitempty"`
+	RemoveShareLinkBrandingIsNil  bool  `json:"removeShareLinkBrandingIsNil,omitempty"`
+	RemoveShareLinkBrandingNotNil bool  `json:"removeShareLinkBrandingNotNil,omitempty"`
+
 	// "primary_color" field predicates.
 	PrimaryColor             *string  `json:"primaryColor,omitempty"`
 	PrimaryColorNEQ          *string  `json:"primaryColorNEQ,omitempty"`
@@ -72279,6 +72285,18 @@ func (i *OrganizationBrandingSettingWhereInput) P() (predicate.OrganizationBrand
 	}
 	if i.RemoveAssessmentBrandingNotNil {
 		predicates = append(predicates, organizationbrandingsetting.RemoveAssessmentBrandingNotNil())
+	}
+	if i.RemoveShareLinkBranding != nil {
+		predicates = append(predicates, organizationbrandingsetting.RemoveShareLinkBrandingEQ(*i.RemoveShareLinkBranding))
+	}
+	if i.RemoveShareLinkBrandingNEQ != nil {
+		predicates = append(predicates, organizationbrandingsetting.RemoveShareLinkBrandingNEQ(*i.RemoveShareLinkBrandingNEQ))
+	}
+	if i.RemoveShareLinkBrandingIsNil {
+		predicates = append(predicates, organizationbrandingsetting.RemoveShareLinkBrandingIsNil())
+	}
+	if i.RemoveShareLinkBrandingNotNil {
+		predicates = append(predicates, organizationbrandingsetting.RemoveShareLinkBrandingNotNil())
 	}
 	if i.PrimaryColor != nil {
 		predicates = append(predicates, organizationbrandingsetting.PrimaryColorEQ(*i.PrimaryColor))
@@ -95490,6 +95508,19 @@ type ShareLinkWhereInput struct {
 	NameEqualFold    *string  `json:"nameEqualFold,omitempty"`
 	NameContainsFold *string  `json:"nameContainsFold,omitempty"`
 
+	// "message" field predicates.
+	Message             *string  `json:"message,omitempty"`
+	MessageNEQ          *string  `json:"messageNEQ,omitempty"`
+	MessageIn           []string `json:"messageIn,omitempty"`
+	MessageNotIn        []string `json:"messageNotIn,omitempty"`
+	MessageContains     *string  `json:"messageContains,omitempty"`
+	MessageHasPrefix    *string  `json:"messageHasPrefix,omitempty"`
+	MessageHasSuffix    *string  `json:"messageHasSuffix,omitempty"`
+	MessageIsNil        bool     `json:"messageIsNil,omitempty"`
+	MessageNotNil       bool     `json:"messageNotNil,omitempty"`
+	MessageEqualFold    *string  `json:"messageEqualFold,omitempty"`
+	MessageContainsFold *string  `json:"messageContainsFold,omitempty"`
+
 	// "expires_at" field predicates.
 	ExpiresAt       *time.Time `json:"expiresAt,omitempty"`
 	ExpiresAtGT     *time.Time `json:"expiresAtGT,omitempty"`
@@ -95849,6 +95880,39 @@ func (i *ShareLinkWhereInput) P() (predicate.ShareLink, error) {
 	}
 	if i.NameContainsFold != nil {
 		predicates = append(predicates, sharelink.NameContainsFold(*i.NameContainsFold))
+	}
+	if i.Message != nil {
+		predicates = append(predicates, sharelink.MessageEQ(*i.Message))
+	}
+	if i.MessageNEQ != nil {
+		predicates = append(predicates, sharelink.MessageNEQ(*i.MessageNEQ))
+	}
+	if len(i.MessageIn) > 0 {
+		predicates = append(predicates, sharelink.MessageIn(i.MessageIn...))
+	}
+	if len(i.MessageNotIn) > 0 {
+		predicates = append(predicates, sharelink.MessageNotIn(i.MessageNotIn...))
+	}
+	if i.MessageContains != nil {
+		predicates = append(predicates, sharelink.MessageContains(*i.MessageContains))
+	}
+	if i.MessageHasPrefix != nil {
+		predicates = append(predicates, sharelink.MessageHasPrefix(*i.MessageHasPrefix))
+	}
+	if i.MessageHasSuffix != nil {
+		predicates = append(predicates, sharelink.MessageHasSuffix(*i.MessageHasSuffix))
+	}
+	if i.MessageIsNil {
+		predicates = append(predicates, sharelink.MessageIsNil())
+	}
+	if i.MessageNotNil {
+		predicates = append(predicates, sharelink.MessageNotNil())
+	}
+	if i.MessageEqualFold != nil {
+		predicates = append(predicates, sharelink.MessageEqualFold(*i.MessageEqualFold))
+	}
+	if i.MessageContainsFold != nil {
+		predicates = append(predicates, sharelink.MessageContainsFold(*i.MessageContainsFold))
 	}
 	if i.ExpiresAt != nil {
 		predicates = append(predicates, sharelink.ExpiresAtEQ(*i.ExpiresAt))

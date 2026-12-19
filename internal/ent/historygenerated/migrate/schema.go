@@ -741,7 +741,7 @@ var (
 		{Name: "dns_verification_id", Type: field.TypeString, Nullable: true},
 		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
 		{Name: "domain_type", Type: field.TypeEnum, Enums: []string{"PREVIEW", "EXTERNAL", "UNKNOWN"}, Default: "UNKNOWN"},
-		{Name: "purpose", Type: field.TypeEnum, Nullable: true, Enums: []string{"TRUSTCENTER", "ASSESSMENT"}, Default: "TRUSTCENTER"},
+		{Name: "purpose", Type: field.TypeEnum, Nullable: true, Enums: []string{"TRUSTCENTER", "ASSESSMENT", "SHARELINK"}, Default: "TRUSTCENTER"},
 	}
 	// CustomDomainHistoryTable holds the schema information for the "custom_domain_history" table.
 	CustomDomainHistoryTable = &schema.Table{
@@ -1851,6 +1851,7 @@ var (
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
 		{Name: "organization_id", Type: field.TypeString, Nullable: true},
 		{Name: "remove_assessment_branding", Type: field.TypeBool, Nullable: true, Default: false},
+		{Name: "remove_share_link_branding", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "primary_color", Type: field.TypeString, Nullable: true},
 		{Name: "secondary_color", Type: field.TypeString, Nullable: true},
 		{Name: "background_color", Type: field.TypeString, Nullable: true},

@@ -1672,6 +1672,10 @@ func init() {
 	organizationbrandingsettinghistoryDescRemoveAssessmentBranding := organizationbrandingsettinghistoryFields[13].Descriptor()
 	// organizationbrandingsettinghistory.DefaultRemoveAssessmentBranding holds the default value on creation for the remove_assessment_branding field.
 	organizationbrandingsettinghistory.DefaultRemoveAssessmentBranding = organizationbrandingsettinghistoryDescRemoveAssessmentBranding.Default.(bool)
+	// organizationbrandingsettinghistoryDescRemoveShareLinkBranding is the schema descriptor for remove_share_link_branding field.
+	organizationbrandingsettinghistoryDescRemoveShareLinkBranding := organizationbrandingsettinghistoryFields[14].Descriptor()
+	// organizationbrandingsettinghistory.DefaultRemoveShareLinkBranding holds the default value on creation for the remove_share_link_branding field.
+	organizationbrandingsettinghistory.DefaultRemoveShareLinkBranding = organizationbrandingsettinghistoryDescRemoveShareLinkBranding.Default.(bool)
 	// organizationbrandingsettinghistoryDescID is the schema descriptor for id field.
 	organizationbrandingsettinghistoryDescID := organizationbrandingsettinghistoryFields[10].Descriptor()
 	// organizationbrandingsettinghistory.DefaultID holds the default value on creation for the id field.

@@ -16512,6 +16512,10 @@ func (m *OrganizationBrandingSettingMutation) CreateHistoryFromCreate(ctx contex
 		create = create.SetRemoveAssessmentBranding(removeAssessmentBranding)
 	}
 
+	if removeShareLinkBranding, exists := m.RemoveShareLinkBranding(); exists {
+		create = create.SetRemoveShareLinkBranding(removeShareLinkBranding)
+	}
+
 	if primaryColor, exists := m.PrimaryColor(); exists {
 		create = create.SetPrimaryColor(primaryColor)
 	}
@@ -16626,6 +16630,12 @@ func (m *OrganizationBrandingSettingMutation) CreateHistoryFromUpdate(ctx contex
 			create = create.SetRemoveAssessmentBranding(organizationbrandingsetting.RemoveAssessmentBranding)
 		}
 
+		if removeShareLinkBranding, exists := m.RemoveShareLinkBranding(); exists {
+			create = create.SetRemoveShareLinkBranding(removeShareLinkBranding)
+		} else {
+			create = create.SetRemoveShareLinkBranding(organizationbrandingsetting.RemoveShareLinkBranding)
+		}
+
 		if primaryColor, exists := m.PrimaryColor(); exists {
 			create = create.SetPrimaryColor(primaryColor)
 		} else {
@@ -16704,6 +16714,7 @@ func (m *OrganizationBrandingSettingMutation) CreateHistoryFromDelete(ctx contex
 			SetTags(organizationbrandingsetting.Tags).
 			SetOrganizationID(organizationbrandingsetting.OrganizationID).
 			SetRemoveAssessmentBranding(organizationbrandingsetting.RemoveAssessmentBranding).
+			SetRemoveShareLinkBranding(organizationbrandingsetting.RemoveShareLinkBranding).
 			SetPrimaryColor(organizationbrandingsetting.PrimaryColor).
 			SetSecondaryColor(organizationbrandingsetting.SecondaryColor).
 			SetBackgroundColor(organizationbrandingsetting.BackgroundColor).

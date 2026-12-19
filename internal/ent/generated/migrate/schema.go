@@ -1824,7 +1824,7 @@ var (
 		{Name: "cname_record", Type: field.TypeString, Size: 255},
 		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
 		{Name: "domain_type", Type: field.TypeEnum, Enums: []string{"PREVIEW", "EXTERNAL", "UNKNOWN"}, Default: "UNKNOWN"},
-		{Name: "purpose", Type: field.TypeEnum, Nullable: true, Enums: []string{"TRUSTCENTER", "ASSESSMENT"}, Default: "TRUSTCENTER"},
+		{Name: "purpose", Type: field.TypeEnum, Nullable: true, Enums: []string{"TRUSTCENTER", "ASSESSMENT", "SHARELINK"}, Default: "TRUSTCENTER"},
 		{Name: "mappable_domain_id", Type: field.TypeString},
 		{Name: "dns_verification_id", Type: field.TypeString, Nullable: true},
 		{Name: "dns_verification_custom_domains", Type: field.TypeString, Nullable: true},
@@ -6843,6 +6843,7 @@ var (
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
 		{Name: "remove_assessment_branding", Type: field.TypeBool, Nullable: true, Default: false},
+		{Name: "remove_share_link_branding", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "primary_color", Type: field.TypeString, Nullable: true},
 		{Name: "secondary_color", Type: field.TypeString, Nullable: true},
 		{Name: "background_color", Type: field.TypeString, Nullable: true},
@@ -6858,7 +6859,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "organization_branding_settings_organizations_branding_setting",
-				Columns:    []*schema.Column{OrganizationBrandingSettingsColumns[15]},
+				Columns:    []*schema.Column{OrganizationBrandingSettingsColumns[16]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -6867,7 +6868,7 @@ var (
 			{
 				Name:    "organizationbrandingsetting_organization_id",
 				Unique:  true,
-				Columns: []*schema.Column{OrganizationBrandingSettingsColumns[15]},
+				Columns: []*schema.Column{OrganizationBrandingSettingsColumns[16]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -8527,6 +8528,7 @@ var (
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "name", Type: field.TypeString, Nullable: true},
+		{Name: "message", Type: field.TypeString, Nullable: true, Size: 1000},
 		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
 		{Name: "max_uses", Type: field.TypeInt, Nullable: true, Default: 0},
 		{Name: "use_count", Type: field.TypeInt, Default: 0},
@@ -8549,7 +8551,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "share_links_organizations_share_links",
-				Columns:    []*schema.Column{ShareLinksColumns[21]},
+				Columns:    []*schema.Column{ShareLinksColumns[22]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -8558,7 +8560,7 @@ var (
 			{
 				Name:    "share_link_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{ShareLinksColumns[21]},
+				Columns: []*schema.Column{ShareLinksColumns[22]},
 			},
 		},
 	}

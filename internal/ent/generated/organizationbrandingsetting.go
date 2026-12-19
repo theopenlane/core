@@ -39,6 +39,8 @@ type OrganizationBrandingSetting struct {
 	OrganizationID string `json:"organization_id,omitempty"`
 	// whether to hide the Openlane branding on the Organization's assessments
 	RemoveAssessmentBranding bool `json:"remove_assessment_branding,omitempty"`
+	// whether to hide the Openlane branding on the Organization's share link pages
+	RemoveShareLinkBranding bool `json:"remove_share_link_branding,omitempty"`
 	// the primary brand color of the Organization
 	PrimaryColor string `json:"primary_color,omitempty"`
 	// the secondary brand color of the Organization
@@ -84,7 +86,7 @@ func (*OrganizationBrandingSetting) scanValues(columns []string) ([]any, error) 
 		switch columns[i] {
 		case organizationbrandingsetting.FieldTags:
 			values[i] = new([]byte)
-		case organizationbrandingsetting.FieldRemoveAssessmentBranding:
+		case organizationbrandingsetting.FieldRemoveAssessmentBranding, organizationbrandingsetting.FieldRemoveShareLinkBranding:
 			values[i] = new(sql.NullBool)
 		case organizationbrandingsetting.FieldID, organizationbrandingsetting.FieldCreatedBy, organizationbrandingsetting.FieldUpdatedBy, organizationbrandingsetting.FieldUpdatedByImpersonator, organizationbrandingsetting.FieldDeletedBy, organizationbrandingsetting.FieldOrganizationID, organizationbrandingsetting.FieldPrimaryColor, organizationbrandingsetting.FieldSecondaryColor, organizationbrandingsetting.FieldBackgroundColor, organizationbrandingsetting.FieldTextColor, organizationbrandingsetting.FieldFontFamily:
 			values[i] = new(sql.NullString)
@@ -173,6 +175,12 @@ func (_m *OrganizationBrandingSetting) assignValues(columns []string, values []a
 				return fmt.Errorf("unexpected type %T for field remove_assessment_branding", values[i])
 			} else if value.Valid {
 				_m.RemoveAssessmentBranding = value.Bool
+			}
+		case organizationbrandingsetting.FieldRemoveShareLinkBranding:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field remove_share_link_branding", values[i])
+			} else if value.Valid {
+				_m.RemoveShareLinkBranding = value.Bool
 			}
 		case organizationbrandingsetting.FieldPrimaryColor:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -276,6 +284,9 @@ func (_m *OrganizationBrandingSetting) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("remove_assessment_branding=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RemoveAssessmentBranding))
+	builder.WriteString(", ")
+	builder.WriteString("remove_share_link_branding=")
+	builder.WriteString(fmt.Sprintf("%v", _m.RemoveShareLinkBranding))
 	builder.WriteString(", ")
 	builder.WriteString("primary_color=")
 	builder.WriteString(_m.PrimaryColor)

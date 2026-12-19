@@ -196744,6 +196744,7 @@ type OrganizationBrandingSettingMutation struct {
 	tags                       *[]string
 	appendtags                 []string
 	remove_assessment_branding *bool
+	remove_share_link_branding *bool
 	primary_color              *string
 	secondary_color            *string
 	background_color           *string
@@ -197367,6 +197368,55 @@ func (m *OrganizationBrandingSettingMutation) ResetRemoveAssessmentBranding() {
 	delete(m.clearedFields, organizationbrandingsetting.FieldRemoveAssessmentBranding)
 }
 
+// SetRemoveShareLinkBranding sets the "remove_share_link_branding" field.
+func (m *OrganizationBrandingSettingMutation) SetRemoveShareLinkBranding(b bool) {
+	m.remove_share_link_branding = &b
+}
+
+// RemoveShareLinkBranding returns the value of the "remove_share_link_branding" field in the mutation.
+func (m *OrganizationBrandingSettingMutation) RemoveShareLinkBranding() (r bool, exists bool) {
+	v := m.remove_share_link_branding
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemoveShareLinkBranding returns the old "remove_share_link_branding" field's value of the OrganizationBrandingSetting entity.
+// If the OrganizationBrandingSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationBrandingSettingMutation) OldRemoveShareLinkBranding(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemoveShareLinkBranding is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemoveShareLinkBranding requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemoveShareLinkBranding: %w", err)
+	}
+	return oldValue.RemoveShareLinkBranding, nil
+}
+
+// ClearRemoveShareLinkBranding clears the value of the "remove_share_link_branding" field.
+func (m *OrganizationBrandingSettingMutation) ClearRemoveShareLinkBranding() {
+	m.remove_share_link_branding = nil
+	m.clearedFields[organizationbrandingsetting.FieldRemoveShareLinkBranding] = struct{}{}
+}
+
+// RemoveShareLinkBrandingCleared returns if the "remove_share_link_branding" field was cleared in this mutation.
+func (m *OrganizationBrandingSettingMutation) RemoveShareLinkBrandingCleared() bool {
+	_, ok := m.clearedFields[organizationbrandingsetting.FieldRemoveShareLinkBranding]
+	return ok
+}
+
+// ResetRemoveShareLinkBranding resets all changes to the "remove_share_link_branding" field.
+func (m *OrganizationBrandingSettingMutation) ResetRemoveShareLinkBranding() {
+	m.remove_share_link_branding = nil
+	delete(m.clearedFields, organizationbrandingsetting.FieldRemoveShareLinkBranding)
+}
+
 // SetPrimaryColor sets the "primary_color" field.
 func (m *OrganizationBrandingSettingMutation) SetPrimaryColor(s string) {
 	m.primary_color = &s
@@ -197673,7 +197723,7 @@ func (m *OrganizationBrandingSettingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OrganizationBrandingSettingMutation) Fields() []string {
-	fields := make([]string, 0, 15)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, organizationbrandingsetting.FieldCreatedAt)
 	}
@@ -197703,6 +197753,9 @@ func (m *OrganizationBrandingSettingMutation) Fields() []string {
 	}
 	if m.remove_assessment_branding != nil {
 		fields = append(fields, organizationbrandingsetting.FieldRemoveAssessmentBranding)
+	}
+	if m.remove_share_link_branding != nil {
+		fields = append(fields, organizationbrandingsetting.FieldRemoveShareLinkBranding)
 	}
 	if m.primary_color != nil {
 		fields = append(fields, organizationbrandingsetting.FieldPrimaryColor)
@@ -197747,6 +197800,8 @@ func (m *OrganizationBrandingSettingMutation) Field(name string) (ent.Value, boo
 		return m.OrganizationID()
 	case organizationbrandingsetting.FieldRemoveAssessmentBranding:
 		return m.RemoveAssessmentBranding()
+	case organizationbrandingsetting.FieldRemoveShareLinkBranding:
+		return m.RemoveShareLinkBranding()
 	case organizationbrandingsetting.FieldPrimaryColor:
 		return m.PrimaryColor()
 	case organizationbrandingsetting.FieldSecondaryColor:
@@ -197786,6 +197841,8 @@ func (m *OrganizationBrandingSettingMutation) OldField(ctx context.Context, name
 		return m.OldOrganizationID(ctx)
 	case organizationbrandingsetting.FieldRemoveAssessmentBranding:
 		return m.OldRemoveAssessmentBranding(ctx)
+	case organizationbrandingsetting.FieldRemoveShareLinkBranding:
+		return m.OldRemoveShareLinkBranding(ctx)
 	case organizationbrandingsetting.FieldPrimaryColor:
 		return m.OldPrimaryColor(ctx)
 	case organizationbrandingsetting.FieldSecondaryColor:
@@ -197874,6 +197931,13 @@ func (m *OrganizationBrandingSettingMutation) SetField(name string, value ent.Va
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRemoveAssessmentBranding(v)
+		return nil
+	case organizationbrandingsetting.FieldRemoveShareLinkBranding:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemoveShareLinkBranding(v)
 		return nil
 	case organizationbrandingsetting.FieldPrimaryColor:
 		v, ok := value.(string)
@@ -197970,6 +198034,9 @@ func (m *OrganizationBrandingSettingMutation) ClearedFields() []string {
 	if m.FieldCleared(organizationbrandingsetting.FieldRemoveAssessmentBranding) {
 		fields = append(fields, organizationbrandingsetting.FieldRemoveAssessmentBranding)
 	}
+	if m.FieldCleared(organizationbrandingsetting.FieldRemoveShareLinkBranding) {
+		fields = append(fields, organizationbrandingsetting.FieldRemoveShareLinkBranding)
+	}
 	if m.FieldCleared(organizationbrandingsetting.FieldPrimaryColor) {
 		fields = append(fields, organizationbrandingsetting.FieldPrimaryColor)
 	}
@@ -198029,6 +198096,9 @@ func (m *OrganizationBrandingSettingMutation) ClearField(name string) error {
 	case organizationbrandingsetting.FieldRemoveAssessmentBranding:
 		m.ClearRemoveAssessmentBranding()
 		return nil
+	case organizationbrandingsetting.FieldRemoveShareLinkBranding:
+		m.ClearRemoveShareLinkBranding()
+		return nil
 	case organizationbrandingsetting.FieldPrimaryColor:
 		m.ClearPrimaryColor()
 		return nil
@@ -198081,6 +198151,9 @@ func (m *OrganizationBrandingSettingMutation) ResetField(name string) error {
 		return nil
 	case organizationbrandingsetting.FieldRemoveAssessmentBranding:
 		m.ResetRemoveAssessmentBranding()
+		return nil
+	case organizationbrandingsetting.FieldRemoveShareLinkBranding:
+		m.ResetRemoveShareLinkBranding()
 		return nil
 	case organizationbrandingsetting.FieldPrimaryColor:
 		m.ResetPrimaryColor()
@@ -252996,6 +253069,7 @@ type ShareLinkMutation struct {
 	deleted_at                      *time.Time
 	deleted_by                      *string
 	name                            *string
+	message                         *string
 	expires_at                      *time.Time
 	max_uses                        *int
 	addmax_uses                     *int
@@ -253569,6 +253643,55 @@ func (m *ShareLinkMutation) NameCleared() bool {
 func (m *ShareLinkMutation) ResetName() {
 	m.name = nil
 	delete(m.clearedFields, sharelink.FieldName)
+}
+
+// SetMessage sets the "message" field.
+func (m *ShareLinkMutation) SetMessage(s string) {
+	m.message = &s
+}
+
+// Message returns the value of the "message" field in the mutation.
+func (m *ShareLinkMutation) Message() (r string, exists bool) {
+	v := m.message
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMessage returns the old "message" field's value of the ShareLink entity.
+// If the ShareLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareLinkMutation) OldMessage(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMessage is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMessage requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMessage: %w", err)
+	}
+	return oldValue.Message, nil
+}
+
+// ClearMessage clears the value of the "message" field.
+func (m *ShareLinkMutation) ClearMessage() {
+	m.message = nil
+	m.clearedFields[sharelink.FieldMessage] = struct{}{}
+}
+
+// MessageCleared returns if the "message" field was cleared in this mutation.
+func (m *ShareLinkMutation) MessageCleared() bool {
+	_, ok := m.clearedFields[sharelink.FieldMessage]
+	return ok
+}
+
+// ResetMessage resets all changes to the "message" field.
+func (m *ShareLinkMutation) ResetMessage() {
+	m.message = nil
+	delete(m.clearedFields, sharelink.FieldMessage)
 }
 
 // SetExpiresAt sets the "expires_at" field.
@@ -254366,7 +254489,7 @@ func (m *ShareLinkMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ShareLinkMutation) Fields() []string {
-	fields := make([]string, 0, 21)
+	fields := make([]string, 0, 22)
 	if m.created_at != nil {
 		fields = append(fields, sharelink.FieldCreatedAt)
 	}
@@ -254393,6 +254516,9 @@ func (m *ShareLinkMutation) Fields() []string {
 	}
 	if m.name != nil {
 		fields = append(fields, sharelink.FieldName)
+	}
+	if m.message != nil {
+		fields = append(fields, sharelink.FieldMessage)
 	}
 	if m.expires_at != nil {
 		fields = append(fields, sharelink.FieldExpiresAt)
@@ -254456,6 +254582,8 @@ func (m *ShareLinkMutation) Field(name string) (ent.Value, bool) {
 		return m.OwnerID()
 	case sharelink.FieldName:
 		return m.Name()
+	case sharelink.FieldMessage:
+		return m.Message()
 	case sharelink.FieldExpiresAt:
 		return m.ExpiresAt()
 	case sharelink.FieldMaxUses:
@@ -254507,6 +254635,8 @@ func (m *ShareLinkMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldOwnerID(ctx)
 	case sharelink.FieldName:
 		return m.OldName(ctx)
+	case sharelink.FieldMessage:
+		return m.OldMessage(ctx)
 	case sharelink.FieldExpiresAt:
 		return m.OldExpiresAt(ctx)
 	case sharelink.FieldMaxUses:
@@ -254602,6 +254732,13 @@ func (m *ShareLinkMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetName(v)
+		return nil
+	case sharelink.FieldMessage:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMessage(v)
 		return nil
 	case sharelink.FieldExpiresAt:
 		v, ok := value.(time.Time)
@@ -254783,6 +254920,9 @@ func (m *ShareLinkMutation) ClearedFields() []string {
 	if m.FieldCleared(sharelink.FieldName) {
 		fields = append(fields, sharelink.FieldName)
 	}
+	if m.FieldCleared(sharelink.FieldMessage) {
+		fields = append(fields, sharelink.FieldMessage)
+	}
 	if m.FieldCleared(sharelink.FieldExpiresAt) {
 		fields = append(fields, sharelink.FieldExpiresAt)
 	}
@@ -254851,6 +254991,9 @@ func (m *ShareLinkMutation) ClearField(name string) error {
 	case sharelink.FieldName:
 		m.ClearName()
 		return nil
+	case sharelink.FieldMessage:
+		m.ClearMessage()
+		return nil
 	case sharelink.FieldExpiresAt:
 		m.ClearExpiresAt()
 		return nil
@@ -254912,6 +255055,9 @@ func (m *ShareLinkMutation) ResetField(name string) error {
 		return nil
 	case sharelink.FieldName:
 		m.ResetName()
+		return nil
+	case sharelink.FieldMessage:
+		m.ResetMessage()
 		return nil
 	case sharelink.FieldExpiresAt:
 		m.ResetExpiresAt()

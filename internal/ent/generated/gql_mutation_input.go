@@ -24864,6 +24864,7 @@ func (c *ScanUpdateOne) SetInput(i UpdateScanInput) *ScanUpdateOne {
 // CreateShareLinkInput represents a mutation input for creating sharelinks.
 type CreateShareLinkInput struct {
 	Name            *string    `json:"name,omitempty"`
+	Message         *string    `json:"message,omitempty"`
 	ExpiresAt       *time.Time `json:"expires_at,omitempty"`
 	MaxUses         *int       `json:"max_uses,omitempty"`
 	RecipientEmails []string   `json:"recipient_emails,omitempty"`
@@ -24879,6 +24880,9 @@ type CreateShareLinkInput struct {
 func (i *CreateShareLinkInput) Mutate(m *ShareLinkMutation) {
 	if v := i.Name; v != nil {
 		m.SetName(*v)
+	}
+	if v := i.Message; v != nil {
+		m.SetMessage(*v)
 	}
 	if v := i.ExpiresAt; v != nil {
 		m.SetExpiresAt(*v)
@@ -24913,6 +24917,8 @@ func (c *ShareLinkCreate) SetInput(i CreateShareLinkInput) *ShareLinkCreate {
 type UpdateShareLinkInput struct {
 	ClearName      bool
 	Name           *string `json:"name,omitempty"`
+	ClearMessage   bool
+	Message        *string `json:"message,omitempty"`
 	ClearMaxUses   bool
 	MaxUses        *int `json:"max_uses,omitempty"`
 	ClearRevokedAt bool
@@ -24928,6 +24934,12 @@ func (i *UpdateShareLinkInput) Mutate(m *ShareLinkMutation) {
 	}
 	if v := i.Name; v != nil {
 		m.SetName(*v)
+	}
+	if i.ClearMessage {
+		m.ClearMessage()
+	}
+	if v := i.Message; v != nil {
+		m.SetMessage(*v)
 	}
 	if i.ClearMaxUses {
 		m.ClearMaxUses()
