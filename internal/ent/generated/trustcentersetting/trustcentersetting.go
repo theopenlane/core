@@ -87,6 +87,10 @@ const (
 	FieldSubprocessorsNotifiedAt = "subprocessors_notified_at"
 	// FieldNdaApproverGroupID holds the string denoting the nda_approver_group_id field in the database.
 	FieldNdaApproverGroupID = "nda_approver_group_id"
+	// FieldAccessApproverGroupID holds the string denoting the access_approver_group_id field in the database.
+	FieldAccessApproverGroupID = "access_approver_group_id"
+	// FieldAccessApprovalRules holds the string denoting the access_approval_rules field in the database.
+	FieldAccessApprovalRules = "access_approval_rules"
 	// FieldStatusPageURL holds the string denoting the status_page_url field in the database.
 	FieldStatusPageURL = "status_page_url"
 	// FieldNoindexDefaultDomain holds the string denoting the noindex_default_domain field in the database.
@@ -109,6 +113,8 @@ const (
 	EdgeHeroImageFile = "hero_image_file"
 	// EdgeNdaApproverGroup holds the string denoting the nda_approver_group edge name in mutations.
 	EdgeNdaApproverGroup = "nda_approver_group"
+	// EdgeAccessApproverGroup holds the string denoting the access_approver_group edge name in mutations.
+	EdgeAccessApproverGroup = "access_approver_group"
 	// Table holds the table name of the trustcentersetting in the database.
 	Table = "trust_center_settings"
 	// BlockedGroupsTable is the table that holds the blocked_groups relation/edge.
@@ -153,6 +159,13 @@ const (
 	NdaApproverGroupInverseTable = "groups"
 	// NdaApproverGroupColumn is the table column denoting the nda_approver_group relation/edge.
 	NdaApproverGroupColumn = "nda_approver_group_id"
+	// AccessApproverGroupTable is the table that holds the access_approver_group relation/edge.
+	AccessApproverGroupTable = "trust_center_settings"
+	// AccessApproverGroupInverseTable is the table name for the Group entity.
+	// It exists in this package in order to avoid circular dependency with the "group" package.
+	AccessApproverGroupInverseTable = "groups"
+	// AccessApproverGroupColumn is the table column denoting the access_approver_group relation/edge.
+	AccessApproverGroupColumn = "access_approver_group_id"
 )
 
 // Columns holds all SQL columns for trustcentersetting fields.
@@ -192,6 +205,8 @@ var Columns = []string{
 	FieldNotifySubscribersOnSubprocessorChange,
 	FieldSubprocessorsNotifiedAt,
 	FieldNdaApproverGroupID,
+	FieldAccessApproverGroupID,
+	FieldAccessApprovalRules,
 	FieldStatusPageURL,
 	FieldNoindexDefaultDomain,
 	FieldEnableAutoApproval,
@@ -260,6 +275,8 @@ var (
 	DefaultAllowSubscribers bool
 	// DefaultNotifySubscribersOnSubprocessorChange holds the default value on creation for the "notify_subscribers_on_subprocessor_change" field.
 	DefaultNotifySubscribersOnSubprocessorChange bool
+	// DefaultAccessApprovalRules holds the default value on creation for the "access_approval_rules" field.
+	DefaultAccessApprovalRules models.TrustCenterNDARequestSetting
 	// StatusPageURLValidator is a validator for the "status_page_url" field. It is called by the builders before save.
 	StatusPageURLValidator func(string) error
 	// DefaultNoindexDefaultDomain holds the default value on creation for the "noindex_default_domain" field.
@@ -474,6 +491,11 @@ func ByNdaApproverGroupID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldNdaApproverGroupID, opts...).ToFunc()
 }
 
+// ByAccessApproverGroupID orders the results by the access_approver_group_id field.
+func ByAccessApproverGroupID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAccessApproverGroupID, opts...).ToFunc()
+}
+
 // ByStatusPageURL orders the results by the status_page_url field.
 func ByStatusPageURL(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStatusPageURL, opts...).ToFunc()
@@ -549,6 +571,13 @@ func ByNdaApproverGroupField(field string, opts ...sql.OrderTermOption) OrderOpt
 		sqlgraph.OrderByNeighborTerms(s, newNdaApproverGroupStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByAccessApproverGroupField orders the results by access_approver_group field.
+func ByAccessApproverGroupField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAccessApproverGroupStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newBlockedGroupsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -589,6 +618,13 @@ func newNdaApproverGroupStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(NdaApproverGroupInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, false, NdaApproverGroupTable, NdaApproverGroupColumn),
+	)
+}
+func newAccessApproverGroupStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AccessApproverGroupInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, AccessApproverGroupTable, AccessApproverGroupColumn),
 	)
 }
 

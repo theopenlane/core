@@ -15,16 +15,11 @@ import (
 
 type TestGraphClient interface {
 	CreateAccessGrant(ctx context.Context, input CreateAccessGrantInput, interceptors ...clientv2.RequestInterceptor) (*CreateAccessGrant, error)
-	CreateBulkAccessGrant(ctx context.Context, input []*CreateAccessGrantInput, interceptors ...clientv2.RequestInterceptor) (*CreateBulkAccessGrant, error)
-	CreateBulkCSVAccessGrant(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*CreateBulkCSVAccessGrant, error)
 	DeleteAccessGrant(ctx context.Context, deleteAccessGrantID string, interceptors ...clientv2.RequestInterceptor) (*DeleteAccessGrant, error)
-	DeleteBulkAccessGrant(ctx context.Context, ids []string, interceptors ...clientv2.RequestInterceptor) (*DeleteBulkAccessGrant, error)
 	GetAccessGrantByID(ctx context.Context, accessGrantID string, interceptors ...clientv2.RequestInterceptor) (*GetAccessGrantByID, error)
 	GetAccessGrants(ctx context.Context, first *int64, last *int64, after *string, before *string, orderBy []*AccessGrantOrder, where *AccessGrantWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetAccessGrants, error)
 	GetAllAccessGrants(ctx context.Context, first *int64, last *int64, after *string, before *string, orderBy []*AccessGrantOrder, interceptors ...clientv2.RequestInterceptor) (*GetAllAccessGrants, error)
 	UpdateAccessGrant(ctx context.Context, updateAccessGrantID string, input UpdateAccessGrantInput, interceptors ...clientv2.RequestInterceptor) (*UpdateAccessGrant, error)
-	UpdateBulkAccessGrant(ctx context.Context, ids []string, input UpdateAccessGrantInput, interceptors ...clientv2.RequestInterceptor) (*UpdateBulkAccessGrant, error)
-	UpdateBulkCSVAccessGrant(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*UpdateBulkCSVAccessGrant, error)
 	ApproveAccessGrant(ctx context.Context, approveAccessGrantID string, interceptors ...clientv2.RequestInterceptor) (*ApproveAccessGrant, error)
 	RevokeAccessGrant(ctx context.Context, revokeAccessGrantID string, interceptors ...clientv2.RequestInterceptor) (*RevokeAccessGrant, error)
 	CreateActionPlan(ctx context.Context, input CreateActionPlanInput, interceptors ...clientv2.RequestInterceptor) (*CreateActionPlan, error)
@@ -838,13 +833,13 @@ func NewClient(cli clientv2.HttpClient, baseURL string, options *clientv2.Option
 }
 
 type CreateAccessGrant_CreateAccessGrant_AccessGrant struct {
-	AgreementRequired     bool                             `json:"agreementRequired" graphql:"agreementRequired"`
 	AgreementSignedAt     *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
 	ApprovalMethod        *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
 	CompanyName           *string                          `json:"companyName,omitempty" graphql:"companyName"`
 	CreatedAt             *time.Time                       `json:"createdAt,omitempty" graphql:"createdAt"`
 	CreatedBy             *string                          `json:"createdBy,omitempty" graphql:"createdBy"`
 	Email                 string                           `json:"email" graphql:"email"`
+	EmailVerifiedAt       *time.Time                       `json:"emailVerifiedAt,omitempty" graphql:"emailVerifiedAt"`
 	ExpiresAt             *time.Time                       `json:"expiresAt,omitempty" graphql:"expiresAt"`
 	GrantedAt             *time.Time                       `json:"grantedAt,omitempty" graphql:"grantedAt"`
 	GrantedByUserID       *string                          `json:"grantedByUserID,omitempty" graphql:"grantedByUserID"`
@@ -861,12 +856,6 @@ type CreateAccessGrant_CreateAccessGrant_AccessGrant struct {
 	UpdatedByImpersonator *string                          `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
 }
 
-func (t *CreateAccessGrant_CreateAccessGrant_AccessGrant) GetAgreementRequired() bool {
-	if t == nil {
-		t = &CreateAccessGrant_CreateAccessGrant_AccessGrant{}
-	}
-	return t.AgreementRequired
-}
 func (t *CreateAccessGrant_CreateAccessGrant_AccessGrant) GetAgreementSignedAt() *time.Time {
 	if t == nil {
 		t = &CreateAccessGrant_CreateAccessGrant_AccessGrant{}
@@ -902,6 +891,12 @@ func (t *CreateAccessGrant_CreateAccessGrant_AccessGrant) GetEmail() string {
 		t = &CreateAccessGrant_CreateAccessGrant_AccessGrant{}
 	}
 	return t.Email
+}
+func (t *CreateAccessGrant_CreateAccessGrant_AccessGrant) GetEmailVerifiedAt() *time.Time {
+	if t == nil {
+		t = &CreateAccessGrant_CreateAccessGrant_AccessGrant{}
+	}
+	return t.EmailVerifiedAt
 }
 func (t *CreateAccessGrant_CreateAccessGrant_AccessGrant) GetExpiresAt() *time.Time {
 	if t == nil {
@@ -999,330 +994,6 @@ func (t *CreateAccessGrant_CreateAccessGrant) GetAccessGrant() *CreateAccessGran
 	return &t.AccessGrant
 }
 
-type CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants struct {
-	AgreementRequired     bool                             `json:"agreementRequired" graphql:"agreementRequired"`
-	AgreementSignedAt     *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
-	ApprovalMethod        *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
-	CompanyName           *string                          `json:"companyName,omitempty" graphql:"companyName"`
-	CreatedAt             *time.Time                       `json:"createdAt,omitempty" graphql:"createdAt"`
-	CreatedBy             *string                          `json:"createdBy,omitempty" graphql:"createdBy"`
-	Email                 string                           `json:"email" graphql:"email"`
-	ExpiresAt             *time.Time                       `json:"expiresAt,omitempty" graphql:"expiresAt"`
-	GrantedAt             *time.Time                       `json:"grantedAt,omitempty" graphql:"grantedAt"`
-	GrantedByUserID       *string                          `json:"grantedByUserID,omitempty" graphql:"grantedByUserID"`
-	ID                    string                           `json:"id" graphql:"id"`
-	Name                  *string                          `json:"name,omitempty" graphql:"name"`
-	OwnerID               *string                          `json:"ownerID,omitempty" graphql:"ownerID"`
-	RevokedAt             *time.Time                       `json:"revokedAt,omitempty" graphql:"revokedAt"`
-	RevokedByUserID       *string                          `json:"revokedByUserID,omitempty" graphql:"revokedByUserID"`
-	Scope                 enums.AccessGrantScope           `json:"scope" graphql:"scope"`
-	Status                enums.AccessGrantStatus          `json:"status" graphql:"status"`
-	TrustCenterID         *string                          `json:"trustCenterID,omitempty" graphql:"trustCenterID"`
-	UpdatedAt             *time.Time                       `json:"updatedAt,omitempty" graphql:"updatedAt"`
-	UpdatedBy             *string                          `json:"updatedBy,omitempty" graphql:"updatedBy"`
-	UpdatedByImpersonator *string                          `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
-}
-
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetAgreementRequired() bool {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.AgreementRequired
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetAgreementSignedAt() *time.Time {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.AgreementSignedAt
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetApprovalMethod() *enums.AccessGrantApprovalMethod {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.ApprovalMethod
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetCompanyName() *string {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.CompanyName
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetCreatedAt() *time.Time {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.CreatedAt
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetCreatedBy() *string {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.CreatedBy
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetEmail() string {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.Email
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetExpiresAt() *time.Time {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.ExpiresAt
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetGrantedAt() *time.Time {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.GrantedAt
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetGrantedByUserID() *string {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.GrantedByUserID
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetID() string {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.ID
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetName() *string {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.Name
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetOwnerID() *string {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.OwnerID
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetRevokedAt() *time.Time {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.RevokedAt
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetRevokedByUserID() *string {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.RevokedByUserID
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetScope() *enums.AccessGrantScope {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return &t.Scope
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetStatus() *enums.AccessGrantStatus {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return &t.Status
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetTrustCenterID() *string {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.TrustCenterID
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetUpdatedAt() *time.Time {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.UpdatedAt
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetUpdatedBy() *string {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.UpdatedBy
-}
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants) GetUpdatedByImpersonator() *string {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants{}
-	}
-	return t.UpdatedByImpersonator
-}
-
-type CreateBulkAccessGrant_CreateBulkAccessGrant struct {
-	AccessGrants []*CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants `json:"accessGrants,omitempty" graphql:"accessGrants"`
-}
-
-func (t *CreateBulkAccessGrant_CreateBulkAccessGrant) GetAccessGrants() []*CreateBulkAccessGrant_CreateBulkAccessGrant_AccessGrants {
-	if t == nil {
-		t = &CreateBulkAccessGrant_CreateBulkAccessGrant{}
-	}
-	return t.AccessGrants
-}
-
-type CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants struct {
-	AgreementRequired     bool                             `json:"agreementRequired" graphql:"agreementRequired"`
-	AgreementSignedAt     *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
-	ApprovalMethod        *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
-	CompanyName           *string                          `json:"companyName,omitempty" graphql:"companyName"`
-	CreatedAt             *time.Time                       `json:"createdAt,omitempty" graphql:"createdAt"`
-	CreatedBy             *string                          `json:"createdBy,omitempty" graphql:"createdBy"`
-	Email                 string                           `json:"email" graphql:"email"`
-	ExpiresAt             *time.Time                       `json:"expiresAt,omitempty" graphql:"expiresAt"`
-	GrantedAt             *time.Time                       `json:"grantedAt,omitempty" graphql:"grantedAt"`
-	GrantedByUserID       *string                          `json:"grantedByUserID,omitempty" graphql:"grantedByUserID"`
-	ID                    string                           `json:"id" graphql:"id"`
-	Name                  *string                          `json:"name,omitempty" graphql:"name"`
-	OwnerID               *string                          `json:"ownerID,omitempty" graphql:"ownerID"`
-	RevokedAt             *time.Time                       `json:"revokedAt,omitempty" graphql:"revokedAt"`
-	RevokedByUserID       *string                          `json:"revokedByUserID,omitempty" graphql:"revokedByUserID"`
-	Scope                 enums.AccessGrantScope           `json:"scope" graphql:"scope"`
-	Status                enums.AccessGrantStatus          `json:"status" graphql:"status"`
-	TrustCenterID         *string                          `json:"trustCenterID,omitempty" graphql:"trustCenterID"`
-	UpdatedAt             *time.Time                       `json:"updatedAt,omitempty" graphql:"updatedAt"`
-	UpdatedBy             *string                          `json:"updatedBy,omitempty" graphql:"updatedBy"`
-	UpdatedByImpersonator *string                          `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
-}
-
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetAgreementRequired() bool {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.AgreementRequired
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetAgreementSignedAt() *time.Time {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.AgreementSignedAt
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetApprovalMethod() *enums.AccessGrantApprovalMethod {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.ApprovalMethod
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetCompanyName() *string {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.CompanyName
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetCreatedAt() *time.Time {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.CreatedAt
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetCreatedBy() *string {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.CreatedBy
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetEmail() string {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.Email
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetExpiresAt() *time.Time {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.ExpiresAt
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetGrantedAt() *time.Time {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.GrantedAt
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetGrantedByUserID() *string {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.GrantedByUserID
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetID() string {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.ID
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetName() *string {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.Name
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetOwnerID() *string {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.OwnerID
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetRevokedAt() *time.Time {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.RevokedAt
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetRevokedByUserID() *string {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.RevokedByUserID
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetScope() *enums.AccessGrantScope {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return &t.Scope
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetStatus() *enums.AccessGrantStatus {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return &t.Status
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetTrustCenterID() *string {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.TrustCenterID
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetUpdatedAt() *time.Time {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.UpdatedAt
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetUpdatedBy() *string {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.UpdatedBy
-}
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants) GetUpdatedByImpersonator() *string {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.UpdatedByImpersonator
-}
-
-type CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant struct {
-	AccessGrants []*CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants `json:"accessGrants,omitempty" graphql:"accessGrants"`
-}
-
-func (t *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant) GetAccessGrants() []*CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant_AccessGrants {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant{}
-	}
-	return t.AccessGrants
-}
-
 type DeleteAccessGrant_DeleteAccessGrant struct {
 	DeletedID string `json:"deletedID" graphql:"deletedID"`
 }
@@ -1334,25 +1005,14 @@ func (t *DeleteAccessGrant_DeleteAccessGrant) GetDeletedID() string {
 	return t.DeletedID
 }
 
-type DeleteBulkAccessGrant_DeleteBulkAccessGrant struct {
-	DeletedIDs []string `json:"deletedIDs" graphql:"deletedIDs"`
-}
-
-func (t *DeleteBulkAccessGrant_DeleteBulkAccessGrant) GetDeletedIDs() []string {
-	if t == nil {
-		t = &DeleteBulkAccessGrant_DeleteBulkAccessGrant{}
-	}
-	return t.DeletedIDs
-}
-
 type GetAccessGrantByID_AccessGrant struct {
-	AgreementRequired     bool                             `json:"agreementRequired" graphql:"agreementRequired"`
 	AgreementSignedAt     *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
 	ApprovalMethod        *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
 	CompanyName           *string                          `json:"companyName,omitempty" graphql:"companyName"`
 	CreatedAt             *time.Time                       `json:"createdAt,omitempty" graphql:"createdAt"`
 	CreatedBy             *string                          `json:"createdBy,omitempty" graphql:"createdBy"`
 	Email                 string                           `json:"email" graphql:"email"`
+	EmailVerifiedAt       *time.Time                       `json:"emailVerifiedAt,omitempty" graphql:"emailVerifiedAt"`
 	ExpiresAt             *time.Time                       `json:"expiresAt,omitempty" graphql:"expiresAt"`
 	GrantedAt             *time.Time                       `json:"grantedAt,omitempty" graphql:"grantedAt"`
 	GrantedByUserID       *string                          `json:"grantedByUserID,omitempty" graphql:"grantedByUserID"`
@@ -1369,12 +1029,6 @@ type GetAccessGrantByID_AccessGrant struct {
 	UpdatedByImpersonator *string                          `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
 }
 
-func (t *GetAccessGrantByID_AccessGrant) GetAgreementRequired() bool {
-	if t == nil {
-		t = &GetAccessGrantByID_AccessGrant{}
-	}
-	return t.AgreementRequired
-}
 func (t *GetAccessGrantByID_AccessGrant) GetAgreementSignedAt() *time.Time {
 	if t == nil {
 		t = &GetAccessGrantByID_AccessGrant{}
@@ -1410,6 +1064,12 @@ func (t *GetAccessGrantByID_AccessGrant) GetEmail() string {
 		t = &GetAccessGrantByID_AccessGrant{}
 	}
 	return t.Email
+}
+func (t *GetAccessGrantByID_AccessGrant) GetEmailVerifiedAt() *time.Time {
+	if t == nil {
+		t = &GetAccessGrantByID_AccessGrant{}
+	}
+	return t.EmailVerifiedAt
 }
 func (t *GetAccessGrantByID_AccessGrant) GetExpiresAt() *time.Time {
 	if t == nil {
@@ -1529,13 +1189,13 @@ func (t *GetAccessGrants_AccessGrants_PageInfo) GetStartCursor() *string {
 }
 
 type GetAccessGrants_AccessGrants_Edges_Node struct {
-	AgreementRequired     bool                             `json:"agreementRequired" graphql:"agreementRequired"`
 	AgreementSignedAt     *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
 	ApprovalMethod        *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
 	CompanyName           *string                          `json:"companyName,omitempty" graphql:"companyName"`
 	CreatedAt             *time.Time                       `json:"createdAt,omitempty" graphql:"createdAt"`
 	CreatedBy             *string                          `json:"createdBy,omitempty" graphql:"createdBy"`
 	Email                 string                           `json:"email" graphql:"email"`
+	EmailVerifiedAt       *time.Time                       `json:"emailVerifiedAt,omitempty" graphql:"emailVerifiedAt"`
 	ExpiresAt             *time.Time                       `json:"expiresAt,omitempty" graphql:"expiresAt"`
 	GrantedAt             *time.Time                       `json:"grantedAt,omitempty" graphql:"grantedAt"`
 	GrantedByUserID       *string                          `json:"grantedByUserID,omitempty" graphql:"grantedByUserID"`
@@ -1552,12 +1212,6 @@ type GetAccessGrants_AccessGrants_Edges_Node struct {
 	UpdatedByImpersonator *string                          `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
 }
 
-func (t *GetAccessGrants_AccessGrants_Edges_Node) GetAgreementRequired() bool {
-	if t == nil {
-		t = &GetAccessGrants_AccessGrants_Edges_Node{}
-	}
-	return t.AgreementRequired
-}
 func (t *GetAccessGrants_AccessGrants_Edges_Node) GetAgreementSignedAt() *time.Time {
 	if t == nil {
 		t = &GetAccessGrants_AccessGrants_Edges_Node{}
@@ -1593,6 +1247,12 @@ func (t *GetAccessGrants_AccessGrants_Edges_Node) GetEmail() string {
 		t = &GetAccessGrants_AccessGrants_Edges_Node{}
 	}
 	return t.Email
+}
+func (t *GetAccessGrants_AccessGrants_Edges_Node) GetEmailVerifiedAt() *time.Time {
+	if t == nil {
+		t = &GetAccessGrants_AccessGrants_Edges_Node{}
+	}
+	return t.EmailVerifiedAt
 }
 func (t *GetAccessGrants_AccessGrants_Edges_Node) GetExpiresAt() *time.Time {
 	if t == nil {
@@ -1748,13 +1408,13 @@ func (t *GetAllAccessGrants_AccessGrants_PageInfo) GetStartCursor() *string {
 }
 
 type GetAllAccessGrants_AccessGrants_Edges_Node struct {
-	AgreementRequired     bool                             `json:"agreementRequired" graphql:"agreementRequired"`
 	AgreementSignedAt     *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
 	ApprovalMethod        *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
 	CompanyName           *string                          `json:"companyName,omitempty" graphql:"companyName"`
 	CreatedAt             *time.Time                       `json:"createdAt,omitempty" graphql:"createdAt"`
 	CreatedBy             *string                          `json:"createdBy,omitempty" graphql:"createdBy"`
 	Email                 string                           `json:"email" graphql:"email"`
+	EmailVerifiedAt       *time.Time                       `json:"emailVerifiedAt,omitempty" graphql:"emailVerifiedAt"`
 	ExpiresAt             *time.Time                       `json:"expiresAt,omitempty" graphql:"expiresAt"`
 	GrantedAt             *time.Time                       `json:"grantedAt,omitempty" graphql:"grantedAt"`
 	GrantedByUserID       *string                          `json:"grantedByUserID,omitempty" graphql:"grantedByUserID"`
@@ -1771,12 +1431,6 @@ type GetAllAccessGrants_AccessGrants_Edges_Node struct {
 	UpdatedByImpersonator *string                          `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
 }
 
-func (t *GetAllAccessGrants_AccessGrants_Edges_Node) GetAgreementRequired() bool {
-	if t == nil {
-		t = &GetAllAccessGrants_AccessGrants_Edges_Node{}
-	}
-	return t.AgreementRequired
-}
 func (t *GetAllAccessGrants_AccessGrants_Edges_Node) GetAgreementSignedAt() *time.Time {
 	if t == nil {
 		t = &GetAllAccessGrants_AccessGrants_Edges_Node{}
@@ -1812,6 +1466,12 @@ func (t *GetAllAccessGrants_AccessGrants_Edges_Node) GetEmail() string {
 		t = &GetAllAccessGrants_AccessGrants_Edges_Node{}
 	}
 	return t.Email
+}
+func (t *GetAllAccessGrants_AccessGrants_Edges_Node) GetEmailVerifiedAt() *time.Time {
+	if t == nil {
+		t = &GetAllAccessGrants_AccessGrants_Edges_Node{}
+	}
+	return t.EmailVerifiedAt
 }
 func (t *GetAllAccessGrants_AccessGrants_Edges_Node) GetExpiresAt() *time.Time {
 	if t == nil {
@@ -1935,13 +1595,13 @@ func (t *GetAllAccessGrants_AccessGrants) GetTotalCount() int64 {
 }
 
 type UpdateAccessGrant_UpdateAccessGrant_AccessGrant struct {
-	AgreementRequired     bool                             `json:"agreementRequired" graphql:"agreementRequired"`
 	AgreementSignedAt     *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
 	ApprovalMethod        *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
 	CompanyName           *string                          `json:"companyName,omitempty" graphql:"companyName"`
 	CreatedAt             *time.Time                       `json:"createdAt,omitempty" graphql:"createdAt"`
 	CreatedBy             *string                          `json:"createdBy,omitempty" graphql:"createdBy"`
 	Email                 string                           `json:"email" graphql:"email"`
+	EmailVerifiedAt       *time.Time                       `json:"emailVerifiedAt,omitempty" graphql:"emailVerifiedAt"`
 	ExpiresAt             *time.Time                       `json:"expiresAt,omitempty" graphql:"expiresAt"`
 	GrantedAt             *time.Time                       `json:"grantedAt,omitempty" graphql:"grantedAt"`
 	GrantedByUserID       *string                          `json:"grantedByUserID,omitempty" graphql:"grantedByUserID"`
@@ -1958,12 +1618,6 @@ type UpdateAccessGrant_UpdateAccessGrant_AccessGrant struct {
 	UpdatedByImpersonator *string                          `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
 }
 
-func (t *UpdateAccessGrant_UpdateAccessGrant_AccessGrant) GetAgreementRequired() bool {
-	if t == nil {
-		t = &UpdateAccessGrant_UpdateAccessGrant_AccessGrant{}
-	}
-	return t.AgreementRequired
-}
 func (t *UpdateAccessGrant_UpdateAccessGrant_AccessGrant) GetAgreementSignedAt() *time.Time {
 	if t == nil {
 		t = &UpdateAccessGrant_UpdateAccessGrant_AccessGrant{}
@@ -1999,6 +1653,12 @@ func (t *UpdateAccessGrant_UpdateAccessGrant_AccessGrant) GetEmail() string {
 		t = &UpdateAccessGrant_UpdateAccessGrant_AccessGrant{}
 	}
 	return t.Email
+}
+func (t *UpdateAccessGrant_UpdateAccessGrant_AccessGrant) GetEmailVerifiedAt() *time.Time {
+	if t == nil {
+		t = &UpdateAccessGrant_UpdateAccessGrant_AccessGrant{}
+	}
+	return t.EmailVerifiedAt
 }
 func (t *UpdateAccessGrant_UpdateAccessGrant_AccessGrant) GetExpiresAt() *time.Time {
 	if t == nil {
@@ -2096,346 +1756,7 @@ func (t *UpdateAccessGrant_UpdateAccessGrant) GetAccessGrant() *UpdateAccessGran
 	return &t.AccessGrant
 }
 
-type UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants struct {
-	AgreementRequired     bool                             `json:"agreementRequired" graphql:"agreementRequired"`
-	AgreementSignedAt     *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
-	ApprovalMethod        *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
-	CompanyName           *string                          `json:"companyName,omitempty" graphql:"companyName"`
-	CreatedAt             *time.Time                       `json:"createdAt,omitempty" graphql:"createdAt"`
-	CreatedBy             *string                          `json:"createdBy,omitempty" graphql:"createdBy"`
-	Email                 string                           `json:"email" graphql:"email"`
-	ExpiresAt             *time.Time                       `json:"expiresAt,omitempty" graphql:"expiresAt"`
-	GrantedAt             *time.Time                       `json:"grantedAt,omitempty" graphql:"grantedAt"`
-	GrantedByUserID       *string                          `json:"grantedByUserID,omitempty" graphql:"grantedByUserID"`
-	ID                    string                           `json:"id" graphql:"id"`
-	Name                  *string                          `json:"name,omitempty" graphql:"name"`
-	OwnerID               *string                          `json:"ownerID,omitempty" graphql:"ownerID"`
-	RevokedAt             *time.Time                       `json:"revokedAt,omitempty" graphql:"revokedAt"`
-	RevokedByUserID       *string                          `json:"revokedByUserID,omitempty" graphql:"revokedByUserID"`
-	Scope                 enums.AccessGrantScope           `json:"scope" graphql:"scope"`
-	Status                enums.AccessGrantStatus          `json:"status" graphql:"status"`
-	TrustCenterID         *string                          `json:"trustCenterID,omitempty" graphql:"trustCenterID"`
-	UpdatedAt             *time.Time                       `json:"updatedAt,omitempty" graphql:"updatedAt"`
-	UpdatedBy             *string                          `json:"updatedBy,omitempty" graphql:"updatedBy"`
-	UpdatedByImpersonator *string                          `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
-}
-
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetAgreementRequired() bool {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.AgreementRequired
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetAgreementSignedAt() *time.Time {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.AgreementSignedAt
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetApprovalMethod() *enums.AccessGrantApprovalMethod {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.ApprovalMethod
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetCompanyName() *string {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.CompanyName
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetCreatedAt() *time.Time {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.CreatedAt
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetCreatedBy() *string {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.CreatedBy
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetEmail() string {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.Email
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetExpiresAt() *time.Time {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.ExpiresAt
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetGrantedAt() *time.Time {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.GrantedAt
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetGrantedByUserID() *string {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.GrantedByUserID
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetID() string {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.ID
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetName() *string {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.Name
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetOwnerID() *string {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.OwnerID
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetRevokedAt() *time.Time {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.RevokedAt
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetRevokedByUserID() *string {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.RevokedByUserID
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetScope() *enums.AccessGrantScope {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return &t.Scope
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetStatus() *enums.AccessGrantStatus {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return &t.Status
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetTrustCenterID() *string {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.TrustCenterID
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetUpdatedAt() *time.Time {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.UpdatedAt
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetUpdatedBy() *string {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.UpdatedBy
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants) GetUpdatedByImpersonator() *string {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants{}
-	}
-	return t.UpdatedByImpersonator
-}
-
-type UpdateBulkAccessGrant_UpdateBulkAccessGrant struct {
-	AccessGrants []*UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants `json:"accessGrants,omitempty" graphql:"accessGrants"`
-	UpdatedIDs   []string                                                    `json:"updatedIDs,omitempty" graphql:"updatedIDs"`
-}
-
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant) GetAccessGrants() []*UpdateBulkAccessGrant_UpdateBulkAccessGrant_AccessGrants {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant{}
-	}
-	return t.AccessGrants
-}
-func (t *UpdateBulkAccessGrant_UpdateBulkAccessGrant) GetUpdatedIDs() []string {
-	if t == nil {
-		t = &UpdateBulkAccessGrant_UpdateBulkAccessGrant{}
-	}
-	return t.UpdatedIDs
-}
-
-type UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants struct {
-	AgreementRequired     bool                             `json:"agreementRequired" graphql:"agreementRequired"`
-	AgreementSignedAt     *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
-	ApprovalMethod        *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
-	CompanyName           *string                          `json:"companyName,omitempty" graphql:"companyName"`
-	CreatedAt             *time.Time                       `json:"createdAt,omitempty" graphql:"createdAt"`
-	CreatedBy             *string                          `json:"createdBy,omitempty" graphql:"createdBy"`
-	Email                 string                           `json:"email" graphql:"email"`
-	ExpiresAt             *time.Time                       `json:"expiresAt,omitempty" graphql:"expiresAt"`
-	GrantedAt             *time.Time                       `json:"grantedAt,omitempty" graphql:"grantedAt"`
-	GrantedByUserID       *string                          `json:"grantedByUserID,omitempty" graphql:"grantedByUserID"`
-	ID                    string                           `json:"id" graphql:"id"`
-	Name                  *string                          `json:"name,omitempty" graphql:"name"`
-	OwnerID               *string                          `json:"ownerID,omitempty" graphql:"ownerID"`
-	RevokedAt             *time.Time                       `json:"revokedAt,omitempty" graphql:"revokedAt"`
-	RevokedByUserID       *string                          `json:"revokedByUserID,omitempty" graphql:"revokedByUserID"`
-	Scope                 enums.AccessGrantScope           `json:"scope" graphql:"scope"`
-	Status                enums.AccessGrantStatus          `json:"status" graphql:"status"`
-	TrustCenterID         *string                          `json:"trustCenterID,omitempty" graphql:"trustCenterID"`
-	UpdatedAt             *time.Time                       `json:"updatedAt,omitempty" graphql:"updatedAt"`
-	UpdatedBy             *string                          `json:"updatedBy,omitempty" graphql:"updatedBy"`
-	UpdatedByImpersonator *string                          `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
-}
-
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetAgreementRequired() bool {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.AgreementRequired
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetAgreementSignedAt() *time.Time {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.AgreementSignedAt
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetApprovalMethod() *enums.AccessGrantApprovalMethod {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.ApprovalMethod
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetCompanyName() *string {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.CompanyName
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetCreatedAt() *time.Time {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.CreatedAt
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetCreatedBy() *string {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.CreatedBy
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetEmail() string {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.Email
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetExpiresAt() *time.Time {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.ExpiresAt
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetGrantedAt() *time.Time {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.GrantedAt
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetGrantedByUserID() *string {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.GrantedByUserID
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetID() string {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.ID
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetName() *string {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.Name
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetOwnerID() *string {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.OwnerID
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetRevokedAt() *time.Time {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.RevokedAt
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetRevokedByUserID() *string {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.RevokedByUserID
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetScope() *enums.AccessGrantScope {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return &t.Scope
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetStatus() *enums.AccessGrantStatus {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return &t.Status
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetTrustCenterID() *string {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.TrustCenterID
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetUpdatedAt() *time.Time {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.UpdatedAt
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetUpdatedBy() *string {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.UpdatedBy
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants) GetUpdatedByImpersonator() *string {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants{}
-	}
-	return t.UpdatedByImpersonator
-}
-
-type UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant struct {
-	AccessGrants []*UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants `json:"accessGrants,omitempty" graphql:"accessGrants"`
-	UpdatedIDs   []string                                                          `json:"updatedIDs,omitempty" graphql:"updatedIDs"`
-}
-
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant) GetAccessGrants() []*UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant_AccessGrants {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant{}
-	}
-	return t.AccessGrants
-}
-func (t *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant) GetUpdatedIDs() []string {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant{}
-	}
-	return t.UpdatedIDs
-}
-
 type ApproveAccessGrant_ApproveAccessGrant_AccessGrant struct {
-	AgreementRequired bool                             `json:"agreementRequired" graphql:"agreementRequired"`
 	AgreementSignedAt *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
 	ApprovalMethod    *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
 	GrantedAt         *time.Time                       `json:"grantedAt,omitempty" graphql:"grantedAt"`
@@ -2444,12 +1765,6 @@ type ApproveAccessGrant_ApproveAccessGrant_AccessGrant struct {
 	Status            enums.AccessGrantStatus          `json:"status" graphql:"status"`
 }
 
-func (t *ApproveAccessGrant_ApproveAccessGrant_AccessGrant) GetAgreementRequired() bool {
-	if t == nil {
-		t = &ApproveAccessGrant_ApproveAccessGrant_AccessGrant{}
-	}
-	return t.AgreementRequired
-}
 func (t *ApproveAccessGrant_ApproveAccessGrant_AccessGrant) GetAgreementSignedAt() *time.Time {
 	if t == nil {
 		t = &ApproveAccessGrant_ApproveAccessGrant_AccessGrant{}
@@ -150727,7 +150042,8 @@ func (t *GetTrustCenterDocByID_TrustCenterDoc_OriginalFile) GetProvidedFileName(
 }
 
 type GetTrustCenterDocByID_TrustCenterDoc struct {
-	AccessSetting          enums.AccessSetting                                `json:"accessSetting" graphql:"accessSetting"`
+	AgreementRequired      bool                                               `json:"agreementRequired" graphql:"agreementRequired"`
+	ApprovalMethod         enums.AccessGrantApprovalMethod                    `json:"approvalMethod" graphql:"approvalMethod"`
 	CreatedAt              *time.Time                                         `json:"createdAt,omitempty" graphql:"createdAt"`
 	CreatedBy              *string                                            `json:"createdBy,omitempty" graphql:"createdBy"`
 	File                   *GetTrustCenterDocByID_TrustCenterDoc_File         `json:"file,omitempty" graphql:"file"`
@@ -150750,11 +150066,17 @@ type GetTrustCenterDocByID_TrustCenterDoc struct {
 	WatermarkingEnabled    *bool                                              `json:"watermarkingEnabled,omitempty" graphql:"watermarkingEnabled"`
 }
 
-func (t *GetTrustCenterDocByID_TrustCenterDoc) GetAccessSetting() *enums.AccessSetting {
+func (t *GetTrustCenterDocByID_TrustCenterDoc) GetAgreementRequired() bool {
 	if t == nil {
 		t = &GetTrustCenterDocByID_TrustCenterDoc{}
 	}
-	return &t.AccessSetting
+	return t.AgreementRequired
+}
+func (t *GetTrustCenterDocByID_TrustCenterDoc) GetApprovalMethod() *enums.AccessGrantApprovalMethod {
+	if t == nil {
+		t = &GetTrustCenterDocByID_TrustCenterDoc{}
+	}
+	return &t.ApprovalMethod
 }
 func (t *GetTrustCenterDocByID_TrustCenterDoc) GetCreatedAt() *time.Time {
 	if t == nil {
@@ -155769,6 +155091,8 @@ func (t *GetTrustCenterSettingByID_TrustCenterSetting_HeroImageFile) GetPresigne
 
 type GetTrustCenterSettingByID_TrustCenterSetting struct {
 	AccentColor                           *string                                                     `json:"accentColor,omitempty" graphql:"accentColor"`
+	AccessApprovalRules                   *models.TrustCenterNDARequestSetting                        `json:"accessApprovalRules,omitempty" graphql:"accessApprovalRules"`
+	AccessApproverGroupID                 *string                                                     `json:"accessApproverGroupID,omitempty" graphql:"accessApproverGroupID"`
 	AllowSubscribers                      *bool                                                       `json:"allowSubscribers,omitempty" graphql:"allowSubscribers"`
 	AutoApprovalRules                     *models.TrustCenterNDARequestSetting                        `json:"autoApprovalRules,omitempty" graphql:"autoApprovalRules"`
 	BackgroundColor                       *string                                                     `json:"backgroundColor,omitempty" graphql:"backgroundColor"`
@@ -155816,6 +155140,18 @@ func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetAccentColor() *string 
 		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
 	}
 	return t.AccentColor
+}
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetAccessApprovalRules() *models.TrustCenterNDARequestSetting {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.AccessApprovalRules
+}
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetAccessApproverGroupID() *string {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.AccessApproverGroupID
 }
 func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetAllowSubscribers() *bool {
 	if t == nil {
@@ -182879,28 +182215,6 @@ func (t *CreateAccessGrant) GetCreateAccessGrant() *CreateAccessGrant_CreateAcce
 	return &t.CreateAccessGrant
 }
 
-type CreateBulkAccessGrant struct {
-	CreateBulkAccessGrant CreateBulkAccessGrant_CreateBulkAccessGrant `json:"createBulkAccessGrant" graphql:"createBulkAccessGrant"`
-}
-
-func (t *CreateBulkAccessGrant) GetCreateBulkAccessGrant() *CreateBulkAccessGrant_CreateBulkAccessGrant {
-	if t == nil {
-		t = &CreateBulkAccessGrant{}
-	}
-	return &t.CreateBulkAccessGrant
-}
-
-type CreateBulkCSVAccessGrant struct {
-	CreateBulkCSVAccessGrant CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant `json:"createBulkCSVAccessGrant" graphql:"createBulkCSVAccessGrant"`
-}
-
-func (t *CreateBulkCSVAccessGrant) GetCreateBulkCSVAccessGrant() *CreateBulkCSVAccessGrant_CreateBulkCSVAccessGrant {
-	if t == nil {
-		t = &CreateBulkCSVAccessGrant{}
-	}
-	return &t.CreateBulkCSVAccessGrant
-}
-
 type DeleteAccessGrant struct {
 	DeleteAccessGrant DeleteAccessGrant_DeleteAccessGrant `json:"deleteAccessGrant" graphql:"deleteAccessGrant"`
 }
@@ -182910,17 +182224,6 @@ func (t *DeleteAccessGrant) GetDeleteAccessGrant() *DeleteAccessGrant_DeleteAcce
 		t = &DeleteAccessGrant{}
 	}
 	return &t.DeleteAccessGrant
-}
-
-type DeleteBulkAccessGrant struct {
-	DeleteBulkAccessGrant DeleteBulkAccessGrant_DeleteBulkAccessGrant `json:"deleteBulkAccessGrant" graphql:"deleteBulkAccessGrant"`
-}
-
-func (t *DeleteBulkAccessGrant) GetDeleteBulkAccessGrant() *DeleteBulkAccessGrant_DeleteBulkAccessGrant {
-	if t == nil {
-		t = &DeleteBulkAccessGrant{}
-	}
-	return &t.DeleteBulkAccessGrant
 }
 
 type GetAccessGrantByID struct {
@@ -182965,28 +182268,6 @@ func (t *UpdateAccessGrant) GetUpdateAccessGrant() *UpdateAccessGrant_UpdateAcce
 		t = &UpdateAccessGrant{}
 	}
 	return &t.UpdateAccessGrant
-}
-
-type UpdateBulkAccessGrant struct {
-	UpdateBulkAccessGrant UpdateBulkAccessGrant_UpdateBulkAccessGrant `json:"updateBulkAccessGrant" graphql:"updateBulkAccessGrant"`
-}
-
-func (t *UpdateBulkAccessGrant) GetUpdateBulkAccessGrant() *UpdateBulkAccessGrant_UpdateBulkAccessGrant {
-	if t == nil {
-		t = &UpdateBulkAccessGrant{}
-	}
-	return &t.UpdateBulkAccessGrant
-}
-
-type UpdateBulkCSVAccessGrant struct {
-	UpdateBulkCSVAccessGrant UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant `json:"updateBulkCSVAccessGrant" graphql:"updateBulkCSVAccessGrant"`
-}
-
-func (t *UpdateBulkCSVAccessGrant) GetUpdateBulkCSVAccessGrant() *UpdateBulkCSVAccessGrant_UpdateBulkCSVAccessGrant {
-	if t == nil {
-		t = &UpdateBulkCSVAccessGrant{}
-	}
-	return &t.UpdateBulkCSVAccessGrant
 }
 
 type ApproveAccessGrant struct {
@@ -191821,13 +191102,13 @@ func (t *GetWorkflowObjectRefs) GetWorkflowObjectRefs() *GetWorkflowObjectRefs_W
 const CreateAccessGrantDocument = `mutation CreateAccessGrant ($input: CreateAccessGrantInput!) {
 	createAccessGrant(input: $input) {
 		accessGrant {
-			agreementRequired
 			agreementSignedAt
 			approvalMethod
 			companyName
 			createdAt
 			createdBy
 			email
+			emailVerifiedAt
 			expiresAt
 			grantedAt
 			grantedByUserID
@@ -191864,98 +191145,6 @@ func (c *Client) CreateAccessGrant(ctx context.Context, input CreateAccessGrantI
 	return &res, nil
 }
 
-const CreateBulkAccessGrantDocument = `mutation CreateBulkAccessGrant ($input: [CreateAccessGrantInput!]) {
-	createBulkAccessGrant(input: $input) {
-		accessGrants {
-			agreementRequired
-			agreementSignedAt
-			approvalMethod
-			companyName
-			createdAt
-			createdBy
-			email
-			expiresAt
-			grantedAt
-			grantedByUserID
-			id
-			name
-			ownerID
-			revokedAt
-			revokedByUserID
-			scope
-			status
-			trustCenterID
-			updatedAt
-			updatedBy
-			updatedByImpersonator
-		}
-	}
-}
-`
-
-func (c *Client) CreateBulkAccessGrant(ctx context.Context, input []*CreateAccessGrantInput, interceptors ...clientv2.RequestInterceptor) (*CreateBulkAccessGrant, error) {
-	vars := map[string]any{
-		"input": input,
-	}
-
-	var res CreateBulkAccessGrant
-	if err := c.Client.Post(ctx, "CreateBulkAccessGrant", CreateBulkAccessGrantDocument, &res, vars, interceptors...); err != nil {
-		if c.Client.ParseDataWhenErrors {
-			return &res, err
-		}
-
-		return nil, err
-	}
-
-	return &res, nil
-}
-
-const CreateBulkCSVAccessGrantDocument = `mutation CreateBulkCSVAccessGrant ($input: Upload!) {
-	createBulkCSVAccessGrant(input: $input) {
-		accessGrants {
-			agreementRequired
-			agreementSignedAt
-			approvalMethod
-			companyName
-			createdAt
-			createdBy
-			email
-			expiresAt
-			grantedAt
-			grantedByUserID
-			id
-			name
-			ownerID
-			revokedAt
-			revokedByUserID
-			scope
-			status
-			trustCenterID
-			updatedAt
-			updatedBy
-			updatedByImpersonator
-		}
-	}
-}
-`
-
-func (c *Client) CreateBulkCSVAccessGrant(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*CreateBulkCSVAccessGrant, error) {
-	vars := map[string]any{
-		"input": input,
-	}
-
-	var res CreateBulkCSVAccessGrant
-	if err := c.Client.Post(ctx, "CreateBulkCSVAccessGrant", CreateBulkCSVAccessGrantDocument, &res, vars, interceptors...); err != nil {
-		if c.Client.ParseDataWhenErrors {
-			return &res, err
-		}
-
-		return nil, err
-	}
-
-	return &res, nil
-}
-
 const DeleteAccessGrantDocument = `mutation DeleteAccessGrant ($deleteAccessGrantId: ID!) {
 	deleteAccessGrant(id: $deleteAccessGrantId) {
 		deletedID
@@ -191980,39 +191169,15 @@ func (c *Client) DeleteAccessGrant(ctx context.Context, deleteAccessGrantID stri
 	return &res, nil
 }
 
-const DeleteBulkAccessGrantDocument = `mutation DeleteBulkAccessGrant ($ids: [ID!]!) {
-	deleteBulkAccessGrant(ids: $ids) {
-		deletedIDs
-	}
-}
-`
-
-func (c *Client) DeleteBulkAccessGrant(ctx context.Context, ids []string, interceptors ...clientv2.RequestInterceptor) (*DeleteBulkAccessGrant, error) {
-	vars := map[string]any{
-		"ids": ids,
-	}
-
-	var res DeleteBulkAccessGrant
-	if err := c.Client.Post(ctx, "DeleteBulkAccessGrant", DeleteBulkAccessGrantDocument, &res, vars, interceptors...); err != nil {
-		if c.Client.ParseDataWhenErrors {
-			return &res, err
-		}
-
-		return nil, err
-	}
-
-	return &res, nil
-}
-
 const GetAccessGrantByIDDocument = `query GetAccessGrantByID ($accessGrantId: ID!) {
 	accessGrant(id: $accessGrantId) {
-		agreementRequired
 		agreementSignedAt
 		approvalMethod
 		companyName
 		createdAt
 		createdBy
 		email
+		emailVerifiedAt
 		expiresAt
 		grantedAt
 		grantedByUserID
@@ -192059,13 +191224,13 @@ const GetAccessGrantsDocument = `query GetAccessGrants ($first: Int, $last: Int,
 		}
 		edges {
 			node {
-				agreementRequired
 				agreementSignedAt
 				approvalMethod
 				companyName
 				createdAt
 				createdBy
 				email
+				emailVerifiedAt
 				expiresAt
 				grantedAt
 				grantedByUserID
@@ -192119,13 +191284,13 @@ const GetAllAccessGrantsDocument = `query GetAllAccessGrants ($first: Int, $last
 		}
 		edges {
 			node {
-				agreementRequired
 				agreementSignedAt
 				approvalMethod
 				companyName
 				createdAt
 				createdBy
 				email
+				emailVerifiedAt
 				expiresAt
 				grantedAt
 				grantedByUserID
@@ -192170,13 +191335,13 @@ func (c *Client) GetAllAccessGrants(ctx context.Context, first *int64, last *int
 const UpdateAccessGrantDocument = `mutation UpdateAccessGrant ($updateAccessGrantId: ID!, $input: UpdateAccessGrantInput!) {
 	updateAccessGrant(id: $updateAccessGrantId, input: $input) {
 		accessGrant {
-			agreementRequired
 			agreementSignedAt
 			approvalMethod
 			companyName
 			createdAt
 			createdBy
 			email
+			emailVerifiedAt
 			expiresAt
 			grantedAt
 			grantedByUserID
@@ -192214,101 +191379,6 @@ func (c *Client) UpdateAccessGrant(ctx context.Context, updateAccessGrantID stri
 	return &res, nil
 }
 
-const UpdateBulkAccessGrantDocument = `mutation UpdateBulkAccessGrant ($ids: [ID!]!, $input: UpdateAccessGrantInput!) {
-	updateBulkAccessGrant(ids: $ids, input: $input) {
-		accessGrants {
-			agreementRequired
-			agreementSignedAt
-			approvalMethod
-			companyName
-			createdAt
-			createdBy
-			email
-			expiresAt
-			grantedAt
-			grantedByUserID
-			id
-			name
-			ownerID
-			revokedAt
-			revokedByUserID
-			scope
-			status
-			trustCenterID
-			updatedAt
-			updatedBy
-			updatedByImpersonator
-		}
-		updatedIDs
-	}
-}
-`
-
-func (c *Client) UpdateBulkAccessGrant(ctx context.Context, ids []string, input UpdateAccessGrantInput, interceptors ...clientv2.RequestInterceptor) (*UpdateBulkAccessGrant, error) {
-	vars := map[string]any{
-		"ids":   ids,
-		"input": input,
-	}
-
-	var res UpdateBulkAccessGrant
-	if err := c.Client.Post(ctx, "UpdateBulkAccessGrant", UpdateBulkAccessGrantDocument, &res, vars, interceptors...); err != nil {
-		if c.Client.ParseDataWhenErrors {
-			return &res, err
-		}
-
-		return nil, err
-	}
-
-	return &res, nil
-}
-
-const UpdateBulkCSVAccessGrantDocument = `mutation UpdateBulkCSVAccessGrant ($input: Upload!) {
-	updateBulkCSVAccessGrant(input: $input) {
-		accessGrants {
-			agreementRequired
-			agreementSignedAt
-			approvalMethod
-			companyName
-			createdAt
-			createdBy
-			email
-			expiresAt
-			grantedAt
-			grantedByUserID
-			id
-			name
-			ownerID
-			revokedAt
-			revokedByUserID
-			scope
-			status
-			trustCenterID
-			updatedAt
-			updatedBy
-			updatedByImpersonator
-		}
-		updatedIDs
-	}
-}
-`
-
-func (c *Client) UpdateBulkCSVAccessGrant(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*UpdateBulkCSVAccessGrant, error) {
-	vars := map[string]any{
-		"input": input,
-	}
-
-	var res UpdateBulkCSVAccessGrant
-	if err := c.Client.Post(ctx, "UpdateBulkCSVAccessGrant", UpdateBulkCSVAccessGrantDocument, &res, vars, interceptors...); err != nil {
-		if c.Client.ParseDataWhenErrors {
-			return &res, err
-		}
-
-		return nil, err
-	}
-
-	return &res, nil
-}
-
 const ApproveAccessGrantDocument = `mutation ApproveAccessGrant ($approveAccessGrantId: ID!) {
 	approveAccessGrant(id: $approveAccessGrantId) {
 		accessGrant {
@@ -192317,7 +191387,6 @@ const ApproveAccessGrantDocument = `mutation ApproveAccessGrant ($approveAccessG
 			approvalMethod
 			grantedAt
 			grantedByUserID
-			agreementRequired
 			agreementSignedAt
 		}
 	}
@@ -229074,7 +228143,8 @@ func (c *Client) GetAllTrustCenterDocs(ctx context.Context, interceptors ...clie
 
 const GetTrustCenterDocByIDDocument = `query GetTrustCenterDocByID ($trustCenterDocId: ID!) {
 	trustCenterDoc(id: $trustCenterDocId) {
-		accessSetting
+		agreementRequired
+		approvalMethod
 		createdAt
 		createdBy
 		fileID
@@ -230810,6 +229880,8 @@ func (c *Client) GetAllTrustCenterSettings(ctx context.Context, interceptors ...
 const GetTrustCenterSettingByIDDocument = `query GetTrustCenterSettingByID ($trustCenterSettingId: ID!) {
 	trustCenterSetting(id: $trustCenterSettingId) {
 		accentColor
+		accessApprovalRules
+		accessApproverGroupID
 		allowSubscribers
 		autoApprovalRules
 		backgroundColor
@@ -237821,16 +236893,11 @@ func (c *Client) GetWorkflowObjectRefs(ctx context.Context, first *int64, last *
 
 var DocumentOperationNames = map[string]string{
 	CreateAccessGrantDocument:                           "CreateAccessGrant",
-	CreateBulkAccessGrantDocument:                       "CreateBulkAccessGrant",
-	CreateBulkCSVAccessGrantDocument:                    "CreateBulkCSVAccessGrant",
 	DeleteAccessGrantDocument:                           "DeleteAccessGrant",
-	DeleteBulkAccessGrantDocument:                       "DeleteBulkAccessGrant",
 	GetAccessGrantByIDDocument:                          "GetAccessGrantByID",
 	GetAccessGrantsDocument:                             "GetAccessGrants",
 	GetAllAccessGrantsDocument:                          "GetAllAccessGrants",
 	UpdateAccessGrantDocument:                           "UpdateAccessGrant",
-	UpdateBulkAccessGrantDocument:                       "UpdateBulkAccessGrant",
-	UpdateBulkCSVAccessGrantDocument:                    "UpdateBulkCSVAccessGrant",
 	ApproveAccessGrantDocument:                          "ApproveAccessGrant",
 	RevokeAccessGrantDocument:                           "RevokeAccessGrant",
 	CreateActionPlanDocument:                            "CreateActionPlan",

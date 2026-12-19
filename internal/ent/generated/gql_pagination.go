@@ -15,6 +15,7 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/99designs/gqlgen/graphql/errcode"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -1128,6 +1129,404 @@ func (_m *AccessGrant) ToEdge(order *AccessGrantOrder) *AccessGrantEdge {
 		order = DefaultAccessGrantOrder
 	}
 	return &AccessGrantEdge{
+		Node:   _m,
+		Cursor: order.Field.toCursor(_m),
+	}
+}
+
+// AccessGrantDocumentEdge is the edge representation of AccessGrantDocument.
+type AccessGrantDocumentEdge struct {
+	Node   *AccessGrantDocument `json:"node"`
+	Cursor Cursor               `json:"cursor"`
+}
+
+// AccessGrantDocumentConnection is the connection containing edges to AccessGrantDocument.
+type AccessGrantDocumentConnection struct {
+	Edges      []*AccessGrantDocumentEdge `json:"edges"`
+	PageInfo   PageInfo                   `json:"pageInfo"`
+	TotalCount int                        `json:"totalCount"`
+}
+
+func (c *AccessGrantDocumentConnection) build(nodes []*AccessGrantDocument, pager *accessgrantdocumentPager, after *Cursor, first *int, before *Cursor, last *int) {
+	c.PageInfo.HasNextPage = before != nil
+	c.PageInfo.HasPreviousPage = after != nil
+	if first != nil && len(nodes) >= *first+1 {
+		c.PageInfo.HasNextPage = true
+		nodes = nodes[:*first]
+	} else if last != nil && len(nodes) >= *last+1 {
+		c.PageInfo.HasPreviousPage = true
+		nodes = nodes[:*last]
+	}
+	var nodeAt func(int) *AccessGrantDocument
+	if last != nil {
+		n := len(nodes) - 1
+		nodeAt = func(i int) *AccessGrantDocument {
+			return nodes[n-i]
+		}
+	} else {
+		nodeAt = func(i int) *AccessGrantDocument {
+			return nodes[i]
+		}
+	}
+	c.Edges = make([]*AccessGrantDocumentEdge, len(nodes))
+	for i := range nodes {
+		node := nodeAt(i)
+		c.Edges[i] = &AccessGrantDocumentEdge{
+			Node:   node,
+			Cursor: pager.toCursor(node),
+		}
+	}
+	if l := len(c.Edges); l > 0 {
+		c.PageInfo.StartCursor = &c.Edges[0].Cursor
+		c.PageInfo.EndCursor = &c.Edges[l-1].Cursor
+	}
+	if c.TotalCount == 0 {
+		c.TotalCount = len(nodes)
+	}
+}
+
+// AccessGrantDocumentPaginateOption enables pagination customization.
+type AccessGrantDocumentPaginateOption func(*accessgrantdocumentPager) error
+
+// WithAccessGrantDocumentOrder configures pagination ordering.
+func WithAccessGrantDocumentOrder(order []*AccessGrantDocumentOrder) AccessGrantDocumentPaginateOption {
+	return func(pager *accessgrantdocumentPager) error {
+		for _, o := range order {
+			if err := o.Direction.Validate(); err != nil {
+				return err
+			}
+		}
+		pager.order = append(pager.order, order...)
+		return nil
+	}
+}
+
+// WithAccessGrantDocumentFilter configures pagination filter.
+func WithAccessGrantDocumentFilter(filter func(*AccessGrantDocumentQuery) (*AccessGrantDocumentQuery, error)) AccessGrantDocumentPaginateOption {
+	return func(pager *accessgrantdocumentPager) error {
+		if filter == nil {
+			return errors.New("AccessGrantDocumentQuery filter cannot be nil")
+		}
+		pager.filter = filter
+		return nil
+	}
+}
+
+type accessgrantdocumentPager struct {
+	reverse bool
+	order   []*AccessGrantDocumentOrder
+	filter  func(*AccessGrantDocumentQuery) (*AccessGrantDocumentQuery, error)
+}
+
+func newAccessGrantDocumentPager(opts []AccessGrantDocumentPaginateOption, reverse bool) (*accessgrantdocumentPager, error) {
+	pager := &accessgrantdocumentPager{reverse: reverse}
+	for _, opt := range opts {
+		if err := opt(pager); err != nil {
+			return nil, err
+		}
+	}
+	for i, o := range pager.order {
+		if i > 0 && o.Field == pager.order[i-1].Field {
+			return nil, fmt.Errorf("duplicate order direction %q", o.Direction)
+		}
+	}
+	return pager, nil
+}
+
+func (p *accessgrantdocumentPager) applyFilter(query *AccessGrantDocumentQuery) (*AccessGrantDocumentQuery, error) {
+	if p.filter != nil {
+		return p.filter(query)
+	}
+	return query, nil
+}
+
+func (p *accessgrantdocumentPager) toCursor(_m *AccessGrantDocument) Cursor {
+	cs_ := make([]any, 0, len(p.order))
+	for _, o_ := range p.order {
+		cs_ = append(cs_, o_.Field.toCursor(_m).Value)
+	}
+	return Cursor{ID: _m.ID, Value: cs_}
+}
+
+func (p *accessgrantdocumentPager) applyCursors(query *AccessGrantDocumentQuery, after, before *Cursor) (*AccessGrantDocumentQuery, error) {
+	idDirection := entgql.OrderDirectionAsc
+	if p.reverse {
+		idDirection = entgql.OrderDirectionDesc
+	}
+	fields, directions := make([]string, 0, len(p.order)), make([]OrderDirection, 0, len(p.order))
+	for _, o := range p.order {
+		fields = append(fields, o.Field.column)
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		directions = append(directions, direction)
+	}
+	predicates, err := entgql.MultiCursorsPredicate(after, before, &entgql.MultiCursorsOptions{
+		FieldID:     DefaultAccessGrantDocumentOrder.Field.column,
+		DirectionID: idDirection,
+		Fields:      fields,
+		Directions:  directions,
+	})
+	if err != nil {
+		return nil, err
+	}
+	for i, predicate := range predicates {
+		query = query.Where(func(s *sql.Selector) {
+			predicate(s)
+			if i < len(fields) {
+				s.Or().Where(sql.IsNull(fields[i]))
+			}
+		})
+	}
+	return query, nil
+}
+
+func (p *accessgrantdocumentPager) applyOrder(query *AccessGrantDocumentQuery) *AccessGrantDocumentQuery {
+	var defaultOrdered bool
+	for _, o := range p.order {
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(o.Field.toTerm(direction.OrderTermOption()))
+		if o.Field.column == DefaultAccessGrantDocumentOrder.Field.column {
+			defaultOrdered = true
+		}
+		if len(query.ctx.Fields) > 0 {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	if !defaultOrdered {
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(DefaultAccessGrantDocumentOrder.Field.toTerm(direction.OrderTermOption()))
+	}
+	return query
+}
+
+func (p *accessgrantdocumentPager) orderExpr(query *AccessGrantDocumentQuery) sql.Querier {
+	if len(query.ctx.Fields) > 0 {
+		for _, o := range p.order {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	return sql.ExprFunc(func(b *sql.Builder) {
+		for _, o := range p.order {
+			direction := o.Direction
+			if p.reverse {
+				direction = direction.Reverse()
+			}
+			b.Ident(o.Field.column).Pad().WriteString(string(direction))
+			b.Comma()
+		}
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		b.Ident(DefaultAccessGrantDocumentOrder.Field.column).Pad().WriteString(string(direction))
+	})
+}
+
+// Paginate executes the query and returns a relay based cursor connection to AccessGrantDocument.
+func (_m *AccessGrantDocumentQuery) Paginate(
+	ctx context.Context, after *Cursor, first *int,
+	before *Cursor, last *int, opts ...AccessGrantDocumentPaginateOption,
+) (*AccessGrantDocumentConnection, error) {
+	if err := validateFirstLast(first, last); err != nil {
+		return nil, err
+	}
+	pager, err := newAccessGrantDocumentPager(opts, last != nil)
+	if err != nil {
+		return nil, err
+	}
+	if _m, err = pager.applyFilter(_m); err != nil {
+		return nil, err
+	}
+	conn := &AccessGrantDocumentConnection{Edges: []*AccessGrantDocumentEdge{}}
+	ignoredEdges := !hasCollectedField(ctx, edgesField)
+	if hasCollectedField(ctx, totalCountField) {
+		hasPagination := after != nil || first != nil || before != nil || last != nil
+		if hasPagination || ignoredEdges {
+			c := _m.Clone()
+			c.ctx.Fields = nil
+			if conn.TotalCount, err = c.CountIDs(ctx); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if (first != nil && *first == 0) || (last != nil && *last == 0) {
+		return conn, nil
+	}
+	if _m, err = pager.applyCursors(_m, after, before); err != nil {
+		return nil, err
+	}
+	limit := paginateLimitSingle(first, last)
+	if field := collectedField(ctx, edgesField, nodeField); field != nil {
+		if err := _m.collectField(ctx, limit == 1, graphql.GetOperationContext(ctx), *field, []string{edgesField, nodeField}); err != nil {
+			return nil, err
+		}
+	}
+	_m = pager.applyOrder(_m)
+	var nodes []*AccessGrantDocument
+	if limit == 0 {
+		if nodes, err = _m.All(ctx); err != nil {
+			return nil, err
+		}
+	} else {
+		window, offset := limit, 0
+		for len(nodes) < limit {
+			fetchCtx, rawCount := contextx.WithRawCount(ctx)
+			batch, err := _m.clonePage().Limit(window).Offset(offset).All(fetchCtx)
+			if err != nil {
+				return nil, err
+			}
+			nodes = append(nodes, batch...)
+			if rawCount.Value(len(batch)) < window {
+				break
+			}
+			offset += window
+			window *= 2
+		}
+	}
+	conn.build(nodes, pager, after, first, before, last)
+	return conn, nil
+}
+
+var (
+	// AccessGrantDocumentOrderFieldCreatedAt orders AccessGrantDocument by created_at.
+	AccessGrantDocumentOrderFieldCreatedAt = &AccessGrantDocumentOrderField{
+		Value: func(_m *AccessGrantDocument) (ent.Value, error) {
+			return _m.CreatedAt, nil
+		},
+		column: accessgrantdocument.FieldCreatedAt,
+		toTerm: accessgrantdocument.ByCreatedAt,
+		toCursor: func(_m *AccessGrantDocument) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.CreatedAt,
+			}
+		},
+	}
+	// AccessGrantDocumentOrderFieldUpdatedAt orders AccessGrantDocument by updated_at.
+	AccessGrantDocumentOrderFieldUpdatedAt = &AccessGrantDocumentOrderField{
+		Value: func(_m *AccessGrantDocument) (ent.Value, error) {
+			return _m.UpdatedAt, nil
+		},
+		column: accessgrantdocument.FieldUpdatedAt,
+		toTerm: accessgrantdocument.ByUpdatedAt,
+		toCursor: func(_m *AccessGrantDocument) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.UpdatedAt,
+			}
+		},
+	}
+	// AccessGrantDocumentOrderFieldGrantedAt orders AccessGrantDocument by granted_at.
+	AccessGrantDocumentOrderFieldGrantedAt = &AccessGrantDocumentOrderField{
+		Value: func(_m *AccessGrantDocument) (ent.Value, error) {
+			// allow for nil values for fields
+			if _m.GrantedAt == nil {
+				return nil, nil
+			}
+			return _m.GrantedAt, nil
+		},
+		column: accessgrantdocument.FieldGrantedAt,
+		toTerm: func(opts ...sql.OrderTermOption) accessgrantdocument.OrderOption {
+			opts = append(opts, sql.OrderNullsLast())
+			return accessgrantdocument.ByGrantedAt(opts...)
+		},
+		toCursor: func(_m *AccessGrantDocument) Cursor {
+			if _m.GrantedAt == nil {
+				return Cursor{
+					ID:    _m.ID,
+					Value: nil, // handle nil values for fields
+				}
+			}
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.GrantedAt,
+			}
+		},
+	}
+)
+
+// String implement fmt.Stringer interface.
+func (f AccessGrantDocumentOrderField) String() string {
+	var str string
+	switch f.column {
+	case AccessGrantDocumentOrderFieldCreatedAt.column:
+		str = "created_at"
+	case AccessGrantDocumentOrderFieldUpdatedAt.column:
+		str = "updated_at"
+	case AccessGrantDocumentOrderFieldGrantedAt.column:
+		str = "granted_at"
+	}
+	return str
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (f AccessGrantDocumentOrderField) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(f.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (f *AccessGrantDocumentOrderField) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("AccessGrantDocumentOrderField %T must be a string", v)
+	}
+	switch str {
+	case "created_at":
+		*f = *AccessGrantDocumentOrderFieldCreatedAt
+	case "updated_at":
+		*f = *AccessGrantDocumentOrderFieldUpdatedAt
+	case "granted_at":
+		*f = *AccessGrantDocumentOrderFieldGrantedAt
+	default:
+		return fmt.Errorf("%s is not a valid AccessGrantDocumentOrderField", str)
+	}
+	return nil
+}
+
+// AccessGrantDocumentOrderField defines the ordering field of AccessGrantDocument.
+type AccessGrantDocumentOrderField struct {
+	// Value extracts the ordering value from the given AccessGrantDocument.
+	Value    func(*AccessGrantDocument) (ent.Value, error)
+	column   string // field or computed.
+	toTerm   func(...sql.OrderTermOption) accessgrantdocument.OrderOption
+	toCursor func(*AccessGrantDocument) Cursor
+}
+
+// AccessGrantDocumentOrder defines the ordering of AccessGrantDocument.
+type AccessGrantDocumentOrder struct {
+	Direction OrderDirection                 `json:"direction"`
+	Field     *AccessGrantDocumentOrderField `json:"field"`
+}
+
+// DefaultAccessGrantDocumentOrder is the default ordering of AccessGrantDocument.
+var DefaultAccessGrantDocumentOrder = &AccessGrantDocumentOrder{
+	Direction: entgql.OrderDirectionAsc,
+	Field: &AccessGrantDocumentOrderField{
+		Value: func(_m *AccessGrantDocument) (ent.Value, error) {
+			return _m.ID, nil
+		},
+		column: accessgrantdocument.FieldID,
+		toTerm: accessgrantdocument.ByID,
+		toCursor: func(_m *AccessGrantDocument) Cursor {
+			return Cursor{ID: _m.ID}
+		},
+	},
+}
+
+// ToEdge converts AccessGrantDocument into AccessGrantDocumentEdge.
+func (_m *AccessGrantDocument) ToEdge(order *AccessGrantDocumentOrder) *AccessGrantDocumentEdge {
+	if order == nil {
+		order = DefaultAccessGrantDocumentOrder
+	}
+	return &AccessGrantDocumentEdge{
 		Node:   _m,
 		Cursor: order.Field.toCursor(_m),
 	}
@@ -44134,6 +44533,27 @@ func (_q *AccessGrantQuery) clonePage() *AccessGrantQuery {
 	}
 	c.withGrantedByUser = _q.withGrantedByUser.clonePage()
 	c.withRevokedByUser = _q.withRevokedByUser.clonePage()
+	c.withAccessGrantDocuments = _q.withAccessGrantDocuments.clonePage()
+	if _q.withNamedAccessGrantDocuments != nil {
+		c.withNamedAccessGrantDocuments = make(map[string]*AccessGrantDocumentQuery, len(_q.withNamedAccessGrantDocuments))
+		for name, q := range _q.withNamedAccessGrantDocuments {
+			c.withNamedAccessGrantDocuments[name] = q.clonePage()
+		}
+	}
+	c.loadTotal = _q.loadTotal
+	return c
+}
+
+// clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
+func (_q *AccessGrantDocumentQuery) clonePage() *AccessGrantDocumentQuery {
+	if _q == nil {
+		return nil
+	}
+	c := _q.Clone()
+	c.withAccessGrant = _q.withAccessGrant.clonePage()
+	c.withTrustCenterDoc = _q.withTrustCenterDoc.clonePage()
+	c.withGrantedByUser = _q.withGrantedByUser.clonePage()
+	c.withRevokedByUser = _q.withRevokedByUser.clonePage()
 	c.loadTotal = _q.loadTotal
 	return c
 }
@@ -51296,6 +51716,13 @@ func (_q *TrustCenterDocQuery) clonePage() *TrustCenterDocQuery {
 			c.withNamedTrustCenterNdaRequests[name] = q.clonePage()
 		}
 	}
+	c.withAccessGrantDocuments = _q.withAccessGrantDocuments.clonePage()
+	if _q.withNamedAccessGrantDocuments != nil {
+		c.withNamedAccessGrantDocuments = make(map[string]*AccessGrantDocumentQuery, len(_q.withNamedAccessGrantDocuments))
+		for name, q := range _q.withNamedAccessGrantDocuments {
+			c.withNamedAccessGrantDocuments[name] = q.clonePage()
+		}
+	}
 	c.loadTotal = _q.loadTotal
 	return c
 }
@@ -51414,6 +51841,7 @@ func (_q *TrustCenterSettingQuery) clonePage() *TrustCenterSettingQuery {
 	c.withFaviconFile = _q.withFaviconFile.clonePage()
 	c.withHeroImageFile = _q.withHeroImageFile.clonePage()
 	c.withNdaApproverGroup = _q.withNdaApproverGroup.clonePage()
+	c.withAccessApproverGroup = _q.withAccessApproverGroup.clonePage()
 	c.loadTotal = _q.loadTotal
 	return c
 }

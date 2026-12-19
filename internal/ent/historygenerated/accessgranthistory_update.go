@@ -115,6 +115,9 @@ func (_u *AccessGrantHistoryUpdate) sqlSave(ctx context.Context) (_node int, err
 	if _u.mutation.GrantedByUserIDCleared() {
 		_spec.ClearField(accessgranthistory.FieldGrantedByUserID, field.TypeString)
 	}
+	if _u.mutation.EmailVerifiedAtCleared() {
+		_spec.ClearField(accessgranthistory.FieldEmailVerifiedAt, field.TypeTime)
+	}
 	if _u.mutation.AgreementSignedAtCleared() {
 		_spec.ClearField(accessgranthistory.FieldAgreementSignedAt, field.TypeTime)
 	}
@@ -262,6 +265,9 @@ func (_u *AccessGrantHistoryUpdateOne) sqlSave(ctx context.Context) (_node *Acce
 	}
 	if _u.mutation.GrantedByUserIDCleared() {
 		_spec.ClearField(accessgranthistory.FieldGrantedByUserID, field.TypeString)
+	}
+	if _u.mutation.EmailVerifiedAtCleared() {
+		_spec.ClearField(accessgranthistory.FieldEmailVerifiedAt, field.TypeTime)
 	}
 	if _u.mutation.AgreementSignedAtCleared() {
 		_spec.ClearField(accessgranthistory.FieldAgreementSignedAt, field.TypeTime)

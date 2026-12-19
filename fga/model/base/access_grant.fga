@@ -1,8 +1,7 @@
 module base
 
 # an access grant records that a person outside the organization may access a set of objects
-# the objects a grant covers point at the grant, so every check resolves through the single grantee tuple
-# and deleting that tuple removes all access the grant gives
+# every check resolves through the single grantee tuple, deleting it removes all access the grant gives
 type access_grant
   relations
     # base permissions - these should all be derived permissions

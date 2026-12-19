@@ -19,6 +19,12 @@ import (
 	"github.com/theopenlane/core/v2/pkg/objects"
 )
 
+// signableNDARequestStatuses are the statuses a request can be signed in
+var signableNDARequestStatuses = []enums.TrustCenterNDARequestStatus{
+	enums.TrustCenterNDARequestStatusRequested,
+	enums.TrustCenterNDARequestStatusApproved,
+}
+
 // HookDocumentDataTrustCenterNDA runs on document data create mutations to ensure trust center NDA document submissions are valid
 func HookDocumentDataTrustCenterNDA() ent.Hook {
 	return hook.On(func(next ent.Mutator) ent.Mutator {
@@ -70,6 +76,22 @@ func HookDocumentDataTrustCenterNDA() ent.Hook {
 				return nil, errUserHasAlreadySignedNDA
 			}
 
+			// an old signing link cannot complete a request that is not approved
+			unapproved, err := m.Client().TrustCenterNDARequest.Query().Where(
+				trustcenterndarequest.EmailEqualFold(caller.SubjectEmail),
+				trustcenterndarequest.TrustCenterID(verifiedTCID),
+				trustcenterndarequest.StatusNotIn(signableNDARequestStatuses...),
+			).Exist(ctx)
+			if err != nil {
+				logx.FromContext(ctx).Error().Err(err).Msg("failed to check nda request approval")
+
+				return nil, err
+			}
+
+			if unapproved {
+				return nil, ErrNDARequestNotApproved
+			}
+
 			f, err := fetchNDATemplateFile(ctx, m.Client(), templateID)
 			if err != nil {
 				return nil, err
@@ -100,7 +122,7 @@ func HookDocumentDataTrustCenterNDA() ent.Hook {
 			if err := m.Client().TrustCenterNDARequest.Update().Where(
 				trustcenterndarequest.EmailEqualFold(caller.SubjectEmail),
 				trustcenterndarequest.TrustCenterID(verifiedTCID),
-				trustcenterndarequest.StatusNEQ(enums.TrustCenterNDARequestStatusSigned),
+				trustcenterndarequest.StatusIn(signableNDARequestStatuses...),
 			).SetStatus(enums.TrustCenterNDARequestStatusSigned).SetDocumentDataID(createdDocData.ID).Exec(ctx); err != nil {
 				if !generated.IsNotFound(err) {
 					logx.FromContext(ctx).Error().Err(err).Msg("failed to mark nda request signed status")

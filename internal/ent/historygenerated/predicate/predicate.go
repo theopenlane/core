@@ -8,6 +8,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
+// AccessGrantDocumentHistory is the predicate function for accessgrantdocumenthistory builders.
+type AccessGrantDocumentHistory func(*sql.Selector)
+
 // AccessGrantHistory is the predicate function for accessgranthistory builders.
 type AccessGrantHistory func(*sql.Selector)
 

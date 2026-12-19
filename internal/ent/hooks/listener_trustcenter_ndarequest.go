@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -14,11 +15,13 @@ import (
 
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/contact"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
 	"github.com/theopenlane/core/v2/pkg/gala"
 	"github.com/theopenlane/core/v2/pkg/ssoutils"
@@ -207,15 +210,40 @@ func processApproval(ctx context.Context, client *generated.Client, request *gen
 		return nil, err
 	}
 
-	// a document that is excluded from full access grants is only released by a person
+	ownerID, err := trustCenterOwnerID(ctx, client, request.TrustCenterID)
+	if err != nil {
+		return nil, err
+	}
+
+	readCtx := utils.WithOrgInternalReadCaller(ctx, ownerID)
+
+	// a document a user must approve is never released by a rule
 	restricted, err := client.TrustCenterDoc.Query().
 		Where(
 			trustcenterdoc.HasTrustCenterNdaRequestsWith(trustcenterndarequest.ID(request.ID)),
-			trustcenterdoc.AccessSettingEQ(enums.AccessSettingIndividualOnly),
+			trustcenterdoc.ApprovalMethodEQ(enums.AccessGrantApprovalMethodManual),
 		).
-		Exist(ctx)
+		Exist(readCtx)
 	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to check requested documents for manual approval")
+
 		return nil, err
+	}
+
+	// a revoked person's new request is approved manually
+	if !restricted {
+		restricted, err = client.AccessGrant.Query().
+			Where(
+				accessgrant.TrustCenterID(request.TrustCenterID),
+				accessgrant.EmailEQ(strings.ToLower(request.Email)),
+				accessgrant.StatusEQ(enums.AccessGrantStatusRevoked),
+			).
+			Exist(readCtx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to check for a revoked access grant")
+
+			return nil, err
+		}
 	}
 
 	if !setting.NdaApprovalRequired && !restricted {

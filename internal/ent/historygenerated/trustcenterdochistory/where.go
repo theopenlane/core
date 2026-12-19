@@ -148,6 +148,11 @@ func WatermarkingEnabled(v bool) predicate.TrustCenterDocHistory {
 	return predicate.TrustCenterDocHistory(sql.FieldEQ(FieldWatermarkingEnabled, v))
 }
 
+// AgreementRequired applies equality check predicate on the "agreement_required" field. It's identical to AgreementRequiredEQ.
+func AgreementRequired(v bool) predicate.TrustCenterDocHistory {
+	return predicate.TrustCenterDocHistory(sql.FieldEQ(FieldAgreementRequired, v))
+}
+
 // StandardID applies equality check predicate on the "standard_id" field. It's identical to StandardIDEQ.
 func StandardID(v string) predicate.TrustCenterDocHistory {
 	return predicate.TrustCenterDocHistory(sql.FieldEQ(FieldStandardID, v))
@@ -1288,34 +1293,44 @@ func VisibilityNotNil() predicate.TrustCenterDocHistory {
 	return predicate.TrustCenterDocHistory(sql.FieldNotNull(FieldVisibility))
 }
 
-// AccessSettingEQ applies the EQ predicate on the "access_setting" field.
-func AccessSettingEQ(v enums.AccessSetting) predicate.TrustCenterDocHistory {
-	vc := v
-	return predicate.TrustCenterDocHistory(sql.FieldEQ(FieldAccessSetting, vc))
+// AgreementRequiredEQ applies the EQ predicate on the "agreement_required" field.
+func AgreementRequiredEQ(v bool) predicate.TrustCenterDocHistory {
+	return predicate.TrustCenterDocHistory(sql.FieldEQ(FieldAgreementRequired, v))
 }
 
-// AccessSettingNEQ applies the NEQ predicate on the "access_setting" field.
-func AccessSettingNEQ(v enums.AccessSetting) predicate.TrustCenterDocHistory {
-	vc := v
-	return predicate.TrustCenterDocHistory(sql.FieldNEQ(FieldAccessSetting, vc))
+// AgreementRequiredNEQ applies the NEQ predicate on the "agreement_required" field.
+func AgreementRequiredNEQ(v bool) predicate.TrustCenterDocHistory {
+	return predicate.TrustCenterDocHistory(sql.FieldNEQ(FieldAgreementRequired, v))
 }
 
-// AccessSettingIn applies the In predicate on the "access_setting" field.
-func AccessSettingIn(vs ...enums.AccessSetting) predicate.TrustCenterDocHistory {
+// ApprovalMethodEQ applies the EQ predicate on the "approval_method" field.
+func ApprovalMethodEQ(v enums.AccessGrantApprovalMethod) predicate.TrustCenterDocHistory {
+	vc := v
+	return predicate.TrustCenterDocHistory(sql.FieldEQ(FieldApprovalMethod, vc))
+}
+
+// ApprovalMethodNEQ applies the NEQ predicate on the "approval_method" field.
+func ApprovalMethodNEQ(v enums.AccessGrantApprovalMethod) predicate.TrustCenterDocHistory {
+	vc := v
+	return predicate.TrustCenterDocHistory(sql.FieldNEQ(FieldApprovalMethod, vc))
+}
+
+// ApprovalMethodIn applies the In predicate on the "approval_method" field.
+func ApprovalMethodIn(vs ...enums.AccessGrantApprovalMethod) predicate.TrustCenterDocHistory {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
 	}
-	return predicate.TrustCenterDocHistory(sql.FieldIn(FieldAccessSetting, v...))
+	return predicate.TrustCenterDocHistory(sql.FieldIn(FieldApprovalMethod, v...))
 }
 
-// AccessSettingNotIn applies the NotIn predicate on the "access_setting" field.
-func AccessSettingNotIn(vs ...enums.AccessSetting) predicate.TrustCenterDocHistory {
+// ApprovalMethodNotIn applies the NotIn predicate on the "approval_method" field.
+func ApprovalMethodNotIn(vs ...enums.AccessGrantApprovalMethod) predicate.TrustCenterDocHistory {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
 	}
-	return predicate.TrustCenterDocHistory(sql.FieldNotIn(FieldAccessSetting, v...))
+	return predicate.TrustCenterDocHistory(sql.FieldNotIn(FieldApprovalMethod, v...))
 }
 
 // StandardIDEQ applies the EQ predicate on the "standard_id" field.

@@ -17,7 +17,7 @@ func tupleStrings(tuples []fgax.TupleKey) []string {
 }
 
 func TestAccessGrantTuples(t *testing.T) {
-	docs := generated.AccessGrantEdges{TrustCenterDocs: []*generated.TrustCenterDoc{{ID: "doc1"}}}
+	docs := generated.AccessGrantEdges{AccessGrantDocuments: []*generated.AccessGrantDocument{{TrustCenterDocID: "doc1"}}}
 
 	tests := []struct {
 		name  string
@@ -74,47 +74,40 @@ func TestTrustCenterDocGrantTuples(t *testing.T) {
 	tests := []struct {
 		name        string
 		visibility  enums.TrustCenterDocumentVisibility
-		setting     enums.AccessSetting
+		approval    enums.AccessGrantApprovalMethod
 		wantWrites  []string
 		wantDeletes []string
 	}{
 		{
-			name:       "protected in all grants",
+			name:       "protected and approved automatically",
 			visibility: enums.TrustCenterDocumentVisibilityProtected,
-			setting:    enums.AccessSettingAllGrants,
+			approval:   enums.AccessGrantApprovalMethodAutomatic,
 			wantWrites: []string{individually, full},
 		},
 		{
-			name:        "protected individual only",
+			name:        "protected and approved by a user",
 			visibility:  enums.TrustCenterDocumentVisibilityProtected,
-			setting:     enums.AccessSettingIndividualOnly,
+			approval:    enums.AccessGrantApprovalMethodManual,
 			wantWrites:  []string{individually},
 			wantDeletes: []string{full},
 		},
 		{
-			name:        "protected full only",
-			visibility:  enums.TrustCenterDocumentVisibilityProtected,
-			setting:     enums.AccessSettingFullOnly,
-			wantWrites:  []string{full},
-			wantDeletes: []string{individually},
-		},
-		{
 			name:        "not visible is not covered by grants",
 			visibility:  enums.TrustCenterDocumentVisibilityNotVisible,
-			setting:     enums.AccessSettingAllGrants,
+			approval:    enums.AccessGrantApprovalMethodAutomatic,
 			wantDeletes: []string{individually, full},
 		},
 		{
 			name:        "public needs no grant",
 			visibility:  enums.TrustCenterDocumentVisibilityPubliclyVisible,
-			setting:     enums.AccessSettingAllGrants,
+			approval:    enums.AccessGrantApprovalMethodAutomatic,
 			wantDeletes: []string{individually, full},
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			writes, deletes := TrustCenterDocGrantTuples(&generated.TrustCenterDoc{ID: "doc1", Visibility: tt.visibility, AccessSetting: tt.setting})
+			writes, deletes := TrustCenterDocGrantTuples(&generated.TrustCenterDoc{ID: "doc1", Visibility: tt.visibility, ApprovalMethod: tt.approval})
 
 			assert.ElementsMatch(t, tt.wantWrites, tupleStrings(writes))
 			assert.ElementsMatch(t, tt.wantDeletes, tupleStrings(deletes))

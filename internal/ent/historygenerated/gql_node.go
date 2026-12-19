@@ -11,6 +11,7 @@ import (
 	"entgo.io/contrib/entgql"
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/hashicorp/go-multierror"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgrantdocumenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgranthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/actionplanhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmenthistory"
@@ -88,6 +89,11 @@ import (
 type Noder interface {
 	IsNode()
 }
+
+var accessgrantdocumenthistoryImplementors = []string{"AccessGrantDocumentHistory", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*AccessGrantDocumentHistory) IsNode() {}
 
 var accessgranthistoryImplementors = []string{"AccessGrantHistory", "Node"}
 
@@ -502,6 +508,15 @@ func (c *Client) Noder(ctx context.Context, id string, opts ...NodeOption) (_ No
 
 func (c *Client) noder(ctx context.Context, table string, id string) (Noder, error) {
 	switch table {
+	case accessgrantdocumenthistory.Table:
+		query := c.AccessGrantDocumentHistory.Query().
+			Where(accessgrantdocumenthistory.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, accessgrantdocumenthistoryImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
 	case accessgranthistory.Table:
 		query := c.AccessGrantHistory.Query().
 			Where(accessgranthistory.ID(id))
@@ -1214,6 +1229,22 @@ func (c *Client) noders(ctx context.Context, table string, ids []string) ([]Node
 		idmap[id] = append(idmap[id], &noders[i])
 	}
 	switch table {
+	case accessgrantdocumenthistory.Table:
+		query := c.AccessGrantDocumentHistory.Query().
+			Where(accessgrantdocumenthistory.IDIn(ids...))
+		query, err := query.CollectFields(ctx, accessgrantdocumenthistoryImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
 	case accessgranthistory.Table:
 		query := c.AccessGrantHistory.Query().
 			Where(accessgranthistory.IDIn(ids...))

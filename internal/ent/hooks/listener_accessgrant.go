@@ -17,6 +17,9 @@ import (
 
 func init() { registerListeners(AccessGrantListeners) }
 
+// accessGrantLinkKeyPrefix scopes the access link cooldown to one grant
+const accessGrantLinkKeyPrefix = "accessgrant:link:"
+
 // accessGrantSource marks access grant mutations whose grantee is notified by the flow that made them
 type accessGrantSource struct {
 	// SkipAccessGrantLink stops the grant from emailing its own access link
@@ -28,6 +31,8 @@ func withoutAccessGrantLink(ctx context.Context) (context.Context, error) {
 	oc, _ := gala.OperationContextFromContext(ctx)
 
 	if err := gala.SetAttributes(&oc, accessGrantSource{SkipAccessGrantLink: true}); err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to mark access grant mutation as notified")
+
 		return nil, err
 	}
 
@@ -74,9 +79,7 @@ func handleAccessGrantActivated(inv entityops.Invocation, payload entityops.Muta
 	return SendAccessGrantLink(inv.Context, grant)
 }
 
-// SendAccessGrantLink emails the grantee of an active grant on a trust center a link that carries a
-// credential for the grant. A repeat within the cooldown sends nothing, so the anonymous request for
-// a new link cannot flood the grantee
+// SendAccessGrantLink emails the grantee a link carrying a credential for the grant, at most once per cooldown
 func SendAccessGrantLink(ctx context.Context, grant *generated.AccessGrant) error {
 	if grant.TrustCenterID == "" {
 		return nil
@@ -89,11 +92,13 @@ func SendAccessGrantLink(ctx context.Context, grant *generated.AccessGrant) erro
 
 	allowed, err := rt.AllowN(ctx, accessGrantLinkKeyPrefix+grant.ID, 1, 1, ndaNotificationCooldown)
 	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to check access grant link cooldown")
+
 		return err
 	}
 
 	if !allowed {
-		logx.FromContext(ctx).Debug().Str("access_grant_id", grant.ID).Msg("access grant link already sent within the cooldown, skipping")
+		logx.FromContext(ctx).Debug().Msg("access grant link already sent within the cooldown, skipping")
 
 		return nil
 	}
@@ -104,6 +109,3 @@ func SendAccessGrantLink(ctx context.Context, grant *generated.AccessGrant) erro
 		TrustCenterID: grant.TrustCenterID,
 	})
 }
-
-// accessGrantLinkKeyPrefix scopes the access link cooldown to one grant
-const accessGrantLinkKeyPrefix = "accessgrant:link:"

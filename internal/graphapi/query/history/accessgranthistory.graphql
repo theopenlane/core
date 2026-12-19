@@ -9,13 +9,13 @@ query GetAccessGrantHistories ($first: Int, $last: Int, $after: Cursor, $before:
 		}
 		edges {
 			node {
-				agreementRequired
 				agreementSignedAt
 				approvalMethod
 				companyName
 				createdAt
 				createdBy
 				email
+				emailVerifiedAt
 				expiresAt
 				grantedAt
 				grantedByUserID
@@ -48,13 +48,13 @@ query GetAllAccessGrantHistories ($first: Int, $last: Int, $after: Cursor, $befo
 		}
 		edges {
 			node {
-				agreementRequired
 				agreementSignedAt
 				approvalMethod
 				companyName
 				createdAt
 				createdBy
 				email
+				emailVerifiedAt
 				expiresAt
 				grantedAt
 				grantedByUserID

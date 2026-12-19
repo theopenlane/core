@@ -8,8 +8,6 @@ package graphapi
 import (
 	"context"
 
-	"github.com/99designs/gqlgen/graphql"
-	"github.com/theopenlane/core/v2/internal/ent/csvgenerated"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
@@ -37,86 +35,6 @@ func (r *mutationResolver) CreateAccessGrant(ctx context.Context, input generate
 	return &model.AccessGrantCreatePayload{
 		AccessGrant: res,
 	}, nil
-}
-
-// CreateBulkAccessGrant is the resolver for the createBulkAccessGrant field.
-func (r *mutationResolver) CreateBulkAccessGrant(ctx context.Context, input []*generated.CreateAccessGrantInput) (*model.AccessGrantBulkCreatePayload, error) {
-	if len(input) == 0 {
-		return nil, rout.NewMissingRequiredFieldError("input")
-	}
-
-	// set the organization in the auth context if its not done for us
-	// this will choose the first input OwnerID when using a personal access token
-	ctx, err := common.SetOrganizationInAuthContextBulkRequest(ctx, input)
-	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("failed to set organization in auth context")
-
-		return nil, rout.NewMissingRequiredFieldError("owner_id")
-	}
-
-	return r.bulkCreateAccessGrant(ctx, input)
-}
-
-// CreateBulkCSVAccessGrant is the resolver for the createBulkCSVAccessGrant field.
-func (r *mutationResolver) CreateBulkCSVAccessGrant(ctx context.Context, input graphql.Upload) (*model.AccessGrantBulkCreatePayload, error) {
-	data, err := common.UnmarshalBulkData[csvgenerated.AccessGrantCSVInput](input)
-	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("failed to unmarshal bulk data")
-
-		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "accessgrant"})
-	}
-
-	if len(data) == 0 {
-		return nil, rout.NewMissingRequiredFieldError("input")
-	}
-
-	// set the organization in the auth context if its not done for us
-	// this will choose the first input OwnerID when using a personal access token
-	ctx, err = common.SetOrganizationInAuthContextBulkRequest(ctx, data)
-	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("failed to set organization in auth context")
-
-		if _, ownerErr := common.GetBulkUploadOwnerInput(data); ownerErr != nil {
-			return nil, ownerErr
-		}
-
-		return nil, rout.ErrPermissionDenied
-	}
-
-	if err := resolveCSVReferencesForSchema(ctx, "AccessGrant", data); err != nil {
-		return nil, err
-	}
-
-	return r.bulkCreateCSVAccessGrant(ctx, data)
-}
-
-// UpdateBulkAccessGrant is the resolver for the updateBulkAccessGrant field.
-func (r *mutationResolver) UpdateBulkAccessGrant(ctx context.Context, ids []string, input generated.UpdateAccessGrantInput) (*model.AccessGrantBulkUpdatePayload, error) {
-	if len(ids) == 0 {
-		return nil, rout.NewMissingRequiredFieldError("ids")
-	}
-
-	return r.bulkUpdateAccessGrant(ctx, ids, input)
-}
-
-// UpdateBulkCSVAccessGrant is the resolver for the updateBulkCSVAccessGrant field.
-func (r *mutationResolver) UpdateBulkCSVAccessGrant(ctx context.Context, input graphql.Upload) (*model.AccessGrantBulkUpdatePayload, error) {
-	data, err := common.UnmarshalBulkData[csvgenerated.AccessGrantCSVUpdateInput](input)
-	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("failed to unmarshal bulk data")
-
-		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "accessgrant"})
-	}
-
-	if len(data) == 0 {
-		return nil, rout.NewMissingRequiredFieldError("input")
-	}
-
-	if err := resolveCSVReferencesForSchema(ctx, "AccessGrant", data); err != nil {
-		return nil, err
-	}
-
-	return r.bulkUpdateCSVAccessGrant(ctx, data)
 }
 
 // UpdateAccessGrant is the resolver for the updateAccessGrant field.
@@ -160,15 +78,6 @@ func (r *mutationResolver) DeleteAccessGrant(ctx context.Context, id string) (*m
 	return &model.AccessGrantDeletePayload{
 		DeletedID: id,
 	}, nil
-}
-
-// DeleteBulkAccessGrant is the resolver for the deleteBulkAccessGrant field.
-func (r *mutationResolver) DeleteBulkAccessGrant(ctx context.Context, ids []string) (*model.AccessGrantBulkDeletePayload, error) {
-	if len(ids) == 0 {
-		return nil, rout.NewMissingRequiredFieldError("ids")
-	}
-
-	return r.bulkDeleteAccessGrant(ctx, ids)
 }
 
 // AccessGrant is the resolver for the accessGrant field.

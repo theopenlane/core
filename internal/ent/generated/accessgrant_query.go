@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
@@ -26,18 +27,20 @@ import (
 // AccessGrantQuery is the builder for querying AccessGrant entities.
 type AccessGrantQuery struct {
 	config
-	ctx                      *QueryContext
-	order                    []accessgrant.OrderOption
-	inters                   []Interceptor
-	predicates               []predicate.AccessGrant
-	withOwner                *OrganizationQuery
-	withTrustCenter          *TrustCenterQuery
-	withTrustCenterDocs      *TrustCenterDocQuery
-	withGrantedByUser        *UserQuery
-	withRevokedByUser        *UserQuery
-	loadTotal                []func(context.Context, []*AccessGrant) error
-	modifiers                []func(*sql.Selector)
-	withNamedTrustCenterDocs map[string]*TrustCenterDocQuery
+	ctx                           *QueryContext
+	order                         []accessgrant.OrderOption
+	inters                        []Interceptor
+	predicates                    []predicate.AccessGrant
+	withOwner                     *OrganizationQuery
+	withTrustCenter               *TrustCenterQuery
+	withTrustCenterDocs           *TrustCenterDocQuery
+	withGrantedByUser             *UserQuery
+	withRevokedByUser             *UserQuery
+	withAccessGrantDocuments      *AccessGrantDocumentQuery
+	loadTotal                     []func(context.Context, []*AccessGrant) error
+	modifiers                     []func(*sql.Selector)
+	withNamedTrustCenterDocs      map[string]*TrustCenterDocQuery
+	withNamedAccessGrantDocuments map[string]*AccessGrantDocumentQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -177,6 +180,28 @@ func (_q *AccessGrantQuery) QueryRevokedByUser() *UserQuery {
 			sqlgraph.From(accessgrant.Table, accessgrant.FieldID, selector),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, accessgrant.RevokedByUserTable, accessgrant.RevokedByUserColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAccessGrantDocuments chains the current query on the "access_grant_documents" edge.
+func (_q *AccessGrantQuery) QueryAccessGrantDocuments() *AccessGrantDocumentQuery {
+	query := (&AccessGrantDocumentClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(accessgrant.Table, accessgrant.FieldID, selector),
+			sqlgraph.To(accessgrantdocument.Table, accessgrantdocument.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, accessgrant.AccessGrantDocumentsTable, accessgrant.AccessGrantDocumentsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -371,16 +396,17 @@ func (_q *AccessGrantQuery) Clone() *AccessGrantQuery {
 		return nil
 	}
 	return &AccessGrantQuery{
-		config:              _q.config,
-		ctx:                 _q.ctx.Clone(),
-		order:               append([]accessgrant.OrderOption{}, _q.order...),
-		inters:              append([]Interceptor{}, _q.inters...),
-		predicates:          append([]predicate.AccessGrant{}, _q.predicates...),
-		withOwner:           _q.withOwner.Clone(),
-		withTrustCenter:     _q.withTrustCenter.Clone(),
-		withTrustCenterDocs: _q.withTrustCenterDocs.Clone(),
-		withGrantedByUser:   _q.withGrantedByUser.Clone(),
-		withRevokedByUser:   _q.withRevokedByUser.Clone(),
+		config:                   _q.config,
+		ctx:                      _q.ctx.Clone(),
+		order:                    append([]accessgrant.OrderOption{}, _q.order...),
+		inters:                   append([]Interceptor{}, _q.inters...),
+		predicates:               append([]predicate.AccessGrant{}, _q.predicates...),
+		withOwner:                _q.withOwner.Clone(),
+		withTrustCenter:          _q.withTrustCenter.Clone(),
+		withTrustCenterDocs:      _q.withTrustCenterDocs.Clone(),
+		withGrantedByUser:        _q.withGrantedByUser.Clone(),
+		withRevokedByUser:        _q.withRevokedByUser.Clone(),
+		withAccessGrantDocuments: _q.withAccessGrantDocuments.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -440,6 +466,17 @@ func (_q *AccessGrantQuery) WithRevokedByUser(opts ...func(*UserQuery)) *AccessG
 		opt(query)
 	}
 	_q.withRevokedByUser = query
+	return _q
+}
+
+// WithAccessGrantDocuments tells the query-builder to eager-load the nodes that are connected to
+// the "access_grant_documents" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccessGrantQuery) WithAccessGrantDocuments(opts ...func(*AccessGrantDocumentQuery)) *AccessGrantQuery {
+	query := (&AccessGrantDocumentClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAccessGrantDocuments = query
 	return _q
 }
 
@@ -527,12 +564,13 @@ func (_q *AccessGrantQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 	var (
 		nodes       = []*AccessGrant{}
 		_spec       = _q.querySpec()
-		loadedTypes = [5]bool{
+		loadedTypes = [6]bool{
 			_q.withOwner != nil,
 			_q.withTrustCenter != nil,
 			_q.withTrustCenterDocs != nil,
 			_q.withGrantedByUser != nil,
 			_q.withRevokedByUser != nil,
+			_q.withAccessGrantDocuments != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -587,10 +625,26 @@ func (_q *AccessGrantQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 			return nil, err
 		}
 	}
+	if query := _q.withAccessGrantDocuments; query != nil {
+		if err := _q.loadAccessGrantDocuments(ctx, query, nodes,
+			func(n *AccessGrant) { n.Edges.AccessGrantDocuments = []*AccessGrantDocument{} },
+			func(n *AccessGrant, e *AccessGrantDocument) {
+				n.Edges.AccessGrantDocuments = append(n.Edges.AccessGrantDocuments, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
 	for name, query := range _q.withNamedTrustCenterDocs {
 		if err := _q.loadTrustCenterDocs(ctx, query, nodes,
 			func(n *AccessGrant) { n.appendNamedTrustCenterDocs(name) },
 			func(n *AccessGrant, e *TrustCenterDoc) { n.appendNamedTrustCenterDocs(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedAccessGrantDocuments {
+		if err := _q.loadAccessGrantDocuments(ctx, query, nodes,
+			func(n *AccessGrant) { n.appendNamedAccessGrantDocuments(name) },
+			func(n *AccessGrant, e *AccessGrantDocument) { n.appendNamedAccessGrantDocuments(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -785,6 +839,36 @@ func (_q *AccessGrantQuery) loadRevokedByUser(ctx context.Context, query *UserQu
 	}
 	return nil
 }
+func (_q *AccessGrantQuery) loadAccessGrantDocuments(ctx context.Context, query *AccessGrantDocumentQuery, nodes []*AccessGrant, init func(*AccessGrant), assign func(*AccessGrant, *AccessGrantDocument)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*AccessGrant)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(accessgrantdocument.FieldAccessGrantID)
+	}
+	query.Where(predicate.AccessGrantDocument(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(accessgrant.AccessGrantDocumentsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccessGrantID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "access_grant_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 
 func (_q *AccessGrantQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -903,6 +987,20 @@ func (_q *AccessGrantQuery) WithNamedTrustCenterDocs(name string, opts ...func(*
 		_q.withNamedTrustCenterDocs = make(map[string]*TrustCenterDocQuery)
 	}
 	_q.withNamedTrustCenterDocs[name] = query
+	return _q
+}
+
+// WithNamedAccessGrantDocuments tells the query-builder to eager-load the nodes that are connected to the "access_grant_documents"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccessGrantQuery) WithNamedAccessGrantDocuments(name string, opts ...func(*AccessGrantDocumentQuery)) *AccessGrantQuery {
+	query := (&AccessGrantDocumentClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedAccessGrantDocuments == nil {
+		_q.withNamedAccessGrantDocuments = make(map[string]*AccessGrantDocumentQuery)
+	}
+	_q.withNamedAccessGrantDocuments[name] = query
 	return _q
 }
 

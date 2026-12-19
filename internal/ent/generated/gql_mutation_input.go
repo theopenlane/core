@@ -183,7 +183,6 @@ type CreateAccessGrantInput struct {
 	Name              *string                 `json:"name,omitempty"`
 	CompanyName       *string                 `json:"company_name,omitempty"`
 	Scope             *enums.AccessGrantScope `json:"scope,omitempty"`
-	AgreementRequired *bool                   `json:"agreement_required,omitempty"`
 	ExpiresAt         *time.Time              `json:"expires_at,omitempty"`
 	OwnerID           *string                 `json:"owner_id,omitempty"`
 	TrustCenterID     *string                 `json:"trust_center_id,omitempty"`
@@ -201,9 +200,6 @@ func (i *CreateAccessGrantInput) Mutate(m *AccessGrantMutation) {
 	}
 	if v := i.Scope; v != nil {
 		m.SetScope(*v)
-	}
-	if v := i.AgreementRequired; v != nil {
-		m.SetAgreementRequired(*v)
 	}
 	if v := i.ExpiresAt; v != nil {
 		m.SetExpiresAt(*v)
@@ -28575,7 +28571,8 @@ type CreateTrustCenterDocInput struct {
 	WatermarkingEnabled    *bool                                `json:"watermarking_enabled,omitempty"`
 	WatermarkStatus        *enums.WatermarkStatus               `json:"watermark_status,omitempty"`
 	Visibility             *enums.TrustCenterDocumentVisibility `json:"visibility,omitempty"`
-	AccessSetting          *enums.AccessSetting                 `json:"access_setting,omitempty"`
+	AgreementRequired      *bool                                `json:"agreement_required,omitempty"`
+	ApprovalMethod         *enums.AccessGrantApprovalMethod     `json:"approval_method,omitempty"`
 	TrustCenterDocKindID   *string                              `json:"trust_center_doc_kind_id,omitempty"`
 	BlockedGroupIDs        []string                             `json:"blocked_group_ids,omitempty"`
 	EditorIDs              []string                             `json:"editor_ids,omitempty"`
@@ -28603,8 +28600,11 @@ func (i *CreateTrustCenterDocInput) Mutate(m *TrustCenterDocMutation) {
 	if v := i.Visibility; v != nil {
 		m.SetVisibility(*v)
 	}
-	if v := i.AccessSetting; v != nil {
-		m.SetAccessSetting(*v)
+	if v := i.AgreementRequired; v != nil {
+		m.SetAgreementRequired(*v)
+	}
+	if v := i.ApprovalMethod; v != nil {
+		m.SetApprovalMethod(*v)
 	}
 	if v := i.TrustCenterDocKindID; v != nil {
 		m.SetTrustCenterDocKindID(*v)
@@ -28649,7 +28649,8 @@ type UpdateTrustCenterDocInput struct {
 	WatermarkStatus             *enums.WatermarkStatus `json:"watermark_status,omitempty"`
 	ClearVisibility             bool
 	Visibility                  *enums.TrustCenterDocumentVisibility `json:"visibility,omitempty"`
-	AccessSetting               *enums.AccessSetting                 `json:"access_setting,omitempty"`
+	AgreementRequired           *bool                                `json:"agreement_required,omitempty"`
+	ApprovalMethod              *enums.AccessGrantApprovalMethod     `json:"approval_method,omitempty"`
 	ClearTrustCenterDocKind     bool
 	TrustCenterDocKindID        *string `json:"trust_center_doc_kind_id,omitempty"`
 	ClearBlockedGroups          bool
@@ -28704,8 +28705,11 @@ func (i *UpdateTrustCenterDocInput) Mutate(m *TrustCenterDocMutation) {
 	if v := i.Visibility; v != nil {
 		m.SetVisibility(*v)
 	}
-	if v := i.AccessSetting; v != nil {
-		m.SetAccessSetting(*v)
+	if v := i.AgreementRequired; v != nil {
+		m.SetAgreementRequired(*v)
+	}
+	if v := i.ApprovalMethod; v != nil {
+		m.SetApprovalMethod(*v)
 	}
 	if i.ClearTrustCenterDocKind {
 		m.ClearTrustCenterDocKind()
@@ -29234,6 +29238,7 @@ type CreateTrustCenterSettingInput struct {
 	NdaApprovalRequired                   *bool                                `json:"nda_approval_required,omitempty"`
 	AllowSubscribers                      *bool                                `json:"allow_subscribers,omitempty"`
 	NotifySubscribersOnSubprocessorChange *bool                                `json:"notify_subscribers_on_subprocessor_change,omitempty"`
+	AccessApprovalRules                   *models.TrustCenterNDARequestSetting `json:"access_approval_rules,omitempty"`
 	StatusPageURL                         *string                              `json:"status_page_url,omitempty"`
 	NoindexDefaultDomain                  *bool                                `json:"noindex_default_domain,omitempty"`
 	EnableAutoApproval                    *bool                                `json:"enable_auto_approval,omitempty"`
@@ -29245,6 +29250,7 @@ type CreateTrustCenterSettingInput struct {
 	FaviconFileID                         *string                              `json:"favicon_file_id,omitempty"`
 	HeroImageFileID                       *string                              `json:"hero_image_file_id,omitempty"`
 	NdaApproverGroupID                    *string                              `json:"nda_approver_group_id,omitempty"`
+	AccessApproverGroupID                 *string                              `json:"access_approver_group_id,omitempty"`
 }
 
 // Mutate applies the CreateTrustCenterSettingInput on the TrustCenterSettingMutation builder.
@@ -29312,6 +29318,9 @@ func (i *CreateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	if v := i.NotifySubscribersOnSubprocessorChange; v != nil {
 		m.SetNotifySubscribersOnSubprocessorChange(*v)
 	}
+	if v := i.AccessApprovalRules; v != nil {
+		m.SetAccessApprovalRules(*v)
+	}
 	if v := i.StatusPageURL; v != nil {
 		m.SetStatusPageURL(*v)
 	}
@@ -29344,6 +29353,9 @@ func (i *CreateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	}
 	if v := i.NdaApproverGroupID; v != nil {
 		m.SetNdaApproverGroupID(*v)
+	}
+	if v := i.AccessApproverGroupID; v != nil {
+		m.SetAccessApproverGroupID(*v)
 	}
 }
 
@@ -29393,6 +29405,8 @@ type UpdateTrustCenterSettingInput struct {
 	AllowSubscribers                           *bool `json:"allow_subscribers,omitempty"`
 	ClearNotifySubscribersOnSubprocessorChange bool
 	NotifySubscribersOnSubprocessorChange      *bool `json:"notify_subscribers_on_subprocessor_change,omitempty"`
+	ClearAccessApprovalRules                   bool
+	AccessApprovalRules                        *models.TrustCenterNDARequestSetting `json:"access_approval_rules,omitempty"`
 	ClearStatusPageURL                         bool
 	StatusPageURL                              *string `json:"status_page_url,omitempty"`
 	ClearNoindexDefaultDomain                  bool
@@ -29417,6 +29431,8 @@ type UpdateTrustCenterSettingInput struct {
 	HeroImageFileID                            *string `json:"hero_image_file_id,omitempty"`
 	ClearNdaApproverGroup                      bool
 	NdaApproverGroupID                         *string `json:"nda_approver_group_id,omitempty"`
+	ClearAccessApproverGroup                   bool
+	AccessApproverGroupID                      *string `json:"access_approver_group_id,omitempty"`
 }
 
 // Mutate applies the UpdateTrustCenterSettingInput on the TrustCenterSettingMutation builder.
@@ -29535,6 +29551,12 @@ func (i *UpdateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	if v := i.NotifySubscribersOnSubprocessorChange; v != nil {
 		m.SetNotifySubscribersOnSubprocessorChange(*v)
 	}
+	if i.ClearAccessApprovalRules {
+		m.ClearAccessApprovalRules()
+	}
+	if v := i.AccessApprovalRules; v != nil {
+		m.SetAccessApprovalRules(*v)
+	}
 	if i.ClearStatusPageURL {
 		m.ClearStatusPageURL()
 	}
@@ -29606,6 +29628,12 @@ func (i *UpdateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	}
 	if v := i.NdaApproverGroupID; v != nil {
 		m.SetNdaApproverGroupID(*v)
+	}
+	if i.ClearAccessApproverGroup {
+		m.ClearAccessApproverGroup()
+	}
+	if v := i.AccessApproverGroupID; v != nil {
+		m.SetAccessApproverGroupID(*v)
 	}
 }
 

@@ -13,6 +13,7 @@ import (
 	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/graphapi"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
@@ -50,9 +51,8 @@ func TestRequestNewTrustCenterTokenForAccessGrant(t *testing.T) {
 
 	// the grant is made and approved by an editor, the person never made an nda request
 	created, err := suite.Client.API.CreateAccessGrant(tcOrg.Owner.UserCtx, testclient.CreateAccessGrantInput{
-		Email:             email,
-		TrustCenterID:     &trustCenter.ID,
-		AgreementRequired: new(false),
+		Email:         email,
+		TrustCenterID: &trustCenter.ID,
 	})
 	assert.NilError(t, err)
 
@@ -147,7 +147,8 @@ func TestBackfillAccessGrants(t *testing.T) {
 
 	// put the request and the document back to how they were before access grants existed: no grant,
 	// no grant flags on the document, and the tuple the signing used to write
-	assert.NilError(t, suite.Client.DB.TrustCenterNDARequest.UpdateOneID(requestID).ClearAccessGrantID().Exec(dbCtx))
+	// before grants the signature opened every protected document whatever the access level, so a limited request keeps full access
+	assert.NilError(t, suite.Client.DB.TrustCenterNDARequest.UpdateOneID(requestID).ClearAccessGrantID().SetAccessLevel(enums.TrustCenterNDARequestAccessLevelLimited).Exec(dbCtx))
 	assert.NilError(t, suite.Client.DB.AccessGrant.DeleteOneID(*signed.AccessGrantID).Exec(dbCtx))
 
 	flags, _ := hooks.TrustCenterDocGrantTuples(protectedDoc)
@@ -192,7 +193,6 @@ func TestBackfillAccessGrants(t *testing.T) {
 	assert.Check(t, is.Equal(converted.Email, grant.Email))
 	assert.Check(t, is.Equal(trustCenter.ID, grant.TrustCenterID))
 	assert.Check(t, is.Equal(trustCenter.OwnerID, grant.OwnerID))
-	assert.Check(t, grant.AgreementRequired)
 	assert.Check(t, grant.AgreementSignedAt != nil && converted.SignedAt != nil && grant.AgreementSignedAt.Equal(time.Time(*converted.SignedAt)))
 	assert.Check(t, grant.GrantedAt != nil)
 
@@ -210,6 +210,82 @@ func TestBackfillAccessGrants(t *testing.T) {
 		assert.Check(t, is.Equal(grant.ID, *again.AccessGrantID))
 		assert.Check(t, canOpen(grantCtx))
 	})
+
+	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
+}
+
+func TestNDARequestForcedToManualApproval(t *testing.T) {
+	setup, err := graphapi.SetupListenerRuntime(suite.GalaRuntime, hooks.NDAAutoApprovalListeners())
+	assert.NilError(t, err)
+
+	t.Cleanup(setup.Teardown)
+
+	// approval of nda requests is off for this trust center
+	tcOrg := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())
+	trustCenter := tcOrg.TrustCenter
+	dbCtx := th.SetInternalContext(tcOrg.Owner.UserCtx, suite.Client.DB)
+
+	requestStatus := func(t *testing.T, email string, docIDs ...string) enums.TrustCenterNDARequestStatus {
+		t.Helper()
+
+		anonCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, email)
+
+		input := testclient.CreateTrustCenterNDARequestInput{
+			FirstName:         gofakeit.FirstName(),
+			LastName:          gofakeit.LastName(),
+			Email:             email,
+			TrustCenterID:     &trustCenter.ID,
+			TrustCenterDocIDs: docIDs,
+		}
+
+		if len(docIDs) > 0 {
+			input.AccessLevel = new(enums.TrustCenterNDARequestAccessLevelLimited)
+		}
+
+		_, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtx, input)
+		assert.NilError(t, err)
+
+		waitForEvents()
+
+		request, err := suite.Client.DB.TrustCenterNDARequest.Query().
+			Where(trustcenterndarequest.TrustCenterID(trustCenter.ID), trustcenterndarequest.EmailEqualFold(email)).
+			Only(dbCtx)
+		assert.NilError(t, err)
+
+		return request.Status
+	}
+
+	revokedEmail := strings.ToLower(gofakeit.LetterN(12)) + ndaRequestEmailDomain
+
+	created, err := suite.Client.API.CreateAccessGrant(tcOrg.Owner.UserCtx, testclient.CreateAccessGrantInput{
+		Email:         revokedEmail,
+		TrustCenterID: &trustCenter.ID,
+	})
+	assert.NilError(t, err)
+
+	_, err = suite.Client.API.ApproveAccessGrant(tcOrg.Owner.UserCtx, created.CreateAccessGrant.AccessGrant.ID)
+	assert.NilError(t, err)
+
+	_, err = suite.Client.API.RevokeAccessGrant(tcOrg.Owner.UserCtx, created.CreateAccessGrant.AccessGrant.ID)
+	assert.NilError(t, err)
+
+	waitForEvents()
+
+	assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusNeedsApproval, requestStatus(t, revokedEmail)))
+	assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusRequested, requestStatus(t, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain)))
+
+	newDoc := func(method enums.AccessGrantApprovalMethod) string {
+		doc := (&th.TrustCenterDocBuilder{Client: suite.Client, TrustCenterID: trustCenter.ID, Visibility: enums.TrustCenterDocumentVisibilityProtected}).MustNew(tcOrg.Owner.UserCtx, t)
+
+		_, err := suite.Client.DB.TrustCenterDoc.UpdateOneID(doc.ID).SetApprovalMethod(method).Save(dbCtx)
+		assert.NilError(t, err)
+
+		return doc.ID
+	}
+
+	// a document a user must approve sends the request for approval, any other document does not
+	assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusNeedsApproval, requestStatus(t, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain, newDoc(enums.AccessGrantApprovalMethodManual))))
+	assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusRequested, requestStatus(t, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain, newDoc(enums.AccessGrantApprovalMethodAutomatic))))
 
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
 }

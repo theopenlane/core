@@ -1,67 +1,13 @@
 mutation CreateAccessGrant ($input: CreateAccessGrantInput!) {
 	createAccessGrant(input: $input) {
 		accessGrant {
-			agreementRequired
 			agreementSignedAt
 			approvalMethod
 			companyName
 			createdAt
 			createdBy
 			email
-			expiresAt
-			grantedAt
-			grantedByUserID
-			id
-			name
-			ownerID
-			revokedAt
-			revokedByUserID
-			scope
-			status
-			trustCenterID
-			updatedAt
-			updatedBy
-			updatedByImpersonator
-		}
-	}
-}
-mutation CreateBulkAccessGrant ($input: [CreateAccessGrantInput!]) {
-	createBulkAccessGrant(input: $input) {
-		accessGrants {
-			agreementRequired
-			agreementSignedAt
-			approvalMethod
-			companyName
-			createdAt
-			createdBy
-			email
-			expiresAt
-			grantedAt
-			grantedByUserID
-			id
-			name
-			ownerID
-			revokedAt
-			revokedByUserID
-			scope
-			status
-			trustCenterID
-			updatedAt
-			updatedBy
-			updatedByImpersonator
-		}
-	}
-}
-mutation CreateBulkCSVAccessGrant ($input: Upload!) {
-	createBulkCSVAccessGrant(input: $input) {
-		accessGrants {
-			agreementRequired
-			agreementSignedAt
-			approvalMethod
-			companyName
-			createdAt
-			createdBy
-			email
+			emailVerifiedAt
 			expiresAt
 			grantedAt
 			grantedByUserID
@@ -84,20 +30,15 @@ mutation DeleteAccessGrant ($deleteAccessGrantId: ID!) {
 		deletedID
 	}
 }
-mutation DeleteBulkAccessGrant ($ids: [ID!]!) {
-	deleteBulkAccessGrant(ids: $ids) {
-		deletedIDs
-	}
-}
 query GetAccessGrantByID ($accessGrantId: ID!) {
 	accessGrant(id: $accessGrantId) {
-		agreementRequired
 		agreementSignedAt
 		approvalMethod
 		companyName
 		createdAt
 		createdBy
 		email
+		emailVerifiedAt
 		expiresAt
 		grantedAt
 		grantedByUserID
@@ -125,13 +66,13 @@ query GetAccessGrants ($first: Int, $last: Int, $after: Cursor, $before: Cursor,
 		}
 		edges {
 			node {
-				agreementRequired
 				agreementSignedAt
 				approvalMethod
 				companyName
 				createdAt
 				createdBy
 				email
+				emailVerifiedAt
 				expiresAt
 				grantedAt
 				grantedByUserID
@@ -161,13 +102,13 @@ query GetAllAccessGrants ($first: Int, $last: Int, $after: Cursor, $before: Curs
 		}
 		edges {
 			node {
-				agreementRequired
 				agreementSignedAt
 				approvalMethod
 				companyName
 				createdAt
 				createdBy
 				email
+				emailVerifiedAt
 				expiresAt
 				grantedAt
 				grantedByUserID
@@ -189,13 +130,13 @@ query GetAllAccessGrants ($first: Int, $last: Int, $after: Cursor, $before: Curs
 mutation UpdateAccessGrant ($updateAccessGrantId: ID!, $input: UpdateAccessGrantInput!) {
 	updateAccessGrant(id: $updateAccessGrantId, input: $input) {
 		accessGrant {
-			agreementRequired
 			agreementSignedAt
 			approvalMethod
 			companyName
 			createdAt
 			createdBy
 			email
+			emailVerifiedAt
 			expiresAt
 			grantedAt
 			grantedByUserID
@@ -211,61 +152,5 @@ mutation UpdateAccessGrant ($updateAccessGrantId: ID!, $input: UpdateAccessGrant
 			updatedBy
 			updatedByImpersonator
 		}
-	}
-}
-mutation UpdateBulkAccessGrant ($ids: [ID!]!, $input: UpdateAccessGrantInput!) {
-	updateBulkAccessGrant(ids: $ids, input: $input) {
-		accessGrants {
-			agreementRequired
-			agreementSignedAt
-			approvalMethod
-			companyName
-			createdAt
-			createdBy
-			email
-			expiresAt
-			grantedAt
-			grantedByUserID
-			id
-			name
-			ownerID
-			revokedAt
-			revokedByUserID
-			scope
-			status
-			trustCenterID
-			updatedAt
-			updatedBy
-			updatedByImpersonator
-		}
-		updatedIDs
-	}
-}
-mutation UpdateBulkCSVAccessGrant ($input: Upload!) {
-	updateBulkCSVAccessGrant(input: $input) {
-		accessGrants {
-			agreementRequired
-			agreementSignedAt
-			approvalMethod
-			companyName
-			createdAt
-			createdBy
-			email
-			expiresAt
-			grantedAt
-			grantedByUserID
-			id
-			name
-			ownerID
-			revokedAt
-			revokedByUserID
-			scope
-			status
-			trustCenterID
-			updatedAt
-			updatedBy
-			updatedByImpersonator
-		}
-		updatedIDs
 	}
 }

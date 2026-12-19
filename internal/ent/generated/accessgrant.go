@@ -55,8 +55,8 @@ type AccessGrant struct {
 	GrantedAt *time.Time `json:"granted_at,omitempty"`
 	// ID of the user who approved the grant, empty when it was approved automatically
 	GrantedByUserID *string `json:"granted_by_user_id,omitempty"`
-	// whether the person must sign an agreement before the grant gives access
-	AgreementRequired bool `json:"agreement_required,omitempty"`
+	// when the person first proved control of the email address
+	EmailVerifiedAt *time.Time `json:"email_verified_at,omitempty"`
 	// when the person signed the agreement the grant requires
 	AgreementSignedAt *time.Time `json:"agreement_signed_at,omitempty"`
 	// when the grant was revoked
@@ -83,13 +83,16 @@ type AccessGrantEdges struct {
 	GrantedByUser *User `json:"granted_by_user,omitempty"`
 	// RevokedByUser holds the value of the revoked_by_user edge.
 	RevokedByUser *User `json:"revoked_by_user,omitempty"`
+	// AccessGrantDocuments holds the value of the access_grant_documents edge.
+	AccessGrantDocuments []*AccessGrantDocument `json:"access_grant_documents,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [5]bool
+	loadedTypes [6]bool
 	// totalCount holds the count of the edges above.
-	totalCount [5]map[string]int
+	totalCount [6]map[string]int
 
-	namedTrustCenterDocs map[string][]*TrustCenterDoc
+	namedTrustCenterDocs      map[string][]*TrustCenterDoc
+	namedAccessGrantDocuments map[string][]*AccessGrantDocument
 }
 
 // OwnerOrErr returns the Owner value or an error if the edge
@@ -145,16 +148,23 @@ func (e AccessGrantEdges) RevokedByUserOrErr() (*User, error) {
 	return nil, &NotLoadedError{edge: "revoked_by_user"}
 }
 
+// AccessGrantDocumentsOrErr returns the AccessGrantDocuments value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccessGrantEdges) AccessGrantDocumentsOrErr() ([]*AccessGrantDocument, error) {
+	if e.loadedTypes[5] {
+		return e.AccessGrantDocuments, nil
+	}
+	return nil, &NotLoadedError{edge: "access_grant_documents"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*AccessGrant) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case accessgrant.FieldAgreementRequired:
-			values[i] = new(sql.NullBool)
 		case accessgrant.FieldID, accessgrant.FieldCreatedBy, accessgrant.FieldUpdatedBy, accessgrant.FieldUpdatedByImpersonator, accessgrant.FieldDeletedBy, accessgrant.FieldOwnerID, accessgrant.FieldTrustCenterID, accessgrant.FieldEmail, accessgrant.FieldName, accessgrant.FieldCompanyName, accessgrant.FieldStatus, accessgrant.FieldScope, accessgrant.FieldApprovalMethod, accessgrant.FieldGrantedByUserID, accessgrant.FieldRevokedByUserID:
 			values[i] = new(sql.NullString)
-		case accessgrant.FieldCreatedAt, accessgrant.FieldUpdatedAt, accessgrant.FieldDeletedAt, accessgrant.FieldGrantedAt, accessgrant.FieldAgreementSignedAt, accessgrant.FieldRevokedAt, accessgrant.FieldExpiresAt:
+		case accessgrant.FieldCreatedAt, accessgrant.FieldUpdatedAt, accessgrant.FieldDeletedAt, accessgrant.FieldGrantedAt, accessgrant.FieldEmailVerifiedAt, accessgrant.FieldAgreementSignedAt, accessgrant.FieldRevokedAt, accessgrant.FieldExpiresAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -284,11 +294,12 @@ func (_m *AccessGrant) assignValues(columns []string, values []any) error {
 				_m.GrantedByUserID = new(string)
 				*_m.GrantedByUserID = value.String
 			}
-		case accessgrant.FieldAgreementRequired:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field agreement_required", values[i])
+		case accessgrant.FieldEmailVerifiedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field email_verified_at", values[i])
 			} else if value.Valid {
-				_m.AgreementRequired = value.Bool
+				_m.EmailVerifiedAt = new(time.Time)
+				*_m.EmailVerifiedAt = value.Time
 			}
 		case accessgrant.FieldAgreementSignedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -354,6 +365,11 @@ func (_m *AccessGrant) QueryGrantedByUser() *UserQuery {
 // QueryRevokedByUser queries the "revoked_by_user" edge of the AccessGrant entity.
 func (_m *AccessGrant) QueryRevokedByUser() *UserQuery {
 	return NewAccessGrantClient(_m.config).QueryRevokedByUser(_m)
+}
+
+// QueryAccessGrantDocuments queries the "access_grant_documents" edge of the AccessGrant entity.
+func (_m *AccessGrant) QueryAccessGrantDocuments() *AccessGrantDocumentQuery {
+	return NewAccessGrantClient(_m.config).QueryAccessGrantDocuments(_m)
 }
 
 // Update returns a builder for updating this AccessGrant.
@@ -440,8 +456,10 @@ func (_m *AccessGrant) String() string {
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
-	builder.WriteString("agreement_required=")
-	builder.WriteString(fmt.Sprintf("%v", _m.AgreementRequired))
+	if v := _m.EmailVerifiedAt; v != nil {
+		builder.WriteString("email_verified_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	if v := _m.AgreementSignedAt; v != nil {
 		builder.WriteString("agreement_signed_at=")
@@ -487,6 +505,30 @@ func (_m *AccessGrant) appendNamedTrustCenterDocs(name string, edges ...*TrustCe
 		_m.Edges.namedTrustCenterDocs[name] = []*TrustCenterDoc{}
 	} else {
 		_m.Edges.namedTrustCenterDocs[name] = append(_m.Edges.namedTrustCenterDocs[name], edges...)
+	}
+}
+
+// NamedAccessGrantDocuments returns the AccessGrantDocuments named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *AccessGrant) NamedAccessGrantDocuments(name string) ([]*AccessGrantDocument, error) {
+	if _m.Edges.namedAccessGrantDocuments == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedAccessGrantDocuments[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *AccessGrant) appendNamedAccessGrantDocuments(name string, edges ...*AccessGrantDocument) {
+	if _m.Edges.namedAccessGrantDocuments == nil {
+		_m.Edges.namedAccessGrantDocuments = make(map[string][]*AccessGrantDocument)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedAccessGrantDocuments[name] = []*AccessGrantDocument{}
+	} else {
+		_m.Edges.namedAccessGrantDocuments[name] = append(_m.Edges.namedAccessGrantDocuments[name], edges...)
 	}
 }
 

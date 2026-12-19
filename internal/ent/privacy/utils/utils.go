@@ -164,6 +164,11 @@ func AuthzClient(ctx context.Context, m generated.Mutation) *fgax.Client {
 	return nil
 }
 
+// WithOrgInternalReadCaller replaces the current caller with a read only internal caller limited to the organization
+func WithOrgInternalReadCaller(ctx context.Context, orgID string) context.Context {
+	return auth.WithCaller(ctx, &auth.Caller{OrganizationID: orgID, Capabilities: auth.CapInternalRead})
+}
+
 // ResolveOwnerID returns the provided owner ID or derives it from the context when empty
 func ResolveOwnerID(ctx context.Context, ownerID string) (string, error) {
 	if ownerID != "" {

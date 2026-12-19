@@ -159,6 +159,30 @@ func (f AccessGrantMutationRuleFunc) EvalMutation(ctx context.Context, m generat
 	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.AccessGrantMutation", m)
 }
 
+// The AccessGrantDocumentQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type AccessGrantDocumentQueryRuleFunc func(context.Context, *generated.AccessGrantDocumentQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f AccessGrantDocumentQueryRuleFunc) EvalQuery(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.AccessGrantDocumentQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("generated/privacy: unexpected query type %T, expect *generated.AccessGrantDocumentQuery", q)
+}
+
+// The AccessGrantDocumentMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type AccessGrantDocumentMutationRuleFunc func(context.Context, *generated.AccessGrantDocumentMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f AccessGrantDocumentMutationRuleFunc) EvalMutation(ctx context.Context, m generated.Mutation) error {
+	if m, ok := m.(*generated.AccessGrantDocumentMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.AccessGrantDocumentMutation", m)
+}
+
 // The ActionPlanQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type ActionPlanQueryRuleFunc func(context.Context, *generated.ActionPlanQuery) error
@@ -2766,6 +2790,8 @@ func queryFilter(q generated.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *generated.AccessGrantQuery:
 		return q.Filter(), nil
+	case *generated.AccessGrantDocumentQuery:
+		return q.Filter(), nil
 	case *generated.ActionPlanQuery:
 		return q.Filter(), nil
 	case *generated.AssessmentQuery:
@@ -2990,6 +3016,8 @@ func mutationFilter(m generated.Mutation) (Filter, error) {
 	case *generated.APITokenMutation:
 		return m.Filter(), nil
 	case *generated.AccessGrantMutation:
+		return m.Filter(), nil
+	case *generated.AccessGrantDocumentMutation:
 		return m.Filter(), nil
 	case *generated.ActionPlanMutation:
 		return m.Filter(), nil

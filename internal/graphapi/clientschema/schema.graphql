@@ -450,9 +450,9 @@ type AccessGrant implements Node @modules(names: ["any_module"]) {
 	"""
 	grantedByUserID: ID
 	"""
-	whether the person must sign an agreement before the grant gives access
+	when the person first proved control of the email address
 	"""
-	agreementRequired: Boolean!
+	emailVerifiedAt: Time
 	"""
 	when the person signed the agreement the grant requires
 	"""
@@ -504,6 +504,37 @@ type AccessGrant implements Node @modules(names: ["any_module"]) {
 	): TrustCenterDocConnection!
 	grantedByUser: User
 	revokedByUser: User
+	accessGrantDocuments(
+		"""
+		Returns the elements in the list that come after the specified cursor.
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ elements from the list.
+		"""
+		first: Int
+
+		"""
+		Returns the elements in the list that come before the specified cursor.
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ elements from the list.
+		"""
+		last: Int
+
+		"""
+		Ordering options for AccessGrantDocuments returned from the connection.
+		"""
+		orderBy: [AccessGrantDocumentOrder!]
+
+		"""
+		Filtering options for AccessGrantDocuments returned from the connection.
+		"""
+		where: AccessGrantDocumentWhereInput
+	): AccessGrantDocumentConnection!
 }
 """
 AccessGrantAccessGrantApprovalMethod is enum for the field approval_method
@@ -526,53 +557,6 @@ enum AccessGrantAccessGrantStatus @goModel(model: "github.com/theopenlane/core/c
 	PENDING
 	ACTIVE
 	REVOKED
-}
-"""
-Return response for createBulkAccessGrant mutation
-"""
-type AccessGrantBulkCreatePayload {
-	"""
-	Created accessGrants
-	"""
-	accessGrants: [AccessGrant!]
-}
-"""
-Return response for deleteBulkAccessGrant mutation
-"""
-type AccessGrantBulkDeletePayload {
-	"""
-	Deleted accessGrant IDs
-	"""
-	deletedIDs: [ID!]!
-	"""
-	Error returned when the bulk delete is only partially applied
-	"""
-	error: String
-	"""
-	IDs of accessGrants that were not deleted
-	"""
-	notDeletedIDs: [ID!]
-}
-"""
-Return response for updateBulkAccessGrant mutation
-"""
-type AccessGrantBulkUpdatePayload {
-	"""
-	Updated accessGrants
-	"""
-	accessGrants: [AccessGrant!]
-	"""
-	IDs of the updated accessGrants
-	"""
-	updatedIDs: [ID!]
-	"""
-	IDs that were not updated
-	"""
-	notUpdatedIDs: [ID!]!
-	"""
-	Error message when the bulk update did not apply to every requested ID
-	"""
-	error: String
 }
 """
 A connection to a list of items.
@@ -608,6 +592,261 @@ type AccessGrantDeletePayload {
 	Deleted accessGrant ID
 	"""
 	deletedID: ID!
+}
+type AccessGrantDocument implements Node @modules(names: ["any_module"]) {
+	id: ID!
+	createdAt: Time
+	updatedAt: Time
+	createdBy: String
+	updatedBy: String
+	"""
+	the real user acting through an impersonation session when the record was last mutated, if any
+	"""
+	updatedByImpersonator: String
+	"""
+	the access grant that names the document
+	"""
+	accessGrantID: ID!
+	"""
+	the document the access grant names
+	"""
+	trustCenterDocID: ID!
+	"""
+	whether the access grant gives access to the document
+	"""
+	status: AccessGrantDocumentAccessGrantStatus!
+	"""
+	when the document was added to the access grant
+	"""
+	requestedAt: Time!
+	"""
+	when the document was approved for the access grant, which can be before it gives access
+	"""
+	approvedAt: Time
+	"""
+	how the document was approved for the access grant
+	"""
+	approvalMethod: AccessGrantDocumentAccessGrantApprovalMethod
+	"""
+	the user who approved the document for the access grant, empty when it was approved automatically
+	"""
+	grantedByUserID: ID
+	"""
+	when the access grant began giving access to the document
+	"""
+	grantedAt: Time
+	"""
+	when access to the document was revoked or declined
+	"""
+	revokedAt: Time
+	"""
+	the user who revoked or declined access to the document
+	"""
+	revokedByUserID: ID
+	accessGrant: AccessGrant!
+	trustCenterDoc: TrustCenterDoc!
+	grantedByUser: User
+	revokedByUser: User
+}
+"""
+AccessGrantDocumentAccessGrantApprovalMethod is enum for the field approval_method
+"""
+enum AccessGrantDocumentAccessGrantApprovalMethod @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantApprovalMethod") {
+	MANUAL
+	AUTOMATIC
+}
+"""
+AccessGrantDocumentAccessGrantStatus is enum for the field status
+"""
+enum AccessGrantDocumentAccessGrantStatus @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantStatus") {
+	PENDING
+	ACTIVE
+	REVOKED
+}
+"""
+A connection to a list of items.
+"""
+type AccessGrantDocumentConnection {
+	"""
+	A list of edges.
+	"""
+	edges: [AccessGrantDocumentEdge]
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	Identifies the total count of items in the connection.
+	"""
+	totalCount: Int!
+}
+"""
+An edge in a connection.
+"""
+type AccessGrantDocumentEdge {
+	"""
+	The item at the end of the edge.
+	"""
+	node: AccessGrantDocument
+	"""
+	A cursor for use in pagination.
+	"""
+	cursor: Cursor!
+}
+"""
+Ordering options for AccessGrantDocument connections
+"""
+input AccessGrantDocumentOrder {
+	"""
+	The ordering direction.
+	"""
+	direction: OrderDirection! = ASC
+	"""
+	The field by which to order AccessGrantDocuments.
+	"""
+	field: AccessGrantDocumentOrderField!
+}
+"""
+Properties by which AccessGrantDocument connections can be ordered.
+"""
+enum AccessGrantDocumentOrderField {
+	created_at
+	updated_at
+	granted_at
+}
+"""
+AccessGrantDocumentWhereInput is used for filtering AccessGrantDocument objects.
+Input was generated by ent.
+"""
+input AccessGrantDocumentWhereInput {
+	not: AccessGrantDocumentWhereInput
+	and: [AccessGrantDocumentWhereInput!]
+	or: [AccessGrantDocumentWhereInput!]
+	"""
+	id field predicates
+	"""
+	id: ID
+	idNEQ: ID
+	idIn: [ID!]
+	idNotIn: [ID!]
+	idEqualFold: ID
+	idContainsFold: ID
+	"""
+	created_at field predicates
+	"""
+	createdAt: Time
+	createdAtGT: Time
+	createdAtGTE: Time
+	createdAtLT: Time
+	createdAtLTE: Time
+	createdAtIsNil: Boolean
+	createdAtNotNil: Boolean
+	"""
+	updated_at field predicates
+	"""
+	updatedAt: Time
+	updatedAtGT: Time
+	updatedAtGTE: Time
+	updatedAtLT: Time
+	updatedAtLTE: Time
+	updatedAtIsNil: Boolean
+	updatedAtNotNil: Boolean
+	"""
+	created_by field predicates
+	"""
+	createdBy: String
+	createdByNEQ: String
+	createdByIn: [String!]
+	createdByNotIn: [String!]
+	createdByContains: String
+	createdByHasPrefix: String
+	createdByHasSuffix: String
+	createdByIsNil: Boolean
+	createdByNotNil: Boolean
+	createdByEqualFold: String
+	createdByContainsFold: String
+	"""
+	updated_by field predicates
+	"""
+	updatedBy: String
+	updatedByNEQ: String
+	updatedByIn: [String!]
+	updatedByNotIn: [String!]
+	updatedByContains: String
+	updatedByHasPrefix: String
+	updatedByHasSuffix: String
+	updatedByIsNil: Boolean
+	updatedByNotNil: Boolean
+	updatedByEqualFold: String
+	updatedByContainsFold: String
+	"""
+	updated_by_impersonator field predicates
+	"""
+	updatedByImpersonator: String
+	updatedByImpersonatorNEQ: String
+	updatedByImpersonatorIn: [String!]
+	updatedByImpersonatorNotIn: [String!]
+	updatedByImpersonatorContains: String
+	updatedByImpersonatorHasPrefix: String
+	updatedByImpersonatorHasSuffix: String
+	updatedByImpersonatorIsNil: Boolean
+	updatedByImpersonatorNotNil: Boolean
+	updatedByImpersonatorEqualFold: String
+	updatedByImpersonatorContainsFold: String
+	"""
+	status field predicates
+	"""
+	status: AccessGrantDocumentAccessGrantStatus
+	statusNEQ: AccessGrantDocumentAccessGrantStatus
+	statusIn: [AccessGrantDocumentAccessGrantStatus!]
+	statusNotIn: [AccessGrantDocumentAccessGrantStatus!]
+	"""
+	requested_at field predicates
+	"""
+	requestedAt: Time
+	requestedAtGT: Time
+	requestedAtGTE: Time
+	requestedAtLT: Time
+	requestedAtLTE: Time
+	"""
+	approved_at field predicates
+	"""
+	approvedAt: Time
+	approvedAtGT: Time
+	approvedAtGTE: Time
+	approvedAtLT: Time
+	approvedAtLTE: Time
+	approvedAtIsNil: Boolean
+	approvedAtNotNil: Boolean
+	"""
+	approval_method field predicates
+	"""
+	approvalMethod: AccessGrantDocumentAccessGrantApprovalMethod
+	approvalMethodNEQ: AccessGrantDocumentAccessGrantApprovalMethod
+	approvalMethodIn: [AccessGrantDocumentAccessGrantApprovalMethod!]
+	approvalMethodNotIn: [AccessGrantDocumentAccessGrantApprovalMethod!]
+	approvalMethodIsNil: Boolean
+	approvalMethodNotNil: Boolean
+	"""
+	granted_at field predicates
+	"""
+	grantedAt: Time
+	grantedAtGT: Time
+	grantedAtGTE: Time
+	grantedAtLT: Time
+	grantedAtLTE: Time
+	grantedAtIsNil: Boolean
+	grantedAtNotNil: Boolean
+	"""
+	revoked_at field predicates
+	"""
+	revokedAt: Time
+	revokedAtGT: Time
+	revokedAtGTE: Time
+	revokedAtLT: Time
+	revokedAtLTE: Time
+	revokedAtIsNil: Boolean
+	revokedAtNotNil: Boolean
 }
 """
 An edge in a connection.
@@ -850,10 +1089,15 @@ input AccessGrantWhereInput {
 	grantedByUserIDEqualFold: ID
 	grantedByUserIDContainsFold: ID
 	"""
-	agreement_required field predicates
+	email_verified_at field predicates
 	"""
-	agreementRequired: Boolean
-	agreementRequiredNEQ: Boolean
+	emailVerifiedAt: Time
+	emailVerifiedAtGT: Time
+	emailVerifiedAtGTE: Time
+	emailVerifiedAtLT: Time
+	emailVerifiedAtLTE: Time
+	emailVerifiedAtIsNil: Boolean
+	emailVerifiedAtNotNil: Boolean
 	"""
 	agreement_signed_at field predicates
 	"""
@@ -923,6 +1167,11 @@ input AccessGrantWhereInput {
 	"""
 	hasRevokedByUser: Boolean
 	hasRevokedByUserWith: [UserWhereInput!]
+	"""
+	access_grant_documents edge predicates
+	"""
+	hasAccessGrantDocuments: Boolean
+	hasAccessGrantDocumentsWith: [AccessGrantDocumentWhereInput!]
 }
 """
 Return response for markNotificationsAsRead mutation
@@ -14772,10 +15021,6 @@ input CreateAccessGrantInput {
 	"""
 	scope: AccessGrantAccessGrantScope
 	"""
-	whether the person must sign an agreement before the grant gives access
-	"""
-	agreementRequired: Boolean
-	"""
 	when the grant stops giving access, empty for no expiry
 	"""
 	expiresAt: Time
@@ -20302,9 +20547,13 @@ input CreateTrustCenterDocInput {
 	"""
 	visibility: TrustCenterDocTrustCenterDocumentVisibility
 	"""
-	which access grants may cover the document while it is protected: full access grants, individual grants, or both
+	whether a signed agreement is required before an access grant gives access to the document
 	"""
-	accessSetting: TrustCenterDocAccessSetting
+	agreementRequired: Boolean
+	"""
+	whether a user approves each request for the document or it is approved automatically
+	"""
+	approvalMethod: TrustCenterDocAccessGrantApprovalMethod
 	trustCenterDocKindID: ID
 	blockedGroupIDs: [ID!]
 	editorIDs: [ID!]
@@ -20639,6 +20888,10 @@ input CreateTrustCenterSettingInput {
 	"""
 	notifySubscribersOnSubprocessorChange: Boolean
 	"""
+	rules that send a request for an automatically approved document to manual approval
+	"""
+	accessApprovalRules: TrustCenterNDARequestSetting
+	"""
 	URL to the company's status page
 	"""
 	statusPageURL: String
@@ -20664,6 +20917,7 @@ input CreateTrustCenterSettingInput {
 	faviconFileID: ID
 	heroImageFileID: ID
 	ndaApproverGroupID: ID
+	accessApproverGroupID: ID
 }
 """
 CreateTrustCenterSubprocessorInput is used for create TrustCenterSubprocessor object.
@@ -47131,47 +47385,6 @@ type Mutation {
 		input: CreateAccessGrantInput!
 	): AccessGrantCreatePayload!
 	"""
-	Create multiple new accessGrants
-	"""
-	createBulkAccessGrant(
-		"""
-		values of the accessGrant
-		"""
-		input: [CreateAccessGrantInput!]
-	): AccessGrantBulkCreatePayload!
-	"""
-	Create multiple new accessGrants via file upload
-	"""
-	createBulkCSVAccessGrant(
-		"""
-		csv file containing values of the accessGrant
-		"""
-		input: Upload!
-	): AccessGrantBulkCreatePayload!
-	"""
-	Update multiple existing accessGrants
-	"""
-	updateBulkAccessGrant(
-		"""
-		IDs of the accessGrants to update
-		"""
-		ids: [ID!]!
-
-		"""
-		values to update the accessGrants with
-		"""
-		input: UpdateAccessGrantInput!
-	): AccessGrantBulkUpdatePayload!
-	"""
-	Update multiple existing accessGrants via file upload
-	"""
-	updateBulkCSVAccessGrant(
-		"""
-		csv file containing values of the accessGrant, must include ID column
-		"""
-		input: Upload!
-	): AccessGrantBulkUpdatePayload!
-	"""
 	Update an existing accessGrant
 	"""
 	updateAccessGrant(
@@ -47194,15 +47407,6 @@ type Mutation {
 		"""
 		id: ID!
 	): AccessGrantDeletePayload!
-	"""
-	Delete multiple accessGrants
-	"""
-	deleteBulkAccessGrant(
-		"""
-		IDs of the accessGrants to delete
-		"""
-		ids: [ID!]!
-	): AccessGrantBulkDeletePayload!
 	"""
 	Approve an accessGrant. The grant becomes active once approved and, when it requires an agreement, the agreement is signed
 	"""
@@ -68122,6 +68326,37 @@ type Query {
 		"""
 		where: AccessGrantWhereInput
 	): AccessGrantConnection!
+	accessGrantDocuments(
+		"""
+		Returns the elements in the list that come after the specified cursor.
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ elements from the list.
+		"""
+		first: Int
+
+		"""
+		Returns the elements in the list that come before the specified cursor.
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ elements from the list.
+		"""
+		last: Int
+
+		"""
+		Ordering options for AccessGrantDocuments returned from the connection.
+		"""
+		orderBy: [AccessGrantDocumentOrder!]
+
+		"""
+		Filtering options for AccessGrantDocuments returned from the connection.
+		"""
+		where: AccessGrantDocumentWhereInput
+	): AccessGrantDocumentConnection!
 	actionPlans(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -90857,9 +91092,13 @@ type TrustCenterDoc implements Node @modules(names: ["trust_center_module"]) {
 	"""
 	visibility: TrustCenterDocTrustCenterDocumentVisibility
 	"""
-	which access grants may cover the document while it is protected: full access grants, individual grants, or both
+	whether a signed agreement is required before an access grant gives access to the document
 	"""
-	accessSetting: TrustCenterDocAccessSetting!
+	agreementRequired: Boolean!
+	"""
+	whether a user approves each request for the document or it is approved automatically
+	"""
+	approvalMethod: TrustCenterDocAccessGrantApprovalMethod!
 	"""
 	ID of the standard
 	"""
@@ -90939,12 +91178,11 @@ type TrustCenterDoc implements Node @modules(names: ["trust_center_module"]) {
 	originalFile: File
 }
 """
-TrustCenterDocAccessSetting is enum for the field access_setting
+TrustCenterDocAccessGrantApprovalMethod is enum for the field approval_method
 """
-enum TrustCenterDocAccessSetting @goModel(model: "github.com/theopenlane/core/common/enums.AccessSetting") {
-	ALL_GRANTS
-	INDIVIDUAL_ONLY
-	FULL_ONLY
+enum TrustCenterDocAccessGrantApprovalMethod @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantApprovalMethod") {
+	MANUAL
+	AUTOMATIC
 }
 """
 Return response for createBulkTrustCenterDoc mutation
@@ -91275,12 +91513,17 @@ input TrustCenterDocWhereInput {
 	visibilityIsNil: Boolean
 	visibilityNotNil: Boolean
 	"""
-	access_setting field predicates
+	agreement_required field predicates
 	"""
-	accessSetting: TrustCenterDocAccessSetting
-	accessSettingNEQ: TrustCenterDocAccessSetting
-	accessSettingIn: [TrustCenterDocAccessSetting!]
-	accessSettingNotIn: [TrustCenterDocAccessSetting!]
+	agreementRequired: Boolean
+	agreementRequiredNEQ: Boolean
+	"""
+	approval_method field predicates
+	"""
+	approvalMethod: TrustCenterDocAccessGrantApprovalMethod
+	approvalMethodNEQ: TrustCenterDocAccessGrantApprovalMethod
+	approvalMethodIn: [TrustCenterDocAccessGrantApprovalMethod!]
+	approvalMethodNotIn: [TrustCenterDocAccessGrantApprovalMethod!]
 	"""
 	standard_id field predicates
 	"""
@@ -92874,6 +93117,14 @@ type TrustCenterSetting implements Node @modules(names: ["trust_center_module"])
 	"""
 	ndaApproverGroupID: ID
 	"""
+	group whose members are notified to approve requests for documents that need manual approval
+	"""
+	accessApproverGroupID: ID
+	"""
+	rules that send a request for an automatically approved document to manual approval
+	"""
+	accessApprovalRules: TrustCenterNDARequestSetting
+	"""
 	URL to the company's status page
 	"""
 	statusPageURL: String
@@ -92959,6 +93210,7 @@ type TrustCenterSetting implements Node @modules(names: ["trust_center_module"])
 	faviconFile: File
 	heroImageFile: File
 	ndaApproverGroup: Group
+	accessApproverGroup: Group
 }
 """
 Return response for createBulkTrustCenterSetting mutation
@@ -93476,6 +93728,20 @@ input TrustCenterSettingWhereInput {
 	ndaApproverGroupIDEqualFold: ID
 	ndaApproverGroupIDContainsFold: ID
 	"""
+	access_approver_group_id field predicates
+	"""
+	accessApproverGroupID: ID
+	accessApproverGroupIDNEQ: ID
+	accessApproverGroupIDIn: [ID!]
+	accessApproverGroupIDNotIn: [ID!]
+	accessApproverGroupIDContains: ID
+	accessApproverGroupIDHasPrefix: ID
+	accessApproverGroupIDHasSuffix: ID
+	accessApproverGroupIDIsNil: Boolean
+	accessApproverGroupIDNotNil: Boolean
+	accessApproverGroupIDEqualFold: ID
+	accessApproverGroupIDContainsFold: ID
+	"""
 	status_page_url field predicates
 	"""
 	statusPageURL: String
@@ -93540,6 +93806,11 @@ input TrustCenterSettingWhereInput {
 	"""
 	hasNdaApproverGroup: Boolean
 	hasNdaApproverGroupWith: [GroupWhereInput!]
+	"""
+	access_approver_group edge predicates
+	"""
+	hasAccessApproverGroup: Boolean
+	hasAccessApproverGroupWith: [GroupWhereInput!]
 }
 type TrustCenterSubprocessor implements Node @modules(names: ["trust_center_module"]) {
 	id: ID!
@@ -102531,9 +102802,13 @@ input UpdateTrustCenterDocInput {
 	visibility: TrustCenterDocTrustCenterDocumentVisibility
 	clearVisibility: Boolean
 	"""
-	which access grants may cover the document while it is protected: full access grants, individual grants, or both
+	whether a signed agreement is required before an access grant gives access to the document
 	"""
-	accessSetting: TrustCenterDocAccessSetting
+	agreementRequired: Boolean
+	"""
+	whether a user approves each request for the document or it is approved automatically
+	"""
+	approvalMethod: TrustCenterDocAccessGrantApprovalMethod
 	trustCenterDocKindID: ID
 	clearTrustCenterDocKind: Boolean
 	addBlockedGroupIDs: [ID!]
@@ -102865,6 +103140,11 @@ input UpdateTrustCenterSettingInput {
 	notifySubscribersOnSubprocessorChange: Boolean
 	clearNotifySubscribersOnSubprocessorChange: Boolean
 	"""
+	rules that send a request for an automatically approved document to manual approval
+	"""
+	accessApprovalRules: TrustCenterNDARequestSetting
+	clearAccessApprovalRules: Boolean
+	"""
 	URL to the company's status page
 	"""
 	statusPageURL: String
@@ -102903,6 +103183,8 @@ input UpdateTrustCenterSettingInput {
 	clearHeroImageFile: Boolean
 	ndaApproverGroupID: ID
 	clearNdaApproverGroup: Boolean
+	accessApproverGroupID: ID
+	clearAccessApproverGroup: Boolean
 }
 """
 UpdateTrustCenterSubprocessorInput is used for update TrustCenterSubprocessor object.

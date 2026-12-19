@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
@@ -252,6 +253,26 @@ func (_u *AccessGrantUpdate) ClearGrantedByUserID() *AccessGrantUpdate {
 	return _u
 }
 
+// SetEmailVerifiedAt sets the "email_verified_at" field.
+func (_u *AccessGrantUpdate) SetEmailVerifiedAt(v time.Time) *AccessGrantUpdate {
+	_u.mutation.SetEmailVerifiedAt(v)
+	return _u
+}
+
+// SetNillableEmailVerifiedAt sets the "email_verified_at" field if the given value is not nil.
+func (_u *AccessGrantUpdate) SetNillableEmailVerifiedAt(v *time.Time) *AccessGrantUpdate {
+	if v != nil {
+		_u.SetEmailVerifiedAt(*v)
+	}
+	return _u
+}
+
+// ClearEmailVerifiedAt clears the value of the "email_verified_at" field.
+func (_u *AccessGrantUpdate) ClearEmailVerifiedAt() *AccessGrantUpdate {
+	_u.mutation.ClearEmailVerifiedAt()
+	return _u
+}
+
 // SetAgreementSignedAt sets the "agreement_signed_at" field.
 func (_u *AccessGrantUpdate) SetAgreementSignedAt(v time.Time) *AccessGrantUpdate {
 	_u.mutation.SetAgreementSignedAt(v)
@@ -357,6 +378,21 @@ func (_u *AccessGrantUpdate) SetRevokedByUser(v *User) *AccessGrantUpdate {
 	return _u.SetRevokedByUserID(v.ID)
 }
 
+// AddAccessGrantDocumentIDs adds the "access_grant_documents" edge to the AccessGrantDocument entity by IDs.
+func (_u *AccessGrantUpdate) AddAccessGrantDocumentIDs(ids ...string) *AccessGrantUpdate {
+	_u.mutation.AddAccessGrantDocumentIDs(ids...)
+	return _u
+}
+
+// AddAccessGrantDocuments adds the "access_grant_documents" edges to the AccessGrantDocument entity.
+func (_u *AccessGrantUpdate) AddAccessGrantDocuments(v ...*AccessGrantDocument) *AccessGrantUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessGrantDocumentIDs(ids...)
+}
+
 // Mutation returns the AccessGrantMutation object of the builder.
 func (_u *AccessGrantUpdate) Mutation() *AccessGrantMutation {
 	return _u.mutation
@@ -393,6 +429,27 @@ func (_u *AccessGrantUpdate) ClearGrantedByUser() *AccessGrantUpdate {
 func (_u *AccessGrantUpdate) ClearRevokedByUser() *AccessGrantUpdate {
 	_u.mutation.ClearRevokedByUser()
 	return _u
+}
+
+// ClearAccessGrantDocuments clears all "access_grant_documents" edges to the AccessGrantDocument entity.
+func (_u *AccessGrantUpdate) ClearAccessGrantDocuments() *AccessGrantUpdate {
+	_u.mutation.ClearAccessGrantDocuments()
+	return _u
+}
+
+// RemoveAccessGrantDocumentIDs removes the "access_grant_documents" edge to AccessGrantDocument entities by IDs.
+func (_u *AccessGrantUpdate) RemoveAccessGrantDocumentIDs(ids ...string) *AccessGrantUpdate {
+	_u.mutation.RemoveAccessGrantDocumentIDs(ids...)
+	return _u
+}
+
+// RemoveAccessGrantDocuments removes "access_grant_documents" edges to AccessGrantDocument entities.
+func (_u *AccessGrantUpdate) RemoveAccessGrantDocuments(v ...*AccessGrantDocument) *AccessGrantUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessGrantDocumentIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -541,6 +598,12 @@ func (_u *AccessGrantUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if _u.mutation.GrantedAtCleared() {
 		_spec.ClearField(accessgrant.FieldGrantedAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.EmailVerifiedAt(); ok {
+		_spec.SetField(accessgrant.FieldEmailVerifiedAt, field.TypeTime, value)
+	}
+	if _u.mutation.EmailVerifiedAtCleared() {
+		_spec.ClearField(accessgrant.FieldEmailVerifiedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.AgreementSignedAt(); ok {
 		_spec.SetField(accessgrant.FieldAgreementSignedAt, field.TypeTime, value)
 	}
@@ -570,6 +633,13 @@ func (_u *AccessGrantUpdate) sqlSave(ctx context.Context) (_node int, err error)
 				IDSpec: sqlgraph.NewFieldSpec(trustcenterdoc.FieldID, field.TypeString),
 			},
 		}
+		createE := &AccessGrantDocumentCreate{config: _u.config, mutation: newAccessGrantDocumentMutation(_u.config, OpCreate)}
+		_ = createE.defaults()
+		_, specE := createE.createSpec()
+		edge.Target.Fields = specE.Fields
+		if specE.ID.Value != nil {
+			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
+		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
 	if nodes := _u.mutation.RemovedTrustCenterDocsIDs(); len(nodes) > 0 && !_u.mutation.TrustCenterDocsCleared() {
@@ -586,6 +656,13 @@ func (_u *AccessGrantUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		createE := &AccessGrantDocumentCreate{config: _u.config, mutation: newAccessGrantDocumentMutation(_u.config, OpCreate)}
+		_ = createE.defaults()
+		_, specE := createE.createSpec()
+		edge.Target.Fields = specE.Fields
+		if specE.ID.Value != nil {
+			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
+		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
 	if nodes := _u.mutation.TrustCenterDocsIDs(); len(nodes) > 0 {
@@ -601,6 +678,13 @@ func (_u *AccessGrantUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		createE := &AccessGrantDocumentCreate{config: _u.config, mutation: newAccessGrantDocumentMutation(_u.config, OpCreate)}
+		_ = createE.defaults()
+		_, specE := createE.createSpec()
+		edge.Target.Fields = specE.Fields
+		if specE.ID.Value != nil {
+			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
@@ -655,6 +739,51 @@ func (_u *AccessGrantUpdate) sqlSave(ctx context.Context) (_node int, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessGrantDocumentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   accessgrant.AccessGrantDocumentsTable,
+			Columns: []string{accessgrant.AccessGrantDocumentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrantdocument.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessGrantDocumentsIDs(); len(nodes) > 0 && !_u.mutation.AccessGrantDocumentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   accessgrant.AccessGrantDocumentsTable,
+			Columns: []string{accessgrant.AccessGrantDocumentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrantdocument.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessGrantDocumentsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   accessgrant.AccessGrantDocumentsTable,
+			Columns: []string{accessgrant.AccessGrantDocumentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrantdocument.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -904,6 +1033,26 @@ func (_u *AccessGrantUpdateOne) ClearGrantedByUserID() *AccessGrantUpdateOne {
 	return _u
 }
 
+// SetEmailVerifiedAt sets the "email_verified_at" field.
+func (_u *AccessGrantUpdateOne) SetEmailVerifiedAt(v time.Time) *AccessGrantUpdateOne {
+	_u.mutation.SetEmailVerifiedAt(v)
+	return _u
+}
+
+// SetNillableEmailVerifiedAt sets the "email_verified_at" field if the given value is not nil.
+func (_u *AccessGrantUpdateOne) SetNillableEmailVerifiedAt(v *time.Time) *AccessGrantUpdateOne {
+	if v != nil {
+		_u.SetEmailVerifiedAt(*v)
+	}
+	return _u
+}
+
+// ClearEmailVerifiedAt clears the value of the "email_verified_at" field.
+func (_u *AccessGrantUpdateOne) ClearEmailVerifiedAt() *AccessGrantUpdateOne {
+	_u.mutation.ClearEmailVerifiedAt()
+	return _u
+}
+
 // SetAgreementSignedAt sets the "agreement_signed_at" field.
 func (_u *AccessGrantUpdateOne) SetAgreementSignedAt(v time.Time) *AccessGrantUpdateOne {
 	_u.mutation.SetAgreementSignedAt(v)
@@ -1009,6 +1158,21 @@ func (_u *AccessGrantUpdateOne) SetRevokedByUser(v *User) *AccessGrantUpdateOne 
 	return _u.SetRevokedByUserID(v.ID)
 }
 
+// AddAccessGrantDocumentIDs adds the "access_grant_documents" edge to the AccessGrantDocument entity by IDs.
+func (_u *AccessGrantUpdateOne) AddAccessGrantDocumentIDs(ids ...string) *AccessGrantUpdateOne {
+	_u.mutation.AddAccessGrantDocumentIDs(ids...)
+	return _u
+}
+
+// AddAccessGrantDocuments adds the "access_grant_documents" edges to the AccessGrantDocument entity.
+func (_u *AccessGrantUpdateOne) AddAccessGrantDocuments(v ...*AccessGrantDocument) *AccessGrantUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessGrantDocumentIDs(ids...)
+}
+
 // Mutation returns the AccessGrantMutation object of the builder.
 func (_u *AccessGrantUpdateOne) Mutation() *AccessGrantMutation {
 	return _u.mutation
@@ -1045,6 +1209,27 @@ func (_u *AccessGrantUpdateOne) ClearGrantedByUser() *AccessGrantUpdateOne {
 func (_u *AccessGrantUpdateOne) ClearRevokedByUser() *AccessGrantUpdateOne {
 	_u.mutation.ClearRevokedByUser()
 	return _u
+}
+
+// ClearAccessGrantDocuments clears all "access_grant_documents" edges to the AccessGrantDocument entity.
+func (_u *AccessGrantUpdateOne) ClearAccessGrantDocuments() *AccessGrantUpdateOne {
+	_u.mutation.ClearAccessGrantDocuments()
+	return _u
+}
+
+// RemoveAccessGrantDocumentIDs removes the "access_grant_documents" edge to AccessGrantDocument entities by IDs.
+func (_u *AccessGrantUpdateOne) RemoveAccessGrantDocumentIDs(ids ...string) *AccessGrantUpdateOne {
+	_u.mutation.RemoveAccessGrantDocumentIDs(ids...)
+	return _u
+}
+
+// RemoveAccessGrantDocuments removes "access_grant_documents" edges to AccessGrantDocument entities.
+func (_u *AccessGrantUpdateOne) RemoveAccessGrantDocuments(v ...*AccessGrantDocument) *AccessGrantUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessGrantDocumentIDs(ids...)
 }
 
 // Where appends a list predicates to the AccessGrantUpdate builder.
@@ -1223,6 +1408,12 @@ func (_u *AccessGrantUpdateOne) sqlSave(ctx context.Context) (_node *AccessGrant
 	if _u.mutation.GrantedAtCleared() {
 		_spec.ClearField(accessgrant.FieldGrantedAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.EmailVerifiedAt(); ok {
+		_spec.SetField(accessgrant.FieldEmailVerifiedAt, field.TypeTime, value)
+	}
+	if _u.mutation.EmailVerifiedAtCleared() {
+		_spec.ClearField(accessgrant.FieldEmailVerifiedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.AgreementSignedAt(); ok {
 		_spec.SetField(accessgrant.FieldAgreementSignedAt, field.TypeTime, value)
 	}
@@ -1252,6 +1443,13 @@ func (_u *AccessGrantUpdateOne) sqlSave(ctx context.Context) (_node *AccessGrant
 				IDSpec: sqlgraph.NewFieldSpec(trustcenterdoc.FieldID, field.TypeString),
 			},
 		}
+		createE := &AccessGrantDocumentCreate{config: _u.config, mutation: newAccessGrantDocumentMutation(_u.config, OpCreate)}
+		_ = createE.defaults()
+		_, specE := createE.createSpec()
+		edge.Target.Fields = specE.Fields
+		if specE.ID.Value != nil {
+			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
+		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
 	if nodes := _u.mutation.RemovedTrustCenterDocsIDs(); len(nodes) > 0 && !_u.mutation.TrustCenterDocsCleared() {
@@ -1268,6 +1466,13 @@ func (_u *AccessGrantUpdateOne) sqlSave(ctx context.Context) (_node *AccessGrant
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		createE := &AccessGrantDocumentCreate{config: _u.config, mutation: newAccessGrantDocumentMutation(_u.config, OpCreate)}
+		_ = createE.defaults()
+		_, specE := createE.createSpec()
+		edge.Target.Fields = specE.Fields
+		if specE.ID.Value != nil {
+			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
+		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
 	if nodes := _u.mutation.TrustCenterDocsIDs(); len(nodes) > 0 {
@@ -1283,6 +1488,13 @@ func (_u *AccessGrantUpdateOne) sqlSave(ctx context.Context) (_node *AccessGrant
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		createE := &AccessGrantDocumentCreate{config: _u.config, mutation: newAccessGrantDocumentMutation(_u.config, OpCreate)}
+		_ = createE.defaults()
+		_, specE := createE.createSpec()
+		edge.Target.Fields = specE.Fields
+		if specE.ID.Value != nil {
+			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
@@ -1337,6 +1549,51 @@ func (_u *AccessGrantUpdateOne) sqlSave(ctx context.Context) (_node *AccessGrant
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessGrantDocumentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   accessgrant.AccessGrantDocumentsTable,
+			Columns: []string{accessgrant.AccessGrantDocumentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrantdocument.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessGrantDocumentsIDs(); len(nodes) > 0 && !_u.mutation.AccessGrantDocumentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   accessgrant.AccessGrantDocumentsTable,
+			Columns: []string{accessgrant.AccessGrantDocumentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrantdocument.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessGrantDocumentsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   accessgrant.AccessGrantDocumentsTable,
+			Columns: []string{accessgrant.AccessGrantDocumentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrantdocument.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

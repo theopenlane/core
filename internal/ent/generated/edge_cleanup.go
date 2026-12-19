@@ -132,6 +132,13 @@ func AccessGrantEdgeCleanup(ctx context.Context, id string) error {
 	return nil
 }
 
+func AccessGrantDocumentEdgeCleanup(ctx context.Context, id string) error {
+	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
+	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
+
+	return nil
+}
+
 func ActionPlanEdgeCleanup(ctx context.Context, id string) error {
 	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
 	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
@@ -3543,6 +3550,7 @@ func WorkflowProposalEdgeCleanup(ctx context.Context, id string) error {
 func init() {
 	edgeCleanups["APIToken"] = APITokenEdgeCleanup
 	edgeCleanups["AccessGrant"] = AccessGrantEdgeCleanup
+	edgeCleanups["AccessGrantDocument"] = AccessGrantDocumentEdgeCleanup
 	edgeCleanups["ActionPlan"] = ActionPlanEdgeCleanup
 	edgeCleanups["Assessment"] = AssessmentEdgeCleanup
 	edgeCleanups["AssessmentPolicy"] = AssessmentPolicyEdgeCleanup

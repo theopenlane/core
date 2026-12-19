@@ -139,11 +139,9 @@ type trust_center_doc
     # tuples written before access grants existed, honoured until each one is converted to an access grant
     define nda_signed: nda_signed from parent
 
-    # a grant covers the document when it names the document, or when it covers all documents and the
-    # document is included in full access grants; both paths resolve through the document's own trust
-    # center, so a grant linked to a document of another trust center gives nothing
-    # both flags are only written while the document is protected: individually_grantable unless the
-    # document is limited to full access grants, full_grant_included unless it is excluded from them
+    # a grant covers the document when it names it, or when it covers all documents and the document is
+    # included in full access; both resolve through the document's own trust center
+    # the flags are only written while the document is protected, full_grant_included only when it is approved automatically
     define grant_parent: [access_grant]
     define individually_grantable: [user:*]
     define full_grant_included: [user:*]

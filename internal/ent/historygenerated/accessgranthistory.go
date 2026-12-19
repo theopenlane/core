@@ -61,8 +61,8 @@ type AccessGrantHistory struct {
 	GrantedAt *time.Time `json:"granted_at,omitempty"`
 	// ID of the user who approved the grant, empty when it was approved automatically
 	GrantedByUserID *string `json:"granted_by_user_id,omitempty"`
-	// whether the person must sign an agreement before the grant gives access
-	AgreementRequired bool `json:"agreement_required,omitempty"`
+	// when the person first proved control of the email address
+	EmailVerifiedAt *time.Time `json:"email_verified_at,omitempty"`
 	// when the person signed the agreement the grant requires
 	AgreementSignedAt *time.Time `json:"agreement_signed_at,omitempty"`
 	// when the grant was revoked
@@ -81,11 +81,9 @@ func (*AccessGrantHistory) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case accessgranthistory.FieldOperation:
 			values[i] = new(history.OpType)
-		case accessgranthistory.FieldAgreementRequired:
-			values[i] = new(sql.NullBool)
 		case accessgranthistory.FieldID, accessgranthistory.FieldRef, accessgranthistory.FieldCreatedBy, accessgranthistory.FieldUpdatedBy, accessgranthistory.FieldUpdatedByImpersonator, accessgranthistory.FieldDeletedBy, accessgranthistory.FieldOwnerID, accessgranthistory.FieldTrustCenterID, accessgranthistory.FieldEmail, accessgranthistory.FieldName, accessgranthistory.FieldCompanyName, accessgranthistory.FieldStatus, accessgranthistory.FieldScope, accessgranthistory.FieldApprovalMethod, accessgranthistory.FieldGrantedByUserID, accessgranthistory.FieldRevokedByUserID:
 			values[i] = new(sql.NullString)
-		case accessgranthistory.FieldHistoryTime, accessgranthistory.FieldCreatedAt, accessgranthistory.FieldUpdatedAt, accessgranthistory.FieldDeletedAt, accessgranthistory.FieldGrantedAt, accessgranthistory.FieldAgreementSignedAt, accessgranthistory.FieldRevokedAt, accessgranthistory.FieldExpiresAt:
+		case accessgranthistory.FieldHistoryTime, accessgranthistory.FieldCreatedAt, accessgranthistory.FieldUpdatedAt, accessgranthistory.FieldDeletedAt, accessgranthistory.FieldGrantedAt, accessgranthistory.FieldEmailVerifiedAt, accessgranthistory.FieldAgreementSignedAt, accessgranthistory.FieldRevokedAt, accessgranthistory.FieldExpiresAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -233,11 +231,12 @@ func (_m *AccessGrantHistory) assignValues(columns []string, values []any) error
 				_m.GrantedByUserID = new(string)
 				*_m.GrantedByUserID = value.String
 			}
-		case accessgranthistory.FieldAgreementRequired:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field agreement_required", values[i])
+		case accessgranthistory.FieldEmailVerifiedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field email_verified_at", values[i])
 			} else if value.Valid {
-				_m.AgreementRequired = value.Bool
+				_m.EmailVerifiedAt = new(time.Time)
+				*_m.EmailVerifiedAt = value.Time
 			}
 		case accessgranthistory.FieldAgreementSignedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -373,8 +372,10 @@ func (_m *AccessGrantHistory) String() string {
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
-	builder.WriteString("agreement_required=")
-	builder.WriteString(fmt.Sprintf("%v", _m.AgreementRequired))
+	if v := _m.EmailVerifiedAt; v != nil {
+		builder.WriteString("email_verified_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	if v := _m.AgreementSignedAt; v != nil {
 		builder.WriteString("agreement_signed_at=")

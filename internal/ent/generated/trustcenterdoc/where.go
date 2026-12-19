@@ -136,6 +136,11 @@ func WatermarkingEnabled(v bool) predicate.TrustCenterDoc {
 	return predicate.TrustCenterDoc(sql.FieldEQ(FieldWatermarkingEnabled, v))
 }
 
+// AgreementRequired applies equality check predicate on the "agreement_required" field. It's identical to AgreementRequiredEQ.
+func AgreementRequired(v bool) predicate.TrustCenterDoc {
+	return predicate.TrustCenterDoc(sql.FieldEQ(FieldAgreementRequired, v))
+}
+
 // StandardID applies equality check predicate on the "standard_id" field. It's identical to StandardIDEQ.
 func StandardID(v string) predicate.TrustCenterDoc {
 	return predicate.TrustCenterDoc(sql.FieldEQ(FieldStandardID, v))
@@ -1141,34 +1146,44 @@ func VisibilityNotNil() predicate.TrustCenterDoc {
 	return predicate.TrustCenterDoc(sql.FieldNotNull(FieldVisibility))
 }
 
-// AccessSettingEQ applies the EQ predicate on the "access_setting" field.
-func AccessSettingEQ(v enums.AccessSetting) predicate.TrustCenterDoc {
-	vc := v
-	return predicate.TrustCenterDoc(sql.FieldEQ(FieldAccessSetting, vc))
+// AgreementRequiredEQ applies the EQ predicate on the "agreement_required" field.
+func AgreementRequiredEQ(v bool) predicate.TrustCenterDoc {
+	return predicate.TrustCenterDoc(sql.FieldEQ(FieldAgreementRequired, v))
 }
 
-// AccessSettingNEQ applies the NEQ predicate on the "access_setting" field.
-func AccessSettingNEQ(v enums.AccessSetting) predicate.TrustCenterDoc {
-	vc := v
-	return predicate.TrustCenterDoc(sql.FieldNEQ(FieldAccessSetting, vc))
+// AgreementRequiredNEQ applies the NEQ predicate on the "agreement_required" field.
+func AgreementRequiredNEQ(v bool) predicate.TrustCenterDoc {
+	return predicate.TrustCenterDoc(sql.FieldNEQ(FieldAgreementRequired, v))
 }
 
-// AccessSettingIn applies the In predicate on the "access_setting" field.
-func AccessSettingIn(vs ...enums.AccessSetting) predicate.TrustCenterDoc {
+// ApprovalMethodEQ applies the EQ predicate on the "approval_method" field.
+func ApprovalMethodEQ(v enums.AccessGrantApprovalMethod) predicate.TrustCenterDoc {
+	vc := v
+	return predicate.TrustCenterDoc(sql.FieldEQ(FieldApprovalMethod, vc))
+}
+
+// ApprovalMethodNEQ applies the NEQ predicate on the "approval_method" field.
+func ApprovalMethodNEQ(v enums.AccessGrantApprovalMethod) predicate.TrustCenterDoc {
+	vc := v
+	return predicate.TrustCenterDoc(sql.FieldNEQ(FieldApprovalMethod, vc))
+}
+
+// ApprovalMethodIn applies the In predicate on the "approval_method" field.
+func ApprovalMethodIn(vs ...enums.AccessGrantApprovalMethod) predicate.TrustCenterDoc {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
 	}
-	return predicate.TrustCenterDoc(sql.FieldIn(FieldAccessSetting, v...))
+	return predicate.TrustCenterDoc(sql.FieldIn(FieldApprovalMethod, v...))
 }
 
-// AccessSettingNotIn applies the NotIn predicate on the "access_setting" field.
-func AccessSettingNotIn(vs ...enums.AccessSetting) predicate.TrustCenterDoc {
+// ApprovalMethodNotIn applies the NotIn predicate on the "approval_method" field.
+func ApprovalMethodNotIn(vs ...enums.AccessGrantApprovalMethod) predicate.TrustCenterDoc {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
 	}
-	return predicate.TrustCenterDoc(sql.FieldNotIn(FieldAccessSetting, v...))
+	return predicate.TrustCenterDoc(sql.FieldNotIn(FieldApprovalMethod, v...))
 }
 
 // StandardIDEQ applies the EQ predicate on the "standard_id" field.
@@ -1445,6 +1460,29 @@ func HasTrustCenterNdaRequests() predicate.TrustCenterDoc {
 func HasTrustCenterNdaRequestsWith(preds ...predicate.TrustCenterNDARequest) predicate.TrustCenterDoc {
 	return predicate.TrustCenterDoc(func(s *sql.Selector) {
 		step := newTrustCenterNdaRequestsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAccessGrantDocuments applies the HasEdge predicate on the "access_grant_documents" edge.
+func HasAccessGrantDocuments() predicate.TrustCenterDoc {
+	return predicate.TrustCenterDoc(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, AccessGrantDocumentsTable, AccessGrantDocumentsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAccessGrantDocumentsWith applies the HasEdge predicate on the "access_grant_documents" edge with a given conditions (other predicates).
+func HasAccessGrantDocumentsWith(preds ...predicate.AccessGrantDocument) predicate.TrustCenterDoc {
+	return predicate.TrustCenterDoc(func(s *sql.Selector) {
+		step := newAccessGrantDocumentsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

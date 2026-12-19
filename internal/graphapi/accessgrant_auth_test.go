@@ -39,9 +39,8 @@ func TestAccessGrantTokenAuthentication(t *testing.T) {
 	grantEmail := strings.ToLower(gofakeit.Email())
 
 	created, err := suite.Client.API.CreateAccessGrant(tcOrg.Owner.UserCtx, testclient.CreateAccessGrantInput{
-		Email:             grantEmail,
-		TrustCenterID:     &trustCenter.ID,
-		AgreementRequired: new(false),
+		Email:         grantEmail,
+		TrustCenterID: &trustCenter.ID,
 	})
 	assert.NilError(t, err)
 

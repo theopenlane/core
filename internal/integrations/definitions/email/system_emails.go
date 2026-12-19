@@ -199,7 +199,7 @@ type TrustCenterNDASignedEmail struct {
 	RecipientInfo
 	// OrgName is the organization whose NDA was signed; resolved from TrustCenterID when empty
 	OrgName string `json:"org_name,omitempty" jsonschema:"description=Organization name"`
-	// TrustCenterURL is the URL to the trust center; when empty the operation constructs it with an auth token from RequestID and TrustCenterID
+	// TrustCenterURL is the URL to the trust center; when empty the operation constructs it with an auth token from AccessGrantID and TrustCenterID
 	TrustCenterURL string `json:"trust_center_url,omitempty" jsonschema:"description=Trust center URL"`
 	// AccessGrantID is the access grant the auth token is issued for
 	AccessGrantID string `json:"access_grant_id,omitempty" jsonschema:"description=Access grant ID for token generation"`
@@ -220,7 +220,7 @@ type TrustCenterAuthEmail struct {
 	AccessGrantID string `json:"accessGrantId,omitempty" jsonschema:"description=Access grant ID for token generation"`
 	// TrustCenterID is the trust center identifier used for URL construction
 	TrustCenterID string `json:"trustCenterId,omitempty" jsonschema:"description=Trust center ID for URL construction"`
-	// AuthURL is the authentication URL for trust center access; when empty the operation constructs it from RequestID and TrustCenterID
+	// AuthURL is the authentication URL for trust center access; when empty the operation constructs it from AccessGrantID and TrustCenterID
 	AuthURL string `json:"authUrl,omitempty" jsonschema:"description=Trust center auth URL"`
 }
 

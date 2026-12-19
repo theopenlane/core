@@ -11,8 +11,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
 )
 
-// setAccessGrantStatus approves or revokes an access grant; the access grant hook records who did it
-// and when, and writes or removes the tuples that give the grantee access
+// setAccessGrantStatus approves or revokes an access grant
 func (r *mutationResolver) setAccessGrantStatus(ctx context.Context, id string, status enums.AccessGrantStatus) (*model.AccessGrantUpdatePayload, error) {
 	res, err := withTransactionalMutation(ctx).AccessGrant.Get(ctx, id)
 	if err != nil {

@@ -54,34 +54,6 @@ type APITokenUpdatePayload struct {
 	APIToken *generated.APIToken `json:"apiToken"`
 }
 
-// Return response for createBulkAccessGrant mutation
-type AccessGrantBulkCreatePayload struct {
-	// Created accessGrants
-	AccessGrants []*generated.AccessGrant `json:"accessGrants,omitempty"`
-}
-
-// Return response for deleteBulkAccessGrant mutation
-type AccessGrantBulkDeletePayload struct {
-	// Deleted accessGrant IDs
-	DeletedIDs []string `json:"deletedIDs"`
-	// Error returned when the bulk delete is only partially applied
-	Error *string `json:"error,omitempty"`
-	// IDs of accessGrants that were not deleted
-	NotDeletedIDs []string `json:"notDeletedIDs,omitempty"`
-}
-
-// Return response for updateBulkAccessGrant mutation
-type AccessGrantBulkUpdatePayload struct {
-	// Updated accessGrants
-	AccessGrants []*generated.AccessGrant `json:"accessGrants,omitempty"`
-	// IDs of the updated accessGrants
-	UpdatedIDs []string `json:"updatedIDs,omitempty"`
-	// IDs that were not updated
-	NotUpdatedIDs []string `json:"notUpdatedIDs"`
-	// Error message when the bulk update did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
 // Return response for createAccessGrant mutation
 type AccessGrantCreatePayload struct {
 	// Created accessGrant

@@ -15,7 +15,6 @@ const maxJoinIndexNameLen = 63
 // joinTables are the m2m join tables ent generates from the edges in the schema
 // ent has no schema level api for indexing them, so they are amended below instead
 var joinTables = map[string]bool{
-	"access_grant_trust_center_docs":             true,
 	"action_plan_integration_runs":               true,
 	"action_plan_blocked_groups":                 true,
 	"action_plan_editors":                        true,

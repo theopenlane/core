@@ -76,7 +76,7 @@ var (
 		{Name: "scope", Type: field.TypeEnum, Enums: []string{"ALL", "SELECTED"}, Default: "ALL"},
 		{Name: "approval_method", Type: field.TypeEnum, Nullable: true, Enums: []string{"MANUAL", "AUTOMATIC"}},
 		{Name: "granted_at", Type: field.TypeTime, Nullable: true},
-		{Name: "agreement_required", Type: field.TypeBool, Default: false},
+		{Name: "email_verified_at", Type: field.TypeTime, Nullable: true},
 		{Name: "agreement_signed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revoked_at", Type: field.TypeTime, Nullable: true},
 		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
@@ -139,6 +139,79 @@ var (
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
+			},
+		},
+	}
+	// AccessGrantDocumentsColumns holds the columns for the "access_grant_documents" table.
+	AccessGrantDocumentsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "ACTIVE", "REVOKED"}, Default: "PENDING"},
+		{Name: "requested_at", Type: field.TypeTime},
+		{Name: "approved_at", Type: field.TypeTime, Nullable: true},
+		{Name: "approval_method", Type: field.TypeEnum, Nullable: true, Enums: []string{"MANUAL", "AUTOMATIC"}},
+		{Name: "granted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "revoked_at", Type: field.TypeTime, Nullable: true},
+		{Name: "access_grant_id", Type: field.TypeString},
+		{Name: "trust_center_doc_id", Type: field.TypeString},
+		{Name: "granted_by_user_id", Type: field.TypeString, Nullable: true},
+		{Name: "revoked_by_user_id", Type: field.TypeString, Nullable: true},
+	}
+	// AccessGrantDocumentsTable holds the schema information for the "access_grant_documents" table.
+	AccessGrantDocumentsTable = &schema.Table{
+		Name:       "access_grant_documents",
+		Columns:    AccessGrantDocumentsColumns,
+		PrimaryKey: []*schema.Column{AccessGrantDocumentsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "access_grant_documents_access_grants_access_grant",
+				Columns:    []*schema.Column{AccessGrantDocumentsColumns[12]},
+				RefColumns: []*schema.Column{AccessGrantsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "access_grant_documents_trust_center_docs_trust_center_doc",
+				Columns:    []*schema.Column{AccessGrantDocumentsColumns[13]},
+				RefColumns: []*schema.Column{TrustCenterDocsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "access_grant_documents_users_granted_by_user",
+				Columns:    []*schema.Column{AccessGrantDocumentsColumns[14]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "access_grant_documents_users_revoked_by_user",
+				Columns:    []*schema.Column{AccessGrantDocumentsColumns[15]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "access_grant_document_trust_center_doc_id_idx",
+				Unique:  false,
+				Columns: []*schema.Column{AccessGrantDocumentsColumns[13]},
+			},
+			{
+				Name:    "access_grant_document_granted_by_user_id_idx",
+				Unique:  false,
+				Columns: []*schema.Column{AccessGrantDocumentsColumns[14]},
+			},
+			{
+				Name:    "access_grant_document_revoked_by_user_id_idx",
+				Unique:  false,
+				Columns: []*schema.Column{AccessGrantDocumentsColumns[15]},
+			},
+			{
+				Name:    "accessgrantdocument_access_grant_id_trust_center_doc_id",
+				Unique:  true,
+				Columns: []*schema.Column{AccessGrantDocumentsColumns[12], AccessGrantDocumentsColumns[13]},
 			},
 		},
 	}
@@ -9694,7 +9767,8 @@ var (
 		{Name: "watermarking_enabled", Type: field.TypeBool, Nullable: true},
 		{Name: "watermark_status", Type: field.TypeEnum, Nullable: true, Enums: []string{"PENDING", "IN_PROGRESS", "SUCCESS", "FAILED", "DISABLED"}, Default: "PENDING"},
 		{Name: "visibility", Type: field.TypeEnum, Nullable: true, Enums: []string{"PUBLICLY_VISIBLE", "PROTECTED", "NOT_VISIBLE"}, Default: "NOT_VISIBLE"},
-		{Name: "access_setting", Type: field.TypeEnum, Enums: []string{"ALL_GRANTS", "INDIVIDUAL_ONLY", "FULL_ONLY"}, Default: "ALL_GRANTS"},
+		{Name: "agreement_required", Type: field.TypeBool, Default: true},
+		{Name: "approval_method", Type: field.TypeEnum, Enums: []string{"MANUAL", "AUTOMATIC"}, Default: "AUTOMATIC"},
 		{Name: "standard_id", Type: field.TypeString, Nullable: true},
 		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
 		{Name: "trust_center_doc_kind_id", Type: field.TypeString, Nullable: true},
@@ -9709,31 +9783,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "trust_center_docs_standards_trust_center_docs",
-				Columns:    []*schema.Column{TrustCenterDocsColumns[15]},
+				Columns:    []*schema.Column{TrustCenterDocsColumns[16]},
 				RefColumns: []*schema.Column{StandardsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_docs_trust_centers_trust_center_docs",
-				Columns:    []*schema.Column{TrustCenterDocsColumns[16]},
+				Columns:    []*schema.Column{TrustCenterDocsColumns[17]},
 				RefColumns: []*schema.Column{TrustCentersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_docs_custom_type_enums_trust_center_doc_kind",
-				Columns:    []*schema.Column{TrustCenterDocsColumns[17]},
+				Columns:    []*schema.Column{TrustCenterDocsColumns[18]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_docs_files_file",
-				Columns:    []*schema.Column{TrustCenterDocsColumns[18]},
+				Columns:    []*schema.Column{TrustCenterDocsColumns[19]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_docs_files_original_file",
-				Columns:    []*schema.Column{TrustCenterDocsColumns[19]},
+				Columns:    []*schema.Column{TrustCenterDocsColumns[20]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -9742,22 +9816,22 @@ var (
 			{
 				Name:    "trust_center_doc_trust_center_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterDocsColumns[16]},
+				Columns: []*schema.Column{TrustCenterDocsColumns[17]},
 			},
 			{
 				Name:    "trust_center_doc_standard_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterDocsColumns[15]},
+				Columns: []*schema.Column{TrustCenterDocsColumns[16]},
 			},
 			{
 				Name:    "trust_center_doc_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterDocsColumns[18]},
+				Columns: []*schema.Column{TrustCenterDocsColumns[19]},
 			},
 			{
 				Name:    "trust_center_doc_original_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterDocsColumns[19]},
+				Columns: []*schema.Column{TrustCenterDocsColumns[20]},
 			},
 		},
 	}
@@ -10010,6 +10084,7 @@ var (
 		{Name: "allow_subscribers", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "notify_subscribers_on_subprocessor_change", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "subprocessors_notified_at", Type: field.TypeTime, Nullable: true},
+		{Name: "access_approval_rules", Type: field.TypeJSON, Nullable: true},
 		{Name: "status_page_url", Type: field.TypeString, Nullable: true, Size: 2048},
 		{Name: "noindex_default_domain", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "enable_auto_approval", Type: field.TypeBool, Nullable: true},
@@ -10019,6 +10094,7 @@ var (
 		{Name: "favicon_local_file_id", Type: field.TypeString, Nullable: true},
 		{Name: "hero_image_local_file_id", Type: field.TypeString, Nullable: true},
 		{Name: "nda_approver_group_id", Type: field.TypeString, Nullable: true},
+		{Name: "access_approver_group_id", Type: field.TypeString, Nullable: true},
 	}
 	// TrustCenterSettingsTable holds the schema information for the "trust_center_settings" table.
 	TrustCenterSettingsTable = &schema.Table{
@@ -10028,25 +10104,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "trust_center_settings_files_logo_file",
-				Columns:    []*schema.Column{TrustCenterSettingsColumns[36]},
-				RefColumns: []*schema.Column{FilesColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "trust_center_settings_files_favicon_file",
 				Columns:    []*schema.Column{TrustCenterSettingsColumns[37]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "trust_center_settings_files_hero_image_file",
+				Symbol:     "trust_center_settings_files_favicon_file",
 				Columns:    []*schema.Column{TrustCenterSettingsColumns[38]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "trust_center_settings_groups_nda_approver_group",
+				Symbol:     "trust_center_settings_files_hero_image_file",
 				Columns:    []*schema.Column{TrustCenterSettingsColumns[39]},
+				RefColumns: []*schema.Column{FilesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "trust_center_settings_groups_nda_approver_group",
+				Columns:    []*schema.Column{TrustCenterSettingsColumns[40]},
+				RefColumns: []*schema.Column{GroupsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "trust_center_settings_groups_access_approver_group",
+				Columns:    []*schema.Column{TrustCenterSettingsColumns[41]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -10055,22 +10137,27 @@ var (
 			{
 				Name:    "trust_center_setting_logo_local_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[36]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[37]},
 			},
 			{
 				Name:    "trust_center_setting_favicon_local_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[37]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[38]},
 			},
 			{
 				Name:    "trust_center_setting_hero_image_local_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[38]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[39]},
 			},
 			{
 				Name:    "trust_center_setting_nda_approver_group_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[39]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[40]},
+			},
+			{
+				Name:    "trust_center_setting_access_approver_group_id_idx",
+				Unique:  false,
+				Columns: []*schema.Column{TrustCenterSettingsColumns[41]},
 			},
 			{
 				Name:    "trustcentersetting_trust_center_id_environment",
@@ -11828,31 +11915,6 @@ var (
 				Annotation: &entsql.IndexAnnotation{
 					Where: "((state)::text = ANY ((ARRAY['DRAFT'::character varying, 'SUBMITTED'::character varying])::text[]))",
 				},
-			},
-		},
-	}
-	// AccessGrantTrustCenterDocsColumns holds the columns for the "access_grant_trust_center_docs" table.
-	AccessGrantTrustCenterDocsColumns = []*schema.Column{
-		{Name: "access_grant_id", Type: field.TypeString},
-		{Name: "trust_center_doc_id", Type: field.TypeString},
-	}
-	// AccessGrantTrustCenterDocsTable holds the schema information for the "access_grant_trust_center_docs" table.
-	AccessGrantTrustCenterDocsTable = &schema.Table{
-		Name:       "access_grant_trust_center_docs",
-		Columns:    AccessGrantTrustCenterDocsColumns,
-		PrimaryKey: []*schema.Column{AccessGrantTrustCenterDocsColumns[0], AccessGrantTrustCenterDocsColumns[1]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "access_grant_trust_center_docs_access_grant_id",
-				Columns:    []*schema.Column{AccessGrantTrustCenterDocsColumns[0]},
-				RefColumns: []*schema.Column{AccessGrantsColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-			{
-				Symbol:     "access_grant_trust_center_docs_trust_center_doc_id",
-				Columns:    []*schema.Column{AccessGrantTrustCenterDocsColumns[1]},
-				RefColumns: []*schema.Column{TrustCenterDocsColumns[0]},
-				OnDelete:   schema.Cascade,
 			},
 		},
 	}
@@ -17860,6 +17922,7 @@ var (
 	Tables = []*schema.Table{
 		APITokensTable,
 		AccessGrantsTable,
+		AccessGrantDocumentsTable,
 		ActionPlansTable,
 		AssessmentsTable,
 		AssessmentPoliciesTable,
@@ -17967,7 +18030,6 @@ var (
 		WorkflowInstancesTable,
 		WorkflowObjectRefsTable,
 		WorkflowProposalsTable,
-		AccessGrantTrustCenterDocsTable,
 		ActionPlanIntegrationRunsTable,
 		ActionPlanBlockedGroupsTable,
 		ActionPlanEditorsTable,
@@ -18217,6 +18279,10 @@ func init() {
 	AccessGrantsTable.ForeignKeys[1].RefTable = UsersTable
 	AccessGrantsTable.ForeignKeys[2].RefTable = OrganizationsTable
 	AccessGrantsTable.ForeignKeys[3].RefTable = TrustCentersTable
+	AccessGrantDocumentsTable.ForeignKeys[0].RefTable = AccessGrantsTable
+	AccessGrantDocumentsTable.ForeignKeys[1].RefTable = TrustCenterDocsTable
+	AccessGrantDocumentsTable.ForeignKeys[2].RefTable = UsersTable
+	AccessGrantDocumentsTable.ForeignKeys[3].RefTable = UsersTable
 	ActionPlansTable.ForeignKeys[0].RefTable = GroupsTable
 	ActionPlansTable.ForeignKeys[1].RefTable = GroupsTable
 	ActionPlansTable.ForeignKeys[2].RefTable = CustomTypeEnumsTable
@@ -18799,6 +18865,7 @@ func init() {
 	TrustCenterSettingsTable.ForeignKeys[1].RefTable = FilesTable
 	TrustCenterSettingsTable.ForeignKeys[2].RefTable = FilesTable
 	TrustCenterSettingsTable.ForeignKeys[3].RefTable = GroupsTable
+	TrustCenterSettingsTable.ForeignKeys[4].RefTable = GroupsTable
 	TrustCenterSubprocessorsTable.ForeignKeys[0].RefTable = SubprocessorsTable
 	TrustCenterSubprocessorsTable.ForeignKeys[1].RefTable = TrustCentersTable
 	TrustCenterSubprocessorsTable.ForeignKeys[2].RefTable = CustomTypeEnumsTable
@@ -18894,8 +18961,6 @@ func init() {
 	WorkflowProposalsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	WorkflowProposalsTable.ForeignKeys[1].RefTable = WorkflowObjectRefsTable
 	WorkflowProposalsTable.ForeignKeys[2].RefTable = UsersTable
-	AccessGrantTrustCenterDocsTable.ForeignKeys[0].RefTable = AccessGrantsTable
-	AccessGrantTrustCenterDocsTable.ForeignKeys[1].RefTable = TrustCenterDocsTable
 	ActionPlanIntegrationRunsTable.ForeignKeys[0].RefTable = ActionPlansTable
 	ActionPlanIntegrationRunsTable.ForeignKeys[1].RefTable = IntegrationRunsTable
 	ActionPlanBlockedGroupsTable.ForeignKeys[0].RefTable = ActionPlansTable

@@ -13,6 +13,9 @@ func (c *Client) WithHistory() {
 	for _, hook := range history.Hooks[*AccessGrantMutation]() {
 		c.AccessGrant.Use(hook)
 	}
+	for _, hook := range history.Hooks[*AccessGrantDocumentMutation]() {
+		c.AccessGrantDocument.Use(hook)
+	}
 	for _, hook := range history.Hooks[*ActionPlanMutation]() {
 		c.ActionPlan.Use(hook)
 	}

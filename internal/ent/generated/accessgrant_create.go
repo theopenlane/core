@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
@@ -255,16 +256,16 @@ func (_c *AccessGrantCreate) SetNillableGrantedByUserID(v *string) *AccessGrantC
 	return _c
 }
 
-// SetAgreementRequired sets the "agreement_required" field.
-func (_c *AccessGrantCreate) SetAgreementRequired(v bool) *AccessGrantCreate {
-	_c.mutation.SetAgreementRequired(v)
+// SetEmailVerifiedAt sets the "email_verified_at" field.
+func (_c *AccessGrantCreate) SetEmailVerifiedAt(v time.Time) *AccessGrantCreate {
+	_c.mutation.SetEmailVerifiedAt(v)
 	return _c
 }
 
-// SetNillableAgreementRequired sets the "agreement_required" field if the given value is not nil.
-func (_c *AccessGrantCreate) SetNillableAgreementRequired(v *bool) *AccessGrantCreate {
+// SetNillableEmailVerifiedAt sets the "email_verified_at" field if the given value is not nil.
+func (_c *AccessGrantCreate) SetNillableEmailVerifiedAt(v *time.Time) *AccessGrantCreate {
 	if v != nil {
-		_c.SetAgreementRequired(*v)
+		_c.SetEmailVerifiedAt(*v)
 	}
 	return _c
 }
@@ -374,6 +375,21 @@ func (_c *AccessGrantCreate) SetRevokedByUser(v *User) *AccessGrantCreate {
 	return _c.SetRevokedByUserID(v.ID)
 }
 
+// AddAccessGrantDocumentIDs adds the "access_grant_documents" edge to the AccessGrantDocument entity by IDs.
+func (_c *AccessGrantCreate) AddAccessGrantDocumentIDs(ids ...string) *AccessGrantCreate {
+	_c.mutation.AddAccessGrantDocumentIDs(ids...)
+	return _c
+}
+
+// AddAccessGrantDocuments adds the "access_grant_documents" edges to the AccessGrantDocument entity.
+func (_c *AccessGrantCreate) AddAccessGrantDocuments(v ...*AccessGrantDocument) *AccessGrantCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAccessGrantDocumentIDs(ids...)
+}
+
 // Mutation returns the AccessGrantMutation object of the builder.
 func (_c *AccessGrantCreate) Mutation() *AccessGrantMutation {
 	return _c.mutation
@@ -433,10 +449,6 @@ func (_c *AccessGrantCreate) defaults() error {
 		v := accessgrant.DefaultScope
 		_c.mutation.SetScope(v)
 	}
-	if _, ok := _c.mutation.AgreementRequired(); !ok {
-		v := accessgrant.DefaultAgreementRequired
-		_c.mutation.SetAgreementRequired(v)
-	}
 	if _, ok := _c.mutation.ID(); !ok {
 		if accessgrant.DefaultID == nil {
 			return fmt.Errorf("generated: uninitialized accessgrant.DefaultID (forgotten import generated/runtime?)")
@@ -487,9 +499,6 @@ func (_c *AccessGrantCreate) check() error {
 		if err := accessgrant.ApprovalMethodValidator(v); err != nil {
 			return &ValidationError{Name: "approval_method", err: fmt.Errorf(`generated: validator failed for field "AccessGrant.approval_method": %w`, err)}
 		}
-	}
-	if _, ok := _c.mutation.AgreementRequired(); !ok {
-		return &ValidationError{Name: "agreement_required", err: errors.New(`generated: missing required field "AccessGrant.agreement_required"`)}
 	}
 	return nil
 }
@@ -582,9 +591,9 @@ func (_c *AccessGrantCreate) createSpec() (*AccessGrant, *sqlgraph.CreateSpec) {
 		_spec.SetField(accessgrant.FieldGrantedAt, field.TypeTime, value)
 		_node.GrantedAt = &value
 	}
-	if value, ok := _c.mutation.AgreementRequired(); ok {
-		_spec.SetField(accessgrant.FieldAgreementRequired, field.TypeBool, value)
-		_node.AgreementRequired = value
+	if value, ok := _c.mutation.EmailVerifiedAt(); ok {
+		_spec.SetField(accessgrant.FieldEmailVerifiedAt, field.TypeTime, value)
+		_node.EmailVerifiedAt = &value
 	}
 	if value, ok := _c.mutation.AgreementSignedAt(); ok {
 		_spec.SetField(accessgrant.FieldAgreementSignedAt, field.TypeTime, value)
@@ -646,6 +655,13 @@ func (_c *AccessGrantCreate) createSpec() (*AccessGrant, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		createE := &AccessGrantDocumentCreate{config: _c.config, mutation: newAccessGrantDocumentMutation(_c.config, OpCreate)}
+		_ = createE.defaults()
+		_, specE := createE.createSpec()
+		edge.Target.Fields = specE.Fields
+		if specE.ID.Value != nil {
+			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.GrantedByUserIDs(); len(nodes) > 0 {
@@ -680,6 +696,22 @@ func (_c *AccessGrantCreate) createSpec() (*AccessGrant, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.RevokedByUserID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AccessGrantDocumentsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   accessgrant.AccessGrantDocumentsTable,
+			Columns: []string{accessgrant.AccessGrantDocumentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrantdocument.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

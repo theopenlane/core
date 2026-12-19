@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
@@ -301,16 +302,30 @@ func (_u *TrustCenterDocUpdate) ClearVisibility() *TrustCenterDocUpdate {
 	return _u
 }
 
-// SetAccessSetting sets the "access_setting" field.
-func (_u *TrustCenterDocUpdate) SetAccessSetting(v enums.AccessSetting) *TrustCenterDocUpdate {
-	_u.mutation.SetAccessSetting(v)
+// SetAgreementRequired sets the "agreement_required" field.
+func (_u *TrustCenterDocUpdate) SetAgreementRequired(v bool) *TrustCenterDocUpdate {
+	_u.mutation.SetAgreementRequired(v)
 	return _u
 }
 
-// SetNillableAccessSetting sets the "access_setting" field if the given value is not nil.
-func (_u *TrustCenterDocUpdate) SetNillableAccessSetting(v *enums.AccessSetting) *TrustCenterDocUpdate {
+// SetNillableAgreementRequired sets the "agreement_required" field if the given value is not nil.
+func (_u *TrustCenterDocUpdate) SetNillableAgreementRequired(v *bool) *TrustCenterDocUpdate {
 	if v != nil {
-		_u.SetAccessSetting(*v)
+		_u.SetAgreementRequired(*v)
+	}
+	return _u
+}
+
+// SetApprovalMethod sets the "approval_method" field.
+func (_u *TrustCenterDocUpdate) SetApprovalMethod(v enums.AccessGrantApprovalMethod) *TrustCenterDocUpdate {
+	_u.mutation.SetApprovalMethod(v)
+	return _u
+}
+
+// SetNillableApprovalMethod sets the "approval_method" field if the given value is not nil.
+func (_u *TrustCenterDocUpdate) SetNillableApprovalMethod(v *enums.AccessGrantApprovalMethod) *TrustCenterDocUpdate {
+	if v != nil {
+		_u.SetApprovalMethod(*v)
 	}
 	return _u
 }
@@ -413,6 +428,21 @@ func (_u *TrustCenterDocUpdate) AddTrustCenterNdaRequests(v ...*TrustCenterNDARe
 		ids[i] = v[i].ID
 	}
 	return _u.AddTrustCenterNdaRequestIDs(ids...)
+}
+
+// AddAccessGrantDocumentIDs adds the "access_grant_documents" edge to the AccessGrantDocument entity by IDs.
+func (_u *TrustCenterDocUpdate) AddAccessGrantDocumentIDs(ids ...string) *TrustCenterDocUpdate {
+	_u.mutation.AddAccessGrantDocumentIDs(ids...)
+	return _u
+}
+
+// AddAccessGrantDocuments adds the "access_grant_documents" edges to the AccessGrantDocument entity.
+func (_u *TrustCenterDocUpdate) AddAccessGrantDocuments(v ...*AccessGrantDocument) *TrustCenterDocUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessGrantDocumentIDs(ids...)
 }
 
 // Mutation returns the TrustCenterDocMutation object of the builder.
@@ -528,6 +558,27 @@ func (_u *TrustCenterDocUpdate) RemoveTrustCenterNdaRequests(v ...*TrustCenterND
 	return _u.RemoveTrustCenterNdaRequestIDs(ids...)
 }
 
+// ClearAccessGrantDocuments clears all "access_grant_documents" edges to the AccessGrantDocument entity.
+func (_u *TrustCenterDocUpdate) ClearAccessGrantDocuments() *TrustCenterDocUpdate {
+	_u.mutation.ClearAccessGrantDocuments()
+	return _u
+}
+
+// RemoveAccessGrantDocumentIDs removes the "access_grant_documents" edge to AccessGrantDocument entities by IDs.
+func (_u *TrustCenterDocUpdate) RemoveAccessGrantDocumentIDs(ids ...string) *TrustCenterDocUpdate {
+	_u.mutation.RemoveAccessGrantDocumentIDs(ids...)
+	return _u
+}
+
+// RemoveAccessGrantDocuments removes "access_grant_documents" edges to AccessGrantDocument entities.
+func (_u *TrustCenterDocUpdate) RemoveAccessGrantDocuments(v ...*AccessGrantDocument) *TrustCenterDocUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessGrantDocumentIDs(ids...)
+}
+
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *TrustCenterDocUpdate) Save(ctx context.Context) (int, error) {
 	if err := _u.defaults(); err != nil {
@@ -587,9 +638,9 @@ func (_u *TrustCenterDocUpdate) check() error {
 			return &ValidationError{Name: "visibility", err: fmt.Errorf(`generated: validator failed for field "TrustCenterDoc.visibility": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.AccessSetting(); ok {
-		if err := trustcenterdoc.AccessSettingValidator(v); err != nil {
-			return &ValidationError{Name: "access_setting", err: fmt.Errorf(`generated: validator failed for field "TrustCenterDoc.access_setting": %w`, err)}
+	if v, ok := _u.mutation.ApprovalMethod(); ok {
+		if err := trustcenterdoc.ApprovalMethodValidator(v); err != nil {
+			return &ValidationError{Name: "approval_method", err: fmt.Errorf(`generated: validator failed for field "TrustCenterDoc.approval_method": %w`, err)}
 		}
 	}
 	return nil
@@ -687,8 +738,11 @@ func (_u *TrustCenterDocUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if _u.mutation.VisibilityCleared() {
 		_spec.ClearField(trustcenterdoc.FieldVisibility, field.TypeEnum)
 	}
-	if value, ok := _u.mutation.AccessSetting(); ok {
-		_spec.SetField(trustcenterdoc.FieldAccessSetting, field.TypeEnum, value)
+	if value, ok := _u.mutation.AgreementRequired(); ok {
+		_spec.SetField(trustcenterdoc.FieldAgreementRequired, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.ApprovalMethod(); ok {
+		_spec.SetField(trustcenterdoc.FieldApprovalMethod, field.TypeEnum, value)
 	}
 	if _u.mutation.TrustCenterDocKindCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -907,6 +961,13 @@ func (_u *TrustCenterDocUpdate) sqlSave(ctx context.Context) (_node int, err err
 				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
 			},
 		}
+		createE := &AccessGrantDocumentCreate{config: _u.config, mutation: newAccessGrantDocumentMutation(_u.config, OpCreate)}
+		_ = createE.defaults()
+		_, specE := createE.createSpec()
+		edge.Target.Fields = specE.Fields
+		if specE.ID.Value != nil {
+			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
+		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
 	if nodes := _u.mutation.RemovedAccessGrantsIDs(); len(nodes) > 0 && !_u.mutation.AccessGrantsCleared() {
@@ -923,6 +984,13 @@ func (_u *TrustCenterDocUpdate) sqlSave(ctx context.Context) (_node int, err err
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		createE := &AccessGrantDocumentCreate{config: _u.config, mutation: newAccessGrantDocumentMutation(_u.config, OpCreate)}
+		_ = createE.defaults()
+		_, specE := createE.createSpec()
+		edge.Target.Fields = specE.Fields
+		if specE.ID.Value != nil {
+			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
+		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
 	if nodes := _u.mutation.AccessGrantsIDs(); len(nodes) > 0 {
@@ -938,6 +1006,13 @@ func (_u *TrustCenterDocUpdate) sqlSave(ctx context.Context) (_node int, err err
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		createE := &AccessGrantDocumentCreate{config: _u.config, mutation: newAccessGrantDocumentMutation(_u.config, OpCreate)}
+		_ = createE.defaults()
+		_, specE := createE.createSpec()
+		edge.Target.Fields = specE.Fields
+		if specE.ID.Value != nil {
+			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
@@ -979,6 +1054,51 @@ func (_u *TrustCenterDocUpdate) sqlSave(ctx context.Context) (_node int, err err
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trustcenterndarequest.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessGrantDocumentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   trustcenterdoc.AccessGrantDocumentsTable,
+			Columns: []string{trustcenterdoc.AccessGrantDocumentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrantdocument.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessGrantDocumentsIDs(); len(nodes) > 0 && !_u.mutation.AccessGrantDocumentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   trustcenterdoc.AccessGrantDocumentsTable,
+			Columns: []string{trustcenterdoc.AccessGrantDocumentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrantdocument.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessGrantDocumentsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   trustcenterdoc.AccessGrantDocumentsTable,
+			Columns: []string{trustcenterdoc.AccessGrantDocumentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrantdocument.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -1272,16 +1392,30 @@ func (_u *TrustCenterDocUpdateOne) ClearVisibility() *TrustCenterDocUpdateOne {
 	return _u
 }
 
-// SetAccessSetting sets the "access_setting" field.
-func (_u *TrustCenterDocUpdateOne) SetAccessSetting(v enums.AccessSetting) *TrustCenterDocUpdateOne {
-	_u.mutation.SetAccessSetting(v)
+// SetAgreementRequired sets the "agreement_required" field.
+func (_u *TrustCenterDocUpdateOne) SetAgreementRequired(v bool) *TrustCenterDocUpdateOne {
+	_u.mutation.SetAgreementRequired(v)
 	return _u
 }
 
-// SetNillableAccessSetting sets the "access_setting" field if the given value is not nil.
-func (_u *TrustCenterDocUpdateOne) SetNillableAccessSetting(v *enums.AccessSetting) *TrustCenterDocUpdateOne {
+// SetNillableAgreementRequired sets the "agreement_required" field if the given value is not nil.
+func (_u *TrustCenterDocUpdateOne) SetNillableAgreementRequired(v *bool) *TrustCenterDocUpdateOne {
 	if v != nil {
-		_u.SetAccessSetting(*v)
+		_u.SetAgreementRequired(*v)
+	}
+	return _u
+}
+
+// SetApprovalMethod sets the "approval_method" field.
+func (_u *TrustCenterDocUpdateOne) SetApprovalMethod(v enums.AccessGrantApprovalMethod) *TrustCenterDocUpdateOne {
+	_u.mutation.SetApprovalMethod(v)
+	return _u
+}
+
+// SetNillableApprovalMethod sets the "approval_method" field if the given value is not nil.
+func (_u *TrustCenterDocUpdateOne) SetNillableApprovalMethod(v *enums.AccessGrantApprovalMethod) *TrustCenterDocUpdateOne {
+	if v != nil {
+		_u.SetApprovalMethod(*v)
 	}
 	return _u
 }
@@ -1384,6 +1518,21 @@ func (_u *TrustCenterDocUpdateOne) AddTrustCenterNdaRequests(v ...*TrustCenterND
 		ids[i] = v[i].ID
 	}
 	return _u.AddTrustCenterNdaRequestIDs(ids...)
+}
+
+// AddAccessGrantDocumentIDs adds the "access_grant_documents" edge to the AccessGrantDocument entity by IDs.
+func (_u *TrustCenterDocUpdateOne) AddAccessGrantDocumentIDs(ids ...string) *TrustCenterDocUpdateOne {
+	_u.mutation.AddAccessGrantDocumentIDs(ids...)
+	return _u
+}
+
+// AddAccessGrantDocuments adds the "access_grant_documents" edges to the AccessGrantDocument entity.
+func (_u *TrustCenterDocUpdateOne) AddAccessGrantDocuments(v ...*AccessGrantDocument) *TrustCenterDocUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessGrantDocumentIDs(ids...)
 }
 
 // Mutation returns the TrustCenterDocMutation object of the builder.
@@ -1499,6 +1648,27 @@ func (_u *TrustCenterDocUpdateOne) RemoveTrustCenterNdaRequests(v ...*TrustCente
 	return _u.RemoveTrustCenterNdaRequestIDs(ids...)
 }
 
+// ClearAccessGrantDocuments clears all "access_grant_documents" edges to the AccessGrantDocument entity.
+func (_u *TrustCenterDocUpdateOne) ClearAccessGrantDocuments() *TrustCenterDocUpdateOne {
+	_u.mutation.ClearAccessGrantDocuments()
+	return _u
+}
+
+// RemoveAccessGrantDocumentIDs removes the "access_grant_documents" edge to AccessGrantDocument entities by IDs.
+func (_u *TrustCenterDocUpdateOne) RemoveAccessGrantDocumentIDs(ids ...string) *TrustCenterDocUpdateOne {
+	_u.mutation.RemoveAccessGrantDocumentIDs(ids...)
+	return _u
+}
+
+// RemoveAccessGrantDocuments removes "access_grant_documents" edges to AccessGrantDocument entities.
+func (_u *TrustCenterDocUpdateOne) RemoveAccessGrantDocuments(v ...*AccessGrantDocument) *TrustCenterDocUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessGrantDocumentIDs(ids...)
+}
+
 // Where appends a list predicates to the TrustCenterDocUpdate builder.
 func (_u *TrustCenterDocUpdateOne) Where(ps ...predicate.TrustCenterDoc) *TrustCenterDocUpdateOne {
 	_u.mutation.Where(ps...)
@@ -1571,9 +1741,9 @@ func (_u *TrustCenterDocUpdateOne) check() error {
 			return &ValidationError{Name: "visibility", err: fmt.Errorf(`generated: validator failed for field "TrustCenterDoc.visibility": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.AccessSetting(); ok {
-		if err := trustcenterdoc.AccessSettingValidator(v); err != nil {
-			return &ValidationError{Name: "access_setting", err: fmt.Errorf(`generated: validator failed for field "TrustCenterDoc.access_setting": %w`, err)}
+	if v, ok := _u.mutation.ApprovalMethod(); ok {
+		if err := trustcenterdoc.ApprovalMethodValidator(v); err != nil {
+			return &ValidationError{Name: "approval_method", err: fmt.Errorf(`generated: validator failed for field "TrustCenterDoc.approval_method": %w`, err)}
 		}
 	}
 	return nil
@@ -1688,8 +1858,11 @@ func (_u *TrustCenterDocUpdateOne) sqlSave(ctx context.Context) (_node *TrustCen
 	if _u.mutation.VisibilityCleared() {
 		_spec.ClearField(trustcenterdoc.FieldVisibility, field.TypeEnum)
 	}
-	if value, ok := _u.mutation.AccessSetting(); ok {
-		_spec.SetField(trustcenterdoc.FieldAccessSetting, field.TypeEnum, value)
+	if value, ok := _u.mutation.AgreementRequired(); ok {
+		_spec.SetField(trustcenterdoc.FieldAgreementRequired, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.ApprovalMethod(); ok {
+		_spec.SetField(trustcenterdoc.FieldApprovalMethod, field.TypeEnum, value)
 	}
 	if _u.mutation.TrustCenterDocKindCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1908,6 +2081,13 @@ func (_u *TrustCenterDocUpdateOne) sqlSave(ctx context.Context) (_node *TrustCen
 				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
 			},
 		}
+		createE := &AccessGrantDocumentCreate{config: _u.config, mutation: newAccessGrantDocumentMutation(_u.config, OpCreate)}
+		_ = createE.defaults()
+		_, specE := createE.createSpec()
+		edge.Target.Fields = specE.Fields
+		if specE.ID.Value != nil {
+			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
+		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
 	if nodes := _u.mutation.RemovedAccessGrantsIDs(); len(nodes) > 0 && !_u.mutation.AccessGrantsCleared() {
@@ -1924,6 +2104,13 @@ func (_u *TrustCenterDocUpdateOne) sqlSave(ctx context.Context) (_node *TrustCen
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		createE := &AccessGrantDocumentCreate{config: _u.config, mutation: newAccessGrantDocumentMutation(_u.config, OpCreate)}
+		_ = createE.defaults()
+		_, specE := createE.createSpec()
+		edge.Target.Fields = specE.Fields
+		if specE.ID.Value != nil {
+			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
+		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
 	if nodes := _u.mutation.AccessGrantsIDs(); len(nodes) > 0 {
@@ -1939,6 +2126,13 @@ func (_u *TrustCenterDocUpdateOne) sqlSave(ctx context.Context) (_node *TrustCen
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		createE := &AccessGrantDocumentCreate{config: _u.config, mutation: newAccessGrantDocumentMutation(_u.config, OpCreate)}
+		_ = createE.defaults()
+		_, specE := createE.createSpec()
+		edge.Target.Fields = specE.Fields
+		if specE.ID.Value != nil {
+			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
@@ -1980,6 +2174,51 @@ func (_u *TrustCenterDocUpdateOne) sqlSave(ctx context.Context) (_node *TrustCen
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trustcenterndarequest.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessGrantDocumentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   trustcenterdoc.AccessGrantDocumentsTable,
+			Columns: []string{trustcenterdoc.AccessGrantDocumentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrantdocument.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessGrantDocumentsIDs(); len(nodes) > 0 && !_u.mutation.AccessGrantDocumentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   trustcenterdoc.AccessGrantDocumentsTable,
+			Columns: []string{trustcenterdoc.AccessGrantDocumentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrantdocument.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessGrantDocumentsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   trustcenterdoc.AccessGrantDocumentsTable,
+			Columns: []string{trustcenterdoc.AccessGrantDocumentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrantdocument.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

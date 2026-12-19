@@ -293,8 +293,8 @@ type AccessGrant struct {
 	GrantedAt *time.Time `json:"grantedAt,omitempty"`
 	// ID of the user who approved the grant, empty when it was approved automatically
 	GrantedByUserID *string `json:"grantedByUserID,omitempty"`
-	// whether the person must sign an agreement before the grant gives access
-	AgreementRequired bool `json:"agreementRequired"`
+	// when the person first proved control of the email address
+	EmailVerifiedAt *time.Time `json:"emailVerifiedAt,omitempty"`
 	// when the person signed the agreement the grant requires
 	AgreementSignedAt *time.Time `json:"agreementSignedAt,omitempty"`
 	// when the grant was revoked
@@ -302,43 +302,16 @@ type AccessGrant struct {
 	// ID of the user who revoked the grant
 	RevokedByUserID *string `json:"revokedByUserID,omitempty"`
 	// when the grant stops giving access, empty for no expiry
-	ExpiresAt       *time.Time                `json:"expiresAt,omitempty"`
-	Owner           *Organization             `json:"owner,omitempty"`
-	TrustCenter     *TrustCenter              `json:"trustCenter,omitempty"`
-	TrustCenterDocs *TrustCenterDocConnection `json:"trustCenterDocs"`
-	GrantedByUser   *User                     `json:"grantedByUser,omitempty"`
-	RevokedByUser   *User                     `json:"revokedByUser,omitempty"`
+	ExpiresAt            *time.Time                     `json:"expiresAt,omitempty"`
+	Owner                *Organization                  `json:"owner,omitempty"`
+	TrustCenter          *TrustCenter                   `json:"trustCenter,omitempty"`
+	TrustCenterDocs      *TrustCenterDocConnection      `json:"trustCenterDocs"`
+	GrantedByUser        *User                          `json:"grantedByUser,omitempty"`
+	RevokedByUser        *User                          `json:"revokedByUser,omitempty"`
+	AccessGrantDocuments *AccessGrantDocumentConnection `json:"accessGrantDocuments"`
 }
 
 func (AccessGrant) IsNode() {}
-
-// Return response for createBulkAccessGrant mutation
-type AccessGrantBulkCreatePayload struct {
-	// Created accessGrants
-	AccessGrants []*AccessGrant `json:"accessGrants,omitempty"`
-}
-
-// Return response for deleteBulkAccessGrant mutation
-type AccessGrantBulkDeletePayload struct {
-	// Deleted accessGrant IDs
-	DeletedIDs []string `json:"deletedIDs"`
-	// Error returned when the bulk delete is only partially applied
-	Error *string `json:"error,omitempty"`
-	// IDs of accessGrants that were not deleted
-	NotDeletedIDs []string `json:"notDeletedIDs,omitempty"`
-}
-
-// Return response for updateBulkAccessGrant mutation
-type AccessGrantBulkUpdatePayload struct {
-	// Updated accessGrants
-	AccessGrants []*AccessGrant `json:"accessGrants,omitempty"`
-	// IDs of the updated accessGrants
-	UpdatedIDs []string `json:"updatedIDs,omitempty"`
-	// IDs that were not updated
-	NotUpdatedIDs []string `json:"notUpdatedIDs"`
-	// Error message when the bulk update did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
 
 // A connection to a list of items.
 type AccessGrantConnection struct {
@@ -360,6 +333,177 @@ type AccessGrantCreatePayload struct {
 type AccessGrantDeletePayload struct {
 	// Deleted accessGrant ID
 	DeletedID string `json:"deletedID"`
+}
+
+type AccessGrantDocument struct {
+	ID        string     `json:"id"`
+	CreatedAt *time.Time `json:"createdAt,omitempty"`
+	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+	CreatedBy *string    `json:"createdBy,omitempty"`
+	UpdatedBy *string    `json:"updatedBy,omitempty"`
+	// the real user acting through an impersonation session when the record was last mutated, if any
+	UpdatedByImpersonator *string `json:"updatedByImpersonator,omitempty"`
+	// the access grant that names the document
+	AccessGrantID string `json:"accessGrantID"`
+	// the document the access grant names
+	TrustCenterDocID string `json:"trustCenterDocID"`
+	// whether the access grant gives access to the document
+	Status enums.AccessGrantStatus `json:"status"`
+	// when the document was added to the access grant
+	RequestedAt time.Time `json:"requestedAt"`
+	// when the document was approved for the access grant, which can be before it gives access
+	ApprovedAt *time.Time `json:"approvedAt,omitempty"`
+	// how the document was approved for the access grant
+	ApprovalMethod *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty"`
+	// the user who approved the document for the access grant, empty when it was approved automatically
+	GrantedByUserID *string `json:"grantedByUserID,omitempty"`
+	// when the access grant began giving access to the document
+	GrantedAt *time.Time `json:"grantedAt,omitempty"`
+	// when access to the document was revoked or declined
+	RevokedAt *time.Time `json:"revokedAt,omitempty"`
+	// the user who revoked or declined access to the document
+	RevokedByUserID *string         `json:"revokedByUserID,omitempty"`
+	AccessGrant     *AccessGrant    `json:"accessGrant"`
+	TrustCenterDoc  *TrustCenterDoc `json:"trustCenterDoc"`
+	GrantedByUser   *User           `json:"grantedByUser,omitempty"`
+	RevokedByUser   *User           `json:"revokedByUser,omitempty"`
+}
+
+func (AccessGrantDocument) IsNode() {}
+
+// A connection to a list of items.
+type AccessGrantDocumentConnection struct {
+	// A list of edges.
+	Edges []*AccessGrantDocumentEdge `json:"edges,omitempty"`
+	// Information to aid in pagination.
+	PageInfo *PageInfo `json:"pageInfo"`
+	// Identifies the total count of items in the connection.
+	TotalCount int64 `json:"totalCount"`
+}
+
+// An edge in a connection.
+type AccessGrantDocumentEdge struct {
+	// The item at the end of the edge.
+	Node *AccessGrantDocument `json:"node,omitempty"`
+	// A cursor for use in pagination.
+	Cursor string `json:"cursor"`
+}
+
+// Ordering options for AccessGrantDocument connections
+type AccessGrantDocumentOrder struct {
+	// The ordering direction.
+	Direction OrderDirection `json:"direction"`
+	// The field by which to order AccessGrantDocuments.
+	Field AccessGrantDocumentOrderField `json:"field"`
+}
+
+// AccessGrantDocumentWhereInput is used for filtering AccessGrantDocument objects.
+// Input was generated by ent.
+type AccessGrantDocumentWhereInput struct {
+	Not *AccessGrantDocumentWhereInput   `json:"not,omitempty"`
+	And []*AccessGrantDocumentWhereInput `json:"and,omitempty"`
+	Or  []*AccessGrantDocumentWhereInput `json:"or,omitempty"`
+	// id field predicates
+	ID             *string  `json:"id,omitempty"`
+	IDNeq          *string  `json:"idNEQ,omitempty"`
+	IDIn           []string `json:"idIn,omitempty"`
+	IDNotIn        []string `json:"idNotIn,omitempty"`
+	IDEqualFold    *string  `json:"idEqualFold,omitempty"`
+	IDContainsFold *string  `json:"idContainsFold,omitempty"`
+	// created_at field predicates
+	CreatedAt       *time.Time `json:"createdAt,omitempty"`
+	CreatedAtGt     *time.Time `json:"createdAtGT,omitempty"`
+	CreatedAtGte    *time.Time `json:"createdAtGTE,omitempty"`
+	CreatedAtLt     *time.Time `json:"createdAtLT,omitempty"`
+	CreatedAtLte    *time.Time `json:"createdAtLTE,omitempty"`
+	CreatedAtIsNil  *bool      `json:"createdAtIsNil,omitempty"`
+	CreatedAtNotNil *bool      `json:"createdAtNotNil,omitempty"`
+	// updated_at field predicates
+	UpdatedAt       *time.Time `json:"updatedAt,omitempty"`
+	UpdatedAtGt     *time.Time `json:"updatedAtGT,omitempty"`
+	UpdatedAtGte    *time.Time `json:"updatedAtGTE,omitempty"`
+	UpdatedAtLt     *time.Time `json:"updatedAtLT,omitempty"`
+	UpdatedAtLte    *time.Time `json:"updatedAtLTE,omitempty"`
+	UpdatedAtIsNil  *bool      `json:"updatedAtIsNil,omitempty"`
+	UpdatedAtNotNil *bool      `json:"updatedAtNotNil,omitempty"`
+	// created_by field predicates
+	CreatedBy             *string  `json:"createdBy,omitempty"`
+	CreatedByNeq          *string  `json:"createdByNEQ,omitempty"`
+	CreatedByIn           []string `json:"createdByIn,omitempty"`
+	CreatedByNotIn        []string `json:"createdByNotIn,omitempty"`
+	CreatedByContains     *string  `json:"createdByContains,omitempty"`
+	CreatedByHasPrefix    *string  `json:"createdByHasPrefix,omitempty"`
+	CreatedByHasSuffix    *string  `json:"createdByHasSuffix,omitempty"`
+	CreatedByIsNil        *bool    `json:"createdByIsNil,omitempty"`
+	CreatedByNotNil       *bool    `json:"createdByNotNil,omitempty"`
+	CreatedByEqualFold    *string  `json:"createdByEqualFold,omitempty"`
+	CreatedByContainsFold *string  `json:"createdByContainsFold,omitempty"`
+	// updated_by field predicates
+	UpdatedBy             *string  `json:"updatedBy,omitempty"`
+	UpdatedByNeq          *string  `json:"updatedByNEQ,omitempty"`
+	UpdatedByIn           []string `json:"updatedByIn,omitempty"`
+	UpdatedByNotIn        []string `json:"updatedByNotIn,omitempty"`
+	UpdatedByContains     *string  `json:"updatedByContains,omitempty"`
+	UpdatedByHasPrefix    *string  `json:"updatedByHasPrefix,omitempty"`
+	UpdatedByHasSuffix    *string  `json:"updatedByHasSuffix,omitempty"`
+	UpdatedByIsNil        *bool    `json:"updatedByIsNil,omitempty"`
+	UpdatedByNotNil       *bool    `json:"updatedByNotNil,omitempty"`
+	UpdatedByEqualFold    *string  `json:"updatedByEqualFold,omitempty"`
+	UpdatedByContainsFold *string  `json:"updatedByContainsFold,omitempty"`
+	// updated_by_impersonator field predicates
+	UpdatedByImpersonator             *string  `json:"updatedByImpersonator,omitempty"`
+	UpdatedByImpersonatorNeq          *string  `json:"updatedByImpersonatorNEQ,omitempty"`
+	UpdatedByImpersonatorIn           []string `json:"updatedByImpersonatorIn,omitempty"`
+	UpdatedByImpersonatorNotIn        []string `json:"updatedByImpersonatorNotIn,omitempty"`
+	UpdatedByImpersonatorContains     *string  `json:"updatedByImpersonatorContains,omitempty"`
+	UpdatedByImpersonatorHasPrefix    *string  `json:"updatedByImpersonatorHasPrefix,omitempty"`
+	UpdatedByImpersonatorHasSuffix    *string  `json:"updatedByImpersonatorHasSuffix,omitempty"`
+	UpdatedByImpersonatorIsNil        *bool    `json:"updatedByImpersonatorIsNil,omitempty"`
+	UpdatedByImpersonatorNotNil       *bool    `json:"updatedByImpersonatorNotNil,omitempty"`
+	UpdatedByImpersonatorEqualFold    *string  `json:"updatedByImpersonatorEqualFold,omitempty"`
+	UpdatedByImpersonatorContainsFold *string  `json:"updatedByImpersonatorContainsFold,omitempty"`
+	// status field predicates
+	Status      *enums.AccessGrantStatus  `json:"status,omitempty"`
+	StatusNeq   *enums.AccessGrantStatus  `json:"statusNEQ,omitempty"`
+	StatusIn    []enums.AccessGrantStatus `json:"statusIn,omitempty"`
+	StatusNotIn []enums.AccessGrantStatus `json:"statusNotIn,omitempty"`
+	// requested_at field predicates
+	RequestedAt    *time.Time `json:"requestedAt,omitempty"`
+	RequestedAtGt  *time.Time `json:"requestedAtGT,omitempty"`
+	RequestedAtGte *time.Time `json:"requestedAtGTE,omitempty"`
+	RequestedAtLt  *time.Time `json:"requestedAtLT,omitempty"`
+	RequestedAtLte *time.Time `json:"requestedAtLTE,omitempty"`
+	// approved_at field predicates
+	ApprovedAt       *time.Time `json:"approvedAt,omitempty"`
+	ApprovedAtGt     *time.Time `json:"approvedAtGT,omitempty"`
+	ApprovedAtGte    *time.Time `json:"approvedAtGTE,omitempty"`
+	ApprovedAtLt     *time.Time `json:"approvedAtLT,omitempty"`
+	ApprovedAtLte    *time.Time `json:"approvedAtLTE,omitempty"`
+	ApprovedAtIsNil  *bool      `json:"approvedAtIsNil,omitempty"`
+	ApprovedAtNotNil *bool      `json:"approvedAtNotNil,omitempty"`
+	// approval_method field predicates
+	ApprovalMethod       *enums.AccessGrantApprovalMethod  `json:"approvalMethod,omitempty"`
+	ApprovalMethodNeq    *enums.AccessGrantApprovalMethod  `json:"approvalMethodNEQ,omitempty"`
+	ApprovalMethodIn     []enums.AccessGrantApprovalMethod `json:"approvalMethodIn,omitempty"`
+	ApprovalMethodNotIn  []enums.AccessGrantApprovalMethod `json:"approvalMethodNotIn,omitempty"`
+	ApprovalMethodIsNil  *bool                             `json:"approvalMethodIsNil,omitempty"`
+	ApprovalMethodNotNil *bool                             `json:"approvalMethodNotNil,omitempty"`
+	// granted_at field predicates
+	GrantedAt       *time.Time `json:"grantedAt,omitempty"`
+	GrantedAtGt     *time.Time `json:"grantedAtGT,omitempty"`
+	GrantedAtGte    *time.Time `json:"grantedAtGTE,omitempty"`
+	GrantedAtLt     *time.Time `json:"grantedAtLT,omitempty"`
+	GrantedAtLte    *time.Time `json:"grantedAtLTE,omitempty"`
+	GrantedAtIsNil  *bool      `json:"grantedAtIsNil,omitempty"`
+	GrantedAtNotNil *bool      `json:"grantedAtNotNil,omitempty"`
+	// revoked_at field predicates
+	RevokedAt       *time.Time `json:"revokedAt,omitempty"`
+	RevokedAtGt     *time.Time `json:"revokedAtGT,omitempty"`
+	RevokedAtGte    *time.Time `json:"revokedAtGTE,omitempty"`
+	RevokedAtLt     *time.Time `json:"revokedAtLT,omitempty"`
+	RevokedAtLte    *time.Time `json:"revokedAtLTE,omitempty"`
+	RevokedAtIsNil  *bool      `json:"revokedAtIsNil,omitempty"`
+	RevokedAtNotNil *bool      `json:"revokedAtNotNil,omitempty"`
 }
 
 // An edge in a connection.
@@ -544,9 +688,14 @@ type AccessGrantWhereInput struct {
 	GrantedByUserIDNotNil       *bool    `json:"grantedByUserIDNotNil,omitempty"`
 	GrantedByUserIDEqualFold    *string  `json:"grantedByUserIDEqualFold,omitempty"`
 	GrantedByUserIDContainsFold *string  `json:"grantedByUserIDContainsFold,omitempty"`
-	// agreement_required field predicates
-	AgreementRequired    *bool `json:"agreementRequired,omitempty"`
-	AgreementRequiredNeq *bool `json:"agreementRequiredNEQ,omitempty"`
+	// email_verified_at field predicates
+	EmailVerifiedAt       *time.Time `json:"emailVerifiedAt,omitempty"`
+	EmailVerifiedAtGt     *time.Time `json:"emailVerifiedAtGT,omitempty"`
+	EmailVerifiedAtGte    *time.Time `json:"emailVerifiedAtGTE,omitempty"`
+	EmailVerifiedAtLt     *time.Time `json:"emailVerifiedAtLT,omitempty"`
+	EmailVerifiedAtLte    *time.Time `json:"emailVerifiedAtLTE,omitempty"`
+	EmailVerifiedAtIsNil  *bool      `json:"emailVerifiedAtIsNil,omitempty"`
+	EmailVerifiedAtNotNil *bool      `json:"emailVerifiedAtNotNil,omitempty"`
 	// agreement_signed_at field predicates
 	AgreementSignedAt       *time.Time `json:"agreementSignedAt,omitempty"`
 	AgreementSignedAtGt     *time.Time `json:"agreementSignedAtGT,omitempty"`
@@ -598,6 +747,9 @@ type AccessGrantWhereInput struct {
 	// revoked_by_user edge predicates
 	HasRevokedByUser     *bool             `json:"hasRevokedByUser,omitempty"`
 	HasRevokedByUserWith []*UserWhereInput `json:"hasRevokedByUserWith,omitempty"`
+	// access_grant_documents edge predicates
+	HasAccessGrantDocuments     *bool                            `json:"hasAccessGrantDocuments,omitempty"`
+	HasAccessGrantDocumentsWith []*AccessGrantDocumentWhereInput `json:"hasAccessGrantDocumentsWith,omitempty"`
 }
 
 // Return response for markNotificationsAsRead mutation
@@ -7489,8 +7641,6 @@ type CreateAccessGrantInput struct {
 	CompanyName *string `json:"companyName,omitempty"`
 	// whether the grant covers every object included in full access grants or only the objects linked to it
 	Scope *enums.AccessGrantScope `json:"scope,omitempty"`
-	// whether the person must sign an agreement before the grant gives access
-	AgreementRequired *bool `json:"agreementRequired,omitempty"`
 	// when the grant stops giving access, empty for no expiry
 	ExpiresAt         *time.Time `json:"expiresAt,omitempty"`
 	OwnerID           *string    `json:"ownerID,omitempty"`
@@ -10927,15 +11077,17 @@ type CreateTrustCenterDocInput struct {
 	WatermarkStatus *enums.WatermarkStatus `json:"watermarkStatus,omitempty"`
 	// visibility of the document
 	Visibility *enums.TrustCenterDocumentVisibility `json:"visibility,omitempty"`
-	// which access grants may cover the document while it is protected: full access grants, individual grants, or both
-	AccessSetting        *enums.AccessSetting `json:"accessSetting,omitempty"`
-	TrustCenterDocKindID *string              `json:"trustCenterDocKindID,omitempty"`
-	BlockedGroupIDs      []string             `json:"blockedGroupIDs,omitempty"`
-	EditorIDs            []string             `json:"editorIDs,omitempty"`
-	TrustCenterID        *string              `json:"trustCenterID,omitempty"`
-	StandardID           *string              `json:"standardID,omitempty"`
-	FileID               *string              `json:"fileID,omitempty"`
-	OriginalFileID       *string              `json:"originalFileID,omitempty"`
+	// whether a signed agreement is required before an access grant gives access to the document
+	AgreementRequired *bool `json:"agreementRequired,omitempty"`
+	// whether a user approves each request for the document or it is approved automatically
+	ApprovalMethod       *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty"`
+	TrustCenterDocKindID *string                          `json:"trustCenterDocKindID,omitempty"`
+	BlockedGroupIDs      []string                         `json:"blockedGroupIDs,omitempty"`
+	EditorIDs            []string                         `json:"editorIDs,omitempty"`
+	TrustCenterID        *string                          `json:"trustCenterID,omitempty"`
+	StandardID           *string                          `json:"standardID,omitempty"`
+	FileID               *string                          `json:"fileID,omitempty"`
+	OriginalFileID       *string                          `json:"originalFileID,omitempty"`
 }
 
 // Input for createTrustCenterDomain mutation
@@ -11132,6 +11284,8 @@ type CreateTrustCenterSettingInput struct {
 	AllowSubscribers *bool `json:"allowSubscribers,omitempty"`
 	// whether to email trust center subscribers when subprocessors are added, updated, or removed
 	NotifySubscribersOnSubprocessorChange *bool `json:"notifySubscribersOnSubprocessorChange,omitempty"`
+	// rules that send a request for an automatically approved document to manual approval
+	AccessApprovalRules *models.TrustCenterNDARequestSetting `json:"accessApprovalRules,omitempty"`
 	// URL to the company's status page
 	StatusPageURL *string `json:"statusPageURL,omitempty"`
 	// allow trustcenter to be indexed on google
@@ -11141,13 +11295,14 @@ type CreateTrustCenterSettingInput struct {
 	// rules for approving trust center NDA requests
 	AutoApprovalRules *models.TrustCenterNDARequestSetting `json:"autoApprovalRules,omitempty"`
 	// if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing
-	DisableDefaultDomain *bool    `json:"disableDefaultDomain,omitempty"`
-	BlockedGroupIDs      []string `json:"blockedGroupIDs,omitempty"`
-	EditorIDs            []string `json:"editorIDs,omitempty"`
-	LogoFileID           *string  `json:"logoFileID,omitempty"`
-	FaviconFileID        *string  `json:"faviconFileID,omitempty"`
-	HeroImageFileID      *string  `json:"heroImageFileID,omitempty"`
-	NdaApproverGroupID   *string  `json:"ndaApproverGroupID,omitempty"`
+	DisableDefaultDomain  *bool    `json:"disableDefaultDomain,omitempty"`
+	BlockedGroupIDs       []string `json:"blockedGroupIDs,omitempty"`
+	EditorIDs             []string `json:"editorIDs,omitempty"`
+	LogoFileID            *string  `json:"logoFileID,omitempty"`
+	FaviconFileID         *string  `json:"faviconFileID,omitempty"`
+	HeroImageFileID       *string  `json:"heroImageFileID,omitempty"`
+	NdaApproverGroupID    *string  `json:"ndaApproverGroupID,omitempty"`
+	AccessApproverGroupID *string  `json:"accessApproverGroupID,omitempty"`
 }
 
 // CreateTrustCenterSubprocessorInput is used for create TrustCenterSubprocessor object.
@@ -38853,8 +39008,10 @@ type TrustCenterDoc struct {
 	WatermarkStatus *enums.WatermarkStatus `json:"watermarkStatus,omitempty"`
 	// visibility of the document
 	Visibility *enums.TrustCenterDocumentVisibility `json:"visibility,omitempty"`
-	// which access grants may cover the document while it is protected: full access grants, individual grants, or both
-	AccessSetting enums.AccessSetting `json:"accessSetting"`
+	// whether a signed agreement is required before an access grant gives access to the document
+	AgreementRequired bool `json:"agreementRequired"`
+	// whether a user approves each request for the document or it is approved automatically
+	ApprovalMethod enums.AccessGrantApprovalMethod `json:"approvalMethod"`
 	// ID of the standard
 	StandardID         *string          `json:"standardID,omitempty"`
 	TrustCenterDocKind *CustomTypeEnum  `json:"trustCenterDocKind,omitempty"`
@@ -39096,11 +39253,14 @@ type TrustCenterDocWhereInput struct {
 	VisibilityNotIn  []enums.TrustCenterDocumentVisibility `json:"visibilityNotIn,omitempty"`
 	VisibilityIsNil  *bool                                 `json:"visibilityIsNil,omitempty"`
 	VisibilityNotNil *bool                                 `json:"visibilityNotNil,omitempty"`
-	// access_setting field predicates
-	AccessSetting      *enums.AccessSetting  `json:"accessSetting,omitempty"`
-	AccessSettingNeq   *enums.AccessSetting  `json:"accessSettingNEQ,omitempty"`
-	AccessSettingIn    []enums.AccessSetting `json:"accessSettingIn,omitempty"`
-	AccessSettingNotIn []enums.AccessSetting `json:"accessSettingNotIn,omitempty"`
+	// agreement_required field predicates
+	AgreementRequired    *bool `json:"agreementRequired,omitempty"`
+	AgreementRequiredNeq *bool `json:"agreementRequiredNEQ,omitempty"`
+	// approval_method field predicates
+	ApprovalMethod      *enums.AccessGrantApprovalMethod  `json:"approvalMethod,omitempty"`
+	ApprovalMethodNeq   *enums.AccessGrantApprovalMethod  `json:"approvalMethodNEQ,omitempty"`
+	ApprovalMethodIn    []enums.AccessGrantApprovalMethod `json:"approvalMethodIn,omitempty"`
+	ApprovalMethodNotIn []enums.AccessGrantApprovalMethod `json:"approvalMethodNotIn,omitempty"`
 	// standard_id field predicates
 	StandardID             *string  `json:"standardID,omitempty"`
 	StandardIdneq          *string  `json:"standardIDNEQ,omitempty"`
@@ -40056,6 +40216,10 @@ type TrustCenterSetting struct {
 	SubprocessorsNotifiedAt *time.Time `json:"subprocessorsNotifiedAt,omitempty"`
 	// group whose members approve trust center NDA requests
 	NdaApproverGroupID *string `json:"ndaApproverGroupID,omitempty"`
+	// group whose members are notified to approve requests for documents that need manual approval
+	AccessApproverGroupID *string `json:"accessApproverGroupID,omitempty"`
+	// rules that send a request for an automatically approved document to manual approval
+	AccessApprovalRules *models.TrustCenterNDARequestSetting `json:"accessApprovalRules,omitempty"`
 	// URL to the company's status page
 	StatusPageURL *string `json:"statusPageURL,omitempty"`
 	// allow trustcenter to be indexed on google
@@ -40072,6 +40236,7 @@ type TrustCenterSetting struct {
 	FaviconFile          *File            `json:"faviconFile,omitempty"`
 	HeroImageFile        *File            `json:"heroImageFile,omitempty"`
 	NdaApproverGroup     *Group           `json:"ndaApproverGroup,omitempty"`
+	AccessApproverGroup  *Group           `json:"accessApproverGroup,omitempty"`
 }
 
 func (TrustCenterSetting) IsNode() {}
@@ -40473,6 +40638,18 @@ type TrustCenterSettingWhereInput struct {
 	NdaApproverGroupIDNotNil       *bool    `json:"ndaApproverGroupIDNotNil,omitempty"`
 	NdaApproverGroupIDEqualFold    *string  `json:"ndaApproverGroupIDEqualFold,omitempty"`
 	NdaApproverGroupIDContainsFold *string  `json:"ndaApproverGroupIDContainsFold,omitempty"`
+	// access_approver_group_id field predicates
+	AccessApproverGroupID             *string  `json:"accessApproverGroupID,omitempty"`
+	AccessApproverGroupIdneq          *string  `json:"accessApproverGroupIDNEQ,omitempty"`
+	AccessApproverGroupIDIn           []string `json:"accessApproverGroupIDIn,omitempty"`
+	AccessApproverGroupIDNotIn        []string `json:"accessApproverGroupIDNotIn,omitempty"`
+	AccessApproverGroupIDContains     *string  `json:"accessApproverGroupIDContains,omitempty"`
+	AccessApproverGroupIDHasPrefix    *string  `json:"accessApproverGroupIDHasPrefix,omitempty"`
+	AccessApproverGroupIDHasSuffix    *string  `json:"accessApproverGroupIDHasSuffix,omitempty"`
+	AccessApproverGroupIDIsNil        *bool    `json:"accessApproverGroupIDIsNil,omitempty"`
+	AccessApproverGroupIDNotNil       *bool    `json:"accessApproverGroupIDNotNil,omitempty"`
+	AccessApproverGroupIDEqualFold    *string  `json:"accessApproverGroupIDEqualFold,omitempty"`
+	AccessApproverGroupIDContainsFold *string  `json:"accessApproverGroupIDContainsFold,omitempty"`
 	// status_page_url field predicates
 	StatusPageURL             *string  `json:"statusPageURL,omitempty"`
 	StatusPageURLNeq          *string  `json:"statusPageURLNEQ,omitempty"`
@@ -40518,6 +40695,9 @@ type TrustCenterSettingWhereInput struct {
 	// nda_approver_group edge predicates
 	HasNdaApproverGroup     *bool              `json:"hasNdaApproverGroup,omitempty"`
 	HasNdaApproverGroupWith []*GroupWhereInput `json:"hasNdaApproverGroupWith,omitempty"`
+	// access_approver_group edge predicates
+	HasAccessApproverGroup     *bool              `json:"hasAccessApproverGroup,omitempty"`
+	HasAccessApproverGroupWith []*GroupWhereInput `json:"hasAccessApproverGroupWith,omitempty"`
 }
 
 type TrustCenterSubprocessor struct {
@@ -47105,22 +47285,24 @@ type UpdateTrustCenterDocInput struct {
 	// visibility of the document
 	Visibility      *enums.TrustCenterDocumentVisibility `json:"visibility,omitempty"`
 	ClearVisibility *bool                                `json:"clearVisibility,omitempty"`
-	// which access grants may cover the document while it is protected: full access grants, individual grants, or both
-	AccessSetting           *enums.AccessSetting `json:"accessSetting,omitempty"`
-	TrustCenterDocKindID    *string              `json:"trustCenterDocKindID,omitempty"`
-	ClearTrustCenterDocKind *bool                `json:"clearTrustCenterDocKind,omitempty"`
-	AddBlockedGroupIDs      []string             `json:"addBlockedGroupIDs,omitempty"`
-	RemoveBlockedGroupIDs   []string             `json:"removeBlockedGroupIDs,omitempty"`
-	ClearBlockedGroups      *bool                `json:"clearBlockedGroups,omitempty"`
-	AddEditorIDs            []string             `json:"addEditorIDs,omitempty"`
-	RemoveEditorIDs         []string             `json:"removeEditorIDs,omitempty"`
-	ClearEditors            *bool                `json:"clearEditors,omitempty"`
-	StandardID              *string              `json:"standardID,omitempty"`
-	ClearStandard           *bool                `json:"clearStandard,omitempty"`
-	FileID                  *string              `json:"fileID,omitempty"`
-	ClearFile               *bool                `json:"clearFile,omitempty"`
-	OriginalFileID          *string              `json:"originalFileID,omitempty"`
-	ClearOriginalFile       *bool                `json:"clearOriginalFile,omitempty"`
+	// whether a signed agreement is required before an access grant gives access to the document
+	AgreementRequired *bool `json:"agreementRequired,omitempty"`
+	// whether a user approves each request for the document or it is approved automatically
+	ApprovalMethod          *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty"`
+	TrustCenterDocKindID    *string                          `json:"trustCenterDocKindID,omitempty"`
+	ClearTrustCenterDocKind *bool                            `json:"clearTrustCenterDocKind,omitempty"`
+	AddBlockedGroupIDs      []string                         `json:"addBlockedGroupIDs,omitempty"`
+	RemoveBlockedGroupIDs   []string                         `json:"removeBlockedGroupIDs,omitempty"`
+	ClearBlockedGroups      *bool                            `json:"clearBlockedGroups,omitempty"`
+	AddEditorIDs            []string                         `json:"addEditorIDs,omitempty"`
+	RemoveEditorIDs         []string                         `json:"removeEditorIDs,omitempty"`
+	ClearEditors            *bool                            `json:"clearEditors,omitempty"`
+	StandardID              *string                          `json:"standardID,omitempty"`
+	ClearStandard           *bool                            `json:"clearStandard,omitempty"`
+	FileID                  *string                          `json:"fileID,omitempty"`
+	ClearFile               *bool                            `json:"clearFile,omitempty"`
+	OriginalFileID          *string                          `json:"originalFileID,omitempty"`
+	ClearOriginalFile       *bool                            `json:"clearOriginalFile,omitempty"`
 }
 
 // UpdateTrustCenterEntityInput is used for update TrustCenterEntity object.
@@ -47350,6 +47532,9 @@ type UpdateTrustCenterSettingInput struct {
 	// whether to email trust center subscribers when subprocessors are added, updated, or removed
 	NotifySubscribersOnSubprocessorChange      *bool `json:"notifySubscribersOnSubprocessorChange,omitempty"`
 	ClearNotifySubscribersOnSubprocessorChange *bool `json:"clearNotifySubscribersOnSubprocessorChange,omitempty"`
+	// rules that send a request for an automatically approved document to manual approval
+	AccessApprovalRules      *models.TrustCenterNDARequestSetting `json:"accessApprovalRules,omitempty"`
+	ClearAccessApprovalRules *bool                                `json:"clearAccessApprovalRules,omitempty"`
 	// URL to the company's status page
 	StatusPageURL      *string `json:"statusPageURL,omitempty"`
 	ClearStatusPageURL *bool   `json:"clearStatusPageURL,omitempty"`
@@ -47379,6 +47564,8 @@ type UpdateTrustCenterSettingInput struct {
 	ClearHeroImageFile        *bool    `json:"clearHeroImageFile,omitempty"`
 	NdaApproverGroupID        *string  `json:"ndaApproverGroupID,omitempty"`
 	ClearNdaApproverGroup     *bool    `json:"clearNdaApproverGroup,omitempty"`
+	AccessApproverGroupID     *string  `json:"accessApproverGroupID,omitempty"`
+	ClearAccessApproverGroup  *bool    `json:"clearAccessApproverGroup,omitempty"`
 }
 
 // UpdateTrustCenterSubprocessorInput is used for update TrustCenterSubprocessor object.
@@ -52865,6 +53052,64 @@ func (e *APITokenOrderField) UnmarshalJSON(b []byte) error {
 }
 
 func (e APITokenOrderField) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+// Properties by which AccessGrantDocument connections can be ordered.
+type AccessGrantDocumentOrderField string
+
+const (
+	AccessGrantDocumentOrderFieldCreatedAt AccessGrantDocumentOrderField = "created_at"
+	AccessGrantDocumentOrderFieldUpdatedAt AccessGrantDocumentOrderField = "updated_at"
+	AccessGrantDocumentOrderFieldGrantedAt AccessGrantDocumentOrderField = "granted_at"
+)
+
+var AllAccessGrantDocumentOrderField = []AccessGrantDocumentOrderField{
+	AccessGrantDocumentOrderFieldCreatedAt,
+	AccessGrantDocumentOrderFieldUpdatedAt,
+	AccessGrantDocumentOrderFieldGrantedAt,
+}
+
+func (e AccessGrantDocumentOrderField) IsValid() bool {
+	switch e {
+	case AccessGrantDocumentOrderFieldCreatedAt, AccessGrantDocumentOrderFieldUpdatedAt, AccessGrantDocumentOrderFieldGrantedAt:
+		return true
+	}
+	return false
+}
+
+func (e AccessGrantDocumentOrderField) String() string {
+	return string(e)
+}
+
+func (e *AccessGrantDocumentOrderField) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = AccessGrantDocumentOrderField(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid AccessGrantDocumentOrderField", str)
+	}
+	return nil
+}
+
+func (e AccessGrantDocumentOrderField) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *AccessGrantDocumentOrderField) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e AccessGrantDocumentOrderField) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

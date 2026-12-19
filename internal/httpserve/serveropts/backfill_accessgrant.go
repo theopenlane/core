@@ -21,9 +21,7 @@ const (
 	accessGrantBackfillVersion = "v1"
 )
 
-// BackfillAccessGrants gives every existing document its grant flags and then converts every signed
-// nda request to an active access grant, so people who signed before access grants existed keep their
-// access. Documents go first: a converted request loses its old tuple and depends on the flags
+// BackfillAccessGrants writes the grant flags of every document, then converts signed nda requests to access grants
 func BackfillAccessGrants(ctx context.Context, client *ent.Client) error {
 	if err := backfillDocumentGrantFlags(ctx, client); err != nil {
 		return err
@@ -32,7 +30,7 @@ func BackfillAccessGrants(ctx context.Context, client *ent.Client) error {
 	return backfillSignedNDARequests(ctx, client)
 }
 
-// backfillDocumentGrantFlags writes the grant flags of every document from its visibility and access setting
+// backfillDocumentGrantFlags writes the grant flags of every document from its visibility and approval method
 func backfillDocumentGrantFlags(ctx context.Context, client *ent.Client) error {
 	lastID := ""
 
@@ -41,9 +39,11 @@ func backfillDocumentGrantFlags(ctx context.Context, client *ent.Client) error {
 			Where(trustcenterdoc.IDGT(lastID)).
 			Order(trustcenterdoc.ByID()).
 			Limit(backfillBatchSize).
-			Select(trustcenterdoc.FieldID, trustcenterdoc.FieldVisibility, trustcenterdoc.FieldAccessSetting).
+			Select(trustcenterdoc.FieldID, trustcenterdoc.FieldVisibility, trustcenterdoc.FieldApprovalMethod).
 			All(ctx)
 		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("backfill: failed to load trust center docs")
+
 			return err
 		}
 
@@ -60,6 +60,8 @@ func backfillDocumentGrantFlags(ctx context.Context, client *ent.Client) error {
 		}
 
 		if _, err := client.Authz.WriteTupleKeys(ctx, writes, deletes); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("backfill: failed to write trust center doc grant flags")
+
 			return err
 		}
 
@@ -67,8 +69,7 @@ func backfillDocumentGrantFlags(ctx context.Context, client *ent.Client) error {
 	}
 }
 
-// backfillSignedNDARequests converts every signed nda request that has no access grant. A request that
-// fails is logged and skipped so the rest are converted, the routine then fails and is retried
+// backfillSignedNDARequests converts every signed nda request without an access grant, failures are collected and returned
 func backfillSignedNDARequests(ctx context.Context, client *ent.Client) error {
 	var errs []error
 
@@ -88,6 +89,8 @@ func backfillSignedNDARequests(ctx context.Context, client *ent.Client) error {
 			Limit(backfillBatchSize).
 			All(ctx)
 		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("backfill: failed to load signed nda requests")
+
 			return err
 		}
 
@@ -97,8 +100,6 @@ func backfillSignedNDARequests(ctx context.Context, client *ent.Client) error {
 
 		for _, request := range requests {
 			if err := hooks.ConvertSignedNDARequest(ctx, client, request); err != nil {
-				logx.FromContext(ctx).Error().Err(err).Str("trust_center_nda_request_id", request.ID).Msg("backfill: failed to convert signed nda request to an access grant")
-
 				errs = append(errs, err)
 			}
 		}

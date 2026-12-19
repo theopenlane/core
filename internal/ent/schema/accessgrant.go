@@ -21,9 +21,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/validator"
 )
 
-// AccessGrant holds the schema definition for the AccessGrant entity, a record that a person outside the
-// organization may access a set of objects. Approval and a signed agreement are recorded as separate facts,
-// the grant gives access only once it is approved and any agreement it requires is signed
+// AccessGrant holds the schema definition for the AccessGrant entity
 type AccessGrant struct {
 	SchemaFuncs
 
@@ -106,10 +104,13 @@ func (AccessGrant) Fields() []ent.Field {
 			Annotations(
 				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
 			),
-		field.Bool("agreement_required").
-			Comment("whether the person must sign an agreement before the grant gives access").
-			Default(false).
-			Immutable(),
+		field.Time("email_verified_at").
+			Comment("when the person first proved control of the email address").
+			Optional().
+			Nillable().
+			Annotations(
+				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
+			),
 		field.Time("agreement_signed_at").
 			Comment("when the person signed the agreement the grant requires").
 			Optional().
@@ -163,14 +164,13 @@ func (a AccessGrant) Edges() []ent.Edge {
 			field:      "trust_center_id",
 			immutable:  true,
 		}),
-		edgeToWithPagination(&edgeDefinition{
-			fromSchema: a,
-			edgeSchema: TrustCenterDoc{},
-			comment:    "the documents the grant covers when its scope is selected",
-			annotations: []schema.Annotation{
+		edge.To("trust_center_docs", TrustCenterDoc.Type).
+			Comment("the documents the grant covers when its scope is selected").
+			Annotations(
+				entgql.RelayConnection(),
 				accessmap.EdgeViewCheck(TrustCenterDoc{}.Name()),
-			},
-		}),
+			).
+			Through("access_grant_documents", AccessGrantDocument.Type),
 		edge.To("granted_by_user", User.Type).
 			Field("granted_by_user_id").
 			Unique().
@@ -214,8 +214,7 @@ func (AccessGrant) Policy() ent.Policy {
 // Indexes of the AccessGrant
 func (AccessGrant) Indexes() []ent.Index {
 	return []ent.Index{
-		// one grant for a person on a trust center, its documents are changed instead of adding a second grant
-		// the email validator only accepts one form of an address, so the index cannot be passed with another casing
+		// one grant for a person on a trust center, the email validator only accepts one form of an address
 		index.Fields("trust_center_id", "email").
 			Unique().
 			Annotations(entsql.IndexWhere("deleted_at is NULL")),

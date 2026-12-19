@@ -148,9 +148,9 @@ func GrantedByUserID(v string) predicate.AccessGrantHistory {
 	return predicate.AccessGrantHistory(sql.FieldEQ(FieldGrantedByUserID, v))
 }
 
-// AgreementRequired applies equality check predicate on the "agreement_required" field. It's identical to AgreementRequiredEQ.
-func AgreementRequired(v bool) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldEQ(FieldAgreementRequired, v))
+// EmailVerifiedAt applies equality check predicate on the "email_verified_at" field. It's identical to EmailVerifiedAtEQ.
+func EmailVerifiedAt(v time.Time) predicate.AccessGrantHistory {
+	return predicate.AccessGrantHistory(sql.FieldEQ(FieldEmailVerifiedAt, v))
 }
 
 // AgreementSignedAt applies equality check predicate on the "agreement_signed_at" field. It's identical to AgreementSignedAtEQ.
@@ -1348,14 +1348,54 @@ func GrantedByUserIDContainsFold(v string) predicate.AccessGrantHistory {
 	return predicate.AccessGrantHistory(sql.FieldContainsFold(FieldGrantedByUserID, v))
 }
 
-// AgreementRequiredEQ applies the EQ predicate on the "agreement_required" field.
-func AgreementRequiredEQ(v bool) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldEQ(FieldAgreementRequired, v))
+// EmailVerifiedAtEQ applies the EQ predicate on the "email_verified_at" field.
+func EmailVerifiedAtEQ(v time.Time) predicate.AccessGrantHistory {
+	return predicate.AccessGrantHistory(sql.FieldEQ(FieldEmailVerifiedAt, v))
 }
 
-// AgreementRequiredNEQ applies the NEQ predicate on the "agreement_required" field.
-func AgreementRequiredNEQ(v bool) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldNEQ(FieldAgreementRequired, v))
+// EmailVerifiedAtNEQ applies the NEQ predicate on the "email_verified_at" field.
+func EmailVerifiedAtNEQ(v time.Time) predicate.AccessGrantHistory {
+	return predicate.AccessGrantHistory(sql.FieldNEQ(FieldEmailVerifiedAt, v))
+}
+
+// EmailVerifiedAtIn applies the In predicate on the "email_verified_at" field.
+func EmailVerifiedAtIn(vs ...time.Time) predicate.AccessGrantHistory {
+	return predicate.AccessGrantHistory(sql.FieldIn(FieldEmailVerifiedAt, vs...))
+}
+
+// EmailVerifiedAtNotIn applies the NotIn predicate on the "email_verified_at" field.
+func EmailVerifiedAtNotIn(vs ...time.Time) predicate.AccessGrantHistory {
+	return predicate.AccessGrantHistory(sql.FieldNotIn(FieldEmailVerifiedAt, vs...))
+}
+
+// EmailVerifiedAtGT applies the GT predicate on the "email_verified_at" field.
+func EmailVerifiedAtGT(v time.Time) predicate.AccessGrantHistory {
+	return predicate.AccessGrantHistory(sql.FieldGT(FieldEmailVerifiedAt, v))
+}
+
+// EmailVerifiedAtGTE applies the GTE predicate on the "email_verified_at" field.
+func EmailVerifiedAtGTE(v time.Time) predicate.AccessGrantHistory {
+	return predicate.AccessGrantHistory(sql.FieldGTE(FieldEmailVerifiedAt, v))
+}
+
+// EmailVerifiedAtLT applies the LT predicate on the "email_verified_at" field.
+func EmailVerifiedAtLT(v time.Time) predicate.AccessGrantHistory {
+	return predicate.AccessGrantHistory(sql.FieldLT(FieldEmailVerifiedAt, v))
+}
+
+// EmailVerifiedAtLTE applies the LTE predicate on the "email_verified_at" field.
+func EmailVerifiedAtLTE(v time.Time) predicate.AccessGrantHistory {
+	return predicate.AccessGrantHistory(sql.FieldLTE(FieldEmailVerifiedAt, v))
+}
+
+// EmailVerifiedAtIsNil applies the IsNil predicate on the "email_verified_at" field.
+func EmailVerifiedAtIsNil() predicate.AccessGrantHistory {
+	return predicate.AccessGrantHistory(sql.FieldIsNull(FieldEmailVerifiedAt))
+}
+
+// EmailVerifiedAtNotNil applies the NotNil predicate on the "email_verified_at" field.
+func EmailVerifiedAtNotNil() predicate.AccessGrantHistory {
+	return predicate.AccessGrantHistory(sql.FieldNotNull(FieldEmailVerifiedAt))
 }
 
 // AgreementSignedAtEQ applies the EQ predicate on the "agreement_signed_at" field.

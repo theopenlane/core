@@ -128,8 +128,8 @@ func (m *AccessGrantMutation) CreateHistoryFromCreate(ctx context.Context) error
 		create = create.SetNillableGrantedByUserID(&grantedByUserID)
 	}
 
-	if agreementRequired, exists := m.AgreementRequired(); exists {
-		create = create.SetAgreementRequired(agreementRequired)
+	if emailVerifiedAt, exists := m.EmailVerifiedAt(); exists {
+		create = create.SetNillableEmailVerifiedAt(&emailVerifiedAt)
 	}
 
 	if agreementSignedAt, exists := m.AgreementSignedAt(); exists {
@@ -284,10 +284,10 @@ func (m *AccessGrantMutation) CreateHistoryFromUpdate(ctx context.Context) error
 			create = create.SetNillableGrantedByUserID(accessgrant.GrantedByUserID)
 		}
 
-		if agreementRequired, exists := m.AgreementRequired(); exists {
-			create = create.SetAgreementRequired(agreementRequired)
+		if emailVerifiedAt, exists := m.EmailVerifiedAt(); exists {
+			create = create.SetNillableEmailVerifiedAt(&emailVerifiedAt)
 		} else {
-			create = create.SetAgreementRequired(accessgrant.AgreementRequired)
+			create = create.SetNillableEmailVerifiedAt(accessgrant.EmailVerifiedAt)
 		}
 
 		if agreementSignedAt, exists := m.AgreementSignedAt(); exists {
@@ -369,11 +369,286 @@ func (m *AccessGrantMutation) CreateHistoryFromDelete(ctx context.Context) error
 			SetNillableApprovalMethod(accessgrant.ApprovalMethod).
 			SetNillableGrantedAt(accessgrant.GrantedAt).
 			SetNillableGrantedByUserID(accessgrant.GrantedByUserID).
-			SetAgreementRequired(accessgrant.AgreementRequired).
+			SetNillableEmailVerifiedAt(accessgrant.EmailVerifiedAt).
 			SetNillableAgreementSignedAt(accessgrant.AgreementSignedAt).
 			SetNillableRevokedAt(accessgrant.RevokedAt).
 			SetNillableRevokedByUserID(accessgrant.RevokedByUserID).
 			SetNillableExpiresAt(accessgrant.ExpiresAt).
+			Save(ctx)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *AccessGrantDocumentMutation) skipper(ctx context.Context) bool {
+
+	if PurgeHistoryEnabled(ctx) {
+		return true
+	}
+
+	return auth.HasInLineageContextCaller(ctx, auth.CapBypassAuditLog)
+
+}
+
+func (m *AccessGrantDocumentMutation) CreateHistoryFromCreate(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+	client := m.Client()
+
+	id, ok := m.ID()
+	if !ok {
+		return idNotFoundError
+	}
+
+	create := client.HistoryClient.AccessGrantDocumentHistory.Create()
+
+	create = create.
+		SetOperation(EntOpToHistoryOp(m.Op())).
+		SetHistoryTime(time.Now()).
+		SetRef(id)
+
+	if createdAt, exists := m.CreatedAt(); exists {
+		create = create.SetCreatedAt(createdAt)
+	}
+
+	if updatedAt, exists := m.UpdatedAt(); exists {
+		create = create.SetUpdatedAt(updatedAt)
+	}
+
+	if createdBy, exists := m.CreatedBy(); exists {
+		create = create.SetCreatedBy(createdBy)
+	}
+
+	if updatedBy, exists := m.UpdatedBy(); exists {
+		create = create.SetUpdatedBy(updatedBy)
+	}
+
+	if updatedByImpersonator, exists := m.UpdatedByImpersonator(); exists {
+		create = create.SetNillableUpdatedByImpersonator(&updatedByImpersonator)
+	}
+
+	if accessGrantID, exists := m.AccessGrantID(); exists {
+		create = create.SetAccessGrantID(accessGrantID)
+	}
+
+	if trustCenterDocID, exists := m.TrustCenterDocID(); exists {
+		create = create.SetTrustCenterDocID(trustCenterDocID)
+	}
+
+	if status, exists := m.Status(); exists {
+		create = create.SetStatus(status)
+	}
+
+	if requestedAt, exists := m.RequestedAt(); exists {
+		create = create.SetRequestedAt(requestedAt)
+	}
+
+	if approvedAt, exists := m.ApprovedAt(); exists {
+		create = create.SetNillableApprovedAt(&approvedAt)
+	}
+
+	if approvalMethod, exists := m.ApprovalMethod(); exists {
+		create = create.SetNillableApprovalMethod(&approvalMethod)
+	}
+
+	if grantedByUserID, exists := m.GrantedByUserID(); exists {
+		create = create.SetNillableGrantedByUserID(&grantedByUserID)
+	}
+
+	if grantedAt, exists := m.GrantedAt(); exists {
+		create = create.SetNillableGrantedAt(&grantedAt)
+	}
+
+	if revokedAt, exists := m.RevokedAt(); exists {
+		create = create.SetNillableRevokedAt(&revokedAt)
+	}
+
+	if revokedByUserID, exists := m.RevokedByUserID(); exists {
+		create = create.SetNillableRevokedByUserID(&revokedByUserID)
+	}
+
+	_, err := create.Save(ctx)
+
+	return err
+}
+
+func (m *AccessGrantDocumentMutation) CreateHistoryFromUpdate(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+	// check for soft delete operation and delete instead
+	if entx.CheckIsSoftDeleteType(ctx, m.Type()) {
+		return m.CreateHistoryFromDelete(ctx)
+	}
+	client := m.Client()
+
+	ids, err := m.IDs(ctx)
+	if err != nil {
+		return fmt.Errorf("getting ids: %w", err)
+	}
+
+	for _, id := range ids {
+		accessgrantdocument, err := client.AccessGrantDocument.Get(ctx, id)
+		if err != nil {
+			return err
+		}
+
+		create := client.HistoryClient.AccessGrantDocumentHistory.Create()
+
+		create = create.
+			SetOperation(EntOpToHistoryOp(m.Op())).
+			SetHistoryTime(time.Now()).
+			SetRef(id)
+
+		if createdAt, exists := m.CreatedAt(); exists {
+			create = create.SetCreatedAt(createdAt)
+		} else {
+			create = create.SetCreatedAt(accessgrantdocument.CreatedAt)
+		}
+
+		if updatedAt, exists := m.UpdatedAt(); exists {
+			create = create.SetUpdatedAt(updatedAt)
+		} else {
+			create = create.SetUpdatedAt(accessgrantdocument.UpdatedAt)
+		}
+
+		if createdBy, exists := m.CreatedBy(); exists {
+			create = create.SetCreatedBy(createdBy)
+		} else {
+			create = create.SetCreatedBy(accessgrantdocument.CreatedBy)
+		}
+
+		if updatedBy, exists := m.UpdatedBy(); exists {
+			create = create.SetUpdatedBy(updatedBy)
+		} else {
+			create = create.SetUpdatedBy(accessgrantdocument.UpdatedBy)
+		}
+
+		if updatedByImpersonator, exists := m.UpdatedByImpersonator(); exists {
+			create = create.SetNillableUpdatedByImpersonator(&updatedByImpersonator)
+		} else {
+			create = create.SetNillableUpdatedByImpersonator(accessgrantdocument.UpdatedByImpersonator)
+		}
+
+		if accessGrantID, exists := m.AccessGrantID(); exists {
+			create = create.SetAccessGrantID(accessGrantID)
+		} else {
+			create = create.SetAccessGrantID(accessgrantdocument.AccessGrantID)
+		}
+
+		if trustCenterDocID, exists := m.TrustCenterDocID(); exists {
+			create = create.SetTrustCenterDocID(trustCenterDocID)
+		} else {
+			create = create.SetTrustCenterDocID(accessgrantdocument.TrustCenterDocID)
+		}
+
+		if status, exists := m.Status(); exists {
+			create = create.SetStatus(status)
+		} else {
+			create = create.SetStatus(accessgrantdocument.Status)
+		}
+
+		if requestedAt, exists := m.RequestedAt(); exists {
+			create = create.SetRequestedAt(requestedAt)
+		} else {
+			create = create.SetRequestedAt(accessgrantdocument.RequestedAt)
+		}
+
+		if approvedAt, exists := m.ApprovedAt(); exists {
+			create = create.SetNillableApprovedAt(&approvedAt)
+		} else {
+			create = create.SetNillableApprovedAt(accessgrantdocument.ApprovedAt)
+		}
+
+		if approvalMethod, exists := m.ApprovalMethod(); exists {
+			create = create.SetNillableApprovalMethod(&approvalMethod)
+		} else {
+			create = create.SetNillableApprovalMethod(accessgrantdocument.ApprovalMethod)
+		}
+
+		if grantedByUserID, exists := m.GrantedByUserID(); exists {
+			create = create.SetNillableGrantedByUserID(&grantedByUserID)
+		} else {
+			create = create.SetNillableGrantedByUserID(accessgrantdocument.GrantedByUserID)
+		}
+
+		if grantedAt, exists := m.GrantedAt(); exists {
+			create = create.SetNillableGrantedAt(&grantedAt)
+		} else {
+			create = create.SetNillableGrantedAt(accessgrantdocument.GrantedAt)
+		}
+
+		if revokedAt, exists := m.RevokedAt(); exists {
+			create = create.SetNillableRevokedAt(&revokedAt)
+		} else {
+			create = create.SetNillableRevokedAt(accessgrantdocument.RevokedAt)
+		}
+
+		if revokedByUserID, exists := m.RevokedByUserID(); exists {
+			create = create.SetNillableRevokedByUserID(&revokedByUserID)
+		} else {
+			create = create.SetNillableRevokedByUserID(accessgrantdocument.RevokedByUserID)
+		}
+
+		if _, err := create.Save(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *AccessGrantDocumentMutation) CreateHistoryFromDelete(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+
+	// check for soft delete operation and skip so it happens on update
+	if entx.CheckIsSoftDeleteType(ctx, m.Type()) {
+		return nil
+	}
+
+	client := m.Client()
+
+	ids, err := m.IDs(ctx)
+	if err != nil {
+		return fmt.Errorf("getting ids: %w", err)
+	}
+
+	for _, id := range ids {
+		accessgrantdocument, err := client.AccessGrantDocument.Get(ctx, id)
+		if err != nil {
+			return err
+		}
+
+		create := client.HistoryClient.AccessGrantDocumentHistory.Create()
+
+		_, err = create.
+			SetOperation(EntOpToHistoryOp(m.Op())).
+			SetHistoryTime(time.Now()).
+			SetRef(id).
+			SetCreatedAt(accessgrantdocument.CreatedAt).
+			SetUpdatedAt(accessgrantdocument.UpdatedAt).
+			SetCreatedBy(accessgrantdocument.CreatedBy).
+			SetUpdatedBy(accessgrantdocument.UpdatedBy).
+			SetNillableUpdatedByImpersonator(accessgrantdocument.UpdatedByImpersonator).
+			SetAccessGrantID(accessgrantdocument.AccessGrantID).
+			SetTrustCenterDocID(accessgrantdocument.TrustCenterDocID).
+			SetStatus(accessgrantdocument.Status).
+			SetRequestedAt(accessgrantdocument.RequestedAt).
+			SetNillableApprovedAt(accessgrantdocument.ApprovedAt).
+			SetNillableApprovalMethod(accessgrantdocument.ApprovalMethod).
+			SetNillableGrantedByUserID(accessgrantdocument.GrantedByUserID).
+			SetNillableGrantedAt(accessgrantdocument.GrantedAt).
+			SetNillableRevokedAt(accessgrantdocument.RevokedAt).
+			SetNillableRevokedByUserID(accessgrantdocument.RevokedByUserID).
 			Save(ctx)
 		if err != nil {
 			return err
@@ -25560,8 +25835,12 @@ func (m *TrustCenterDocMutation) CreateHistoryFromCreate(ctx context.Context) er
 		create = create.SetVisibility(visibility)
 	}
 
-	if accessSetting, exists := m.AccessSetting(); exists {
-		create = create.SetAccessSetting(accessSetting)
+	if agreementRequired, exists := m.AgreementRequired(); exists {
+		create = create.SetAgreementRequired(agreementRequired)
+	}
+
+	if approvalMethod, exists := m.ApprovalMethod(); exists {
+		create = create.SetApprovalMethod(approvalMethod)
 	}
 
 	if standardID, exists := m.StandardID(); exists {
@@ -25704,10 +25983,16 @@ func (m *TrustCenterDocMutation) CreateHistoryFromUpdate(ctx context.Context) er
 			create = create.SetVisibility(trustcenterdoc.Visibility)
 		}
 
-		if accessSetting, exists := m.AccessSetting(); exists {
-			create = create.SetAccessSetting(accessSetting)
+		if agreementRequired, exists := m.AgreementRequired(); exists {
+			create = create.SetAgreementRequired(agreementRequired)
 		} else {
-			create = create.SetAccessSetting(trustcenterdoc.AccessSetting)
+			create = create.SetAgreementRequired(trustcenterdoc.AgreementRequired)
+		}
+
+		if approvalMethod, exists := m.ApprovalMethod(); exists {
+			create = create.SetApprovalMethod(approvalMethod)
+		} else {
+			create = create.SetApprovalMethod(trustcenterdoc.ApprovalMethod)
 		}
 
 		if standardID, exists := m.StandardID(); exists {
@@ -25771,7 +26056,8 @@ func (m *TrustCenterDocMutation) CreateHistoryFromDelete(ctx context.Context) er
 			SetWatermarkingEnabled(trustcenterdoc.WatermarkingEnabled).
 			SetWatermarkStatus(trustcenterdoc.WatermarkStatus).
 			SetVisibility(trustcenterdoc.Visibility).
-			SetAccessSetting(trustcenterdoc.AccessSetting).
+			SetAgreementRequired(trustcenterdoc.AgreementRequired).
+			SetApprovalMethod(trustcenterdoc.ApprovalMethod).
 			SetStandardID(trustcenterdoc.StandardID).
 			Save(ctx)
 		if err != nil {
@@ -26805,6 +27091,14 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromCreate(ctx context.Context
 		create = create.SetNillableNdaApproverGroupID(&ndaApproverGroupID)
 	}
 
+	if accessApproverGroupID, exists := m.AccessApproverGroupID(); exists {
+		create = create.SetNillableAccessApproverGroupID(&accessApproverGroupID)
+	}
+
+	if accessApprovalRules, exists := m.AccessApprovalRules(); exists {
+		create = create.SetAccessApprovalRules(accessApprovalRules)
+	}
+
 	if statusPageURL, exists := m.StatusPageURL(); exists {
 		create = create.SetNillableStatusPageURL(&statusPageURL)
 	}
@@ -27063,6 +27357,18 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromUpdate(ctx context.Context
 			create = create.SetNillableNdaApproverGroupID(trustcentersetting.NdaApproverGroupID)
 		}
 
+		if accessApproverGroupID, exists := m.AccessApproverGroupID(); exists {
+			create = create.SetNillableAccessApproverGroupID(&accessApproverGroupID)
+		} else {
+			create = create.SetNillableAccessApproverGroupID(trustcentersetting.AccessApproverGroupID)
+		}
+
+		if accessApprovalRules, exists := m.AccessApprovalRules(); exists {
+			create = create.SetAccessApprovalRules(accessApprovalRules)
+		} else {
+			create = create.SetAccessApprovalRules(trustcentersetting.AccessApprovalRules)
+		}
+
 		if statusPageURL, exists := m.StatusPageURL(); exists {
 			create = create.SetNillableStatusPageURL(&statusPageURL)
 		} else {
@@ -27165,6 +27471,8 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromDelete(ctx context.Context
 			SetNotifySubscribersOnSubprocessorChange(trustcentersetting.NotifySubscribersOnSubprocessorChange).
 			SetNillableSubprocessorsNotifiedAt(trustcentersetting.SubprocessorsNotifiedAt).
 			SetNillableNdaApproverGroupID(trustcentersetting.NdaApproverGroupID).
+			SetNillableAccessApproverGroupID(trustcentersetting.AccessApproverGroupID).
+			SetAccessApprovalRules(trustcentersetting.AccessApprovalRules).
 			SetNillableStatusPageURL(trustcentersetting.StatusPageURL).
 			SetNoindexDefaultDomain(trustcentersetting.NoindexDefaultDomain).
 			SetEnableAutoApproval(trustcentersetting.EnableAutoApproval).

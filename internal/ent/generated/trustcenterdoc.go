@@ -57,8 +57,10 @@ type TrustCenterDoc struct {
 	WatermarkStatus enums.WatermarkStatus `json:"watermark_status,omitempty"`
 	// visibility of the document
 	Visibility enums.TrustCenterDocumentVisibility `json:"visibility,omitempty"`
-	// which access grants may cover the document while it is protected: full access grants, individual grants, or both
-	AccessSetting enums.AccessSetting `json:"access_setting,omitempty"`
+	// whether a signed agreement is required before an access grant gives access to the document
+	AgreementRequired bool `json:"agreement_required,omitempty"`
+	// whether a user approves each request for the document or it is approved automatically
+	ApprovalMethod enums.AccessGrantApprovalMethod `json:"approval_method,omitempty"`
 	// ID of the standard
 	StandardID string `json:"standard_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -87,9 +89,11 @@ type TrustCenterDocEdges struct {
 	AccessGrants []*AccessGrant `json:"access_grants,omitempty"`
 	// the NDA requests that asked for the document
 	TrustCenterNdaRequests []*TrustCenterNDARequest `json:"trust_center_nda_requests,omitempty"`
+	// AccessGrantDocuments holds the value of the access_grant_documents edge.
+	AccessGrantDocuments []*AccessGrantDocument `json:"access_grant_documents,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [9]bool
+	loadedTypes [10]bool
 	// totalCount holds the count of the edges above.
 	totalCount [7]map[string]int
 
@@ -97,6 +101,7 @@ type TrustCenterDocEdges struct {
 	namedEditors                map[string][]*Group
 	namedAccessGrants           map[string][]*AccessGrant
 	namedTrustCenterNdaRequests map[string][]*TrustCenterNDARequest
+	namedAccessGrantDocuments   map[string][]*AccessGrantDocument
 }
 
 // TrustCenterDocKindOrErr returns the TrustCenterDocKind value or an error if the edge
@@ -190,6 +195,15 @@ func (e TrustCenterDocEdges) TrustCenterNdaRequestsOrErr() ([]*TrustCenterNDAReq
 	return nil, &NotLoadedError{edge: "trust_center_nda_requests"}
 }
 
+// AccessGrantDocumentsOrErr returns the AccessGrantDocuments value or an error if the edge
+// was not loaded in eager-loading.
+func (e TrustCenterDocEdges) AccessGrantDocumentsOrErr() ([]*AccessGrantDocument, error) {
+	if e.loadedTypes[9] {
+		return e.AccessGrantDocuments, nil
+	}
+	return nil, &NotLoadedError{edge: "access_grant_documents"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*TrustCenterDoc) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -197,9 +211,9 @@ func (*TrustCenterDoc) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case trustcenterdoc.FieldTags:
 			values[i] = new([]byte)
-		case trustcenterdoc.FieldWatermarkingEnabled:
+		case trustcenterdoc.FieldWatermarkingEnabled, trustcenterdoc.FieldAgreementRequired:
 			values[i] = new(sql.NullBool)
-		case trustcenterdoc.FieldID, trustcenterdoc.FieldCreatedBy, trustcenterdoc.FieldUpdatedBy, trustcenterdoc.FieldUpdatedByImpersonator, trustcenterdoc.FieldDeletedBy, trustcenterdoc.FieldTrustCenterDocKindName, trustcenterdoc.FieldTrustCenterDocKindID, trustcenterdoc.FieldTrustCenterID, trustcenterdoc.FieldTitle, trustcenterdoc.FieldFileID, trustcenterdoc.FieldOriginalFileID, trustcenterdoc.FieldWatermarkStatus, trustcenterdoc.FieldVisibility, trustcenterdoc.FieldAccessSetting, trustcenterdoc.FieldStandardID:
+		case trustcenterdoc.FieldID, trustcenterdoc.FieldCreatedBy, trustcenterdoc.FieldUpdatedBy, trustcenterdoc.FieldUpdatedByImpersonator, trustcenterdoc.FieldDeletedBy, trustcenterdoc.FieldTrustCenterDocKindName, trustcenterdoc.FieldTrustCenterDocKindID, trustcenterdoc.FieldTrustCenterID, trustcenterdoc.FieldTitle, trustcenterdoc.FieldFileID, trustcenterdoc.FieldOriginalFileID, trustcenterdoc.FieldWatermarkStatus, trustcenterdoc.FieldVisibility, trustcenterdoc.FieldApprovalMethod, trustcenterdoc.FieldStandardID:
 			values[i] = new(sql.NullString)
 		case trustcenterdoc.FieldCreatedAt, trustcenterdoc.FieldUpdatedAt, trustcenterdoc.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -331,11 +345,17 @@ func (_m *TrustCenterDoc) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Visibility = enums.TrustCenterDocumentVisibility(value.String)
 			}
-		case trustcenterdoc.FieldAccessSetting:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field access_setting", values[i])
+		case trustcenterdoc.FieldAgreementRequired:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field agreement_required", values[i])
 			} else if value.Valid {
-				_m.AccessSetting = enums.AccessSetting(value.String)
+				_m.AgreementRequired = value.Bool
+			}
+		case trustcenterdoc.FieldApprovalMethod:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field approval_method", values[i])
+			} else if value.Valid {
+				_m.ApprovalMethod = enums.AccessGrantApprovalMethod(value.String)
 			}
 		case trustcenterdoc.FieldStandardID:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -399,6 +419,11 @@ func (_m *TrustCenterDoc) QueryAccessGrants() *AccessGrantQuery {
 // QueryTrustCenterNdaRequests queries the "trust_center_nda_requests" edge of the TrustCenterDoc entity.
 func (_m *TrustCenterDoc) QueryTrustCenterNdaRequests() *TrustCenterNDARequestQuery {
 	return NewTrustCenterDocClient(_m.config).QueryTrustCenterNdaRequests(_m)
+}
+
+// QueryAccessGrantDocuments queries the "access_grant_documents" edge of the TrustCenterDoc entity.
+func (_m *TrustCenterDoc) QueryAccessGrantDocuments() *AccessGrantDocumentQuery {
+	return NewTrustCenterDocClient(_m.config).QueryAccessGrantDocuments(_m)
 }
 
 // Update returns a builder for updating this TrustCenterDoc.
@@ -481,8 +506,11 @@ func (_m *TrustCenterDoc) String() string {
 	builder.WriteString("visibility=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Visibility))
 	builder.WriteString(", ")
-	builder.WriteString("access_setting=")
-	builder.WriteString(fmt.Sprintf("%v", _m.AccessSetting))
+	builder.WriteString("agreement_required=")
+	builder.WriteString(fmt.Sprintf("%v", _m.AgreementRequired))
+	builder.WriteString(", ")
+	builder.WriteString("approval_method=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ApprovalMethod))
 	builder.WriteString(", ")
 	builder.WriteString("standard_id=")
 	builder.WriteString(_m.StandardID)
@@ -583,6 +611,30 @@ func (_m *TrustCenterDoc) appendNamedTrustCenterNdaRequests(name string, edges .
 		_m.Edges.namedTrustCenterNdaRequests[name] = []*TrustCenterNDARequest{}
 	} else {
 		_m.Edges.namedTrustCenterNdaRequests[name] = append(_m.Edges.namedTrustCenterNdaRequests[name], edges...)
+	}
+}
+
+// NamedAccessGrantDocuments returns the AccessGrantDocuments named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *TrustCenterDoc) NamedAccessGrantDocuments(name string) ([]*AccessGrantDocument, error) {
+	if _m.Edges.namedAccessGrantDocuments == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedAccessGrantDocuments[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *TrustCenterDoc) appendNamedAccessGrantDocuments(name string, edges ...*AccessGrantDocument) {
+	if _m.Edges.namedAccessGrantDocuments == nil {
+		_m.Edges.namedAccessGrantDocuments = make(map[string][]*AccessGrantDocument)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedAccessGrantDocuments[name] = []*AccessGrantDocument{}
+	} else {
+		_m.Edges.namedAccessGrantDocuments[name] = append(_m.Edges.namedAccessGrantDocuments[name], edges...)
 	}
 }
 

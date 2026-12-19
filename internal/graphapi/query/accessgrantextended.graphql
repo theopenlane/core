@@ -6,7 +6,6 @@ mutation ApproveAccessGrant($approveAccessGrantId: ID!) {
       approvalMethod
       grantedAt
       grantedByUserID
-      agreementRequired
       agreementSignedAt
     }
   }

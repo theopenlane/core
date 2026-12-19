@@ -186,8 +186,7 @@ func CreateAnonymousTrustCenterContextForSubject(trustCenterID, organizationID, 
 	return anonTrustCenterContext(trustCenterID, organizationID, subjectID, email)
 }
 
-// CreateAccessGrantContext creates a context for the anonymous trust center user a credential issued
-// for the access grant identifies
+// CreateAccessGrantContext creates a context for the anonymous trust center user of an access grant credential
 func CreateAccessGrantContext(trustCenterID, organizationID, grantID string) context.Context {
 	caller := auth.NewTrustCenterCaller(organizationID, hooks.AccessGrantSubject(grantID), "Anonymous User", "")
 

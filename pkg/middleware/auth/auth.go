@@ -31,6 +31,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/personalaccesstoken"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 	"github.com/theopenlane/core/v2/internal/oauthserver"
 	"github.com/theopenlane/core/v2/internal/ssoenforcement"
@@ -798,7 +799,7 @@ func verifyAccessGrant(ctx context.Context, conf *Options, claims *tokens.Claims
 			accessgrant.Or(accessgrant.ExpiresAtIsNil(), accessgrant.ExpiresAtGT(time.Now())),
 		).
 		// choosing this to scope to the org but limit to read operations vs. using CapInternalOperation which carries mutation ability
-		Exist(auth.WithCaller(ctx, &auth.Caller{OrganizationID: claims.OrgID, Capabilities: auth.CapInternalRead}))
+		Exist(utils.WithOrgInternalReadCaller(ctx, claims.OrgID))
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to query for active access grant")
 

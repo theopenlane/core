@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -481,6 +482,96 @@ func (_q *AccessGrantQuery) collectField(ctx context.Context, oneNode bool, opCt
 				selectedFields = append(selectedFields, accessgrant.FieldRevokedByUserID)
 				fieldSeen[accessgrant.FieldRevokedByUserID] = struct{}{}
 			}
+
+		case "accessGrantDocuments":
+			var (
+				alias = field.Alias
+				path  = append(path, alias)
+				query = (&AccessGrantDocumentClient{config: _q.config}).Query()
+			)
+			args := newAccessGrantDocumentPaginateArgs(fieldArgs(ctx, new(AccessGrantDocumentWhereInput), path...))
+			if err := validateFirstLast(args.first, args.last); err != nil {
+				return fmt.Errorf("validate first and last in path %q: %w", path, err)
+			}
+			pager, err := newAccessGrantDocumentPager(args.opts, args.last != nil)
+			if err != nil {
+				return fmt.Errorf("create new pager in path %q: %w", path, err)
+			}
+			if query, err = pager.applyFilter(query); err != nil {
+				return err
+			}
+			ignoredEdges := !hasCollectedField(ctx, append(path, edgesField)...)
+			if hasCollectedField(ctx, append(path, totalCountField)...) || hasCollectedField(ctx, append(path, pageInfoField)...) {
+				hasPagination := args.after != nil || args.first != nil || args.before != nil || args.last != nil
+				if hasPagination || ignoredEdges {
+					query := query.Clone()
+					_q.loadTotal = append(_q.loadTotal, func(ctx context.Context, nodes []*AccessGrant) error {
+						query := query.Clone()
+						ids := make([]driver.Value, len(nodes))
+						for i := range nodes {
+							ids[i] = nodes[i].ID
+						}
+						var v []struct {
+							NodeID string `sql:"access_grant_id"`
+							Count  int    `sql:"count"`
+						}
+						query.Where(func(s *sql.Selector) {
+							s.Where(sql.InValues(s.C(accessgrant.AccessGrantDocumentsColumn), ids...))
+						})
+						if err := query.GroupBy(accessgrant.AccessGrantDocumentsColumn).Aggregate(Count()).Scan(ctx, &v); err != nil {
+							return err
+						}
+						m := make(map[string]int, len(v))
+						for i := range v {
+							m[v[i].NodeID] = v[i].Count
+						}
+						for i := range nodes {
+							n := m[nodes[i].ID]
+							if nodes[i].Edges.totalCount[5] == nil {
+								nodes[i].Edges.totalCount[5] = make(map[string]int)
+							}
+							nodes[i].Edges.totalCount[5][alias] = n
+						}
+						return nil
+					})
+				} else {
+					_q.loadTotal = append(_q.loadTotal, func(_ context.Context, nodes []*AccessGrant) error {
+						for i := range nodes {
+							n := len(nodes[i].Edges.AccessGrantDocuments)
+							if nodes[i].Edges.totalCount[5] == nil {
+								nodes[i].Edges.totalCount[5] = make(map[string]int)
+							}
+							nodes[i].Edges.totalCount[5][alias] = n
+						}
+						return nil
+					})
+				}
+			}
+			if ignoredEdges || (args.first != nil && *args.first == 0) || (args.last != nil && *args.last == 0) {
+				continue
+			}
+			if query, err = pager.applyCursors(query, args.after, args.before); err != nil {
+				return err
+			}
+			path = append(path, edgesField, nodeField)
+			if field := collectedField(ctx, path...); field != nil {
+				if err := query.collectField(ctx, false, opCtx, *field, path, mayAddCondition(satisfies, accessgrantdocumentImplementors)...); err != nil {
+					return err
+				}
+			}
+			if limit := paginateLimit(args.first, args.last); limit > 0 {
+				if oneNode {
+					pager.applyOrder(query.Limit(limit))
+				} else {
+					modify := entgql.LimitPerRow(accessgrant.AccessGrantDocumentsColumn, limit, pager.orderExpr(query))
+					query.modifiers = append(query.modifiers, modify)
+				}
+			} else {
+				query = pager.applyOrder(query)
+			}
+			_q.WithNamedAccessGrantDocuments(alias, func(wq *AccessGrantDocumentQuery) {
+				*wq = *query
+			})
 		case "createdAt":
 			if _, ok := fieldSeen[accessgrant.FieldCreatedAt]; !ok {
 				selectedFields = append(selectedFields, accessgrant.FieldCreatedAt)
@@ -556,10 +647,10 @@ func (_q *AccessGrantQuery) collectField(ctx context.Context, oneNode bool, opCt
 				selectedFields = append(selectedFields, accessgrant.FieldGrantedByUserID)
 				fieldSeen[accessgrant.FieldGrantedByUserID] = struct{}{}
 			}
-		case "agreementRequired":
-			if _, ok := fieldSeen[accessgrant.FieldAgreementRequired]; !ok {
-				selectedFields = append(selectedFields, accessgrant.FieldAgreementRequired)
-				fieldSeen[accessgrant.FieldAgreementRequired] = struct{}{}
+		case "emailVerifiedAt":
+			if _, ok := fieldSeen[accessgrant.FieldEmailVerifiedAt]; !ok {
+				selectedFields = append(selectedFields, accessgrant.FieldEmailVerifiedAt)
+				fieldSeen[accessgrant.FieldEmailVerifiedAt] = struct{}{}
 			}
 		case "agreementSignedAt":
 			if _, ok := fieldSeen[accessgrant.FieldAgreementSignedAt]; !ok {
@@ -646,6 +737,231 @@ func newAccessGrantPaginateArgs(rv map[string]any) *accessgrantPaginateArgs {
 	}
 	if v, ok := rv[whereField].(*AccessGrantWhereInput); ok {
 		args.opts = append(args.opts, WithAccessGrantFilter(v.Filter))
+	}
+	return args
+}
+
+// CollectFields tells the query-builder to eagerly load connected nodes by resolver context.
+func (_q *AccessGrantDocumentQuery) CollectFields(ctx context.Context, satisfies ...string) (*AccessGrantDocumentQuery, error) {
+	fc := graphql.GetFieldContext(ctx)
+	if fc == nil {
+		return _q, nil
+	}
+	if err := _q.collectField(ctx, false, graphql.GetOperationContext(ctx), fc.Field, nil, satisfies...); err != nil {
+		return nil, err
+	}
+	return _q, nil
+}
+
+func (_q *AccessGrantDocumentQuery) collectField(ctx context.Context, oneNode bool, opCtx *graphql.OperationContext, collected graphql.CollectedField, path []string, satisfies ...string) error {
+	path = append([]string(nil), path...)
+	var (
+		unknownSeen    bool
+		fieldSeen      = make(map[string]struct{}, len(accessgrantdocument.Columns))
+		selectedFields = []string{accessgrantdocument.FieldID}
+	)
+	for _, field := range graphql.CollectFields(opCtx, collected.Selections, satisfies) {
+		switch field.Name {
+
+		case "accessGrant":
+			var (
+				alias = field.Alias
+				path  = append(path, alias)
+				query = (&AccessGrantClient{config: _q.config}).Query()
+			)
+			if err := query.collectField(ctx, oneNode, opCtx, field, path, mayAddCondition(satisfies, accessgrantImplementors)...); err != nil {
+				return err
+			}
+			_q.withAccessGrant = query
+			if _, ok := fieldSeen[accessgrantdocument.FieldAccessGrantID]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldAccessGrantID)
+				fieldSeen[accessgrantdocument.FieldAccessGrantID] = struct{}{}
+			}
+
+		case "trustCenterDoc":
+			var (
+				alias = field.Alias
+				path  = append(path, alias)
+				query = (&TrustCenterDocClient{config: _q.config}).Query()
+			)
+			if err := query.collectField(ctx, oneNode, opCtx, field, path, mayAddCondition(satisfies, trustcenterdocImplementors)...); err != nil {
+				return err
+			}
+			_q.withTrustCenterDoc = query
+			if _, ok := fieldSeen[accessgrantdocument.FieldTrustCenterDocID]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldTrustCenterDocID)
+				fieldSeen[accessgrantdocument.FieldTrustCenterDocID] = struct{}{}
+			}
+
+		case "grantedByUser":
+			var (
+				alias = field.Alias
+				path  = append(path, alias)
+				query = (&UserClient{config: _q.config}).Query()
+			)
+			if err := query.collectField(ctx, oneNode, opCtx, field, path, mayAddCondition(satisfies, userImplementors)...); err != nil {
+				return err
+			}
+			_q.withGrantedByUser = query
+			if _, ok := fieldSeen[accessgrantdocument.FieldGrantedByUserID]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldGrantedByUserID)
+				fieldSeen[accessgrantdocument.FieldGrantedByUserID] = struct{}{}
+			}
+
+		case "revokedByUser":
+			var (
+				alias = field.Alias
+				path  = append(path, alias)
+				query = (&UserClient{config: _q.config}).Query()
+			)
+			if err := query.collectField(ctx, oneNode, opCtx, field, path, mayAddCondition(satisfies, userImplementors)...); err != nil {
+				return err
+			}
+			_q.withRevokedByUser = query
+			if _, ok := fieldSeen[accessgrantdocument.FieldRevokedByUserID]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldRevokedByUserID)
+				fieldSeen[accessgrantdocument.FieldRevokedByUserID] = struct{}{}
+			}
+		case "createdAt":
+			if _, ok := fieldSeen[accessgrantdocument.FieldCreatedAt]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldCreatedAt)
+				fieldSeen[accessgrantdocument.FieldCreatedAt] = struct{}{}
+			}
+		case "updatedAt":
+			if _, ok := fieldSeen[accessgrantdocument.FieldUpdatedAt]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldUpdatedAt)
+				fieldSeen[accessgrantdocument.FieldUpdatedAt] = struct{}{}
+			}
+		case "createdBy":
+			if _, ok := fieldSeen[accessgrantdocument.FieldCreatedBy]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldCreatedBy)
+				fieldSeen[accessgrantdocument.FieldCreatedBy] = struct{}{}
+			}
+		case "updatedBy":
+			if _, ok := fieldSeen[accessgrantdocument.FieldUpdatedBy]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldUpdatedBy)
+				fieldSeen[accessgrantdocument.FieldUpdatedBy] = struct{}{}
+			}
+		case "updatedByImpersonator":
+			if _, ok := fieldSeen[accessgrantdocument.FieldUpdatedByImpersonator]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldUpdatedByImpersonator)
+				fieldSeen[accessgrantdocument.FieldUpdatedByImpersonator] = struct{}{}
+			}
+		case "accessGrantID":
+			if _, ok := fieldSeen[accessgrantdocument.FieldAccessGrantID]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldAccessGrantID)
+				fieldSeen[accessgrantdocument.FieldAccessGrantID] = struct{}{}
+			}
+		case "trustCenterDocID":
+			if _, ok := fieldSeen[accessgrantdocument.FieldTrustCenterDocID]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldTrustCenterDocID)
+				fieldSeen[accessgrantdocument.FieldTrustCenterDocID] = struct{}{}
+			}
+		case "status":
+			if _, ok := fieldSeen[accessgrantdocument.FieldStatus]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldStatus)
+				fieldSeen[accessgrantdocument.FieldStatus] = struct{}{}
+			}
+		case "requestedAt":
+			if _, ok := fieldSeen[accessgrantdocument.FieldRequestedAt]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldRequestedAt)
+				fieldSeen[accessgrantdocument.FieldRequestedAt] = struct{}{}
+			}
+		case "approvedAt":
+			if _, ok := fieldSeen[accessgrantdocument.FieldApprovedAt]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldApprovedAt)
+				fieldSeen[accessgrantdocument.FieldApprovedAt] = struct{}{}
+			}
+		case "approvalMethod":
+			if _, ok := fieldSeen[accessgrantdocument.FieldApprovalMethod]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldApprovalMethod)
+				fieldSeen[accessgrantdocument.FieldApprovalMethod] = struct{}{}
+			}
+		case "grantedByUserID":
+			if _, ok := fieldSeen[accessgrantdocument.FieldGrantedByUserID]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldGrantedByUserID)
+				fieldSeen[accessgrantdocument.FieldGrantedByUserID] = struct{}{}
+			}
+		case "grantedAt":
+			if _, ok := fieldSeen[accessgrantdocument.FieldGrantedAt]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldGrantedAt)
+				fieldSeen[accessgrantdocument.FieldGrantedAt] = struct{}{}
+			}
+		case "revokedAt":
+			if _, ok := fieldSeen[accessgrantdocument.FieldRevokedAt]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldRevokedAt)
+				fieldSeen[accessgrantdocument.FieldRevokedAt] = struct{}{}
+			}
+		case "revokedByUserID":
+			if _, ok := fieldSeen[accessgrantdocument.FieldRevokedByUserID]; !ok {
+				selectedFields = append(selectedFields, accessgrantdocument.FieldRevokedByUserID)
+				fieldSeen[accessgrantdocument.FieldRevokedByUserID] = struct{}{}
+			}
+		case "id":
+		case "__typename":
+		default:
+			unknownSeen = true
+		}
+	}
+	if !unknownSeen {
+		_q.Select(selectedFields...)
+	}
+	return nil
+}
+
+type accessgrantdocumentPaginateArgs struct {
+	first, last   *int
+	after, before *Cursor
+	opts          []AccessGrantDocumentPaginateOption
+}
+
+func newAccessGrantDocumentPaginateArgs(rv map[string]any) *accessgrantdocumentPaginateArgs {
+	args := &accessgrantdocumentPaginateArgs{}
+	if rv == nil {
+		return args
+	}
+	if v := rv[firstField]; v != nil {
+		args.first = v.(*int)
+	}
+	if v := rv[lastField]; v != nil {
+		args.last = v.(*int)
+	}
+	if v := rv[afterField]; v != nil {
+		args.after = v.(*Cursor)
+	}
+	if v := rv[beforeField]; v != nil {
+		args.before = v.(*Cursor)
+	}
+	if v, ok := rv[orderByField]; ok {
+		switch v := v.(type) {
+		case []*AccessGrantDocumentOrder:
+			args.opts = append(args.opts, WithAccessGrantDocumentOrder(v))
+		case []any:
+			var orders []*AccessGrantDocumentOrder
+			for i := range v {
+				mv, ok := v[i].(map[string]any)
+				if !ok {
+					continue
+				}
+				var (
+					err1, err2 error
+					order      = &AccessGrantDocumentOrder{Field: &AccessGrantDocumentOrderField{}, Direction: entgql.OrderDirectionAsc}
+				)
+				if d, ok := mv[directionField]; ok {
+					err1 = order.Direction.UnmarshalGQL(d)
+				}
+				if f, ok := mv[fieldField]; ok {
+					err2 = order.Field.UnmarshalGQL(f)
+				}
+				if err1 == nil && err2 == nil {
+					orders = append(orders, order)
+				}
+			}
+			args.opts = append(args.opts, WithAccessGrantDocumentOrder(orders))
+		}
+	}
+	if v, ok := rv[whereField].(*AccessGrantDocumentWhereInput); ok {
+		args.opts = append(args.opts, WithAccessGrantDocumentFilter(v.Filter))
 	}
 	return args
 }
@@ -90643,10 +90959,15 @@ func (_q *TrustCenterDocQuery) collectField(ctx context.Context, oneNode bool, o
 				selectedFields = append(selectedFields, trustcenterdoc.FieldVisibility)
 				fieldSeen[trustcenterdoc.FieldVisibility] = struct{}{}
 			}
-		case "accessSetting":
-			if _, ok := fieldSeen[trustcenterdoc.FieldAccessSetting]; !ok {
-				selectedFields = append(selectedFields, trustcenterdoc.FieldAccessSetting)
-				fieldSeen[trustcenterdoc.FieldAccessSetting] = struct{}{}
+		case "agreementRequired":
+			if _, ok := fieldSeen[trustcenterdoc.FieldAgreementRequired]; !ok {
+				selectedFields = append(selectedFields, trustcenterdoc.FieldAgreementRequired)
+				fieldSeen[trustcenterdoc.FieldAgreementRequired] = struct{}{}
+			}
+		case "approvalMethod":
+			if _, ok := fieldSeen[trustcenterdoc.FieldApprovalMethod]; !ok {
+				selectedFields = append(selectedFields, trustcenterdoc.FieldApprovalMethod)
+				fieldSeen[trustcenterdoc.FieldApprovalMethod] = struct{}{}
 			}
 		case "standardID":
 			if _, ok := fieldSeen[trustcenterdoc.FieldStandardID]; !ok {
@@ -92262,6 +92583,21 @@ func (_q *TrustCenterSettingQuery) collectField(ctx context.Context, oneNode boo
 				selectedFields = append(selectedFields, trustcentersetting.FieldNdaApproverGroupID)
 				fieldSeen[trustcentersetting.FieldNdaApproverGroupID] = struct{}{}
 			}
+
+		case "accessApproverGroup":
+			var (
+				alias = field.Alias
+				path  = append(path, alias)
+				query = (&GroupClient{config: _q.config}).Query()
+			)
+			if err := query.collectField(ctx, oneNode, opCtx, field, path, mayAddCondition(satisfies, groupImplementors)...); err != nil {
+				return err
+			}
+			_q.withAccessApproverGroup = query
+			if _, ok := fieldSeen[trustcentersetting.FieldAccessApproverGroupID]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldAccessApproverGroupID)
+				fieldSeen[trustcentersetting.FieldAccessApproverGroupID] = struct{}{}
+			}
 		case "createdAt":
 			if _, ok := fieldSeen[trustcentersetting.FieldCreatedAt]; !ok {
 				selectedFields = append(selectedFields, trustcentersetting.FieldCreatedAt)
@@ -92421,6 +92757,16 @@ func (_q *TrustCenterSettingQuery) collectField(ctx context.Context, oneNode boo
 			if _, ok := fieldSeen[trustcentersetting.FieldNdaApproverGroupID]; !ok {
 				selectedFields = append(selectedFields, trustcentersetting.FieldNdaApproverGroupID)
 				fieldSeen[trustcentersetting.FieldNdaApproverGroupID] = struct{}{}
+			}
+		case "accessApproverGroupID":
+			if _, ok := fieldSeen[trustcentersetting.FieldAccessApproverGroupID]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldAccessApproverGroupID)
+				fieldSeen[trustcentersetting.FieldAccessApproverGroupID] = struct{}{}
+			}
+		case "accessApprovalRules":
+			if _, ok := fieldSeen[trustcentersetting.FieldAccessApprovalRules]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldAccessApprovalRules)
+				fieldSeen[trustcentersetting.FieldAccessApprovalRules] = struct{}{}
 			}
 		case "statusPageURL":
 			if _, ok := fieldSeen[trustcentersetting.FieldStatusPageURL]; !ok {

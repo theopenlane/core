@@ -60,8 +60,10 @@ const (
 	FieldWatermarkStatus = "watermark_status"
 	// FieldVisibility holds the string denoting the visibility field in the database.
 	FieldVisibility = "visibility"
-	// FieldAccessSetting holds the string denoting the access_setting field in the database.
-	FieldAccessSetting = "access_setting"
+	// FieldAgreementRequired holds the string denoting the agreement_required field in the database.
+	FieldAgreementRequired = "agreement_required"
+	// FieldApprovalMethod holds the string denoting the approval_method field in the database.
+	FieldApprovalMethod = "approval_method"
 	// FieldStandardID holds the string denoting the standard_id field in the database.
 	FieldStandardID = "standard_id"
 	// Table holds the table name of the trustcenterdochistory in the database.
@@ -91,7 +93,8 @@ var Columns = []string{
 	FieldWatermarkingEnabled,
 	FieldWatermarkStatus,
 	FieldVisibility,
-	FieldAccessSetting,
+	FieldAgreementRequired,
+	FieldApprovalMethod,
 	FieldStandardID,
 }
 
@@ -122,6 +125,8 @@ var (
 	DefaultUpdatedAt func() time.Time
 	// DefaultTags holds the default value on creation for the "tags" field.
 	DefaultTags []string
+	// DefaultAgreementRequired holds the default value on creation for the "agreement_required" field.
+	DefaultAgreementRequired bool
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() string
 )
@@ -160,15 +165,15 @@ func VisibilityValidator(v enums.TrustCenterDocumentVisibility) error {
 	}
 }
 
-const DefaultAccessSetting enums.AccessSetting = "ALL_GRANTS"
+const DefaultApprovalMethod enums.AccessGrantApprovalMethod = "AUTOMATIC"
 
-// AccessSettingValidator is a validator for the "access_setting" field enum values. It is called by the builders before save.
-func AccessSettingValidator(as enums.AccessSetting) error {
-	switch as.String() {
-	case "ALL_GRANTS", "INDIVIDUAL_ONLY", "FULL_ONLY":
+// ApprovalMethodValidator is a validator for the "approval_method" field enum values. It is called by the builders before save.
+func ApprovalMethodValidator(am enums.AccessGrantApprovalMethod) error {
+	switch am.String() {
+	case "MANUAL", "AUTOMATIC":
 		return nil
 	default:
-		return fmt.Errorf("trustcenterdochistory: invalid enum value for access_setting field: %q", as)
+		return fmt.Errorf("trustcenterdochistory: invalid enum value for approval_method field: %q", am)
 	}
 }
 
@@ -275,9 +280,14 @@ func ByVisibility(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVisibility, opts...).ToFunc()
 }
 
-// ByAccessSetting orders the results by the access_setting field.
-func ByAccessSetting(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAccessSetting, opts...).ToFunc()
+// ByAgreementRequired orders the results by the agreement_required field.
+func ByAgreementRequired(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAgreementRequired, opts...).ToFunc()
+}
+
+// ByApprovalMethod orders the results by the approval_method field.
+func ByApprovalMethod(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldApprovalMethod, opts...).ToFunc()
 }
 
 // ByStandardID orders the results by the standard_id field.
@@ -307,8 +317,8 @@ var (
 )
 
 var (
-	// enums.AccessSetting must implement graphql.Marshaler.
-	_ graphql.Marshaler = (*enums.AccessSetting)(nil)
-	// enums.AccessSetting must implement graphql.Unmarshaler.
-	_ graphql.Unmarshaler = (*enums.AccessSetting)(nil)
+	// enums.AccessGrantApprovalMethod must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.AccessGrantApprovalMethod)(nil)
+	// enums.AccessGrantApprovalMethod must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.AccessGrantApprovalMethod)(nil)
 )

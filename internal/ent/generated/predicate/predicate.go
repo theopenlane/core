@@ -12,6 +12,9 @@ type APIToken func(*sql.Selector)
 // AccessGrant is the predicate function for accessgrant builders.
 type AccessGrant func(*sql.Selector)
 
+// AccessGrantDocument is the predicate function for accessgrantdocument builders.
+type AccessGrantDocument func(*sql.Selector)
+
 // ActionPlan is the predicate function for actionplan builders.
 type ActionPlan func(*sql.Selector)
 

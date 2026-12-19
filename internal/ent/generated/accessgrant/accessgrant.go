@@ -52,8 +52,8 @@ const (
 	FieldGrantedAt = "granted_at"
 	// FieldGrantedByUserID holds the string denoting the granted_by_user_id field in the database.
 	FieldGrantedByUserID = "granted_by_user_id"
-	// FieldAgreementRequired holds the string denoting the agreement_required field in the database.
-	FieldAgreementRequired = "agreement_required"
+	// FieldEmailVerifiedAt holds the string denoting the email_verified_at field in the database.
+	FieldEmailVerifiedAt = "email_verified_at"
 	// FieldAgreementSignedAt holds the string denoting the agreement_signed_at field in the database.
 	FieldAgreementSignedAt = "agreement_signed_at"
 	// FieldRevokedAt holds the string denoting the revoked_at field in the database.
@@ -72,6 +72,8 @@ const (
 	EdgeGrantedByUser = "granted_by_user"
 	// EdgeRevokedByUser holds the string denoting the revoked_by_user edge name in mutations.
 	EdgeRevokedByUser = "revoked_by_user"
+	// EdgeAccessGrantDocuments holds the string denoting the access_grant_documents edge name in mutations.
+	EdgeAccessGrantDocuments = "access_grant_documents"
 	// Table holds the table name of the accessgrant in the database.
 	Table = "access_grants"
 	// OwnerTable is the table that holds the owner relation/edge.
@@ -89,7 +91,7 @@ const (
 	// TrustCenterColumn is the table column denoting the trust_center relation/edge.
 	TrustCenterColumn = "trust_center_id"
 	// TrustCenterDocsTable is the table that holds the trust_center_docs relation/edge. The primary key declared below.
-	TrustCenterDocsTable = "access_grant_trust_center_docs"
+	TrustCenterDocsTable = "access_grant_documents"
 	// TrustCenterDocsInverseTable is the table name for the TrustCenterDoc entity.
 	// It exists in this package in order to avoid circular dependency with the "trustcenterdoc" package.
 	TrustCenterDocsInverseTable = "trust_center_docs"
@@ -107,6 +109,13 @@ const (
 	RevokedByUserInverseTable = "users"
 	// RevokedByUserColumn is the table column denoting the revoked_by_user relation/edge.
 	RevokedByUserColumn = "revoked_by_user_id"
+	// AccessGrantDocumentsTable is the table that holds the access_grant_documents relation/edge.
+	AccessGrantDocumentsTable = "access_grant_documents"
+	// AccessGrantDocumentsInverseTable is the table name for the AccessGrantDocument entity.
+	// It exists in this package in order to avoid circular dependency with the "accessgrantdocument" package.
+	AccessGrantDocumentsInverseTable = "access_grant_documents"
+	// AccessGrantDocumentsColumn is the table column denoting the access_grant_documents relation/edge.
+	AccessGrantDocumentsColumn = "access_grant_id"
 )
 
 // Columns holds all SQL columns for accessgrant fields.
@@ -129,7 +138,7 @@ var Columns = []string{
 	FieldApprovalMethod,
 	FieldGrantedAt,
 	FieldGrantedByUserID,
-	FieldAgreementRequired,
+	FieldEmailVerifiedAt,
 	FieldAgreementSignedAt,
 	FieldRevokedAt,
 	FieldRevokedByUserID,
@@ -173,8 +182,6 @@ var (
 	TrustCenterIDValidator func(string) error
 	// EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	EmailValidator func(string) error
-	// DefaultAgreementRequired holds the default value on creation for the "agreement_required" field.
-	DefaultAgreementRequired bool
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() string
 )
@@ -306,9 +313,9 @@ func ByGrantedByUserID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldGrantedByUserID, opts...).ToFunc()
 }
 
-// ByAgreementRequired orders the results by the agreement_required field.
-func ByAgreementRequired(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAgreementRequired, opts...).ToFunc()
+// ByEmailVerifiedAt orders the results by the email_verified_at field.
+func ByEmailVerifiedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEmailVerifiedAt, opts...).ToFunc()
 }
 
 // ByAgreementSignedAt orders the results by the agreement_signed_at field.
@@ -372,6 +379,20 @@ func ByRevokedByUserField(field string, opts ...sql.OrderTermOption) OrderOption
 		sqlgraph.OrderByNeighborTerms(s, newRevokedByUserStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByAccessGrantDocumentsCount orders the results by access_grant_documents count.
+func ByAccessGrantDocumentsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAccessGrantDocumentsStep(), opts...)
+	}
+}
+
+// ByAccessGrantDocuments orders the results by access_grant_documents terms.
+func ByAccessGrantDocuments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAccessGrantDocumentsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newOwnerStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -405,6 +426,13 @@ func newRevokedByUserStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(RevokedByUserInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, false, RevokedByUserTable, RevokedByUserColumn),
+	)
+}
+func newAccessGrantDocumentsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AccessGrantDocumentsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, true, AccessGrantDocumentsTable, AccessGrantDocumentsColumn),
 	)
 }
 

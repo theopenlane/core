@@ -60,8 +60,8 @@ const (
 	FieldGrantedAt = "granted_at"
 	// FieldGrantedByUserID holds the string denoting the granted_by_user_id field in the database.
 	FieldGrantedByUserID = "granted_by_user_id"
-	// FieldAgreementRequired holds the string denoting the agreement_required field in the database.
-	FieldAgreementRequired = "agreement_required"
+	// FieldEmailVerifiedAt holds the string denoting the email_verified_at field in the database.
+	FieldEmailVerifiedAt = "email_verified_at"
 	// FieldAgreementSignedAt holds the string denoting the agreement_signed_at field in the database.
 	FieldAgreementSignedAt = "agreement_signed_at"
 	// FieldRevokedAt holds the string denoting the revoked_at field in the database.
@@ -97,7 +97,7 @@ var Columns = []string{
 	FieldApprovalMethod,
 	FieldGrantedAt,
 	FieldGrantedByUserID,
-	FieldAgreementRequired,
+	FieldEmailVerifiedAt,
 	FieldAgreementSignedAt,
 	FieldRevokedAt,
 	FieldRevokedByUserID,
@@ -129,8 +129,6 @@ var (
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
 	DefaultUpdatedAt func() time.Time
-	// DefaultAgreementRequired holds the default value on creation for the "agreement_required" field.
-	DefaultAgreementRequired bool
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() string
 )
@@ -287,9 +285,9 @@ func ByGrantedByUserID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldGrantedByUserID, opts...).ToFunc()
 }
 
-// ByAgreementRequired orders the results by the agreement_required field.
-func ByAgreementRequired(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAgreementRequired, opts...).ToFunc()
+// ByEmailVerifiedAt orders the results by the email_verified_at field.
+func ByEmailVerifiedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEmailVerifiedAt, opts...).ToFunc()
 }
 
 // ByAgreementSignedAt orders the results by the agreement_signed_at field.

@@ -36,14 +36,47 @@ type DirectiveRoot struct {
 }
 
 type ComplexityRoot struct {
+	AccessGrantDocumentHistory struct {
+		AccessGrantID         func(childComplexity int) int
+		ApprovalMethod        func(childComplexity int) int
+		ApprovedAt            func(childComplexity int) int
+		CreatedAt             func(childComplexity int) int
+		CreatedBy             func(childComplexity int) int
+		GrantedAt             func(childComplexity int) int
+		GrantedByUserID       func(childComplexity int) int
+		HistoryTime           func(childComplexity int) int
+		ID                    func(childComplexity int) int
+		Operation             func(childComplexity int) int
+		Ref                   func(childComplexity int) int
+		RequestedAt           func(childComplexity int) int
+		RevokedAt             func(childComplexity int) int
+		RevokedByUserID       func(childComplexity int) int
+		Status                func(childComplexity int) int
+		TrustCenterDocID      func(childComplexity int) int
+		UpdatedAt             func(childComplexity int) int
+		UpdatedBy             func(childComplexity int) int
+		UpdatedByImpersonator func(childComplexity int) int
+	}
+
+	AccessGrantDocumentHistoryConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	AccessGrantDocumentHistoryEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
 	AccessGrantHistory struct {
-		AgreementRequired     func(childComplexity int) int
 		AgreementSignedAt     func(childComplexity int) int
 		ApprovalMethod        func(childComplexity int) int
 		CompanyName           func(childComplexity int) int
 		CreatedAt             func(childComplexity int) int
 		CreatedBy             func(childComplexity int) int
 		Email                 func(childComplexity int) int
+		EmailVerifiedAt       func(childComplexity int) int
 		ExpiresAt             func(childComplexity int) int
 		GrantedAt             func(childComplexity int) int
 		GrantedByUserID       func(childComplexity int) int
@@ -2039,6 +2072,7 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
+		AccessGrantDocumentHistories         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AccessGrantDocumentHistoryOrder, where *historygenerated.AccessGrantDocumentHistoryWhereInput) int
 		AccessGrantHistories                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AccessGrantHistoryOrder, where *historygenerated.AccessGrantHistoryWhereInput) int
 		ActionPlanHistories                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ActionPlanHistoryOrder, where *historygenerated.ActionPlanHistoryWhereInput) int
 		AssessmentHistories                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AssessmentHistoryOrder, where *historygenerated.AssessmentHistoryWhereInput) int
@@ -2735,7 +2769,8 @@ type ComplexityRoot struct {
 	}
 
 	TrustCenterDocHistory struct {
-		AccessSetting          func(childComplexity int) int
+		AgreementRequired      func(childComplexity int) int
+		ApprovalMethod         func(childComplexity int) int
 		CreatedAt              func(childComplexity int) int
 		CreatedBy              func(childComplexity int) int
 		FileID                 func(childComplexity int) int
@@ -2900,6 +2935,8 @@ type ComplexityRoot struct {
 
 	TrustCenterSettingHistory struct {
 		AccentColor                           func(childComplexity int) int
+		AccessApprovalRules                   func(childComplexity int) int
+		AccessApproverGroupID                 func(childComplexity int) int
 		AllowSubscribers                      func(childComplexity int) int
 		AutoApprovalRules                     func(childComplexity int) int
 		BackgroundColor                       func(childComplexity int) int
@@ -3389,12 +3426,153 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 	_ = ec
 	switch typeName + "." + field {
 
-	case "AccessGrantHistory.agreementRequired":
-		if e.ComplexityRoot.AccessGrantHistory.AgreementRequired == nil {
+	case "AccessGrantDocumentHistory.accessGrantID":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.AccessGrantID == nil {
 			break
 		}
 
-		return e.ComplexityRoot.AccessGrantHistory.AgreementRequired(childComplexity), true
+		return e.ComplexityRoot.AccessGrantDocumentHistory.AccessGrantID(childComplexity), true
+	case "AccessGrantDocumentHistory.approvalMethod":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.ApprovalMethod == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.ApprovalMethod(childComplexity), true
+	case "AccessGrantDocumentHistory.approvedAt":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.ApprovedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.ApprovedAt(childComplexity), true
+	case "AccessGrantDocumentHistory.createdAt":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.CreatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.CreatedAt(childComplexity), true
+	case "AccessGrantDocumentHistory.createdBy":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.CreatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.CreatedBy(childComplexity), true
+	case "AccessGrantDocumentHistory.grantedAt":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.GrantedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.GrantedAt(childComplexity), true
+	case "AccessGrantDocumentHistory.grantedByUserID":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.GrantedByUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.GrantedByUserID(childComplexity), true
+	case "AccessGrantDocumentHistory.historyTime":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.HistoryTime == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.HistoryTime(childComplexity), true
+	case "AccessGrantDocumentHistory.id":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.ID(childComplexity), true
+	case "AccessGrantDocumentHistory.operation":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.Operation == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.Operation(childComplexity), true
+	case "AccessGrantDocumentHistory.ref":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.Ref == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.Ref(childComplexity), true
+	case "AccessGrantDocumentHistory.requestedAt":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.RequestedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.RequestedAt(childComplexity), true
+	case "AccessGrantDocumentHistory.revokedAt":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.RevokedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.RevokedAt(childComplexity), true
+	case "AccessGrantDocumentHistory.revokedByUserID":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.RevokedByUserID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.RevokedByUserID(childComplexity), true
+	case "AccessGrantDocumentHistory.status":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.Status == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.Status(childComplexity), true
+	case "AccessGrantDocumentHistory.trustCenterDocID":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.TrustCenterDocID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.TrustCenterDocID(childComplexity), true
+	case "AccessGrantDocumentHistory.updatedAt":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.UpdatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.UpdatedAt(childComplexity), true
+	case "AccessGrantDocumentHistory.updatedBy":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.UpdatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.UpdatedBy(childComplexity), true
+	case "AccessGrantDocumentHistory.updatedByImpersonator":
+		if e.ComplexityRoot.AccessGrantDocumentHistory.UpdatedByImpersonator == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistory.UpdatedByImpersonator(childComplexity), true
+
+	case "AccessGrantDocumentHistoryConnection.edges":
+		if e.ComplexityRoot.AccessGrantDocumentHistoryConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistoryConnection.Edges(childComplexity), true
+	case "AccessGrantDocumentHistoryConnection.pageInfo":
+		if e.ComplexityRoot.AccessGrantDocumentHistoryConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistoryConnection.PageInfo(childComplexity), true
+	case "AccessGrantDocumentHistoryConnection.totalCount":
+		if e.ComplexityRoot.AccessGrantDocumentHistoryConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistoryConnection.TotalCount(childComplexity), true
+
+	case "AccessGrantDocumentHistoryEdge.cursor":
+		if e.ComplexityRoot.AccessGrantDocumentHistoryEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistoryEdge.Cursor(childComplexity), true
+	case "AccessGrantDocumentHistoryEdge.node":
+		if e.ComplexityRoot.AccessGrantDocumentHistoryEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantDocumentHistoryEdge.Node(childComplexity), true
+
 	case "AccessGrantHistory.agreementSignedAt":
 		if e.ComplexityRoot.AccessGrantHistory.AgreementSignedAt == nil {
 			break
@@ -3431,6 +3609,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AccessGrantHistory.Email(childComplexity), true
+	case "AccessGrantHistory.emailVerifiedAt":
+		if e.ComplexityRoot.AccessGrantHistory.EmailVerifiedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrantHistory.EmailVerifiedAt(childComplexity), true
 	case "AccessGrantHistory.expiresAt":
 		if e.ComplexityRoot.AccessGrantHistory.ExpiresAt == nil {
 			break
@@ -13242,6 +13426,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.ProgramMembershipHistoryEdge.Node(childComplexity), true
 
+	case "Query.accessGrantDocumentHistories":
+		if e.ComplexityRoot.Query.AccessGrantDocumentHistories == nil {
+			break
+		}
+
+		args, err := ec.field_Query_accessGrantDocumentHistories_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.AccessGrantDocumentHistories(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].(*historygenerated.AccessGrantDocumentHistoryOrder), args["where"].(*historygenerated.AccessGrantDocumentHistoryWhereInput)), true
 	case "Query.accessGrantHistories":
 		if e.ComplexityRoot.Query.AccessGrantHistories == nil {
 			break
@@ -17104,12 +17299,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.TrustCenterComplianceHistoryEdge.Node(childComplexity), true
 
-	case "TrustCenterDocHistory.accessSetting":
-		if e.ComplexityRoot.TrustCenterDocHistory.AccessSetting == nil {
+	case "TrustCenterDocHistory.agreementRequired":
+		if e.ComplexityRoot.TrustCenterDocHistory.AgreementRequired == nil {
 			break
 		}
 
-		return e.ComplexityRoot.TrustCenterDocHistory.AccessSetting(childComplexity), true
+		return e.ComplexityRoot.TrustCenterDocHistory.AgreementRequired(childComplexity), true
+	case "TrustCenterDocHistory.approvalMethod":
+		if e.ComplexityRoot.TrustCenterDocHistory.ApprovalMethod == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterDocHistory.ApprovalMethod(childComplexity), true
 	case "TrustCenterDocHistory.createdAt":
 		if e.ComplexityRoot.TrustCenterDocHistory.CreatedAt == nil {
 			break
@@ -17839,6 +18040,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSettingHistory.AccentColor(childComplexity), true
+	case "TrustCenterSettingHistory.accessApprovalRules":
+		if e.ComplexityRoot.TrustCenterSettingHistory.AccessApprovalRules == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.AccessApprovalRules(childComplexity), true
+	case "TrustCenterSettingHistory.accessApproverGroupID":
+		if e.ComplexityRoot.TrustCenterSettingHistory.AccessApproverGroupID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.AccessApproverGroupID(childComplexity), true
 	case "TrustCenterSettingHistory.allowSubscribers":
 		if e.ComplexityRoot.TrustCenterSettingHistory.AllowSubscribers == nil {
 			break
@@ -20137,6 +20350,8 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	ec := newExecutionContext(opCtx, e, make(chan graphql.DeferredResult))
 	inputUnmarshalers := func() *graphql.InputUnmarshalerIndex {
 		return graphql.NewInputUnmarshalerIndex(
+			graphql.NewInputUnmarshaler("AccessGrantDocumentHistoryOrder", ec.unmarshalInputAccessGrantDocumentHistoryOrder),
+			graphql.NewInputUnmarshaler("AccessGrantDocumentHistoryWhereInput", ec.unmarshalInputAccessGrantDocumentHistoryWhereInput),
 			graphql.NewInputUnmarshaler("AccessGrantHistoryOrder", ec.unmarshalInputAccessGrantHistoryOrder),
 			graphql.NewInputUnmarshaler("AccessGrantHistoryWhereInput", ec.unmarshalInputAccessGrantHistoryWhereInput),
 			graphql.NewInputUnmarshaler("ActionPlanHistoryOrder", ec.unmarshalInputActionPlanHistoryOrder),
@@ -20530,6 +20745,244 @@ scalar TrustCenterNDARequestSetting
 `, BuiltIn: false},
 	{Name: "../schemahistory/ent.graphql", Input: `directive @goField(forceResolver: Boolean, name: String, omittable: Boolean) on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
 directive @goModel(model: String, models: [String!], forceGenerate: Boolean) on OBJECT | INPUT_OBJECT | SCALAR | ENUM | INTERFACE | UNION
+type AccessGrantDocumentHistory implements Node {
+  id: ID!
+  historyTime: Time!
+  ref: String
+  operation: AccessGrantDocumentHistoryOpType!
+  createdAt: Time
+  updatedAt: Time
+  createdBy: String
+  updatedBy: String
+  """
+  the real user acting through an impersonation session when the record was last mutated, if any
+  """
+  updatedByImpersonator: String
+  """
+  the access grant that names the document
+  """
+  accessGrantID: String!
+  """
+  the document the access grant names
+  """
+  trustCenterDocID: String!
+  """
+  whether the access grant gives access to the document
+  """
+  status: AccessGrantDocumentHistoryAccessGrantStatus!
+  """
+  when the document was added to the access grant
+  """
+  requestedAt: Time!
+  """
+  when the document was approved for the access grant, which can be before it gives access
+  """
+  approvedAt: Time
+  """
+  how the document was approved for the access grant
+  """
+  approvalMethod: AccessGrantDocumentHistoryAccessGrantApprovalMethod
+  """
+  the user who approved the document for the access grant, empty when it was approved automatically
+  """
+  grantedByUserID: String
+  """
+  when the access grant began giving access to the document
+  """
+  grantedAt: Time
+  """
+  when access to the document was revoked or declined
+  """
+  revokedAt: Time
+  """
+  the user who revoked or declined access to the document
+  """
+  revokedByUserID: String
+}
+"""
+AccessGrantDocumentHistoryAccessGrantApprovalMethod is enum for the field approval_method
+"""
+enum AccessGrantDocumentHistoryAccessGrantApprovalMethod @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantApprovalMethod") {
+  MANUAL
+  AUTOMATIC
+}
+"""
+AccessGrantDocumentHistoryAccessGrantStatus is enum for the field status
+"""
+enum AccessGrantDocumentHistoryAccessGrantStatus @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantStatus") {
+  PENDING
+  ACTIVE
+  REVOKED
+}
+"""
+A connection to a list of items.
+"""
+type AccessGrantDocumentHistoryConnection {
+  """
+  A list of edges.
+  """
+  edges: [AccessGrantDocumentHistoryEdge]
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  Identifies the total count of items in the connection.
+  """
+  totalCount: Int!
+}
+"""
+An edge in a connection.
+"""
+type AccessGrantDocumentHistoryEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: AccessGrantDocumentHistory
+  """
+  A cursor for use in pagination.
+  """
+  cursor: Cursor!
+}
+"""
+AccessGrantDocumentHistoryOpType is enum for the field operation
+"""
+enum AccessGrantDocumentHistoryOpType @goModel(model: "github.com/theopenlane/entx/history.OpType") {
+  INSERT
+  UPDATE
+  DELETE
+}
+"""
+Ordering options for AccessGrantDocumentHistory connections
+"""
+input AccessGrantDocumentHistoryOrder {
+  """
+  The ordering direction.
+  """
+  direction: OrderDirection! = ASC
+  """
+  The field by which to order AccessGrantDocumentHistories.
+  """
+  field: AccessGrantDocumentHistoryOrderField!
+}
+"""
+Properties by which AccessGrantDocumentHistory connections can be ordered.
+"""
+enum AccessGrantDocumentHistoryOrderField {
+  history_time
+  created_at
+  updated_at
+  granted_at
+}
+"""
+AccessGrantDocumentHistoryWhereInput is used for filtering AccessGrantDocumentHistory objects.
+Input was generated by ent.
+"""
+input AccessGrantDocumentHistoryWhereInput {
+  not: AccessGrantDocumentHistoryWhereInput
+  and: [AccessGrantDocumentHistoryWhereInput!]
+  or: [AccessGrantDocumentHistoryWhereInput!]
+  """
+  id field predicates
+  """
+  id: ID
+  idNEQ: ID
+  idIn: [ID!]
+  idNotIn: [ID!]
+  idEqualFold: ID
+  idContainsFold: ID
+  """
+  history_time field predicates
+  """
+  historyTime: Time
+  historyTimeGT: Time
+  historyTimeGTE: Time
+  historyTimeLT: Time
+  historyTimeLTE: Time
+  """
+  ref field predicates
+  """
+  ref: String
+  refNEQ: String
+  refIn: [String!]
+  refNotIn: [String!]
+  refContains: String
+  refHasPrefix: String
+  refHasSuffix: String
+  refIsNil: Boolean
+  refNotNil: Boolean
+  refEqualFold: String
+  refContainsFold: String
+  """
+  operation field predicates
+  """
+  operation: AccessGrantDocumentHistoryOpType
+  operationNEQ: AccessGrantDocumentHistoryOpType
+  operationIn: [AccessGrantDocumentHistoryOpType!]
+  operationNotIn: [AccessGrantDocumentHistoryOpType!]
+  """
+  created_at field predicates
+  """
+  createdAt: Time
+  createdAtGT: Time
+  createdAtGTE: Time
+  createdAtLT: Time
+  createdAtLTE: Time
+  createdAtIsNil: Boolean
+  createdAtNotNil: Boolean
+  """
+  updated_at field predicates
+  """
+  updatedAt: Time
+  updatedAtGT: Time
+  updatedAtGTE: Time
+  updatedAtLT: Time
+  updatedAtLTE: Time
+  updatedAtIsNil: Boolean
+  updatedAtNotNil: Boolean
+  """
+  created_by field predicates
+  """
+  createdBy: String
+  createdByNEQ: String
+  createdByIn: [String!]
+  createdByNotIn: [String!]
+  createdByContains: String
+  createdByHasPrefix: String
+  createdByHasSuffix: String
+  createdByIsNil: Boolean
+  createdByNotNil: Boolean
+  createdByEqualFold: String
+  createdByContainsFold: String
+  """
+  updated_by field predicates
+  """
+  updatedBy: String
+  updatedByNEQ: String
+  updatedByIn: [String!]
+  updatedByNotIn: [String!]
+  updatedByContains: String
+  updatedByHasPrefix: String
+  updatedByHasSuffix: String
+  updatedByIsNil: Boolean
+  updatedByNotNil: Boolean
+  updatedByEqualFold: String
+  updatedByContainsFold: String
+  """
+  updated_by_impersonator field predicates
+  """
+  updatedByImpersonator: String
+  updatedByImpersonatorNEQ: String
+  updatedByImpersonatorIn: [String!]
+  updatedByImpersonatorNotIn: [String!]
+  updatedByImpersonatorContains: String
+  updatedByImpersonatorHasPrefix: String
+  updatedByImpersonatorHasSuffix: String
+  updatedByImpersonatorIsNil: Boolean
+  updatedByImpersonatorNotNil: Boolean
+  updatedByImpersonatorEqualFold: String
+  updatedByImpersonatorContainsFold: String
+}
 type AccessGrantHistory implements Node {
   id: ID!
   historyTime: Time!
@@ -20584,9 +21037,9 @@ type AccessGrantHistory implements Node {
   """
   grantedByUserID: String
   """
-  whether the person must sign an agreement before the grant gives access
+  when the person first proved control of the email address
   """
-  agreementRequired: Boolean!
+  emailVerifiedAt: Time
   """
   when the person signed the agreement the grant requires
   """
@@ -33688,6 +34141,37 @@ type Query {
     """
     ids: [ID!]!
   ): [Node]!
+  accessGrantDocumentHistories(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for AccessGrantDocumentHistories returned from the connection.
+    """
+    orderBy: AccessGrantDocumentHistoryOrder
+
+    """
+    Filtering options for AccessGrantDocumentHistories returned from the connection.
+    """
+    where: AccessGrantDocumentHistoryWhereInput
+  ): AccessGrantDocumentHistoryConnection!
   accessGrantHistories(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -39997,21 +40481,24 @@ type TrustCenterDocHistory implements Node {
   """
   visibility: TrustCenterDocHistoryTrustCenterDocumentVisibility
   """
-  which access grants may cover the document while it is protected: full access grants, individual grants, or both
+  whether a signed agreement is required before an access grant gives access to the document
   """
-  accessSetting: TrustCenterDocHistoryAccessSetting!
+  agreementRequired: Boolean!
+  """
+  whether a user approves each request for the document or it is approved automatically
+  """
+  approvalMethod: TrustCenterDocHistoryAccessGrantApprovalMethod!
   """
   ID of the standard
   """
   standardID: String
 }
 """
-TrustCenterDocHistoryAccessSetting is enum for the field access_setting
+TrustCenterDocHistoryAccessGrantApprovalMethod is enum for the field approval_method
 """
-enum TrustCenterDocHistoryAccessSetting @goModel(model: "github.com/theopenlane/core/common/enums.AccessSetting") {
-  ALL_GRANTS
-  INDIVIDUAL_ONLY
-  FULL_ONLY
+enum TrustCenterDocHistoryAccessGrantApprovalMethod @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantApprovalMethod") {
+  MANUAL
+  AUTOMATIC
 }
 """
 A connection to a list of items.
@@ -41236,6 +41723,14 @@ type TrustCenterSettingHistory implements Node {
   group whose members approve trust center NDA requests
   """
   ndaApproverGroupID: String
+  """
+  group whose members are notified to approve requests for documents that need manual approval
+  """
+  accessApproverGroupID: String
+  """
+  rules that send a request for an automatically approved document to manual approval
+  """
+  accessApprovalRules: TrustCenterNDARequestSetting
   """
   URL to the company's status page
   """
@@ -44276,6 +44771,72 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 // Each function is generated once per unique object type, deduplicating the
 // switch statements that were previously inlined in every fieldContext_* function.
 
+func (ec *executionContext) childFields_AccessGrantDocumentHistory(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_AccessGrantDocumentHistory_id(ctx, field)
+	case "historyTime":
+		return ec.fieldContext_AccessGrantDocumentHistory_historyTime(ctx, field)
+	case "ref":
+		return ec.fieldContext_AccessGrantDocumentHistory_ref(ctx, field)
+	case "operation":
+		return ec.fieldContext_AccessGrantDocumentHistory_operation(ctx, field)
+	case "createdAt":
+		return ec.fieldContext_AccessGrantDocumentHistory_createdAt(ctx, field)
+	case "updatedAt":
+		return ec.fieldContext_AccessGrantDocumentHistory_updatedAt(ctx, field)
+	case "createdBy":
+		return ec.fieldContext_AccessGrantDocumentHistory_createdBy(ctx, field)
+	case "updatedBy":
+		return ec.fieldContext_AccessGrantDocumentHistory_updatedBy(ctx, field)
+	case "updatedByImpersonator":
+		return ec.fieldContext_AccessGrantDocumentHistory_updatedByImpersonator(ctx, field)
+	case "accessGrantID":
+		return ec.fieldContext_AccessGrantDocumentHistory_accessGrantID(ctx, field)
+	case "trustCenterDocID":
+		return ec.fieldContext_AccessGrantDocumentHistory_trustCenterDocID(ctx, field)
+	case "status":
+		return ec.fieldContext_AccessGrantDocumentHistory_status(ctx, field)
+	case "requestedAt":
+		return ec.fieldContext_AccessGrantDocumentHistory_requestedAt(ctx, field)
+	case "approvedAt":
+		return ec.fieldContext_AccessGrantDocumentHistory_approvedAt(ctx, field)
+	case "approvalMethod":
+		return ec.fieldContext_AccessGrantDocumentHistory_approvalMethod(ctx, field)
+	case "grantedByUserID":
+		return ec.fieldContext_AccessGrantDocumentHistory_grantedByUserID(ctx, field)
+	case "grantedAt":
+		return ec.fieldContext_AccessGrantDocumentHistory_grantedAt(ctx, field)
+	case "revokedAt":
+		return ec.fieldContext_AccessGrantDocumentHistory_revokedAt(ctx, field)
+	case "revokedByUserID":
+		return ec.fieldContext_AccessGrantDocumentHistory_revokedByUserID(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessGrantDocumentHistory", field.Name)
+}
+
+func (ec *executionContext) childFields_AccessGrantDocumentHistoryConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_AccessGrantDocumentHistoryConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_AccessGrantDocumentHistoryConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_AccessGrantDocumentHistoryConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessGrantDocumentHistoryConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_AccessGrantDocumentHistoryEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_AccessGrantDocumentHistoryEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_AccessGrantDocumentHistoryEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessGrantDocumentHistoryEdge", field.Name)
+}
+
 func (ec *executionContext) childFields_AccessGrantHistory(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "id":
@@ -44316,8 +44877,8 @@ func (ec *executionContext) childFields_AccessGrantHistory(ctx context.Context, 
 		return ec.fieldContext_AccessGrantHistory_grantedAt(ctx, field)
 	case "grantedByUserID":
 		return ec.fieldContext_AccessGrantHistory_grantedByUserID(ctx, field)
-	case "agreementRequired":
-		return ec.fieldContext_AccessGrantHistory_agreementRequired(ctx, field)
+	case "emailVerifiedAt":
+		return ec.fieldContext_AccessGrantHistory_emailVerifiedAt(ctx, field)
 	case "agreementSignedAt":
 		return ec.fieldContext_AccessGrantHistory_agreementSignedAt(ctx, field)
 	case "revokedAt":
@@ -49560,8 +50121,10 @@ func (ec *executionContext) childFields_TrustCenterDocHistory(ctx context.Contex
 		return ec.fieldContext_TrustCenterDocHistory_watermarkStatus(ctx, field)
 	case "visibility":
 		return ec.fieldContext_TrustCenterDocHistory_visibility(ctx, field)
-	case "accessSetting":
-		return ec.fieldContext_TrustCenterDocHistory_accessSetting(ctx, field)
+	case "agreementRequired":
+		return ec.fieldContext_TrustCenterDocHistory_agreementRequired(ctx, field)
+	case "approvalMethod":
+		return ec.fieldContext_TrustCenterDocHistory_approvalMethod(ctx, field)
 	case "standardID":
 		return ec.fieldContext_TrustCenterDocHistory_standardID(ctx, field)
 	}
@@ -49922,6 +50485,10 @@ func (ec *executionContext) childFields_TrustCenterSettingHistory(ctx context.Co
 		return ec.fieldContext_TrustCenterSettingHistory_subprocessorsNotifiedAt(ctx, field)
 	case "ndaApproverGroupID":
 		return ec.fieldContext_TrustCenterSettingHistory_ndaApproverGroupID(ctx, field)
+	case "accessApproverGroupID":
+		return ec.fieldContext_TrustCenterSettingHistory_accessApproverGroupID(ctx, field)
+	case "accessApprovalRules":
+		return ec.fieldContext_TrustCenterSettingHistory_accessApprovalRules(ctx, field)
 	case "statusPageURL":
 		return ec.fieldContext_TrustCenterSettingHistory_statusPageURL(ctx, field)
 	case "noindexDefaultDomain":

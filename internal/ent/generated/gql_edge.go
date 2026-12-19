@@ -69,6 +69,59 @@ func (_m *AccessGrant) RevokedByUser(ctx context.Context) (*User, error) {
 	return result, MaskNotFound(err)
 }
 
+func (_m *AccessGrant) AccessGrantDocuments(
+	ctx context.Context, after *Cursor, first *int, before *Cursor, last *int, orderBy []*AccessGrantDocumentOrder, where *AccessGrantDocumentWhereInput,
+) (*AccessGrantDocumentConnection, error) {
+	opts := []AccessGrantDocumentPaginateOption{
+		WithAccessGrantDocumentOrder(orderBy),
+		WithAccessGrantDocumentFilter(where.Filter),
+	}
+	alias := graphql.GetFieldContext(ctx).Field.Alias
+	totalCount, hasTotalCount := _m.Edges.totalCount[5][alias]
+	if nodes, err := _m.NamedAccessGrantDocuments(alias); err == nil || hasTotalCount {
+		pager, err := newAccessGrantDocumentPager(opts, last != nil)
+		if err != nil {
+			return nil, err
+		}
+		conn := &AccessGrantDocumentConnection{Edges: []*AccessGrantDocumentEdge{}, TotalCount: totalCount}
+		conn.build(nodes, pager, after, first, before, last)
+		return conn, nil
+	}
+	return _m.QueryAccessGrantDocuments().Paginate(ctx, after, first, before, last, opts...)
+}
+
+func (_m *AccessGrantDocument) AccessGrant(ctx context.Context) (*AccessGrant, error) {
+	result, err := _m.Edges.AccessGrantOrErr()
+	if IsNotLoaded(err) {
+		result, err = _m.QueryAccessGrant().Only(ctx)
+	}
+	return result, err
+}
+
+func (_m *AccessGrantDocument) TrustCenterDoc(ctx context.Context) (*TrustCenterDoc, error) {
+	result, err := _m.Edges.TrustCenterDocOrErr()
+	if IsNotLoaded(err) {
+		result, err = _m.QueryTrustCenterDoc().Only(ctx)
+	}
+	return result, err
+}
+
+func (_m *AccessGrantDocument) GrantedByUser(ctx context.Context) (*User, error) {
+	result, err := _m.Edges.GrantedByUserOrErr()
+	if IsNotLoaded(err) {
+		result, err = _m.QueryGrantedByUser().Only(ctx)
+	}
+	return result, MaskNotFound(err)
+}
+
+func (_m *AccessGrantDocument) RevokedByUser(ctx context.Context) (*User, error) {
+	result, err := _m.Edges.RevokedByUserOrErr()
+	if IsNotLoaded(err) {
+		result, err = _m.QueryRevokedByUser().Only(ctx)
+	}
+	return result, MaskNotFound(err)
+}
+
 func (_m *ActionPlan) IntegrationRuns(
 	ctx context.Context, after *Cursor, first *int, before *Cursor, last *int, orderBy *IntegrationRunOrder, where *IntegrationRunWhereInput,
 ) (*IntegrationRunConnection, error) {
@@ -18622,6 +18675,14 @@ func (_m *TrustCenterSetting) NdaApproverGroup(ctx context.Context) (*Group, err
 	result, err := _m.Edges.NdaApproverGroupOrErr()
 	if IsNotLoaded(err) {
 		result, err = _m.QueryNdaApproverGroup().Only(ctx)
+	}
+	return result, MaskNotFound(err)
+}
+
+func (_m *TrustCenterSetting) AccessApproverGroup(ctx context.Context) (*Group, error) {
+	result, err := _m.Edges.AccessApproverGroupOrErr()
+	if IsNotLoaded(err) {
+		result, err = _m.QueryAccessApproverGroup().Only(ctx)
 	}
 	return result, MaskNotFound(err)
 }

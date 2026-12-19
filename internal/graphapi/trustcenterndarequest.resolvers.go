@@ -17,6 +17,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
 	"github.com/theopenlane/iam/auth"
@@ -53,8 +54,7 @@ func (r *mutationResolver) CreateTrustCenterNDARequest(ctx context.Context, inpu
 		gCtx.Args["input"] = input
 	}
 
-	// anyone can submit any email and a repeat returns the request already held for it, so an anonymous
-	// requester whose email already has a request is given back only what they submitted
+	// an anonymous requester whose email already has a request is given back only what they submitted
 	held := false
 
 	if caller, ok := auth.CallerFromContext(ctx); ok && caller.IsAnonymous() {
@@ -65,7 +65,7 @@ func (r *mutationResolver) CreateTrustCenterNDARequest(ctx context.Context, inpu
 				trustcenterndarequest.TrustCenterIDEQ(*input.TrustCenterID),
 				trustcenterndarequest.EmailEqualFold(input.Email),
 			).
-			Exist(auth.WithCaller(ctx, &auth.Caller{OrganizationID: caller.OrganizationID, Capabilities: auth.CapInternalRead}))
+			Exist(utils.WithOrgInternalReadCaller(ctx, caller.OrganizationID))
 		if err != nil {
 			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "trustcenterndarequest"})
 		}
@@ -208,14 +208,12 @@ func (r *mutationResolver) RequestNewTrustCenterToken(ctx context.Context, email
 		return nil, rout.ErrPermissionDenied
 	}
 
-	// the grant gives access, so a person with an active grant is sent a link for it whether or not
-	// an nda request led to the grant; the caller is anonymous and cannot read grants, the grant is
-	// read with read only access limited to the organization and trust center of their token
+	// a person with an active grant is sent a link for it; the caller is anonymous and cannot read grants
 	grant, err := withTransactionalMutation(ctx).AccessGrant.Query().Where(
 		accessgrant.EmailEQ(strings.ToLower(email)),
 		accessgrant.TrustCenterID(tcID),
 		accessgrant.StatusEQ(enums.AccessGrantStatusActive),
-	).Only(auth.WithCaller(ctx, &auth.Caller{OrganizationID: orgID, Capabilities: auth.CapInternalRead}))
+	).Only(utils.WithOrgInternalReadCaller(ctx, orgID))
 	if err == nil {
 		if err := hooks.SendAccessGrantLink(ctx, grant); err != nil {
 			logx.FromContext(ctx).Error().Err(err).Msg("failed to send access grant link")

@@ -288,16 +288,16 @@ func (_c *AccessGrantHistoryCreate) SetNillableGrantedByUserID(v *string) *Acces
 	return _c
 }
 
-// SetAgreementRequired sets the "agreement_required" field.
-func (_c *AccessGrantHistoryCreate) SetAgreementRequired(v bool) *AccessGrantHistoryCreate {
-	_c.mutation.SetAgreementRequired(v)
+// SetEmailVerifiedAt sets the "email_verified_at" field.
+func (_c *AccessGrantHistoryCreate) SetEmailVerifiedAt(v time.Time) *AccessGrantHistoryCreate {
+	_c.mutation.SetEmailVerifiedAt(v)
 	return _c
 }
 
-// SetNillableAgreementRequired sets the "agreement_required" field if the given value is not nil.
-func (_c *AccessGrantHistoryCreate) SetNillableAgreementRequired(v *bool) *AccessGrantHistoryCreate {
+// SetNillableEmailVerifiedAt sets the "email_verified_at" field if the given value is not nil.
+func (_c *AccessGrantHistoryCreate) SetNillableEmailVerifiedAt(v *time.Time) *AccessGrantHistoryCreate {
 	if v != nil {
-		_c.SetAgreementRequired(*v)
+		_c.SetEmailVerifiedAt(*v)
 	}
 	return _c
 }
@@ -438,10 +438,6 @@ func (_c *AccessGrantHistoryCreate) defaults() error {
 		v := accessgranthistory.DefaultScope
 		_c.mutation.SetScope(v)
 	}
-	if _, ok := _c.mutation.AgreementRequired(); !ok {
-		v := accessgranthistory.DefaultAgreementRequired
-		_c.mutation.SetAgreementRequired(v)
-	}
 	if _, ok := _c.mutation.ID(); !ok {
 		if accessgranthistory.DefaultID == nil {
 			return fmt.Errorf("historygenerated: uninitialized accessgranthistory.DefaultID (forgotten import historygenerated/runtime?)")
@@ -488,9 +484,6 @@ func (_c *AccessGrantHistoryCreate) check() error {
 		if err := accessgranthistory.ApprovalMethodValidator(v); err != nil {
 			return &ValidationError{Name: "approval_method", err: fmt.Errorf(`historygenerated: validator failed for field "AccessGrantHistory.approval_method": %w`, err)}
 		}
-	}
-	if _, ok := _c.mutation.AgreementRequired(); !ok {
-		return &ValidationError{Name: "agreement_required", err: errors.New(`historygenerated: missing required field "AccessGrantHistory.agreement_required"`)}
 	}
 	return nil
 }
@@ -607,9 +600,9 @@ func (_c *AccessGrantHistoryCreate) createSpec() (*AccessGrantHistory, *sqlgraph
 		_spec.SetField(accessgranthistory.FieldGrantedByUserID, field.TypeString, value)
 		_node.GrantedByUserID = &value
 	}
-	if value, ok := _c.mutation.AgreementRequired(); ok {
-		_spec.SetField(accessgranthistory.FieldAgreementRequired, field.TypeBool, value)
-		_node.AgreementRequired = value
+	if value, ok := _c.mutation.EmailVerifiedAt(); ok {
+		_spec.SetField(accessgranthistory.FieldEmailVerifiedAt, field.TypeTime, value)
+		_node.EmailVerifiedAt = &value
 	}
 	if value, ok := _c.mutation.AgreementSignedAt(); ok {
 		_spec.SetField(accessgranthistory.FieldAgreementSignedAt, field.TypeTime, value)

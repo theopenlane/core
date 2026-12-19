@@ -127,7 +127,9 @@ var (
 	ErrDocumentNotGrantable = errors.New("one or more documents cannot be granted individually")
 	// ErrDocumentsRequired is returned when limited access is requested without naming any documents
 	ErrDocumentsRequired = errors.New("limited access requires at least one document")
-	// ErrAccessGrantBulkStatus is returned when the status or agreement of more than one access grant is changed in one mutation
+	// ErrNDARequestNotApproved is returned when signing a request that is not approved
+	ErrNDARequestNotApproved = errors.New("nda request has not been approved")
+	// ErrAccessGrantBulkStatus is returned when the status of more than one access grant is changed in one mutation
 	ErrAccessGrantBulkStatus = errors.New("access grant status must be changed one grant at a time")
 	// ErrNDARequestStatusNotAllowed is returned when an anonymous trust center requester tries to set
 	// the status on an nda request

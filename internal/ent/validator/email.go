@@ -13,8 +13,7 @@ import (
 	"github.com/theopenlane/core/v2/pkg/metrics"
 )
 
-// ValidateNormalizedEmail validates that an email is a bare, lower case address with no display name,
-// so the stored value is the only form of the address and can back a unique index
+// ValidateNormalizedEmail validates that an email is a bare, lower case address with no display name
 func ValidateNormalizedEmail() func(email string) error {
 	return func(email string) error {
 		parsed, err := mail.ParseAddress(email)

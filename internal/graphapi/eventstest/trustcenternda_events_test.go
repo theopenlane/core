@@ -109,6 +109,26 @@ func TestMutationSubmitTrustCenterNDADocAccess(t *testing.T) {
 	assert.NilError(t, err)
 	assert.Assert(t, getTrustCenterDocResp.TrustCenterDoc.OriginalFile == nil)
 
+	// a signing link issued earlier does not complete a request that is waiting for approval
+	_, err = suite.Client.API.UpdateTrustCenterNDARequest(tcOrg.Owner.UserCtx, ndaRequestID, testclient.UpdateTrustCenterNDARequestInput{
+		Status: new(enums.TrustCenterNDARequestStatusNeedsApproval),
+	})
+	assert.NilError(t, err)
+
+	_, err = suite.Client.API.SubmitTrustCenterNDAResponse(anonCtx, input)
+	assert.Assert(t, err != nil)
+
+	unsignedRequest, err := suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, ndaRequestID)
+	assert.NilError(t, err)
+	assert.Equal(t, enums.TrustCenterNDARequestStatusNeedsApproval, *unsignedRequest.TrustCenterNDARequest.Status)
+
+	_, err = suite.Client.API.UpdateTrustCenterNDARequest(tcOrg.Owner.UserCtx, ndaRequestID, testclient.UpdateTrustCenterNDARequestInput{
+		Status: new(enums.TrustCenterNDARequestStatusApproved),
+	})
+	assert.NilError(t, err)
+
+	waitForEvents()
+
 	// Clear any existing jobs and emails before submitting
 	err = suite.Client.DB.Job.TruncateRiverTables(tcOrg.Owner.UserCtx)
 	assert.NilError(t, err)

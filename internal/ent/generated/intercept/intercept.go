@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -228,6 +229,33 @@ func (f TraverseAccessGrant) Traverse(ctx context.Context, q generated.Query) er
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *generated.AccessGrantQuery", q)
+}
+
+// The AccessGrantDocumentFunc type is an adapter to allow the use of ordinary function as a Querier.
+type AccessGrantDocumentFunc func(context.Context, *generated.AccessGrantDocumentQuery) (generated.Value, error)
+
+// Query calls f(ctx, q).
+func (f AccessGrantDocumentFunc) Query(ctx context.Context, q generated.Query) (generated.Value, error) {
+	if q, ok := q.(*generated.AccessGrantDocumentQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *generated.AccessGrantDocumentQuery", q)
+}
+
+// The TraverseAccessGrantDocument type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseAccessGrantDocument func(context.Context, *generated.AccessGrantDocumentQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseAccessGrantDocument) Intercept(next generated.Querier) generated.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseAccessGrantDocument) Traverse(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.AccessGrantDocumentQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *generated.AccessGrantDocumentQuery", q)
 }
 
 // The ActionPlanFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -3126,6 +3154,8 @@ func NewQuery(q generated.Query) (Query, error) {
 		return &query[*generated.APITokenQuery, predicate.APIToken, apitoken.OrderOption]{typ: generated.TypeAPIToken, tq: q}, nil
 	case *generated.AccessGrantQuery:
 		return &query[*generated.AccessGrantQuery, predicate.AccessGrant, accessgrant.OrderOption]{typ: generated.TypeAccessGrant, tq: q}, nil
+	case *generated.AccessGrantDocumentQuery:
+		return &query[*generated.AccessGrantDocumentQuery, predicate.AccessGrantDocument, accessgrantdocument.OrderOption]{typ: generated.TypeAccessGrantDocument, tq: q}, nil
 	case *generated.ActionPlanQuery:
 		return &query[*generated.ActionPlanQuery, predicate.ActionPlan, actionplan.OrderOption]{typ: generated.TypeActionPlan, tq: q}, nil
 	case *generated.AssessmentQuery:
