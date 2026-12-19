@@ -115,12 +115,12 @@ require (
 	github.com/tailscale/tailscale-client-go/v2 v2.0.0-20250129222324-74c8fc3cb4d7
 	github.com/testcontainers/testcontainers-go v0.45.0
 	github.com/theopenlane/celx v0.0.1
-	github.com/theopenlane/core/common v1.2.5
+	github.com/theopenlane/core/common v1.2.6
 	github.com/theopenlane/echo-prometheus v0.1.0
 	github.com/theopenlane/echox v0.4.1
 	github.com/theopenlane/eddy v0.1.0
 	github.com/theopenlane/entx v0.39.1
-	github.com/theopenlane/go-client v0.17.5
+	github.com/theopenlane/go-client v0.18.1
 	github.com/theopenlane/gqlgen-plugins v0.19.4
 	github.com/theopenlane/httpsling v0.3.0
 	github.com/theopenlane/iam v0.43.5
