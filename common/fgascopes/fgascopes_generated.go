@@ -4,6 +4,7 @@ package fgascopes
 
 // ServiceScopes are the can_<verb>_<object> relations in the FGA model that accept service subjects
 var ServiceScopes = []string{
+	"can_create_access_grant",
 	"can_create_action_plan",
 	"can_create_api_token",
 	"can_create_assessment",
@@ -75,6 +76,7 @@ var ServiceScopes = []string{
 	"can_create_vendor_scoring_config",
 	"can_create_vulnerability",
 	"can_create_workflow_definition",
+	"can_delete_access_grant",
 	"can_delete_action_plan",
 	"can_delete_api_token",
 	"can_delete_assessment",
@@ -151,6 +153,7 @@ var ServiceScopes = []string{
 	"can_delete_vendor_scoring_config",
 	"can_delete_vulnerability",
 	"can_delete_workflow_definition",
+	"can_edit_access_grant",
 	"can_edit_action_plan",
 	"can_edit_api_token",
 	"can_edit_assessment",
@@ -227,6 +230,7 @@ var ServiceScopes = []string{
 	"can_edit_vendor_scoring_config",
 	"can_edit_vulnerability",
 	"can_edit_workflow_definition",
+	"can_view_access_grant",
 	"can_view_action_plan",
 	"can_view_api_token",
 	"can_view_assessment",

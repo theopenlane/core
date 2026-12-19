@@ -452,7 +452,12 @@ func TestMutationCreateTrustCenterNDARequestRecordSigned(t *testing.T) {
 		assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusSigned, *request.Status))
 		assert.Check(t, request.SignedAt != nil)
 
-		anonCtx, _ := th.CreateAnonymousTrustCenterContextForSubject(trustCenter.ID, trustCenter.OwnerID, request.ID, "")
+		// the signed request produced an access grant, the grant is what gives access
+		signed, err := suite.Client.DB.TrustCenterNDARequest.Get(th.SetInternalContext(tcOrg.Owner.UserCtx, suite.Client.DB), request.ID)
+		assert.NilError(t, err)
+		assert.Assert(t, signed.AccessGrantID != nil)
+
+		anonCtx := th.CreateAccessGrantContext(trustCenter.ID, trustCenter.OwnerID, *signed.AccessGrantID)
 
 		docResp, err := suite.Client.API.GetTrustCenterDocByID(anonCtx, protectedDoc.ID)
 		assert.NilError(t, err)
@@ -503,7 +508,12 @@ func TestMutationCreateTrustCenterNDARequestRecordSigned(t *testing.T) {
 		assert.Assert(t, request.Status != nil)
 		assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusSigned, *request.Status))
 
-		anonCtx, _ := th.CreateAnonymousTrustCenterContextForSubject(trustCenter.ID, trustCenter.OwnerID, request.ID, "")
+		// the signed request produced an access grant, the grant is what gives access
+		signed, err := suite.Client.DB.TrustCenterNDARequest.Get(th.SetInternalContext(tcOrg.Owner.UserCtx, suite.Client.DB), request.ID)
+		assert.NilError(t, err)
+		assert.Assert(t, signed.AccessGrantID != nil)
+
+		anonCtx := th.CreateAccessGrantContext(trustCenter.ID, trustCenter.OwnerID, *signed.AccessGrantID)
 
 		docResp, err := suite.Client.API.GetTrustCenterDocByID(anonCtx, protectedDoc.ID)
 		assert.NilError(t, err)

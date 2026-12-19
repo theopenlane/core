@@ -335,6 +335,20 @@ func (_c *TrustCenterNDARequestHistoryCreate) SetNillableFileID(v *string) *Trus
 	return _c
 }
 
+// SetAccessGrantID sets the "access_grant_id" field.
+func (_c *TrustCenterNDARequestHistoryCreate) SetAccessGrantID(v string) *TrustCenterNDARequestHistoryCreate {
+	_c.mutation.SetAccessGrantID(v)
+	return _c
+}
+
+// SetNillableAccessGrantID sets the "access_grant_id" field if the given value is not nil.
+func (_c *TrustCenterNDARequestHistoryCreate) SetNillableAccessGrantID(v *string) *TrustCenterNDARequestHistoryCreate {
+	if v != nil {
+		_c.SetAccessGrantID(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *TrustCenterNDARequestHistoryCreate) SetID(v string) *TrustCenterNDARequestHistoryCreate {
 	_c.mutation.SetID(v)
@@ -599,6 +613,10 @@ func (_c *TrustCenterNDARequestHistoryCreate) createSpec() (*TrustCenterNDAReque
 	if value, ok := _c.mutation.FileID(); ok {
 		_spec.SetField(trustcenterndarequesthistory.FieldFileID, field.TypeString, value)
 		_node.FileID = &value
+	}
+	if value, ok := _c.mutation.AccessGrantID(); ok {
+		_spec.SetField(trustcenterndarequesthistory.FieldAccessGrantID, field.TypeString, value)
+		_node.AccessGrantID = &value
 	}
 	return _node, _spec
 }

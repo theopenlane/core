@@ -625,6 +625,46 @@ func (_u *TrustCenterSettingUpdate) ClearNdaApproverGroupID() *TrustCenterSettin
 	return _u
 }
 
+// SetAccessApproverGroupID sets the "access_approver_group_id" field.
+func (_u *TrustCenterSettingUpdate) SetAccessApproverGroupID(v string) *TrustCenterSettingUpdate {
+	_u.mutation.SetAccessApproverGroupID(v)
+	return _u
+}
+
+// SetNillableAccessApproverGroupID sets the "access_approver_group_id" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableAccessApproverGroupID(v *string) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetAccessApproverGroupID(*v)
+	}
+	return _u
+}
+
+// ClearAccessApproverGroupID clears the value of the "access_approver_group_id" field.
+func (_u *TrustCenterSettingUpdate) ClearAccessApproverGroupID() *TrustCenterSettingUpdate {
+	_u.mutation.ClearAccessApproverGroupID()
+	return _u
+}
+
+// SetAccessApprovalRules sets the "access_approval_rules" field.
+func (_u *TrustCenterSettingUpdate) SetAccessApprovalRules(v models.TrustCenterNDARequestSetting) *TrustCenterSettingUpdate {
+	_u.mutation.SetAccessApprovalRules(v)
+	return _u
+}
+
+// SetNillableAccessApprovalRules sets the "access_approval_rules" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableAccessApprovalRules(v *models.TrustCenterNDARequestSetting) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetAccessApprovalRules(*v)
+	}
+	return _u
+}
+
+// ClearAccessApprovalRules clears the value of the "access_approval_rules" field.
+func (_u *TrustCenterSettingUpdate) ClearAccessApprovalRules() *TrustCenterSettingUpdate {
+	_u.mutation.ClearAccessApprovalRules()
+	return _u
+}
+
 // SetStatusPageURL sets the "status_page_url" field.
 func (_u *TrustCenterSettingUpdate) SetStatusPageURL(v string) *TrustCenterSettingUpdate {
 	_u.mutation.SetStatusPageURL(v)
@@ -817,6 +857,11 @@ func (_u *TrustCenterSettingUpdate) SetNdaApproverGroup(v *Group) *TrustCenterSe
 	return _u.SetNdaApproverGroupID(v.ID)
 }
 
+// SetAccessApproverGroup sets the "access_approver_group" edge to the Group entity.
+func (_u *TrustCenterSettingUpdate) SetAccessApproverGroup(v *Group) *TrustCenterSettingUpdate {
+	return _u.SetAccessApproverGroupID(v.ID)
+}
+
 // Mutation returns the TrustCenterSettingMutation object of the builder.
 func (_u *TrustCenterSettingUpdate) Mutation() *TrustCenterSettingMutation {
 	return _u.mutation
@@ -885,6 +930,12 @@ func (_u *TrustCenterSettingUpdate) ClearHeroImageFile() *TrustCenterSettingUpda
 // ClearNdaApproverGroup clears the "nda_approver_group" edge to the Group entity.
 func (_u *TrustCenterSettingUpdate) ClearNdaApproverGroup() *TrustCenterSettingUpdate {
 	_u.mutation.ClearNdaApproverGroup()
+	return _u
+}
+
+// ClearAccessApproverGroup clears the "access_approver_group" edge to the Group entity.
+func (_u *TrustCenterSettingUpdate) ClearAccessApproverGroup() *TrustCenterSettingUpdate {
+	_u.mutation.ClearAccessApproverGroup()
 	return _u
 }
 
@@ -1196,6 +1247,12 @@ func (_u *TrustCenterSettingUpdate) sqlSave(ctx context.Context) (_node int, err
 	if _u.mutation.SubprocessorsNotifiedAtCleared() {
 		_spec.ClearField(trustcentersetting.FieldSubprocessorsNotifiedAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.AccessApprovalRules(); ok {
+		_spec.SetField(trustcentersetting.FieldAccessApprovalRules, field.TypeJSON, value)
+	}
+	if _u.mutation.AccessApprovalRulesCleared() {
+		_spec.ClearField(trustcentersetting.FieldAccessApprovalRules, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.StatusPageURL(); ok {
 		_spec.SetField(trustcentersetting.FieldStatusPageURL, field.TypeString, value)
 	}
@@ -1422,6 +1479,35 @@ func (_u *TrustCenterSettingUpdate) sqlSave(ctx context.Context) (_node int, err
 			Inverse: false,
 			Table:   trustcentersetting.NdaApproverGroupTable,
 			Columns: []string{trustcentersetting.NdaApproverGroupColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessApproverGroupCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trustcentersetting.AccessApproverGroupTable,
+			Columns: []string{trustcentersetting.AccessApproverGroupColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessApproverGroupIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trustcentersetting.AccessApproverGroupTable,
+			Columns: []string{trustcentersetting.AccessApproverGroupColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
@@ -2046,6 +2132,46 @@ func (_u *TrustCenterSettingUpdateOne) ClearNdaApproverGroupID() *TrustCenterSet
 	return _u
 }
 
+// SetAccessApproverGroupID sets the "access_approver_group_id" field.
+func (_u *TrustCenterSettingUpdateOne) SetAccessApproverGroupID(v string) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetAccessApproverGroupID(v)
+	return _u
+}
+
+// SetNillableAccessApproverGroupID sets the "access_approver_group_id" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableAccessApproverGroupID(v *string) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetAccessApproverGroupID(*v)
+	}
+	return _u
+}
+
+// ClearAccessApproverGroupID clears the value of the "access_approver_group_id" field.
+func (_u *TrustCenterSettingUpdateOne) ClearAccessApproverGroupID() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearAccessApproverGroupID()
+	return _u
+}
+
+// SetAccessApprovalRules sets the "access_approval_rules" field.
+func (_u *TrustCenterSettingUpdateOne) SetAccessApprovalRules(v models.TrustCenterNDARequestSetting) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetAccessApprovalRules(v)
+	return _u
+}
+
+// SetNillableAccessApprovalRules sets the "access_approval_rules" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableAccessApprovalRules(v *models.TrustCenterNDARequestSetting) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetAccessApprovalRules(*v)
+	}
+	return _u
+}
+
+// ClearAccessApprovalRules clears the value of the "access_approval_rules" field.
+func (_u *TrustCenterSettingUpdateOne) ClearAccessApprovalRules() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearAccessApprovalRules()
+	return _u
+}
+
 // SetStatusPageURL sets the "status_page_url" field.
 func (_u *TrustCenterSettingUpdateOne) SetStatusPageURL(v string) *TrustCenterSettingUpdateOne {
 	_u.mutation.SetStatusPageURL(v)
@@ -2238,6 +2364,11 @@ func (_u *TrustCenterSettingUpdateOne) SetNdaApproverGroup(v *Group) *TrustCente
 	return _u.SetNdaApproverGroupID(v.ID)
 }
 
+// SetAccessApproverGroup sets the "access_approver_group" edge to the Group entity.
+func (_u *TrustCenterSettingUpdateOne) SetAccessApproverGroup(v *Group) *TrustCenterSettingUpdateOne {
+	return _u.SetAccessApproverGroupID(v.ID)
+}
+
 // Mutation returns the TrustCenterSettingMutation object of the builder.
 func (_u *TrustCenterSettingUpdateOne) Mutation() *TrustCenterSettingMutation {
 	return _u.mutation
@@ -2306,6 +2437,12 @@ func (_u *TrustCenterSettingUpdateOne) ClearHeroImageFile() *TrustCenterSettingU
 // ClearNdaApproverGroup clears the "nda_approver_group" edge to the Group entity.
 func (_u *TrustCenterSettingUpdateOne) ClearNdaApproverGroup() *TrustCenterSettingUpdateOne {
 	_u.mutation.ClearNdaApproverGroup()
+	return _u
+}
+
+// ClearAccessApproverGroup clears the "access_approver_group" edge to the Group entity.
+func (_u *TrustCenterSettingUpdateOne) ClearAccessApproverGroup() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearAccessApproverGroup()
 	return _u
 }
 
@@ -2647,6 +2784,12 @@ func (_u *TrustCenterSettingUpdateOne) sqlSave(ctx context.Context) (_node *Trus
 	if _u.mutation.SubprocessorsNotifiedAtCleared() {
 		_spec.ClearField(trustcentersetting.FieldSubprocessorsNotifiedAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.AccessApprovalRules(); ok {
+		_spec.SetField(trustcentersetting.FieldAccessApprovalRules, field.TypeJSON, value)
+	}
+	if _u.mutation.AccessApprovalRulesCleared() {
+		_spec.ClearField(trustcentersetting.FieldAccessApprovalRules, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.StatusPageURL(); ok {
 		_spec.SetField(trustcentersetting.FieldStatusPageURL, field.TypeString, value)
 	}
@@ -2873,6 +3016,35 @@ func (_u *TrustCenterSettingUpdateOne) sqlSave(ctx context.Context) (_node *Trus
 			Inverse: false,
 			Table:   trustcentersetting.NdaApproverGroupTable,
 			Columns: []string{trustcentersetting.NdaApproverGroupColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessApproverGroupCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trustcentersetting.AccessApproverGroupTable,
+			Columns: []string{trustcentersetting.AccessApproverGroupColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessApproverGroupIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trustcentersetting.AccessApproverGroupTable,
+			Columns: []string{trustcentersetting.AccessApproverGroupColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),

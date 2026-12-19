@@ -555,6 +555,7 @@ var ForeignKeys = []string{
 	"identity_holder_blocked_groups",
 	"identity_holder_editors",
 	"identity_holder_viewers",
+	"organization_access_grant_creators",
 	"organization_action_plan_creators",
 	"organization_api_token_creators",
 	"organization_assessment_creators",

@@ -130,6 +130,9 @@ func (_u *TrustCenterNDARequestHistoryUpdate) sqlSave(ctx context.Context) (_nod
 	if _u.mutation.FileIDCleared() {
 		_spec.ClearField(trustcenterndarequesthistory.FieldFileID, field.TypeString)
 	}
+	if _u.mutation.AccessGrantIDCleared() {
+		_spec.ClearField(trustcenterndarequesthistory.FieldAccessGrantID, field.TypeString)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{trustcenterndarequesthistory.Label}
@@ -280,6 +283,9 @@ func (_u *TrustCenterNDARequestHistoryUpdateOne) sqlSave(ctx context.Context) (_
 	}
 	if _u.mutation.FileIDCleared() {
 		_spec.ClearField(trustcenterndarequesthistory.FieldFileID, field.TypeString)
+	}
+	if _u.mutation.AccessGrantIDCleared() {
+		_spec.ClearField(trustcenterndarequesthistory.FieldAccessGrantID, field.TypeString)
 	}
 	_node = &TrustCenterNDARequestHistory{config: _u.config}
 	_spec.Assign = _node.assignValues

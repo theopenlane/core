@@ -21,6 +21,30 @@ func (f APITokenFunc) Mutate(ctx context.Context, m generated.Mutation) (generat
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.APITokenMutation", m)
 }
 
+// The AccessGrantFunc type is an adapter to allow the use of ordinary
+// function as AccessGrant mutator.
+type AccessGrantFunc func(context.Context, *generated.AccessGrantMutation) (generated.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AccessGrantFunc) Mutate(ctx context.Context, m generated.Mutation) (generated.Value, error) {
+	if mv, ok := m.(*generated.AccessGrantMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.AccessGrantMutation", m)
+}
+
+// The AccessGrantDocumentFunc type is an adapter to allow the use of ordinary
+// function as AccessGrantDocument mutator.
+type AccessGrantDocumentFunc func(context.Context, *generated.AccessGrantDocumentMutation) (generated.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AccessGrantDocumentFunc) Mutate(ctx context.Context, m generated.Mutation) (generated.Value, error) {
+	if mv, ok := m.(*generated.AccessGrantDocumentMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.AccessGrantDocumentMutation", m)
+}
+
 // The ActionPlanFunc type is an adapter to allow the use of ordinary
 // function as ActionPlan mutator.
 type ActionPlanFunc func(context.Context, *generated.ActionPlanMutation) (generated.Value, error)

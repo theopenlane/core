@@ -499,6 +499,34 @@ func (_c *TrustCenterSettingCreate) SetNillableNdaApproverGroupID(v *string) *Tr
 	return _c
 }
 
+// SetAccessApproverGroupID sets the "access_approver_group_id" field.
+func (_c *TrustCenterSettingCreate) SetAccessApproverGroupID(v string) *TrustCenterSettingCreate {
+	_c.mutation.SetAccessApproverGroupID(v)
+	return _c
+}
+
+// SetNillableAccessApproverGroupID sets the "access_approver_group_id" field if the given value is not nil.
+func (_c *TrustCenterSettingCreate) SetNillableAccessApproverGroupID(v *string) *TrustCenterSettingCreate {
+	if v != nil {
+		_c.SetAccessApproverGroupID(*v)
+	}
+	return _c
+}
+
+// SetAccessApprovalRules sets the "access_approval_rules" field.
+func (_c *TrustCenterSettingCreate) SetAccessApprovalRules(v models.TrustCenterNDARequestSetting) *TrustCenterSettingCreate {
+	_c.mutation.SetAccessApprovalRules(v)
+	return _c
+}
+
+// SetNillableAccessApprovalRules sets the "access_approval_rules" field if the given value is not nil.
+func (_c *TrustCenterSettingCreate) SetNillableAccessApprovalRules(v *models.TrustCenterNDARequestSetting) *TrustCenterSettingCreate {
+	if v != nil {
+		_c.SetAccessApprovalRules(*v)
+	}
+	return _c
+}
+
 // SetStatusPageURL sets the "status_page_url" field.
 func (_c *TrustCenterSettingCreate) SetStatusPageURL(v string) *TrustCenterSettingCreate {
 	_c.mutation.SetStatusPageURL(v)
@@ -675,6 +703,11 @@ func (_c *TrustCenterSettingCreate) SetNdaApproverGroup(v *Group) *TrustCenterSe
 	return _c.SetNdaApproverGroupID(v.ID)
 }
 
+// SetAccessApproverGroup sets the "access_approver_group" edge to the Group entity.
+func (_c *TrustCenterSettingCreate) SetAccessApproverGroup(v *Group) *TrustCenterSettingCreate {
+	return _c.SetAccessApproverGroupID(v.ID)
+}
+
 // Mutation returns the TrustCenterSettingMutation object of the builder.
 func (_c *TrustCenterSettingCreate) Mutation() *TrustCenterSettingMutation {
 	return _c.mutation
@@ -749,6 +782,10 @@ func (_c *TrustCenterSettingCreate) defaults() error {
 	if _, ok := _c.mutation.NotifySubscribersOnSubprocessorChange(); !ok {
 		v := trustcentersetting.DefaultNotifySubscribersOnSubprocessorChange
 		_c.mutation.SetNotifySubscribersOnSubprocessorChange(v)
+	}
+	if _, ok := _c.mutation.AccessApprovalRules(); !ok {
+		v := trustcentersetting.DefaultAccessApprovalRules
+		_c.mutation.SetAccessApprovalRules(v)
 	}
 	if _, ok := _c.mutation.NoindexDefaultDomain(); !ok {
 		v := trustcentersetting.DefaultNoindexDefaultDomain
@@ -1014,6 +1051,10 @@ func (_c *TrustCenterSettingCreate) createSpec() (*TrustCenterSetting, *sqlgraph
 		_spec.SetField(trustcentersetting.FieldSubprocessorsNotifiedAt, field.TypeTime, value)
 		_node.SubprocessorsNotifiedAt = &value
 	}
+	if value, ok := _c.mutation.AccessApprovalRules(); ok {
+		_spec.SetField(trustcentersetting.FieldAccessApprovalRules, field.TypeJSON, value)
+		_node.AccessApprovalRules = value
+	}
 	if value, ok := _c.mutation.StatusPageURL(); ok {
 		_spec.SetField(trustcentersetting.FieldStatusPageURL, field.TypeString, value)
 		_node.StatusPageURL = &value
@@ -1132,6 +1173,23 @@ func (_c *TrustCenterSettingCreate) createSpec() (*TrustCenterSetting, *sqlgraph
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.NdaApproverGroupID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AccessApproverGroupIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trustcentersetting.AccessApproverGroupTable,
+			Columns: []string{trustcentersetting.AccessApproverGroupColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.AccessApproverGroupID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

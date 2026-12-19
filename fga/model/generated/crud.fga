@@ -8,6 +8,11 @@ extend type organization
     define can_delete_api_token: [service, user] or full_access
     define can_create_api_token: can_edit or can_edit_api_token
 
+    define can_view_access_grant: [service, user] or can_edit_access_grant or full_access
+    define can_edit_access_grant: [service, user] or can_delete_access_grant or full_access
+    define can_delete_access_grant: [service, user] or full_access
+    define can_create_access_grant: can_edit or can_edit_access_grant
+
     define can_view_action_plan: [service, user, group#member] or can_edit_action_plan or can_manage_compliance or can_manage_risk or full_access
     define can_edit_action_plan: [service, user, group#member] or can_delete_action_plan or can_manage_compliance or can_manage_risk or full_access
     define can_delete_action_plan: [service, user, group#member] or can_manage_compliance or can_manage_risk or full_access

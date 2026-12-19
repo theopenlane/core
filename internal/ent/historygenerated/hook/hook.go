@@ -11,6 +11,30 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated"
 )
 
+// The AccessGrantDocumentHistoryFunc type is an adapter to allow the use of ordinary
+// function as AccessGrantDocumentHistory mutator.
+type AccessGrantDocumentHistoryFunc func(context.Context, *historygenerated.AccessGrantDocumentHistoryMutation) (historygenerated.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AccessGrantDocumentHistoryFunc) Mutate(ctx context.Context, m historygenerated.Mutation) (historygenerated.Value, error) {
+	if mv, ok := m.(*historygenerated.AccessGrantDocumentHistoryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *historygenerated.AccessGrantDocumentHistoryMutation", m)
+}
+
+// The AccessGrantHistoryFunc type is an adapter to allow the use of ordinary
+// function as AccessGrantHistory mutator.
+type AccessGrantHistoryFunc func(context.Context, *historygenerated.AccessGrantHistoryMutation) (historygenerated.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AccessGrantHistoryFunc) Mutate(ctx context.Context, m historygenerated.Mutation) (historygenerated.Value, error) {
+	if mv, ok := m.(*historygenerated.AccessGrantHistoryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *historygenerated.AccessGrantHistoryMutation", m)
+}
+
 // The ActionPlanHistoryFunc type is an adapter to allow the use of ordinary
 // function as ActionPlanHistory mutator.
 type ActionPlanHistoryFunc func(context.Context, *historygenerated.ActionPlanHistoryMutation) (historygenerated.Value, error)

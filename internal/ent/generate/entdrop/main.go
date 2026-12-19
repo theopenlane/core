@@ -115,8 +115,40 @@ var gqlgenResolvers = []string{
 	"internal/graphapi/history/ent.resolvers.go",
 }
 
+// reportField lists what removing the fields would touch without writing anything
+func reportField(root string, targets []string) error {
+	for _, t := range targets {
+		entity, fld, ok := strings.Cut(t, ".")
+		if !ok || fld == "" {
+			return cli.Exit("--field expects Entity.field, e.g. Control.ref_code", 2)
+		}
+
+		rel, err := schemaFile(root, entity)
+		if err != nil {
+			return err
+		}
+
+		fmt.Printf("%s\n  SCHEMA  %s\n", t, rel)
+
+		for _, f := range append(slices.Clone(preTrims), postTrims...) {
+			b, err := os.ReadFile(filepath.Join(root, f))
+			if err == nil && strings.Contains(string(b), fld) {
+				fmt.Printf("  TRIM    %s\n", f)
+			}
+		}
+	}
+
+	fmt.Println("\nreport only, nothing was changed; run: task drop:field -- " + strings.Join(targets, " "))
+
+	return nil
+}
+
 // runField removes a field from its schema and cleans up around it
 func runField(root string, targets []string, phase string) error {
+	if phase == "" {
+		return reportField(root, targets)
+	}
+
 	names := make([]string, 0, len(targets))
 
 	for _, t := range targets {
@@ -159,16 +191,48 @@ func runField(root string, targets []string, phase string) error {
 	return nil
 }
 
+// schemaFile returns the schema file that declares the entity, which is not always named after it
+func schemaFile(root, entity string) (string, error) {
+	rel := filepath.Join(schemaDir, strings.ReplaceAll(snake(entity), "_", "")+".go")
+	if _, err := os.Stat(filepath.Join(root, rel)); err == nil {
+		return rel, nil
+	}
+
+	declRx := regexp.MustCompile(`(?m)^type ` + regexp.QuoteMeta(entity) + ` struct`)
+
+	entries, err := os.ReadDir(filepath.Join(root, schemaDir))
+	if err != nil {
+		return rel, err
+	}
+
+	for _, e := range entries {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".go") {
+			continue
+		}
+
+		b, err := os.ReadFile(filepath.Join(root, schemaDir, e.Name()))
+		if err != nil {
+			return rel, err
+		}
+
+		if declRx.Match(b) {
+			return filepath.Join(schemaDir, e.Name()), nil
+		}
+	}
+
+	return rel, fmt.Errorf("no schema file declares %s", entity)
+}
+
 // pruneSchemaField cuts the field declaration out of the entity's schema file. a
 // field declared in a mixin is reported instead, since removing it there would
 // change every schema that mixes it in
 func pruneSchemaField(root, entity, fld string) (int, string, error) {
-	rel := filepath.Join(schemaDir, strings.ReplaceAll(snake(entity), "_", "")+".go")
-	path := filepath.Join(root, rel)
-
-	if _, err := os.Stat(path); err != nil {
-		return 0, rel, fmt.Errorf("no schema file at %s", rel)
+	rel, err := schemaFile(root, entity)
+	if err != nil {
+		return 0, rel, err
 	}
+
+	path := filepath.Join(root, rel)
 
 	declRx := regexp.MustCompile(`field\.\w+\("` + regexp.QuoteMeta(fld) + `"\)`)
 

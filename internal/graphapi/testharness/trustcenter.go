@@ -14,6 +14,7 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 )
 
@@ -183,6 +184,13 @@ func CreateAnonymousTrustCenterContext(trustCenterID, organizationID string) con
 // a known subject id, such as the nda request id the access email mints its token for
 func CreateAnonymousTrustCenterContextForSubject(trustCenterID, organizationID, subjectID, email string) (context.Context, *auth.Caller) {
 	return anonTrustCenterContext(trustCenterID, organizationID, subjectID, email)
+}
+
+// CreateAccessGrantContext creates a context for the anonymous trust center user of an access grant credential
+func CreateAccessGrantContext(trustCenterID, organizationID, grantID string) context.Context {
+	caller := auth.NewTrustCenterCaller(organizationID, hooks.AccessGrantSubject(grantID), "Anonymous User", "")
+
+	return NewAnonTrustCenterCtxFromCaller(caller, trustCenterID)
 }
 
 // CreateAnonymousTrustCenterContextWithEmail creates a context for an anonymous trust center user with subject email

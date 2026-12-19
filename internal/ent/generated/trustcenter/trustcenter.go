@@ -82,6 +82,8 @@ const (
 	EdgeTrustCenterEntities = "trust_center_entities"
 	// EdgeTrustCenterNdaRequests holds the string denoting the trust_center_nda_requests edge name in mutations.
 	EdgeTrustCenterNdaRequests = "trust_center_nda_requests"
+	// EdgeAccessGrants holds the string denoting the access_grants edge name in mutations.
+	EdgeAccessGrants = "access_grants"
 	// EdgeTrustCenterFaqs holds the string denoting the trust_center_faqs edge name in mutations.
 	EdgeTrustCenterFaqs = "trust_center_faqs"
 	// EdgeSubscribers holds the string denoting the subscribers edge name in mutations.
@@ -197,6 +199,13 @@ const (
 	TrustCenterNdaRequestsInverseTable = "trust_center_nda_requests"
 	// TrustCenterNdaRequestsColumn is the table column denoting the trust_center_nda_requests relation/edge.
 	TrustCenterNdaRequestsColumn = "trust_center_id"
+	// AccessGrantsTable is the table that holds the access_grants relation/edge.
+	AccessGrantsTable = "access_grants"
+	// AccessGrantsInverseTable is the table name for the AccessGrant entity.
+	// It exists in this package in order to avoid circular dependency with the "accessgrant" package.
+	AccessGrantsInverseTable = "access_grants"
+	// AccessGrantsColumn is the table column denoting the access_grants relation/edge.
+	AccessGrantsColumn = "trust_center_id"
 	// TrustCenterFaqsTable is the table that holds the trust_center_faqs relation/edge.
 	TrustCenterFaqsTable = "trust_center_faqs"
 	// TrustCenterFaqsInverseTable is the table name for the TrustCenterFAQ entity.
@@ -567,6 +576,20 @@ func ByTrustCenterNdaRequests(term sql.OrderTerm, terms ...sql.OrderTerm) OrderO
 	}
 }
 
+// ByAccessGrantsCount orders the results by access_grants count.
+func ByAccessGrantsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAccessGrantsStep(), opts...)
+	}
+}
+
+// ByAccessGrants orders the results by access_grants terms.
+func ByAccessGrants(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAccessGrantsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByTrustCenterFaqsCount orders the results by trust_center_faqs count.
 func ByTrustCenterFaqsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -725,6 +748,13 @@ func newTrustCenterNdaRequestsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(TrustCenterNdaRequestsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, TrustCenterNdaRequestsTable, TrustCenterNdaRequestsColumn),
+	)
+}
+func newAccessGrantsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AccessGrantsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AccessGrantsTable, AccessGrantsColumn),
 	)
 }
 func newTrustCenterFaqsStep() *sqlgraph.Step {

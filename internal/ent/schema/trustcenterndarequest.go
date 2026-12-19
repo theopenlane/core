@@ -136,6 +136,13 @@ func (TrustCenterNDARequest) Fields() []ent.Field {
 			Comment("ID of the template file at the time the NDA was signed").
 			Optional().
 			Nillable(),
+		field.String("access_grant_id").
+			Comment("ID of the access grant created when the NDA was signed").
+			Optional().
+			Nillable().
+			Annotations(
+				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
+			),
 	}
 }
 
@@ -167,6 +174,7 @@ func (t TrustCenterNDARequest) Edges() []ent.Edge {
 			edgeSchema: TrustCenterDoc{},
 			annotations: []schema.Annotation{
 				accessmap.EdgeViewCheck(TrustCenterDoc{}.Name()),
+				entx.AnonymousField(),
 			},
 		}),
 		uniqueEdgeTo(&edgeDefinition{
@@ -184,6 +192,15 @@ func (t TrustCenterNDARequest) Edges() []ent.Edge {
 		edge.To("approved_by_user", User.Type).
 			Field("approved_by_user_id").
 			Unique(),
+		uniqueEdgeTo(&edgeDefinition{
+			fromSchema: t,
+			edgeSchema: AccessGrant{},
+			field:      "access_grant_id",
+			comment:    "the access grant created when the NDA was signed",
+			annotations: []schema.Annotation{
+				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
+			},
+		}),
 	}
 }
 

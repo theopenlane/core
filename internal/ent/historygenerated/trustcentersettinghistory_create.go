@@ -535,6 +535,34 @@ func (_c *TrustCenterSettingHistoryCreate) SetNillableNdaApproverGroupID(v *stri
 	return _c
 }
 
+// SetAccessApproverGroupID sets the "access_approver_group_id" field.
+func (_c *TrustCenterSettingHistoryCreate) SetAccessApproverGroupID(v string) *TrustCenterSettingHistoryCreate {
+	_c.mutation.SetAccessApproverGroupID(v)
+	return _c
+}
+
+// SetNillableAccessApproverGroupID sets the "access_approver_group_id" field if the given value is not nil.
+func (_c *TrustCenterSettingHistoryCreate) SetNillableAccessApproverGroupID(v *string) *TrustCenterSettingHistoryCreate {
+	if v != nil {
+		_c.SetAccessApproverGroupID(*v)
+	}
+	return _c
+}
+
+// SetAccessApprovalRules sets the "access_approval_rules" field.
+func (_c *TrustCenterSettingHistoryCreate) SetAccessApprovalRules(v models.TrustCenterNDARequestSetting) *TrustCenterSettingHistoryCreate {
+	_c.mutation.SetAccessApprovalRules(v)
+	return _c
+}
+
+// SetNillableAccessApprovalRules sets the "access_approval_rules" field if the given value is not nil.
+func (_c *TrustCenterSettingHistoryCreate) SetNillableAccessApprovalRules(v *models.TrustCenterNDARequestSetting) *TrustCenterSettingHistoryCreate {
+	if v != nil {
+		_c.SetAccessApprovalRules(*v)
+	}
+	return _c
+}
+
 // SetStatusPageURL sets the "status_page_url" field.
 func (_c *TrustCenterSettingHistoryCreate) SetStatusPageURL(v string) *TrustCenterSettingHistoryCreate {
 	_c.mutation.SetStatusPageURL(v)
@@ -700,6 +728,10 @@ func (_c *TrustCenterSettingHistoryCreate) defaults() error {
 	if _, ok := _c.mutation.NotifySubscribersOnSubprocessorChange(); !ok {
 		v := trustcentersettinghistory.DefaultNotifySubscribersOnSubprocessorChange
 		_c.mutation.SetNotifySubscribersOnSubprocessorChange(v)
+	}
+	if _, ok := _c.mutation.AccessApprovalRules(); !ok {
+		v := trustcentersettinghistory.DefaultAccessApprovalRules
+		_c.mutation.SetAccessApprovalRules(v)
 	}
 	if _, ok := _c.mutation.NoindexDefaultDomain(); !ok {
 		v := trustcentersettinghistory.DefaultNoindexDefaultDomain
@@ -928,6 +960,14 @@ func (_c *TrustCenterSettingHistoryCreate) createSpec() (*TrustCenterSettingHist
 	if value, ok := _c.mutation.NdaApproverGroupID(); ok {
 		_spec.SetField(trustcentersettinghistory.FieldNdaApproverGroupID, field.TypeString, value)
 		_node.NdaApproverGroupID = &value
+	}
+	if value, ok := _c.mutation.AccessApproverGroupID(); ok {
+		_spec.SetField(trustcentersettinghistory.FieldAccessApproverGroupID, field.TypeString, value)
+		_node.AccessApproverGroupID = &value
+	}
+	if value, ok := _c.mutation.AccessApprovalRules(); ok {
+		_spec.SetField(trustcentersettinghistory.FieldAccessApprovalRules, field.TypeJSON, value)
+		_node.AccessApprovalRules = value
 	}
 	if value, ok := _c.mutation.StatusPageURL(); ok {
 		_spec.SetField(trustcentersettinghistory.FieldStatusPageURL, field.TypeString, value)

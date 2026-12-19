@@ -52,3 +52,98 @@
 - user: trust_center:tc-2
   relation: parent
   object: trust_center_doc:tcdoc-2
+
+# access grants on trust center 1
+# tcdoc-3 is included in full access grants, tcdoc-4 is protected and may only be granted individually
+- user: user:*
+  relation: full_grant_included
+  object: trust_center_doc:tcdoc-3
+- user: user:*
+  relation: individually_grantable
+  object: trust_center_doc:tcdoc-3
+- user: user:*
+  relation: individually_grantable
+  object: trust_center_doc:tcdoc-4
+
+# tcdoc-5 was named by a grant and has since been limited to full access grants
+- user: trust_center:tc-1
+  relation: parent
+  object: trust_center_doc:tcdoc-5
+- user: trust_center_doc:tcdoc-5
+  relation: tc_doc_parent
+  object: file:file-5
+- user: user:*
+  relation: full_grant_included
+  object: trust_center_doc:tcdoc-5
+- user: access_grant:grant-selected
+  relation: grant_parent
+  object: trust_center_doc:tcdoc-5
+- user: trust_center:tc-1
+  relation: parent
+  object: trust_center_doc:tcdoc-4
+- user: trust_center_doc:tcdoc-4
+  relation: tc_doc_parent
+  object: file:file-4
+- user: user:*
+  relation: can_view
+  object: trust_center_doc:tcdoc-4
+
+# active grant for all documents
+- user: organization:tc-org-1
+  relation: parent_context
+  object: access_grant:grant-all
+- user: trust_center:tc-1
+  relation: parent
+  object: access_grant:grant-all
+- user: access_grant:grant-all
+  relation: grant
+  object: trust_center:tc-1
+- user: access_grant:grant-all
+  relation: all_documents_grant
+  object: trust_center:tc-1
+- user: user:anon_grant-all
+  relation: grantee
+  object: access_grant:grant-all
+
+# active grant naming tcdoc-4 only
+- user: trust_center:tc-1
+  relation: parent
+  object: access_grant:grant-selected
+- user: access_grant:grant-selected
+  relation: grant
+  object: trust_center:tc-1
+- user: access_grant:grant-selected
+  relation: grant_parent
+  object: trust_center_doc:tcdoc-4
+- user: user:anon_grant-selected
+  relation: grantee
+  object: access_grant:grant-selected
+
+# revoked grant for all documents, its scope tuple remains and its grantee tuple is gone
+- user: trust_center:tc-1
+  relation: parent
+  object: access_grant:grant-revoked
+- user: access_grant:grant-revoked
+  relation: grant
+  object: trust_center:tc-1
+- user: access_grant:grant-revoked
+  relation: all_documents_grant
+  object: trust_center:tc-1
+
+# active grant that belongs to trust center 2 and is wrongly linked to documents of trust center 1
+- user: trust_center:tc-2
+  relation: parent
+  object: access_grant:grant-mislinked
+- user: access_grant:grant-mislinked
+  relation: grant
+  object: trust_center:tc-2
+- user: access_grant:grant-mislinked
+  relation: all_documents_grant
+  object: trust_center:tc-2
+- user: access_grant:grant-mislinked
+  relation: grant_parent
+  object: trust_center_doc:tcdoc-4
+- user: user:anon_grant-mislinked
+  relation: grantee
+  object: access_grant:grant-mislinked
+

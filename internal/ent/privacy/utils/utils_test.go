@@ -26,6 +26,17 @@ func TestResolveOwnerID(t *testing.T) {
 	assert.Check(t, errors.Is(err, auth.ErrNoAuthUser))
 }
 
+func TestWithOrgInternalReadCaller(t *testing.T) {
+	orgID := ulids.New().String()
+	ctx := WithOrgInternalReadCaller(auth.NewTestContextWithOrgID(ulids.New().String(), ulids.New().String()), orgID)
+
+	caller, ok := auth.CallerFromContext(ctx)
+	assert.Assert(t, ok)
+	assert.Check(t, is.Equal(orgID, caller.OrganizationID))
+	assert.Check(t, is.Equal(auth.CapInternalRead, caller.Capabilities))
+	assert.Check(t, is.Equal("", caller.SubjectID))
+}
+
 func TestPlural(t *testing.T) {
 	tests := map[string]string{
 		"control":      "controls",

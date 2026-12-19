@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/documentdata"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
@@ -389,6 +390,26 @@ func (_u *TrustCenterNDARequestUpdate) ClearFileID() *TrustCenterNDARequestUpdat
 	return _u
 }
 
+// SetAccessGrantID sets the "access_grant_id" field.
+func (_u *TrustCenterNDARequestUpdate) SetAccessGrantID(v string) *TrustCenterNDARequestUpdate {
+	_u.mutation.SetAccessGrantID(v)
+	return _u
+}
+
+// SetNillableAccessGrantID sets the "access_grant_id" field if the given value is not nil.
+func (_u *TrustCenterNDARequestUpdate) SetNillableAccessGrantID(v *string) *TrustCenterNDARequestUpdate {
+	if v != nil {
+		_u.SetAccessGrantID(*v)
+	}
+	return _u
+}
+
+// ClearAccessGrantID clears the value of the "access_grant_id" field.
+func (_u *TrustCenterNDARequestUpdate) ClearAccessGrantID() *TrustCenterNDARequestUpdate {
+	_u.mutation.ClearAccessGrantID()
+	return _u
+}
+
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *TrustCenterNDARequestUpdate) AddBlockedGroupIDs(ids ...string) *TrustCenterNDARequestUpdate {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -461,6 +482,11 @@ func (_u *TrustCenterNDARequestUpdate) SetFile(v *File) *TrustCenterNDARequestUp
 // SetApprovedByUser sets the "approved_by_user" edge to the User entity.
 func (_u *TrustCenterNDARequestUpdate) SetApprovedByUser(v *User) *TrustCenterNDARequestUpdate {
 	return _u.SetApprovedByUserID(v.ID)
+}
+
+// SetAccessGrant sets the "access_grant" edge to the AccessGrant entity.
+func (_u *TrustCenterNDARequestUpdate) SetAccessGrant(v *AccessGrant) *TrustCenterNDARequestUpdate {
+	return _u.SetAccessGrantID(v.ID)
 }
 
 // Mutation returns the TrustCenterNDARequestMutation object of the builder.
@@ -546,6 +572,12 @@ func (_u *TrustCenterNDARequestUpdate) ClearFile() *TrustCenterNDARequestUpdate 
 // ClearApprovedByUser clears the "approved_by_user" edge to the User entity.
 func (_u *TrustCenterNDARequestUpdate) ClearApprovedByUser() *TrustCenterNDARequestUpdate {
 	_u.mutation.ClearApprovedByUser()
+	return _u
+}
+
+// ClearAccessGrant clears the "access_grant" edge to the AccessGrant entity.
+func (_u *TrustCenterNDARequestUpdate) ClearAccessGrant() *TrustCenterNDARequestUpdate {
+	_u.mutation.ClearAccessGrant()
 	return _u
 }
 
@@ -829,10 +861,10 @@ func (_u *TrustCenterNDARequestUpdate) sqlSave(ctx context.Context) (_node int, 
 	}
 	if _u.mutation.TrustCenterDocsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   trustcenterndarequest.TrustCenterDocsTable,
-			Columns: []string{trustcenterndarequest.TrustCenterDocsColumn},
+			Columns: trustcenterndarequest.TrustCenterDocsPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trustcenterdoc.FieldID, field.TypeString),
@@ -842,10 +874,10 @@ func (_u *TrustCenterNDARequestUpdate) sqlSave(ctx context.Context) (_node int, 
 	}
 	if nodes := _u.mutation.RemovedTrustCenterDocsIDs(); len(nodes) > 0 && !_u.mutation.TrustCenterDocsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   trustcenterndarequest.TrustCenterDocsTable,
-			Columns: []string{trustcenterndarequest.TrustCenterDocsColumn},
+			Columns: trustcenterndarequest.TrustCenterDocsPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trustcenterdoc.FieldID, field.TypeString),
@@ -858,10 +890,10 @@ func (_u *TrustCenterNDARequestUpdate) sqlSave(ctx context.Context) (_node int, 
 	}
 	if nodes := _u.mutation.TrustCenterDocsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   trustcenterndarequest.TrustCenterDocsTable,
-			Columns: []string{trustcenterndarequest.TrustCenterDocsColumn},
+			Columns: trustcenterndarequest.TrustCenterDocsPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trustcenterdoc.FieldID, field.TypeString),
@@ -952,6 +984,35 @@ func (_u *TrustCenterNDARequestUpdate) sqlSave(ctx context.Context) (_node int, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessGrantCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trustcenterndarequest.AccessGrantTable,
+			Columns: []string{trustcenterndarequest.AccessGrantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessGrantIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trustcenterndarequest.AccessGrantTable,
+			Columns: []string{trustcenterndarequest.AccessGrantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -1333,6 +1394,26 @@ func (_u *TrustCenterNDARequestUpdateOne) ClearFileID() *TrustCenterNDARequestUp
 	return _u
 }
 
+// SetAccessGrantID sets the "access_grant_id" field.
+func (_u *TrustCenterNDARequestUpdateOne) SetAccessGrantID(v string) *TrustCenterNDARequestUpdateOne {
+	_u.mutation.SetAccessGrantID(v)
+	return _u
+}
+
+// SetNillableAccessGrantID sets the "access_grant_id" field if the given value is not nil.
+func (_u *TrustCenterNDARequestUpdateOne) SetNillableAccessGrantID(v *string) *TrustCenterNDARequestUpdateOne {
+	if v != nil {
+		_u.SetAccessGrantID(*v)
+	}
+	return _u
+}
+
+// ClearAccessGrantID clears the value of the "access_grant_id" field.
+func (_u *TrustCenterNDARequestUpdateOne) ClearAccessGrantID() *TrustCenterNDARequestUpdateOne {
+	_u.mutation.ClearAccessGrantID()
+	return _u
+}
+
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *TrustCenterNDARequestUpdateOne) AddBlockedGroupIDs(ids ...string) *TrustCenterNDARequestUpdateOne {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -1405,6 +1486,11 @@ func (_u *TrustCenterNDARequestUpdateOne) SetFile(v *File) *TrustCenterNDAReques
 // SetApprovedByUser sets the "approved_by_user" edge to the User entity.
 func (_u *TrustCenterNDARequestUpdateOne) SetApprovedByUser(v *User) *TrustCenterNDARequestUpdateOne {
 	return _u.SetApprovedByUserID(v.ID)
+}
+
+// SetAccessGrant sets the "access_grant" edge to the AccessGrant entity.
+func (_u *TrustCenterNDARequestUpdateOne) SetAccessGrant(v *AccessGrant) *TrustCenterNDARequestUpdateOne {
+	return _u.SetAccessGrantID(v.ID)
 }
 
 // Mutation returns the TrustCenterNDARequestMutation object of the builder.
@@ -1490,6 +1576,12 @@ func (_u *TrustCenterNDARequestUpdateOne) ClearFile() *TrustCenterNDARequestUpda
 // ClearApprovedByUser clears the "approved_by_user" edge to the User entity.
 func (_u *TrustCenterNDARequestUpdateOne) ClearApprovedByUser() *TrustCenterNDARequestUpdateOne {
 	_u.mutation.ClearApprovedByUser()
+	return _u
+}
+
+// ClearAccessGrant clears the "access_grant" edge to the AccessGrant entity.
+func (_u *TrustCenterNDARequestUpdateOne) ClearAccessGrant() *TrustCenterNDARequestUpdateOne {
+	_u.mutation.ClearAccessGrant()
 	return _u
 }
 
@@ -1803,10 +1895,10 @@ func (_u *TrustCenterNDARequestUpdateOne) sqlSave(ctx context.Context) (_node *T
 	}
 	if _u.mutation.TrustCenterDocsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   trustcenterndarequest.TrustCenterDocsTable,
-			Columns: []string{trustcenterndarequest.TrustCenterDocsColumn},
+			Columns: trustcenterndarequest.TrustCenterDocsPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trustcenterdoc.FieldID, field.TypeString),
@@ -1816,10 +1908,10 @@ func (_u *TrustCenterNDARequestUpdateOne) sqlSave(ctx context.Context) (_node *T
 	}
 	if nodes := _u.mutation.RemovedTrustCenterDocsIDs(); len(nodes) > 0 && !_u.mutation.TrustCenterDocsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   trustcenterndarequest.TrustCenterDocsTable,
-			Columns: []string{trustcenterndarequest.TrustCenterDocsColumn},
+			Columns: trustcenterndarequest.TrustCenterDocsPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trustcenterdoc.FieldID, field.TypeString),
@@ -1832,10 +1924,10 @@ func (_u *TrustCenterNDARequestUpdateOne) sqlSave(ctx context.Context) (_node *T
 	}
 	if nodes := _u.mutation.TrustCenterDocsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   trustcenterndarequest.TrustCenterDocsTable,
-			Columns: []string{trustcenterndarequest.TrustCenterDocsColumn},
+			Columns: trustcenterndarequest.TrustCenterDocsPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trustcenterdoc.FieldID, field.TypeString),
@@ -1926,6 +2018,35 @@ func (_u *TrustCenterNDARequestUpdateOne) sqlSave(ctx context.Context) (_node *T
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessGrantCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trustcenterndarequest.AccessGrantTable,
+			Columns: []string{trustcenterndarequest.AccessGrantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessGrantIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trustcenterndarequest.AccessGrantTable,
+			Columns: []string{trustcenterndarequest.AccessGrantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

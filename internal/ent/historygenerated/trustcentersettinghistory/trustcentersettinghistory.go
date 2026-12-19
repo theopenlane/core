@@ -95,6 +95,10 @@ const (
 	FieldSubprocessorsNotifiedAt = "subprocessors_notified_at"
 	// FieldNdaApproverGroupID holds the string denoting the nda_approver_group_id field in the database.
 	FieldNdaApproverGroupID = "nda_approver_group_id"
+	// FieldAccessApproverGroupID holds the string denoting the access_approver_group_id field in the database.
+	FieldAccessApproverGroupID = "access_approver_group_id"
+	// FieldAccessApprovalRules holds the string denoting the access_approval_rules field in the database.
+	FieldAccessApprovalRules = "access_approval_rules"
 	// FieldStatusPageURL holds the string denoting the status_page_url field in the database.
 	FieldStatusPageURL = "status_page_url"
 	// FieldNoindexDefaultDomain holds the string denoting the noindex_default_domain field in the database.
@@ -149,6 +153,8 @@ var Columns = []string{
 	FieldNotifySubscribersOnSubprocessorChange,
 	FieldSubprocessorsNotifiedAt,
 	FieldNdaApproverGroupID,
+	FieldAccessApproverGroupID,
+	FieldAccessApprovalRules,
 	FieldStatusPageURL,
 	FieldNoindexDefaultDomain,
 	FieldEnableAutoApproval,
@@ -189,6 +195,8 @@ var (
 	DefaultAllowSubscribers bool
 	// DefaultNotifySubscribersOnSubprocessorChange holds the default value on creation for the "notify_subscribers_on_subprocessor_change" field.
 	DefaultNotifySubscribersOnSubprocessorChange bool
+	// DefaultAccessApprovalRules holds the default value on creation for the "access_approval_rules" field.
+	DefaultAccessApprovalRules models.TrustCenterNDARequestSetting
 	// DefaultNoindexDefaultDomain holds the default value on creation for the "noindex_default_domain" field.
 	DefaultNoindexDefaultDomain bool
 	// DefaultAutoApprovalRules holds the default value on creation for the "auto_approval_rules" field.
@@ -424,6 +432,11 @@ func BySubprocessorsNotifiedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByNdaApproverGroupID orders the results by the nda_approver_group_id field.
 func ByNdaApproverGroupID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldNdaApproverGroupID, opts...).ToFunc()
+}
+
+// ByAccessApproverGroupID orders the results by the access_approver_group_id field.
+func ByAccessApproverGroupID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAccessApproverGroupID, opts...).ToFunc()
 }
 
 // ByStatusPageURL orders the results by the status_page_url field.

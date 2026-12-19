@@ -90,6 +90,10 @@ type TrustCenterSetting struct {
 	SubprocessorsNotifiedAt *time.Time `json:"subprocessors_notified_at,omitempty"`
 	// group whose members approve trust center NDA requests
 	NdaApproverGroupID *string `json:"nda_approver_group_id,omitempty"`
+	// group whose members are notified to approve requests for documents that need manual approval
+	AccessApproverGroupID *string `json:"access_approver_group_id,omitempty"`
+	// rules that send a request for an automatically approved document to manual approval
+	AccessApprovalRules models.TrustCenterNDARequestSetting `json:"access_approval_rules,omitempty"`
 	// URL to the company's status page
 	StatusPageURL *string `json:"status_page_url,omitempty"`
 	// allow trustcenter to be indexed on google
@@ -120,11 +124,13 @@ type TrustCenterSettingEdges struct {
 	HeroImageFile *File `json:"hero_image_file,omitempty"`
 	// NdaApproverGroup holds the value of the nda_approver_group edge.
 	NdaApproverGroup *Group `json:"nda_approver_group,omitempty"`
+	// AccessApproverGroup holds the value of the access_approver_group edge.
+	AccessApproverGroup *Group `json:"access_approver_group,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [6]bool
+	loadedTypes [7]bool
 	// totalCount holds the count of the edges above.
-	totalCount [6]map[string]int
+	totalCount [7]map[string]int
 
 	namedBlockedGroups map[string][]*Group
 	namedEditors       map[string][]*Group
@@ -192,16 +198,27 @@ func (e TrustCenterSettingEdges) NdaApproverGroupOrErr() (*Group, error) {
 	return nil, &NotLoadedError{edge: "nda_approver_group"}
 }
 
+// AccessApproverGroupOrErr returns the AccessApproverGroup value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e TrustCenterSettingEdges) AccessApproverGroupOrErr() (*Group, error) {
+	if e.AccessApproverGroup != nil {
+		return e.AccessApproverGroup, nil
+	} else if e.loadedTypes[6] {
+		return nil, &NotFoundError{label: group.Label}
+	}
+	return nil, &NotLoadedError{edge: "access_approver_group"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*TrustCenterSetting) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case trustcentersetting.FieldAutoApprovalRules:
+		case trustcentersetting.FieldAccessApprovalRules, trustcentersetting.FieldAutoApprovalRules:
 			values[i] = new([]byte)
 		case trustcentersetting.FieldRemoveBranding, trustcentersetting.FieldNdaApprovalRequired, trustcentersetting.FieldAllowSubscribers, trustcentersetting.FieldNotifySubscribersOnSubprocessorChange, trustcentersetting.FieldNoindexDefaultDomain, trustcentersetting.FieldEnableAutoApproval, trustcentersetting.FieldDisableDefaultDomain:
 			values[i] = new(sql.NullBool)
-		case trustcentersetting.FieldID, trustcentersetting.FieldCreatedBy, trustcentersetting.FieldUpdatedBy, trustcentersetting.FieldUpdatedByImpersonator, trustcentersetting.FieldDeletedBy, trustcentersetting.FieldTrustCenterID, trustcentersetting.FieldTitle, trustcentersetting.FieldCompanyName, trustcentersetting.FieldCompanyDescription, trustcentersetting.FieldOverview, trustcentersetting.FieldLogoRemoteURL, trustcentersetting.FieldLogoLocalFileID, trustcentersetting.FieldFaviconRemoteURL, trustcentersetting.FieldFaviconLocalFileID, trustcentersetting.FieldHeroImageLocalFileID, trustcentersetting.FieldThemeMode, trustcentersetting.FieldPrimaryColor, trustcentersetting.FieldFont, trustcentersetting.FieldForegroundColor, trustcentersetting.FieldBackgroundColor, trustcentersetting.FieldAccentColor, trustcentersetting.FieldSecondaryBackgroundColor, trustcentersetting.FieldSecondaryForegroundColor, trustcentersetting.FieldEnvironment, trustcentersetting.FieldCompanyDomain, trustcentersetting.FieldSecurityContact, trustcentersetting.FieldNdaApproverGroupID, trustcentersetting.FieldStatusPageURL:
+		case trustcentersetting.FieldID, trustcentersetting.FieldCreatedBy, trustcentersetting.FieldUpdatedBy, trustcentersetting.FieldUpdatedByImpersonator, trustcentersetting.FieldDeletedBy, trustcentersetting.FieldTrustCenterID, trustcentersetting.FieldTitle, trustcentersetting.FieldCompanyName, trustcentersetting.FieldCompanyDescription, trustcentersetting.FieldOverview, trustcentersetting.FieldLogoRemoteURL, trustcentersetting.FieldLogoLocalFileID, trustcentersetting.FieldFaviconRemoteURL, trustcentersetting.FieldFaviconLocalFileID, trustcentersetting.FieldHeroImageLocalFileID, trustcentersetting.FieldThemeMode, trustcentersetting.FieldPrimaryColor, trustcentersetting.FieldFont, trustcentersetting.FieldForegroundColor, trustcentersetting.FieldBackgroundColor, trustcentersetting.FieldAccentColor, trustcentersetting.FieldSecondaryBackgroundColor, trustcentersetting.FieldSecondaryForegroundColor, trustcentersetting.FieldEnvironment, trustcentersetting.FieldCompanyDomain, trustcentersetting.FieldSecurityContact, trustcentersetting.FieldNdaApproverGroupID, trustcentersetting.FieldAccessApproverGroupID, trustcentersetting.FieldStatusPageURL:
 			values[i] = new(sql.NullString)
 		case trustcentersetting.FieldCreatedAt, trustcentersetting.FieldUpdatedAt, trustcentersetting.FieldDeletedAt, trustcentersetting.FieldSubprocessorsNotifiedAt:
 			values[i] = new(sql.NullTime)
@@ -440,6 +457,21 @@ func (_m *TrustCenterSetting) assignValues(columns []string, values []any) error
 				_m.NdaApproverGroupID = new(string)
 				*_m.NdaApproverGroupID = value.String
 			}
+		case trustcentersetting.FieldAccessApproverGroupID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field access_approver_group_id", values[i])
+			} else if value.Valid {
+				_m.AccessApproverGroupID = new(string)
+				*_m.AccessApproverGroupID = value.String
+			}
+		case trustcentersetting.FieldAccessApprovalRules:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field access_approval_rules", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.AccessApprovalRules); err != nil {
+					return fmt.Errorf("unmarshal field access_approval_rules: %w", err)
+				}
+			}
 		case trustcentersetting.FieldStatusPageURL:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status_page_url", values[i])
@@ -514,6 +546,11 @@ func (_m *TrustCenterSetting) QueryHeroImageFile() *FileQuery {
 // QueryNdaApproverGroup queries the "nda_approver_group" edge of the TrustCenterSetting entity.
 func (_m *TrustCenterSetting) QueryNdaApproverGroup() *GroupQuery {
 	return NewTrustCenterSettingClient(_m.config).QueryNdaApproverGroup(_m)
+}
+
+// QueryAccessApproverGroup queries the "access_approver_group" edge of the TrustCenterSetting entity.
+func (_m *TrustCenterSetting) QueryAccessApproverGroup() *GroupQuery {
+	return NewTrustCenterSettingClient(_m.config).QueryAccessApproverGroup(_m)
 }
 
 // Update returns a builder for updating this TrustCenterSetting.
@@ -660,6 +697,14 @@ func (_m *TrustCenterSetting) String() string {
 		builder.WriteString("nda_approver_group_id=")
 		builder.WriteString(*v)
 	}
+	builder.WriteString(", ")
+	if v := _m.AccessApproverGroupID; v != nil {
+		builder.WriteString("access_approver_group_id=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	builder.WriteString("access_approval_rules=")
+	builder.WriteString(fmt.Sprintf("%v", _m.AccessApprovalRules))
 	builder.WriteString(", ")
 	if v := _m.StatusPageURL; v != nil {
 		builder.WriteString("status_page_url=")

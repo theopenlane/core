@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaign"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customdomain"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
@@ -57,6 +58,7 @@ type TrustCenterQuery struct {
 	withPosts                         *NoteQuery
 	withTrustCenterEntities           *TrustCenterEntityQuery
 	withTrustCenterNdaRequests        *TrustCenterNDARequestQuery
+	withAccessGrants                  *AccessGrantQuery
 	withTrustCenterFaqs               *TrustCenterFAQQuery
 	withSubscribers                   *SubscriberQuery
 	withEmailTemplates                *EmailTemplateQuery
@@ -73,6 +75,7 @@ type TrustCenterQuery struct {
 	withNamedPosts                    map[string]*NoteQuery
 	withNamedTrustCenterEntities      map[string]*TrustCenterEntityQuery
 	withNamedTrustCenterNdaRequests   map[string]*TrustCenterNDARequestQuery
+	withNamedAccessGrants             map[string]*AccessGrantQuery
 	withNamedTrustCenterFaqs          map[string]*TrustCenterFAQQuery
 	withNamedSubscribers              map[string]*SubscriberQuery
 	withNamedEmailTemplates           map[string]*EmailTemplateQuery
@@ -443,6 +446,28 @@ func (_q *TrustCenterQuery) QueryTrustCenterNdaRequests() *TrustCenterNDARequest
 	return query
 }
 
+// QueryAccessGrants chains the current query on the "access_grants" edge.
+func (_q *TrustCenterQuery) QueryAccessGrants() *AccessGrantQuery {
+	query := (&AccessGrantClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trustcenter.Table, trustcenter.FieldID, selector),
+			sqlgraph.To(accessgrant.Table, accessgrant.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, trustcenter.AccessGrantsTable, trustcenter.AccessGrantsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryTrustCenterFaqs chains the current query on the "trust_center_faqs" edge.
 func (_q *TrustCenterQuery) QueryTrustCenterFaqs() *TrustCenterFAQQuery {
 	query := (&TrustCenterFAQClient{config: _q.config}).Query()
@@ -738,6 +763,7 @@ func (_q *TrustCenterQuery) Clone() *TrustCenterQuery {
 		withPosts:                    _q.withPosts.Clone(),
 		withTrustCenterEntities:      _q.withTrustCenterEntities.Clone(),
 		withTrustCenterNdaRequests:   _q.withTrustCenterNdaRequests.Clone(),
+		withAccessGrants:             _q.withAccessGrants.Clone(),
 		withTrustCenterFaqs:          _q.withTrustCenterFaqs.Clone(),
 		withSubscribers:              _q.withSubscribers.Clone(),
 		withEmailTemplates:           _q.withEmailTemplates.Clone(),
@@ -914,6 +940,17 @@ func (_q *TrustCenterQuery) WithTrustCenterNdaRequests(opts ...func(*TrustCenter
 	return _q
 }
 
+// WithAccessGrants tells the query-builder to eager-load the nodes that are connected to
+// the "access_grants" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *TrustCenterQuery) WithAccessGrants(opts ...func(*AccessGrantQuery)) *TrustCenterQuery {
+	query := (&AccessGrantClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAccessGrants = query
+	return _q
+}
+
 // WithTrustCenterFaqs tells the query-builder to eager-load the nodes that are connected to
 // the "trust_center_faqs" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *TrustCenterQuery) WithTrustCenterFaqs(opts ...func(*TrustCenterFAQQuery)) *TrustCenterQuery {
@@ -1043,7 +1080,7 @@ func (_q *TrustCenterQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 		nodes       = []*TrustCenter{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [19]bool{
+		loadedTypes = [20]bool{
 			_q.withOwner != nil,
 			_q.withBlockedGroups != nil,
 			_q.withEditors != nil,
@@ -1059,6 +1096,7 @@ func (_q *TrustCenterQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 			_q.withPosts != nil,
 			_q.withTrustCenterEntities != nil,
 			_q.withTrustCenterNdaRequests != nil,
+			_q.withAccessGrants != nil,
 			_q.withTrustCenterFaqs != nil,
 			_q.withSubscribers != nil,
 			_q.withEmailTemplates != nil,
@@ -1199,6 +1237,13 @@ func (_q *TrustCenterQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 			return nil, err
 		}
 	}
+	if query := _q.withAccessGrants; query != nil {
+		if err := _q.loadAccessGrants(ctx, query, nodes,
+			func(n *TrustCenter) { n.Edges.AccessGrants = []*AccessGrant{} },
+			func(n *TrustCenter, e *AccessGrant) { n.Edges.AccessGrants = append(n.Edges.AccessGrants, e) }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withTrustCenterFaqs; query != nil {
 		if err := _q.loadTrustCenterFaqs(ctx, query, nodes,
 			func(n *TrustCenter) { n.Edges.TrustCenterFaqs = []*TrustCenterFAQ{} },
@@ -1287,6 +1332,13 @@ func (_q *TrustCenterQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 		if err := _q.loadTrustCenterNdaRequests(ctx, query, nodes,
 			func(n *TrustCenter) { n.appendNamedTrustCenterNdaRequests(name) },
 			func(n *TrustCenter, e *TrustCenterNDARequest) { n.appendNamedTrustCenterNdaRequests(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedAccessGrants {
+		if err := _q.loadAccessGrants(ctx, query, nodes,
+			func(n *TrustCenter) { n.appendNamedAccessGrants(name) },
+			func(n *TrustCenter, e *AccessGrant) { n.appendNamedAccessGrants(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -1614,7 +1666,6 @@ func (_q *TrustCenterQuery) loadTrustCenterDocs(ctx context.Context, query *Trus
 			init(nodes[i])
 		}
 	}
-	query.withFKs = true
 	if len(query.ctx.Fields) > 0 {
 		query.ctx.AppendFieldOnce(trustcenterdoc.FieldTrustCenterID)
 	}
@@ -1772,6 +1823,36 @@ func (_q *TrustCenterQuery) loadTrustCenterNdaRequests(ctx context.Context, quer
 	}
 	query.Where(predicate.TrustCenterNDARequest(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(trustcenter.TrustCenterNdaRequestsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.TrustCenterID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "trust_center_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *TrustCenterQuery) loadAccessGrants(ctx context.Context, query *AccessGrantQuery, nodes []*TrustCenter, init func(*TrustCenter), assign func(*TrustCenter, *AccessGrant)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*TrustCenter)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(accessgrant.FieldTrustCenterID)
+	}
+	query.Where(predicate.AccessGrant(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(trustcenter.AccessGrantsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
@@ -2140,6 +2221,20 @@ func (_q *TrustCenterQuery) WithNamedTrustCenterNdaRequests(name string, opts ..
 		_q.withNamedTrustCenterNdaRequests = make(map[string]*TrustCenterNDARequestQuery)
 	}
 	_q.withNamedTrustCenterNdaRequests[name] = query
+	return _q
+}
+
+// WithNamedAccessGrants tells the query-builder to eager-load the nodes that are connected to the "access_grants"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *TrustCenterQuery) WithNamedAccessGrants(name string, opts ...func(*AccessGrantQuery)) *TrustCenterQuery {
+	query := (&AccessGrantClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedAccessGrants == nil {
+		_q.withNamedAccessGrants = make(map[string]*AccessGrantQuery)
+	}
+	_q.withNamedAccessGrants[name] = query
 	return _q
 }
 

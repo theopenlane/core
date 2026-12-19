@@ -226,6 +226,11 @@ func NdaApproverGroupID(v string) predicate.TrustCenterSetting {
 	return predicate.TrustCenterSetting(sql.FieldEQ(FieldNdaApproverGroupID, v))
 }
 
+// AccessApproverGroupID applies equality check predicate on the "access_approver_group_id" field. It's identical to AccessApproverGroupIDEQ.
+func AccessApproverGroupID(v string) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldEQ(FieldAccessApproverGroupID, v))
+}
+
 // StatusPageURL applies equality check predicate on the "status_page_url" field. It's identical to StatusPageURLEQ.
 func StatusPageURL(v string) predicate.TrustCenterSetting {
 	return predicate.TrustCenterSetting(sql.FieldEQ(FieldStatusPageURL, v))
@@ -2406,6 +2411,91 @@ func NdaApproverGroupIDContainsFold(v string) predicate.TrustCenterSetting {
 	return predicate.TrustCenterSetting(sql.FieldContainsFold(FieldNdaApproverGroupID, v))
 }
 
+// AccessApproverGroupIDEQ applies the EQ predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDEQ(v string) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldEQ(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDNEQ applies the NEQ predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDNEQ(v string) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldNEQ(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDIn applies the In predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDIn(vs ...string) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldIn(FieldAccessApproverGroupID, vs...))
+}
+
+// AccessApproverGroupIDNotIn applies the NotIn predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDNotIn(vs ...string) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldNotIn(FieldAccessApproverGroupID, vs...))
+}
+
+// AccessApproverGroupIDGT applies the GT predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDGT(v string) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldGT(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDGTE applies the GTE predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDGTE(v string) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldGTE(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDLT applies the LT predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDLT(v string) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldLT(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDLTE applies the LTE predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDLTE(v string) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldLTE(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDContains applies the Contains predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDContains(v string) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldContains(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDHasPrefix applies the HasPrefix predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDHasPrefix(v string) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldHasPrefix(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDHasSuffix applies the HasSuffix predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDHasSuffix(v string) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldHasSuffix(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDIsNil applies the IsNil predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDIsNil() predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldIsNull(FieldAccessApproverGroupID))
+}
+
+// AccessApproverGroupIDNotNil applies the NotNil predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDNotNil() predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldNotNull(FieldAccessApproverGroupID))
+}
+
+// AccessApproverGroupIDEqualFold applies the EqualFold predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDEqualFold(v string) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldEqualFold(FieldAccessApproverGroupID, v))
+}
+
+// AccessApproverGroupIDContainsFold applies the ContainsFold predicate on the "access_approver_group_id" field.
+func AccessApproverGroupIDContainsFold(v string) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldContainsFold(FieldAccessApproverGroupID, v))
+}
+
+// AccessApprovalRulesIsNil applies the IsNil predicate on the "access_approval_rules" field.
+func AccessApprovalRulesIsNil() predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldIsNull(FieldAccessApprovalRules))
+}
+
+// AccessApprovalRulesNotNil applies the NotNil predicate on the "access_approval_rules" field.
+func AccessApprovalRulesNotNil() predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldNotNull(FieldAccessApprovalRules))
+}
+
 // StatusPageURLEQ applies the EQ predicate on the "status_page_url" field.
 func StatusPageURLEQ(v string) predicate.TrustCenterSetting {
 	return predicate.TrustCenterSetting(sql.FieldEQ(FieldStatusPageURL, v))
@@ -2681,6 +2771,29 @@ func HasNdaApproverGroup() predicate.TrustCenterSetting {
 func HasNdaApproverGroupWith(preds ...predicate.Group) predicate.TrustCenterSetting {
 	return predicate.TrustCenterSetting(func(s *sql.Selector) {
 		step := newNdaApproverGroupStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAccessApproverGroup applies the HasEdge predicate on the "access_approver_group" edge.
+func HasAccessApproverGroup() predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, AccessApproverGroupTable, AccessApproverGroupColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAccessApproverGroupWith applies the HasEdge predicate on the "access_approver_group" edge with a given conditions (other predicates).
+func HasAccessApproverGroupWith(preds ...predicate.Group) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(func(s *sql.Selector) {
+		step := newAccessApproverGroupStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

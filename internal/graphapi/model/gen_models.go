@@ -54,6 +54,24 @@ type APITokenUpdatePayload struct {
 	APIToken *generated.APIToken `json:"apiToken"`
 }
 
+// Return response for createAccessGrant mutation
+type AccessGrantCreatePayload struct {
+	// Created accessGrant
+	AccessGrant *generated.AccessGrant `json:"accessGrant"`
+}
+
+// Return response for deleteAccessGrant mutation
+type AccessGrantDeletePayload struct {
+	// Deleted accessGrant ID
+	DeletedID string `json:"deletedID"`
+}
+
+// Return response for updateAccessGrant mutation
+type AccessGrantUpdatePayload struct {
+	// Updated accessGrant
+	AccessGrant *generated.AccessGrant `json:"accessGrant"`
+}
+
 // Return response for markNotificationsAsRead mutation
 type ActionNotificationsReadPayload struct {
 	// Updated notification IDs

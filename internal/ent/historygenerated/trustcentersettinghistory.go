@@ -97,6 +97,10 @@ type TrustCenterSettingHistory struct {
 	SubprocessorsNotifiedAt *time.Time `json:"subprocessors_notified_at,omitempty"`
 	// group whose members approve trust center NDA requests
 	NdaApproverGroupID *string `json:"nda_approver_group_id,omitempty"`
+	// group whose members are notified to approve requests for documents that need manual approval
+	AccessApproverGroupID *string `json:"access_approver_group_id,omitempty"`
+	// rules that send a request for an automatically approved document to manual approval
+	AccessApprovalRules models.TrustCenterNDARequestSetting `json:"access_approval_rules,omitempty"`
 	// URL to the company's status page
 	StatusPageURL *string `json:"status_page_url,omitempty"`
 	// allow trustcenter to be indexed on google
@@ -115,13 +119,13 @@ func (*TrustCenterSettingHistory) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case trustcentersettinghistory.FieldAutoApprovalRules:
+		case trustcentersettinghistory.FieldAccessApprovalRules, trustcentersettinghistory.FieldAutoApprovalRules:
 			values[i] = new([]byte)
 		case trustcentersettinghistory.FieldOperation:
 			values[i] = new(history.OpType)
 		case trustcentersettinghistory.FieldRemoveBranding, trustcentersettinghistory.FieldNdaApprovalRequired, trustcentersettinghistory.FieldAllowSubscribers, trustcentersettinghistory.FieldNotifySubscribersOnSubprocessorChange, trustcentersettinghistory.FieldNoindexDefaultDomain, trustcentersettinghistory.FieldEnableAutoApproval, trustcentersettinghistory.FieldDisableDefaultDomain:
 			values[i] = new(sql.NullBool)
-		case trustcentersettinghistory.FieldID, trustcentersettinghistory.FieldRef, trustcentersettinghistory.FieldCreatedBy, trustcentersettinghistory.FieldUpdatedBy, trustcentersettinghistory.FieldUpdatedByImpersonator, trustcentersettinghistory.FieldDeletedBy, trustcentersettinghistory.FieldTrustCenterID, trustcentersettinghistory.FieldTitle, trustcentersettinghistory.FieldCompanyName, trustcentersettinghistory.FieldCompanyDescription, trustcentersettinghistory.FieldOverview, trustcentersettinghistory.FieldLogoRemoteURL, trustcentersettinghistory.FieldLogoLocalFileID, trustcentersettinghistory.FieldFaviconRemoteURL, trustcentersettinghistory.FieldFaviconLocalFileID, trustcentersettinghistory.FieldHeroImageLocalFileID, trustcentersettinghistory.FieldThemeMode, trustcentersettinghistory.FieldPrimaryColor, trustcentersettinghistory.FieldFont, trustcentersettinghistory.FieldForegroundColor, trustcentersettinghistory.FieldBackgroundColor, trustcentersettinghistory.FieldAccentColor, trustcentersettinghistory.FieldSecondaryBackgroundColor, trustcentersettinghistory.FieldSecondaryForegroundColor, trustcentersettinghistory.FieldEnvironment, trustcentersettinghistory.FieldCompanyDomain, trustcentersettinghistory.FieldSecurityContact, trustcentersettinghistory.FieldNdaApproverGroupID, trustcentersettinghistory.FieldStatusPageURL:
+		case trustcentersettinghistory.FieldID, trustcentersettinghistory.FieldRef, trustcentersettinghistory.FieldCreatedBy, trustcentersettinghistory.FieldUpdatedBy, trustcentersettinghistory.FieldUpdatedByImpersonator, trustcentersettinghistory.FieldDeletedBy, trustcentersettinghistory.FieldTrustCenterID, trustcentersettinghistory.FieldTitle, trustcentersettinghistory.FieldCompanyName, trustcentersettinghistory.FieldCompanyDescription, trustcentersettinghistory.FieldOverview, trustcentersettinghistory.FieldLogoRemoteURL, trustcentersettinghistory.FieldLogoLocalFileID, trustcentersettinghistory.FieldFaviconRemoteURL, trustcentersettinghistory.FieldFaviconLocalFileID, trustcentersettinghistory.FieldHeroImageLocalFileID, trustcentersettinghistory.FieldThemeMode, trustcentersettinghistory.FieldPrimaryColor, trustcentersettinghistory.FieldFont, trustcentersettinghistory.FieldForegroundColor, trustcentersettinghistory.FieldBackgroundColor, trustcentersettinghistory.FieldAccentColor, trustcentersettinghistory.FieldSecondaryBackgroundColor, trustcentersettinghistory.FieldSecondaryForegroundColor, trustcentersettinghistory.FieldEnvironment, trustcentersettinghistory.FieldCompanyDomain, trustcentersettinghistory.FieldSecurityContact, trustcentersettinghistory.FieldNdaApproverGroupID, trustcentersettinghistory.FieldAccessApproverGroupID, trustcentersettinghistory.FieldStatusPageURL:
 			values[i] = new(sql.NullString)
 		case trustcentersettinghistory.FieldHistoryTime, trustcentersettinghistory.FieldCreatedAt, trustcentersettinghistory.FieldUpdatedAt, trustcentersettinghistory.FieldDeletedAt, trustcentersettinghistory.FieldSubprocessorsNotifiedAt:
 			values[i] = new(sql.NullTime)
@@ -378,6 +382,21 @@ func (_m *TrustCenterSettingHistory) assignValues(columns []string, values []any
 				_m.NdaApproverGroupID = new(string)
 				*_m.NdaApproverGroupID = value.String
 			}
+		case trustcentersettinghistory.FieldAccessApproverGroupID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field access_approver_group_id", values[i])
+			} else if value.Valid {
+				_m.AccessApproverGroupID = new(string)
+				*_m.AccessApproverGroupID = value.String
+			}
+		case trustcentersettinghistory.FieldAccessApprovalRules:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field access_approval_rules", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.AccessApprovalRules); err != nil {
+					return fmt.Errorf("unmarshal field access_approval_rules: %w", err)
+				}
+			}
 		case trustcentersettinghistory.FieldStatusPageURL:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status_page_url", values[i])
@@ -577,6 +596,14 @@ func (_m *TrustCenterSettingHistory) String() string {
 		builder.WriteString("nda_approver_group_id=")
 		builder.WriteString(*v)
 	}
+	builder.WriteString(", ")
+	if v := _m.AccessApproverGroupID; v != nil {
+		builder.WriteString("access_approver_group_id=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	builder.WriteString("access_approval_rules=")
+	builder.WriteString(fmt.Sprintf("%v", _m.AccessApprovalRules))
 	builder.WriteString(", ")
 	if v := _m.StatusPageURL; v != nil {
 		builder.WriteString("status_page_url=")
