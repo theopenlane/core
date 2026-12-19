@@ -194,12 +194,95 @@ func TestTrustCenterCacheListeners(t *testing.T) {
 
 		delta = refreshDelta(t, func() {
 			err := suite.Client.DB.Subprocessor.UpdateOneID(sub.ID).
-				SetDescription("update on a field the listener does not gate on").
+				SetDescription("cache listener vendor description").
+				Exec(dbCtx)
+			assert.NilError(t, err)
+		})
+
+		assert.Check(t, is.Equal(int64(1), delta))
+
+		delta = refreshDelta(t, func() {
+			err := suite.Client.DB.Subprocessor.UpdateOneID(sub.ID).
+				SetTags([]string{"cache-listener"}).
 				Exec(dbCtx)
 			assert.NilError(t, err)
 		})
 
 		assert.Check(t, is.Equal(int64(0), delta))
+	})
+
+	t.Run("trust center control mutations refresh the owning trust center", func(t *testing.T) {
+		var tcControl, regularControl *generated.Control
+
+		delta := refreshDelta(t, func() {
+			var err error
+
+			tcControl, err = suite.Client.DB.Control.Create().
+				SetRefCode("CACHE-TC-1").
+				SetTitle("Cache Listener Trust Center Control").
+				SetOwnerID(tcOrg.OrganizationID).
+				SetIsTrustCenterControl(true).
+				SetTrustCenterVisibility(enums.TrustCenterControlVisibilityNotVisible).
+				Save(dbCtx)
+			assert.NilError(t, err)
+		})
+
+		assert.Check(t, is.Equal(int64(0), delta))
+
+		delta = refreshDelta(t, func() {
+			var err error
+
+			regularControl, err = suite.Client.DB.Control.Create().
+				SetRefCode("CACHE-REGULAR-1").
+				SetOwnerID(tcOrg.OrganizationID).
+				Save(dbCtx)
+			assert.NilError(t, err)
+		})
+
+		assert.Check(t, is.Equal(int64(0), delta))
+
+		delta = refreshDelta(t, func() {
+			_, err := suite.Client.API.UpdateControl(tcOrg.Owner.UserCtx, tcControl.ID, testclient.UpdateControlInput{
+				TrustCenterVisibility: &enums.TrustCenterControlVisibilityPubliclyVisible,
+			})
+			assert.NilError(t, err)
+		})
+
+		assert.Check(t, is.Equal(int64(1), delta))
+
+		delta = refreshDelta(t, func() {
+			err := suite.Client.DB.Control.UpdateOneID(tcControl.ID).
+				SetTitle("Cache Listener Trust Center Control Renamed").
+				Exec(dbCtx)
+			assert.NilError(t, err)
+		})
+
+		assert.Check(t, is.Equal(int64(1), delta))
+
+		delta = refreshDelta(t, func() {
+			err := suite.Client.DB.Control.UpdateOneID(tcControl.ID).
+				SetTags([]string{"cache-listener"}).
+				Exec(dbCtx)
+			assert.NilError(t, err)
+		})
+
+		assert.Check(t, is.Equal(int64(0), delta))
+
+		delta = refreshDelta(t, func() {
+			err := suite.Client.DB.Control.UpdateOneID(regularControl.ID).
+				SetTitle("Cache Listener Regular Control Renamed").
+				Exec(dbCtx)
+			assert.NilError(t, err)
+		})
+
+		assert.Check(t, is.Equal(int64(0), delta))
+
+		delta = refreshDelta(t, func() {
+			err := suite.Client.DB.Control.DeleteOneID(tcControl.ID).Exec(dbCtx)
+			assert.NilError(t, err)
+		})
+
+		assert.Check(t, is.Equal(int64(1), delta))
 	})
 
 	t.Run("soft deleted trust center refreshes via skip soft delete load", func(t *testing.T) {
